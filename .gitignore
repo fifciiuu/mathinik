@@ -1,0 +1,17 @@
+# Python environment & cache
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Local databases
+mathinik.db
+*.sqlite3
+instance/
+
+# Secrets & Environment variables
+.env
+
+# Operating system files
+.DS_Store
+Thumbs.db
