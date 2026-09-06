@@ -50,24 +50,16 @@
     </div>
   </header>
 
-  <div class="av-timeline-wrapper">
-    <div
-      class="timeline-title"
-      style="
-        display: flex;
-        justify-content: space-between;
-        font-size: 10px;
-        color: var(--text-muted);
-        margin-bottom: 2px;
-      "
-    >
-      <span>Turn Timeline (Action Value)</span>
-      <span style="color: var(--accent-gold)">Lowest AV Acts Next</span>
+  <div class="battle-arena-row" id="battleArenaRow">
+    <div class="av-timeline-wrapper vertical-timeline" id="avTimelineWrapper">
+      <div class="timeline-header-vertical">
+        <span class="timeline-v-title">TIMELINE</span>
+        <span class="timeline-v-sub">NEXT ACTS</span>
+      </div>
+      <div class="av-track vertical-track" id="avTrack"></div>
     </div>
-    <div class="av-track" id="avTrack"></div>
-  </div>
 
-  <div class="hallway-duel-stage" id="hallwayDuelStage">
+    <div class="hallway-duel-stage" id="hallwayDuelStage">
     <div class="hallway-depth-fog"></div>
     <div class="hallway-ceiling-lights"></div>
     <div class="hallway-receding-doors"></div>
@@ -221,6 +213,7 @@
         </div>
       </div>
     </div>
+  </div>
   </div>
 
   <div class="tactical-feed-wrapper" id="tacticalFeedWrapper">

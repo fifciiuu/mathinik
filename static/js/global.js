@@ -297,20 +297,22 @@ document.addEventListener("DOMContentLoaded", () => {
     dom.avTrack.innerHTML = "";
     if (!timeline || timeline.length === 0) return;
 
-    timeline.forEach((unit) => {
+    timeline.forEach((unit, idx) => {
       const unitEl = document.createElement("div");
       const isPlayer = unit.isPlayer;
       unitEl.className = `av-unit ${isPlayer ? "unit-player" : "unit-enemy"}`;
 
-      if (unit.av === 0) {
+      if (idx === 0) {
         unitEl.classList.add("active-turn");
       }
 
-      const roleIcon = isPlayer ? "P" : "E";
+      const roleIcon = isPlayer ? "YOU" : "FOE";
       unitEl.innerHTML = `
-        <span style="font-weight: bold; font-size: 10px; opacity: 0.7;">[${roleIcon}]</span>
-        <span>${unit.name}</span>
-        <span class="av-val">${unit.av} AV</span>
+        <div class="av-unit-top">
+          <span class="av-unit-badge">${roleIcon}</span>
+          <span class="av-unit-name" title="${unit.name}">${unit.name}</span>
+        </div>
+        <span class="av-unit-val">${unit.av} AV</span>
       `;
       dom.avTrack.appendChild(unitEl);
     });
@@ -867,9 +869,6 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    const totalDuration = isAnimReduced ? 350 : 1200;
-    const halfDuration = Math.round(totalDuration * 0.5);
-
     if (dom.playerBubble) {
       dom.playerBubble.classList.remove("visible");
       dom.playerBubble.classList.add("hidden");
@@ -879,19 +878,56 @@ document.addEventListener("DOMContentLoaded", () => {
       dom.enemyBubble.classList.add("hidden");
     }
 
-    dom.problemDisplay.textContent = "TRAVERSING CORRIDOR...";
+    if (isAnimReduced) {
+      if (dom.enemyFighterPod) {
+        dom.enemyFighterPod.classList.add("enemy-defeated-exit");
+      }
+      setTimeout(() => {
+        if (dom.enemyFighterPod) {
+          dom.enemyFighterPod.classList.remove("enemy-defeated-exit");
+          dom.enemyFighterPod.classList.add("enemy-entering");
+        }
+        if (dom.hallwayDuelStage) {
+          dom.hallwayDuelStage.classList.add("hallway-traveling");
+        }
+        if (dom.playerAvatarSlot) {
+          dom.playerAvatarSlot.classList.add("player-walking");
+        }
+        dom.problemDisplay.textContent = "TRAVERSING CORRIDOR...";
+        done();
 
-    if (dom.hallwayDuelStage) {
-      dom.hallwayDuelStage.classList.add("hallway-traveling");
+        setTimeout(() => {
+          if (dom.hallwayDuelStage) {
+            dom.hallwayDuelStage.classList.remove("hallway-traveling");
+          }
+          if (dom.playerAvatarSlot) {
+            dom.playerAvatarSlot.classList.remove("player-walking");
+          }
+          if (dom.enemyFighterPod) {
+            dom.enemyFighterPod.classList.remove("enemy-entering");
+          }
+        }, 350);
+      }, 150);
+      return;
     }
-    if (dom.playerAvatarSlot) {
-      dom.playerAvatarSlot.classList.add("player-walking");
-    }
+
     if (dom.enemyFighterPod) {
-      dom.enemyFighterPod.classList.add("enemy-entering");
+      dom.enemyFighterPod.classList.add("enemy-defeated-exit");
     }
 
     setTimeout(() => {
+      if (dom.enemyFighterPod) {
+        dom.enemyFighterPod.classList.remove("enemy-defeated-exit");
+        dom.enemyFighterPod.classList.add("enemy-entering");
+      }
+      if (dom.hallwayDuelStage) {
+        dom.hallwayDuelStage.classList.add("hallway-traveling");
+      }
+      if (dom.playerAvatarSlot) {
+        dom.playerAvatarSlot.classList.add("player-walking");
+      }
+      dom.problemDisplay.textContent = "TRAVERSING CORRIDOR...";
+
       done();
 
       setTimeout(() => {
@@ -904,8 +940,8 @@ document.addEventListener("DOMContentLoaded", () => {
         if (dom.enemyFighterPod) {
           dom.enemyFighterPod.classList.remove("enemy-entering");
         }
-      }, halfDuration);
-    }, halfDuration);
+      }, 1200);
+    }, 350);
   }
 
   function handleDraftPrompt(draftChoices, callback) {
@@ -916,6 +952,16 @@ document.addEventListener("DOMContentLoaded", () => {
     currentDraftCallback = callback;
     dom.draftChoicesGrid.innerHTML = "";
 
+    const ownedPerks =
+      combatEngine && combatEngine.player && combatEngine.player.ownedPerks
+        ? combatEngine.player.ownedPerks
+        : [];
+    const setCounts =
+      typeof PerkDraftingManager !== "undefined" &&
+      PerkDraftingManager.getSetCounts
+        ? PerkDraftingManager.getSetCounts(ownedPerks)
+        : {};
+
     draftChoices.forEach((perk) => {
       const card = document.createElement("div");
       card.className = `perk-draft-card tier-${perk.tier}`;
@@ -925,8 +971,10 @@ document.addEventListener("DOMContentLoaded", () => {
         perk.assetKey || "common_atk",
         56,
       );
+      const count =
+        perk.set && setCounts[perk.set] ? setCounts[perk.set] : 0;
       const setTag = perk.set
-        ? `<div class="perk-card-set">${perk.set}</div>`
+        ? `<div class="perk-card-set">${perk.set} (${count}/3)</div>`
         : "";
 
       card.innerHTML = `

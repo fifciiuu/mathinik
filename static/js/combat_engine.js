@@ -994,22 +994,37 @@ class CombatEngine {
     });
   }
 
-  getAvTimelineData() {
+  getAvTimelineData(count = 6) {
     if (!this.enemy) return [];
-    return [
-      {
-        id: "player",
-        name: this.player.name,
-        av: Math.round(this.player.currentAv),
-        isPlayer: true,
-      },
-      {
-        id: "enemy",
-        name: this.enemy.name,
-        av: Math.round(this.enemy.currentAv),
-        isPlayer: false,
-      },
-    ].sort((a, b) => a.av - b.av);
+    const timeline = [];
+    const pInterval = this.calculateBaseAv(this.player.spd);
+    const eInterval = this.calculateBaseAv(this.enemy.spd);
+
+    let simPlayerAv = this.player.currentAv;
+    let simEnemyAv = this.enemy.currentAv;
+
+    for (let i = 0; i < count; i++) {
+      if (simPlayerAv <= simEnemyAv) {
+        timeline.push({
+          id: "player",
+          name: this.player.name,
+          av: Math.round(simPlayerAv),
+          isPlayer: true,
+          turnIndex: i,
+        });
+        simPlayerAv += pInterval;
+      } else {
+        timeline.push({
+          id: "enemy",
+          name: this.enemy.name,
+          av: Math.round(simEnemyAv),
+          isPlayer: false,
+          turnIndex: i,
+        });
+        simEnemyAv += eInterval;
+      }
+    }
+    return timeline;
   }
 }
 
