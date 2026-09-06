@@ -38,11 +38,27 @@
             >GAMEPLAY SETTINGS</span
           >
           <button
-            class="btn-secondary"
+            type="button"
             id="btnCloseSettings"
-            style="padding: 4px 10px; font-size: 11px"
+            aria-label="Close"
+            style="
+              background: #ef4444;
+              border: 1px solid #dc2626;
+              color: #ffffff;
+              width: 28px;
+              height: 28px;
+              border-radius: 6px;
+              font-size: 14px;
+              font-weight: 900;
+              cursor: pointer;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              box-shadow: 0 0 10px rgba(239, 68, 68, 0.4);
+              transition: transform 0.15s ease, background 0.15s ease;
+            "
           >
-            CLOSE
+            &#10005;
           </button>
         </div>
 
@@ -176,15 +192,6 @@
           </div>
         </div>
 
-        <div style="display: flex; justify-content: flex-end; margin-top: 20px">
-          <button
-            class="btn-primary"
-            id="btnSaveSettings"
-            style="font-size: 12px; padding: 8px 18px"
-          >
-            APPLY &amp; CLOSE
-          </button>
-        </div>
       </div>
     </div>
 

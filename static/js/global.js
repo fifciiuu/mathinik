@@ -508,36 +508,56 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (spellData.isBlunder) {
       sfx.playBlunder();
-      if (dom.enemyBubble) {
-        dom.enemyBubble.textContent = "Fizzle! *cough*";
-      }
-      if (dom.enemyAvatarSlot) {
-        dom.enemyAvatarSlot.classList.add("enemy-blunder-fumble");
-        setTimeout(() => {
-          if (dom.enemyAvatarSlot) {
-            dom.enemyAvatarSlot.classList.remove("enemy-blunder-fumble");
-          }
-        }, 750);
-      }
-      if (dom.enemyFighterPod) {
-        const poof = document.createElement("div");
-        poof.className = "wand-backfire-poof";
-        dom.enemyFighterPod.appendChild(poof);
-        setTimeout(() => poof.remove(), 600);
-      }
-      if (pacing !== "off" && dom.spellLane) {
-        const proj = document.createElement("div");
-        proj.className = "spell-projectile spell-enemy-blunder";
-        dom.spellLane.appendChild(proj);
-        const flightDuration = pacing === "reduced" ? 220 : 650;
-        setTimeout(() => proj.remove(), flightDuration);
+      if (isJock) {
+        if (dom.enemyBubble) {
+          dom.enemyBubble.textContent = "Slip! *oof*";
+        }
+        if (dom.enemyAvatarSlot) {
+          dom.enemyAvatarSlot.classList.add("jock-slip-fumble");
+          setTimeout(() => {
+            if (dom.enemyAvatarSlot) {
+              dom.enemyAvatarSlot.classList.remove("jock-slip-fumble");
+            }
+          }, 750);
+        }
+        if (dom.enemyAvatarSlot) {
+          const poof = document.createElement("div");
+          poof.className = "wand-backfire-poof";
+          dom.enemyAvatarSlot.appendChild(poof);
+          setTimeout(() => poof.remove(), 600);
+        }
+      } else {
+        if (dom.enemyBubble) {
+          dom.enemyBubble.textContent = "Fizzle! *cough*";
+        }
+        if (dom.enemyAvatarSlot) {
+          dom.enemyAvatarSlot.classList.add("enemy-blunder-fumble");
+          setTimeout(() => {
+            if (dom.enemyAvatarSlot) {
+              dom.enemyAvatarSlot.classList.remove("enemy-blunder-fumble");
+            }
+          }, 750);
+        }
+        if (dom.enemyAvatarSlot) {
+          const poof = document.createElement("div");
+          poof.className = "wand-backfire-poof";
+          dom.enemyAvatarSlot.appendChild(poof);
+          setTimeout(() => poof.remove(), 600);
+        }
+        if (pacing !== "off" && dom.spellLane) {
+          const proj = document.createElement("div");
+          proj.className = "spell-projectile spell-enemy-blunder";
+          dom.spellLane.appendChild(proj);
+          const flightDuration = pacing === "reduced" ? 220 : 650;
+          setTimeout(() => proj.remove(), flightDuration);
+        }
       }
     } else if (isJock) {
-      if (dom.enemyFighterPod) {
-        dom.enemyFighterPod.classList.add("enemy-punch-dash");
+      if (dom.enemyAvatarSlot) {
+        dom.enemyAvatarSlot.classList.add("enemy-punch-dash");
         setTimeout(() => {
-          if (dom.enemyFighterPod) {
-            dom.enemyFighterPod.classList.remove("enemy-punch-dash");
+          if (dom.enemyAvatarSlot) {
+            dom.enemyAvatarSlot.classList.remove("enemy-punch-dash");
           }
         }, 500);
       }

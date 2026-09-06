@@ -590,41 +590,8 @@ class CombatEngine {
   }
 
   resolveEnemyIntent(intent, precomputedSpell) {
-    if (intent.type === "SHIELD") {
-      this.enemy.shield += intent.value;
-      this.log(
-        `${this.enemy.name} used ${intent.label} and gained ${intent.value} Shield.`,
-      );
-      return;
-    }
-
-    if (intent.type === "DEBUFF_SLOW") {
-      this.applyActionDelay(this.player, intent.value);
-      this.log(
-        `${this.enemy.name} used ${intent.label}: Delayed player action by ${intent.value} AV.`,
-      );
-      return;
-    }
-
-    if (intent.type === "DEBUFF_POISON") {
-      this.applyStatus(this.player, {
-        type: "POISON",
-        value: intent.value,
-        duration: intent.duration || 3,
-      });
-      this.log(
-        `${this.enemy.name} used ${intent.label}: Inflicted Poison on player.`,
-      );
-      return;
-    }
-
     const spell = precomputedSpell || this.generateEnemyEquationSpell();
     const isEnemyCrit = !spell.isBlunder && Math.random() < 0.15;
-    let baseValue = intent.value || this.enemy.atk;
-    let rawDamage = Math.max(1, Math.round(baseValue * spell.damageMod));
-    if (isEnemyCrit) {
-      rawDamage = Math.round(rawDamage * 1.4);
-    }
 
     this.onEnemySpellCast({
       enemyName: this.enemy.name,
@@ -633,7 +600,67 @@ class CombatEngine {
       isBlunder: spell.isBlunder,
       isCrit: isEnemyCrit,
       label: intent.label,
+      intentType: intent.type,
     });
+
+    if (intent.type === "SHIELD") {
+      const shieldVal = spell.isBlunder
+        ? Math.max(1, Math.round(intent.value * 0.4))
+        : intent.value;
+      this.enemy.shield += shieldVal;
+      if (spell.isBlunder) {
+        this.log(
+          `${this.enemy.name} fumbled the defense equation! Only gained ${shieldVal} Shield.`,
+        );
+      } else {
+        this.log(
+          `${this.enemy.name} used ${intent.label} and gained ${shieldVal} Shield.`,
+        );
+      }
+      return;
+    }
+
+    if (intent.type === "DEBUFF_SLOW") {
+      const delayVal = spell.isBlunder
+        ? Math.max(5, Math.round(intent.value * 0.4))
+        : intent.value;
+      this.applyActionDelay(this.player, delayVal);
+      if (spell.isBlunder) {
+        this.log(
+          `${this.enemy.name} fumbled the calculation! Delayed player by only ${delayVal} AV.`,
+        );
+      } else {
+        this.log(
+          `${this.enemy.name} used ${intent.label}: Delayed player action by ${delayVal} AV.`,
+        );
+      }
+      return;
+    }
+
+    if (intent.type === "DEBUFF_POISON") {
+      const dur = spell.isBlunder ? 1 : intent.duration || 3;
+      this.applyStatus(this.player, {
+        type: "POISON",
+        value: intent.value,
+        duration: dur,
+      });
+      if (spell.isBlunder) {
+        this.log(
+          `${this.enemy.name} fumbled the formula! Poison duration reduced to 1 turn.`,
+        );
+      } else {
+        this.log(
+          `${this.enemy.name} used ${intent.label}: Inflicted Poison on player.`,
+        );
+      }
+      return;
+    }
+
+    let baseValue = intent.value || this.enemy.atk;
+    let rawDamage = Math.max(1, Math.round(baseValue * spell.damageMod));
+    if (isEnemyCrit) {
+      rawDamage = Math.round(rawDamage * 1.4);
+    }
 
     let dodgeRate = this.player.agi * 0.06;
     const setBonuses =
