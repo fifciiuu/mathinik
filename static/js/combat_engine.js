@@ -1,0 +1,912 @@
+class CombatEngine {
+  constructor(options = {}) {
+    this.mathEngine =
+      options.mathEngine ||
+      (typeof MathEngine !== "undefined" ? new MathEngine() : null);
+    this.sfx =
+      options.sfx || (typeof SfxSynth !== "undefined" ? new SfxSynth() : null);
+    this.isSync = !!options.isSync;
+
+    this.floor = 1;
+    this.realm = options.realm || "OVERWORLD";
+    this.tier = options.tier || "EASY";
+
+    this.player = {
+      name: "Player",
+      major: options.major || "CRAMMER",
+      maxHp: 100,
+      hp: 100,
+      atk: 15,
+      agi: 0,
+      spd: 100,
+      shield: 0,
+      currentAv: 0,
+      combo: 0,
+      maxCombo: 0,
+      fastSolvesCount: 0,
+      totalSolvesCount: 0,
+      statuses: [],
+      ownedPerks: [],
+      activeVerbs: {
+        rerollCharges: 0,
+        autoSolveCharges: 0,
+      },
+    };
+
+    this.enemy = null;
+    this.currentProblem = null;
+    this.problemStartTime = null;
+    this.turnTimerId = null;
+    this.remainingTurnSeconds = 0;
+    this.state = "IDLE";
+
+    this.onStateChange = options.onStateChange || (() => {});
+    this.onCombatLog = options.onCombatLog || (() => {});
+    this.onDamageText = options.onDamageText || (() => {});
+    this.onDraftPrompt = options.onDraftPrompt || (() => {});
+    this.onVictory = options.onVictory || (() => {});
+    this.onDefeat = options.onDefeat || (() => {});
+    this.onPlayerSpellCast = options.onPlayerSpellCast || (() => {});
+    this.onEnemySpellCast = options.onEnemySpellCast || (() => {});
+    this.onEnemyEquationRevealed =
+      options.onEnemyEquationRevealed || (() => {});
+    this.onProblemReady = options.onProblemReady || (() => {});
+  }
+
+  calculateBaseAv(spd) {
+    const safeSpd = Math.max(10, spd);
+    return 10000 / safeSpd;
+  }
+
+  initPlayerMajor(majorKey) {
+    this.player.major = majorKey || "CRAMMER";
+    if (majorKey === "CS") {
+      this.player.maxHp = 90;
+      this.player.hp = 90;
+      this.player.atk = 16;
+      this.player.spd = 110;
+    } else if (majorKey === "ENG") {
+      this.player.maxHp = 110;
+      this.player.hp = 110;
+      this.player.atk = 17;
+      this.player.spd = 90;
+    } else if (majorKey === "ACCT") {
+      this.player.maxHp = 100;
+      this.player.hp = 100;
+      this.player.atk = 14;
+      this.player.spd = 105;
+    } else {
+      this.player.maxHp = 100;
+      this.player.hp = 100;
+      this.player.atk = 15;
+      this.player.spd = 100;
+    }
+  }
+
+  startBattle(enemyTemplateKey) {
+    const catalog =
+      typeof ENEMIES_CATALOG !== "undefined" ? ENEMIES_CATALOG : {};
+    let template = catalog[enemyTemplateKey];
+
+    if (!template) {
+      const keys = Object.keys(catalog);
+      template = catalog[keys[0]];
+    }
+
+    this.enemy = {
+      id: template.id,
+      name: template.name,
+      realm: template.realm,
+      tier: template.tier,
+      isBoss: !!template.isBoss,
+      isMiniBoss: !!template.isMiniBoss,
+      maxHp: template.hp,
+      hp: template.hp,
+      atk: template.atk,
+      spd: template.spd,
+      shield: 0,
+      currentAv: 0,
+      assetKey: template.assetKey,
+      intentsPool: template.intents,
+      currentIntent: null,
+      statuses: [],
+    };
+
+    this.player.currentAv = this.calculateBaseAv(this.player.spd);
+    this.enemy.currentAv = this.calculateBaseAv(this.enemy.spd) + 12;
+    this.player.shield = 0;
+
+    const setBonuses =
+      typeof PerkDraftingManager !== "undefined"
+        ? PerkDraftingManager.getActiveSetBonuses(this.player.ownedPerks)
+        : [];
+
+    setBonuses.forEach((b) => {
+      if (b.bonus.type === "BATTLE_START_SHIELD") {
+        this.player.shield += b.bonus.value;
+      }
+    });
+
+    this.rollEnemyIntent();
+    this.state = "IN_COMBAT";
+    this.log(`Battle started against ${this.enemy.name}!`);
+    this.notifyState();
+    this.stepTimeline();
+  }
+
+  rollEnemyIntent() {
+    if (
+      !this.enemy ||
+      !this.enemy.intentsPool ||
+      this.enemy.intentsPool.length === 0
+    ) {
+      return;
+    }
+    const pool = this.enemy.intentsPool;
+    this.enemy.currentIntent = pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  stepTimeline() {
+    if (this.state !== "IN_COMBAT" || !this.enemy) {
+      return;
+    }
+
+    if (this.player.hp <= 0) {
+      this.handleDefeat();
+      return;
+    }
+    if (this.enemy.hp <= 0) {
+      this.handleVictory();
+      return;
+    }
+
+    const minAv = Math.min(this.player.currentAv, this.enemy.currentAv);
+    if (minAv > 0) {
+      this.player.currentAv = Math.max(0, this.player.currentAv - minAv);
+      this.enemy.currentAv = Math.max(0, this.enemy.currentAv - minAv);
+    }
+
+    this.notifyState();
+
+    if (this.player.currentAv <= this.enemy.currentAv) {
+      this.startPlayerTurn();
+    } else {
+      if (this.isSync) {
+        this.executeEnemyTurn();
+      } else {
+        setTimeout(() => {
+          this.executeEnemyTurn();
+        }, 700);
+      }
+    }
+  }
+
+  startPlayerTurn() {
+    this.state = "PLAYER_TURN";
+    this.processStatuses(this.player, "Player");
+
+    if (this.player.hp <= 0) {
+      this.handleDefeat();
+      return;
+    }
+
+    this.currentProblem = this.mathEngine.generateProblem(
+      this.tier,
+      this.realm,
+    );
+
+    if (this.currentProblem.isSpike) {
+      if (this.sfx) this.sfx.playSpikeWarning();
+      this.log("Spike Question alert: Bonus damage and heightened intensity!");
+    }
+
+    this.remainingTurnSeconds = this.currentProblem.timeLimit;
+    this.problemStartTime = Date.now();
+
+    this.notifyState();
+
+    if (this.isSync) {
+      this.startTurnCountdown();
+    } else {
+      if (this.onProblemReady) {
+        this.onProblemReady({
+          problem: this.currentProblem,
+          typewriterMs: 700,
+        });
+      }
+      setTimeout(() => {
+        if (this.state === "PLAYER_TURN" && this.currentProblem) {
+          this.problemStartTime = Date.now();
+          this.startTurnCountdown();
+        }
+      }, 700);
+    }
+  }
+
+  startTurnCountdown() {
+    this.clearTurnCountdown();
+    this.turnTimerId = setInterval(() => {
+      if (this.state !== "PLAYER_TURN") {
+        this.clearTurnCountdown();
+        return;
+      }
+      this.remainingTurnSeconds -= 1;
+      this.notifyState();
+
+      if (this.remainingTurnSeconds <= 0) {
+        this.clearTurnCountdown();
+        this.handleTurnTimeout();
+      }
+    }, 1000);
+  }
+
+  clearTurnCountdown() {
+    if (this.turnTimerId) {
+      clearInterval(this.turnTimerId);
+      this.turnTimerId = null;
+    }
+  }
+
+  submitAnswer(rawInput) {
+    if (this.state !== "PLAYER_TURN" || !this.currentProblem) {
+      return null;
+    }
+    this.clearTurnCountdown();
+
+    const elapsedSeconds = (Date.now() - this.problemStartTime) / 1000;
+    let windowMod = 0;
+    if (this.player.major === "CS") {
+      windowMod += 0.03;
+    } else if (this.player.major === "ENG") {
+      windowMod -= 0.02;
+    }
+
+    const evaluation = this.mathEngine.evaluateSubmission({
+      problem: this.currentProblem,
+      rawInput: rawInput,
+      elapsedSeconds: elapsedSeconds,
+      fastSolveWindowModifier: windowMod,
+    });
+
+    if (evaluation.correct) {
+      this.handleCorrectAnswer(evaluation);
+    } else {
+      this.handleWrongAnswer(evaluation);
+    }
+
+    return evaluation;
+  }
+
+  handleCorrectAnswer(evalResult) {
+    this.player.combo += 1;
+    if (this.player.combo > this.player.maxCombo) {
+      this.player.maxCombo = this.player.combo;
+    }
+    this.player.totalSolvesCount += 1;
+
+    let baseDamage = this.player.atk;
+    const comboMultiplier = 1.0 + Math.min(10, this.player.combo - 1) * 0.1;
+    let finalDamage = Math.round(
+      baseDamage * comboMultiplier * evalResult.scoreMultiplier,
+    );
+
+    if (this.hasPerk("legendary_all_nighter")) {
+      finalDamage = Math.round(finalDamage * 1.5);
+    }
+
+    const setBonuses =
+      typeof PerkDraftingManager !== "undefined"
+        ? PerkDraftingManager.getActiveSetBonuses(this.player.ownedPerks)
+        : [];
+
+    setBonuses.forEach((b) => {
+      if (
+        b.bonus.type === "CRISIS_DAMAGE" &&
+        this.player.hp / this.player.maxHp <= 0.4
+      ) {
+        finalDamage = Math.round(finalDamage * (1 + b.bonus.value));
+      }
+      if (b.bonus.type === "SOLVE_HEAL") {
+        this.healPlayer(b.bonus.value);
+      }
+    });
+
+    if (evalResult.isFastSolve) {
+      this.player.fastSolvesCount += 1;
+      this.player.agi = Math.min(5, this.player.agi + 1);
+
+      if (this.sfx) this.sfx.playFastSolve();
+      this.log(
+        `Fast Solve: Critical Hit deals ${finalDamage} damage! Combo: x${this.player.combo}!`,
+      );
+      this.onDamageText(finalDamage, true, "enemy");
+
+      let advancePct = evalResult.actionAdvancePercent;
+      if (this.hasPerk("overclock_core")) {
+        advancePct *= 2;
+      }
+      setBonuses.forEach((b) => {
+        if (b.bonus.type === "EXTRA_ACTION_ADVANCE") {
+          advancePct += b.bonus.value;
+        }
+      });
+
+      this.applyActionAdvance(this.player, advancePct);
+
+      if (this.hasPerk("scholar_spectacles")) {
+        this.player.shield += 12;
+        this.log("Prism Spectacles: +12 temporary Shield.");
+      }
+      if (this.hasPerk("overclock_bypass")) {
+        const leech = Math.round(finalDamage * 0.15);
+        this.healPlayer(leech);
+        this.log(`Buffer Bypass Lifesteal: Restored ${leech} HP.`);
+      }
+    } else {
+      if (this.sfx) this.sfx.playCorrect(this.player.combo);
+      this.log(
+        `Correct Answer: Dealt ${finalDamage} damage. Combo: x${this.player.combo}.`,
+      );
+      this.onDamageText(finalDamage, false, "enemy");
+    }
+
+    this.onPlayerSpellCast({
+      equation: `${this.currentProblem.prompt} = ${this.currentProblem.correctAnswer}`,
+      isCrit: evalResult.isFastSolve,
+      damage: finalDamage,
+      major: this.major,
+    });
+
+    this.applyDamageTo(this.enemy, finalDamage);
+
+    const baseInterval = this.calculateBaseAv(this.player.spd);
+    this.player.currentAv += baseInterval;
+
+    if (this.isSync) {
+      this.finishPlayerTurn();
+    } else {
+      setTimeout(() => {
+        this.finishPlayerTurn();
+      }, 500);
+    }
+  }
+
+  handleWrongAnswer(evalResult) {
+    if (this.sfx) this.sfx.playWrong();
+    this.log(
+      `Mistake on ${this.currentProblem.prompt}. Action lost. Combo and Agility reset.`,
+    );
+    this.onDamageText("MISS", false, "enemy");
+
+    this.player.combo = 0;
+    this.player.agi = 0;
+
+    if (this.hasPerk("legendary_euler") && !this.eulerUsed) {
+      this.eulerUsed = true;
+      const shieldGrant = Math.round(this.player.atk * 1.5);
+      this.player.shield += shieldGrant;
+      this.log(
+        `Euler's Identity Shield absorbed mistake: Gained ${shieldGrant} Shield.`,
+      );
+    }
+
+    const baseInterval = this.calculateBaseAv(this.player.spd);
+    this.player.currentAv += baseInterval;
+
+    if (this.isSync) {
+      this.finishPlayerTurn();
+    } else {
+      setTimeout(() => {
+        this.finishPlayerTurn();
+      }, 500);
+    }
+  }
+
+  handleTurnTimeout() {
+    if (this.state !== "PLAYER_TURN") return;
+    if (this.sfx) this.sfx.playWrong();
+    this.log(
+      `Time expired on ${this.currentProblem ? this.currentProblem.prompt : "question"}. Action lost.`,
+    );
+    this.onDamageText("TIMEOUT", false, "player");
+
+    this.player.combo = 0;
+    this.player.agi = 0;
+
+    const baseInterval = this.calculateBaseAv(this.player.spd);
+    this.player.currentAv += baseInterval;
+
+    if (this.isSync) {
+      this.finishPlayerTurn();
+    } else {
+      setTimeout(() => {
+        this.finishPlayerTurn();
+      }, 500);
+    }
+  }
+
+  finishPlayerTurn() {
+    this.currentProblem = null;
+    this.clearTurnCountdown();
+    this.state = "IN_COMBAT";
+    this.notifyState();
+
+    if (this.enemy.hp <= 0) {
+      this.handleVictory();
+    } else {
+      this.stepTimeline();
+    }
+  }
+
+  executeEnemyTurn() {
+    if (this.state !== "IN_COMBAT" || !this.enemy || this.enemy.hp <= 0) {
+      return;
+    }
+
+    this.processStatuses(this.enemy, this.enemy.name);
+    if (this.enemy.hp <= 0) {
+      this.handleVictory();
+      return;
+    }
+
+    const intent = this.enemy.currentIntent;
+    if (!intent) {
+      this.finishEnemyTurn();
+      return;
+    }
+
+    const spell = this.generateEnemyEquationSpell();
+
+    if (this.onEnemyEquationRevealed) {
+      this.onEnemyEquationRevealed({
+        enemyName: this.enemy.name,
+        assetKey: this.enemy.assetKey,
+        equation: spell.text,
+        isBlunder: spell.isBlunder,
+        duration: 1500,
+        intent: intent,
+      });
+    }
+
+    if (this.isSync) {
+      this.resolveEnemyIntent(intent, spell);
+      this.finishEnemyTurn();
+    } else {
+      setTimeout(() => {
+        if (this.enemy && this.enemy.hp > 0 && this.player.hp > 0) {
+          this.resolveEnemyIntent(intent, spell);
+          setTimeout(() => {
+            this.finishEnemyTurn();
+          }, 450);
+        }
+      }, 1500);
+    }
+  }
+
+  finishEnemyTurn() {
+    if (!this.enemy) return;
+    const baseInterval = this.calculateBaseAv(this.enemy.spd);
+    this.enemy.currentAv += baseInterval;
+
+    this.rollEnemyIntent();
+    this.notifyState();
+
+    if (this.player.hp <= 0) {
+      this.handleDefeat();
+    } else {
+      this.stepTimeline();
+    }
+  }
+
+  generateEnemyEquationSpell() {
+    let blunderChance = 0.35;
+    if (this.enemy.isBoss) {
+      blunderChance = 0.02;
+    } else if (this.enemy.isMiniBoss) {
+      blunderChance = 0.08;
+    } else if (this.enemy.tier === "MEDIUM") {
+      blunderChance = 0.18;
+    }
+
+    const isBlunder = Math.random() < blunderChance;
+    const a = Math.floor(Math.random() * 12) + 2;
+    const b = Math.floor(Math.random() * 9) + 2;
+    const ops = ["+", "×", "-"];
+    const op = ops[Math.floor(Math.random() * ops.length)];
+
+    let correctVal = 0;
+    if (op === "+") correctVal = a + b;
+    else if (op === "×") correctVal = a * b;
+    else correctVal = Math.max(0, a - b);
+
+    if (isBlunder) {
+      const offset =
+        Math.random() > 0.5
+          ? Math.floor(Math.random() * 4) + 1
+          : -(Math.floor(Math.random() * 3) + 1);
+      const wrongVal = Math.max(0, correctVal + offset);
+      return {
+        text: `${a} ${op} ${b} = ${wrongVal}?!`,
+        isBlunder: true,
+        damageMod: 0.35,
+      };
+    }
+
+    return {
+      text: `${a} ${op} ${b} = ${correctVal}!`,
+      isBlunder: false,
+      damageMod: 1.0,
+    };
+  }
+
+  resolveEnemyIntent(intent, precomputedSpell) {
+    if (intent.type === "SHIELD") {
+      this.enemy.shield += intent.value;
+      this.log(
+        `${this.enemy.name} used ${intent.label} and gained ${intent.value} Shield.`,
+      );
+      return;
+    }
+
+    if (intent.type === "DEBUFF_SLOW") {
+      this.applyActionDelay(this.player, intent.value);
+      this.log(
+        `${this.enemy.name} used ${intent.label}: Delayed player action by ${intent.value} AV.`,
+      );
+      return;
+    }
+
+    if (intent.type === "DEBUFF_POISON") {
+      this.applyStatus(this.player, {
+        type: "POISON",
+        value: intent.value,
+        duration: intent.duration || 3,
+      });
+      this.log(
+        `${this.enemy.name} used ${intent.label}: Inflicted Poison on player.`,
+      );
+      return;
+    }
+
+    const spell = precomputedSpell || this.generateEnemyEquationSpell();
+    const isEnemyCrit = !spell.isBlunder && Math.random() < 0.15;
+    let baseValue = intent.value || this.enemy.atk;
+    let rawDamage = Math.max(1, Math.round(baseValue * spell.damageMod));
+    if (isEnemyCrit) {
+      rawDamage = Math.round(rawDamage * 1.4);
+    }
+
+    this.onEnemySpellCast({
+      enemyName: this.enemy.name,
+      assetKey: this.enemy.assetKey,
+      equation: spell.text,
+      isBlunder: spell.isBlunder,
+      isCrit: isEnemyCrit,
+      label: intent.label,
+    });
+
+    let dodgeRate = this.player.agi * 0.06;
+    const setBonuses =
+      typeof PerkDraftingManager !== "undefined"
+        ? PerkDraftingManager.getActiveSetBonuses(this.player.ownedPerks)
+        : [];
+
+    setBonuses.forEach((b) => {
+      if (b.bonus.type === "EXTRA_AGI_DODGE") {
+        dodgeRate += this.player.agi * b.bonus.value;
+      }
+    });
+
+    dodgeRate = Math.min(0.4, dodgeRate);
+
+    if (Math.random() < dodgeRate) {
+      if (this.sfx) this.sfx.playDodge();
+      this.log(`Dodged: ${this.enemy.name}'s ${intent.label} missed cleanly!`);
+      this.onDamageText("DODGE!", true, "player");
+
+      if (this.hasPerk("crammer_eraser")) {
+        this.healPlayer(10);
+        this.log("Correction Tape: Restored 10 HP on dodge.");
+      }
+      return;
+    }
+
+    if (spell.isBlunder) {
+      this.log(
+        `${this.enemy.name} miscalculated ("${spell.text}")! Weak spell dealt only ${rawDamage} damage.`,
+      );
+    } else if (isEnemyCrit) {
+      this.log(
+        `CRITICAL HIT! ${this.enemy.name} perfectly solved ("${spell.text}") dealing ${rawDamage} heavy damage!`,
+      );
+    } else {
+      this.log(
+        `${this.enemy.name} solved ("${spell.text}") dealing ${rawDamage} damage!`,
+      );
+    }
+
+    if (this.sfx) {
+      this.sfx.playEnemyAttack();
+      this.sfx.playPlayerHurt();
+    }
+    this.onDamageText(rawDamage, isEnemyCrit, "player");
+
+    this.applyDamageTo(this.player, rawDamage);
+
+    if (intent.debuff === "SLOW") {
+      this.applyActionDelay(this.player, intent.debuffVal || 20);
+      this.log(
+        `Strict grading delayed player action by ${intent.debuffVal || 20} AV.`,
+      );
+    }
+    if (intent.type === "ATTACK_POISON") {
+      this.applyStatus(this.player, {
+        type: "POISON",
+        value: intent.debuffVal || 8,
+        duration: intent.duration || 2,
+      });
+    }
+  }
+
+  applyDamageTo(target, amount) {
+    let unblocked = amount;
+    if (target.shield > 0) {
+      if (target.shield >= unblocked) {
+        target.shield -= unblocked;
+        unblocked = 0;
+      } else {
+        unblocked -= target.shield;
+        target.shield = 0;
+      }
+    }
+
+    if (unblocked > 0) {
+      target.hp = Math.max(0, target.hp - unblocked);
+    }
+  }
+
+  healPlayer(amount) {
+    this.player.hp = Math.min(this.player.maxHp, this.player.hp + amount);
+  }
+
+  applyActionAdvance(target, percent) {
+    const baseInterval = this.calculateBaseAv(target.spd);
+    const reduction = baseInterval * (percent / 100);
+    target.currentAv = Math.max(0, target.currentAv - reduction);
+  }
+
+  applyActionDelay(target, avAmount) {
+    target.currentAv += avAmount;
+  }
+
+  applyStatus(target, statusObj) {
+    target.statuses.push({ ...statusObj });
+  }
+
+  processStatuses(target, targetName) {
+    const remaining = [];
+    target.statuses.forEach((st) => {
+      if (st.type === "POISON") {
+        target.hp = Math.max(0, target.hp - st.value);
+        this.log(`${targetName} took ${st.value} Poison damage.`);
+        st.duration -= 1;
+        if (st.duration > 0) {
+          remaining.push(st);
+        }
+      } else {
+        remaining.push(st);
+      }
+    });
+    target.statuses = remaining;
+  }
+
+  useVerbReroll() {
+    if (
+      this.state !== "PLAYER_TURN" ||
+      this.player.activeVerbs.rerollCharges <= 0
+    ) {
+      return false;
+    }
+    this.player.activeVerbs.rerollCharges -= 1;
+    this.clearTurnCountdown();
+    this.currentProblem = this.mathEngine.generateProblem(
+      this.tier,
+      this.realm,
+    );
+    this.remainingTurnSeconds = this.currentProblem.timeLimit;
+    this.problemStartTime = Date.now();
+    this.log("Reroll used: Fresh equation generated.");
+    this.notifyState();
+    this.startTurnCountdown();
+    return true;
+  }
+
+  useVerbAutoSolve() {
+    if (
+      this.state !== "PLAYER_TURN" ||
+      this.player.activeVerbs.autoSolveCharges <= 0 ||
+      !this.currentProblem
+    ) {
+      return false;
+    }
+    this.player.activeVerbs.autoSolveCharges -= 1;
+    this.submitAnswer(this.currentProblem.correctAnswer);
+    this.log("Emergency Cheat Sheet: Problem auto-solved.");
+    return true;
+  }
+
+  hasPerk(perkId) {
+    return this.player.ownedPerks.includes(perkId);
+  }
+
+  addPerk(perkId) {
+    const catalog = typeof PERKS_CATALOG !== "undefined" ? PERKS_CATALOG : {};
+    const perk = catalog[perkId];
+    if (!perk) return;
+
+    this.player.ownedPerks.push(perkId);
+
+    if (perk.type === "FLAT_STAT") {
+      if (perk.stat === "atk") this.player.atk += perk.value;
+      if (perk.stat === "maxHp") {
+        this.player.maxHp += perk.value;
+        this.player.hp += perk.value;
+      }
+      if (perk.stat === "spd") this.player.spd += perk.value;
+    }
+
+    if (perk.type === "NEW_VERB") {
+      if (perk.verb === "REROLL")
+        this.player.activeVerbs.rerollCharges += perk.charges || 1;
+      if (perk.verb === "AUTO_SOLVE")
+        this.player.activeVerbs.autoSolveCharges += perk.charges || 1;
+    }
+
+    if (perkId === "legendary_all_nighter") {
+      this.player.spd += 25;
+    }
+
+    const setBonuses =
+      typeof PerkDraftingManager !== "undefined"
+        ? PerkDraftingManager.getActiveSetBonuses(this.player.ownedPerks)
+        : [];
+
+    setBonuses.forEach((b) => {
+      if (b.bonus.type === "STAT_SPD") {
+        this.player.spd += b.bonus.value;
+      }
+    });
+
+    this.log(`Acquired ${perk.name}! ${perk.desc}`);
+    this.notifyState();
+  }
+
+  handleVictory() {
+    this.state = "VICTORY";
+    this.clearTurnCountdown();
+    if (this.sfx) this.sfx.playVictory();
+    this.log(`Victory on Floor ${this.floor}! ${this.enemy.name} defeated.`);
+
+    if (this.hasPerk("legendary_all_nighter")) {
+      this.log(
+        "All-Nighter Marathon: Health persistence active (+50% DMG, +25 SPD).",
+      );
+    } else {
+      this.player.hp = this.player.maxHp;
+      this.log("Floor cleared: Health fully restored to maximum!");
+      this.onDamageText("+FULL HP", false, "player");
+    }
+
+    const draftChoices =
+      typeof PerkDraftingManager !== "undefined"
+        ? PerkDraftingManager.generateDraftPool(
+            this.player.ownedPerks,
+            this.floor,
+            this.enemy.isBoss,
+          )
+        : [];
+
+    this.onDraftPrompt(draftChoices, (selectedPerkId) => {
+      if (selectedPerkId) {
+        this.addPerk(selectedPerkId);
+      }
+      this.advanceFloor();
+    });
+
+    this.notifyState();
+  }
+
+  advanceFloor() {
+    this.floor += 1;
+    if (this.floor >= 8) {
+      this.tier = "NIGHTMARE";
+    } else if (this.floor >= 5) {
+      this.tier = "HARD";
+    } else if (this.floor >= 3) {
+      this.tier = "MEDIUM";
+    } else {
+      this.tier = "EASY";
+    }
+
+    if (!this.hasPerk("legendary_all_nighter")) {
+      this.player.hp = this.player.maxHp;
+    }
+
+    const nextEnemyKey = this.selectEnemyForFloor(this.floor, this.realm);
+    this.startBattle(nextEnemyKey);
+  }
+
+  selectEnemyForFloor(floor, realm) {
+    if (floor === 10)
+      return realm === "NETHERCORE" ? "boss_tesla" : "boss_newton";
+    if (floor === 20)
+      return realm === "NETHERCORE" ? "boss_turing" : "boss_einstein";
+    if (floor === 5) return "pop_quiz_terror";
+    if (floor === 7)
+      return realm === "NETHERCORE" ? "thesis_panelist" : "department_chair";
+
+    if (realm === "NETHERCORE") {
+      const netherList = ["robot_ta", "stressed_crammer", "thesis_panelist"];
+      return netherList[(floor - 1) % netherList.length];
+    }
+
+    const overList = ["slacker_jock", "stressed_crammer", "honor_gatekeeper"];
+    return overList[(floor - 1) % overList.length];
+  }
+
+  handleDefeat() {
+    this.state = "DEFEAT";
+    this.clearTurnCountdown();
+    if (this.sfx) this.sfx.playDefeat();
+    this.log(`Defeat on Floor ${this.floor}. Academic probation enforced.`);
+    this.notifyState();
+    this.onDefeat({
+      floor: this.floor,
+      maxCombo: this.player.maxCombo,
+      fastSolves: this.player.fastSolvesCount,
+      totalSolves: this.player.totalSolvesCount,
+    });
+  }
+
+  log(msg) {
+    this.onCombatLog(msg);
+  }
+
+  notifyState() {
+    this.onStateChange({
+      state: this.state,
+      floor: this.floor,
+      realm: this.realm,
+      tier: this.tier,
+      player: { ...this.player },
+      enemy: this.enemy ? { ...this.enemy } : null,
+      currentProblem: this.currentProblem,
+      remainingTurnSeconds: this.remainingTurnSeconds,
+      avTimeline: this.getAvTimelineData(),
+    });
+  }
+
+  getAvTimelineData() {
+    if (!this.enemy) return [];
+    return [
+      {
+        id: "player",
+        name: this.player.name,
+        av: Math.round(this.player.currentAv),
+        isPlayer: true,
+      },
+      {
+        id: "enemy",
+        name: this.enemy.name,
+        av: Math.round(this.enemy.currentAv),
+        isPlayer: false,
+      },
+    ].sort((a, b) => a.av - b.av);
+  }
+}
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = CombatEngine;
+} else if (typeof window !== "undefined") {
+  window.CombatEngine = CombatEngine;
+}
