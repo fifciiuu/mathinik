@@ -299,8 +299,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function updateTimelineFit() {
     if (!dom.avTrack) return 8;
-    const h = dom.avTrack.clientHeight || 450;
-    const count = Math.max(4, Math.floor((h - 4) / 40));
+    const h = dom.avTrack.clientHeight || 490;
+    const count = Math.max(6, Math.floor((h - 8 + 4) / 46));
     if (combatEngine) {
       combatEngine.timelineTurnCount = count;
     }
@@ -311,7 +311,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const unitEl = document.createElement("div");
     const isPlayer = unit.isPlayer;
     unitEl.className = `av-unit ${isPlayer ? "unit-player" : "unit-enemy"}`;
-    unitEl.setAttribute("data-uid", unit.uid || (isPlayer ? "player" : "enemy"));
+    unitEl.setAttribute(
+      "data-uid",
+      unit.uid || (isPlayer ? "player" : "enemy"),
+    );
 
     if (isFirst) {
       unitEl.classList.add("active-turn");
@@ -329,7 +332,10 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function updateTimelineUnitElement(el, unit, isFirst) {
-    el.setAttribute("data-uid", unit.uid || (unit.isPlayer ? "player" : "enemy"));
+    el.setAttribute(
+      "data-uid",
+      unit.uid || (unit.isPlayer ? "player" : "enemy"),
+    );
     if (isFirst) {
       el.classList.add("active-turn");
     } else {
@@ -341,9 +347,6 @@ document.addEventListener("DOMContentLoaded", () => {
       const nextText = `${unit.av} AV`;
       if (valEl.textContent !== nextText) {
         valEl.textContent = nextText;
-        valEl.classList.remove("av-val-flash");
-        void valEl.offsetWidth;
-        valEl.classList.add("av-val-flash");
       }
     }
 
@@ -386,14 +389,28 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
+    const isSameSequence =
+      existingNodes.length === timeline.length &&
+      timeline.every(
+        (unit, idx) => existingNodes[idx].getAttribute("data-uid") === unit.uid,
+      );
+
+    if (isSameSequence) {
+      timeline.forEach((unit, idx) => {
+        updateTimelineUnitElement(existingNodes[idx], unit, idx === 0);
+      });
+      return;
+    }
+
     const trackRect = dom.avTrack.getBoundingClientRect();
     const oldCards = new Map();
-    existingNodes.forEach((el) => {
+    existingNodes.forEach((el, idx) => {
       const uid = el.getAttribute("data-uid");
       if (uid) {
         const rect = el.getBoundingClientRect();
         oldCards.set(uid, {
           el: el,
+          slotIndex: idx,
           visualTop: rect.top - trackRect.top,
           layoutTop: el.offsetTop,
         });
@@ -418,7 +435,7 @@ document.addEventListener("DOMContentLoaded", () => {
           if (el.parentNode === dom.avTrack) {
             el.remove();
           }
-        }, 320);
+        }, 300);
       }
     });
 
@@ -440,19 +457,20 @@ document.addEventListener("DOMContentLoaded", () => {
 
     dom.avTrack.appendChild(fragment);
 
+    const newTrackRect = dom.avTrack.getBoundingClientRect();
     const animationEntries = [];
 
     activeElements.forEach(({ el, unit, isNew }) => {
       if (isNew) {
         el.style.transition = "none";
         el.style.opacity = "0";
-        el.style.transform = "translateY(28px) scale(0.95)";
+        el.style.transform = "translateY(18px)";
         animationEntries.push({ el, type: "enter" });
       } else {
         const oldPos = oldCards.get(unit.uid);
-        const oldVisualTop = oldPos ? oldPos.visualTop : el.offsetTop;
-        const newTop = el.offsetTop;
-        const deltaY = oldVisualTop - newTop;
+        const newRect = el.getBoundingClientRect();
+        const newVisualTop = newRect.top - newTrackRect.top;
+        const deltaY = oldPos ? oldPos.visualTop - newVisualTop : 0;
 
         if (Math.abs(deltaY) > 1) {
           el.style.transition = "none";
@@ -481,12 +499,12 @@ document.addEventListener("DOMContentLoaded", () => {
       animationEntries.forEach(({ el, type }) => {
         if (type === "enter") {
           el.style.transition =
-            "transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.28s ease";
+            "transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease";
           el.style.opacity = "1";
-          el.style.transform = "translateY(0) scale(1)";
+          el.style.transform = "translateY(0)";
         } else if (type === "move") {
           el.style.transition =
-            "transform 0.42s cubic-bezier(0.2, 0.85, 0.25, 1), box-shadow 0.35s ease";
+            "transform 0.4s cubic-bezier(0.2, 0.85, 0.25, 1), box-shadow 0.3s ease";
           el.style.transform = "translateY(0)";
         }
       });
@@ -499,7 +517,7 @@ document.addEventListener("DOMContentLoaded", () => {
         el.style.zIndex = "";
         el.classList.remove("unit-overtaking", "unit-delayed");
       });
-    }, 450);
+    }, 420);
   }
 
   function handleProblemReady(payload) {
