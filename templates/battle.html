@@ -187,10 +187,43 @@
           style="display: flex; gap: 3px; margin-top: 2px"
         ></div>
       </div>
+
+      <div class="enemy-intel-tooltip" id="enemyIntelTooltip">
+        <div class="intel-header">
+          <div>
+            <div class="intel-title" id="intelEnemyName">Enemy Intel</div>
+            <div class="intel-realm-tier" id="intelEnemyMeta">Overworld • Easy</div>
+          </div>
+          <span class="intel-badge" id="intelEnemyTierBadge">EASY</span>
+        </div>
+        <div class="intel-active-threat">
+          <div class="intel-section-label">ACTIVE INTENT</div>
+          <div class="intel-intent-row">
+            <span class="intel-intent-pill" id="intelIntentPill">ATTACK</span>
+            <span class="intel-intent-name" id="intelIntentName">Preparing...</span>
+          </div>
+          <div class="intel-intent-desc" id="intelIntentDesc">Evaluating tactical equations...</div>
+        </div>
+        <div class="intel-section-label">ARSENAL / ABILITY DECK</div>
+        <div class="intel-abilities-list" id="intelAbilitiesList"></div>
+        <div class="intel-blunder-footer">
+          <span class="intel-blunder-icon">🎲</span>
+          <span id="intelBlunderText">Blunder Vulnerability: 25%</span>
+        </div>
+      </div>
     </div>
   </div>
 
-  <div class="combat-log-container" id="combatLogContainer"></div>
+  <div class="tactical-feed-wrapper" id="tacticalFeedWrapper">
+    <div class="tactical-feed-header">
+      <div class="tactical-header-title">
+        <span class="tactical-radar-dot"></span>
+        <span>TACTICAL COMBAT FEED</span>
+      </div>
+      <div class="tactical-feed-hint">Live Diagnostics</div>
+    </div>
+    <div class="combat-log-container" id="combatLogContainer"></div>
+  </div>
 </div>
 
 <div class="modal-backdrop" id="draftModal">

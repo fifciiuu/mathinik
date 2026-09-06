@@ -109,6 +109,15 @@ document.addEventListener("DOMContentLoaded", () => {
     btnScratchErase: document.getElementById("btnScratchErase"),
     btnScratchClear: document.getElementById("btnScratchClear"),
     btnSettings: document.getElementById("btnSettings"),
+    enemyIntelTooltip: document.getElementById("enemyIntelTooltip"),
+    intelEnemyName: document.getElementById("intelEnemyName"),
+    intelEnemyMeta: document.getElementById("intelEnemyMeta"),
+    intelEnemyTierBadge: document.getElementById("intelEnemyTierBadge"),
+    intelIntentPill: document.getElementById("intelIntentPill"),
+    intelIntentName: document.getElementById("intelIntentName"),
+    intelIntentDesc: document.getElementById("intelIntentDesc"),
+    intelAbilitiesList: document.getElementById("intelAbilitiesList"),
+    intelBlunderText: document.getElementById("intelBlunderText"),
   };
 
   let currentDraftCallback = null;
@@ -222,6 +231,7 @@ document.addEventListener("DOMContentLoaded", () => {
         dom.enemyIntentTag.textContent = `[!] ${enemy.currentIntent.label}`;
         dom.enemyIntentTag.title = enemy.currentIntent.desc || "";
       }
+      updateEnemyIntelTooltip(enemy);
     }
 
     if (data.currentProblem) {
@@ -628,11 +638,153 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  function updateEnemyIntelTooltip(enemy) {
+    if (!dom.enemyIntelTooltip || !enemy) return;
+
+    const catalog =
+      typeof ENEMIES_CATALOG !== "undefined" ? ENEMIES_CATALOG : {};
+    const catalogEntry = catalog[enemy.id] || null;
+
+    if (dom.intelEnemyName) {
+      dom.intelEnemyName.textContent = enemy.name;
+    }
+    if (dom.intelEnemyMeta) {
+      dom.intelEnemyMeta.textContent = `${enemy.realm || "OVERWORLD"} • ${enemy.tier || "EASY"}`;
+    }
+    if (dom.intelEnemyTierBadge) {
+      dom.intelEnemyTierBadge.textContent = enemy.tier || "EASY";
+    }
+
+    if (enemy.currentIntent) {
+      if (dom.intelIntentPill) {
+        dom.intelIntentPill.textContent = enemy.currentIntent.type || "ATTACK";
+      }
+      if (dom.intelIntentName) {
+        dom.intelIntentName.textContent = enemy.currentIntent.label || "Action";
+      }
+      if (dom.intelIntentDesc) {
+        dom.intelIntentDesc.textContent =
+          enemy.currentIntent.desc || "Executes standard maneuver.";
+      }
+    }
+
+    if (dom.intelAbilitiesList) {
+      dom.intelAbilitiesList.innerHTML = "";
+      const intents =
+        (catalogEntry && catalogEntry.intents) || enemy.intentsPool || [];
+      intents.forEach((it) => {
+        const row = document.createElement("div");
+        row.className = "intel-ability-item";
+        let typeClass = "type-attack";
+        if (it.type.includes("SHIELD")) {
+          typeClass = "type-shield";
+        } else if (it.type.includes("DEBUFF")) {
+          typeClass = "type-debuff";
+        }
+
+        row.innerHTML = `
+          <div class="intel-ability-top">
+            <span class="intel-ability-type-tag ${typeClass}">${it.type}</span>
+            <span class="intel-ability-name">${it.label}</span>
+          </div>
+          <div class="intel-ability-desc">${it.desc || ""}</div>
+        `;
+        dom.intelAbilitiesList.appendChild(row);
+      });
+    }
+
+    if (dom.intelBlunderText) {
+      let blunderRate = "35%";
+      if (enemy.isBoss) {
+        blunderRate = "2%";
+      } else if (enemy.isMiniBoss) {
+        blunderRate = "8%";
+      } else if (enemy.tier === "MEDIUM") {
+        blunderRate = "18%";
+      }
+      dom.intelBlunderText.textContent = `Blunder Vulnerability: ${blunderRate} (Chance to fumble equations)`;
+    }
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement("div");
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
   function addCombatLogEntry(msg) {
     const entry = document.createElement("div");
     entry.className = "log-entry";
-    entry.textContent = `> ${msg}`;
-    dom.combatLogContainer.prepend(entry);
+
+    let pillClass = "pill-system";
+    let pillText = "INFO";
+
+    if (msg.includes("Fast Solve") || msg.includes("Critical")) {
+      pillClass = "pill-crit";
+      pillText = "CRIT";
+      entry.classList.add("log-entry-crit");
+    } else if (
+      msg.includes("fumbled") ||
+      msg.includes("Mistake") ||
+      msg.includes("Time expired") ||
+      msg.includes("MISS") ||
+      msg.includes("TIMEOUT")
+    ) {
+      pillClass = "pill-blunder";
+      pillText = "BLUNDER";
+      entry.classList.add("log-entry-blunder");
+    } else if (
+      msg.includes("Shield") ||
+      msg.includes("gained") ||
+      msg.includes("Ward")
+    ) {
+      pillClass = "pill-shield";
+      pillText = "DEFENSE";
+      entry.classList.add("log-entry-shield");
+    } else if (
+      msg.includes("defeated") ||
+      msg.includes("VICTORY") ||
+      msg.includes("cleared")
+    ) {
+      pillClass = "pill-victory";
+      pillText = "VICTORY";
+      entry.classList.add("log-entry-victory");
+    } else if (
+      msg.includes("deals") ||
+      msg.includes("Normal Hit") ||
+      msg.includes("Solve:") ||
+      msg.includes("Cheat Sheet")
+    ) {
+      pillClass = "pill-player";
+      pillText = "PLAYER";
+      entry.classList.add("log-entry-player");
+    } else if (msg.includes("cast") || msg.includes("used")) {
+      pillClass = "pill-enemy";
+      pillText = "ENEMY";
+      entry.classList.add("log-entry-enemy");
+    }
+
+    const now = new Date();
+    const timeStr = `${String(now.getMinutes()).padStart(2, "0")}:${String(now.getSeconds()).padStart(2, "0")}`;
+
+    entry.innerHTML = `
+      <span class="log-time">${timeStr}</span>
+      <span class="log-pill ${pillClass}">${pillText}</span>
+      <span class="log-text">${escapeHtml(msg)}</span>
+    `;
+
+    if (dom.combatLogContainer) {
+      dom.combatLogContainer.prepend(entry);
+      if (dom.combatLogContainer.children) {
+        while (dom.combatLogContainer.children.length > 30) {
+          if (dom.combatLogContainer.lastElementChild) {
+            dom.combatLogContainer.lastElementChild.remove();
+          } else {
+            break;
+          }
+        }
+      }
+    }
   }
 
   function spawnDamageNumber(val, isCrit, targetSide) {
@@ -830,6 +982,19 @@ document.addEventListener("DOMContentLoaded", () => {
       closeModal(dom.scratchpadModal);
       dom.answerInput.focus();
     });
+
+    if (dom.enemyIntelTooltip) {
+      const targets = [dom.enemyCard, dom.enemyAvatarSlot, dom.enemyIntentTag];
+      targets.forEach((target) => {
+        if (!target) return;
+        target.addEventListener("mouseenter", () => {
+          dom.enemyIntelTooltip.classList.add("visible");
+        });
+        target.addEventListener("mouseleave", () => {
+          dom.enemyIntelTooltip.classList.remove("visible");
+        });
+      });
+    }
 
     dom.container.addEventListener("click", (e) => {
       const tag = e.target.tagName;
