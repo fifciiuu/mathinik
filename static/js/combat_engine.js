@@ -54,6 +54,9 @@ class CombatEngine {
     this.onPlayerBlunder = options.onPlayerBlunder || (() => {});
     this.onRoundTransition = options.onRoundTransition || ((cb) => cb());
     this.animationPacing = options.animationPacing || "full";
+    this.timelineTurnCount = options.timelineTurnCount || 8;
+    this.playerActionCount = 0;
+    this.enemyActionCount = 0;
   }
 
   setAnimationPacing(pacing) {
@@ -124,6 +127,8 @@ class CombatEngine {
     this.player.currentAv = this.calculateBaseAv(this.player.spd);
     this.enemy.currentAv = this.calculateBaseAv(this.enemy.spd) + 12;
     this.player.shield = 0;
+    this.playerActionCount = 0;
+    this.enemyActionCount = 0;
 
     const setBonuses =
       typeof PerkDraftingManager !== "undefined"
@@ -383,6 +388,7 @@ class CombatEngine {
 
     const baseInterval = this.calculateBaseAv(this.player.spd);
     this.player.currentAv += baseInterval;
+    this.playerActionCount++;
 
     const pacing = this.animationPacing || "full";
     const postTurnDelay =
@@ -419,6 +425,7 @@ class CombatEngine {
 
     const baseInterval = this.calculateBaseAv(this.player.spd);
     this.player.currentAv += baseInterval;
+    this.playerActionCount++;
 
     const pacing = this.animationPacing || "full";
     const postTurnDelay =
@@ -447,6 +454,7 @@ class CombatEngine {
 
     const baseInterval = this.calculateBaseAv(this.player.spd);
     this.player.currentAv += baseInterval;
+    this.playerActionCount++;
 
     const pacing = this.animationPacing || "full";
     const postTurnDelay =
@@ -538,6 +546,7 @@ class CombatEngine {
     if (!this.enemy) return;
     const baseInterval = this.calculateBaseAv(this.enemy.spd);
     this.enemy.currentAv += baseInterval;
+    this.enemyActionCount++;
 
     this.rollEnemyIntent();
     this.notifyState();
@@ -553,10 +562,21 @@ class CombatEngine {
     let blunderChance = 0.35;
     if (this.enemy.isBoss) {
       blunderChance = 0.02;
+      if (this.hasPerk("intimidation_prestige")) {
+        blunderChance += 0.08;
+      }
     } else if (this.enemy.isMiniBoss) {
       blunderChance = 0.08;
-    } else if (this.enemy.tier === "MEDIUM") {
-      blunderChance = 0.18;
+      if (this.hasPerk("intimidation_presence")) {
+        blunderChance += 0.1;
+      }
+    } else {
+      if (this.enemy.tier === "MEDIUM") {
+        blunderChance = 0.18;
+      }
+      if (this.hasPerk("intimidation_stare")) {
+        blunderChance += 0.1;
+      }
     }
 
     const isBlunder = Math.random() < blunderChance;
@@ -990,38 +1010,47 @@ class CombatEngine {
       enemy: this.enemy ? { ...this.enemy } : null,
       currentProblem: this.currentProblem,
       remainingTurnSeconds: this.remainingTurnSeconds,
-      avTimeline: this.getAvTimelineData(),
+      avTimeline: this.getAvTimelineData(this.timelineTurnCount),
     });
   }
 
-  getAvTimelineData(count = 6) {
+  getAvTimelineData(count) {
     if (!this.enemy) return [];
+    const limit = count || this.timelineTurnCount || 8;
     const timeline = [];
     const pInterval = this.calculateBaseAv(this.player.spd);
     const eInterval = this.calculateBaseAv(this.enemy.spd);
 
     let simPlayerAv = this.player.currentAv;
     let simEnemyAv = this.enemy.currentAv;
+    let pSeq = this.playerActionCount || 0;
+    let eSeq = this.enemyActionCount || 0;
 
-    for (let i = 0; i < count; i++) {
+    for (let i = 0; i < limit; i++) {
       if (simPlayerAv <= simEnemyAv) {
         timeline.push({
+          uid: `p_${pSeq}`,
           id: "player",
           name: this.player.name,
           av: Math.round(simPlayerAv),
           isPlayer: true,
+          actionIndex: pSeq,
           turnIndex: i,
         });
         simPlayerAv += pInterval;
+        pSeq++;
       } else {
         timeline.push({
+          uid: `e_${eSeq}`,
           id: "enemy",
           name: this.enemy.name,
           av: Math.round(simEnemyAv),
           isPlayer: false,
+          actionIndex: eSeq,
           turnIndex: i,
         });
         simEnemyAv += eInterval;
+        eSeq++;
       }
     }
     return timeline;

@@ -141,6 +141,10 @@ class GeometryFactory {
     const width = size;
     const height = Math.round(size * 1.36);
     const gradId = `char_grad_${Math.random().toString(36).substring(2, 8)}`;
+    const bodyGradId = `body_grad_${Math.random().toString(36).substring(2, 8)}`;
+    const skinGradId = `skin_grad_${Math.random().toString(36).substring(2, 8)}`;
+    const hairGradId = `hair_grad_${Math.random().toString(36).substring(2, 8)}`;
+    const trimGradId = `trim_grad_${Math.random().toString(36).substring(2, 8)}`;
     const wandGlowId = `wand_glow_${Math.random().toString(36).substring(2, 8)}`;
 
     let skinTone = "#fed7aa";
@@ -224,30 +228,49 @@ class GeometryFactory {
             <stop offset="50%" stop-color="${wandTipColor}" stop-opacity="0.5" />
             <stop offset="100%" stop-color="${wandTipColor}" stop-opacity="0" />
           </radialGradient>
+          <linearGradient id="${bodyGradId}" x1="15%" y1="0%" x2="85%" y2="100%">
+            <stop offset="0%" stop-color="${outfitColor}" stop-opacity="1" />
+            <stop offset="55%" stop-color="${outfitColor}" stop-opacity="0.95" />
+            <stop offset="100%" stop-color="#050914" stop-opacity="1" />
+          </linearGradient>
+          <radialGradient id="${skinGradId}" cx="38%" cy="32%" r="68%">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.32" />
+            <stop offset="45%" stop-color="${skinTone}" stop-opacity="1" />
+            <stop offset="100%" stop-color="${skinTone}" stop-opacity="0.78" />
+          </radialGradient>
+          <linearGradient id="${hairGradId}" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="${hairColor}" />
+            <stop offset="100%" stop-color="#060913" />
+          </linearGradient>
+          <linearGradient id="${trimGradId}" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.8" />
+            <stop offset="28%" stop-color="${outfitAccent}" />
+            <stop offset="100%" stop-color="${outfitAccent}" stop-opacity="0.85" />
+          </linearGradient>
         </defs>
         ${flipGroup}
           <ellipse cx="48" cy="130" rx="24" ry="4" fill="rgba(0,0,0,0.3)" />
 
-          <rect x="39" y="85" width="8" height="38" rx="3" fill="#1e293b" />
-          <rect x="49" y="85" width="8" height="38" rx="3" fill="#1e293b" />
-          <rect x="36" y="120" width="13" height="7" rx="3" fill="#0f172a" />
-          <rect x="47" y="120" width="13" height="7" rx="3" fill="#0f172a" />
+          <rect x="39" y="85" width="8" height="38" rx="3" fill="url(#${bodyGradId})" />
+          <rect x="49" y="85" width="8" height="38" rx="3" fill="url(#${bodyGradId})" />
+          <rect x="36" y="120" width="13" height="7" rx="3" fill="#0b101d" />
+          <rect x="47" y="120" width="13" height="7" rx="3" fill="#0b101d" />
 
-          <path d="M 33 48 L 63 48 L 59 86 L 37 86 Z" fill="${outfitColor}" />
-          <path d="M 45 48 L 51 48 L 49 68 L 47 68 Z" fill="${outfitAccent}" />
+          <path d="M 33 48 L 63 48 L 59 86 L 37 86 Z" fill="url(#${bodyGradId})" />
+          <path d="M 45 48 L 51 48 L 49 68 L 47 68 Z" fill="url(#${trimGradId})" />
 
           <path d="M 34 52 Q 26 64 29 74" stroke="${outfitColor}" stroke-width="7" stroke-linecap="round" fill="none" />
-          <circle cx="29" cy="75" r="3.5" fill="${skinTone}" />
+          <circle cx="29" cy="75" r="3.5" fill="url(#${skinGradId})" />
 
-          <circle cx="48" cy="30" r="14" fill="${skinTone}" />
+          <circle cx="48" cy="30" r="14" fill="url(#${skinGradId})" />
           ${faceDetails}
 
-          <path d="M 33 26 Q 48 14 63 26 C 60 18 55 16 48 16 C 41 16 36 18 33 26 Z" fill="${hairColor}" />
+          <path d="M 33 26 Q 48 14 63 26 C 60 18 55 16 48 16 C 41 16 36 18 33 26 Z" fill="url(#${hairGradId})" />
           ${headAccessory}
 
           <g class="character-wand-arm">
             <path d="M 60 52 Q 72 58 78 64" stroke="${outfitColor}" stroke-width="7" stroke-linecap="round" fill="none" />
-            <circle cx="79" cy="65" r="4" fill="${skinTone}" />
+            <circle cx="79" cy="65" r="4" fill="url(#${skinGradId})" />
 
             <line x1="72" y1="73" x2="96" y2="54" stroke="${wandShaftColor}" stroke-width="3" stroke-linecap="round" />
             <line x1="74" y1="71" x2="77" y2="69" stroke="#facc15" stroke-width="3.5" />

@@ -130,6 +130,10 @@ document.addEventListener("DOMContentLoaded", () => {
   buildAgiPips();
   initScratchpad();
   bindUiEvents();
+  updateTimelineFit();
+  window.addEventListener("resize", () => {
+    updateTimelineFit();
+  });
 
   combatEngine.startBattle(combatEngine.selectEnemyForFloor(1, config.realm));
 
@@ -293,29 +297,209 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  function updateTimelineFit() {
+    if (!dom.avTrack) return 8;
+    const h = dom.avTrack.clientHeight || 450;
+    const count = Math.max(4, Math.floor((h - 4) / 40));
+    if (combatEngine) {
+      combatEngine.timelineTurnCount = count;
+    }
+    return count;
+  }
+
+  function createTimelineUnitElement(unit, isFirst) {
+    const unitEl = document.createElement("div");
+    const isPlayer = unit.isPlayer;
+    unitEl.className = `av-unit ${isPlayer ? "unit-player" : "unit-enemy"}`;
+    unitEl.setAttribute("data-uid", unit.uid || (isPlayer ? "player" : "enemy"));
+
+    if (isFirst) {
+      unitEl.classList.add("active-turn");
+    }
+
+    const roleIcon = isPlayer ? "YOU" : "FOE";
+    unitEl.innerHTML = `
+      <div class="av-unit-top">
+        <span class="av-unit-badge">${roleIcon}</span>
+        <span class="av-unit-name" title="${escapeHtml(unit.name)}">${escapeHtml(unit.name)}</span>
+      </div>
+      <span class="av-unit-val">${unit.av} AV</span>
+    `;
+    return unitEl;
+  }
+
+  function updateTimelineUnitElement(el, unit, isFirst) {
+    el.setAttribute("data-uid", unit.uid || (unit.isPlayer ? "player" : "enemy"));
+    if (isFirst) {
+      el.classList.add("active-turn");
+    } else {
+      el.classList.remove("active-turn");
+    }
+
+    const valEl = el.querySelector(".av-unit-val");
+    if (valEl) {
+      const nextText = `${unit.av} AV`;
+      if (valEl.textContent !== nextText) {
+        valEl.textContent = nextText;
+        valEl.classList.remove("av-val-flash");
+        void valEl.offsetWidth;
+        valEl.classList.add("av-val-flash");
+      }
+    }
+
+    const nameEl = el.querySelector(".av-unit-name");
+    if (nameEl && nameEl.textContent !== unit.name) {
+      nameEl.textContent = unit.name;
+      nameEl.title = unit.name;
+    }
+  }
+
   function renderAvTimeline(timeline, currentState) {
-    dom.avTrack.innerHTML = "";
-    if (!timeline || timeline.length === 0) return;
+    if (!dom.avTrack) return;
+    if (!timeline || timeline.length === 0) {
+      dom.avTrack.innerHTML = "";
+      return;
+    }
+
+    const isAnimOff =
+      document.body &&
+      document.body.classList &&
+      typeof document.body.classList.contains === "function"
+        ? document.body.classList.contains("anim-off")
+        : false;
+    if (isAnimOff) {
+      dom.avTrack.innerHTML = "";
+      timeline.forEach((unit, idx) => {
+        dom.avTrack.appendChild(createTimelineUnitElement(unit, idx === 0));
+      });
+      return;
+    }
+
+    const existingNodes = Array.from(
+      dom.avTrack.querySelectorAll(".av-unit:not(.unit-pop-exit)"),
+    );
+
+    if (existingNodes.length === 0) {
+      timeline.forEach((unit, idx) => {
+        dom.avTrack.appendChild(createTimelineUnitElement(unit, idx === 0));
+      });
+      return;
+    }
+
+    const trackRect = dom.avTrack.getBoundingClientRect();
+    const oldCards = new Map();
+    existingNodes.forEach((el) => {
+      const uid = el.getAttribute("data-uid");
+      if (uid) {
+        const rect = el.getBoundingClientRect();
+        oldCards.set(uid, {
+          el: el,
+          visualTop: rect.top - trackRect.top,
+          layoutTop: el.offsetTop,
+        });
+      }
+    });
+
+    const newUids = new Set(timeline.map((u) => u.uid));
+
+    oldCards.forEach((card, uid) => {
+      if (!newUids.has(uid)) {
+        const el = card.el;
+        el.classList.remove("active-turn", "unit-overtaking", "unit-delayed");
+        el.style.position = "absolute";
+        el.style.top = `${card.layoutTop}px`;
+        el.style.left = "3px";
+        el.style.right = "3px";
+        el.style.width = "calc(100% - 6px)";
+        el.style.pointerEvents = "none";
+        el.style.zIndex = "1";
+        el.classList.add("unit-pop-exit");
+        setTimeout(() => {
+          if (el.parentNode === dom.avTrack) {
+            el.remove();
+          }
+        }, 320);
+      }
+    });
+
+    const fragment = document.createDocumentFragment();
+    const activeElements = [];
 
     timeline.forEach((unit, idx) => {
-      const unitEl = document.createElement("div");
-      const isPlayer = unit.isPlayer;
-      unitEl.className = `av-unit ${isPlayer ? "unit-player" : "unit-enemy"}`;
-
-      if (idx === 0) {
-        unitEl.classList.add("active-turn");
+      const existing = oldCards.get(unit.uid);
+      let el;
+      if (existing) {
+        el = existing.el;
+        updateTimelineUnitElement(el, unit, idx === 0);
+      } else {
+        el = createTimelineUnitElement(unit, idx === 0);
       }
-
-      const roleIcon = isPlayer ? "YOU" : "FOE";
-      unitEl.innerHTML = `
-        <div class="av-unit-top">
-          <span class="av-unit-badge">${roleIcon}</span>
-          <span class="av-unit-name" title="${unit.name}">${unit.name}</span>
-        </div>
-        <span class="av-unit-val">${unit.av} AV</span>
-      `;
-      dom.avTrack.appendChild(unitEl);
+      activeElements.push({ el, unit, isNew: !existing });
+      fragment.appendChild(el);
     });
+
+    dom.avTrack.appendChild(fragment);
+
+    const animationEntries = [];
+
+    activeElements.forEach(({ el, unit, isNew }) => {
+      if (isNew) {
+        el.style.transition = "none";
+        el.style.opacity = "0";
+        el.style.transform = "translateY(28px) scale(0.95)";
+        animationEntries.push({ el, type: "enter" });
+      } else {
+        const oldPos = oldCards.get(unit.uid);
+        const oldVisualTop = oldPos ? oldPos.visualTop : el.offsetTop;
+        const newTop = el.offsetTop;
+        const deltaY = oldVisualTop - newTop;
+
+        if (Math.abs(deltaY) > 1) {
+          el.style.transition = "none";
+          el.style.transform = `translateY(${deltaY}px)`;
+          if (deltaY > 0) {
+            el.style.zIndex = "12";
+            el.classList.add("unit-overtaking");
+            el.classList.remove("unit-delayed");
+          } else {
+            el.style.zIndex = "4";
+            el.classList.add("unit-delayed");
+            el.classList.remove("unit-overtaking");
+          }
+          animationEntries.push({ el, type: "move" });
+        } else {
+          el.style.transform = "translateY(0)";
+          el.style.zIndex = "2";
+          el.classList.remove("unit-overtaking", "unit-delayed");
+        }
+      }
+    });
+
+    void dom.avTrack.offsetHeight;
+
+    requestAnimationFrame(() => {
+      animationEntries.forEach(({ el, type }) => {
+        if (type === "enter") {
+          el.style.transition =
+            "transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.28s ease";
+          el.style.opacity = "1";
+          el.style.transform = "translateY(0) scale(1)";
+        } else if (type === "move") {
+          el.style.transition =
+            "transform 0.42s cubic-bezier(0.2, 0.85, 0.25, 1), box-shadow 0.35s ease";
+          el.style.transform = "translateY(0)";
+        }
+      });
+    });
+
+    setTimeout(() => {
+      activeElements.forEach(({ el }) => {
+        el.style.transition = "";
+        el.style.transform = "";
+        el.style.zIndex = "";
+        el.classList.remove("unit-overtaking", "unit-delayed");
+      });
+    }, 450);
   }
 
   function handleProblemReady(payload) {
@@ -717,15 +901,30 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     if (dom.intelBlunderText) {
-      let blunderRate = "35%";
+      let baseRate = 35;
+      let bonusRate = 0;
       if (enemy.isBoss) {
-        blunderRate = "2%";
+        baseRate = 2;
+        if (combatEngine && combatEngine.hasPerk("intimidation_prestige")) {
+          bonusRate = 8;
+        }
       } else if (enemy.isMiniBoss) {
-        blunderRate = "8%";
-      } else if (enemy.tier === "MEDIUM") {
-        blunderRate = "18%";
+        baseRate = 8;
+        if (combatEngine && combatEngine.hasPerk("intimidation_presence")) {
+          bonusRate = 10;
+        }
+      } else {
+        if (enemy.tier === "MEDIUM") {
+          baseRate = 18;
+        }
+        if (combatEngine && combatEngine.hasPerk("intimidation_stare")) {
+          bonusRate = 10;
+        }
       }
-      dom.intelBlunderText.textContent = `Blunder Vulnerability: ${blunderRate} (Chance to fumble equations)`;
+      const totalRate = baseRate + bonusRate;
+      const bonusText =
+        bonusRate > 0 ? ` (+${bonusRate}% from Intimidation)` : "";
+      dom.intelBlunderText.textContent = `Blunder Vulnerability: ${totalRate}%${bonusText} (Chance to fumble equations)`;
     }
   }
 
@@ -971,8 +1170,7 @@ document.addEventListener("DOMContentLoaded", () => {
         perk.assetKey || "common_atk",
         56,
       );
-      const count =
-        perk.set && setCounts[perk.set] ? setCounts[perk.set] : 0;
+      const count = perk.set && setCounts[perk.set] ? setCounts[perk.set] : 0;
       const setTag = perk.set
         ? `<div class="perk-card-set">${perk.set} (${count}/3)</div>`
         : "";

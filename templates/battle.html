@@ -60,160 +60,172 @@
     </div>
 
     <div class="hallway-duel-stage" id="hallwayDuelStage">
-    <div class="hallway-depth-fog"></div>
-    <div class="hallway-ceiling-lights"></div>
-    <div class="hallway-receding-doors"></div>
-    <div class="hallway-lockers-bg"></div>
-    <div class="hallway-perspective-floor"></div>
+      <div class="hallway-depth-fog"></div>
+      <div class="hallway-ceiling-lights"></div>
+      <div class="hallway-receding-doors"></div>
+      <div class="hallway-lockers-bg"></div>
+      <div class="hallway-perspective-floor"></div>
 
-    <div class="fighter-pod player-pod" id="playerFighterPod">
-      <div class="speech-bubble bubble-player hidden" id="playerBubble">
-        Ready for exam!
-      </div>
-      <div class="fighter-avatar-wrapper" id="playerAvatarSlot"></div>
-      <div class="fighter-pedestal"></div>
-
-      <div class="fighter-stat-plate player-plate" id="playerCard">
-        <div class="combatant-name-row">
-          <span class="combatant-name" id="playerName">Student</span>
-          <span class="badge badge-tier" id="playerMajorBadge"
-            >{{ major }}</span
-          >
+      <div class="fighter-pod player-pod" id="playerFighterPod">
+        <div class="speech-bubble bubble-player hidden" id="playerBubble">
+          Ready for exam!
         </div>
-        <div class="hp-bar-outer">
-          <div class="hp-bar-inner" id="playerHpBar" style="width: 100%"></div>
-          <div
-            class="shield-bar-overlay"
-            id="playerShieldBar"
-            style="width: 0%"
-          ></div>
-          <div class="hp-text" id="playerHpText">100 / 100</div>
-        </div>
-        <div class="stats-row">
-          <span>ATK: <b id="playerAtk">15</b></span>
-          <span>SPD: <b id="playerSpd">100</b></span>
-          <div class="combo-badge" id="comboBadge">x0</div>
-        </div>
-        <div class="agi-row">
-          <span style="font-size: 10px; color: var(--text-muted)">AGI:</span>
-          <div id="agiPipsContainer" style="display: flex; gap: 2px"></div>
-        </div>
-        <div
-          id="playerStatusList"
-          style="display: flex; gap: 3px; margin-top: 2px"
-        ></div>
-      </div>
-    </div>
+        <div class="fighter-avatar-wrapper" id="playerAvatarSlot"></div>
+        <div class="fighter-pedestal"></div>
 
-    <div class="duel-center-console">
-      <div class="turn-timer-container">
-        <div class="turn-timer-bar" id="turnTimerBar" style="width: 100%"></div>
-        <div class="crit-window-zone" title="Fast Solve Window (20%)"></div>
-      </div>
-
-      <div class="problem-prompt-box" id="problemPromptBox">
-        <div id="problemDisplay">Starting battle...</div>
-      </div>
-      <div class="problem-hint" id="problemHint"></div>
-
-      <div class="spell-lane" id="spellLane"></div>
-
-      <form class="input-control-row" id="answerForm" onsubmit="return false;">
-        <input
-          type="text"
-          class="answer-input"
-          id="answerInput"
-          autocomplete="off"
-          autocorrect="off"
-          autocapitalize="off"
-          spellcheck="false"
-          placeholder="Answer..."
-          autofocus
-        />
-        <button type="submit" class="btn-submit" id="btnSubmit">CAST</button>
-      </form>
-
-      <div class="action-tools-row">
-        <button type="button" class="tool-btn" id="btnToggleScratchpad">
-          SCRATCHPAD
-        </button>
-        <button type="button" class="tool-btn" id="btnVerbReroll">
-          REROLL (<span id="rerollCount">0</span>)
-        </button>
-        <button type="button" class="tool-btn" id="btnVerbSkip">
-          CHEAT SHEET (<span id="skipCount">0</span>)
-        </button>
-      </div>
-    </div>
-
-    <div class="fighter-pod enemy-pod" id="enemyFighterPod">
-      <div class="speech-bubble bubble-enemy hidden" id="enemyBubble">
-        Preparing...
-      </div>
-      <div class="fighter-avatar-wrapper" id="enemyAvatarSlot"></div>
-      <div class="fighter-pedestal"></div>
-
-      <div class="fighter-stat-plate enemy-plate" id="enemyCard">
-        <div class="combatant-name-row">
-          <span class="combatant-name" id="enemyName">Enemy</span>
-          <span class="combatant-intent" id="enemyIntentTag"
-            >[!] Preparing</span
-          >
-        </div>
-        <div class="hp-bar-outer">
-          <div
-            class="hp-bar-inner enemy"
-            id="enemyHpBar"
-            style="width: 100%"
-          ></div>
-          <div
-            class="shield-bar-overlay"
-            id="enemyShieldBar"
-            style="width: 0%"
-          ></div>
-          <div class="hp-text" id="enemyHpText">0 / 0</div>
-        </div>
-        <div class="stats-row">
-          <span>ATK: <b id="enemyAtk">0</b></span>
-          <span>SPD: <b id="enemySpd">0</b></span>
-        </div>
-        <div
-          id="enemyStatusList"
-          style="display: flex; gap: 3px; margin-top: 2px"
-        ></div>
-      </div>
-
-      <div class="enemy-intel-tooltip" id="enemyIntelTooltip">
-        <div class="intel-header">
-          <div>
-            <div class="intel-title" id="intelEnemyName">Enemy Intel</div>
-            <div class="intel-realm-tier" id="intelEnemyMeta">
-              Overworld • Easy
-            </div>
-          </div>
-          <span class="intel-badge" id="intelEnemyTierBadge">EASY</span>
-        </div>
-        <div class="intel-active-threat">
-          <div class="intel-section-label">ACTIVE INTENT</div>
-          <div class="intel-intent-row">
-            <span class="intel-intent-pill" id="intelIntentPill">ATTACK</span>
-            <span class="intel-intent-name" id="intelIntentName"
-              >Preparing...</span
+        <div class="fighter-stat-plate player-plate" id="playerCard">
+          <div class="combatant-name-row">
+            <span class="combatant-name" id="playerName">Student</span>
+            <span class="badge badge-tier" id="playerMajorBadge"
+              >{{ major }}</span
             >
           </div>
-          <div class="intel-intent-desc" id="intelIntentDesc">
-            Evaluating tactical equations...
+          <div class="hp-bar-outer">
+            <div
+              class="hp-bar-inner"
+              id="playerHpBar"
+              style="width: 100%"
+            ></div>
+            <div
+              class="shield-bar-overlay"
+              id="playerShieldBar"
+              style="width: 0%"
+            ></div>
+            <div class="hp-text" id="playerHpText">100 / 100</div>
           </div>
+          <div class="stats-row">
+            <span>ATK: <b id="playerAtk">15</b></span>
+            <span>SPD: <b id="playerSpd">100</b></span>
+            <div class="combo-badge" id="comboBadge">x0</div>
+          </div>
+          <div class="agi-row">
+            <span style="font-size: 10px; color: var(--text-muted)">AGI:</span>
+            <div id="agiPipsContainer" style="display: flex; gap: 2px"></div>
+          </div>
+          <div
+            id="playerStatusList"
+            style="display: flex; gap: 3px; margin-top: 2px"
+          ></div>
         </div>
-        <div class="intel-section-label">ARSENAL / ABILITY DECK</div>
-        <div class="intel-abilities-list" id="intelAbilitiesList"></div>
-        <div class="intel-blunder-footer">
-          <span class="intel-blunder-icon">🎲</span>
-          <span id="intelBlunderText">Blunder Vulnerability: 25%</span>
+      </div>
+
+      <div class="duel-center-console">
+        <div class="turn-timer-container">
+          <div
+            class="turn-timer-bar"
+            id="turnTimerBar"
+            style="width: 100%"
+          ></div>
+          <div class="crit-window-zone" title="Fast Solve Window (20%)"></div>
+        </div>
+
+        <div class="problem-prompt-box" id="problemPromptBox">
+          <div id="problemDisplay">Starting battle...</div>
+        </div>
+        <div class="problem-hint" id="problemHint"></div>
+
+        <div class="spell-lane" id="spellLane"></div>
+
+        <form
+          class="input-control-row"
+          id="answerForm"
+          onsubmit="return false;"
+        >
+          <input
+            type="text"
+            class="answer-input"
+            id="answerInput"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+            placeholder="Answer..."
+            autofocus
+          />
+          <button type="submit" class="btn-submit" id="btnSubmit">CAST</button>
+        </form>
+
+        <div class="action-tools-row">
+          <button type="button" class="tool-btn" id="btnToggleScratchpad">
+            SCRATCHPAD
+          </button>
+          <button type="button" class="tool-btn" id="btnVerbReroll">
+            REROLL (<span id="rerollCount">0</span>)
+          </button>
+          <button type="button" class="tool-btn" id="btnVerbSkip">
+            CHEAT SHEET (<span id="skipCount">0</span>)
+          </button>
+        </div>
+      </div>
+
+      <div class="fighter-pod enemy-pod" id="enemyFighterPod">
+        <div class="speech-bubble bubble-enemy hidden" id="enemyBubble">
+          Preparing...
+        </div>
+        <div class="fighter-avatar-wrapper" id="enemyAvatarSlot"></div>
+        <div class="fighter-pedestal"></div>
+
+        <div class="fighter-stat-plate enemy-plate" id="enemyCard">
+          <div class="combatant-name-row">
+            <span class="combatant-name" id="enemyName">Enemy</span>
+            <span class="combatant-intent" id="enemyIntentTag"
+              >[!] Preparing</span
+            >
+          </div>
+          <div class="hp-bar-outer">
+            <div
+              class="hp-bar-inner enemy"
+              id="enemyHpBar"
+              style="width: 100%"
+            ></div>
+            <div
+              class="shield-bar-overlay"
+              id="enemyShieldBar"
+              style="width: 0%"
+            ></div>
+            <div class="hp-text" id="enemyHpText">0 / 0</div>
+          </div>
+          <div class="stats-row">
+            <span>ATK: <b id="enemyAtk">0</b></span>
+            <span>SPD: <b id="enemySpd">0</b></span>
+          </div>
+          <div
+            id="enemyStatusList"
+            style="display: flex; gap: 3px; margin-top: 2px"
+          ></div>
+        </div>
+
+        <div class="enemy-intel-tooltip" id="enemyIntelTooltip">
+          <div class="intel-header">
+            <div>
+              <div class="intel-title" id="intelEnemyName">Enemy Intel</div>
+              <div class="intel-realm-tier" id="intelEnemyMeta">
+                Overworld • Easy
+              </div>
+            </div>
+            <span class="intel-badge" id="intelEnemyTierBadge">EASY</span>
+          </div>
+          <div class="intel-active-threat">
+            <div class="intel-section-label">ACTIVE INTENT</div>
+            <div class="intel-intent-row">
+              <span class="intel-intent-pill" id="intelIntentPill">ATTACK</span>
+              <span class="intel-intent-name" id="intelIntentName"
+                >Preparing...</span
+              >
+            </div>
+            <div class="intel-intent-desc" id="intelIntentDesc">
+              Evaluating tactical equations...
+            </div>
+          </div>
+          <div class="intel-section-label">ARSENAL / ABILITY DECK</div>
+          <div class="intel-abilities-list" id="intelAbilitiesList"></div>
+          <div class="intel-blunder-footer">
+            <span class="intel-blunder-icon">🎲</span>
+            <span id="intelBlunderText">Blunder Vulnerability: 25%</span>
+          </div>
         </div>
       </div>
     </div>
-  </div>
   </div>
 
   <div class="tactical-feed-wrapper" id="tacticalFeedWrapper">
