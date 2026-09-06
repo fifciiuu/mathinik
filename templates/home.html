@@ -1,0 +1,264 @@
+{% extends "base.html" %} {% block title %}MATHINIK - Academic Roguelike{%
+endblock %} {% block extra_css %}
+<style>
+  .home-wrapper {
+    max-width: 960px;
+    margin: 40px auto;
+    padding: 24px;
+    position: relative;
+    z-index: var(--z-content);
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+
+  .home-hero {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .title-logo {
+    font-size: 52px;
+    font-weight: 900;
+    letter-spacing: 4px;
+    background: linear-gradient(
+      135deg,
+      var(--accent-cyan) 0%,
+      var(--accent-gold) 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 0 25px rgba(56, 189, 248, 0.3);
+  }
+
+  .subtitle {
+    color: var(--text-muted);
+    font-size: 16px;
+    letter-spacing: 1px;
+  }
+
+  .section-title {
+    font-size: 16px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--accent-cyan);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .selection-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
+
+  .select-card {
+    background: var(--bg-panel);
+    border: 2px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 20px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .select-card:hover {
+    border-color: var(--accent-cyan);
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+  }
+
+  .select-card.selected {
+    border-color: var(--accent-gold);
+    background: #1e2436;
+    box-shadow: 0 0 20px rgba(250, 204, 21, 0.25);
+  }
+
+  .card-name {
+    font-size: 15px;
+    font-weight: bold;
+  }
+
+  .card-desc {
+    font-size: 11px;
+    color: var(--text-muted);
+    line-height: 1.4;
+  }
+
+  .realm-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .launch-bar {
+    display: flex;
+    justify-content: center;
+    margin-top: 10px;
+  }
+
+  .btn-start-run {
+    background: linear-gradient(135deg, #0284c7 0%, #0369a1 50%, #0ea5e9 100%);
+    color: #ffffff;
+    font-size: 20px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    padding: 18px 48px;
+    border-radius: 10px;
+    border: 2px solid var(--accent-cyan);
+    box-shadow: 0 0 25px rgba(56, 189, 248, 0.4);
+    transition: all 0.2s ease;
+    cursor: pointer;
+  }
+
+  .btn-start-run:hover {
+    transform: scale(1.03);
+    box-shadow: 0 0 35px rgba(56, 189, 248, 0.7);
+  }
+
+  .stats-panel {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 16px 24px;
+    display: flex;
+    justify-content: space-around;
+    text-align: center;
+  }
+
+  .stat-box-val {
+    font-size: 26px;
+    font-weight: bold;
+    color: var(--accent-gold);
+  }
+
+  .stat-box-lbl {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+</style>
+{% endblock %} {% block content %}
+<div class="home-wrapper">
+  <div class="home-hero">
+    <h1 class="title-logo">MATHINIK</h1>
+    <p class="subtitle">Turn-Based Action Value Academic Roguelike</p>
+  </div>
+
+  <div class="stats-panel">
+    <div>
+      <div class="stat-box-val">
+        {{ stats.player.highest_floor if stats.player else 1 }}
+      </div>
+      <div class="stat-box-lbl">Highest Floor</div>
+    </div>
+    <div>
+      <div class="stat-box-val">
+        {{ stats.player.total_runs if stats.player else 0 }}
+      </div>
+      <div class="stat-box-lbl">Total Runs</div>
+    </div>
+    <div>
+      <div class="stat-box-val">0% P2W</div>
+      <div class="stat-box-lbl">Cosmetics Only</div>
+    </div>
+  </div>
+
+  <div>
+    <div class="section-title">Select Your Major</div>
+    <div class="selection-grid" id="majorGrid">
+      <div class="select-card selected" data-major="CRAMMER">
+        <div class="card-name">Cramming Student</div>
+        <div class="card-desc">
+          Balanced stats (HP 100, ATK 15, SPD 100). Adrenaline surge and wild
+          card survival.
+        </div>
+      </div>
+      <div class="select-card" data-major="CS">
+        <div class="card-name">Computer Science</div>
+        <div class="card-desc">
+          High speed (HP 90, ATK 16, SPD 110). Fast Solves trigger buffer
+          advance and nibble clarity.
+        </div>
+      </div>
+      <div class="select-card" data-major="ENG">
+        <div class="card-name">Engineering</div>
+        <div class="card-desc">
+          Durable build (HP 110, ATK 17, SPD 90). Heavy strikes and mechanical
+          resilience.
+        </div>
+      </div>
+      <div class="select-card" data-major="ACCT">
+        <div class="card-name">Accountancy</div>
+        <div class="card-desc">
+          Tactical ledger (HP 100, ATK 14, SPD 105). Precision auditing and
+          streak bonuses.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="section-title">Choose Your Realm Track</div>
+    <div class="realm-grid" id="realmGrid">
+      <div class="select-card selected" data-realm="OVERWORLD">
+        <div class="card-name">The Overworld</div>
+        <div class="card-desc">
+          High school hallways and lecture halls. Pure mental speed-math:
+          addition, subtraction, multiplication, and integer division.
+        </div>
+      </div>
+      <div class="select-card" data-realm="NETHERCORE">
+        <div class="card-name">The Nethercore</div>
+        <div class="card-desc">
+          Subterranean terminal labs. Binary conversions, hexadecimal, bitwise
+          logic (AND, OR, XOR), and two's complement.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="launch-bar">
+    <button id="btnLaunch" class="btn-start-run">COMMENCE EXAM</button>
+  </div>
+</div>
+{% endblock %} {% block scripts %}
+<script>
+  let selectedMajor = "CRAMMER";
+  let selectedRealm = "OVERWORLD";
+
+  document.querySelectorAll("#majorGrid .select-card").forEach((card) => {
+    card.addEventListener("click", () => {
+      document
+        .querySelectorAll("#majorGrid .select-card")
+        .forEach((c) => c.classList.remove("selected"));
+      card.classList.add("selected");
+      selectedMajor = card.getAttribute("data-major");
+    });
+  });
+
+  document.querySelectorAll("#realmGrid .select-card").forEach((card) => {
+    card.addEventListener("click", () => {
+      document
+        .querySelectorAll("#realmGrid .select-card")
+        .forEach((c) => c.classList.remove("selected"));
+      card.classList.add("selected");
+      selectedRealm = card.getAttribute("data-realm");
+    });
+  });
+
+  document.getElementById("btnLaunch").addEventListener("click", () => {
+    window.location.href = `/battle?major=${selectedMajor}&realm=${selectedRealm}`;
+  });
+</script>
+{% endblock %}

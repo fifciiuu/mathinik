@@ -1,0 +1,713 @@
+document.addEventListener("DOMContentLoaded", () => {
+  if (!document.getElementById("battleContainer")) {
+    return;
+  }
+
+  const config = window.BATTLE_CONFIG || {
+    major: "CRAMMER",
+    realm: "OVERWORLD",
+  };
+  const sfx = new SfxSynth();
+  const assetResolver = new AssetResolver(
+    typeof ASSET_MANIFEST !== "undefined" ? ASSET_MANIFEST : {},
+  );
+  const mathEngine = new MathEngine();
+
+  const combatEngine = new CombatEngine({
+    mathEngine: mathEngine,
+    sfx: sfx,
+    major: config.major,
+    realm: config.realm,
+    tier: "EASY",
+    isSync: false,
+    onStateChange: handleEngineStateChange,
+    onCombatLog: addCombatLogEntry,
+    onDamageText: spawnDamageNumber,
+    onDraftPrompt: handleDraftPrompt,
+    onDefeat: handleDefeatEvent,
+    onPlayerSpellCast: handlePlayerSpellCast,
+    onEnemySpellCast: handleEnemySpellCast,
+    onEnemyEquationRevealed: handleEnemyEquationRevealed,
+    onProblemReady: handleProblemReady,
+  });
+
+  const dom = {
+    container: document.getElementById("battleContainer"),
+    floorBadge: document.getElementById("floorBadge"),
+    realmBadge: document.getElementById("realmBadge"),
+    tierBadge: document.getElementById("tierBadge"),
+    spikeBadge: document.getElementById("spikeBadge"),
+    btnMuteToggle: document.getElementById("btnMuteToggle"),
+    perkSetsBar: document.getElementById("perkSetsBar"),
+    noSetsText: document.getElementById("noSetsText"),
+    activeSetsList: document.getElementById("activeSetsList"),
+    hallwayDuelStage: document.getElementById("hallwayDuelStage"),
+    playerFighterPod: document.getElementById("playerFighterPod"),
+    playerBubble: document.getElementById("playerBubble"),
+    enemyFighterPod: document.getElementById("enemyFighterPod"),
+    enemyBubble: document.getElementById("enemyBubble"),
+    spellLane: document.getElementById("spellLane"),
+    avTrack: document.getElementById("avTrack"),
+    playerCard: document.getElementById("playerCard"),
+    playerAvatarSlot: document.getElementById("playerAvatarSlot"),
+    playerName: document.getElementById("playerName"),
+    playerMajorBadge: document.getElementById("playerMajorBadge"),
+    playerHpBar: document.getElementById("playerHpBar"),
+    playerShieldBar: document.getElementById("playerShieldBar"),
+    playerHpText: document.getElementById("playerHpText"),
+    playerAtk: document.getElementById("playerAtk"),
+    playerSpd: document.getElementById("playerSpd"),
+    agiPipsContainer: document.getElementById("agiPipsContainer"),
+    comboBadge: document.getElementById("comboBadge"),
+    playerStatusList: document.getElementById("playerStatusList"),
+    enemyCard: document.getElementById("enemyCard"),
+    enemyAvatarSlot: document.getElementById("enemyAvatarSlot"),
+    enemyName: document.getElementById("enemyName"),
+    enemyIntentTag: document.getElementById("enemyIntentTag"),
+    enemyHpBar: document.getElementById("enemyHpBar"),
+    enemyShieldBar: document.getElementById("enemyShieldBar"),
+    enemyHpText: document.getElementById("enemyHpText"),
+    enemyAtk: document.getElementById("enemyAtk"),
+    enemySpd: document.getElementById("enemySpd"),
+    enemyStatusList: document.getElementById("enemyStatusList"),
+    spellStage: document.getElementById("spellStage"),
+    turnTimerBar: document.getElementById("turnTimerBar"),
+    problemPromptBox: document.getElementById("problemPromptBox"),
+    problemDisplay: document.getElementById("problemDisplay"),
+    problemHint: document.getElementById("problemHint"),
+    answerForm: document.getElementById("answerForm"),
+    answerInput: document.getElementById("answerInput"),
+    btnSubmit: document.getElementById("btnSubmit"),
+    virtualKeypad: document.getElementById("virtualKeypad"),
+    btnToggleScratchpad: document.getElementById("btnToggleScratchpad"),
+    btnVerbReroll: document.getElementById("btnVerbReroll"),
+    rerollCount: document.getElementById("rerollCount"),
+    btnVerbSkip: document.getElementById("btnVerbSkip"),
+    skipCount: document.getElementById("skipCount"),
+    combatLogContainer: document.getElementById("combatLogContainer"),
+    draftModal: document.getElementById("draftModal"),
+    draftChoicesGrid: document.getElementById("draftChoicesGrid"),
+    defeatModal: document.getElementById("defeatModal"),
+    defeatFloorReached: document.getElementById("defeatFloorReached"),
+    defeatMaxCombo: document.getElementById("defeatMaxCombo"),
+    defeatFastSolves: document.getElementById("defeatFastSolves"),
+    btnRestartRun: document.getElementById("btnRestartRun"),
+    scratchpadModal: document.getElementById("scratchpadModal"),
+    scratchpadCanvas: document.getElementById("scratchpadCanvas"),
+    btnCloseScratchpad: document.getElementById("btnCloseScratchpad"),
+    btnScratchDraw: document.getElementById("btnScratchDraw"),
+    btnScratchErase: document.getElementById("btnScratchErase"),
+    btnScratchClear: document.getElementById("btnScratchClear"),
+  };
+
+  let currentDraftCallback = null;
+  let sfxMuted = false;
+  let typewriterTimer = null;
+  let isTypewriting = false;
+
+  combatEngine.initPlayerMajor(config.major);
+  initPlayerAvatar();
+  buildAgiPips();
+  initScratchpad();
+  bindUiEvents();
+
+  combatEngine.startBattle(combatEngine.selectEnemyForFloor(1, config.realm));
+
+  function initPlayerAvatar() {
+    let heroKey = "student_crammer";
+    if (config.major === "CS") heroKey = "student_cs";
+    else if (config.major === "ENG") heroKey = "student_eng";
+    else if (config.major === "ACCT") heroKey = "student_acct";
+
+    dom.playerAvatarSlot.innerHTML = assetResolver.render("hero", heroKey, 72);
+  }
+
+  function buildAgiPips() {
+    dom.agiPipsContainer.innerHTML = "";
+    for (let i = 0; i < 5; i++) {
+      const pip = document.createElement("div");
+      pip.className = "agi-pip";
+      pip.id = `agiPip_${i}`;
+      dom.agiPipsContainer.appendChild(pip);
+    }
+  }
+
+  function updateAgiPips(count) {
+    for (let i = 0; i < 5; i++) {
+      const pip = document.getElementById(`agiPip_${i}`);
+      if (pip) {
+        if (i < count) {
+          pip.classList.add("filled");
+        } else {
+          pip.classList.remove("filled");
+        }
+      }
+    }
+  }
+
+  function handleEngineStateChange(data) {
+    dom.floorBadge.textContent = `Floor ${data.floor}`;
+    dom.realmBadge.textContent = data.realm;
+    dom.tierBadge.textContent = data.tier;
+
+    if (data.currentProblem && data.currentProblem.isSpike) {
+      dom.spikeBadge.style.display = "inline-block";
+      dom.problemPromptBox.classList.add("spike-box");
+      document.body.classList.add("spike-active");
+    } else {
+      dom.spikeBadge.style.display = "none";
+      dom.problemPromptBox.classList.remove("spike-box");
+      document.body.classList.remove("spike-active");
+    }
+
+    renderAvTimeline(data.avTimeline, data.state);
+
+    const player = data.player;
+    if (player && player.ownedPerks) {
+      updatePerkSetsDisplay(player.ownedPerks);
+    }
+    const playerHpPct = Math.max(
+      0,
+      Math.min(100, (player.hp / player.maxHp) * 100),
+    );
+    dom.playerHpBar.style.width = `${playerHpPct}%`;
+    const playerShieldPct = Math.min(100, (player.shield / player.maxHp) * 100);
+    dom.playerShieldBar.style.width = `${playerShieldPct}%`;
+    dom.playerHpText.textContent =
+      player.shield > 0
+        ? `${player.hp} (+${player.shield}) / ${player.maxHp}`
+        : `${player.hp} / ${player.maxHp}`;
+    dom.playerAtk.textContent = player.atk;
+    dom.playerSpd.textContent = player.spd;
+    dom.comboBadge.textContent = `x${player.combo} COMBO`;
+    updateAgiPips(player.agi);
+
+    dom.rerollCount.textContent = player.activeVerbs.rerollCharges || 0;
+    dom.skipCount.textContent = player.activeVerbs.autoSolveCharges || 0;
+
+    const enemy = data.enemy;
+    if (enemy) {
+      dom.enemyName.textContent = enemy.name;
+      const enemyHpPct = Math.max(
+        0,
+        Math.min(100, (enemy.hp / enemy.maxHp) * 100),
+      );
+      dom.enemyHpBar.style.width = `${enemyHpPct}%`;
+      const enemyShieldPct = Math.min(100, (enemy.shield / enemy.maxHp) * 100);
+      dom.enemyShieldBar.style.width = `${enemyShieldPct}%`;
+      dom.enemyHpText.textContent =
+        enemy.shield > 0
+          ? `${enemy.hp} (+${enemy.shield}) / ${enemy.maxHp}`
+          : `${enemy.hp} / ${enemy.maxHp}`;
+      dom.enemyAtk.textContent = enemy.atk;
+      dom.enemySpd.textContent = enemy.spd;
+
+      dom.enemyAvatarSlot.innerHTML = assetResolver.render(
+        "enemies",
+        enemy.assetKey,
+        72,
+      );
+
+      if (enemy.currentIntent) {
+        dom.enemyIntentTag.textContent = `[!] ${enemy.currentIntent.label}`;
+        dom.enemyIntentTag.title = enemy.currentIntent.desc || "";
+      }
+    }
+
+    if (data.currentProblem) {
+      if (!isTypewriting) {
+        dom.problemDisplay.innerHTML =
+          data.currentProblem.displayHtml || data.currentProblem.prompt;
+      }
+      dom.problemHint.textContent = data.currentProblem.hint || "";
+
+      const totalTime = data.currentProblem.timeLimit || 30;
+      const rem =
+        data.remainingTurnSeconds !== undefined
+          ? data.remainingTurnSeconds
+          : totalTime;
+      const timerPct = Math.max(0, Math.min(100, (rem / totalTime) * 100));
+      dom.turnTimerBar.style.width = `${timerPct}%`;
+
+      if (timerPct <= 20) {
+        dom.turnTimerBar.classList.add("urgent");
+      } else {
+        dom.turnTimerBar.classList.remove("urgent");
+      }
+    } else if (data.state === "VICTORY") {
+      dom.problemDisplay.textContent = "FLOOR CLEARED";
+      dom.turnTimerBar.style.width = "100%";
+      dom.turnTimerBar.classList.remove("urgent");
+    } else if (data.state === "DEFEAT") {
+      dom.problemDisplay.textContent = "EXAM FAILED";
+    }
+
+    if (data.state === "PLAYER_TURN") {
+      dom.answerInput.disabled = false;
+      dom.btnSubmit.disabled = false;
+      dom.answerInput.focus();
+    } else {
+      dom.answerInput.disabled = true;
+      dom.btnSubmit.disabled = true;
+    }
+  }
+
+  function renderAvTimeline(timeline, currentState) {
+    dom.avTrack.innerHTML = "";
+    if (!timeline || timeline.length === 0) return;
+
+    timeline.forEach((unit) => {
+      const unitEl = document.createElement("div");
+      const isPlayer = unit.isPlayer;
+      unitEl.className = `av-unit ${isPlayer ? "unit-player" : "unit-enemy"}`;
+
+      if (unit.av === 0) {
+        unitEl.classList.add("active-turn");
+      }
+
+      const roleIcon = isPlayer ? "P" : "E";
+      unitEl.innerHTML = `
+        <span style="font-weight: bold; font-size: 10px; opacity: 0.7;">[${roleIcon}]</span>
+        <span>${unit.name}</span>
+        <span class="av-val">${unit.av} AV</span>
+      `;
+      dom.avTrack.appendChild(unitEl);
+    });
+  }
+
+  function handleProblemReady(payload) {
+    const text = payload.problem.prompt;
+    const duration = payload.typewriterMs || 700;
+    const steps = text.length;
+    const stepInterval = Math.max(
+      12,
+      Math.floor(duration / Math.max(1, steps)),
+    );
+    let idx = 0;
+    isTypewriting = true;
+
+    if (typewriterTimer) clearInterval(typewriterTimer);
+    dom.problemDisplay.innerHTML = `<span class="typewriter-cursor"></span>`;
+    if (dom.playerBubble) {
+      dom.playerBubble.textContent = "...";
+    }
+
+    typewriterTimer = setInterval(() => {
+      idx++;
+      const slice = text.slice(0, idx);
+      dom.problemDisplay.innerHTML = `${slice}<span class="typewriter-cursor"></span>`;
+      if (dom.playerBubble) {
+        dom.playerBubble.textContent = slice;
+      }
+      if (idx >= steps) {
+        clearInterval(typewriterTimer);
+        typewriterTimer = null;
+        isTypewriting = false;
+        dom.problemDisplay.innerHTML = payload.problem.displayHtml || text;
+        if (dom.playerBubble) {
+          dom.playerBubble.textContent = text;
+        }
+      }
+    }, stepInterval);
+  }
+
+  function handleEnemyEquationRevealed(payload) {
+    if (dom.enemyBubble) {
+      dom.enemyBubble.className = payload.isBlunder
+        ? "speech-bubble bubble-enemy bubble-blunder"
+        : "speech-bubble bubble-enemy";
+      dom.enemyBubble.textContent = payload.equation;
+    }
+  }
+
+  function triggerScreenAura(auraClass) {
+    const vignette = document.getElementById("screenVignette");
+    if (!vignette) return;
+    vignette.className = "screen-vignette " + auraClass;
+    setTimeout(() => {
+      vignette.className = "screen-vignette";
+    }, 600);
+  }
+
+  function submitCurrentInput() {
+    const val = dom.answerInput.value.trim();
+    if (val === "") return;
+    const evalResult = combatEngine.submitAnswer(val);
+    if (evalResult) {
+      if (evalResult.correct) {
+        dom.answerInput.classList.add(
+          evalResult.isFastSolve ? "input-crit" : "input-correct",
+        );
+        triggerScreenAura(evalResult.isFastSolve ? "glow-gold" : "glow-green");
+        setTimeout(() => {
+          dom.answerInput.classList.remove("input-correct", "input-crit");
+        }, 500);
+      } else {
+        dom.answerInput.classList.add("input-miss");
+        triggerScreenAura("glow-light-red");
+        if (dom.playerBubble) {
+          dom.playerBubble.textContent = "Oops! Miscalculated!";
+        }
+        setTimeout(() => {
+          dom.answerInput.classList.remove("input-miss");
+        }, 500);
+      }
+    }
+    dom.answerInput.value = "";
+  }
+
+  function handlePlayerSpellCast(spellData) {
+    if (dom.playerAvatarSlot) {
+      dom.playerAvatarSlot.classList.add("player-wand-swing");
+      setTimeout(() => {
+        if (dom.playerAvatarSlot) {
+          dom.playerAvatarSlot.classList.remove("player-wand-swing");
+        }
+      }, 400);
+    }
+
+    if (dom.playerBubble) {
+      dom.playerBubble.textContent = "Cast!";
+    }
+
+    if (dom.spellLane) {
+      const proj = document.createElement("div");
+      let courseClass = "spell-crammer";
+      if (spellData.major === "CS") courseClass = "spell-cs";
+      else if (spellData.major === "ENG") courseClass = "spell-eng";
+      else if (spellData.major === "ACCT") courseClass = "spell-acct";
+
+      proj.className = `spell-projectile ${courseClass} ${spellData.isCrit ? "crit" : ""}`;
+      dom.spellLane.appendChild(proj);
+      setTimeout(() => {
+        proj.remove();
+      }, 420);
+    }
+  }
+
+  function handleEnemySpellCast(spellData) {
+    const isJock =
+      spellData.assetKey &&
+      (spellData.assetKey.includes("jock") ||
+        spellData.assetKey.includes("slacker"));
+
+    if (spellData.isBlunder) {
+      if (dom.enemyAvatarSlot) {
+        dom.enemyAvatarSlot.classList.add("enemy-blunder-stumble");
+        setTimeout(() => {
+          if (dom.enemyAvatarSlot) {
+            dom.enemyAvatarSlot.classList.remove("enemy-blunder-stumble");
+          }
+        }, 500);
+      }
+      if (dom.spellLane) {
+        const proj = document.createElement("div");
+        proj.className = "spell-projectile spell-enemy-blunder";
+        dom.spellLane.appendChild(proj);
+        setTimeout(() => proj.remove(), 450);
+      }
+    } else if (isJock) {
+      if (dom.enemyFighterPod) {
+        dom.enemyFighterPod.classList.add("enemy-punch-dash");
+        setTimeout(() => {
+          if (dom.enemyFighterPod) {
+            dom.enemyFighterPod.classList.remove("enemy-punch-dash");
+          }
+        }, 500);
+      }
+    } else {
+      if (dom.spellLane) {
+        const proj = document.createElement("div");
+        proj.className = `spell-projectile spell-enemy-dark ${spellData.isCrit ? "crit" : ""}`;
+        dom.spellLane.appendChild(proj);
+        setTimeout(() => proj.remove(), 450);
+      }
+    }
+  }
+
+  function updatePerkSetsDisplay(ownedPerks) {
+    if (
+      typeof PerkDraftingManager === "undefined" ||
+      typeof PERK_SETS === "undefined"
+    )
+      return;
+    const counts = PerkDraftingManager.getSetCounts(ownedPerks);
+    const setKeys = Object.keys(counts);
+
+    if (setKeys.length === 0) {
+      dom.noSetsText.style.display = "inline";
+      dom.activeSetsList.innerHTML = "";
+      return;
+    }
+
+    dom.noSetsText.style.display = "none";
+    dom.activeSetsList.innerHTML = "";
+
+    setKeys.forEach((setName) => {
+      const count = counts[setName];
+      const setDef = PERK_SETS[setName];
+      if (!setDef) return;
+
+      const tag = document.createElement("div");
+      const activeClass =
+        count >= 3 ? "active-3pc" : count >= 2 ? "active-2pc" : "";
+      tag.className = `perk-set-tag ${activeClass}`;
+
+      const desc =
+        count >= 3
+          ? setDef.threePieceDesc
+          : count >= 2
+            ? setDef.twoPieceDesc
+            : "Need 2 pieces";
+      tag.title = `${setDef.name} (${count}/3)\n${desc}`;
+      tag.innerHTML = `<span>${setDef.name}</span> <b>${count}/3</b>`;
+      dom.activeSetsList.appendChild(tag);
+    });
+  }
+
+  function addCombatLogEntry(msg) {
+    const entry = document.createElement("div");
+    entry.className = "log-entry";
+    entry.textContent = `> ${msg}`;
+    dom.combatLogContainer.prepend(entry);
+  }
+
+  function spawnDamageNumber(val, isCrit, targetSide) {
+    const card = targetSide === "enemy" ? dom.enemyCard : dom.playerCard;
+    const floatEl = document.createElement("div");
+    floatEl.className = "floating-dmg-text";
+
+    if (val === "MISS" || val === "TIMEOUT") {
+      floatEl.classList.add("miss");
+      floatEl.textContent = val;
+      triggerScreenAura("glow-light-red");
+    } else if (val === "DODGE!") {
+      floatEl.classList.add("dodge");
+      floatEl.textContent = val;
+    } else {
+      floatEl.textContent = isCrit ? `CRIT! -${val}` : `-${val}`;
+      if (isCrit) {
+        floatEl.classList.add("crit");
+      } else {
+        floatEl.classList.add("normal");
+      }
+    }
+
+    const rect = card.getBoundingClientRect();
+    floatEl.style.left = `${rect.left + rect.width * 0.4}px`;
+    floatEl.style.top = `${rect.top + rect.height * 0.3}px`;
+
+    document.body.appendChild(floatEl);
+
+    if (targetSide === "enemy") {
+      if (val !== "MISS" && val !== "TIMEOUT") {
+        dom.enemyCard.classList.add("hit-flash");
+        triggerScreenAura(isCrit ? "glow-gold" : "glow-green");
+        setTimeout(() => {
+          dom.enemyCard.classList.remove("hit-flash");
+        }, 350);
+      }
+    } else {
+      if (val !== "DODGE!") {
+        dom.container.classList.add("shake-effect");
+        triggerScreenAura(isCrit ? "glow-near-black" : "glow-dark-red");
+        setTimeout(() => {
+          dom.container.classList.remove("shake-effect");
+        }, 300);
+      }
+    }
+
+    setTimeout(() => {
+      floatEl.remove();
+    }, 800);
+  }
+
+  function handleDraftPrompt(draftChoices, callback) {
+    currentDraftCallback = callback;
+    dom.draftChoicesGrid.innerHTML = "";
+
+    draftChoices.forEach((perk) => {
+      const card = document.createElement("div");
+      card.className = `perk-draft-card tier-${perk.tier}`;
+
+      const emblemSvg = assetResolver.render(
+        "perks",
+        perk.assetKey || "common_atk",
+        56,
+      );
+      const setTag = perk.set
+        ? `<div class="perk-card-set">${perk.set}</div>`
+        : "";
+
+      card.innerHTML = `
+        <div>${emblemSvg}</div>
+        <div class="perk-card-title">${perk.name}</div>
+        ${setTag}
+        <div class="perk-card-desc">${perk.desc}</div>
+      `;
+
+      card.addEventListener("click", () => {
+        sfx.playDraftSelect();
+        closeModal(dom.draftModal);
+        if (currentDraftCallback) {
+          currentDraftCallback(perk.id);
+          currentDraftCallback = null;
+        }
+      });
+
+      dom.draftChoicesGrid.appendChild(card);
+    });
+
+    openModal(dom.draftModal);
+  }
+
+  function handleDefeatEvent(stats) {
+    dom.defeatFloorReached.textContent = stats.floor;
+    dom.defeatMaxCombo.textContent = stats.maxCombo;
+    dom.defeatFastSolves.textContent = stats.fastSolves;
+
+    openModal(dom.defeatModal);
+
+    fetch("/api/run/record", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        realm: config.realm,
+        floor_reached: stats.floor,
+        max_combo: stats.maxCombo,
+        fast_solves: stats.fastSolves,
+        total_solves: stats.totalSolves,
+      }),
+    }).catch(() => {});
+  }
+
+  function openModal(modalEl) {
+    modalEl.classList.remove("closing");
+    modalEl.classList.add("active");
+  }
+
+  function closeModal(modalEl) {
+    modalEl.classList.add("closing");
+    setTimeout(() => {
+      modalEl.classList.remove("active");
+      modalEl.classList.remove("closing");
+    }, 190);
+  }
+
+  function bindUiEvents() {
+    dom.answerForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      submitCurrentInput();
+    });
+
+    dom.answerInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        submitCurrentInput();
+      }
+    });
+
+    dom.btnMuteToggle.addEventListener("click", () => {
+      sfxMuted = !sfxMuted;
+      sfx.setMuted(sfxMuted);
+      dom.btnMuteToggle.textContent = sfxMuted ? "SFX: MUTED" : "SFX: ON";
+    });
+
+    dom.btnVerbReroll.addEventListener("click", () => {
+      sfx.playKeyClick();
+      combatEngine.useVerbReroll();
+    });
+
+    dom.btnVerbSkip.addEventListener("click", () => {
+      sfx.playKeyClick();
+      combatEngine.useVerbAutoSolve();
+    });
+
+    dom.btnRestartRun.addEventListener("click", () => {
+      window.location.reload();
+    });
+
+    dom.btnToggleScratchpad.addEventListener("click", () => {
+      sfx.playKeyClick();
+      openModal(dom.scratchpadModal);
+    });
+
+    dom.btnCloseScratchpad.addEventListener("click", () => {
+      sfx.playKeyClick();
+      closeModal(dom.scratchpadModal);
+      dom.answerInput.focus();
+    });
+
+    dom.container.addEventListener("click", (e) => {
+      const tag = e.target.tagName;
+      if (
+        tag !== "BUTTON" &&
+        tag !== "A" &&
+        tag !== "INPUT" &&
+        tag !== "CANVAS"
+      ) {
+        if (dom.answerInput && !dom.answerInput.disabled) {
+          dom.answerInput.focus();
+        }
+      }
+    });
+  }
+
+  function initScratchpad() {
+    const canvas = dom.scratchpadCanvas;
+    const ctx = canvas.getContext("2d");
+    let isDrawing = false;
+    let mode = "PEN";
+
+    ctx.fillStyle = "#0f172a";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    drawNibbleRuler(ctx);
+
+    function drawNibbleRuler(c) {
+      c.strokeStyle = "#334155";
+      c.lineWidth = 1;
+      c.strokeRect(10, 10, canvas.width - 20, 36);
+
+      c.fillStyle = "#38bdf8";
+      c.font = "bold 12px monospace";
+      c.fillText("NIBBLE HELPER:  [ 8 ]  [ 4 ]  [ 2 ]  [ 1 ]", 24, 32);
+    }
+
+    canvas.addEventListener("mousedown", (e) => {
+      isDrawing = true;
+      ctx.beginPath();
+      ctx.moveTo(e.offsetX, e.offsetY);
+    });
+
+    canvas.addEventListener("mousemove", (e) => {
+      if (!isDrawing) return;
+      ctx.strokeStyle = mode === "PEN" ? "#facc15" : "#0f172a";
+      ctx.lineWidth = mode === "PEN" ? 3 : 16;
+      ctx.lineCap = "round";
+      ctx.lineTo(e.offsetX, e.offsetY);
+      ctx.stroke();
+    });
+
+    window.addEventListener("mouseup", () => {
+      isDrawing = false;
+    });
+
+    dom.btnScratchDraw.addEventListener("click", () => {
+      mode = "PEN";
+      dom.btnScratchDraw.classList.add("btn-primary");
+      dom.btnScratchErase.classList.remove("btn-primary");
+    });
+
+    dom.btnScratchErase.addEventListener("click", () => {
+      mode = "ERASE";
+      dom.btnScratchErase.classList.add("btn-primary");
+      dom.btnScratchDraw.classList.remove("btn-primary");
+    });
+
+    dom.btnScratchClear.addEventListener("click", () => {
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      drawNibbleRuler(ctx);
+    });
+  }
+});

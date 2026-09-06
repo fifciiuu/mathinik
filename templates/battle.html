@@ -1,0 +1,356 @@
+{% extends "base.html" %} {% block title %}MATHINIK - Battle Arena{% endblock %}
+{% block extra_css %}
+<link
+  rel="stylesheet"
+  href="{{ url_for('static', filename='css/battle.css') }}"
+/>
+{% endblock %} {% block content %}
+<div class="screen-vignette" id="screenVignette"></div>
+<div class="battle-container" id="battleContainer">
+  <header class="battle-header">
+    <div class="header-badges">
+      <span class="badge badge-floor" id="floorBadge">Floor 1</span>
+      <span class="badge badge-realm" id="realmBadge">{{ realm }}</span>
+      <span class="badge badge-tier" id="tierBadge">EASY</span>
+      <span class="badge badge-spike" id="spikeBadge" style="display: none"
+        >SPIKE!</span
+      >
+    </div>
+
+    <div class="perk-sets-bar" id="perkSetsBar">
+      <span class="perk-sets-title">SETS:</span>
+      <span id="noSetsText" style="color: var(--text-dim)">None</span>
+      <div
+        id="activeSetsList"
+        style="display: flex; gap: 4px; flex-wrap: wrap"
+      ></div>
+    </div>
+
+    <div style="display: flex; gap: 8px; align-items: center">
+      <button
+        class="btn-secondary"
+        id="btnMuteToggle"
+        style="font-size: 11px; padding: 4px 10px"
+      >
+        SFX: ON
+      </button>
+      <a
+        href="{{ url_for('home') }}"
+        class="btn-secondary"
+        style="font-size: 11px; padding: 4px 10px"
+        >FORFEIT</a
+      >
+    </div>
+  </header>
+
+  <div class="av-timeline-wrapper">
+    <div
+      class="timeline-title"
+      style="
+        display: flex;
+        justify-content: space-between;
+        font-size: 10px;
+        color: var(--text-muted);
+        margin-bottom: 2px;
+      "
+    >
+      <span>Turn Timeline (Action Value)</span>
+      <span style="color: var(--accent-gold)">Lowest AV Acts Next</span>
+    </div>
+    <div class="av-track" id="avTrack"></div>
+  </div>
+
+  <div class="hallway-duel-stage" id="hallwayDuelStage">
+    <div class="hallway-lockers-bg"></div>
+    <div class="hallway-perspective-floor"></div>
+
+    <div class="fighter-pod player-pod" id="playerFighterPod">
+      <div class="speech-bubble bubble-player" id="playerBubble">
+        Ready for exam!
+      </div>
+      <div class="fighter-avatar-wrapper" id="playerAvatarSlot"></div>
+      <div class="fighter-pedestal"></div>
+
+      <div class="fighter-stat-plate player-plate" id="playerCard">
+        <div class="combatant-name-row">
+          <span class="combatant-name" id="playerName">Student</span>
+          <span class="badge badge-tier" id="playerMajorBadge"
+            >{{ major }}</span
+          >
+        </div>
+        <div class="hp-bar-outer">
+          <div class="hp-bar-inner" id="playerHpBar" style="width: 100%"></div>
+          <div
+            class="shield-bar-overlay"
+            id="playerShieldBar"
+            style="width: 0%"
+          ></div>
+          <div class="hp-text" id="playerHpText">100 / 100</div>
+        </div>
+        <div class="stats-row">
+          <span>ATK: <b id="playerAtk">15</b></span>
+          <span>SPD: <b id="playerSpd">100</b></span>
+          <div class="combo-badge" id="comboBadge">x0</div>
+        </div>
+        <div class="agi-row">
+          <span style="font-size: 10px; color: var(--text-muted)">AGI:</span>
+          <div id="agiPipsContainer" style="display: flex; gap: 2px"></div>
+        </div>
+        <div
+          id="playerStatusList"
+          style="display: flex; gap: 3px; margin-top: 2px"
+        ></div>
+      </div>
+    </div>
+
+    <div class="duel-center-console">
+      <div class="turn-timer-container">
+        <div class="turn-timer-bar" id="turnTimerBar" style="width: 100%"></div>
+        <div class="crit-window-zone" title="Fast Solve Window (20%)"></div>
+      </div>
+
+      <div class="spell-lane" id="spellLane"></div>
+
+      <div class="problem-prompt-box" id="problemPromptBox">
+        <div id="problemDisplay">Starting battle...</div>
+      </div>
+      <div class="problem-hint" id="problemHint"></div>
+
+      <form class="input-control-row" id="answerForm" onsubmit="return false;">
+        <input
+          type="text"
+          class="answer-input"
+          id="answerInput"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+          placeholder="Answer..."
+          autofocus
+        />
+        <button type="submit" class="btn-submit" id="btnSubmit">CAST</button>
+      </form>
+
+      <div class="action-tools-row">
+        <button type="button" class="tool-btn" id="btnToggleScratchpad">
+          SCRATCHPAD
+        </button>
+        <button type="button" class="tool-btn" id="btnVerbReroll">
+          REROLL (<span id="rerollCount">0</span>)
+        </button>
+        <button type="button" class="tool-btn" id="btnVerbSkip">
+          CHEAT SHEET (<span id="skipCount">0</span>)
+        </button>
+      </div>
+    </div>
+
+    <div class="fighter-pod enemy-pod" id="enemyFighterPod">
+      <div class="speech-bubble bubble-enemy" id="enemyBubble">
+        Preparing...
+      </div>
+      <div class="fighter-avatar-wrapper" id="enemyAvatarSlot"></div>
+      <div class="fighter-pedestal"></div>
+
+      <div class="fighter-stat-plate enemy-plate" id="enemyCard">
+        <div class="combatant-name-row">
+          <span class="combatant-name" id="enemyName">Enemy</span>
+          <span class="combatant-intent" id="enemyIntentTag"
+            >[!] Preparing</span
+          >
+        </div>
+        <div class="hp-bar-outer">
+          <div
+            class="hp-bar-inner enemy"
+            id="enemyHpBar"
+            style="width: 100%"
+          ></div>
+          <div
+            class="shield-bar-overlay"
+            id="enemyShieldBar"
+            style="width: 0%"
+          ></div>
+          <div class="hp-text" id="enemyHpText">0 / 0</div>
+        </div>
+        <div class="stats-row">
+          <span>ATK: <b id="enemyAtk">0</b></span>
+          <span>SPD: <b id="enemySpd">0</b></span>
+        </div>
+        <div
+          id="enemyStatusList"
+          style="display: flex; gap: 3px; margin-top: 2px"
+        ></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="combat-log-container" id="combatLogContainer"></div>
+</div>
+
+<div class="modal-backdrop" id="draftModal">
+  <div class="modal-content">
+    <h2
+      style="
+        font-size: 20px;
+        color: var(--accent-gold);
+        margin-bottom: 6px;
+        text-align: center;
+      "
+    >
+      COURSE SELECTION: DRAFT A PERK
+    </h2>
+    <p
+      style="
+        font-size: 12px;
+        color: var(--text-muted);
+        text-align: center;
+        margin-bottom: 16px;
+      "
+    >
+      Pass with honors. Choose 1 syllabus upgrade to augment your build.
+    </p>
+    <div class="perk-cards-grid" id="draftChoicesGrid"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="defeatModal">
+  <div class="modal-content" style="text-align: center">
+    <h2 style="font-size: 24px; color: var(--accent-rose); margin-bottom: 8px">
+      ACADEMIC PROBATION
+    </h2>
+    <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px">
+      You ran out of stamina before clearing the finals.
+    </p>
+    <div
+      style="
+        display: flex;
+        justify-content: space-around;
+        background: var(--bg-card);
+        padding: 14px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+      "
+    >
+      <div>
+        <div
+          style="font-size: 20px; font-weight: bold; color: var(--accent-cyan)"
+          id="defeatFloorReached"
+        >
+          1
+        </div>
+        <div style="font-size: 10px; color: var(--text-muted)">
+          Floor Reached
+        </div>
+      </div>
+      <div>
+        <div
+          style="font-size: 20px; font-weight: bold; color: var(--accent-gold)"
+          id="defeatMaxCombo"
+        >
+          0
+        </div>
+        <div style="font-size: 10px; color: var(--text-muted)">Max Combo</div>
+      </div>
+      <div>
+        <div
+          style="
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--accent-emerald);
+          "
+          id="defeatFastSolves"
+        >
+          0
+        </div>
+        <div style="font-size: 10px; color: var(--text-muted)">Fast Solves</div>
+      </div>
+    </div>
+    <div style="display: flex; justify-content: center; gap: 12px">
+      <button class="btn-primary" id="btnRestartRun">RETAKE EXAM</button>
+      <a
+        href="{{ url_for('home') }}"
+        class="btn-secondary"
+        style="display: inline-flex; align-items: center"
+        >RETURN HOME</a
+      >
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop stacked-backdrop" id="scratchpadModal">
+  <div class="modal-content stacked-modal" style="max-width: 640px">
+    <div
+      style="
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+      "
+    >
+      <span
+        style="font-weight: bold; color: var(--accent-cyan); font-size: 14px"
+        >EXAM SCRATCHPAD & NIBBLE RULER</span
+      >
+      <button
+        class="btn-secondary"
+        id="btnCloseScratchpad"
+        style="padding: 4px 10px; font-size: 11px"
+      >
+        CLOSE
+      </button>
+    </div>
+    <canvas
+      id="scratchpadCanvas"
+      class="scratchpad-canvas"
+      width="590"
+      height="340"
+    ></canvas>
+    <div
+      style="display: flex; justify-content: space-between; margin-top: 12px"
+    >
+      <div style="display: flex; gap: 8px">
+        <button
+          class="btn-secondary"
+          id="btnScratchDraw"
+          style="font-size: 11px; padding: 6px 12px"
+        >
+          PEN
+        </button>
+        <button
+          class="btn-secondary"
+          id="btnScratchErase"
+          style="font-size: 11px; padding: 6px 12px"
+        >
+          ERASER
+        </button>
+        <button
+          class="btn-secondary"
+          id="btnScratchClear"
+          style="font-size: 11px; padding: 6px 12px"
+        >
+          CLEAR
+        </button>
+      </div>
+      <span
+        style="font-size: 11px; color: var(--text-muted); align-self: center"
+        >Draw nibbles or notes freely</span
+      >
+    </div>
+  </div>
+</div>
+{% endblock %} {% block scripts %}
+<script src="{{ url_for('static', filename='js/data/asset_manifest.js') }}"></script>
+<script src="{{ url_for('static', filename='js/render/geometry_factory.js') }}"></script>
+<script src="{{ url_for('static', filename='js/render/asset_resolver.js') }}"></script>
+<script src="{{ url_for('static', filename='js/audio/sfx_synth.js') }}"></script>
+<script src="{{ url_for('static', filename='js/data/enemies_catalog.js') }}"></script>
+<script src="{{ url_for('static', filename='js/data/perks_catalog.js') }}"></script>
+<script src="{{ url_for('static', filename='js/math_engine.js') }}"></script>
+<script src="{{ url_for('static', filename='js/combat_engine.js') }}"></script>
+<script>
+  window.BATTLE_CONFIG = {
+    major: "{{ major }}",
+    realm: "{{ realm }}",
+  };
+</script>
+<script src="{{ url_for('static', filename='js/global.js') }}"></script>
+{% endblock %}
