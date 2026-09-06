@@ -736,7 +736,12 @@
 }
 
 .hallway-duel-stage {
-  background: radial-gradient(ellipse at 50% 45%, #131b2e 0%, #090e1a 50%, #04070f 100%);
+  background: radial-gradient(
+    ellipse at 50% 45%,
+    #131b2e 0%,
+    #090e1a 50%,
+    #04070f 100%
+  );
   border: 2px solid var(--border-subtle);
   border-radius: 12px;
   padding: 12px 16px 14px 16px;
@@ -755,7 +760,12 @@
   inset: 0;
   pointer-events: none;
   z-index: 1;
-  background: radial-gradient(ellipse at 50% 50%, rgba(56, 189, 248, 0.06) 0%, transparent 50%, rgba(4, 7, 15, 0.75) 90%);
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    rgba(56, 189, 248, 0.06) 0%,
+    transparent 50%,
+    rgba(4, 7, 15, 0.75) 90%
+  );
 }
 
 .hallway-ceiling-lights {
@@ -825,7 +835,12 @@
   width: 100%;
   height: 155px;
   background:
-    linear-gradient(180deg, rgba(6, 11, 20, 0.95) 0%, rgba(15, 23, 42, 0.4) 35%, rgba(56, 189, 248, 0.1) 100%),
+    linear-gradient(
+      180deg,
+      rgba(6, 11, 20, 0.95) 0%,
+      rgba(15, 23, 42, 0.4) 35%,
+      rgba(56, 189, 248, 0.1) 100%
+    ),
     repeating-linear-gradient(
       90deg,
       transparent 0,
@@ -848,7 +863,7 @@
 }
 
 .hallway-duel-stage.hallway-traveling .hallway-ceiling-lights {
-  animation: corridorLightsScroll 1.0s linear infinite;
+  animation: corridorLightsScroll 1s linear infinite;
 }
 
 .hallway-duel-stage.hallway-traveling .hallway-receding-doors {
@@ -1019,18 +1034,32 @@
   pointer-events: none;
   opacity: 0;
   transform: translateY(8px) scale(0.96);
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent-rose) #0f172a;
   transition:
-    opacity 0.2s ease,
-    transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    opacity 0.25s ease,
+    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.enemy-intel-tooltip::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: -20px;
+  width: 24px;
+  height: 100%;
+  pointer-events: auto;
 }
 
 .enemy-intel-tooltip.visible,
+.enemy-intel-tooltip:hover,
+.enemy-pod.intel-active .enemy-intel-tooltip,
 .enemy-pod:hover .enemy-intel-tooltip,
 .enemy-avatar-wrapper:hover ~ .enemy-intel-tooltip,
 .fighter-stat-plate.enemy-plate:hover ~ .enemy-intel-tooltip {
-  opacity: 1;
-  pointer-events: auto;
-  transform: translateY(0) scale(1);
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  transform: translateY(0) scale(1) !important;
 }
 
 .intel-header {
@@ -1196,40 +1225,40 @@
   background: #0f172a;
   border: 2px solid var(--accent-cyan);
   border-radius: 10px;
-  padding: 6px 12px;
+  padding: 6px 14px;
   font-size: 12px;
   font-weight: bold;
   color: #ffffff;
   position: relative;
   max-width: 210px;
   text-align: center;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
   min-height: 36px;
   display: flex;
   align-items: center;
   justify-content: center;
-  animation: bubblePop 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px) scale(0.92);
+  pointer-events: none;
+  transition:
+    opacity 0.35s ease,
+    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0.35s !important;
 }
 
 .speech-bubble.hidden {
   opacity: 0 !important;
   visibility: hidden !important;
-  transform: scale(0.6) translateY(6px) !important;
+  transform: translateY(8px) scale(0.92) !important;
   pointer-events: none !important;
-  transition:
-    opacity 0.2s ease,
-    transform 0.2s ease,
-    visibility 0.2s !important;
 }
 
 .speech-bubble.visible {
   opacity: 1 !important;
   visibility: visible !important;
-  transform: scale(1) translateY(0) !important;
-  transition:
-    opacity 0.2s ease,
-    transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
-    visibility 0.2s !important;
+  transform: translateY(0) scale(1) !important;
+  pointer-events: auto !important;
 }
 
 .speech-bubble::after {

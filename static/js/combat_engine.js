@@ -604,6 +604,33 @@ class CombatEngine {
       intentType: intent.type,
     });
 
+    if (spell.isBlunder) {
+      let avLossChance = 0.25;
+      if (this.enemy.isBoss) {
+        avLossChance = 0.05;
+      } else if (this.enemy.isMiniBoss) {
+        avLossChance = 0.1;
+      } else if (this.tier === "NIGHTMARE") {
+        avLossChance = 0.08;
+      } else if (this.tier === "HARD") {
+        avLossChance = 0.14;
+      } else if (this.tier === "MEDIUM") {
+        avLossChance = 0.2;
+      }
+
+      if (Math.random() < avLossChance) {
+        const avPenalty = Math.max(
+          20,
+          Math.round(this.calculateBaseAv(this.enemy.spd) * 0.25),
+        );
+        this.applyActionDelay(this.enemy, avPenalty);
+        this.log(
+          `${this.enemy.name} stumbled from the calculation blunder and lost Action Value (+${avPenalty} AV delay)!`,
+        );
+        this.onDamageText(`+${avPenalty} AV`, false, "enemy");
+      }
+    }
+
     if (intent.type === "SHIELD") {
       const shieldVal = spell.isBlunder
         ? Math.max(1, Math.round(intent.value * 0.4))

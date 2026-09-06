@@ -1,4 +1,5 @@
-{% extends "base.html" %} {% block title %}MATHINIK - Tactical Academic Roguelike{% endblock %} {% block extra_css %}
+{% extends "base.html" %} {% block title %}MATHINIK - Tactical Academic
+Roguelike{% endblock %} {% block extra_css %}
 <style>
   .home-container {
     max-width: 1040px;
@@ -40,8 +41,15 @@
   }
 
   @keyframes pulseDot {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.4; transform: scale(0.8); }
+    0%,
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.4;
+      transform: scale(0.8);
+    }
   }
 
   .home-hero {
@@ -49,7 +57,12 @@
     text-align: center;
     padding: 36px 20px 24px;
     border-radius: 16px;
-    background: radial-gradient(ellipse at 50% 30%, rgba(56, 189, 248, 0.12) 0%, rgba(19, 27, 46, 0.6) 70%, transparent 100%);
+    background: radial-gradient(
+      ellipse at 50% 30%,
+      rgba(56, 189, 248, 0.12) 0%,
+      rgba(19, 27, 46, 0.6) 70%,
+      transparent 100%
+    );
     border: 1px solid rgba(56, 189, 248, 0.18);
     box-shadow: 0 16px 36px rgba(0, 0, 0, 0.4);
     overflow: hidden;
@@ -73,7 +86,12 @@
     font-size: 56px;
     font-weight: 900;
     letter-spacing: 5px;
-    background: linear-gradient(135deg, #ffffff 0%, var(--accent-cyan) 45%, var(--accent-gold) 100%);
+    background: linear-gradient(
+      135deg,
+      #ffffff 0%,
+      var(--accent-cyan) 45%,
+      var(--accent-gold) 100%
+    );
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -130,7 +148,12 @@
     left: 0;
     right: 0;
     height: 2px;
-    background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--accent-cyan),
+      transparent
+    );
   }
 
   .stat-card-val {
@@ -351,7 +374,11 @@
   }
 
   .realm-card.realm-overworld.selected {
-    background: linear-gradient(180deg, rgba(16, 185, 129, 0.12) 0%, var(--bg-panel) 80%);
+    background: linear-gradient(
+      180deg,
+      rgba(16, 185, 129, 0.12) 0%,
+      var(--bg-panel) 80%
+    );
     box-shadow: 0 0 20px rgba(16, 185, 129, 0.25);
   }
 
@@ -361,7 +388,11 @@
   }
 
   .realm-card.realm-nethercore.selected {
-    background: linear-gradient(180deg, rgba(192, 132, 252, 0.12) 0%, var(--bg-panel) 80%);
+    background: linear-gradient(
+      180deg,
+      rgba(192, 132, 252, 0.12) 0%,
+      var(--bg-panel) 80%
+    );
     box-shadow: 0 0 20px rgba(192, 132, 252, 0.25);
   }
 
@@ -500,7 +531,9 @@
   <div class="stats-grid">
     <div class="stat-card">
       <div class="stat-card-val">
-        {{ stats.player.highest_round if stats.player and stats.player.highest_round else (stats.player.highest_floor if stats.player else 1) }}
+        {{ stats.player.highest_round if stats.player and
+        stats.player.highest_round else (stats.player.highest_floor if
+        stats.player else 1) }}
       </div>
       <div class="stat-card-lbl">Highest Round</div>
     </div>
@@ -517,9 +550,7 @@
       <div class="stat-card-lbl">Curriculum Status</div>
     </div>
     <div class="stat-card">
-      <div class="stat-card-val" style="color: var(--accent-cyan)">
-        0% P2W
-      </div>
+      <div class="stat-card-val" style="color: var(--accent-cyan)">0% P2W</div>
       <div class="stat-card-lbl">Cosmetics Only</div>
     </div>
   </div>
@@ -529,7 +560,9 @@
       <div class="section-title">
         <span>Select Your Major</span>
       </div>
-      <span class="section-title-tag">Determines Base Attributes & Passive Playstyle</span>
+      <span class="section-title-tag"
+        >Determines Base Attributes & Passive Playstyle</span
+      >
     </div>
     <div class="major-selection-grid" id="majorGrid">
       <div class="major-card selected" data-major="CRAMMER">
@@ -577,30 +610,45 @@
 
   <div class="dossier-panel" id="dossierPanel">
     <div>
-      <div class="dossier-title" id="dossierTitle">SYLLABUS DOSSIER: CRAMMING STUDENT</div>
+      <div class="dossier-title" id="dossierTitle">
+        SYLLABUS DOSSIER: CRAMMING STUDENT
+      </div>
       <div class="dossier-desc" id="dossierDesc">
-        Balanced academic build. High adrenaline under exam panic unlocks wild card clutch saves and steady problem progression.
+        Balanced academic build. High adrenaline under exam panic unlocks wild
+        card clutch saves and steady problem progression.
       </div>
     </div>
     <div class="dossier-bars">
       <div class="dossier-bar-row">
         <span class="dossier-bar-lbl">HP</span>
         <div class="dossier-meter-bg">
-          <div class="dossier-meter-fill" id="meterHp" style="width: 80%; background: var(--accent-emerald);"></div>
+          <div
+            class="dossier-meter-fill"
+            id="meterHp"
+            style="width: 80%; background: var(--accent-emerald)"
+          ></div>
         </div>
         <span class="dossier-bar-val" id="valHp">100</span>
       </div>
       <div class="dossier-bar-row">
         <span class="dossier-bar-lbl">ATK</span>
         <div class="dossier-meter-bg">
-          <div class="dossier-meter-fill" id="meterAtk" style="width: 75%; background: var(--accent-rose);"></div>
+          <div
+            class="dossier-meter-fill"
+            id="meterAtk"
+            style="width: 75%; background: var(--accent-rose)"
+          ></div>
         </div>
         <span class="dossier-bar-val" id="valAtk">15</span>
       </div>
       <div class="dossier-bar-row">
         <span class="dossier-bar-lbl">SPD</span>
         <div class="dossier-meter-bg">
-          <div class="dossier-meter-fill" id="meterSpd" style="width: 78%; background: var(--accent-cyan);"></div>
+          <div
+            class="dossier-meter-fill"
+            id="meterSpd"
+            style="width: 78%; background: var(--accent-cyan)"
+          ></div>
         </div>
         <span class="dossier-bar-val" id="valSpd">100</span>
       </div>
@@ -612,37 +660,54 @@
       <div class="section-title">
         <span>Choose Your Realm Track</span>
       </div>
-      <span class="section-title-tag">Select Curriculum Domain & Difficulty Track</span>
+      <span class="section-title-tag"
+        >Select Curriculum Domain & Difficulty Track</span
+      >
     </div>
     <div class="realm-selection-grid" id="realmGrid">
       <div class="realm-card realm-overworld selected" data-realm="OVERWORLD">
         <div class="realm-card-header">
-          <div class="realm-card-title" style="color: var(--accent-emerald)">The Overworld</div>
-          <span class="threat-tag" style="border-color: var(--accent-emerald)">CORE CURRICULUM</span>
+          <div class="realm-card-title" style="color: var(--accent-emerald)">
+            The Overworld
+          </div>
+          <span class="threat-tag" style="border-color: var(--accent-emerald)"
+            >CORE CURRICULUM</span
+          >
         </div>
         <div class="realm-card-curriculum">
-          Daylight academy corridors and lecture halls. Mental speed-math featuring rapid addition, subtraction, multiplication, and integer division.
+          Daylight academy corridors and lecture halls. Mental speed-math
+          featuring rapid addition, subtraction, multiplication, and integer
+          division.
         </div>
         <div class="realm-threat-tags">
           <span class="threat-tag">Slacker Jock</span>
           <span class="threat-tag">Stressed Crammer</span>
           <span class="threat-tag">Honor Gatekeeper</span>
-          <span class="threat-tag" style="color: var(--accent-gold)">Boss: Sir Isaac Newton</span>
+          <span class="threat-tag" style="color: var(--accent-gold)"
+            >Boss: Sir Isaac Newton</span
+          >
         </div>
       </div>
       <div class="realm-card realm-nethercore" data-realm="NETHERCORE">
         <div class="realm-card-header">
-          <div class="realm-card-title" style="color: var(--accent-purple)">The Nethercore</div>
-          <span class="threat-tag" style="border-color: var(--accent-purple)">ADVANCED LOGIC</span>
+          <div class="realm-card-title" style="color: var(--accent-purple)">
+            The Nethercore
+          </div>
+          <span class="threat-tag" style="border-color: var(--accent-purple)"
+            >ADVANCED LOGIC</span
+          >
         </div>
         <div class="realm-card-curriculum">
-          Subterranean terminal server labs. Binary arithmetic, hexadecimal conversions, bitwise logic gates (AND, OR, XOR), and two's complement.
+          Subterranean terminal server labs. Binary arithmetic, hexadecimal
+          conversions, bitwise logic gates (AND, OR, XOR), and two's complement.
         </div>
         <div class="realm-threat-tags">
           <span class="threat-tag">Robot TA</span>
           <span class="threat-tag">Thesis Panelist</span>
           <span class="threat-tag">Department Chair</span>
-          <span class="threat-tag" style="color: var(--accent-gold)">Boss: Nikola Tesla</span>
+          <span class="threat-tag" style="color: var(--accent-gold)"
+            >Boss: Nikola Tesla</span
+          >
         </div>
       </div>
     </div>
@@ -662,7 +727,9 @@
           <span>CRIT WINDOW (FAST SOLVE)</span>
         </div>
         <div class="briefing-card-desc">
-          Submit correct answers within the first 20% of the countdown to score a Fast Solve: deals double critical damage and accelerates your next turn.
+          Submit correct answers within the first 20% of the countdown to score
+          a Fast Solve: deals double critical damage and accelerates your next
+          turn.
         </div>
       </div>
       <div class="briefing-card">
@@ -671,7 +738,8 @@
           <span>ACTION VALUE TIMELINE</span>
         </div>
         <div class="briefing-card-desc">
-          Turns are calculated via Action Value: AV = 10000 / SPD. The lowest AV acts first. Speed perks let you act multiple times before opponents.
+          Turns are calculated via Action Value: AV = 10000 / SPD. The lowest AV
+          acts first. Speed perks let you act multiple times before opponents.
         </div>
       </div>
       <div class="briefing-card">
@@ -680,7 +748,9 @@
           <span>BLUNDER VULNERABILITY</span>
         </div>
         <div class="briefing-card-desc">
-          Opponents carry blunder vulnerabilities. When pressured, they can fumble their spells, dealing self-damage and missing their strikes entirely.
+          Opponents carry blunder vulnerabilities. When pressured, they can
+          fumble their spells, dealing self-damage and missing their strikes
+          entirely.
         </div>
       </div>
     </div>
@@ -701,7 +771,7 @@
       spd: 100,
       hpPct: 80,
       atkPct: 75,
-      spdPct: 78
+      spdPct: 78,
     },
     CS: {
       title: "SYLLABUS DOSSIER: COMPUTER SCIENCE",
@@ -711,7 +781,7 @@
       spd: 110,
       hpPct: 72,
       atkPct: 80,
-      spdPct: 88
+      spdPct: 88,
     },
     ENG: {
       title: "SYLLABUS DOSSIER: ENGINEERING",
@@ -721,7 +791,7 @@
       spd: 90,
       hpPct: 88,
       atkPct: 85,
-      spdPct: 70
+      spdPct: 70,
     },
     ACCT: {
       title: "SYLLABUS DOSSIER: ACCOUNTANCY",
@@ -731,8 +801,8 @@
       spd: 105,
       hpPct: 80,
       atkPct: 70,
-      spdPct: 82
-    }
+      spdPct: 82,
+    },
   };
 
   let selectedMajor = "CRAMMER";

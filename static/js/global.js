@@ -1061,15 +1061,42 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     if (dom.enemyIntelTooltip) {
-      const targets = [dom.enemyCard, dom.enemyAvatarSlot, dom.enemyIntentTag];
+      let intelHideTimer = null;
+
+      const showIntel = () => {
+        if (intelHideTimer) {
+          clearTimeout(intelHideTimer);
+          intelHideTimer = null;
+        }
+        dom.enemyIntelTooltip.classList.add("visible");
+        if (dom.enemyFighterPod) {
+          dom.enemyFighterPod.classList.add("intel-active");
+        }
+      };
+
+      const hideIntel = () => {
+        if (intelHideTimer) clearTimeout(intelHideTimer);
+        intelHideTimer = setTimeout(() => {
+          dom.enemyIntelTooltip.classList.remove("visible");
+          if (dom.enemyFighterPod) {
+            dom.enemyFighterPod.classList.remove("intel-active");
+          }
+          intelHideTimer = null;
+        }, 1000);
+      };
+
+      const targets = [
+        dom.enemyFighterPod,
+        dom.enemyCard,
+        dom.enemyAvatarSlot,
+        dom.enemyIntentTag,
+        dom.enemyIntelTooltip,
+      ];
+
       targets.forEach((target) => {
         if (!target) return;
-        target.addEventListener("mouseenter", () => {
-          dom.enemyIntelTooltip.classList.add("visible");
-        });
-        target.addEventListener("mouseleave", () => {
-          dom.enemyIntelTooltip.classList.remove("visible");
-        });
+        target.addEventListener("mouseenter", showIntel);
+        target.addEventListener("mouseleave", hideIntel);
       });
     }
 
