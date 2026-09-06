@@ -11,10 +11,10 @@ body:has(#battleContainer) {
 .battle-container {
   max-width: 1100px;
   margin: 0 auto;
-  padding: 6px 14px;
+  padding: 4px 14px 8px 14px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
   position: relative;
   z-index: var(--z-content);
   box-sizing: border-box;
@@ -679,7 +679,7 @@ body:has(#battleContainer) {
 
 .combat-log-container {
   padding: 6px 12px;
-  height: 116px;
+  height: 100px;
   overflow-y: auto;
   display: flex;
   flex-direction: column-reverse;
@@ -926,8 +926,8 @@ body:has(#battleContainer) {
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
-  min-height: 515px;
-  height: 515px;
+  min-height: 495px;
+  height: 495px;
   position: relative;
   overflow: hidden;
   box-shadow:
@@ -1218,6 +1218,7 @@ body:has(#battleContainer) {
   box-shadow:
     0 -2px 12px rgba(56, 189, 248, 0.35),
     0 6px 18px rgba(0, 0, 0, 0.7);
+  cursor: help;
 }
 
 .fighter-stat-plate.enemy-plate {
@@ -1228,6 +1229,7 @@ body:has(#battleContainer) {
   cursor: help;
 }
 
+.fighter-pod.player-pod:hover,
 .fighter-pod.enemy-pod:hover {
   z-index: var(--z-overlay);
 }
@@ -1435,6 +1437,163 @@ body:has(#battleContainer) {
 @media (max-width: 900px) {
   .enemy-intel-tooltip {
     right: 0;
+    top: calc(100% + 10px);
+    width: 250px;
+  }
+}
+
+.player-intel-tooltip {
+  position: absolute;
+  bottom: 8px;
+  left: calc(100% + 14px);
+  width: 285px;
+  max-width: 285px;
+  max-height: calc(100% - 16px);
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  box-sizing: border-box;
+  background: rgba(15, 23, 42, 0.96);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  box-shadow:
+    0 12px 28px -4px rgba(0, 0, 0, 0.75),
+    0 0 16px rgba(56, 189, 248, 0.2);
+  backdrop-filter: blur(10px);
+  border-radius: 8px;
+  padding: 12px;
+  z-index: var(--z-overlay);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(8px) scale(0.96);
+  scrollbar-width: thin;
+  scrollbar-color: #0284c7 #080c16;
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.player-intel-tooltip * {
+  max-width: 100%;
+  box-sizing: border-box;
+  word-break: break-word;
+}
+
+.player-intel-tooltip::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -20px;
+  width: 24px;
+  height: 100%;
+  pointer-events: auto;
+}
+
+.player-intel-tooltip.visible,
+.player-intel-tooltip:hover,
+.player-pod.intel-active .player-intel-tooltip,
+.player-pod:hover .player-intel-tooltip,
+.player-pod .fighter-avatar-wrapper:hover ~ .player-intel-tooltip,
+.fighter-stat-plate.player-plate:hover ~ .player-intel-tooltip {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  transform: translateY(0) scale(1) !important;
+}
+
+.intel-badge.player-badge {
+  background: rgba(56, 189, 248, 0.2);
+  color: #bae6fd;
+  border-color: var(--accent-cyan);
+}
+
+.intel-ability-type-tag.type-passive {
+  background: rgba(168, 85, 247, 0.25);
+  color: #c084fc;
+}
+
+.intel-ability-type-tag.type-verb {
+  background: rgba(56, 189, 248, 0.25);
+  color: #38bdf8;
+}
+
+.intel-ability-type-tag.type-crit {
+  background: rgba(250, 204, 21, 0.25);
+  color: #facc15;
+}
+
+.intel-perks-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 130px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #0284c7 #080c16;
+}
+
+.intel-perk-item {
+  background: rgba(30, 41, 59, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 4px;
+  padding: 5px 8px;
+  font-size: 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.intel-perk-item.tier-COMMON {
+  border-left: 2px solid #94a3b8;
+}
+
+.intel-perk-item.tier-RARE {
+  border-left: 2px solid #38bdf8;
+}
+
+.intel-perk-item.tier-EPIC {
+  border-left: 2px solid #c084fc;
+}
+
+.intel-perk-item.tier-LEGENDARY {
+  border-left: 2px solid #facc15;
+}
+
+.intel-perk-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.intel-perk-title {
+  font-weight: 700;
+  color: #ffffff;
+  font-size: 11px;
+}
+
+.intel-perk-tier {
+  font-size: 8px;
+  font-weight: 800;
+  padding: 1px 4px;
+  border-radius: 2px;
+  text-transform: uppercase;
+}
+
+.intel-perk-desc {
+  font-size: 10px;
+  color: var(--text-muted);
+  line-height: 1.3;
+}
+
+.intel-perks-empty {
+  font-size: 11px;
+  color: var(--text-dim);
+  font-style: italic;
+  padding: 6px 4px;
+  text-align: center;
+}
+
+@media (max-width: 900px) {
+  .player-intel-tooltip {
+    left: 0;
     top: calc(100% + 10px);
     width: 250px;
   }

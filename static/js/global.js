@@ -119,6 +119,12 @@ document.addEventListener("DOMContentLoaded", () => {
     intelIntentDesc: document.getElementById("intelIntentDesc"),
     intelAbilitiesList: document.getElementById("intelAbilitiesList"),
     intelBlunderText: document.getElementById("intelBlunderText"),
+    playerIntelTooltip: document.getElementById("playerIntelTooltip"),
+    intelPlayerName: document.getElementById("intelPlayerName"),
+    intelPlayerMeta: document.getElementById("intelPlayerMeta"),
+    intelPlayerBadge: document.getElementById("intelPlayerBadge"),
+    intelPlayerAbilitiesList: document.getElementById("intelPlayerAbilitiesList"),
+    intelPlayerPerksList: document.getElementById("intelPlayerPerksList"),
   };
 
   let currentDraftCallback = null;
@@ -189,6 +195,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const player = data.player;
     if (player && player.ownedPerks) {
       updatePerkSetsDisplay(player.ownedPerks);
+    }
+    if (player) {
+      updatePlayerIntelTooltip(player);
     }
     const playerHpPct = Math.max(
       0,
@@ -463,8 +472,9 @@ document.addEventListener("DOMContentLoaded", () => {
     activeElements.forEach(({ el, unit, isNew }) => {
       if (isNew) {
         el.style.transition = "none";
-        el.style.opacity = "0";
-        el.style.transform = "translateY(18px)";
+        el.style.opacity = "0.15";
+        el.style.transform = "translateY(46px)";
+        void el.offsetHeight;
         animationEntries.push({ el, type: "enter" });
       } else {
         const oldPos = oldCards.get(unit.uid);
@@ -499,7 +509,7 @@ document.addEventListener("DOMContentLoaded", () => {
       animationEntries.forEach(({ el, type }) => {
         if (type === "enter") {
           el.style.transition =
-            "transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease";
+            "transform 0.44s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease-out";
           el.style.opacity = "1";
           el.style.transform = "translateY(0)";
         } else if (type === "move") {
@@ -517,7 +527,7 @@ document.addEventListener("DOMContentLoaded", () => {
         el.style.zIndex = "";
         el.classList.remove("unit-overtaking", "unit-delayed");
       });
-    }, 420);
+    }, 460);
   }
 
   function handleProblemReady(payload) {
@@ -946,6 +956,143 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  function updatePlayerIntelTooltip(player) {
+    if (!dom.playerIntelTooltip || !player) return;
+
+    if (dom.intelPlayerName) {
+      dom.intelPlayerName.textContent =
+        player.name || (dom.playerName ? dom.playerName.textContent : "Student");
+    }
+
+    const major = player.major || "CRAMMER";
+    let majorLabel = "General Crammer";
+    let majorDesc =
+      "Standard balanced profile: 100 HP, 15 ATK, 100 SPD, and a standard 20% fast solve critical window.";
+    let critWindowPct = 20;
+
+    if (major === "CS") {
+      majorLabel = "Computer Science";
+      majorDesc =
+        "Algorithm Optimization: +3% wider Fast Solve critical window (23%), 110 SPD, 16 ATK, 90 Max HP.";
+      critWindowPct = 23;
+    } else if (major === "ENG") {
+      majorLabel = "Engineering";
+      majorDesc =
+        "Heavy Architecture: 110 Max HP, 17 ATK, 90 SPD, with a tighter 18% fast solve critical window.";
+      critWindowPct = 18;
+    } else if (major === "ACCT") {
+      majorLabel = "Accountancy";
+      majorDesc =
+        "Calculated Ledger: 105 SPD, 14 ATK, 100 Max HP, compounding balanced tactical play.";
+      critWindowPct = 20;
+    }
+
+    if (dom.intelPlayerMeta) {
+      dom.intelPlayerMeta.textContent = `Tactical Loadout • ${majorLabel}`;
+    }
+    if (dom.intelPlayerBadge) {
+      dom.intelPlayerBadge.textContent = major;
+    }
+
+    if (dom.intelPlayerAbilitiesList) {
+      dom.intelPlayerAbilitiesList.innerHTML = "";
+
+      const abilities = [
+        {
+          tag: "PASSIVE",
+          typeClass: "type-passive",
+          name: `${majorLabel} Trait`,
+          desc: majorDesc,
+        },
+        {
+          tag: "CRIT",
+          typeClass: "type-crit",
+          name: "Fast Solve Window",
+          desc: `Submit the correct solution within the first ${critWindowPct}% of the turn timer to cast a Critical Spell (+50% bonus damage).`,
+        },
+        {
+          tag: "TOOL",
+          typeClass: "type-verb",
+          name: "Scratchpad Canvas",
+          desc: "Live interactive digital canvas to work out multi-step equations, formulas, and scratch calculations.",
+        },
+        {
+          tag: "VERB",
+          typeClass: "type-verb",
+          name: `Emergency Reroll (${player.activeVerbs ? player.activeVerbs.rerollCharges || 0 : 0})`,
+          desc: "Instantly discard the current equation and roll a fresh problem for this turn.",
+        },
+        {
+          tag: "VERB",
+          typeClass: "type-verb",
+          name: `Cheat Sheet (${player.activeVerbs ? player.activeVerbs.autoSolveCharges || 0 : 0})`,
+          desc: "Instantly auto-solve the active equation and cast the spell without penalty.",
+        },
+      ];
+
+      abilities.forEach((ab) => {
+        const row = document.createElement("div");
+        row.className = "intel-ability-item";
+        row.innerHTML = `
+          <div class="intel-ability-top">
+            <span class="intel-ability-type-tag ${ab.typeClass}">${ab.tag}</span>
+            <span class="intel-ability-name">${escapeHtml(ab.name)}</span>
+          </div>
+          <div class="intel-ability-desc">${escapeHtml(ab.desc)}</div>
+        `;
+        dom.intelPlayerAbilitiesList.appendChild(row);
+      });
+    }
+
+    if (dom.intelPlayerPerksList) {
+      dom.intelPlayerPerksList.innerHTML = "";
+      const catalog =
+        typeof PERKS_CATALOG !== "undefined" ? PERKS_CATALOG : {};
+      const owned = player.ownedPerks || [];
+
+      if (owned.length === 0) {
+        const emptyEl = document.createElement("div");
+        emptyEl.className = "intel-perks-empty";
+        emptyEl.textContent =
+          "No perks drafted yet. Win encounters to draft tactical perks.";
+        dom.intelPlayerPerksList.appendChild(emptyEl);
+      } else {
+        owned.forEach((perkId) => {
+          const perk =
+            catalog[perkId] || { name: perkId, tier: "COMMON", desc: "" };
+          const perkRow = document.createElement("div");
+          perkRow.className = `intel-perk-item tier-${perk.tier || "COMMON"}`;
+          perkRow.innerHTML = `
+            <div class="intel-perk-top">
+              <span class="intel-perk-title">${escapeHtml(perk.name)}</span>
+              <span class="intel-perk-tier">${escapeHtml(perk.tier || "COMMON")}</span>
+            </div>
+            <div class="intel-perk-desc">${escapeHtml(perk.desc || "")}</div>
+          `;
+          dom.intelPlayerPerksList.appendChild(perkRow);
+        });
+
+        if (typeof PerkDraftingManager !== "undefined") {
+          const activeSets = PerkDraftingManager.getActiveSetBonuses(owned);
+          if (activeSets.length > 0) {
+            activeSets.forEach((sb) => {
+              const synergyRow = document.createElement("div");
+              synergyRow.className = "intel-perk-item tier-LEGENDARY";
+              synergyRow.innerHTML = `
+                <div class="intel-perk-top">
+                  <span class="intel-perk-title" style="color: var(--accent-gold)">⚡ Synergy: ${escapeHtml(sb.setName)}</span>
+                  <span class="intel-perk-tier" style="background: rgba(250, 204, 21, 0.25); color: #facc15">${sb.threshold}/3</span>
+                </div>
+                <div class="intel-perk-desc">${escapeHtml(sb.bonus.desc)}</div>
+              `;
+              dom.intelPlayerPerksList.appendChild(synergyRow);
+            });
+          }
+        }
+      }
+    }
+  }
+
   function escapeHtml(str) {
     const div = document.createElement("div");
     div.textContent = str;
@@ -1346,7 +1493,7 @@ document.addEventListener("DOMContentLoaded", () => {
             dom.enemyFighterPod.classList.remove("intel-active");
           }
           intelHideTimer = null;
-        }, 1000);
+        }, 500);
       };
 
       const targets = [
@@ -1361,6 +1508,45 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!target) return;
         target.addEventListener("mouseenter", showIntel);
         target.addEventListener("mouseleave", hideIntel);
+      });
+    }
+
+    if (dom.playerIntelTooltip) {
+      let playerIntelHideTimer = null;
+
+      const showPlayerIntel = () => {
+        if (playerIntelHideTimer) {
+          clearTimeout(playerIntelHideTimer);
+          playerIntelHideTimer = null;
+        }
+        dom.playerIntelTooltip.classList.add("visible");
+        if (dom.playerFighterPod) {
+          dom.playerFighterPod.classList.add("intel-active");
+        }
+      };
+
+      const hidePlayerIntel = () => {
+        if (playerIntelHideTimer) clearTimeout(playerIntelHideTimer);
+        playerIntelHideTimer = setTimeout(() => {
+          dom.playerIntelTooltip.classList.remove("visible");
+          if (dom.playerFighterPod) {
+            dom.playerFighterPod.classList.remove("intel-active");
+          }
+          playerIntelHideTimer = null;
+        }, 500);
+      };
+
+      const playerTargets = [
+        dom.playerFighterPod,
+        dom.playerCard,
+        dom.playerAvatarSlot,
+        dom.playerIntelTooltip,
+      ];
+
+      playerTargets.forEach((target) => {
+        if (!target) return;
+        target.addEventListener("mouseenter", showPlayerIntel);
+        target.addEventListener("mouseleave", hidePlayerIntel);
       });
     }
 
