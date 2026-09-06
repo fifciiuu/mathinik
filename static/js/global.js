@@ -39,6 +39,7 @@ document.addEventListener("DOMContentLoaded", () => {
     onEnemySpellCast: handleEnemySpellCast,
     onEnemyEquationRevealed: handleEnemyEquationRevealed,
     onProblemReady: handleProblemReady,
+    onRoundTransition: handleRoundTransition,
   });
 
   const dom = {
@@ -165,7 +166,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function handleEngineStateChange(data) {
-    dom.floorBadge.textContent = `Floor ${data.floor}`;
+    dom.floorBadge.textContent = `Round ${data.floor}`;
     dom.realmBadge.textContent = data.realm;
     dom.tierBadge.textContent = data.tier;
 
@@ -255,7 +256,7 @@ document.addEventListener("DOMContentLoaded", () => {
         dom.turnTimerBar.classList.remove("urgent");
       }
     } else if (data.state === "VICTORY") {
-      dom.problemDisplay.textContent = "FLOOR CLEARED";
+      dom.problemDisplay.textContent = "ROUND CLEARED";
       dom.turnTimerBar.style.width = "100%";
       dom.turnTimerBar.classList.remove("urgent");
     } else if (data.state === "DEFEAT") {
@@ -857,7 +858,61 @@ document.addEventListener("DOMContentLoaded", () => {
     }, 800);
   }
 
+  function handleRoundTransition(done) {
+    const isAnimOff = document.body.classList.contains("anim-off");
+    const isAnimReduced = document.body.classList.contains("anim-reduced");
+
+    if (isAnimOff) {
+      done();
+      return;
+    }
+
+    const totalDuration = isAnimReduced ? 350 : 1200;
+    const halfDuration = Math.round(totalDuration * 0.5);
+
+    if (dom.playerBubble) {
+      dom.playerBubble.classList.remove("visible");
+      dom.playerBubble.classList.add("hidden");
+    }
+    if (dom.enemyBubble) {
+      dom.enemyBubble.classList.remove("visible");
+      dom.enemyBubble.classList.add("hidden");
+    }
+
+    dom.problemDisplay.textContent = "TRAVERSING CORRIDOR...";
+
+    if (dom.hallwayDuelStage) {
+      dom.hallwayDuelStage.classList.add("hallway-traveling");
+    }
+    if (dom.playerAvatarSlot) {
+      dom.playerAvatarSlot.classList.add("player-walking");
+    }
+    if (dom.enemyFighterPod) {
+      dom.enemyFighterPod.classList.add("enemy-entering");
+    }
+
+    setTimeout(() => {
+      done();
+
+      setTimeout(() => {
+        if (dom.hallwayDuelStage) {
+          dom.hallwayDuelStage.classList.remove("hallway-traveling");
+        }
+        if (dom.playerAvatarSlot) {
+          dom.playerAvatarSlot.classList.remove("player-walking");
+        }
+        if (dom.enemyFighterPod) {
+          dom.enemyFighterPod.classList.remove("enemy-entering");
+        }
+      }, halfDuration);
+    }, halfDuration);
+  }
+
   function handleDraftPrompt(draftChoices, callback) {
+    if (!draftChoices || draftChoices.length === 0) {
+      if (callback) callback(null);
+      return;
+    }
     currentDraftCallback = callback;
     dom.draftChoicesGrid.innerHTML = "";
 
@@ -897,7 +952,8 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function handleDefeatEvent(stats) {
-    dom.defeatFloorReached.textContent = stats.floor;
+    const roundVal = stats.round || stats.floor || 1;
+    dom.defeatFloorReached.textContent = roundVal;
     dom.defeatMaxCombo.textContent = stats.maxCombo;
     dom.defeatFastSolves.textContent = stats.fastSolves;
 
@@ -908,7 +964,8 @@ document.addEventListener("DOMContentLoaded", () => {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         realm: config.realm,
-        floor_reached: stats.floor,
+        round_reached: roundVal,
+        floor_reached: roundVal,
         max_combo: stats.maxCombo,
         fast_solves: stats.fastSolves,
         total_solves: stats.totalSolves,

@@ -736,7 +736,7 @@
 }
 
 .hallway-duel-stage {
-  background: linear-gradient(180deg, #0b1120 0%, #060b14 65%, #1e293b 100%);
+  background: radial-gradient(ellipse at 50% 45%, #131b2e 0%, #090e1a 50%, #04070f 100%);
   border: 2px solid var(--border-subtle);
   border-radius: 12px;
   padding: 12px 16px 14px 16px;
@@ -746,7 +746,76 @@
   min-height: 460px;
   position: relative;
   overflow: hidden;
-  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.8);
+  box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.85);
+  perspective: 900px;
+}
+
+.hallway-depth-fog {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background: radial-gradient(ellipse at 50% 50%, rgba(56, 189, 248, 0.06) 0%, transparent 50%, rgba(4, 7, 15, 0.75) 90%);
+}
+
+.hallway-ceiling-lights {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 72px;
+  pointer-events: none;
+  z-index: 2;
+  background:
+    linear-gradient(180deg, rgba(15, 23, 42, 0.95) 0%, transparent 100%),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0,
+      transparent 90px,
+      rgba(56, 189, 248, 0.3) 90px,
+      rgba(250, 204, 21, 0.35) 92px,
+      transparent 94px
+    );
+  border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+  box-shadow: 0 4px 16px rgba(56, 189, 248, 0.12);
+}
+
+.hallway-receding-doors {
+  position: absolute;
+  top: 35px;
+  left: 0;
+  width: 100%;
+  height: 180px;
+  pointer-events: none;
+  z-index: 2;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0,
+    transparent 180px,
+    rgba(56, 189, 248, 0.07) 180px,
+    rgba(56, 189, 248, 0.07) 220px,
+    transparent 220px
+  );
+  opacity: 0.7;
+}
+
+.hallway-lockers-bg {
+  position: absolute;
+  top: 60px;
+  left: 0;
+  width: 100%;
+  height: 140px;
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(30, 41, 59, 0.5) 0,
+    rgba(30, 41, 59, 0.5) 50px,
+    rgba(15, 23, 42, 0.75) 50px,
+    rgba(15, 23, 42, 0.75) 100px
+  );
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.55;
 }
 
 .hallway-perspective-floor {
@@ -754,36 +823,106 @@
   bottom: 0;
   left: 0;
   width: 100%;
-  height: 120px;
+  height: 155px;
   background:
-    linear-gradient(180deg, transparent 0%, rgba(56, 189, 248, 0.08) 100%),
+    linear-gradient(180deg, rgba(6, 11, 20, 0.95) 0%, rgba(15, 23, 42, 0.4) 35%, rgba(56, 189, 248, 0.1) 100%),
     repeating-linear-gradient(
       90deg,
-      transparent,
+      transparent 0,
       transparent 40px,
-      rgba(255, 255, 255, 0.04) 40px,
-      rgba(255, 255, 255, 0.04) 42px
+      rgba(56, 189, 248, 0.12) 40px,
+      rgba(56, 189, 248, 0.12) 42px
     );
-  border-top: 1px solid rgba(56, 189, 248, 0.2);
+  border-top: 2px solid rgba(56, 189, 248, 0.35);
+  box-shadow: inset 0 10px 25px rgba(0, 0, 0, 0.85);
   pointer-events: none;
+  z-index: 2;
 }
 
-.hallway-lockers-bg {
-  position: absolute;
-  top: 10px;
-  left: 0;
-  width: 100%;
-  height: 110px;
-  background: repeating-linear-gradient(
-    90deg,
-    rgba(30, 41, 59, 0.4),
-    rgba(30, 41, 59, 0.4) 60px,
-    rgba(15, 23, 42, 0.6) 60px,
-    rgba(15, 23, 42, 0.6) 120px
-  );
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-  pointer-events: none;
-  opacity: 0.4;
+.hallway-duel-stage.hallway-traveling .hallway-perspective-floor {
+  animation: corridorFloorScroll 0.8s linear infinite;
+}
+
+.hallway-duel-stage.hallway-traveling .hallway-lockers-bg {
+  animation: corridorLockersScroll 1.2s linear infinite;
+}
+
+.hallway-duel-stage.hallway-traveling .hallway-ceiling-lights {
+  animation: corridorLightsScroll 1.0s linear infinite;
+}
+
+.hallway-duel-stage.hallway-traveling .hallway-receding-doors {
+  animation: corridorDoorsScroll 1.4s linear infinite;
+}
+
+@keyframes corridorFloorScroll {
+  from {
+    background-position-x: 0;
+  }
+  to {
+    background-position-x: -84px;
+  }
+}
+
+@keyframes corridorLockersScroll {
+  from {
+    background-position-x: 0;
+  }
+  to {
+    background-position-x: -100px;
+  }
+}
+
+@keyframes corridorLightsScroll {
+  from {
+    background-position-x: 0;
+  }
+  to {
+    background-position-x: -94px;
+  }
+}
+
+@keyframes corridorDoorsScroll {
+  from {
+    background-position-x: 0;
+  }
+  to {
+    background-position-x: -220px;
+  }
+}
+
+.player-walking {
+  animation: playerWalkStride 0.38s ease-in-out infinite alternate !important;
+}
+
+@keyframes playerWalkStride {
+  0% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-12px) rotate(2deg);
+  }
+  100% {
+    transform: translateY(0) rotate(-1deg);
+  }
+}
+
+.enemy-pod.enemy-entering {
+  animation: enemySlideFromRight 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes enemySlideFromRight {
+  0% {
+    transform: translateX(320px);
+    opacity: 0;
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(0);
+    opacity: 1;
+  }
 }
 
 .fighter-pod {
@@ -1938,6 +2077,14 @@ body.anim-reduced .spell-projectile {
   animation-duration: 0.2s !important;
 }
 
+body.anim-reduced .player-walking {
+  animation-duration: 0.2s !important;
+}
+
+body.anim-reduced .enemy-pod.enemy-entering {
+  animation-duration: 0.25s !important;
+}
+
 body.anim-off .spell-projectile {
   display: none !important;
 }
@@ -1950,7 +2097,18 @@ body.anim-off .enemy-blunder-fumble,
 body.anim-off .character-flinch-enemy,
 body.anim-off .character-flinch-player,
 body.anim-off .shake-effect,
-body.anim-off .hit-flash {
+body.anim-off .hit-flash,
+body.anim-off .player-walking,
+body.anim-off .enemy-pod.enemy-entering {
+  animation: none !important;
+  transform: none !important;
+  opacity: 1 !important;
+}
+
+body.anim-off .hallway-duel-stage.hallway-traveling .hallway-perspective-floor,
+body.anim-off .hallway-duel-stage.hallway-traveling .hallway-lockers-bg,
+body.anim-off .hallway-duel-stage.hallway-traveling .hallway-ceiling-lights,
+body.anim-off .hallway-duel-stage.hallway-traveling .hallway-receding-doors {
   animation: none !important;
 }
 

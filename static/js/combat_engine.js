@@ -52,6 +52,7 @@ class CombatEngine {
       options.onEnemyEquationRevealed || (() => {});
     this.onProblemReady = options.onProblemReady || (() => {});
     this.onPlayerBlunder = options.onPlayerBlunder || (() => {});
+    this.onRoundTransition = options.onRoundTransition || ((cb) => cb());
     this.animationPacing = options.animationPacing || "full";
   }
 
@@ -862,7 +863,7 @@ class CombatEngine {
     this.state = "VICTORY";
     this.clearTurnCountdown();
     if (this.sfx) this.sfx.playVictory();
-    this.log(`Victory on Floor ${this.floor}! ${this.enemy.name} defeated.`);
+    this.log(`Victory in Round ${this.floor}! ${this.enemy.name} defeated.`);
 
     if (this.hasPerk("legendary_all_nighter")) {
       this.log(
@@ -870,7 +871,7 @@ class CombatEngine {
       );
     } else {
       this.player.hp = this.player.maxHp;
-      this.log("Floor cleared: Health fully restored to maximum!");
+      this.log("Round cleared: Health fully restored to maximum!");
       this.onDamageText("+FULL HP", false, "player");
     }
 
@@ -910,7 +911,9 @@ class CombatEngine {
     }
 
     const nextEnemyKey = this.selectEnemyForFloor(this.floor, this.realm);
-    this.startBattle(nextEnemyKey);
+    this.onRoundTransition(() => {
+      this.startBattle(nextEnemyKey);
+    });
   }
 
   selectEnemyForFloor(floor, realm) {
@@ -935,9 +938,10 @@ class CombatEngine {
     this.state = "DEFEAT";
     this.clearTurnCountdown();
     if (this.sfx) this.sfx.playDefeat();
-    this.log(`Defeat on Floor ${this.floor}. Academic probation enforced.`);
+    this.log(`Defeat in Round ${this.floor}. Academic probation enforced.`);
     this.notifyState();
     this.onDefeat({
+      round: this.floor,
       floor: this.floor,
       maxCombo: this.player.maxCombo,
       fastSolves: this.player.fastSolvesCount,

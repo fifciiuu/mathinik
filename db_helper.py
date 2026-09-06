@@ -16,6 +16,21 @@ def init_db():
             schema = f.read()
         conn.executescript(schema)
         conn.commit()
+
+        cursor = conn.cursor()
+        cursor.execute("PRAGMA table_info(players)")
+        player_cols = [row[1] for row in cursor.fetchall()]
+        if 'highest_floor' in player_cols and 'highest_round' not in player_cols:
+            cursor.execute("ALTER TABLE players ADD COLUMN highest_round INTEGER DEFAULT 1")
+            cursor.execute("UPDATE players SET highest_round = highest_floor")
+            conn.commit()
+
+        cursor.execute("PRAGMA table_info(run_history)")
+        run_cols = [row[1] for row in cursor.fetchall()]
+        if 'floor_reached' in run_cols and 'round_reached' not in run_cols:
+            cursor.execute("ALTER TABLE run_history ADD COLUMN round_reached INTEGER NOT NULL DEFAULT 1")
+            cursor.execute("UPDATE run_history SET round_reached = floor_reached")
+            conn.commit()
     finally:
         conn.close()
 
@@ -26,30 +41,76 @@ def get_or_create_player(player_id, name='Student', major='CRAMMER'):
         cursor.execute("SELECT * FROM players WHERE id = ?", (player_id,))
         row = cursor.fetchone()
         if row:
-            return dict(row)
+            d = dict(row)
+            if 'highest_round' not in d and 'highest_floor' in d:
+                d['highest_round'] = d['highest_floor']
+            return d
 
-        cursor.execute(
-            "INSERT INTO players (id, name, major, highest_floor, total_runs) VALUES (?, ?, ?, 1, 0)",
-            (player_id, name, major)
-        )
+        cursor.execute("PRAGMA table_info(players)")
+        cols = [r[1] for r in cursor.fetchall()]
+        if 'highest_round' in cols and 'highest_floor' in cols:
+            cursor.execute(
+                "INSERT INTO players (id, name, major, highest_round, highest_floor, total_runs) VALUES (?, ?, ?, 1, 1, 0)",
+                (player_id, name, major)
+            )
+        elif 'highest_round' in cols:
+            cursor.execute(
+                "INSERT INTO players (id, name, major, highest_round, total_runs) VALUES (?, ?, ?, 1, 0)",
+                (player_id, name, major)
+            )
+        else:
+            cursor.execute(
+                "INSERT INTO players (id, name, major, highest_floor, total_runs) VALUES (?, ?, ?, 1, 0)",
+                (player_id, name, major)
+            )
         conn.commit()
         cursor.execute("SELECT * FROM players WHERE id = ?", (player_id,))
-        return dict(cursor.fetchone())
+        d = dict(cursor.fetchone())
+        if 'highest_round' not in d and 'highest_floor' in d:
+            d['highest_round'] = d['highest_floor']
+        return d
     finally:
         conn.close()
 
-def save_run_record(run_id, player_id, realm, floor_reached, max_combo, fast_solves, total_solves):
+def save_run_record(run_id, player_id, realm, round_reached, max_combo, fast_solves, total_solves):
     conn = get_connection()
     try:
         cursor = conn.cursor()
-        cursor.execute(
-            "INSERT INTO run_history (id, player_id, realm, floor_reached, max_combo, fast_solves, total_solves) VALUES (?, ?, ?, ?, ?, ?, ?)",
-            (run_id, player_id, realm, floor_reached, max_combo, fast_solves, total_solves)
-        )
-        cursor.execute(
-            "UPDATE players SET total_runs = total_runs + 1, highest_floor = MAX(highest_floor, ?) WHERE id = ?",
-            (floor_reached, player_id)
-        )
+        cursor.execute("PRAGMA table_info(run_history)")
+        cols = [r[1] for r in cursor.fetchall()]
+        if 'floor_reached' in cols and 'round_reached' in cols:
+            cursor.execute(
+                "INSERT INTO run_history (id, player_id, realm, round_reached, floor_reached, max_combo, fast_solves, total_solves) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                (run_id, player_id, realm, round_reached, round_reached, max_combo, fast_solves, total_solves)
+            )
+        elif 'round_reached' in cols:
+            cursor.execute(
+                "INSERT INTO run_history (id, player_id, realm, round_reached, max_combo, fast_solves, total_solves) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (run_id, player_id, realm, round_reached, max_combo, fast_solves, total_solves)
+            )
+        else:
+            cursor.execute(
+                "INSERT INTO run_history (id, player_id, realm, floor_reached, max_combo, fast_solves, total_solves) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (run_id, player_id, realm, round_reached, max_combo, fast_solves, total_solves)
+            )
+
+        cursor.execute("PRAGMA table_info(players)")
+        pcols = [r[1] for r in cursor.fetchall()]
+        if 'highest_round' in pcols and 'highest_floor' in pcols:
+            cursor.execute(
+                "UPDATE players SET total_runs = total_runs + 1, highest_round = MAX(highest_round, ?), highest_floor = MAX(highest_floor, ?) WHERE id = ?",
+                (round_reached, round_reached, player_id)
+            )
+        elif 'highest_round' in pcols:
+            cursor.execute(
+                "UPDATE players SET total_runs = total_runs + 1, highest_round = MAX(highest_round, ?) WHERE id = ?",
+                (round_reached, player_id)
+            )
+        else:
+            cursor.execute(
+                "UPDATE players SET total_runs = total_runs + 1, highest_floor = MAX(highest_floor, ?) WHERE id = ?",
+                (round_reached, player_id)
+            )
         conn.commit()
         return True
     finally:
@@ -63,10 +124,15 @@ def get_player_stats(player_id):
         player = cursor.fetchone()
         cursor.execute("SELECT * FROM run_history WHERE player_id = ? ORDER BY ended_at DESC LIMIT 5", (player_id,))
         runs = [dict(r) for r in cursor.fetchall()]
+        p_dict = dict(player) if player else None
+        if p_dict:
+            if 'highest_round' in p_dict:
+                p_dict['highest_floor'] = p_dict['highest_round']
+            elif 'highest_floor' in p_dict:
+                p_dict['highest_round'] = p_dict['highest_floor']
         return {
-            'player': dict(player) if player else None,
+            'player': p_dict,
             'recent_runs': runs
         }
     finally:
         conn.close()
-

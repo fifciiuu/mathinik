@@ -122,7 +122,7 @@ const PERKS_CATALOG = {
     type: "NEW_VERB",
     verb: "AUTO_SOLVE",
     charges: 1,
-    desc: "Grants Skip: Instantly solves current problem once per floor",
+    desc: "Grants Skip: Instantly solves current problem once per round",
   },
   legendary_euler: {
     id: "legendary_euler",
@@ -144,7 +144,7 @@ const PERKS_CATALOG = {
     effect: "PERSISTENT_HP_DAMAGE_BUFF",
     atkBonusPercent: 0.5,
     spdBonus: 25,
-    desc: "Health no longer resets between floors, but you deal +50% bonus damage and gain +25 SPD",
+    desc: "Health no longer resets between rounds, but you deal +50% bonus damage and gain +25 SPD",
   },
 };
 

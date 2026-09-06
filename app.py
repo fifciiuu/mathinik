@@ -45,15 +45,15 @@ def record_run():
         return jsonify({'error': 'Invalid realm parameter'}), 400
 
     try:
-        floor_reached = int(data.get('floor_reached', 1))
+        round_reached = int(data.get('round_reached', data.get('floor_reached', 1)))
         max_combo = int(data.get('max_combo', 0))
         fast_solves = int(data.get('fast_solves', 0))
         total_solves = int(data.get('total_solves', 0))
     except (ValueError, TypeError):
         return jsonify({'error': 'Invalid numerical payload'}), 400
 
-    if not (1 <= floor_reached <= 200):
-        return jsonify({'error': 'floor_reached out of allowed bounds'}), 400
+    if not (1 <= round_reached <= 200):
+        return jsonify({'error': 'round_reached out of allowed bounds'}), 400
     if not (0 <= max_combo <= 500):
         return jsonify({'error': 'max_combo out of allowed bounds'}), 400
     if not (0 <= fast_solves <= 500):
@@ -66,7 +66,7 @@ def record_run():
         run_id=run_id,
         player_id=player_id,
         realm=realm,
-        floor_reached=floor_reached,
+        round_reached=round_reached,
         max_combo=max_combo,
         fast_solves=fast_solves,
         total_solves=total_solves

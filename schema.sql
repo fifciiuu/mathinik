@@ -2,7 +2,7 @@ CREATE TABLE IF NOT EXISTS players (
     id TEXT PRIMARY KEY,
     name TEXT NOT NULL,
     major TEXT NOT NULL DEFAULT 'CRAMMER',
-    highest_floor INTEGER DEFAULT 1,
+    highest_round INTEGER DEFAULT 1,
     total_runs INTEGER DEFAULT 0,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
@@ -11,11 +11,10 @@ CREATE TABLE IF NOT EXISTS run_history (
     id TEXT PRIMARY KEY,
     player_id TEXT NOT NULL,
     realm TEXT NOT NULL,
-    floor_reached INTEGER NOT NULL,
+    round_reached INTEGER NOT NULL,
     max_combo INTEGER NOT NULL,
     fast_solves INTEGER NOT NULL,
     total_solves INTEGER NOT NULL,
     ended_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY(player_id) REFERENCES players(id)
 );
-

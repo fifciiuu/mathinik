@@ -9,7 +9,7 @@
 <div class="battle-container" id="battleContainer">
   <header class="battle-header">
     <div class="header-badges">
-      <span class="badge badge-floor" id="floorBadge">Floor 1</span>
+      <span class="badge badge-floor" id="floorBadge">Round 1</span>
       <span class="badge badge-realm" id="realmBadge">{{ realm }}</span>
       <span class="badge badge-tier" id="tierBadge">EASY</span>
       <span class="badge badge-spike" id="spikeBadge" style="display: none"
@@ -68,6 +68,9 @@
   </div>
 
   <div class="hallway-duel-stage" id="hallwayDuelStage">
+    <div class="hallway-depth-fog"></div>
+    <div class="hallway-ceiling-lights"></div>
+    <div class="hallway-receding-doors"></div>
     <div class="hallway-lockers-bg"></div>
     <div class="hallway-perspective-floor"></div>
 
@@ -284,7 +287,7 @@
           1
         </div>
         <div style="font-size: 10px; color: var(--text-muted)">
-          Floor Reached
+          Round Reached
         </div>
       </div>
       <div>
