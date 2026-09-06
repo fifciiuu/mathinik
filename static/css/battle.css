@@ -765,14 +765,20 @@
   visibility: hidden !important;
   transform: scale(0.6) translateY(6px) !important;
   pointer-events: none !important;
-  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s !important;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease,
+    visibility 0.2s !important;
 }
 
 .speech-bubble.visible {
   opacity: 1 !important;
   visibility: visible !important;
   transform: scale(1) translateY(0) !important;
-  transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.2s !important;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0.2s !important;
 }
 
 .speech-bubble::after {
@@ -1120,7 +1126,8 @@
   }
   35% {
     transform: translateX(45px) translateY(16px) rotate(24deg) scale(0.92);
-    filter: grayscale(0.5) contrast(1.4) drop-shadow(0 0 16px rgba(100, 116, 139, 0.8));
+    filter: grayscale(0.5) contrast(1.4)
+      drop-shadow(0 0 16px rgba(100, 116, 139, 0.8));
   }
   55% {
     transform: translateX(20px) translateY(4px) rotate(-12deg);
@@ -1148,7 +1155,8 @@
   }
   35% {
     transform: translateX(-45px) translateY(16px) rotate(-24deg) scale(0.92);
-    filter: grayscale(0.5) contrast(1.4) drop-shadow(0 0 16px rgba(100, 116, 139, 0.8));
+    filter: grayscale(0.5) contrast(1.4)
+      drop-shadow(0 0 16px rgba(100, 116, 139, 0.8));
   }
   55% {
     transform: translateX(-20px) translateY(4px) rotate(12deg);
