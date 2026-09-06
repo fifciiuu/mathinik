@@ -98,12 +98,24 @@ document.addEventListener("DOMContentLoaded", () => {
     btnScratchDraw: document.getElementById("btnScratchDraw"),
     btnScratchErase: document.getElementById("btnScratchErase"),
     btnScratchClear: document.getElementById("btnScratchClear"),
+    btnSettings: document.getElementById("btnSettings"),
+    settingsModal: document.getElementById("settingsModal"),
+    btnCloseSettings: document.getElementById("btnCloseSettings"),
+    btnSaveSettings: document.getElementById("btnSaveSettings"),
+    animPacingOptions: document.getElementById("animPacingOptions"),
+    btnToggleVignette: document.getElementById("btnToggleVignette"),
   };
 
   let currentDraftCallback = null;
   let sfxMuted = false;
   let typewriterTimer = null;
   let isTypewriting = false;
+  let activeAnimPacing = localStorage.getItem("mathinik_anim_pacing") || "full";
+  let vignetteEnabled = localStorage.getItem("mathinik_vignette") !== "off";
+
+  combatEngine.setAnimationPacing(activeAnimPacing);
+  applyAnimationPacingClass(activeAnimPacing);
+  applyVignetteSetting(vignetteEnabled);
 
   combatEngine.initPlayerMajor(config.major);
   initPlayerAvatar();
@@ -141,6 +153,39 @@ document.addEventListener("DOMContentLoaded", () => {
         } else {
           pip.classList.remove("filled");
         }
+      }
+    }
+  }
+
+  function applyAnimationPacingClass(pacing) {
+    document.body.classList.remove("anim-reduced", "anim-off");
+    if (pacing === "reduced") {
+      document.body.classList.add("anim-reduced");
+    } else if (pacing === "off") {
+      document.body.classList.add("anim-off");
+    }
+    if (dom.animPacingOptions) {
+      const cards = dom.animPacingOptions.querySelectorAll(".setting-card");
+      cards.forEach((card) => {
+        if (card.getAttribute("data-value") === pacing) {
+          card.classList.add("active");
+        } else {
+          card.classList.remove("active");
+        }
+      });
+    }
+  }
+
+  function applyVignetteSetting(enabled) {
+    if (enabled) {
+      document.body.classList.remove("vignette-disabled");
+      if (dom.btnToggleVignette) {
+        dom.btnToggleVignette.textContent = "VIGNETTE: ON";
+      }
+    } else {
+      document.body.classList.add("vignette-disabled");
+      if (dom.btnToggleVignette) {
+        dom.btnToggleVignette.textContent = "VIGNETTE: OFF";
       }
     }
   }
@@ -277,7 +322,21 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function handleProblemReady(payload) {
     const text = payload.problem.prompt;
-    const duration = payload.typewriterMs || 700;
+    const duration = payload.typewriterMs ?? 700;
+    if (typewriterTimer) {
+      clearInterval(typewriterTimer);
+      typewriterTimer = null;
+    }
+
+    if (duration === 0) {
+      isTypewriting = false;
+      dom.problemDisplay.innerHTML = payload.problem.displayHtml || text;
+      if (dom.playerBubble) {
+        dom.playerBubble.textContent = text;
+      }
+      return;
+    }
+
     const steps = text.length;
     const stepInterval = Math.max(
       12,
@@ -286,7 +345,6 @@ document.addEventListener("DOMContentLoaded", () => {
     let idx = 0;
     isTypewriting = true;
 
-    if (typewriterTimer) clearInterval(typewriterTimer);
     dom.problemDisplay.innerHTML = `<span class="typewriter-cursor"></span>`;
     if (dom.playerBubble) {
       dom.playerBubble.textContent = "...";
@@ -363,14 +421,15 @@ document.addEventListener("DOMContentLoaded", () => {
         if (dom.playerAvatarSlot) {
           dom.playerAvatarSlot.classList.remove("player-wand-swing");
         }
-      }, 400);
+      }, 420);
     }
 
     if (dom.playerBubble) {
       dom.playerBubble.textContent = "Cast!";
     }
 
-    if (dom.spellLane) {
+    const pacing = combatEngine.animationPacing || "full";
+    if (pacing !== "off" && dom.spellLane) {
       const proj = document.createElement("div");
       let courseClass = "spell-crammer";
       if (spellData.major === "CS") courseClass = "spell-cs";
@@ -379,9 +438,27 @@ document.addEventListener("DOMContentLoaded", () => {
 
       proj.className = `spell-projectile ${courseClass} ${spellData.isCrit ? "crit" : ""}`;
       dom.spellLane.appendChild(proj);
+      const flightDuration = pacing === "reduced" ? 200 : 420;
       setTimeout(() => {
         proj.remove();
-      }, 420);
+        if (dom.enemyAvatarSlot) {
+          dom.enemyAvatarSlot.classList.add("character-flinch-enemy");
+          setTimeout(() => {
+            if (dom.enemyAvatarSlot) {
+              dom.enemyAvatarSlot.classList.remove("character-flinch-enemy");
+            }
+          }, 350);
+        }
+      }, flightDuration);
+    } else {
+      if (dom.enemyAvatarSlot) {
+        dom.enemyAvatarSlot.classList.add("character-flinch-enemy");
+        setTimeout(() => {
+          if (dom.enemyAvatarSlot) {
+            dom.enemyAvatarSlot.classList.remove("character-flinch-enemy");
+          }
+        }, 350);
+      }
     }
   }
 
@@ -390,6 +467,8 @@ document.addEventListener("DOMContentLoaded", () => {
       spellData.assetKey &&
       (spellData.assetKey.includes("jock") ||
         spellData.assetKey.includes("slacker"));
+
+    const pacing = combatEngine.animationPacing || "full";
 
     if (spellData.isBlunder) {
       if (dom.enemyAvatarSlot) {
@@ -400,11 +479,12 @@ document.addEventListener("DOMContentLoaded", () => {
           }
         }, 500);
       }
-      if (dom.spellLane) {
+      if (pacing !== "off" && dom.spellLane) {
         const proj = document.createElement("div");
         proj.className = "spell-projectile spell-enemy-blunder";
         dom.spellLane.appendChild(proj);
-        setTimeout(() => proj.remove(), 450);
+        const flightDuration = pacing === "reduced" ? 200 : 450;
+        setTimeout(() => proj.remove(), flightDuration);
       }
     } else if (isJock) {
       if (dom.enemyFighterPod) {
@@ -415,12 +495,55 @@ document.addEventListener("DOMContentLoaded", () => {
           }
         }, 500);
       }
+      if (dom.playerAvatarSlot) {
+        setTimeout(
+          () => {
+            if (dom.playerAvatarSlot) {
+              dom.playerAvatarSlot.classList.add("character-flinch-player");
+              setTimeout(() => {
+                if (dom.playerAvatarSlot) {
+                  dom.playerAvatarSlot.classList.remove("character-flinch-player");
+                }
+              }, 350);
+            }
+          },
+          pacing === "off" ? 0 : 350,
+        );
+      }
     } else {
-      if (dom.spellLane) {
+      if (dom.enemyAvatarSlot) {
+        dom.enemyAvatarSlot.classList.add("enemy-wand-swing");
+        setTimeout(() => {
+          if (dom.enemyAvatarSlot) {
+            dom.enemyAvatarSlot.classList.remove("enemy-wand-swing");
+          }
+        }, 420);
+      }
+      if (pacing !== "off" && dom.spellLane) {
         const proj = document.createElement("div");
         proj.className = `spell-projectile spell-enemy-dark ${spellData.isCrit ? "crit" : ""}`;
         dom.spellLane.appendChild(proj);
-        setTimeout(() => proj.remove(), 450);
+        const flightDuration = pacing === "reduced" ? 200 : 450;
+        setTimeout(() => {
+          proj.remove();
+          if (dom.playerAvatarSlot) {
+            dom.playerAvatarSlot.classList.add("character-flinch-player");
+            setTimeout(() => {
+              if (dom.playerAvatarSlot) {
+                dom.playerAvatarSlot.classList.remove("character-flinch-player");
+              }
+            }, 350);
+          }
+        }, flightDuration);
+      } else {
+        if (dom.playerAvatarSlot) {
+          dom.playerAvatarSlot.classList.add("character-flinch-player");
+          setTimeout(() => {
+            if (dom.playerAvatarSlot) {
+              dom.playerAvatarSlot.classList.remove("character-flinch-player");
+            }
+          }, 350);
+        }
       }
     }
   }
@@ -637,6 +760,57 @@ document.addEventListener("DOMContentLoaded", () => {
       closeModal(dom.scratchpadModal);
       dom.answerInput.focus();
     });
+
+    if (dom.btnSettings) {
+      dom.btnSettings.addEventListener("click", () => {
+        sfx.playKeyClick();
+        openModal(dom.settingsModal);
+      });
+    }
+
+    if (dom.btnCloseSettings) {
+      dom.btnCloseSettings.addEventListener("click", () => {
+        sfx.playKeyClick();
+        closeModal(dom.settingsModal);
+        dom.answerInput.focus();
+      });
+    }
+
+    if (dom.btnSaveSettings) {
+      dom.btnSaveSettings.addEventListener("click", () => {
+        sfx.playKeyClick();
+        closeModal(dom.settingsModal);
+        dom.answerInput.focus();
+      });
+    }
+
+    if (dom.animPacingOptions) {
+      const cards = dom.animPacingOptions.querySelectorAll(".setting-card");
+      cards.forEach((card) => {
+        card.addEventListener("click", () => {
+          sfx.playKeyClick();
+          const chosen = card.getAttribute("data-value");
+          if (chosen) {
+            activeAnimPacing = chosen;
+            localStorage.setItem("mathinik_anim_pacing", chosen);
+            combatEngine.setAnimationPacing(chosen);
+            applyAnimationPacingClass(chosen);
+          }
+        });
+      });
+    }
+
+    if (dom.btnToggleVignette) {
+      dom.btnToggleVignette.addEventListener("click", () => {
+        sfx.playKeyClick();
+        vignetteEnabled = !vignetteEnabled;
+        localStorage.setItem(
+          "mathinik_vignette",
+          vignetteEnabled ? "on" : "off",
+        );
+        applyVignetteSetting(vignetteEnabled);
+      });
+    }
 
     dom.container.addEventListener("click", (e) => {
       const tag = e.target.tagName;

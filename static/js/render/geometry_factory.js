@@ -131,6 +131,125 @@ class GeometryFactory {
       </svg>
     `.trim();
   }
+
+  static renderHumanoidCharacter(characterKey = "student_crammer", size = 110, role = "player") {
+    const isPlayer = role === "player";
+    const width = size;
+    const height = Math.round(size * 1.36);
+    const gradId = `char_grad_${Math.random().toString(36).substring(2, 8)}`;
+    const wandGlowId = `wand_glow_${Math.random().toString(36).substring(2, 8)}`;
+
+    let skinTone = "#fed7aa";
+    let hairColor = "#334155";
+    let outfitColor = "#1e293b";
+    let outfitAccent = "#38bdf8";
+    let wandTipColor = "#38bdf8";
+    let wandShaftColor = "#92400e";
+    let headAccessory = "";
+    let faceDetails = `<circle cx="43" cy="30" r="1.5" fill="#0f172a" /><circle cx="53" cy="30" r="1.5" fill="#0f172a" />`;
+
+    if (characterKey === "student_crammer") {
+      hairColor = "#78350f";
+      outfitColor = "#1e3a8a";
+      outfitAccent = "#ef4444";
+      wandTipColor = "#a855f7";
+      faceDetails += `<path d="M 46 36 Q 48 38 50 36" stroke="#0f172a" stroke-width="1.2" fill="none" />`;
+    } else if (characterKey === "student_cs") {
+      hairColor = "#0f172a";
+      outfitColor = "#090d16";
+      outfitAccent = "#06b6d4";
+      wandTipColor = "#22d3ee";
+      wandShaftColor = "#475569";
+      headAccessory = `<rect x="36" y="27" width="24" height="6" rx="2" fill="#06b6d4" opacity="0.9" />`;
+    } else if (characterKey === "student_eng") {
+      hairColor = "#b45309";
+      outfitColor = "#374151";
+      outfitAccent = "#f59e0b";
+      wandTipColor = "#f97316";
+      headAccessory = `<rect x="36" y="19" width="24" height="6" rx="2" fill="#d97706" /><circle cx="41" cy="22" r="3" fill="#fef3c7" /><circle cx="55" cy="22" r="3" fill="#fef3c7" />`;
+    } else if (characterKey === "student_acct") {
+      hairColor = "#1e293b";
+      outfitColor = "#0f172a";
+      outfitAccent = "#10b981";
+      wandTipColor = "#facc15";
+      headAccessory = `<circle cx="43" cy="30" r="3.5" stroke="#facc15" stroke-width="1" fill="none" /><circle cx="53" cy="30" r="3.5" stroke="#facc15" stroke-width="1" fill="none" /><line x1="46.5" y1="30" x2="49.5" y2="30" stroke="#facc15" stroke-width="1" />`;
+    } else if (characterKey.includes("jock") || characterKey.includes("gym")) {
+      hairColor = "#1e293b";
+      outfitColor = "#991b1b";
+      outfitAccent = "#ffffff";
+      wandTipColor = "#f43f5e";
+      wandShaftColor = "#78350f";
+      headAccessory = `<path d="M 33 22 Q 48 14 63 22 L 68 20 L 63 25 Z" fill="#b91c1c" /><rect x="34" y="24" width="28" height="4" fill="#ffffff" />`;
+    } else if (characterKey.includes("prof") || characterKey.includes("chair") || characterKey.includes("gatekeeper")) {
+      hairColor = "#94a3b8";
+      outfitColor = "#450a0a";
+      outfitAccent = "#fbbf24";
+      wandTipColor = "#dc2626";
+      headAccessory = `<rect x="34" y="18" width="28" height="4" fill="#0f172a" /><polygon points="48,12 66,16 48,20 30,16" fill="#0f172a" />`;
+      faceDetails += `<line x1="39" y1="29" x2="57" y2="29" stroke="#94a3b8" stroke-width="1" />`;
+    } else if (characterKey.includes("robot") || characterKey.includes("ta")) {
+      skinTone = "#94a3b8";
+      hairColor = "#475569";
+      outfitColor = "#1e293b";
+      outfitAccent = "#38bdf8";
+      wandTipColor = "#38bdf8";
+      wandShaftColor = "#64748b";
+      headAccessory = `<line x1="48" y1="12" x2="48" y2="6" stroke="#38bdf8" stroke-width="2" /><circle cx="48" cy="5" r="2.5" fill="#38bdf8" />`;
+      faceDetails = `<rect x="38" y="27" width="20" height="6" rx="2" fill="#0284c7" /><line x1="41" y1="30" x2="55" y2="30" stroke="#38bdf8" stroke-width="2" />`;
+    } else {
+      hairColor = "#334155";
+      outfitColor = "#1e1b4b";
+      outfitAccent = "#a855f7";
+      wandTipColor = "#c084fc";
+    }
+
+    const flipGroup = isPlayer ? "" : `<g transform="translate(100, 0) scale(-1, 1)">`;
+    const flipClose = isPlayer ? "" : `</g>`;
+
+    return `
+      <svg width="${width}" height="${height}" viewBox="0 0 100 135" class="humanoid-fighter-svg" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="${wandGlowId}" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="${wandTipColor}" stop-opacity="1" />
+            <stop offset="50%" stop-color="${wandTipColor}" stop-opacity="0.5" />
+            <stop offset="100%" stop-color="${wandTipColor}" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        ${flipGroup}
+          <ellipse cx="48" cy="130" rx="24" ry="4" fill="rgba(0,0,0,0.3)" />
+
+          <rect x="39" y="85" width="8" height="38" rx="3" fill="#1e293b" />
+          <rect x="49" y="85" width="8" height="38" rx="3" fill="#1e293b" />
+          <rect x="36" y="120" width="13" height="7" rx="3" fill="#0f172a" />
+          <rect x="47" y="120" width="13" height="7" rx="3" fill="#0f172a" />
+
+          <path d="M 33 48 L 63 48 L 59 86 L 37 86 Z" fill="${outfitColor}" />
+          <path d="M 45 48 L 51 48 L 49 68 L 47 68 Z" fill="${outfitAccent}" />
+
+          <path d="M 34 52 Q 26 64 29 74" stroke="${outfitColor}" stroke-width="7" stroke-linecap="round" fill="none" />
+          <circle cx="29" cy="75" r="3.5" fill="${skinTone}" />
+
+          <circle cx="48" cy="30" r="14" fill="${skinTone}" />
+          ${faceDetails}
+
+          <path d="M 33 26 Q 48 14 63 26 C 60 18 55 16 48 16 C 41 16 36 18 33 26 Z" fill="${hairColor}" />
+          ${headAccessory}
+
+          <g class="character-wand-arm">
+            <path d="M 60 52 Q 72 58 78 64" stroke="${outfitColor}" stroke-width="7" stroke-linecap="round" fill="none" />
+            <circle cx="79" cy="65" r="4" fill="${skinTone}" />
+
+            <line x1="72" y1="73" x2="96" y2="54" stroke="${wandShaftColor}" stroke-width="3" stroke-linecap="round" />
+            <line x1="74" y1="71" x2="77" y2="69" stroke="#facc15" stroke-width="3.5" />
+
+            <circle cx="96" cy="54" r="8" fill="url(#${wandGlowId})" opacity="0.8" />
+            <polygon points="96,48 100,54 96,60 92,54" fill="${wandTipColor}" />
+            <circle cx="96" cy="54" r="2.5" fill="#ffffff" />
+          </g>
+        ${flipClose}
+      </svg>
+    `.trim();
+  }
 }
 
 if (typeof module !== "undefined" && module.exports) {

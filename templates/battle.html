@@ -29,6 +29,13 @@
     <div style="display: flex; gap: 8px; align-items: center">
       <button
         class="btn-secondary"
+        id="btnSettings"
+        style="font-size: 11px; padding: 4px 10px"
+      >
+        SETTINGS
+      </button>
+      <button
+        class="btn-secondary"
         id="btnMuteToggle"
         style="font-size: 11px; padding: 4px 10px"
       >
@@ -109,12 +116,12 @@
         <div class="crit-window-zone" title="Fast Solve Window (20%)"></div>
       </div>
 
-      <div class="spell-lane" id="spellLane"></div>
-
       <div class="problem-prompt-box" id="problemPromptBox">
         <div id="problemDisplay">Starting battle...</div>
       </div>
       <div class="problem-hint" id="problemHint"></div>
+
+      <div class="spell-lane" id="spellLane"></div>
 
       <form class="input-control-row" id="answerForm" onsubmit="return false;">
         <input
@@ -334,6 +341,60 @@
         style="font-size: 11px; color: var(--text-muted); align-self: center"
         >Draw nibbles or notes freely</span
       >
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop stacked-backdrop" id="settingsModal">
+  <div class="modal-content stacked-modal" style="max-width: 480px">
+    <div
+      style="
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 16px;
+      "
+    >
+      <span
+        style="font-weight: bold; color: var(--accent-cyan); font-size: 15px; letter-spacing: 1px"
+        >GAMEPLAY SETTINGS</span
+      >
+      <button
+        class="btn-secondary"
+        id="btnCloseSettings"
+        style="padding: 4px 10px; font-size: 11px"
+      >
+        CLOSE
+      </button>
+    </div>
+
+    <div style="margin-bottom: 16px">
+      <label style="display: block; font-size: 11px; color: var(--text-muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px">Animation Pacing</label>
+      <div class="settings-option-grid" id="animPacingOptions">
+        <button type="button" class="setting-card active" data-value="full">
+          <div class="setting-title">FULL</div>
+          <div class="setting-desc">Cinematic typewriter (0.7s), 1.5s enemy equation speech, full spell trajectory</div>
+        </button>
+        <button type="button" class="setting-card" data-value="reduced">
+          <div class="setting-title">REDUCED</div>
+          <div class="setting-desc">Snappy typewriter (0.2s), 0.5s enemy speech, quick spell flash</div>
+        </button>
+        <button type="button" class="setting-card" data-value="off">
+          <div class="setting-title">OFF</div>
+          <div class="setting-desc">Instant text reveal, instant enemy action, zero delays for speedrunners</div>
+        </button>
+      </div>
+    </div>
+
+    <div style="margin-bottom: 16px; padding-top: 12px; border-top: 1px solid var(--border-glass)">
+      <label style="display: block; font-size: 11px; color: var(--text-muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px">Visual Effects</label>
+      <div style="display: flex; gap: 8px">
+        <button type="button" class="btn-secondary" id="btnToggleVignette" style="flex: 1; font-size: 11px; padding: 8px">VIGNETTE: ON</button>
+      </div>
+    </div>
+
+    <div style="display: flex; justify-content: flex-end; margin-top: 20px">
+      <button class="btn-primary" id="btnSaveSettings" style="font-size: 12px; padding: 8px 18px">APPLY &amp; CLOSE</button>
     </div>
   </div>
 </div>

@@ -946,19 +946,124 @@
 }
 
 .player-wand-swing {
-  animation: wandSwing 0.4s ease-out;
+  animation: playerWandForeswingBackswing 0.42s cubic-bezier(0.25, 1, 0.5, 1);
 }
 
-@keyframes wandSwing {
+.player-wand-swing .character-wand-arm {
+  transform-origin: 60px 52px;
+  animation: wandArmSnap 0.42s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+@keyframes playerWandForeswingBackswing {
   0% {
     transform: translateY(0) rotate(0deg);
   }
-  35% {
-    transform: translateX(18px) translateY(-8px) rotate(-16deg) scale(1.1);
-    filter: brightness(1.5) drop-shadow(0 0 12px var(--accent-cyan));
+  28% {
+    transform: translateX(-12px) translateY(4px) rotate(-8deg);
+    filter: brightness(1.3) drop-shadow(0 0 10px var(--accent-cyan));
+  }
+  48% {
+    transform: translateX(24px) translateY(-6px) rotate(16deg) scale(1.08);
+    filter: brightness(2) drop-shadow(0 0 22px var(--accent-cyan));
+  }
+  72% {
+    transform: translateX(6px) translateY(1px) rotate(4deg);
+    filter: brightness(1.2);
   }
   100% {
     transform: translateY(0) rotate(0deg);
+    filter: none;
+  }
+}
+
+.enemy-wand-swing {
+  animation: enemyWandForeswingBackswing 0.42s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.enemy-wand-swing .character-wand-arm {
+  transform-origin: 60px 52px;
+  animation: wandArmSnap 0.42s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+@keyframes enemyWandForeswingBackswing {
+  0% {
+    transform: translateY(0) rotate(0deg);
+  }
+  28% {
+    transform: translateX(12px) translateY(4px) rotate(8deg);
+    filter: brightness(1.3) drop-shadow(0 0 10px var(--accent-rose));
+  }
+  48% {
+    transform: translateX(-24px) translateY(-6px) rotate(-16deg) scale(1.08);
+    filter: brightness(2) drop-shadow(0 0 22px var(--accent-rose));
+  }
+  72% {
+    transform: translateX(-6px) translateY(1px) rotate(-4deg);
+    filter: brightness(1.2);
+  }
+  100% {
+    transform: translateY(0) rotate(0deg);
+    filter: none;
+  }
+}
+
+@keyframes wandArmSnap {
+  0% {
+    transform: rotate(0deg);
+  }
+  28% {
+    transform: rotate(-30deg);
+  }
+  48% {
+    transform: rotate(26deg) scale(1.1);
+  }
+  72% {
+    transform: rotate(8deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+.character-flinch-enemy {
+  animation: enemyFlinch 0.35s cubic-bezier(0.15, 0.85, 0.35, 1.2);
+}
+
+@keyframes enemyFlinch {
+  0% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(18px) rotate(6deg);
+    filter: brightness(2) drop-shadow(0 0 16px rgba(244, 63, 94, 0.9));
+  }
+  60% {
+    transform: translateX(-4px) rotate(-2deg);
+  }
+  100% {
+    transform: translateX(0) rotate(0deg);
+    filter: none;
+  }
+}
+
+.character-flinch-player {
+  animation: playerFlinch 0.35s cubic-bezier(0.15, 0.85, 0.35, 1.2);
+}
+
+@keyframes playerFlinch {
+  0% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-18px) rotate(-6deg);
+    filter: brightness(2) drop-shadow(0 0 16px rgba(244, 63, 94, 0.9));
+  }
+  60% {
+    transform: translateX(4px) rotate(2deg);
+  }
+  100% {
+    transform: translateX(0) rotate(0deg);
+    filter: none;
   }
 }
 
@@ -1108,32 +1213,32 @@
 
 @keyframes flyPlayerSpell {
   0% {
-    left: 4%;
-    transform: translateY(-50%) scale(0.6);
+    left: -20px;
+    transform: translateY(-50%) scale(0.5);
     opacity: 0.8;
   }
-  80% {
+  75% {
     opacity: 1;
   }
   100% {
-    left: 92%;
-    transform: translateY(-50%) scale(1.15);
+    left: calc(100% + 20px);
+    transform: translateY(-50%) scale(1.2);
     opacity: 1;
   }
 }
 
 @keyframes flyEnemySpell {
   0% {
-    right: 4%;
-    transform: translateY(-50%) scale(0.6);
+    right: -20px;
+    transform: translateY(-50%) scale(0.5);
     opacity: 0.8;
   }
-  80% {
+  75% {
     opacity: 1;
   }
   100% {
-    right: 92%;
-    transform: translateY(-50%) scale(1.15);
+    right: calc(100% + 20px);
+    transform: translateY(-50%) scale(1.2);
     opacity: 1;
   }
 }
@@ -1267,4 +1372,82 @@
   border-radius: 6px;
   cursor: crosshair;
   touch-action: none;
+}
+
+.settings-option-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+.setting-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 12px 14px;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+}
+
+.setting-card:hover {
+  border-color: var(--accent-cyan);
+  background: rgba(56, 189, 248, 0.05);
+}
+
+.setting-card.active {
+  border-color: var(--accent-cyan);
+  background: rgba(56, 189, 248, 0.12);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
+}
+
+.setting-card .setting-title {
+  font-size: 13px;
+  font-weight: bold;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.setting-card.active .setting-title {
+  color: var(--accent-cyan);
+}
+
+.setting-card .setting-desc {
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+body.anim-reduced .player-wand-swing,
+body.anim-reduced .enemy-wand-swing {
+  animation-duration: 0.2s !important;
+}
+
+body.anim-reduced .spell-projectile {
+  animation-duration: 0.2s !important;
+}
+
+body.anim-off .spell-projectile {
+  display: none !important;
+}
+
+body.anim-off .player-wand-swing,
+body.anim-off .enemy-wand-swing,
+body.anim-off .enemy-punch-dash,
+body.anim-off .enemy-blunder-stumble,
+body.anim-off .character-flinch-enemy,
+body.anim-off .character-flinch-player,
+body.anim-off .shake-effect,
+body.anim-off .hit-flash {
+  animation: none !important;
+}
+
+body.vignette-disabled .screen-vignette {
+  display: none !important;
 }

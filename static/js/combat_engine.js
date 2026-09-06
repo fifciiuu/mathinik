@@ -51,6 +51,13 @@ class CombatEngine {
     this.onEnemyEquationRevealed =
       options.onEnemyEquationRevealed || (() => {});
     this.onProblemReady = options.onProblemReady || (() => {});
+    this.animationPacing = options.animationPacing || "full";
+  }
+
+  setAnimationPacing(pacing) {
+    if (["full", "reduced", "off"].includes(pacing)) {
+      this.animationPacing = pacing;
+    }
   }
 
   calculateBaseAv(spd) {
@@ -208,18 +215,31 @@ class CombatEngine {
     if (this.isSync) {
       this.startTurnCountdown();
     } else {
+      const pacing = this.animationPacing || "full";
+      let twMs = 700;
+      if (pacing === "reduced") twMs = 200;
+      else if (pacing === "off") twMs = 0;
+
       if (this.onProblemReady) {
         this.onProblemReady({
           problem: this.currentProblem,
-          typewriterMs: 700,
+          typewriterMs: twMs,
         });
       }
-      setTimeout(() => {
+
+      if (twMs === 0) {
         if (this.state === "PLAYER_TURN" && this.currentProblem) {
           this.problemStartTime = Date.now();
           this.startTurnCountdown();
         }
-      }, 700);
+      } else {
+        setTimeout(() => {
+          if (this.state === "PLAYER_TURN" && this.currentProblem) {
+            this.problemStartTime = Date.now();
+            this.startTurnCountdown();
+          }
+        }, twMs);
+      }
     }
   }
 
@@ -362,12 +382,16 @@ class CombatEngine {
     const baseInterval = this.calculateBaseAv(this.player.spd);
     this.player.currentAv += baseInterval;
 
-    if (this.isSync) {
+    const pacing = this.animationPacing || "full";
+    const postTurnDelay =
+      pacing === "off" ? 0 : pacing === "reduced" ? 200 : 500;
+
+    if (this.isSync || postTurnDelay === 0) {
       this.finishPlayerTurn();
     } else {
       setTimeout(() => {
         this.finishPlayerTurn();
-      }, 500);
+      }, postTurnDelay);
     }
   }
 
@@ -393,12 +417,16 @@ class CombatEngine {
     const baseInterval = this.calculateBaseAv(this.player.spd);
     this.player.currentAv += baseInterval;
 
-    if (this.isSync) {
+    const pacing = this.animationPacing || "full";
+    const postTurnDelay =
+      pacing === "off" ? 0 : pacing === "reduced" ? 200 : 500;
+
+    if (this.isSync || postTurnDelay === 0) {
       this.finishPlayerTurn();
     } else {
       setTimeout(() => {
         this.finishPlayerTurn();
-      }, 500);
+      }, postTurnDelay);
     }
   }
 
@@ -416,12 +444,16 @@ class CombatEngine {
     const baseInterval = this.calculateBaseAv(this.player.spd);
     this.player.currentAv += baseInterval;
 
-    if (this.isSync) {
+    const pacing = this.animationPacing || "full";
+    const postTurnDelay =
+      pacing === "off" ? 0 : pacing === "reduced" ? 200 : 500;
+
+    if (this.isSync || postTurnDelay === 0) {
       this.finishPlayerTurn();
     } else {
       setTimeout(() => {
         this.finishPlayerTurn();
-      }, 500);
+      }, postTurnDelay);
     }
   }
 
@@ -457,29 +489,44 @@ class CombatEngine {
 
     const spell = this.generateEnemyEquationSpell();
 
+    const pacing = this.animationPacing || "full";
+    let enemySpeechMs = 1500;
+    let spellFlightMs = 450;
+    if (pacing === "reduced") {
+      enemySpeechMs = 500;
+      spellFlightMs = 200;
+    } else if (pacing === "off") {
+      enemySpeechMs = 0;
+      spellFlightMs = 0;
+    }
+
     if (this.onEnemyEquationRevealed) {
       this.onEnemyEquationRevealed({
         enemyName: this.enemy.name,
         assetKey: this.enemy.assetKey,
         equation: spell.text,
         isBlunder: spell.isBlunder,
-        duration: 1500,
+        duration: enemySpeechMs,
         intent: intent,
       });
     }
 
-    if (this.isSync) {
+    if (this.isSync || enemySpeechMs === 0) {
       this.resolveEnemyIntent(intent, spell);
       this.finishEnemyTurn();
     } else {
       setTimeout(() => {
         if (this.enemy && this.enemy.hp > 0 && this.player.hp > 0) {
           this.resolveEnemyIntent(intent, spell);
-          setTimeout(() => {
+          if (spellFlightMs === 0) {
             this.finishEnemyTurn();
-          }, 450);
+          } else {
+            setTimeout(() => {
+              this.finishEnemyTurn();
+            }, spellFlightMs);
+          }
         }
-      }, 1500);
+      }, enemySpeechMs);
     }
   }
 

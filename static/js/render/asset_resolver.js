@@ -31,6 +31,16 @@ class AssetResolver {
     }
 
     if (typeof GeometryFactory !== "undefined") {
+      if (category === "hero") {
+        return `<div class="game-asset-svg humanoid-wrapper ${customClass}" style="width: ${size}px; height: ${Math.round(size * 1.36)}px; display: inline-flex; align-items: center; justify-content: center;">
+          ${GeometryFactory.renderHumanoidCharacter(key, size, "player")}
+        </div>`;
+      }
+      if (category === "enemies") {
+        return `<div class="game-asset-svg humanoid-wrapper ${customClass}" style="width: ${size}px; height: ${Math.round(size * 1.36)}px; display: inline-flex; align-items: center; justify-content: center;">
+          ${GeometryFactory.renderHumanoidCharacter(key, size, "enemy")}
+        </div>`;
+      }
       return `<div class="game-asset-svg ${customClass}" style="width: ${size}px; height: ${size}px; display: inline-flex; align-items: center; justify-content: center;">
         ${GeometryFactory.renderGeometricAvatar(descriptor, size)}
       </div>`;
