@@ -3,6 +3,7 @@ class SfxSynth {
     this.ctx = null;
     this.masterGain = null;
     this.isMuted = false;
+    this.volume = 0.5;
   }
 
   init() {
@@ -18,7 +19,8 @@ class SfxSynth {
     }
     this.ctx = new AudioContextClass();
     this.masterGain = this.ctx.createGain();
-    this.masterGain.gain.setValueAtTime(0.3, this.ctx.currentTime);
+    const targetGain = this.isMuted ? 0 : this.volume * 0.4;
+    this.masterGain.gain.setValueAtTime(targetGain, this.ctx.currentTime);
     this.masterGain.connect(this.ctx.destination);
   }
 
@@ -30,13 +32,19 @@ class SfxSynth {
     }
   }
 
+  setVolume(volume) {
+    this.volume = Math.max(0, Math.min(1, volume));
+    if (this.masterGain && this.ctx) {
+      const targetGain = this.isMuted ? 0 : this.volume * 0.4;
+      this.masterGain.gain.setValueAtTime(targetGain, this.ctx.currentTime);
+    }
+  }
+
   setMuted(muted) {
     this.isMuted = !!muted;
     if (this.masterGain && this.ctx) {
-      this.masterGain.gain.setValueAtTime(
-        this.isMuted ? 0 : 0.3,
-        this.ctx.currentTime,
-      );
+      const targetGain = this.isMuted ? 0 : (this.volume || 0.5) * 0.4;
+      this.masterGain.gain.setValueAtTime(targetGain, this.ctx.currentTime);
     }
   }
 
@@ -138,6 +146,41 @@ class SfxSynth {
 
     osc.start(t);
     osc.stop(t + 0.25);
+  }
+
+  playBlunder() {
+    if (this.isMuted) return;
+    this.ensureReady();
+    if (!this.ctx) return;
+
+    const t = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+
+    osc.type = "sawtooth";
+    osc.frequency.setValueAtTime(320, t);
+    osc.frequency.exponentialRampToValueAtTime(70, t + 0.35);
+
+    gain.gain.setValueAtTime(0.25, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
+
+    osc.connect(gain);
+    gain.connect(this.masterGain);
+
+    osc.start(t);
+    osc.stop(t + 0.38);
+
+    const popOsc = this.ctx.createOscillator();
+    const popGain = this.ctx.createGain();
+    popOsc.type = "square";
+    popOsc.frequency.setValueAtTime(120, t + 0.15);
+    popOsc.frequency.exponentialRampToValueAtTime(40, t + 0.28);
+    popGain.gain.setValueAtTime(0.2, t + 0.15);
+    popGain.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+    popOsc.connect(popGain);
+    popGain.connect(this.masterGain);
+    popOsc.start(t + 0.15);
+    popOsc.stop(t + 0.3);
   }
 
   playSpikeWarning() {

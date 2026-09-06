@@ -132,7 +132,11 @@ class GeometryFactory {
     `.trim();
   }
 
-  static renderHumanoidCharacter(characterKey = "student_crammer", size = 110, role = "player") {
+  static renderHumanoidCharacter(
+    characterKey = "student_crammer",
+    size = 110,
+    role = "player",
+  ) {
     const isPlayer = role === "player";
     const width = size;
     const height = Math.round(size * 1.36);
@@ -180,7 +184,11 @@ class GeometryFactory {
       wandTipColor = "#f43f5e";
       wandShaftColor = "#78350f";
       headAccessory = `<path d="M 33 22 Q 48 14 63 22 L 68 20 L 63 25 Z" fill="#b91c1c" /><rect x="34" y="24" width="28" height="4" fill="#ffffff" />`;
-    } else if (characterKey.includes("prof") || characterKey.includes("chair") || characterKey.includes("gatekeeper")) {
+    } else if (
+      characterKey.includes("prof") ||
+      characterKey.includes("chair") ||
+      characterKey.includes("gatekeeper")
+    ) {
       hairColor = "#94a3b8";
       outfitColor = "#450a0a";
       outfitAccent = "#fbbf24";
@@ -203,7 +211,9 @@ class GeometryFactory {
       wandTipColor = "#c084fc";
     }
 
-    const flipGroup = isPlayer ? "" : `<g transform="translate(100, 0) scale(-1, 1)">`;
+    const flipGroup = isPlayer
+      ? ""
+      : `<g transform="translate(100, 0) scale(-1, 1)">`;
     const flipClose = isPlayer ? "" : `</g>`;
 
     return `

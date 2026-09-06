@@ -51,6 +51,7 @@ class CombatEngine {
     this.onEnemyEquationRevealed =
       options.onEnemyEquationRevealed || (() => {});
     this.onProblemReady = options.onProblemReady || (() => {});
+    this.onPlayerBlunder = options.onPlayerBlunder || (() => {});
     this.animationPacing = options.animationPacing || "full";
   }
 
@@ -401,6 +402,7 @@ class CombatEngine {
       `Mistake on ${this.currentProblem.prompt}. Action lost. Combo and Agility reset.`,
     );
     this.onDamageText("MISS", false, "enemy");
+    this.onPlayerBlunder({ reason: "WRONG" });
 
     this.player.combo = 0;
     this.player.agi = 0;
@@ -437,6 +439,7 @@ class CombatEngine {
       `Time expired on ${this.currentProblem ? this.currentProblem.prompt : "question"}. Action lost.`,
     );
     this.onDamageText("TIMEOUT", false, "player");
+    this.onPlayerBlunder({ reason: "TIMEOUT" });
 
     this.player.combo = 0;
     this.player.agi = 0;

@@ -181,3 +181,124 @@ button {
   background: var(--bg-card-hover);
   border-color: var(--text-muted);
 }
+
+.settings-option-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+.setting-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 12px 14px;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+}
+
+.setting-card:hover {
+  border-color: var(--accent-cyan);
+  background: rgba(56, 189, 248, 0.05);
+}
+
+.setting-card.active {
+  border-color: var(--accent-cyan);
+  background: rgba(56, 189, 248, 0.12);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
+}
+
+.setting-card .setting-title {
+  font-size: 13px;
+  font-weight: bold;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.setting-card.active .setting-title {
+  color: var(--accent-cyan);
+}
+
+.setting-card .setting-desc {
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.settings-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  background: #1e293b;
+  outline: none;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.settings-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--accent-cyan);
+  cursor: pointer;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
+  transition:
+    transform 0.1s ease,
+    box-shadow 0.1s ease;
+}
+
+.settings-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.9);
+}
+
+.settings-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--accent-cyan);
+  cursor: pointer;
+  border: none;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
+}
+
+body.anim-reduced .player-wand-swing,
+body.anim-reduced .enemy-wand-swing {
+  animation-duration: 0.2s !important;
+}
+
+body.anim-reduced .spell-projectile {
+  animation-duration: 0.2s !important;
+}
+
+body.anim-off .spell-projectile {
+  display: none !important;
+}
+
+body.anim-off .player-wand-swing,
+body.anim-off .enemy-wand-swing,
+body.anim-off .enemy-punch-dash,
+body.anim-off .enemy-blunder-stumble,
+body.anim-off .character-flinch-enemy,
+body.anim-off .character-flinch-player,
+body.anim-off .player-blunder-fumble,
+body.anim-off .enemy-blunder-fumble,
+body.anim-off .shake-effect,
+body.anim-off .hit-flash {
+  animation: none !important;
+}
+
+body.vignette-disabled .screen-vignette {
+  display: none !important;
+}

@@ -7,7 +7,13 @@ document.addEventListener("DOMContentLoaded", () => {
     major: "CRAMMER",
     realm: "OVERWORLD",
   };
-  const sfx = new SfxSynth();
+  const sfx =
+    window.settingsManager && window.settingsManager.sfx
+      ? window.settingsManager.sfx
+      : new SfxSynth();
+  if (window.settingsManager) {
+    window.settingsManager.init(sfx);
+  }
   const assetResolver = new AssetResolver(
     typeof ASSET_MANIFEST !== "undefined" ? ASSET_MANIFEST : {},
   );
@@ -20,12 +26,16 @@ document.addEventListener("DOMContentLoaded", () => {
     realm: config.realm,
     tier: "EASY",
     isSync: false,
+    animationPacing: window.settingsManager
+      ? window.settingsManager.animPacing
+      : "full",
     onStateChange: handleEngineStateChange,
     onCombatLog: addCombatLogEntry,
     onDamageText: spawnDamageNumber,
     onDraftPrompt: handleDraftPrompt,
     onDefeat: handleDefeatEvent,
     onPlayerSpellCast: handlePlayerSpellCast,
+    onPlayerBlunder: handlePlayerBlunder,
     onEnemySpellCast: handleEnemySpellCast,
     onEnemyEquationRevealed: handleEnemyEquationRevealed,
     onProblemReady: handleProblemReady,
@@ -99,23 +109,11 @@ document.addEventListener("DOMContentLoaded", () => {
     btnScratchErase: document.getElementById("btnScratchErase"),
     btnScratchClear: document.getElementById("btnScratchClear"),
     btnSettings: document.getElementById("btnSettings"),
-    settingsModal: document.getElementById("settingsModal"),
-    btnCloseSettings: document.getElementById("btnCloseSettings"),
-    btnSaveSettings: document.getElementById("btnSaveSettings"),
-    animPacingOptions: document.getElementById("animPacingOptions"),
-    btnToggleVignette: document.getElementById("btnToggleVignette"),
   };
 
   let currentDraftCallback = null;
-  let sfxMuted = false;
   let typewriterTimer = null;
   let isTypewriting = false;
-  let activeAnimPacing = localStorage.getItem("mathinik_anim_pacing") || "full";
-  let vignetteEnabled = localStorage.getItem("mathinik_vignette") !== "off";
-
-  combatEngine.setAnimationPacing(activeAnimPacing);
-  applyAnimationPacingClass(activeAnimPacing);
-  applyVignetteSetting(vignetteEnabled);
 
   combatEngine.initPlayerMajor(config.major);
   initPlayerAvatar();
@@ -153,39 +151,6 @@ document.addEventListener("DOMContentLoaded", () => {
         } else {
           pip.classList.remove("filled");
         }
-      }
-    }
-  }
-
-  function applyAnimationPacingClass(pacing) {
-    document.body.classList.remove("anim-reduced", "anim-off");
-    if (pacing === "reduced") {
-      document.body.classList.add("anim-reduced");
-    } else if (pacing === "off") {
-      document.body.classList.add("anim-off");
-    }
-    if (dom.animPacingOptions) {
-      const cards = dom.animPacingOptions.querySelectorAll(".setting-card");
-      cards.forEach((card) => {
-        if (card.getAttribute("data-value") === pacing) {
-          card.classList.add("active");
-        } else {
-          card.classList.remove("active");
-        }
-      });
-    }
-  }
-
-  function applyVignetteSetting(enabled) {
-    if (enabled) {
-      document.body.classList.remove("vignette-disabled");
-      if (dom.btnToggleVignette) {
-        dom.btnToggleVignette.textContent = "VIGNETTE: ON";
-      }
-    } else {
-      document.body.classList.add("vignette-disabled");
-      if (dom.btnToggleVignette) {
-        dom.btnToggleVignette.textContent = "VIGNETTE: OFF";
       }
     }
   }
@@ -291,9 +256,29 @@ document.addEventListener("DOMContentLoaded", () => {
       dom.answerInput.disabled = false;
       dom.btnSubmit.disabled = false;
       dom.answerInput.focus();
+
+      if (dom.playerBubble) {
+        dom.playerBubble.classList.remove("hidden");
+        dom.playerBubble.classList.add("visible");
+      }
+      if (dom.enemyBubble) {
+        dom.enemyBubble.classList.remove("visible");
+        dom.enemyBubble.classList.add("hidden");
+      }
     } else {
       dom.answerInput.disabled = true;
       dom.btnSubmit.disabled = true;
+
+      if (dom.playerBubble) {
+        dom.playerBubble.classList.remove("visible");
+        dom.playerBubble.classList.add("hidden");
+      }
+      if (data.state !== "IN_COMBAT") {
+        if (dom.enemyBubble) {
+          dom.enemyBubble.classList.remove("visible");
+          dom.enemyBubble.classList.add("hidden");
+        }
+      }
     }
   }
 
@@ -370,10 +355,14 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function handleEnemyEquationRevealed(payload) {
+    if (dom.playerBubble) {
+      dom.playerBubble.classList.remove("visible");
+      dom.playerBubble.classList.add("hidden");
+    }
     if (dom.enemyBubble) {
       dom.enemyBubble.className = payload.isBlunder
-        ? "speech-bubble bubble-enemy bubble-blunder"
-        : "speech-bubble bubble-enemy";
+        ? "speech-bubble bubble-enemy bubble-blunder visible"
+        : "speech-bubble bubble-enemy visible";
       dom.enemyBubble.textContent = payload.equation;
     }
   }
@@ -403,9 +392,6 @@ document.addEventListener("DOMContentLoaded", () => {
       } else {
         dom.answerInput.classList.add("input-miss");
         triggerScreenAura("glow-light-red");
-        if (dom.playerBubble) {
-          dom.playerBubble.textContent = "Oops! Miscalculated!";
-        }
         setTimeout(() => {
           dom.answerInput.classList.remove("input-miss");
         }, 500);
@@ -425,6 +411,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     if (dom.playerBubble) {
+      dom.playerBubble.classList.remove("hidden");
+      dom.playerBubble.classList.add("visible");
       dom.playerBubble.textContent = "Cast!";
     }
 
@@ -462,6 +450,44 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  function handlePlayerBlunder(data) {
+    sfx.playBlunder();
+
+    if (dom.playerBubble) {
+      dom.playerBubble.classList.remove("hidden");
+      dom.playerBubble.classList.add("visible");
+      dom.playerBubble.textContent =
+        data && data.reason === "TIMEOUT"
+          ? "Too slow! *cough*"
+          : "Miscalculated! *cough*";
+    }
+
+    if (dom.playerAvatarSlot) {
+      dom.playerAvatarSlot.classList.add("player-blunder-fumble");
+      setTimeout(() => {
+        if (dom.playerAvatarSlot) {
+          dom.playerAvatarSlot.classList.remove("player-blunder-fumble");
+        }
+      }, 750);
+    }
+
+    if (dom.playerFighterPod) {
+      const poof = document.createElement("div");
+      poof.className = "wand-backfire-poof";
+      dom.playerFighterPod.appendChild(poof);
+      setTimeout(() => poof.remove(), 600);
+    }
+
+    const pacing = combatEngine.animationPacing || "full";
+    if (pacing !== "off" && dom.spellLane) {
+      const proj = document.createElement("div");
+      proj.className = "spell-projectile spell-player-blunder";
+      dom.spellLane.appendChild(proj);
+      const flightDuration = pacing === "reduced" ? 220 : 650;
+      setTimeout(() => proj.remove(), flightDuration);
+    }
+  }
+
   function handleEnemySpellCast(spellData) {
     const isJock =
       spellData.assetKey &&
@@ -471,19 +497,29 @@ document.addEventListener("DOMContentLoaded", () => {
     const pacing = combatEngine.animationPacing || "full";
 
     if (spellData.isBlunder) {
+      sfx.playBlunder();
+      if (dom.enemyBubble) {
+        dom.enemyBubble.textContent = "Fizzle! *cough*";
+      }
       if (dom.enemyAvatarSlot) {
-        dom.enemyAvatarSlot.classList.add("enemy-blunder-stumble");
+        dom.enemyAvatarSlot.classList.add("enemy-blunder-fumble");
         setTimeout(() => {
           if (dom.enemyAvatarSlot) {
-            dom.enemyAvatarSlot.classList.remove("enemy-blunder-stumble");
+            dom.enemyAvatarSlot.classList.remove("enemy-blunder-fumble");
           }
-        }, 500);
+        }, 750);
+      }
+      if (dom.enemyFighterPod) {
+        const poof = document.createElement("div");
+        poof.className = "wand-backfire-poof";
+        dom.enemyFighterPod.appendChild(poof);
+        setTimeout(() => poof.remove(), 600);
       }
       if (pacing !== "off" && dom.spellLane) {
         const proj = document.createElement("div");
         proj.className = "spell-projectile spell-enemy-blunder";
         dom.spellLane.appendChild(proj);
-        const flightDuration = pacing === "reduced" ? 200 : 450;
+        const flightDuration = pacing === "reduced" ? 220 : 650;
         setTimeout(() => proj.remove(), flightDuration);
       }
     } else if (isJock) {
@@ -502,7 +538,9 @@ document.addEventListener("DOMContentLoaded", () => {
               dom.playerAvatarSlot.classList.add("character-flinch-player");
               setTimeout(() => {
                 if (dom.playerAvatarSlot) {
-                  dom.playerAvatarSlot.classList.remove("character-flinch-player");
+                  dom.playerAvatarSlot.classList.remove(
+                    "character-flinch-player",
+                  );
                 }
               }, 350);
             }
@@ -530,7 +568,9 @@ document.addEventListener("DOMContentLoaded", () => {
             dom.playerAvatarSlot.classList.add("character-flinch-player");
             setTimeout(() => {
               if (dom.playerAvatarSlot) {
-                dom.playerAvatarSlot.classList.remove("character-flinch-player");
+                dom.playerAvatarSlot.classList.remove(
+                  "character-flinch-player",
+                );
               }
             }, 350);
           }
@@ -730,10 +770,40 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
 
-    dom.btnMuteToggle.addEventListener("click", () => {
-      sfxMuted = !sfxMuted;
-      sfx.setMuted(sfxMuted);
-      dom.btnMuteToggle.textContent = sfxMuted ? "SFX: MUTED" : "SFX: ON";
+    if (dom.btnMuteToggle) {
+      if (window.settingsManager) {
+        dom.btnMuteToggle.textContent = window.settingsManager.sfxMuted
+          ? "SFX: MUTED"
+          : "SFX: ON";
+      }
+      dom.btnMuteToggle.addEventListener("click", () => {
+        if (window.settingsManager) {
+          const nextMute = !window.settingsManager.sfxMuted;
+          window.settingsManager.sfxMuted = nextMute;
+          localStorage.setItem("mathinik_sfx_muted", nextMute.toString());
+          if (sfx) {
+            sfx.setMuted(nextMute);
+            if (!nextMute) sfx.playKeyClick();
+          }
+          window.settingsManager.syncDom();
+          window.settingsManager.emitChange();
+        } else {
+          sfx.setMuted(!sfx.muted);
+          dom.btnMuteToggle.textContent = sfx.muted ? "SFX: MUTED" : "SFX: ON";
+        }
+      });
+    }
+
+    window.addEventListener("settingsChange", (e) => {
+      const detail = e.detail;
+      if (dom.btnMuteToggle) {
+        dom.btnMuteToggle.textContent = detail.sfxMuted
+          ? "SFX: MUTED"
+          : "SFX: ON";
+      }
+      if (combatEngine && detail.animPacing) {
+        combatEngine.setAnimationPacing(detail.animPacing);
+      }
     });
 
     dom.btnVerbReroll.addEventListener("click", () => {
@@ -760,57 +830,6 @@ document.addEventListener("DOMContentLoaded", () => {
       closeModal(dom.scratchpadModal);
       dom.answerInput.focus();
     });
-
-    if (dom.btnSettings) {
-      dom.btnSettings.addEventListener("click", () => {
-        sfx.playKeyClick();
-        openModal(dom.settingsModal);
-      });
-    }
-
-    if (dom.btnCloseSettings) {
-      dom.btnCloseSettings.addEventListener("click", () => {
-        sfx.playKeyClick();
-        closeModal(dom.settingsModal);
-        dom.answerInput.focus();
-      });
-    }
-
-    if (dom.btnSaveSettings) {
-      dom.btnSaveSettings.addEventListener("click", () => {
-        sfx.playKeyClick();
-        closeModal(dom.settingsModal);
-        dom.answerInput.focus();
-      });
-    }
-
-    if (dom.animPacingOptions) {
-      const cards = dom.animPacingOptions.querySelectorAll(".setting-card");
-      cards.forEach((card) => {
-        card.addEventListener("click", () => {
-          sfx.playKeyClick();
-          const chosen = card.getAttribute("data-value");
-          if (chosen) {
-            activeAnimPacing = chosen;
-            localStorage.setItem("mathinik_anim_pacing", chosen);
-            combatEngine.setAnimationPacing(chosen);
-            applyAnimationPacingClass(chosen);
-          }
-        });
-      });
-    }
-
-    if (dom.btnToggleVignette) {
-      dom.btnToggleVignette.addEventListener("click", () => {
-        sfx.playKeyClick();
-        vignetteEnabled = !vignetteEnabled;
-        localStorage.setItem(
-          "mathinik_vignette",
-          vignetteEnabled ? "on" : "off",
-        );
-        applyVignetteSetting(vignetteEnabled);
-      });
-    }
 
     dom.container.addEventListener("click", (e) => {
       const tag = e.target.tagName;
