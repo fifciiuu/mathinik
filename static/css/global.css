@@ -303,6 +303,66 @@ button {
   box-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
 }
 
+.volume-channel-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.volume-channel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.volume-channel-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-main);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.volume-channel-value {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--accent-cyan);
+}
+
+.volume-control-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.volume-mute-btn {
+  background: rgba(30, 41, 59, 0.8);
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 15px;
+  transition: all 0.15s ease;
+  color: var(--text-main);
+  flex-shrink: 0;
+}
+
+.volume-mute-btn:hover {
+  border-color: var(--accent-cyan);
+  background: rgba(56, 189, 248, 0.15);
+  transform: scale(1.05);
+}
+
+.volume-mute-btn.is-muted {
+  border-color: rgba(239, 68, 68, 0.5);
+  background: rgba(239, 68, 68, 0.15);
+  color: #f87171;
+}
+
 body.anim-reduced .player-wand-swing,
 body.anim-reduced .enemy-wand-swing {
   animation-duration: 0.2s !important;
@@ -326,6 +386,14 @@ body.anim-off .player-blunder-fumble,
 body.anim-off .enemy-blunder-fumble,
 body.anim-off .shake-effect,
 body.anim-off .hit-flash {
+  animation: none !important;
+}
+
+body.vfx-off .wand-backfire-poof {
+  display: none !important;
+}
+
+body.vfx-off .screen-shake {
   animation: none !important;
 }
 

@@ -486,56 +486,92 @@
             text-transform: uppercase;
             letter-spacing: 0.5px;
           "
-          >Audio Settings</label
+          >Audio Channels</label
         >
         <div
           style="
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 14px;
             background: rgba(15, 23, 42, 0.6);
             padding: 12px;
             border-radius: 8px;
             border: 1px solid var(--border-subtle);
           "
         >
-          <div
-            style="
-              display: flex;
-              justify-content: space-between;
-              align-items: center;
-            "
-          >
-            <span style="font-size: 12px; font-weight: bold"
-              >Master Volume</span
-            >
-            <span
-              id="pauseVolumeLabel"
-              style="
-                font-size: 12px;
-                color: var(--accent-cyan);
-                font-weight: bold;
-              "
-              >50%</span
-            >
+          <div class="volume-channel-row">
+            <div class="volume-channel-header">
+              <span class="volume-channel-label">Master Volume</span>
+              <span class="volume-channel-value" id="pauseMasterLabel">70%</span>
+            </div>
+            <div class="volume-control-group">
+              <button
+                type="button"
+                class="volume-mute-btn"
+                id="btnPauseMasterMute"
+                title="Mute or unmute master volume"
+              >
+                🔊
+              </button>
+              <input
+                type="range"
+                min="0"
+                max="100"
+                value="70"
+                class="settings-slider"
+                id="pauseMasterSlider"
+              />
+            </div>
           </div>
-          <input
-            type="range"
-            min="0"
-            max="100"
-            value="50"
-            class="settings-slider"
-            id="pauseVolumeSlider"
-          />
-          <div style="display: flex; gap: 8px; margin-top: 4px">
-            <button
-              type="button"
-              class="btn-secondary"
-              id="btnPauseMute"
-              style="flex: 1; font-size: 11px; padding: 6px"
-            >
-              SFX: ON
-            </button>
+
+          <div class="volume-channel-row">
+            <div class="volume-channel-header">
+              <span class="volume-channel-label">BGM Music</span>
+              <span class="volume-channel-value" id="pauseBgmLabel">60%</span>
+            </div>
+            <div class="volume-control-group">
+              <button
+                type="button"
+                class="volume-mute-btn"
+                id="btnPauseBgmMute"
+                title="Mute or unmute BGM music"
+              >
+                🔊
+              </button>
+              <input
+                type="range"
+                min="0"
+                max="100"
+                value="60"
+                class="settings-slider"
+                id="pauseBgmSlider"
+              />
+            </div>
+          </div>
+
+          <div class="volume-channel-row">
+            <div class="volume-channel-header">
+              <span class="volume-channel-label">Sound Effects</span>
+              <span class="volume-channel-value" id="pauseSfxLabel">80%</span>
+            </div>
+            <div class="volume-control-group">
+              <button
+                type="button"
+                class="volume-mute-btn"
+                id="btnPauseSfxMute"
+                title="Mute or unmute sound effects"
+              >
+                🔊
+              </button>
+              <input
+                type="range"
+                min="0"
+                max="100"
+                value="80"
+                class="settings-slider"
+                id="pauseSfxSlider"
+              />
+            </div>
           </div>
         </div>
       </div>
@@ -594,6 +630,30 @@
           "
           >Visual Effects</label
         >
+        <div
+          class="settings-option-grid"
+          id="pauseVfxOptions"
+          style="margin-bottom: 10px"
+        >
+          <button type="button" class="setting-card active" data-value="full">
+            <div class="setting-title">FULL</div>
+            <div class="setting-desc">
+              Improved animations, flashier spell trails, radiant gradients
+            </div>
+          </button>
+          <button type="button" class="setting-card" data-value="reduced">
+            <div class="setting-title">REDUCED</div>
+            <div class="setting-desc">
+              Polished standard animations, balanced subtle glows
+            </div>
+          </button>
+          <button type="button" class="setting-card" data-value="off">
+            <div class="setting-title">OFF</div>
+            <div class="setting-desc">
+              Clean minimalist combat, zero particle bursts or glows
+            </div>
+          </button>
+        </div>
         <div style="display: flex; gap: 8px">
           <button
             type="button"

@@ -778,7 +778,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }, 750);
     }
 
-    if (isCatastrophic && dom.playerFighterPod) {
+    if (isCatastrophic && dom.playerFighterPod && !document.body.classList.contains("vfx-off")) {
       const poof = document.createElement("div");
       poof.className = "wand-backfire-poof";
       dom.playerFighterPod.appendChild(poof);
@@ -834,7 +834,7 @@ document.addEventListener("DOMContentLoaded", () => {
           }
         }
 
-        if (dom.enemyAvatarSlot) {
+        if (dom.enemyAvatarSlot && !document.body.classList.contains("vfx-off")) {
           const poof = document.createElement("div");
           poof.className = "wand-backfire-poof";
           dom.enemyAvatarSlot.appendChild(poof);
@@ -1927,9 +1927,11 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       window.removeEventListener("pointerdown", startAudioOnInteraction);
       window.removeEventListener("keydown", startAudioOnInteraction);
+      window.removeEventListener("click", startAudioOnInteraction);
     };
     window.addEventListener("pointerdown", startAudioOnInteraction);
     window.addEventListener("keydown", startAudioOnInteraction);
+    window.addEventListener("click", startAudioOnInteraction);
 
     document.addEventListener("click", (e) => {
       const el = e.target.closest(

@@ -3,11 +3,24 @@ class SfxSynth {
     this.ctx = null;
     this.masterGain = null;
     this.bgmGain = null;
-    this.isMuted = false;
-    this.volume = 0.5;
+    this.sfxGain = null;
+
+    this.masterVolume = 0.7;
+    this.masterMuted = false;
+    this.preMuteMaster = 0.7;
+
+    this.bgmVolume = 0.6;
+    this.bgmMuted = false;
+    this.preMuteBgm = 0.6;
+
+    this.sfxVolume = 0.8;
+    this.sfxMuted = false;
+    this.preMuteSfx = 0.8;
+
     this.isBgmPlaying = false;
-    this.bgmTimer = null;
+    this.bgmInterval = null;
     this.bgmStep = 0;
+    this.nextNoteTime = 0;
   }
 
   init() {
@@ -22,14 +35,17 @@ class SfxSynth {
       return;
     }
     this.ctx = new AudioContextClass();
+
     this.masterGain = this.ctx.createGain();
-    const targetGain = this.isMuted ? 0 : this.volume * 0.4;
-    this.masterGain.gain.setValueAtTime(targetGain, this.ctx.currentTime);
     this.masterGain.connect(this.ctx.destination);
 
     this.bgmGain = this.ctx.createGain();
-    this.bgmGain.gain.setValueAtTime(0.22, this.ctx.currentTime);
     this.bgmGain.connect(this.masterGain);
+
+    this.sfxGain = this.ctx.createGain();
+    this.sfxGain.connect(this.masterGain);
+
+    this.applyChannelGains();
   }
 
   ensureReady() {
@@ -40,24 +56,128 @@ class SfxSynth {
     }
   }
 
-  setVolume(volume) {
-    this.volume = Math.max(0, Math.min(1, volume));
-    if (this.masterGain && this.ctx) {
-      const targetGain = this.isMuted ? 0 : this.volume * 0.4;
-      this.masterGain.gain.setValueAtTime(targetGain, this.ctx.currentTime);
+  applyChannelGains() {
+    if (!this.ctx || !this.masterGain) return;
+    const t = this.ctx.currentTime;
+
+    const mGain = this.masterMuted ? 0 : this.masterVolume;
+    this.masterGain.gain.setValueAtTime(mGain, t);
+
+    const bGain = this.bgmMuted ? 0 : this.bgmVolume * 0.45;
+    this.bgmGain.gain.setValueAtTime(bGain, t);
+
+    const sGain = this.sfxMuted ? 0 : this.sfxVolume * 0.65;
+    this.sfxGain.gain.setValueAtTime(sGain, t);
+  }
+
+  setMasterVolume(val, updateSaved = true) {
+    this.masterVolume = Math.max(0, Math.min(1, val));
+    if (this.masterVolume > 0) {
+      this.masterMuted = false;
+      if (updateSaved) {
+        this.preMuteMaster = this.masterVolume;
+      }
+    } else {
+      this.masterMuted = true;
     }
+    this.applyChannelGains();
+  }
+
+  setMasterMuted(muted) {
+    this.masterMuted = !!muted;
+    if (this.masterMuted) {
+      if (this.masterVolume > 0) {
+        this.preMuteMaster = this.masterVolume;
+      }
+    } else {
+      this.masterVolume = this.preMuteMaster > 0 ? this.preMuteMaster : 0.7;
+    }
+    this.applyChannelGains();
+  }
+
+  toggleMasterMute() {
+    this.setMasterMuted(!this.masterMuted);
+    return this.masterMuted;
+  }
+
+  setBgmVolume(val, updateSaved = true) {
+    this.bgmVolume = Math.max(0, Math.min(1, val));
+    if (this.bgmVolume > 0) {
+      this.bgmMuted = false;
+      if (updateSaved) {
+        this.preMuteBgm = this.bgmVolume;
+      }
+    } else {
+      this.bgmMuted = true;
+    }
+    this.applyChannelGains();
+  }
+
+  setBgmMuted(muted) {
+    this.bgmMuted = !!muted;
+    if (this.bgmMuted) {
+      if (this.bgmVolume > 0) {
+        this.preMuteBgm = this.bgmVolume;
+      }
+    } else {
+      this.bgmVolume = this.preMuteBgm > 0 ? this.preMuteBgm : 0.6;
+    }
+    this.applyChannelGains();
+  }
+
+  toggleBgmMute() {
+    this.setBgmMuted(!this.bgmMuted);
+    return this.bgmMuted;
+  }
+
+  setSfxVolume(val, updateSaved = true) {
+    this.sfxVolume = Math.max(0, Math.min(1, val));
+    if (this.sfxVolume > 0) {
+      this.sfxMuted = false;
+      if (updateSaved) {
+        this.preMuteSfx = this.sfxVolume;
+      }
+    } else {
+      this.sfxMuted = true;
+    }
+    this.applyChannelGains();
+  }
+
+  setSfxMuted(muted) {
+    this.sfxMuted = !!muted;
+    if (this.sfxMuted) {
+      if (this.sfxVolume > 0) {
+        this.preMuteSfx = this.sfxVolume;
+      }
+    } else {
+      this.sfxVolume = this.preMuteSfx > 0 ? this.preMuteSfx : 0.8;
+    }
+    this.applyChannelGains();
+  }
+
+  toggleSfxMute() {
+    this.setSfxMuted(!this.sfxMuted);
+    return this.sfxMuted;
+  }
+
+  setVolume(volume) {
+    this.setMasterVolume(volume);
   }
 
   setMuted(muted) {
-    this.isMuted = !!muted;
-    if (this.masterGain && this.ctx) {
-      const targetGain = this.isMuted ? 0 : (this.volume || 0.5) * 0.4;
-      this.masterGain.gain.setValueAtTime(targetGain, this.ctx.currentTime);
-    }
+    this.setMasterMuted(muted);
+  }
+
+  get isMuted() {
+    return this.masterMuted;
+  }
+
+  get volume() {
+    return this.masterVolume;
   }
 
   playKeyClick() {
-    if (this.isMuted) return;
+    if (this.masterMuted || this.sfxMuted) return;
     this.ensureReady();
     if (!this.ctx) return;
 
@@ -73,14 +193,14 @@ class SfxSynth {
     gain.gain.exponentialRampToValueAtTime(0.001, t + 0.03);
 
     osc.connect(gain);
-    gain.connect(this.masterGain);
+    gain.connect(this.sfxGain);
 
     osc.start(t);
     osc.stop(t + 0.03);
   }
 
   playCorrect(combo = 1) {
-    if (this.isMuted) return;
+    if (this.masterMuted || this.sfxMuted) return;
     this.ensureReady();
     if (!this.ctx) return;
 
@@ -100,14 +220,14 @@ class SfxSynth {
     gain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
 
     osc.connect(gain);
-    gain.connect(this.masterGain);
+    gain.connect(this.sfxGain);
 
     osc.start(t);
     osc.stop(t + 0.16);
   }
 
   playFastSolve() {
-    if (this.isMuted) return;
+    if (this.masterMuted || this.sfxMuted) return;
     this.ensureReady();
     if (!this.ctx) return;
 
@@ -126,7 +246,7 @@ class SfxSynth {
       gain.gain.exponentialRampToValueAtTime(0.001, noteTime + 0.28);
 
       osc.connect(gain);
-      gain.connect(this.masterGain);
+      gain.connect(this.sfxGain);
 
       osc.start(noteTime);
       osc.stop(noteTime + 0.28);
@@ -134,7 +254,7 @@ class SfxSynth {
   }
 
   playWrong() {
-    if (this.isMuted) return;
+    if (this.masterMuted || this.sfxMuted) return;
     this.ensureReady();
     if (!this.ctx) return;
 
@@ -150,14 +270,14 @@ class SfxSynth {
     gain.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
 
     osc.connect(gain);
-    gain.connect(this.masterGain);
+    gain.connect(this.sfxGain);
 
     osc.start(t);
     osc.stop(t + 0.25);
   }
 
   playBlunder() {
-    if (this.isMuted) return;
+    if (this.masterMuted || this.sfxMuted) return;
     this.ensureReady();
     if (!this.ctx) return;
 
@@ -173,7 +293,7 @@ class SfxSynth {
     gain.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
 
     osc.connect(gain);
-    gain.connect(this.masterGain);
+    gain.connect(this.sfxGain);
 
     osc.start(t);
     osc.stop(t + 0.38);
@@ -186,13 +306,13 @@ class SfxSynth {
     popGain.gain.setValueAtTime(0.2, t + 0.15);
     popGain.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
     popOsc.connect(popGain);
-    popGain.connect(this.masterGain);
+    popGain.connect(this.sfxGain);
     popOsc.start(t + 0.15);
     popOsc.stop(t + 0.3);
   }
 
   playSpikeWarning() {
-    if (this.isMuted) return;
+    if (this.masterMuted || this.sfxMuted) return;
     this.ensureReady();
     if (!this.ctx) return;
 
@@ -209,14 +329,14 @@ class SfxSynth {
     gain.gain.exponentialRampToValueAtTime(0.001, t + 0.5);
 
     osc.connect(gain);
-    gain.connect(this.masterGain);
+    gain.connect(this.sfxGain);
 
     osc.start(t);
     osc.stop(t + 0.5);
   }
 
   playEnemyAttack() {
-    if (this.isMuted) return;
+    if (this.masterMuted || this.sfxMuted) return;
     this.ensureReady();
     if (!this.ctx) return;
 
@@ -232,14 +352,14 @@ class SfxSynth {
     gain.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
 
     osc.connect(gain);
-    gain.connect(this.masterGain);
+    gain.connect(this.sfxGain);
 
     osc.start(t);
     osc.stop(t + 0.2);
   }
 
   playPlayerHurt() {
-    if (this.isMuted) return;
+    if (this.masterMuted || this.sfxMuted) return;
     this.ensureReady();
     if (!this.ctx) return;
 
@@ -255,14 +375,14 @@ class SfxSynth {
     gain.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
 
     osc.connect(gain);
-    gain.connect(this.masterGain);
+    gain.connect(this.sfxGain);
 
     osc.start(t);
     osc.stop(t + 0.25);
   }
 
   playDodge() {
-    if (this.isMuted) return;
+    if (this.masterMuted || this.sfxMuted) return;
     this.ensureReady();
     if (!this.ctx) return;
 
@@ -278,14 +398,14 @@ class SfxSynth {
     gain.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
 
     osc.connect(gain);
-    gain.connect(this.masterGain);
+    gain.connect(this.sfxGain);
 
     osc.start(t);
     osc.stop(t + 0.18);
   }
 
   playVictory() {
-    if (this.isMuted) return;
+    if (this.masterMuted || this.sfxMuted) return;
     this.ensureReady();
     if (!this.ctx) return;
 
@@ -310,7 +430,7 @@ class SfxSynth {
       gain.gain.exponentialRampToValueAtTime(0.001, st + note.d);
 
       osc.connect(gain);
-      gain.connect(this.masterGain);
+      gain.connect(this.sfxGain);
 
       osc.start(st);
       osc.stop(st + note.d);
@@ -320,7 +440,7 @@ class SfxSynth {
   }
 
   playDefeat() {
-    if (this.isMuted) return;
+    if (this.masterMuted || this.sfxMuted) return;
     this.ensureReady();
     if (!this.ctx) return;
 
@@ -345,7 +465,7 @@ class SfxSynth {
       gain.gain.exponentialRampToValueAtTime(0.001, st + note.d);
 
       osc.connect(gain);
-      gain.connect(this.masterGain);
+      gain.connect(this.sfxGain);
 
       osc.start(st);
       osc.stop(st + note.d);
@@ -355,7 +475,7 @@ class SfxSynth {
   }
 
   playDraftSelect() {
-    if (this.isMuted) return;
+    if (this.masterMuted || this.sfxMuted) return;
     this.ensureReady();
     if (!this.ctx) return;
 
@@ -371,14 +491,14 @@ class SfxSynth {
     gain.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
 
     osc.connect(gain);
-    gain.connect(this.masterGain);
+    gain.connect(this.sfxGain);
 
     osc.start(t);
     osc.stop(t + 0.18);
   }
 
   playTypewriterTick() {
-    if (this.isMuted) return;
+    if (this.masterMuted || this.sfxMuted) return;
     this.ensureReady();
     if (!this.ctx) return;
 
@@ -394,14 +514,14 @@ class SfxSynth {
     gain.gain.exponentialRampToValueAtTime(0.001, t + 0.015);
 
     osc.connect(gain);
-    gain.connect(this.masterGain);
+    gain.connect(this.sfxGain);
 
     osc.start(t);
     osc.stop(t + 0.015);
   }
 
   playSpellCast(major = "CRAMMER", isCrit = false) {
-    if (this.isMuted) return;
+    if (this.masterMuted || this.sfxMuted) return;
     this.ensureReady();
     if (!this.ctx) return;
 
@@ -416,7 +536,7 @@ class SfxSynth {
       gain.gain.setValueAtTime(0.12, t);
       gain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
       osc.connect(gain);
-      gain.connect(this.masterGain);
+      gain.connect(this.sfxGain);
       osc.start(t);
       osc.stop(t + 0.16);
     } else if (major === "ENG") {
@@ -426,7 +546,7 @@ class SfxSynth {
       gain.gain.setValueAtTime(0.3, t);
       gain.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
       osc.connect(gain);
-      gain.connect(this.masterGain);
+      gain.connect(this.sfxGain);
       osc.start(t);
       osc.stop(t + 0.24);
     } else if (major === "ACCT") {
@@ -436,7 +556,7 @@ class SfxSynth {
       gain.gain.setValueAtTime(0.18, t);
       gain.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
       osc.connect(gain);
-      gain.connect(this.masterGain);
+      gain.connect(this.sfxGain);
       osc.start(t);
       osc.stop(t + 0.2);
     } else {
@@ -446,7 +566,7 @@ class SfxSynth {
       gain.gain.setValueAtTime(0.2, t);
       gain.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
       osc.connect(gain);
-      gain.connect(this.masterGain);
+      gain.connect(this.sfxGain);
       osc.start(t);
       osc.stop(t + 0.2);
     }
@@ -460,14 +580,14 @@ class SfxSynth {
       critGain.gain.setValueAtTime(0.15, t + 0.04);
       critGain.gain.exponentialRampToValueAtTime(0.001, t + 0.26);
       critOsc.connect(critGain);
-      critGain.connect(this.masterGain);
+      critGain.connect(this.sfxGain);
       critOsc.start(t + 0.04);
       critOsc.stop(t + 0.26);
     }
   }
 
   playBackfire() {
-    if (this.isMuted) return;
+    if (this.masterMuted || this.sfxMuted) return;
     this.ensureReady();
     if (!this.ctx) return;
 
@@ -483,7 +603,7 @@ class SfxSynth {
     gain.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
 
     osc.connect(gain);
-    gain.connect(this.masterGain);
+    gain.connect(this.sfxGain);
 
     osc.start(t);
     osc.stop(t + 0.38);
@@ -496,13 +616,13 @@ class SfxSynth {
     subGain.gain.setValueAtTime(0.3, t);
     subGain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
     subOsc.connect(subGain);
-    subGain.connect(this.masterGain);
+    subGain.connect(this.sfxGain);
     subOsc.start(t);
     subOsc.stop(t + 0.28);
   }
 
   playFizzle() {
-    if (this.isMuted) return;
+    if (this.masterMuted || this.sfxMuted) return;
     this.ensureReady();
     if (!this.ctx) return;
 
@@ -518,14 +638,14 @@ class SfxSynth {
     gain.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
 
     osc.connect(gain);
-    gain.connect(this.masterGain);
+    gain.connect(this.sfxGain);
 
     osc.start(t);
     osc.stop(t + 0.24);
   }
 
   playShieldGain() {
-    if (this.isMuted) return;
+    if (this.masterMuted || this.sfxMuted) return;
     this.ensureReady();
     if (!this.ctx) return;
 
@@ -544,7 +664,7 @@ class SfxSynth {
       gain.gain.exponentialRampToValueAtTime(0.001, noteTime + 0.2);
 
       osc.connect(gain);
-      gain.connect(this.masterGain);
+      gain.connect(this.sfxGain);
 
       osc.start(noteTime);
       osc.stop(noteTime + 0.2);
@@ -552,7 +672,7 @@ class SfxSynth {
   }
 
   playButtonHover() {
-    if (this.isMuted) return;
+    if (this.masterMuted || this.sfxMuted) return;
     this.ensureReady();
     if (!this.ctx) return;
 
@@ -567,10 +687,97 @@ class SfxSynth {
     gain.gain.exponentialRampToValueAtTime(0.001, t + 0.012);
 
     osc.connect(gain);
-    gain.connect(this.masterGain);
+    gain.connect(this.sfxGain);
 
     osc.start(t);
     osc.stop(t + 0.012);
+  }
+
+  scheduleBgmStep(step, targetTime) {
+    if (!this.ctx || !this.bgmGain) return;
+
+    const bassNotes = [
+      110, 110, 130.81, 164.81,
+      98, 98, 123.47, 146.83,
+      87.31, 87.31, 110, 130.81,
+      82.41, 82.41, 103.83, 123.47,
+    ];
+
+    const leadNotes = [
+      440, 523.25, 659.25, 880,
+      392, 493.88, 587.33, 783.99,
+      349.23, 440, 523.25, 698.46,
+      329.63, 415.3, 493.88, 659.25,
+    ];
+
+    const idx = step % 16;
+    const noteDuration = 0.115;
+
+    const bFreq = bassNotes[idx];
+    if (bFreq > 0) {
+      const bOsc = this.ctx.createOscillator();
+      const bGain = this.ctx.createGain();
+      bOsc.type = "triangle";
+      bOsc.frequency.setValueAtTime(bFreq, targetTime);
+      bGain.gain.setValueAtTime(0.28, targetTime);
+      bGain.gain.exponentialRampToValueAtTime(0.001, targetTime + noteDuration);
+      bOsc.connect(bGain);
+      bGain.connect(this.bgmGain);
+      bOsc.start(targetTime);
+      bOsc.stop(targetTime + noteDuration);
+    }
+
+    const lFreq = leadNotes[idx];
+    if (lFreq > 0) {
+      const lOsc = this.ctx.createOscillator();
+      const lGain = this.ctx.createGain();
+      lOsc.type = "square";
+      lOsc.frequency.setValueAtTime(lFreq, targetTime);
+      lGain.gain.setValueAtTime(0.12, targetTime);
+      lGain.gain.exponentialRampToValueAtTime(0.001, targetTime + noteDuration * 0.9);
+      lOsc.connect(lGain);
+      lGain.connect(this.bgmGain);
+      lOsc.start(targetTime);
+      lOsc.stop(targetTime + noteDuration * 0.9);
+    }
+
+    if (idx % 4 === 0) {
+      const kOsc = this.ctx.createOscillator();
+      const kGain = this.ctx.createGain();
+      kOsc.type = "sine";
+      kOsc.frequency.setValueAtTime(130, targetTime);
+      kOsc.frequency.exponentialRampToValueAtTime(35, targetTime + 0.045);
+      kGain.gain.setValueAtTime(0.22, targetTime);
+      kGain.gain.exponentialRampToValueAtTime(0.001, targetTime + 0.05);
+      kOsc.connect(kGain);
+      kGain.connect(this.bgmGain);
+      kOsc.start(targetTime);
+      kOsc.stop(targetTime + 0.05);
+    } else if (idx % 4 === 2) {
+      const sOsc = this.ctx.createOscillator();
+      const sGain = this.ctx.createGain();
+      sOsc.type = "triangle";
+      sOsc.frequency.setValueAtTime(750, targetTime);
+      sOsc.frequency.exponentialRampToValueAtTime(90, targetTime + 0.035);
+      sGain.gain.setValueAtTime(0.14, targetTime);
+      sGain.gain.exponentialRampToValueAtTime(0.001, targetTime + 0.04);
+      sOsc.connect(sGain);
+      sGain.connect(this.bgmGain);
+      sOsc.start(targetTime);
+      sOsc.stop(targetTime + 0.04);
+    }
+  }
+
+  scheduleNextNotes() {
+    if (!this.isBgmPlaying || !this.ctx || !this.bgmGain) return;
+    const horizon = this.ctx.currentTime + 0.15;
+    const stepDuration = 0.125;
+
+    while (this.nextNoteTime < horizon) {
+      this.scheduleBgmStep(this.bgmStep, this.nextNoteTime);
+      this.nextNoteTime += stepDuration;
+      this.bgmStep++;
+    }
   }
 
   startBgm() {
@@ -579,83 +786,22 @@ class SfxSynth {
     if (!this.ctx || !this.bgmGain) return;
 
     this.isBgmPlaying = true;
-    this.bgmStep = 0;
+    this.nextNoteTime = this.ctx.currentTime + 0.04;
+    this.scheduleNextNotes();
 
-    const bassNotes = [
-      110, 110, 130.81, 146.83,
-      110, 110, 164.81, 146.83,
-      130.81, 130.81, 146.83, 164.81,
-      98, 98, 123.47, 130.81,
-    ];
-
-    const leadNotes = [
-      440, 0, 523.25, 659.25,
-      587.33, 0, 523.25, 440,
-      523.25, 659.25, 783.99, 659.25,
-      587.33, 523.25, 493.88, 440,
-    ];
-
-    const stepDuration = 0.135;
-
-    const scheduleStep = () => {
-      if (!this.isBgmPlaying || !this.ctx || !this.bgmGain) return;
-      const t = this.ctx.currentTime;
-      const idx = this.bgmStep % 16;
-
-      const bassFreq = bassNotes[idx];
-      if (bassFreq > 0) {
-        const oscB = this.ctx.createOscillator();
-        const gainB = this.ctx.createGain();
-        oscB.type = "triangle";
-        oscB.frequency.setValueAtTime(bassFreq, t);
-        gainB.gain.setValueAtTime(0.22, t);
-        gainB.gain.exponentialRampToValueAtTime(0.001, t + stepDuration * 0.95);
-        oscB.connect(gainB);
-        gainB.connect(this.bgmGain);
-        oscB.start(t);
-        oscB.stop(t + stepDuration * 0.95);
-      }
-
-      const leadFreq = leadNotes[idx];
-      if (leadFreq > 0) {
-        const oscL = this.ctx.createOscillator();
-        const gainL = this.ctx.createGain();
-        oscL.type = "square";
-        oscL.frequency.setValueAtTime(leadFreq, t);
-        gainL.gain.setValueAtTime(0.06, t);
-        gainL.gain.exponentialRampToValueAtTime(0.001, t + stepDuration * 0.85);
-        oscL.connect(gainL);
-        gainL.connect(this.bgmGain);
-        oscL.start(t);
-        oscL.stop(t + stepDuration * 0.85);
-      }
-
-      if (idx % 4 === 0 || idx % 4 === 2) {
-        const oscP = this.ctx.createOscillator();
-        const gainP = this.ctx.createGain();
-        oscP.type = "triangle";
-        oscP.frequency.setValueAtTime(idx % 4 === 0 ? 120 : 70, t);
-        oscP.frequency.exponentialRampToValueAtTime(20, t + 0.04);
-        gainP.gain.setValueAtTime(0.18, t);
-        gainP.gain.exponentialRampToValueAtTime(0.001, t + 0.045);
-        oscP.connect(gainP);
-        gainP.connect(this.bgmGain);
-        oscP.start(t);
-        oscP.stop(t + 0.045);
-      }
-
-      this.bgmStep++;
-      this.bgmTimer = setTimeout(scheduleStep, stepDuration * 1000);
-    };
-
-    scheduleStep();
+    if (this.bgmInterval) {
+      clearInterval(this.bgmInterval);
+    }
+    this.bgmInterval = setInterval(() => {
+      this.scheduleNextNotes();
+    }, 40);
   }
 
   stopBgm() {
     this.isBgmPlaying = false;
-    if (this.bgmTimer) {
-      clearTimeout(this.bgmTimer);
-      this.bgmTimer = null;
+    if (this.bgmInterval) {
+      clearInterval(this.bgmInterval);
+      this.bgmInterval = null;
     }
   }
 }
