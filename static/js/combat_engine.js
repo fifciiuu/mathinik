@@ -411,11 +411,38 @@ class CombatEngine {
 
   handleWrongAnswer(evalResult) {
     if (this.sfx) this.sfx.playWrong();
-    this.log(
-      `Mistake on ${this.currentProblem.prompt}. Action lost. Combo and Agility reset.`,
-    );
+
+    const totalTime =
+      (this.currentProblem && this.currentProblem.timeLimit) || 30;
+    const rem =
+      this.remainingTurnSeconds !== undefined
+        ? this.remainingTurnSeconds
+        : totalTime;
+    const isDangerZone = rem <= totalTime * 0.25;
+    let selfDamage = 0;
+
+    const promptText =
+      (this.currentProblem && this.currentProblem.prompt) || "question";
+
+    if (isDangerZone) {
+      selfDamage = 10;
+      this.applyDamageTo(this.player, selfDamage);
+      this.onDamageText(selfDamage, false, "player");
+      this.log(
+        `Panic mistake in the danger zone on ${promptText}! Wand backfired for ${selfDamage} damage.`,
+      );
+    } else {
+      this.log(
+        `Mistake on ${promptText}. Action lost. Combo and Agility reset.`,
+      );
+    }
+
     this.onDamageText("MISS", false, "enemy");
-    this.onPlayerBlunder({ reason: "WRONG" });
+    this.onPlayerBlunder({
+      reason: "WRONG",
+      isDangerZone: isDangerZone,
+      selfDamage: selfDamage,
+    });
 
     this.player.combo = 0;
     this.player.agi = 0;
@@ -449,11 +476,20 @@ class CombatEngine {
   handleTurnTimeout() {
     if (this.state !== "PLAYER_TURN") return;
     if (this.sfx) this.sfx.playWrong();
-    this.log(
-      `Time expired on ${this.currentProblem ? this.currentProblem.prompt : "question"}. Action lost.`,
-    );
+
+    const selfDamage = 10;
+    this.applyDamageTo(this.player, selfDamage);
+    this.onDamageText(selfDamage, false, "player");
     this.onDamageText("TIMEOUT", false, "player");
-    this.onPlayerBlunder({ reason: "TIMEOUT" });
+    this.onPlayerBlunder({
+      reason: "TIMEOUT",
+      isDangerZone: true,
+      selfDamage: selfDamage,
+    });
+
+    this.log(
+      `Time expired on ${this.currentProblem ? this.currentProblem.prompt : "question"}. Overloaded spell backfired for ${selfDamage} damage!`,
+    );
 
     this.player.combo = 0;
     this.player.agi = 0;
@@ -620,15 +656,8 @@ class CombatEngine {
     const spell = precomputedSpell || this.generateEnemyEquationSpell();
     const isEnemyCrit = !spell.isBlunder && Math.random() < 0.15;
 
-    this.onEnemySpellCast({
-      enemyName: this.enemy.name,
-      assetKey: this.enemy.assetKey,
-      equation: spell.text,
-      isBlunder: spell.isBlunder,
-      isCrit: isEnemyCrit,
-      label: intent.label,
-      intentType: intent.type,
-    });
+    let isBackfire = false;
+    let backfireSelfDamage = 0;
 
     if (spell.isBlunder) {
       let avLossChance = 0.25;
@@ -645,16 +674,40 @@ class CombatEngine {
       }
 
       if (Math.random() < avLossChance) {
+        isBackfire = true;
         const avPenalty = Math.max(
           20,
           Math.round(this.calculateBaseAv(this.enemy.spd) * 0.25),
         );
         this.applyActionDelay(this.enemy, avPenalty);
+        backfireSelfDamage = Math.max(3, Math.round(this.enemy.atk * 0.5));
+        this.applyDamageTo(this.enemy, backfireSelfDamage);
         this.log(
-          `${this.enemy.name} stumbled from the calculation blunder and lost Action Value (+${avPenalty} AV delay)!`,
+          `${this.enemy.name} suffered a catastrophic blunder! The spell backfired for ${backfireSelfDamage} self-damage and caused a stumble (+${avPenalty} AV delay)!`,
         );
         this.onDamageText(`+${avPenalty} AV`, false, "enemy");
+        this.onDamageText(backfireSelfDamage, false, "enemy");
       }
+    }
+
+    this.onEnemySpellCast({
+      enemyName: this.enemy.name,
+      assetKey: this.enemy.assetKey,
+      equation: spell.text,
+      isBlunder: spell.isBlunder,
+      blunderType: spell.isBlunder
+        ? isBackfire
+          ? "BACKFIRE"
+          : "FIZZLE"
+        : null,
+      isCrit: isEnemyCrit,
+      label: intent.label,
+      intentType: intent.type,
+      selfDamage: backfireSelfDamage,
+    });
+
+    if (isBackfire) {
+      return;
     }
 
     if (intent.type === "SHIELD") {

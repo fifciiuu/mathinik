@@ -52,7 +52,6 @@ document.addEventListener("DOMContentLoaded", () => {
     pauseBtnIcon: document.getElementById("pauseBtnIcon"),
     pauseBtnText: document.getElementById("pauseBtnText"),
     pauseModal: document.getElementById("pauseModal"),
-    btnPauseHeaderResume: document.getElementById("btnPauseHeaderResume"),
     btnPauseResume: document.getElementById("btnPauseResume"),
     btnPauseForfeit: document.getElementById("btnPauseForfeit"),
     tabBtnIntel: document.getElementById("tabBtnIntel"),
@@ -286,6 +285,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     if (data.state === "PAUSED") {
+      if (sfx) sfx.stopBgm();
       openModal(dom.pauseModal);
       updatePauseMenuIntel(data.player, data.enemy);
       if (window.settingsManager) {
@@ -325,7 +325,7 @@ document.addEventListener("DOMContentLoaded", () => {
         dom.turnTimerBar.classList.remove("fast-solve-active");
       }
 
-      if (timerPct <= 20) {
+      if (timerPct <= 25) {
         dom.turnTimerBar.classList.add("urgent");
       } else {
         dom.turnTimerBar.classList.remove("urgent");
@@ -333,10 +333,12 @@ document.addEventListener("DOMContentLoaded", () => {
     } else {
       dom.turnTimerBar.classList.remove("fast-solve-active");
       if (data.state === "VICTORY") {
+        if (sfx) sfx.stopBgm();
         dom.problemDisplay.textContent = "ROUND CLEARED";
         dom.turnTimerBar.style.width = "100%";
         dom.turnTimerBar.classList.remove("urgent");
       } else if (data.state === "DEFEAT") {
+        if (sfx) sfx.stopBgm();
         dom.problemDisplay.textContent = "EXAM FAILED";
       }
     }
@@ -627,6 +629,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     typewriterTimer = setInterval(() => {
       idx++;
+      if (sfx) {
+        sfx.playTypewriterTick();
+      }
       const slice = text.slice(0, idx);
       dom.problemDisplay.innerHTML = `${slice}<span class="typewriter-cursor"></span>`;
       if (dom.playerBubble) {
@@ -691,6 +696,9 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function handlePlayerSpellCast(spellData) {
+    if (sfx) {
+      sfx.playSpellCast(spellData.major, spellData.isCrit);
+    }
     if (dom.playerAvatarSlot) {
       dom.playerAvatarSlot.classList.add("player-wand-swing");
       setTimeout(() => {
@@ -741,15 +749,24 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function handlePlayerBlunder(data) {
-    sfx.playBlunder();
+    const isCatastrophic =
+      data && (data.isDangerZone || data.reason === "TIMEOUT");
+
+    if (isCatastrophic) {
+      if (sfx) sfx.playBackfire();
+    } else {
+      if (sfx) sfx.playFizzle();
+    }
 
     if (dom.playerBubble) {
       dom.playerBubble.classList.remove("hidden");
       dom.playerBubble.classList.add("visible");
       dom.playerBubble.textContent =
         data && data.reason === "TIMEOUT"
-          ? "Too slow! *cough*"
-          : "Miscalculated! *cough*";
+          ? "Too slow! Wand backfired!"
+          : isCatastrophic
+            ? "Panic misfire! *cough*"
+            : "Miscalculated! *cough*";
     }
 
     if (dom.playerAvatarSlot) {
@@ -761,7 +778,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }, 750);
     }
 
-    if (dom.playerFighterPod) {
+    if (isCatastrophic && dom.playerFighterPod) {
       const poof = document.createElement("div");
       poof.className = "wand-backfire-poof";
       dom.playerFighterPod.appendChild(poof);
@@ -769,7 +786,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const pacing = combatEngine.animationPacing || "full";
-    if (pacing !== "off" && dom.spellLane) {
+    if (!isCatastrophic && pacing !== "off" && dom.spellLane) {
       const proj = document.createElement("div");
       proj.className = "spell-projectile spell-player-blunder";
       dom.spellLane.appendChild(proj);
@@ -787,19 +804,36 @@ document.addEventListener("DOMContentLoaded", () => {
     const pacing = combatEngine.animationPacing || "full";
 
     if (spellData.isBlunder) {
-      sfx.playBlunder();
-      if (isJock) {
-        if (dom.enemyBubble) {
-          dom.enemyBubble.textContent = "Slip! *oof*";
+      const isBackfire = spellData.blunderType === "BACKFIRE";
+
+      if (isBackfire) {
+        if (sfx) sfx.playBackfire();
+        if (isJock) {
+          if (dom.enemyBubble) {
+            dom.enemyBubble.textContent = "Slip! *crash*";
+          }
+          if (dom.enemyAvatarSlot) {
+            dom.enemyAvatarSlot.classList.add("jock-slip-fumble");
+            setTimeout(() => {
+              if (dom.enemyAvatarSlot) {
+                dom.enemyAvatarSlot.classList.remove("jock-slip-fumble");
+              }
+            }, 750);
+          }
+        } else {
+          if (dom.enemyBubble) {
+            dom.enemyBubble.textContent = "Backfire! *boom*";
+          }
+          if (dom.enemyAvatarSlot) {
+            dom.enemyAvatarSlot.classList.add("enemy-blunder-fumble");
+            setTimeout(() => {
+              if (dom.enemyAvatarSlot) {
+                dom.enemyAvatarSlot.classList.remove("enemy-blunder-fumble");
+              }
+            }, 750);
+          }
         }
-        if (dom.enemyAvatarSlot) {
-          dom.enemyAvatarSlot.classList.add("jock-slip-fumble");
-          setTimeout(() => {
-            if (dom.enemyAvatarSlot) {
-              dom.enemyAvatarSlot.classList.remove("jock-slip-fumble");
-            }
-          }, 750);
-        }
+
         if (dom.enemyAvatarSlot) {
           const poof = document.createElement("div");
           poof.className = "wand-backfire-poof";
@@ -807,23 +841,33 @@ document.addEventListener("DOMContentLoaded", () => {
           setTimeout(() => poof.remove(), 600);
         }
       } else {
-        if (dom.enemyBubble) {
-          dom.enemyBubble.textContent = "Fizzle! *cough*";
+        if (sfx) sfx.playFizzle();
+        if (isJock) {
+          if (dom.enemyBubble) {
+            dom.enemyBubble.textContent = "Slip! *oof*";
+          }
+          if (dom.enemyAvatarSlot) {
+            dom.enemyAvatarSlot.classList.add("jock-slip-fumble");
+            setTimeout(() => {
+              if (dom.enemyAvatarSlot) {
+                dom.enemyAvatarSlot.classList.remove("jock-slip-fumble");
+              }
+            }, 750);
+          }
+        } else {
+          if (dom.enemyBubble) {
+            dom.enemyBubble.textContent = "Fizzle! *cough*";
+          }
+          if (dom.enemyAvatarSlot) {
+            dom.enemyAvatarSlot.classList.add("enemy-blunder-fumble");
+            setTimeout(() => {
+              if (dom.enemyAvatarSlot) {
+                dom.enemyAvatarSlot.classList.remove("enemy-blunder-fumble");
+              }
+            }, 750);
+          }
         }
-        if (dom.enemyAvatarSlot) {
-          dom.enemyAvatarSlot.classList.add("enemy-blunder-fumble");
-          setTimeout(() => {
-            if (dom.enemyAvatarSlot) {
-              dom.enemyAvatarSlot.classList.remove("enemy-blunder-fumble");
-            }
-          }, 750);
-        }
-        if (dom.enemyAvatarSlot) {
-          const poof = document.createElement("div");
-          poof.className = "wand-backfire-poof";
-          dom.enemyAvatarSlot.appendChild(poof);
-          setTimeout(() => poof.remove(), 600);
-        }
+
         if (pacing !== "off" && dom.spellLane) {
           const proj = document.createElement("div");
           proj.className = "spell-projectile spell-enemy-blunder";
@@ -1674,6 +1718,9 @@ document.addEventListener("DOMContentLoaded", () => {
           if (dom.countdownOverlay) {
             dom.countdownOverlay.classList.add("hidden");
           }
+          if (sfx) {
+            sfx.startBgm();
+          }
           combatEngine.resumeCombat();
           if (dom.answerInput && !dom.answerInput.disabled) {
             dom.answerInput.focus();
@@ -1702,13 +1749,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (dom.btnPauseResume) {
       dom.btnPauseResume.addEventListener("click", () => {
-        sfx.playKeyClick();
-        startResumeCountdown();
-      });
-    }
-
-    if (dom.btnPauseHeaderResume) {
-      dom.btnPauseHeaderResume.addEventListener("click", () => {
         sfx.playKeyClick();
         startResumeCountdown();
       });
@@ -1824,7 +1864,7 @@ document.addEventListener("DOMContentLoaded", () => {
             dom.enemyFighterPod.classList.remove("intel-active");
           }
           intelHideTimer = null;
-        }, 500);
+        }, 250);
       };
 
       const targets = [
@@ -1864,7 +1904,7 @@ document.addEventListener("DOMContentLoaded", () => {
             dom.playerFighterPod.classList.remove("intel-active");
           }
           playerIntelHideTimer = null;
-        }, 500);
+        }, 250);
       };
 
       const playerTargets = [
@@ -1878,6 +1918,33 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!target) return;
         target.addEventListener("mouseenter", showPlayerIntel);
         target.addEventListener("mouseleave", hidePlayerIntel);
+      });
+    }
+
+    const startAudioOnInteraction = () => {
+      if (sfx) {
+        sfx.startBgm();
+      }
+      window.removeEventListener("pointerdown", startAudioOnInteraction);
+      window.removeEventListener("keydown", startAudioOnInteraction);
+    };
+    window.addEventListener("pointerdown", startAudioOnInteraction);
+    window.addEventListener("keydown", startAudioOnInteraction);
+
+    document.addEventListener("click", (e) => {
+      const el = e.target.closest(
+        "button, a, .setting-card, .major-card, .virtual-key, .perk-draft-card",
+      );
+      if (el && sfx) {
+        sfx.playKeyClick();
+      }
+    });
+
+    if (dom.answerInput) {
+      dom.answerInput.addEventListener("input", () => {
+        if (sfx) {
+          sfx.playTypewriterTick();
+        }
       });
     }
 
