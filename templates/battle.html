@@ -407,224 +407,243 @@
       >
     </div>
   </div>
+</div>
+
 <div class="modal-backdrop stacked-backdrop" id="pauseModal">
-  <div class="modal-content pause-modal-content">
-    <div class="pause-modal-header">
-      <div class="pause-header-left">
-        <span class="pause-header-badge">❚❚ PAUSED</span>
-        <h2 class="pause-title">TACTICAL COMMAND & SETTINGS</h2>
-      </div>
-      <button type="button" class="pause-btn-resume" id="btnPauseHeaderResume">
-        RESUME (ESC)
-      </button>
-    </div>
-
-    <div class="pause-tabs-row">
-      <button
-        type="button"
-        class="pause-tab-btn active"
-        id="tabBtnIntel"
-        data-tab="intel"
-      >
-        COMBAT INTEL & DECK
-      </button>
-      <button
-        type="button"
-        class="pause-tab-btn"
-        id="tabBtnSettings"
-        data-tab="settings"
-      >
-        GAMEPLAY SETTINGS
-      </button>
-    </div>
-
-    <div class="pause-tab-pane active" id="pauseTabIntel">
-      <div class="pause-intel-grid">
-        <div class="pause-intel-column player-column">
-          <div class="pause-column-header">
-            <span class="intel-badge player-badge">STUDENT LOADOUT</span>
-            <span class="pause-char-name" id="pausePlayerName">Student</span>
-          </div>
-          <div class="pause-section-title">TACTICAL ARSENAL & TRAITS</div>
-          <div class="pause-abilities-list" id="pausePlayerAbilitiesList"></div>
-          <div class="pause-section-title" style="margin-top: 8px">
-            ACQUIRED PERKS & SYNERGIES
-          </div>
-          <div class="pause-perks-list" id="pausePlayerPerksList"></div>
+    <div class="modal-content pause-modal-content">
+      <div class="pause-modal-header">
+        <div class="pause-header-left">
+          <span class="pause-header-badge">❚❚ PAUSED</span>
+          <h2 class="pause-title">TACTICAL COMMAND & SETTINGS</h2>
         </div>
+        <button
+          type="button"
+          class="pause-btn-resume"
+          id="btnPauseHeaderResume"
+        >
+          RESUME (ESC)
+        </button>
+      </div>
 
-        <div class="pause-intel-column enemy-column">
-          <div class="pause-column-header">
-            <span class="intel-badge" id="pauseEnemyTierBadge">EASY</span>
-            <span class="pause-char-name" id="pauseEnemyName">Enemy</span>
-          </div>
-          <div class="pause-section-title">ACTIVE INTENT</div>
-          <div class="intel-active-threat" id="pauseActiveIntentBox">
-            <div class="intel-intent-row">
-              <span class="intel-intent-pill" id="pauseIntentPill">ATTACK</span>
-              <span class="intel-intent-name" id="pauseIntentName">Action</span>
+      <div class="pause-tabs-row">
+        <button
+          type="button"
+          class="pause-tab-btn active"
+          id="tabBtnIntel"
+          data-tab="intel"
+        >
+          COMBAT INTEL & DECK
+        </button>
+        <button
+          type="button"
+          class="pause-tab-btn"
+          id="tabBtnSettings"
+          data-tab="settings"
+        >
+          GAMEPLAY SETTINGS
+        </button>
+      </div>
+
+      <div class="pause-tab-pane active" id="pauseTabIntel">
+        <div class="pause-intel-grid">
+          <div class="pause-intel-column player-column">
+            <div class="pause-column-header">
+              <span class="intel-badge player-badge">STUDENT LOADOUT</span>
+              <span class="pause-char-name" id="pausePlayerName">Student</span>
             </div>
-            <div class="intel-intent-desc" id="pauseIntentDesc">
-              Evaluating tactical equations...
+            <div class="pause-section-title">TACTICAL ARSENAL & TRAITS</div>
+            <div
+              class="pause-abilities-list"
+              id="pausePlayerAbilitiesList"
+            ></div>
+            <div class="pause-section-title" style="margin-top: 8px">
+              ACQUIRED PERKS & SYNERGIES
+            </div>
+            <div class="pause-perks-list" id="pausePlayerPerksList"></div>
+          </div>
+
+          <div class="pause-intel-column enemy-column">
+            <div class="pause-column-header">
+              <span class="intel-badge" id="pauseEnemyTierBadge">EASY</span>
+              <span class="pause-char-name" id="pauseEnemyName">Enemy</span>
+            </div>
+            <div class="pause-section-title">ACTIVE INTENT</div>
+            <div class="intel-active-threat" id="pauseActiveIntentBox">
+              <div class="intel-intent-row">
+                <span class="intel-intent-pill" id="pauseIntentPill"
+                  >ATTACK</span
+                >
+                <span class="intel-intent-name" id="pauseIntentName"
+                  >Action</span
+                >
+              </div>
+              <div class="intel-intent-desc" id="pauseIntentDesc">
+                Evaluating tactical equations...
+              </div>
+            </div>
+            <div class="pause-section-title">FULL ABILITY DECK</div>
+            <div
+              class="pause-abilities-list"
+              id="pauseEnemyAbilitiesList"
+            ></div>
+            <div
+              class="intel-blunder-footer"
+              id="pauseBlunderFooter"
+              style="margin-top: 8px"
+            >
+              <span class="intel-blunder-icon">🎲</span>
+              <span id="pauseBlunderText">Blunder Vulnerability: 25%</span>
             </div>
           </div>
-          <div class="pause-section-title">FULL ABILITY DECK</div>
-          <div class="pause-abilities-list" id="pauseEnemyAbilitiesList"></div>
-          <div
-            class="intel-blunder-footer"
-            id="pauseBlunderFooter"
-            style="margin-top: 8px"
+        </div>
+      </div>
+
+      <div class="pause-tab-pane" id="pauseTabSettings">
+        <div style="margin-bottom: 16px">
+          <label
+            style="
+              display: block;
+              font-size: 11px;
+              color: var(--text-muted);
+              margin-bottom: 8px;
+              text-transform: uppercase;
+              letter-spacing: 0.5px;
+            "
+            >Audio Settings</label
           >
-            <span class="intel-blunder-icon">🎲</span>
-            <span id="pauseBlunderText">Blunder Vulnerability: 25%</span>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="pause-tab-pane" id="pauseTabSettings">
-      <div style="margin-bottom: 16px">
-        <label
-          style="
-            display: block;
-            font-size: 11px;
-            color: var(--text-muted);
-            margin-bottom: 8px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-          "
-          >Audio Settings</label
-        >
-        <div
-          style="
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            background: rgba(15, 23, 42, 0.6);
-            padding: 12px;
-            border-radius: 8px;
-            border: 1px solid var(--border-subtle);
-          "
-        >
           <div
             style="
               display: flex;
-              justify-content: space-between;
-              align-items: center;
+              flex-direction: column;
+              gap: 10px;
+              background: rgba(15, 23, 42, 0.6);
+              padding: 12px;
+              border-radius: 8px;
+              border: 1px solid var(--border-subtle);
             "
           >
-            <span style="font-size: 12px; font-weight: bold">Master Volume</span>
-            <span
-              id="pauseVolumeLabel"
+            <div
               style="
-                font-size: 12px;
-                color: var(--accent-cyan);
-                font-weight: bold;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
               "
-              >50%</span
             >
+              <span style="font-size: 12px; font-weight: bold"
+                >Master Volume</span
+              >
+              <span
+                id="pauseVolumeLabel"
+                style="
+                  font-size: 12px;
+                  color: var(--accent-cyan);
+                  font-weight: bold;
+                "
+                >50%</span
+              >
+            </div>
+            <input
+              type="range"
+              min="0"
+              max="100"
+              value="50"
+              class="settings-slider"
+              id="pauseVolumeSlider"
+            />
+            <div style="display: flex; gap: 8px; margin-top: 4px">
+              <button
+                type="button"
+                class="btn-secondary"
+                id="btnPauseMute"
+                style="flex: 1; font-size: 11px; padding: 6px"
+              >
+                SFX: ON
+              </button>
+            </div>
           </div>
-          <input
-            type="range"
-            min="0"
-            max="100"
-            value="50"
-            class="settings-slider"
-            id="pauseVolumeSlider"
-          />
-          <div style="display: flex; gap: 8px; margin-top: 4px">
+        </div>
+
+        <div style="margin-bottom: 16px">
+          <label
+            style="
+              display: block;
+              font-size: 11px;
+              color: var(--text-muted);
+              margin-bottom: 8px;
+              text-transform: uppercase;
+              letter-spacing: 0.5px;
+            "
+            >Animation Pacing</label
+          >
+          <div class="settings-option-grid" id="pauseAnimPacingOptions">
+            <button type="button" class="setting-card active" data-value="full">
+              <div class="setting-title">FULL</div>
+              <div class="setting-desc">
+                Cinematic typewriter (0.7s), 1.5s enemy equation speech, full
+                spell trajectory
+              </div>
+            </button>
+            <button type="button" class="setting-card" data-value="reduced">
+              <div class="setting-title">REDUCED</div>
+              <div class="setting-desc">
+                Snappy typewriter (0.2s), 0.5s enemy speech, quick spell flash
+              </div>
+            </button>
+            <button type="button" class="setting-card" data-value="off">
+              <div class="setting-title">OFF</div>
+              <div class="setting-desc">
+                Instant text reveal, instant enemy action, zero delays for
+                speedrunners
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <div
+          style="
+            margin-bottom: 16px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border-subtle);
+          "
+        >
+          <label
+            style="
+              display: block;
+              font-size: 11px;
+              color: var(--text-muted);
+              margin-bottom: 8px;
+              text-transform: uppercase;
+              letter-spacing: 0.5px;
+            "
+            >Visual Effects</label
+          >
+          <div style="display: flex; gap: 8px">
             <button
               type="button"
               class="btn-secondary"
-              id="btnPauseMute"
-              style="flex: 1; font-size: 11px; padding: 6px"
+              id="btnPauseVignette"
+              style="flex: 1; font-size: 11px; padding: 8px"
             >
-              SFX: ON
+              VIGNETTE: ON
             </button>
           </div>
         </div>
       </div>
 
-      <div style="margin-bottom: 16px">
-        <label
-          style="
-            display: block;
-            font-size: 11px;
-            color: var(--text-muted);
-            margin-bottom: 8px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-          "
-          >Animation Pacing</label
+      <div class="pause-modal-footer">
+        <button type="button" class="pause-resume-btn-main" id="btnPauseResume">
+          RESUME BATTLE
+        </button>
+        <a
+          href="{{ url_for('home') }}"
+          class="btn-secondary pause-forfeit-btn"
+          id="btnPauseForfeit"
         >
-        <div class="settings-option-grid" id="pauseAnimPacingOptions">
-          <button type="button" class="setting-card active" data-value="full">
-            <div class="setting-title">FULL</div>
-            <div class="setting-desc">
-              Cinematic typewriter (0.7s), 1.5s enemy equation speech, full spell
-              trajectory
-            </div>
-          </button>
-          <button type="button" class="setting-card" data-value="reduced">
-            <div class="setting-title">REDUCED</div>
-            <div class="setting-desc">
-              Snappy typewriter (0.2s), 0.5s enemy speech, quick spell flash
-            </div>
-          </button>
-          <button type="button" class="setting-card" data-value="off">
-            <div class="setting-title">OFF</div>
-            <div class="setting-desc">
-              Instant text reveal, instant enemy action, zero delays for speedrunners
-            </div>
-          </button>
-        </div>
+          FORFEIT RUN
+        </a>
       </div>
-
-      <div
-        style="
-          margin-bottom: 16px;
-          padding-top: 12px;
-          border-top: 1px solid var(--border-subtle);
-        "
-      >
-        <label
-          style="
-            display: block;
-            font-size: 11px;
-            color: var(--text-muted);
-            margin-bottom: 8px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-          "
-          >Visual Effects</label
-        >
-        <div style="display: flex; gap: 8px">
-          <button
-            type="button"
-            class="btn-secondary"
-            id="btnPauseVignette"
-            style="flex: 1; font-size: 11px; padding: 8px"
-          >
-            VIGNETTE: ON
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <div class="pause-modal-footer">
-      <button type="button" class="pause-resume-btn-main" id="btnPauseResume">
-        RESUME BATTLE
-      </button>
-      <a
-        href="{{ url_for('home') }}"
-        class="btn-secondary pause-forfeit-btn"
-        id="btnPauseForfeit"
-      >
-        FORFEIT RUN
-      </a>
     </div>
   </div>
-</div>
 {% endblock %} {% block scripts %}
 <script src="{{ url_for('static', filename='js/data/asset_manifest.js') }}"></script>
 <script src="{{ url_for('static', filename='js/render/geometry_factory.js') }}"></script>

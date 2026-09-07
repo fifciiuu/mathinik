@@ -70,9 +70,7 @@ document.addEventListener("DOMContentLoaded", () => {
     pauseIntentPill: document.getElementById("pauseIntentPill"),
     pauseIntentName: document.getElementById("pauseIntentName"),
     pauseIntentDesc: document.getElementById("pauseIntentDesc"),
-    pauseEnemyAbilitiesList: document.getElementById(
-      "pauseEnemyAbilitiesList",
-    ),
+    pauseEnemyAbilitiesList: document.getElementById("pauseEnemyAbilitiesList"),
     pauseBlunderFooter: document.getElementById("pauseBlunderFooter"),
     pauseBlunderText: document.getElementById("pauseBlunderText"),
     countdownOverlay: document.getElementById("countdownOverlay"),
@@ -1197,8 +1195,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (dom.pausePlayerPerksList) {
       dom.pausePlayerPerksList.innerHTML = "";
-      const catalog =
-        typeof PERKS_CATALOG !== "undefined" ? PERKS_CATALOG : {};
+      const catalog = typeof PERKS_CATALOG !== "undefined" ? PERKS_CATALOG : {};
       const owned = player.ownedPerks || [];
 
       if (owned.length === 0) {
@@ -1209,8 +1206,11 @@ document.addEventListener("DOMContentLoaded", () => {
         dom.pausePlayerPerksList.appendChild(emptyEl);
       } else {
         owned.forEach((perkId) => {
-          const perk =
-            catalog[perkId] || { name: perkId, tier: "COMMON", desc: "" };
+          const perk = catalog[perkId] || {
+            name: perkId,
+            tier: "COMMON",
+            desc: "",
+          };
           const perkRow = document.createElement("div");
           perkRow.className = `intel-perk-item tier-${perk.tier || "COMMON"}`;
           perkRow.innerHTML = `
@@ -1720,7 +1720,8 @@ document.addEventListener("DOMContentLoaded", () => {
         dom.tabBtnIntel.classList.add("active");
         if (dom.tabBtnSettings) dom.tabBtnSettings.classList.remove("active");
         if (dom.pauseTabIntel) dom.pauseTabIntel.classList.add("active");
-        if (dom.pauseTabSettings) dom.pauseTabSettings.classList.remove("active");
+        if (dom.pauseTabSettings)
+          dom.pauseTabSettings.classList.remove("active");
       });
     }
 
@@ -1739,7 +1740,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     window.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
-        if (dom.scratchpadModal && dom.scratchpadModal.classList.contains("active")) {
+        if (
+          dom.scratchpadModal &&
+          dom.scratchpadModal.classList.contains("active")
+        ) {
           closeModal(dom.scratchpadModal);
           if (dom.answerInput && !dom.answerInput.disabled) {
             dom.answerInput.focus();
@@ -1755,7 +1759,11 @@ document.addEventListener("DOMContentLoaded", () => {
           startResumeCountdown();
           return;
         }
-        if (combatEngine && combatEngine.state !== "VICTORY" && combatEngine.state !== "DEFEAT") {
+        if (
+          combatEngine &&
+          combatEngine.state !== "VICTORY" &&
+          combatEngine.state !== "DEFEAT"
+        ) {
           sfx.playKeyClick();
           combatEngine.togglePauseQueue();
         }

@@ -2613,7 +2613,9 @@ body.vignette-disabled .screen-vignette {
   padding: 18px 22px;
   background: rgba(15, 23, 42, 0.98);
   border: 1px solid rgba(56, 189, 248, 0.4);
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85), 0 0 30px rgba(56, 189, 248, 0.2);
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.85),
+    0 0 30px rgba(56, 189, 248, 0.2);
 }
 
 .pause-modal-header {
@@ -2825,7 +2827,9 @@ body.vignette-disabled .screen-vignette {
   font-size: 96px;
   font-weight: 900;
   color: var(--accent-gold);
-  text-shadow: 0 0 30px rgba(250, 204, 21, 0.9), 0 0 60px rgba(250, 204, 21, 0.5);
+  text-shadow:
+    0 0 30px rgba(250, 204, 21, 0.9),
+    0 0 60px rgba(250, 204, 21, 0.5);
   animation: countdownPulseAnim 0.9s ease-out infinite;
   letter-spacing: 2px;
 }
