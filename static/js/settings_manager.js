@@ -64,17 +64,27 @@ class SettingsManager {
 
   bindDom() {
     this.modalEl = document.getElementById("settingsModal");
-    this.volumeSlider = document.getElementById("settingsVolumeSlider");
-    this.volumeLabel = document.getElementById("settingsVolumeLabel");
-    this.btnMute = document.getElementById("btnSettingsMute");
-    this.btnVignette = document.getElementById("btnSettingsVignette");
-
-    const pacingGrid = document.getElementById("animPacingOptions");
-    if (pacingGrid) {
-      this.pacingCards = Array.from(
-        pacingGrid.querySelectorAll(".setting-card"),
-      );
-    }
+    this.volumeSliders = [
+      document.getElementById("settingsVolumeSlider"),
+      document.getElementById("pauseVolumeSlider"),
+    ].filter(Boolean);
+    this.volumeLabels = [
+      document.getElementById("settingsVolumeLabel"),
+      document.getElementById("pauseVolumeLabel"),
+    ].filter(Boolean);
+    this.muteBtns = [
+      document.getElementById("btnSettingsMute"),
+      document.getElementById("btnPauseMute"),
+    ].filter(Boolean);
+    this.vignetteBtns = [
+      document.getElementById("btnSettingsVignette"),
+      document.getElementById("btnPauseVignette"),
+    ].filter(Boolean);
+    this.pacingCards = Array.from(
+      document.querySelectorAll(
+        "#animPacingOptions .setting-card, #pauseAnimPacingOptions .setting-card",
+      ),
+    );
 
     document.querySelectorAll('[data-action="open-settings"]').forEach((el) => {
       el.addEventListener("click", () => this.open());
@@ -118,22 +128,16 @@ class SettingsManager {
       }
     });
 
-    if (this.volumeSlider) {
-      let previewDebounce = null;
-      this.volumeSlider.addEventListener("input", (e) => {
+    let previewDebounce = null;
+    this.volumeSliders.forEach((slider) => {
+      slider.addEventListener("input", (e) => {
         const val = parseInt(e.target.value, 10);
         this.sfxVolume = val;
         localStorage.setItem("mathinik_sfx_volume", val.toString());
-        if (this.volumeLabel) {
-          this.volumeLabel.textContent = `${val}%`;
-        }
 
         if (this.sfxMuted && val > 0) {
           this.sfxMuted = false;
           localStorage.setItem("mathinik_sfx_muted", "false");
-          if (this.btnMute) {
-            this.btnMute.textContent = "SFX: ON";
-          }
         }
 
         if (this.sfx) {
@@ -147,12 +151,13 @@ class SettingsManager {
           }, 80);
         }
 
+        this.syncDom();
         this.emitChange();
       });
-    }
+    });
 
-    if (this.btnMute) {
-      this.btnMute.addEventListener("click", () => {
+    this.muteBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
         this.sfxMuted = !this.sfxMuted;
         localStorage.setItem("mathinik_sfx_muted", this.sfxMuted.toString());
         if (this.sfx) {
@@ -164,10 +169,10 @@ class SettingsManager {
         this.syncDom();
         this.emitChange();
       });
-    }
+    });
 
-    if (this.btnVignette) {
-      this.btnVignette.addEventListener("click", () => {
+    this.vignetteBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
         this.vignette = this.vignette === "on" ? "off" : "on";
         localStorage.setItem("mathinik_vignette", this.vignette);
         this.applyBodyClasses();
@@ -177,7 +182,7 @@ class SettingsManager {
         }
         this.emitChange();
       });
-    }
+    });
 
     this.pacingCards.forEach((card) => {
       card.addEventListener("click", () => {
@@ -197,19 +202,19 @@ class SettingsManager {
   }
 
   syncDom() {
-    if (this.volumeSlider) {
-      this.volumeSlider.value = this.sfxVolume.toString();
-    }
-    if (this.volumeLabel) {
-      this.volumeLabel.textContent = `${this.sfxVolume}%`;
-    }
-    if (this.btnMute) {
-      this.btnMute.textContent = this.sfxMuted ? "SFX: MUTED" : "SFX: ON";
-    }
-    if (this.btnVignette) {
-      this.btnVignette.textContent =
+    this.volumeSliders.forEach((slider) => {
+      slider.value = this.sfxVolume.toString();
+    });
+    this.volumeLabels.forEach((label) => {
+      label.textContent = `${this.sfxVolume}%`;
+    });
+    this.muteBtns.forEach((btn) => {
+      btn.textContent = this.sfxMuted ? "SFX: MUTED" : "SFX: ON";
+    });
+    this.vignetteBtns.forEach((btn) => {
+      btn.textContent =
         this.vignette === "on" ? "VIGNETTE: ON" : "VIGNETTE: OFF";
-    }
+    });
     this.pacingCards.forEach((card) => {
       if (card.getAttribute("data-value") === this.animPacing) {
         card.classList.add("active");

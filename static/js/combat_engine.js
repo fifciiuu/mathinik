@@ -57,6 +57,7 @@ class CombatEngine {
     this.timelineTurnCount = options.timelineTurnCount || 8;
     this.playerActionCount = 0;
     this.enemyActionCount = 0;
+    this.isPauseQueued = false;
   }
 
   setAnimationPacing(pacing) {
@@ -171,6 +172,11 @@ class CombatEngine {
     }
     if (this.enemy.hp <= 0) {
       this.handleVictory();
+      return;
+    }
+
+    if (this.isPauseQueued) {
+      this.pauseCombat();
       return;
     }
 
@@ -860,6 +866,29 @@ class CombatEngine {
     return true;
   }
 
+  togglePauseQueue() {
+    if (this.state === "PLAYER_TURN" || this.state === "IN_COMBAT") {
+      this.isPauseQueued = !this.isPauseQueued;
+      this.notifyState();
+      return this.isPauseQueued;
+    }
+    return false;
+  }
+
+  pauseCombat() {
+    this.state = "PAUSED";
+    this.isPauseQueued = false;
+    this.clearTurnCountdown();
+    this.notifyState();
+  }
+
+  resumeCombat() {
+    if (this.state !== "PAUSED") return;
+    this.state = "IN_COMBAT";
+    this.notifyState();
+    this.stepTimeline();
+  }
+
   hasPerk(perkId) {
     return this.player.ownedPerks.includes(perkId);
   }
@@ -1011,6 +1040,7 @@ class CombatEngine {
       currentProblem: this.currentProblem,
       remainingTurnSeconds: this.remainingTurnSeconds,
       avTimeline: this.getAvTimelineData(this.timelineTurnCount),
+      isPauseQueued: this.isPauseQueued,
     });
   }
 

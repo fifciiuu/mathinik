@@ -48,7 +48,35 @@ document.addEventListener("DOMContentLoaded", () => {
     realmBadge: document.getElementById("realmBadge"),
     tierBadge: document.getElementById("tierBadge"),
     spikeBadge: document.getElementById("spikeBadge"),
-    btnMuteToggle: document.getElementById("btnMuteToggle"),
+    btnPauseGame: document.getElementById("btnPauseGame"),
+    pauseBtnIcon: document.getElementById("pauseBtnIcon"),
+    pauseBtnText: document.getElementById("pauseBtnText"),
+    pauseModal: document.getElementById("pauseModal"),
+    btnPauseHeaderResume: document.getElementById("btnPauseHeaderResume"),
+    btnPauseResume: document.getElementById("btnPauseResume"),
+    btnPauseForfeit: document.getElementById("btnPauseForfeit"),
+    tabBtnIntel: document.getElementById("tabBtnIntel"),
+    tabBtnSettings: document.getElementById("tabBtnSettings"),
+    pauseTabIntel: document.getElementById("pauseTabIntel"),
+    pauseTabSettings: document.getElementById("pauseTabSettings"),
+    pausePlayerName: document.getElementById("pausePlayerName"),
+    pausePlayerAbilitiesList: document.getElementById(
+      "pausePlayerAbilitiesList",
+    ),
+    pausePlayerPerksList: document.getElementById("pausePlayerPerksList"),
+    pauseEnemyTierBadge: document.getElementById("pauseEnemyTierBadge"),
+    pauseEnemyName: document.getElementById("pauseEnemyName"),
+    pauseActiveIntentBox: document.getElementById("pauseActiveIntentBox"),
+    pauseIntentPill: document.getElementById("pauseIntentPill"),
+    pauseIntentName: document.getElementById("pauseIntentName"),
+    pauseIntentDesc: document.getElementById("pauseIntentDesc"),
+    pauseEnemyAbilitiesList: document.getElementById(
+      "pauseEnemyAbilitiesList",
+    ),
+    pauseBlunderFooter: document.getElementById("pauseBlunderFooter"),
+    pauseBlunderText: document.getElementById("pauseBlunderText"),
+    countdownOverlay: document.getElementById("countdownOverlay"),
+    countdownNumber: document.getElementById("countdownNumber"),
     perkSetsBar: document.getElementById("perkSetsBar"),
     noSetsText: document.getElementById("noSetsText"),
     activeSetsList: document.getElementById("activeSetsList"),
@@ -109,7 +137,6 @@ document.addEventListener("DOMContentLoaded", () => {
     btnScratchDraw: document.getElementById("btnScratchDraw"),
     btnScratchErase: document.getElementById("btnScratchErase"),
     btnScratchClear: document.getElementById("btnScratchClear"),
-    btnSettings: document.getElementById("btnSettings"),
     enemyIntelTooltip: document.getElementById("enemyIntelTooltip"),
     intelEnemyName: document.getElementById("intelEnemyName"),
     intelEnemyMeta: document.getElementById("intelEnemyMeta"),
@@ -123,7 +150,9 @@ document.addEventListener("DOMContentLoaded", () => {
     intelPlayerName: document.getElementById("intelPlayerName"),
     intelPlayerMeta: document.getElementById("intelPlayerMeta"),
     intelPlayerBadge: document.getElementById("intelPlayerBadge"),
-    intelPlayerAbilitiesList: document.getElementById("intelPlayerAbilitiesList"),
+    intelPlayerAbilitiesList: document.getElementById(
+      "intelPlayerAbilitiesList",
+    ),
     intelPlayerPerksList: document.getElementById("intelPlayerPerksList"),
   };
 
@@ -248,6 +277,24 @@ document.addEventListener("DOMContentLoaded", () => {
       updateEnemyIntelTooltip(enemy);
     }
 
+    if (dom.btnPauseGame) {
+      if (data.isPauseQueued) {
+        dom.btnPauseGame.classList.add("pause-queued");
+        if (dom.pauseBtnText) dom.pauseBtnText.textContent = "PAUSE QUEUED...";
+      } else {
+        dom.btnPauseGame.classList.remove("pause-queued");
+        if (dom.pauseBtnText) dom.pauseBtnText.textContent = "PAUSE (ESC)";
+      }
+    }
+
+    if (data.state === "PAUSED") {
+      openModal(dom.pauseModal);
+      updatePauseMenuIntel(data.player, data.enemy);
+      if (window.settingsManager) {
+        window.settingsManager.syncDom();
+      }
+    }
+
     if (data.currentProblem) {
       if (!isTypewriting) {
         dom.problemDisplay.innerHTML =
@@ -263,17 +310,37 @@ document.addEventListener("DOMContentLoaded", () => {
       const timerPct = Math.max(0, Math.min(100, (rem / totalTime) * 100));
       dom.turnTimerBar.style.width = `${timerPct}%`;
 
+      let windowMod = 0;
+      if (player && player.major === "CS") windowMod += 0.03;
+      else if (player && player.major === "ENG") windowMod -= 0.02;
+      const critWindowPct = Math.max(
+        5,
+        Math.min(50, Math.round((0.2 + windowMod) * 100)),
+      );
+      const elapsed = totalTime - rem;
+      const fastSolveDuration = totalTime * (critWindowPct / 100);
+      const isFastSolveActive = elapsed <= fastSolveDuration;
+
+      if (isFastSolveActive) {
+        dom.turnTimerBar.classList.add("fast-solve-active");
+      } else {
+        dom.turnTimerBar.classList.remove("fast-solve-active");
+      }
+
       if (timerPct <= 20) {
         dom.turnTimerBar.classList.add("urgent");
       } else {
         dom.turnTimerBar.classList.remove("urgent");
       }
-    } else if (data.state === "VICTORY") {
-      dom.problemDisplay.textContent = "ROUND CLEARED";
-      dom.turnTimerBar.style.width = "100%";
-      dom.turnTimerBar.classList.remove("urgent");
-    } else if (data.state === "DEFEAT") {
-      dom.problemDisplay.textContent = "EXAM FAILED";
+    } else {
+      dom.turnTimerBar.classList.remove("fast-solve-active");
+      if (data.state === "VICTORY") {
+        dom.problemDisplay.textContent = "ROUND CLEARED";
+        dom.turnTimerBar.style.width = "100%";
+        dom.turnTimerBar.classList.remove("urgent");
+      } else if (data.state === "DEFEAT") {
+        dom.problemDisplay.textContent = "EXAM FAILED";
+      }
     }
 
     if (data.state === "PLAYER_TURN") {
@@ -907,25 +974,21 @@ document.addEventListener("DOMContentLoaded", () => {
       dom.intelAbilitiesList.innerHTML = "";
       const intents =
         (catalogEntry && catalogEntry.intents) || enemy.intentsPool || [];
-      intents.forEach((it) => {
-        const row = document.createElement("div");
-        row.className = "intel-ability-item";
-        let typeClass = "type-attack";
-        if (it.type.includes("SHIELD")) {
-          typeClass = "type-shield";
-        } else if (it.type.includes("DEBUFF")) {
-          typeClass = "type-debuff";
-        }
+      const deckRow = document.createElement("div");
+      deckRow.className = "intel-ability-item";
+      deckRow.innerHTML = `
+        <div class="intel-ability-top">
+          <span class="intel-ability-type-tag type-attack">DECK</span>
+          <span class="intel-ability-name">${intents.length} Ability Cards in Deck</span>
+        </div>
+        <div class="intel-ability-desc">${escapeHtml(intents.map((it) => it.label).join(", "))}</div>
+      `;
+      dom.intelAbilitiesList.appendChild(deckRow);
 
-        row.innerHTML = `
-          <div class="intel-ability-top">
-            <span class="intel-ability-type-tag ${typeClass}">${it.type}</span>
-            <span class="intel-ability-name">${it.label}</span>
-          </div>
-          <div class="intel-ability-desc">${it.desc || ""}</div>
-        `;
-        dom.intelAbilitiesList.appendChild(row);
-      });
+      const footer = document.createElement("div");
+      footer.className = "intel-summary-footer";
+      footer.innerHTML = `<span>Press <b>❚❚ (ESC)</b> for full ability breakdown</span>`;
+      dom.intelAbilitiesList.appendChild(footer);
     }
 
     if (dom.intelBlunderText) {
@@ -961,7 +1024,103 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (dom.intelPlayerName) {
       dom.intelPlayerName.textContent =
-        player.name || (dom.playerName ? dom.playerName.textContent : "Student");
+        player.name ||
+        (dom.playerName ? dom.playerName.textContent : "Student");
+    }
+
+    const major = player.major || "CRAMMER";
+    let majorLabel = "General Crammer";
+    let critWindowPct = 20;
+    let traitQuick = "Standard balanced profile: 100 HP, 15 ATK, 100 SPD";
+
+    if (major === "CS") {
+      majorLabel = "Computer Science";
+      traitQuick = "+3% Fast Solve Window, 110 SPD, 16 ATK, 90 HP";
+      critWindowPct = 23;
+    } else if (major === "ENG") {
+      majorLabel = "Engineering";
+      traitQuick = "110 HP, 17 ATK, 90 SPD, -2% Crit Window";
+      critWindowPct = 18;
+    } else if (major === "ACCT") {
+      majorLabel = "Accountancy";
+      traitQuick = "105 SPD, 14 ATK, 100 HP, Balanced Compound Stats";
+      critWindowPct = 20;
+    }
+
+    if (dom.intelPlayerMeta) {
+      dom.intelPlayerMeta.textContent = `Quick Summary • ${majorLabel}`;
+    }
+    if (dom.intelPlayerBadge) {
+      dom.intelPlayerBadge.textContent = major;
+    }
+
+    if (dom.intelPlayerAbilitiesList) {
+      dom.intelPlayerAbilitiesList.innerHTML = `
+        <div class="intel-ability-item">
+          <div class="intel-ability-top">
+            <span class="intel-ability-type-tag type-passive">TRAIT</span>
+            <span class="intel-ability-name">${escapeHtml(majorLabel)}</span>
+          </div>
+          <div class="intel-ability-desc">${escapeHtml(traitQuick)}</div>
+        </div>
+        <div class="intel-ability-item">
+          <div class="intel-ability-top">
+            <span class="intel-ability-type-tag type-crit">CRIT</span>
+            <span class="intel-ability-name">Fast Solve Window: ${critWindowPct}%</span>
+          </div>
+          <div class="intel-ability-desc">+50% Critical Spell Damage</div>
+        </div>
+        <div class="intel-ability-item">
+          <div class="intel-ability-top">
+            <span class="intel-ability-type-tag type-verb">TOOLS</span>
+            <span class="intel-ability-name">Scratchpad • Reroll (${player.activeVerbs ? player.activeVerbs.rerollCharges || 0 : 0}) • Cheat Sheet (${player.activeVerbs ? player.activeVerbs.autoSolveCharges || 0 : 0})</span>
+          </div>
+        </div>
+      `;
+    }
+
+    if (dom.intelPlayerPerksList) {
+      dom.intelPlayerPerksList.innerHTML = "";
+      const catalog = typeof PERKS_CATALOG !== "undefined" ? PERKS_CATALOG : {};
+      const owned = player.ownedPerks || [];
+
+      if (owned.length === 0) {
+        const emptyEl = document.createElement("div");
+        emptyEl.className = "intel-perks-empty";
+        emptyEl.textContent = "No perks drafted yet.";
+        dom.intelPlayerPerksList.appendChild(emptyEl);
+      } else {
+        const summaryEl = document.createElement("div");
+        summaryEl.style.display = "flex";
+        summaryEl.style.flexWrap = "wrap";
+        summaryEl.style.gap = "4px";
+        summaryEl.style.marginBottom = "4px";
+
+        owned.forEach((perkId) => {
+          const perk = catalog[perkId] || { name: perkId, tier: "COMMON" };
+          const tag = document.createElement("span");
+          tag.className = `intel-ability-type-tag intel-perk-item tier-${perk.tier || "COMMON"}`;
+          tag.style.padding = "2px 5px";
+          tag.textContent = perk.name;
+          summaryEl.appendChild(tag);
+        });
+        dom.intelPlayerPerksList.appendChild(summaryEl);
+      }
+
+      const footer = document.createElement("div");
+      footer.className = "intel-summary-footer";
+      footer.innerHTML = `<span>Press <b>❚❚ (ESC)</b> for full details & deck</span>`;
+      dom.intelPlayerPerksList.appendChild(footer);
+    }
+  }
+
+  function updatePauseMenuIntel(player, enemy) {
+    if (!player) return;
+
+    if (dom.pausePlayerName) {
+      dom.pausePlayerName.textContent =
+        player.name ||
+        (dom.playerName ? dom.playerName.textContent : "Student");
     }
 
     const major = player.major || "CRAMMER";
@@ -987,16 +1146,8 @@ document.addEventListener("DOMContentLoaded", () => {
       critWindowPct = 20;
     }
 
-    if (dom.intelPlayerMeta) {
-      dom.intelPlayerMeta.textContent = `Tactical Loadout • ${majorLabel}`;
-    }
-    if (dom.intelPlayerBadge) {
-      dom.intelPlayerBadge.textContent = major;
-    }
-
-    if (dom.intelPlayerAbilitiesList) {
-      dom.intelPlayerAbilitiesList.innerHTML = "";
-
+    if (dom.pausePlayerAbilitiesList) {
+      dom.pausePlayerAbilitiesList.innerHTML = "";
       const abilities = [
         {
           tag: "PASSIVE",
@@ -1019,13 +1170,13 @@ document.addEventListener("DOMContentLoaded", () => {
         {
           tag: "VERB",
           typeClass: "type-verb",
-          name: `Emergency Reroll (${player.activeVerbs ? player.activeVerbs.rerollCharges || 0 : 0})`,
+          name: `Emergency Reroll (${player.activeVerbs ? player.activeVerbs.rerollCharges || 0 : 0} Remaining)`,
           desc: "Instantly discard the current equation and roll a fresh problem for this turn.",
         },
         {
           tag: "VERB",
           typeClass: "type-verb",
-          name: `Cheat Sheet (${player.activeVerbs ? player.activeVerbs.autoSolveCharges || 0 : 0})`,
+          name: `Cheat Sheet (${player.activeVerbs ? player.activeVerbs.autoSolveCharges || 0 : 0} Remaining)`,
           desc: "Instantly auto-solve the active equation and cast the spell without penalty.",
         },
       ];
@@ -1040,12 +1191,12 @@ document.addEventListener("DOMContentLoaded", () => {
           </div>
           <div class="intel-ability-desc">${escapeHtml(ab.desc)}</div>
         `;
-        dom.intelPlayerAbilitiesList.appendChild(row);
+        dom.pausePlayerAbilitiesList.appendChild(row);
       });
     }
 
-    if (dom.intelPlayerPerksList) {
-      dom.intelPlayerPerksList.innerHTML = "";
+    if (dom.pausePlayerPerksList) {
+      dom.pausePlayerPerksList.innerHTML = "";
       const catalog =
         typeof PERKS_CATALOG !== "undefined" ? PERKS_CATALOG : {};
       const owned = player.ownedPerks || [];
@@ -1054,8 +1205,8 @@ document.addEventListener("DOMContentLoaded", () => {
         const emptyEl = document.createElement("div");
         emptyEl.className = "intel-perks-empty";
         emptyEl.textContent =
-          "No perks drafted yet. Win encounters to draft tactical perks.";
-        dom.intelPlayerPerksList.appendChild(emptyEl);
+          "No perks drafted yet. Win hallway encounters to select and draft combat perks.";
+        dom.pausePlayerPerksList.appendChild(emptyEl);
       } else {
         owned.forEach((perkId) => {
           const perk =
@@ -1069,7 +1220,7 @@ document.addEventListener("DOMContentLoaded", () => {
             </div>
             <div class="intel-perk-desc">${escapeHtml(perk.desc || "")}</div>
           `;
-          dom.intelPlayerPerksList.appendChild(perkRow);
+          dom.pausePlayerPerksList.appendChild(perkRow);
         });
 
         if (typeof PerkDraftingManager !== "undefined") {
@@ -1085,10 +1236,81 @@ document.addEventListener("DOMContentLoaded", () => {
                 </div>
                 <div class="intel-perk-desc">${escapeHtml(sb.bonus.desc)}</div>
               `;
-              dom.intelPlayerPerksList.appendChild(synergyRow);
+              dom.pausePlayerPerksList.appendChild(synergyRow);
             });
           }
         }
+      }
+    }
+
+    if (enemy) {
+      if (dom.pauseEnemyName) dom.pauseEnemyName.textContent = enemy.name;
+      if (dom.pauseEnemyTierBadge)
+        dom.pauseEnemyTierBadge.textContent = enemy.tier || "EASY";
+
+      if (enemy.currentIntent) {
+        if (dom.pauseIntentPill)
+          dom.pauseIntentPill.textContent =
+            enemy.currentIntent.type || "ATTACK";
+        if (dom.pauseIntentName)
+          dom.pauseIntentName.textContent =
+            enemy.currentIntent.label || "Action";
+        if (dom.pauseIntentDesc)
+          dom.pauseIntentDesc.textContent =
+            enemy.currentIntent.desc || "Executes standard maneuver.";
+      }
+
+      const catalog =
+        typeof ENEMIES_CATALOG !== "undefined" ? ENEMIES_CATALOG : {};
+      const catalogEntry = catalog[enemy.id] || null;
+
+      if (dom.pauseEnemyAbilitiesList) {
+        dom.pauseEnemyAbilitiesList.innerHTML = "";
+        const intents =
+          (catalogEntry && catalogEntry.intents) || enemy.intentsPool || [];
+        intents.forEach((it) => {
+          const row = document.createElement("div");
+          row.className = "intel-ability-item";
+          let typeClass = "type-attack";
+          if (it.type.includes("SHIELD")) {
+            typeClass = "type-shield";
+          } else if (it.type.includes("DEBUFF")) {
+            typeClass = "type-debuff";
+          }
+          row.innerHTML = `
+            <div class="intel-ability-top">
+              <span class="intel-ability-type-tag ${typeClass}">${it.type}</span>
+              <span class="intel-ability-name">${escapeHtml(it.label)}</span>
+            </div>
+            <div class="intel-ability-desc">${escapeHtml(it.desc || "")}</div>
+          `;
+          dom.pauseEnemyAbilitiesList.appendChild(row);
+        });
+      }
+
+      if (dom.pauseBlunderText) {
+        let baseRate = 35;
+        let bonusRate = 0;
+        if (enemy.isBoss) {
+          baseRate = 2;
+          if (combatEngine && combatEngine.hasPerk("intimidation_prestige")) {
+            bonusRate = 8;
+          }
+        } else if (enemy.isMiniBoss) {
+          baseRate = 8;
+          if (combatEngine && combatEngine.hasPerk("intimidation_presence")) {
+            bonusRate = 10;
+          }
+        } else {
+          if (enemy.tier === "MEDIUM") baseRate = 18;
+          if (combatEngine && combatEngine.hasPerk("intimidation_stare")) {
+            bonusRate = 10;
+          }
+        }
+        const totalRate = baseRate + bonusRate;
+        const bonusText =
+          bonusRate > 0 ? ` (+${bonusRate}% from Intimidation)` : "";
+        dom.pauseBlunderText.textContent = `Blunder Vulnerability: ${totalRate}%${bonusText} (Chance to fumble equations)`;
       }
     }
   }
@@ -1410,37 +1632,138 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
 
-    if (dom.btnMuteToggle) {
-      if (window.settingsManager) {
-        dom.btnMuteToggle.textContent = window.settingsManager.sfxMuted
-          ? "SFX: MUTED"
-          : "SFX: ON";
+    let countdownTimer = null;
+    let isCountingDown = false;
+
+    function startResumeCountdown() {
+      if (isCountingDown) return;
+      closeModal(dom.pauseModal);
+      isCountingDown = true;
+      let count = 3;
+      if (dom.countdownOverlay && dom.countdownNumber) {
+        dom.countdownOverlay.classList.remove("hidden");
+        dom.countdownNumber.textContent = count;
+        dom.countdownNumber.style.animation = "none";
+        void dom.countdownNumber.offsetWidth;
+        dom.countdownNumber.style.animation = "";
       }
-      dom.btnMuteToggle.addEventListener("click", () => {
-        if (window.settingsManager) {
-          const nextMute = !window.settingsManager.sfxMuted;
-          window.settingsManager.sfxMuted = nextMute;
-          localStorage.setItem("mathinik_sfx_muted", nextMute.toString());
-          if (sfx) {
-            sfx.setMuted(nextMute);
-            if (!nextMute) sfx.playKeyClick();
+      sfx.playKeyClick();
+
+      countdownTimer = setInterval(() => {
+        count--;
+        if (count > 0) {
+          if (dom.countdownNumber) {
+            dom.countdownNumber.textContent = count;
+            dom.countdownNumber.style.animation = "none";
+            void dom.countdownNumber.offsetWidth;
+            dom.countdownNumber.style.animation = "";
           }
-          window.settingsManager.syncDom();
-          window.settingsManager.emitChange();
+          sfx.playKeyClick();
+        } else if (count === 0) {
+          if (dom.countdownNumber) {
+            dom.countdownNumber.textContent = "GO!";
+            dom.countdownNumber.style.animation = "none";
+            void dom.countdownNumber.offsetWidth;
+            dom.countdownNumber.style.animation = "";
+          }
+          sfx.playCorrect();
         } else {
-          sfx.setMuted(!sfx.muted);
-          dom.btnMuteToggle.textContent = sfx.muted ? "SFX: MUTED" : "SFX: ON";
+          clearInterval(countdownTimer);
+          countdownTimer = null;
+          isCountingDown = false;
+          if (dom.countdownOverlay) {
+            dom.countdownOverlay.classList.add("hidden");
+          }
+          combatEngine.resumeCombat();
+          if (dom.answerInput && !dom.answerInput.disabled) {
+            dom.answerInput.focus();
+          }
+        }
+      }, 1000);
+    }
+
+    function cancelResumeCountdown() {
+      if (countdownTimer) {
+        clearInterval(countdownTimer);
+        countdownTimer = null;
+      }
+      isCountingDown = false;
+      if (dom.countdownOverlay) {
+        dom.countdownOverlay.classList.add("hidden");
+      }
+    }
+
+    if (dom.btnPauseGame) {
+      dom.btnPauseGame.addEventListener("click", () => {
+        sfx.playKeyClick();
+        combatEngine.togglePauseQueue();
+      });
+    }
+
+    if (dom.btnPauseResume) {
+      dom.btnPauseResume.addEventListener("click", () => {
+        sfx.playKeyClick();
+        startResumeCountdown();
+      });
+    }
+
+    if (dom.btnPauseHeaderResume) {
+      dom.btnPauseHeaderResume.addEventListener("click", () => {
+        sfx.playKeyClick();
+        startResumeCountdown();
+      });
+    }
+
+    if (dom.tabBtnIntel) {
+      dom.tabBtnIntel.addEventListener("click", () => {
+        sfx.playKeyClick();
+        dom.tabBtnIntel.classList.add("active");
+        if (dom.tabBtnSettings) dom.tabBtnSettings.classList.remove("active");
+        if (dom.pauseTabIntel) dom.pauseTabIntel.classList.add("active");
+        if (dom.pauseTabSettings) dom.pauseTabSettings.classList.remove("active");
+      });
+    }
+
+    if (dom.tabBtnSettings) {
+      dom.tabBtnSettings.addEventListener("click", () => {
+        sfx.playKeyClick();
+        dom.tabBtnSettings.classList.add("active");
+        if (dom.tabBtnIntel) dom.tabBtnIntel.classList.remove("active");
+        if (dom.pauseTabSettings) dom.pauseTabSettings.classList.add("active");
+        if (dom.pauseTabIntel) dom.pauseTabIntel.classList.remove("active");
+        if (window.settingsManager) {
+          window.settingsManager.syncDom();
         }
       });
     }
 
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (dom.scratchpadModal && dom.scratchpadModal.classList.contains("active")) {
+          closeModal(dom.scratchpadModal);
+          if (dom.answerInput && !dom.answerInput.disabled) {
+            dom.answerInput.focus();
+          }
+          return;
+        }
+        if (isCountingDown) {
+          cancelResumeCountdown();
+          openModal(dom.pauseModal);
+          return;
+        }
+        if (dom.pauseModal && dom.pauseModal.classList.contains("active")) {
+          startResumeCountdown();
+          return;
+        }
+        if (combatEngine && combatEngine.state !== "VICTORY" && combatEngine.state !== "DEFEAT") {
+          sfx.playKeyClick();
+          combatEngine.togglePauseQueue();
+        }
+      }
+    });
+
     window.addEventListener("settingsChange", (e) => {
       const detail = e.detail;
-      if (dom.btnMuteToggle) {
-        dom.btnMuteToggle.textContent = detail.sfxMuted
-          ? "SFX: MUTED"
-          : "SFX: ON";
-      }
       if (combatEngine && detail.animPacing) {
         combatEngine.setAnimationPacing(detail.animPacing);
       }
