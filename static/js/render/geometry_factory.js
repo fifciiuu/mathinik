@@ -282,33 +282,42 @@ class GeometryFactory {
           </linearGradient>
         </defs>
         ${flipGroup}
-          <ellipse cx="48" cy="130" rx="24" ry="4" fill="rgba(0,0,0,0.3)" />
+          <g class="char-limb char-shadow">
+            <ellipse cx="48" cy="130" rx="24" ry="4" fill="rgba(0,0,0,0.3)" />
+          </g>
 
-          <rect x="39" y="85" width="8" height="38" rx="3" fill="url(#${bodyGradId})" />
-          <rect x="49" y="85" width="8" height="38" rx="3" fill="url(#${bodyGradId})" />
-          <rect x="36" y="120" width="13" height="7" rx="3" fill="#0b101d" />
-          <rect x="47" y="120" width="13" height="7" rx="3" fill="#0b101d" />
+          <g class="char-limb char-legs">
+            <rect x="39" y="85" width="8" height="38" rx="3" fill="url(#${bodyGradId})" />
+            <rect x="49" y="85" width="8" height="38" rx="3" fill="url(#${bodyGradId})" />
+            <rect x="36" y="120" width="13" height="7" rx="3" fill="#0b101d" />
+            <rect x="47" y="120" width="13" height="7" rx="3" fill="#0b101d" />
+          </g>
 
-          <path d="M 33 48 L 63 48 L 59 86 L 37 86 Z" fill="url(#${bodyGradId})" />
-          <path d="M 45 48 L 51 48 L 49 68 L 47 68 Z" fill="url(#${trimGradId})" />
+          <g class="char-limb char-torso">
+            <path d="M 33 48 L 63 48 L 59 86 L 37 86 Z" fill="url(#${bodyGradId})" />
+            <path d="M 45 48 L 51 48 L 49 68 L 47 68 Z" fill="url(#${trimGradId})" />
+          </g>
 
-          <path d="M 34 52 Q 26 64 29 74" stroke="${outfitColor}" stroke-width="7" stroke-linecap="round" fill="none" />
-          <circle cx="29" cy="75" r="3.5" fill="url(#${skinGradId})" />
+          <g class="char-limb char-left-arm">
+            <path d="M 34 52 Q 26 64 29 74" stroke="${outfitColor}" stroke-width="7" stroke-linecap="round" fill="none" />
+            <circle cx="29" cy="75" r="3.5" fill="url(#${skinGradId})" />
+          </g>
 
-          <circle cx="48" cy="30" r="14" fill="url(#${skinGradId})" />
-          ${faceDetails}
+          <g class="char-limb char-head">
+            <circle cx="48" cy="30" r="14" fill="url(#${skinGradId})" />
+            ${faceDetails}
+            <path d="M 33 26 Q 48 14 63 26 C 60 18 55 16 48 16 C 41 16 36 18 33 26 Z" fill="url(#${hairGradId})" />
+            ${headAccessory}
+          </g>
 
-          <path d="M 33 26 Q 48 14 63 26 C 60 18 55 16 48 16 C 41 16 36 18 33 26 Z" fill="url(#${hairGradId})" />
-          ${headAccessory}
-
-          <g class="character-wand-arm">
+          <g class="char-limb char-wand-arm character-wand-arm">
             <path d="M 60 52 Q 72 58 78 64" stroke="${outfitColor}" stroke-width="7" stroke-linecap="round" fill="none" />
             <circle cx="79" cy="65" r="4" fill="url(#${skinGradId})" />
 
             <line x1="72" y1="73" x2="96" y2="54" stroke="${wandShaftColor}" stroke-width="3" stroke-linecap="round" />
             <line x1="74" y1="71" x2="77" y2="69" stroke="#facc15" stroke-width="3.5" />
 
-            <circle cx="96" cy="54" r="8" fill="url(#${wandGlowId})" opacity="0.8" />
+            <circle class="char-wand-crystal" cx="96" cy="54" r="8" fill="url(#${wandGlowId})" opacity="0.8" />
             <polygon points="96,48 100,54 96,60 92,54" fill="${wandTipColor}" />
             <circle cx="96" cy="54" r="2.5" fill="#ffffff" />
           </g>

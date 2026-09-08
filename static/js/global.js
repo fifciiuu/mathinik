@@ -1016,40 +1016,16 @@ document.addEventListener("DOMContentLoaded", () => {
           setTimeout(() => proj.remove(), flightDuration);
         }
       }
-    } else if (isJock) {
-      if (dom.enemyAvatarSlot) {
-        dom.enemyAvatarSlot.classList.add("enemy-punch-dash");
-        setTimeout(() => {
-          if (dom.enemyAvatarSlot) {
-            dom.enemyAvatarSlot.classList.remove("enemy-punch-dash");
-          }
-        }, 500);
-      }
-      if (dom.playerAvatarSlot) {
-        setTimeout(
-          () => {
-            if (dom.playerAvatarSlot) {
-              dom.playerAvatarSlot.classList.add("character-flinch-player");
-              setTimeout(() => {
-                if (dom.playerAvatarSlot) {
-                  dom.playerAvatarSlot.classList.remove(
-                    "character-flinch-player",
-                  );
-                }
-              }, 350);
-            }
-          },
-          pacing === "off" ? 0 : 350,
-        );
-      }
     } else {
+      const animClass = isJock ? "enemy-punch-dash" : "enemy-wand-swing";
+      const animDuration = isJock ? 500 : 420;
       if (dom.enemyAvatarSlot) {
-        dom.enemyAvatarSlot.classList.add("enemy-wand-swing");
+        dom.enemyAvatarSlot.classList.add(animClass);
         setTimeout(() => {
           if (dom.enemyAvatarSlot) {
-            dom.enemyAvatarSlot.classList.remove("enemy-wand-swing");
+            dom.enemyAvatarSlot.classList.remove(animClass);
           }
-        }, 420);
+        }, animDuration);
       }
       const triggerEnemyImpact = () => {
         if (
@@ -1818,21 +1794,40 @@ document.addEventListener("DOMContentLoaded", () => {
     openModal(dom.draftModal);
   }
 
-  function handleDefeatEvent(stats) {
-    const roundVal = stats.round || stats.floor || 1;
-    dom.defeatFloorReached.textContent = roundVal;
-    dom.defeatMaxCombo.textContent = stats.maxCombo || 0;
-    dom.defeatFastSolves.textContent = stats.fastSolves || 0;
+  function showRunEndSummary(stats, outcome) {
+    const roundVal = stats.round || stats.floor || (combatEngine ? combatEngine.floor : 1);
+    const maxCombo = stats.maxCombo !== undefined ? stats.maxCombo : (combatEngine ? combatEngine.player.maxCombo : 0);
+    const fastSolves = stats.fastSolves !== undefined ? stats.fastSolves : (combatEngine ? combatEngine.player.fastSolvesCount : 0);
+    const totalSolves = stats.totalSolves !== undefined ? stats.totalSolves : (combatEngine ? combatEngine.player.totalSolvesCount : 0);
 
-    const totalSolves = stats.totalSolves || 0;
-    const fastSolves = stats.fastSolves || 0;
-    const fastRate =
-      totalSolves > 0 ? Math.round((fastSolves / totalSolves) * 100) : 0;
+    if (dom.defeatFloorReached) dom.defeatFloorReached.textContent = roundVal;
+    if (dom.defeatMaxCombo) dom.defeatMaxCombo.textContent = maxCombo;
+    if (dom.defeatFastSolves) dom.defeatFastSolves.textContent = fastSolves;
+
+    const fastRate = totalSolves > 0 ? Math.round((fastSolves / totalSolves) * 100) : 0;
     if (dom.defeatAccuracyRate) {
       dom.defeatAccuracyRate.textContent = `${fastRate}%`;
     }
     if (dom.defeatTotalSolvesCount) {
       dom.defeatTotalSolvesCount.textContent = `${totalSolves} problems solved`;
+    }
+
+    if (outcome === "FORFEIT") {
+      if (dom.defeatModalTitle) {
+        dom.defeatModalTitle.textContent = "EXAM WITHDRAWAL";
+        dom.defeatModalTitle.style.color = "var(--accent-gold)";
+      }
+      if (dom.defeatModalSubtitle) {
+        dom.defeatModalSubtitle.textContent = "You have formally withdrawn from this examination session. Your performance has been logged to your academic transcript.";
+      }
+    } else {
+      if (dom.defeatModalTitle) {
+        dom.defeatModalTitle.textContent = "ACADEMIC PROBATION";
+        dom.defeatModalTitle.style.color = "var(--accent-rose)";
+      }
+      if (dom.defeatModalSubtitle) {
+        dom.defeatModalSubtitle.textContent = "You ran out of stamina before clearing the finals. Review syllabus and attempt examination again.";
+      }
     }
 
     if (dom.defeatPerksContainer) {
@@ -1870,12 +1865,16 @@ document.addEventListener("DOMContentLoaded", () => {
         realm: config.realm,
         round_reached: roundVal,
         floor_reached: roundVal,
-        max_combo: stats.maxCombo,
-        fast_solves: stats.fastSolves,
-        total_solves: stats.totalSolves,
-        outcome: "DEFEAT",
+        max_combo: maxCombo,
+        fast_solves: fastSolves,
+        total_solves: totalSolves,
+        outcome: outcome || "DEFEAT",
       }),
     }).catch(() => {});
+  }
+
+  function handleDefeatEvent(stats) {
+    showRunEndSummary(stats, "DEFEAT");
   }
 
   function openModal(modalEl) {
@@ -1986,31 +1985,22 @@ document.addEventListener("DOMContentLoaded", () => {
       dom.btnPauseForfeit.addEventListener("click", (e) => {
         e.preventDefault();
         sfx.playKeyClick();
-        dom.btnPauseForfeit.textContent = "SAVING...";
-        dom.btnPauseForfeit.style.pointerEvents = "none";
-        dom.btnPauseForfeit.style.opacity = "0.6";
-
-        const roundVal = combatEngine.floor || 1;
-        const payload = {
-          realm: config.realm,
-          round_reached: roundVal,
-          floor_reached: roundVal,
-          max_combo: combatEngine.player.maxCombo || 0,
-          fast_solves: combatEngine.player.fastSolvesCount || 0,
-          total_solves: combatEngine.player.totalSolvesCount || 0,
-          outcome: "FORFEIT",
-        };
-
-        const redirectUrl = dom.btnPauseForfeit.getAttribute("href") || "/";
-        fetch("/api/run/record", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        })
-          .catch(() => {})
-          .finally(() => {
-            window.location.href = redirectUrl;
-          });
+        if (dom.pauseModal) {
+          closeModal(dom.pauseModal);
+        }
+        if (combatEngine) {
+          combatEngine.clearTurnCountdown();
+          combatEngine.state = "DEFEAT";
+        }
+        showRunEndSummary(
+          {
+            round: combatEngine ? combatEngine.floor : 1,
+            maxCombo: combatEngine && combatEngine.player ? combatEngine.player.maxCombo : 0,
+            fastSolves: combatEngine && combatEngine.player ? combatEngine.player.fastSolvesCount : 0,
+            totalSolves: combatEngine && combatEngine.player ? combatEngine.player.totalSolvesCount : 0,
+          },
+          "FORFEIT",
+        );
       });
     }
 

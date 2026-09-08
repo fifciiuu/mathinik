@@ -121,13 +121,36 @@ def save_run_record(run_id, player_id, realm, round_reached, max_combo, fast_sol
     finally:
         conn.close()
 
+def update_player_profile(player_id, name=None, major=None):
+    conn = get_connection()
+    try:
+        cursor = conn.cursor()
+        updates = []
+        params = []
+        if name is not None and name.strip():
+            updates.append("name = ?")
+            params.append(name.strip())
+        if major is not None and major.strip():
+            updates.append("major = ?")
+            params.append(major.strip())
+        if updates:
+            params.append(player_id)
+            sql = f"UPDATE players SET {', '.join(updates)} WHERE id = ?"
+            cursor.execute(sql, tuple(params))
+            conn.commit()
+        cursor.execute("SELECT * FROM players WHERE id = ?", (player_id,))
+        row = cursor.fetchone()
+        return dict(row) if row else None
+    finally:
+        conn.close()
+
 def get_player_stats(player_id):
     conn = get_connection()
     try:
         cursor = conn.cursor()
         cursor.execute("SELECT * FROM players WHERE id = ?", (player_id,))
         player = cursor.fetchone()
-        cursor.execute("SELECT * FROM run_history WHERE player_id = ? ORDER BY ended_at DESC LIMIT 10", (player_id,))
+        cursor.execute("SELECT * FROM run_history WHERE player_id = ? ORDER BY ended_at DESC LIMIT 20", (player_id,))
         runs = []
         for r in cursor.fetchall():
             run_d = dict(r)
@@ -140,9 +163,29 @@ def get_player_stats(player_id):
                 p_dict['highest_floor'] = p_dict['highest_round']
             elif 'highest_floor' in p_dict:
                 p_dict['highest_round'] = p_dict['highest_floor']
+
+        cursor.execute("""
+            SELECT 
+                COUNT(*) as total_recorded_runs,
+                COALESCE(SUM(total_solves), 0) as total_solves,
+                COALESCE(SUM(fast_solves), 0) as total_fast_solves,
+                COALESCE(MAX(max_combo), 0) as career_highest_combo,
+                COALESCE(SUM(CASE WHEN outcome = 'VICTORY' THEN 1 ELSE 0 END), 0) as victory_count,
+                COALESCE(SUM(CASE WHEN outcome = 'FORFEIT' THEN 1 ELSE 0 END), 0) as forfeit_count,
+                COALESCE(SUM(CASE WHEN outcome = 'DEFEAT' OR outcome IS NULL THEN 1 ELSE 0 END), 0) as defeat_count
+            FROM run_history
+            WHERE player_id = ?
+        """, (player_id,))
+        career_row = cursor.fetchone()
+        career = dict(career_row) if career_row else {}
+        total_solves = career.get('total_solves', 0)
+        fast_solves = career.get('total_fast_solves', 0)
+        career['fast_solve_pct'] = round((fast_solves / total_solves * 100), 1) if total_solves > 0 else 0.0
+
         return {
             'player': p_dict,
-            'recent_runs': runs
+            'recent_runs': runs,
+            'career': career
         }
     finally:
         conn.close()

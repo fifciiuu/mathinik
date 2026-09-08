@@ -1,0 +1,573 @@
+{% extends "base.html" %}
+{% block title %}MATHINIK - Student Academic Dossier{% endblock %}
+
+{% block extra_css %}
+<style>
+  .profile-container {
+    max-width: 960px;
+    margin: 28px auto 48px;
+    padding: 0 20px;
+    position: relative;
+    z-index: var(--z-content);
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .profile-top-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .profile-hero-card {
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.95) 0%, rgba(30, 41, 59, 0.85) 100%);
+    border: 1px solid var(--border-subtle);
+    border-top: 3px solid var(--accent-cyan);
+    border-radius: 14px;
+    padding: 24px;
+    display: flex;
+    gap: 24px;
+    align-items: center;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.4), 0 0 20px rgba(56, 189, 248, 0.15);
+  }
+
+  .profile-avatar-box {
+    width: 84px;
+    height: 84px;
+    border-radius: 16px;
+    background: #0b1220;
+    border: 2px solid var(--accent-cyan);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 38px;
+    box-shadow: 0 0 16px rgba(56, 189, 248, 0.35);
+    flex-shrink: 0;
+  }
+
+  .profile-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .profile-name-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .profile-name-text {
+    font-size: 26px;
+    font-weight: 900;
+    color: #ffffff;
+    letter-spacing: 0.5px;
+  }
+
+  .profile-edit-form {
+    display: none;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .profile-name-input {
+    background: #090e1a;
+    border: 1px solid var(--accent-cyan);
+    color: #ffffff;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 16px;
+    font-weight: bold;
+    outline: none;
+    max-width: 200px;
+  }
+
+  .profile-meta-row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .meta-tag {
+    background: rgba(30, 41, 59, 0.8);
+    border: 1px solid var(--border-subtle);
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+
+  .analytics-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+  }
+
+  @media (max-width: 768px) {
+    .analytics-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .profile-hero-card {
+      flex-direction: column;
+      text-align: center;
+    }
+    .profile-name-row {
+      justify-content: center;
+    }
+    .profile-meta-row {
+      justify-content: center;
+    }
+  }
+
+  .stat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+
+  .stat-card:hover {
+    border-color: var(--accent-cyan);
+    transform: translateY(-2px);
+  }
+
+  .stat-card-val {
+    font-size: 24px;
+    font-weight: 900;
+    color: var(--text-main);
+  }
+
+  .stat-card-lbl {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .outcome-bar-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .outcome-bar-track {
+    width: 100%;
+    height: 12px;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #1e293b;
+    display: flex;
+  }
+
+  .outcome-seg-victory {
+    background: var(--accent-emerald);
+    height: 100%;
+  }
+
+  .outcome-seg-forfeit {
+    background: var(--accent-gold);
+    height: 100%;
+  }
+
+  .outcome-seg-defeat {
+    background: var(--accent-rose);
+    height: 100%;
+  }
+
+  .outcome-legend {
+    display: flex;
+    gap: 16px;
+    font-size: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .outcome-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+
+  .transcript-table-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .transcript-table-header {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 1fr 1fr 1fr 1fr 1.6fr;
+    gap: 8px;
+    padding: 10px 16px;
+    background: rgba(15, 23, 42, 0.6);
+    border-bottom: 1px solid var(--border-subtle);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--text-muted);
+    font-weight: 700;
+  }
+
+  .transcript-rows {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .transcript-row {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 1fr 1fr 1fr 1fr 1.6fr;
+    gap: 8px;
+    padding: 11px 16px;
+    align-items: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    font-size: 12px;
+    transition: background 0.15s ease;
+  }
+
+  .transcript-row:hover {
+    background: rgba(56, 189, 248, 0.04);
+  }
+
+  .transcript-row:last-child {
+    border-bottom: none;
+  }
+
+  .transcript-empty-state {
+    padding: 32px 20px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 13px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .badge-rose {
+    background: rgba(244, 63, 94, 0.15);
+    color: #fb7185;
+    border: 1px solid rgba(244, 63, 94, 0.35);
+  }
+
+  .badge-gold {
+    background: rgba(250, 204, 21, 0.15);
+    color: #facc15;
+    border: 1px solid rgba(250, 204, 21, 0.35);
+  }
+
+  .badge-emerald {
+    background: rgba(16, 185, 129, 0.15);
+    color: #34d399;
+    border: 1px solid rgba(16, 185, 129, 0.35);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+  <div class="profile-top-nav">
+    <a
+      href="/"
+      class="btn-secondary"
+      style="font-size: 11px; padding: 6px 14px; letter-spacing: 0.5px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px"
+    >
+      ◀ HOME ARENA
+    </a>
+    <button
+      type="button"
+      class="btn-secondary"
+      id="btnProfileSettings"
+      data-action="open-settings"
+      style="font-size: 11px; padding: 6px 14px; letter-spacing: 0.5px"
+    >
+      ⚙️ SETTINGS
+    </button>
+  </div>
+
+  <div class="profile-hero-card">
+    <div class="profile-avatar-box" id="profileAvatar">
+      {% set m = stats.player.major if stats.player else 'CRAMMER' %}
+      {% if m == 'CS' %}💻
+      {% elif m == 'ENG' %}⚙️
+      {% elif m == 'ACCT' %}📊
+      {% elif m == 'PHYS' %}⚛️
+      {% elif m == 'MED' %}🧬
+      {% else %}📖
+      {% endif %}
+    </div>
+
+    <div class="profile-info">
+      <div class="profile-name-row">
+        <span class="profile-name-text" id="profileNameDisplay">{{ stats.player.name if stats.player else 'Student' }}</span>
+        <button
+          type="button"
+          class="btn-secondary"
+          id="btnEditName"
+          style="font-size: 10px; padding: 3px 8px"
+        >
+          ✏️ EDIT
+        </button>
+        <div class="profile-edit-form" id="nameEditForm">
+          <input
+            type="text"
+            class="profile-name-input"
+            id="profileNameInput"
+            value="{{ stats.player.name if stats.player else 'Student' }}"
+            maxlength="32"
+          />
+          <button
+            type="button"
+            class="btn-submit"
+            id="btnSaveName"
+            style="font-size: 11px; padding: 6px 12px"
+          >
+            SAVE
+          </button>
+          <button
+            type="button"
+            class="btn-secondary"
+            id="btnCancelEditName"
+            style="font-size: 11px; padding: 6px 10px"
+          >
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <div class="profile-meta-row">
+        <span>ID: <span class="meta-tag">{{ stats.player.id if stats.player else 'N/A' }}</span></span>
+        <span>MAJOR: <span class="badge badge-tier">{{ stats.player.major if stats.player else 'CRAMMER' }}</span></span>
+        <span>STATUS: <span class="badge badge-realm">ACTIVE CANDIDATE</span></span>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="section-header">
+      <div class="section-title">
+        <span>Career Exam Analytics</span>
+      </div>
+      <span class="section-title-tag">Cumulative Academic Records</span>
+    </div>
+
+    <div class="analytics-grid">
+      <div class="stat-card">
+        <div class="stat-card-val" style="color: var(--accent-cyan)">
+          {{ stats.player.highest_round if stats.player and stats.player.highest_round else (stats.player.highest_floor if stats.player else 1) }}
+        </div>
+        <div class="stat-card-lbl">Highest Round Conquered</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-card-val">
+          {{ stats.player.total_runs if stats.player else 0 }}
+        </div>
+        <div class="stat-card-lbl">Total Exam Attempts</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-card-val" style="color: var(--accent-emerald)">
+          {{ stats.career.total_solves if stats.career else 0 }}
+        </div>
+        <div class="stat-card-lbl">Problems Solved</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-card-val" style="color: var(--accent-gold)">
+          {{ stats.career.total_fast_solves if stats.career else 0 }}
+        </div>
+        <div class="stat-card-lbl">Fast Solve Crits</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-card-val" style="color: #38bdf8">
+          {{ stats.career.fast_solve_pct if stats.career else 0.0 }}%
+        </div>
+        <div class="stat-card-lbl">Crit Precision Rate</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-card-val" style="color: var(--accent-gold)">
+          x{{ stats.career.career_highest_combo if stats.career else 0 }}
+        </div>
+        <div class="stat-card-lbl">Career Max Combo</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-card-val" style="color: var(--accent-emerald)">
+          {{ stats.career.victory_count if stats.career else 0 }}
+        </div>
+        <div class="stat-card-lbl">Honors Victories</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-card-val" style="color: var(--accent-gold)">
+          {{ stats.career.forfeit_count if stats.career else 0 }}
+        </div>
+        <div class="stat-card-lbl">Withdrawals (Forfeits)</div>
+      </div>
+    </div>
+  </div>
+
+  {% set total_records = (stats.career.victory_count or 0) + (stats.career.forfeit_count or 0) + (stats.career.defeat_count or 0) %}
+  {% if total_records > 0 %}
+  <div class="outcome-bar-card">
+    <div style="display: flex; justify-content: space-between; align-items: center">
+      <span style="font-size: 12px; font-weight: 700; color: #ffffff">EXAM OUTCOME RATIO</span>
+      <span style="font-size: 11px; color: var(--text-muted)">{{ total_records }} Total Attempts</span>
+    </div>
+    <div class="outcome-bar-track">
+      {% set vic_pct = ((stats.career.victory_count or 0) / total_records * 100)|round(1) %}
+      {% set for_pct = ((stats.career.forfeit_count or 0) / total_records * 100)|round(1) %}
+      {% set def_pct = (100 - vic_pct - for_pct)|round(1) %}
+      <div class="outcome-seg-victory" style="width: {{ vic_pct }}%"></div>
+      <div class="outcome-seg-forfeit" style="width: {{ for_pct }}%"></div>
+      <div class="outcome-seg-defeat" style="width: {{ def_pct }}%"></div>
+    </div>
+    <div class="outcome-legend">
+      <div class="outcome-legend-item">
+        <span class="legend-dot" style="background: var(--accent-emerald)"></span>
+        <span>Victories: <b>{{ stats.career.victory_count or 0 }}</b> ({{ vic_pct }}%)</span>
+      </div>
+      <div class="outcome-legend-item">
+        <span class="legend-dot" style="background: var(--accent-gold)"></span>
+        <span>Withdrawals: <b>{{ stats.career.forfeit_count or 0 }}</b> ({{ for_pct }}%)</span>
+      </div>
+      <div class="outcome-legend-item">
+        <span class="legend-dot" style="background: var(--accent-rose)"></span>
+        <span>Probations: <b>{{ stats.career.defeat_count or 0 }}</b> ({{ def_pct }}%)</span>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <div>
+    <div class="section-header">
+      <div class="section-title">
+        <span>Complete Academic Transcript</span>
+      </div>
+      <span class="section-title-tag">Curriculum History</span>
+    </div>
+    <div class="transcript-table-card">
+      {% if stats.recent_runs and stats.recent_runs|length > 0 %}
+      <div class="transcript-table-header">
+        <span>Realm</span>
+        <span>Round</span>
+        <span>Outcome</span>
+        <span>Max Combo</span>
+        <span>Fast Solves</span>
+        <span>Total Solves</span>
+        <span>Ended At</span>
+      </div>
+      <div class="transcript-rows">
+        {% for r in stats.recent_runs %}
+        <div class="transcript-row">
+          <span>
+            <span
+              class="badge badge-realm"
+              style="font-size: 10px; padding: 2px 8px"
+              >{{ r.realm }}</span
+            >
+          </span>
+          <span style="font-weight: 700; color: var(--accent-cyan)">
+            Round {{ r.round_reached if r.round_reached else (r.floor_reached if r.floor_reached else 1) }}
+          </span>
+          <span>
+            <span
+              class="badge {{ 'badge-rose' if r.outcome == 'DEFEAT' else ('badge-gold' if r.outcome == 'FORFEIT' else 'badge-emerald') }}"
+              style="font-size: 10px; padding: 2px 8px"
+            >
+              {{ r.outcome or 'DEFEAT' }}
+            </span>
+          </span>
+          <span style="color: var(--accent-gold); font-weight: 600">x{{ r.max_combo }}</span>
+          <span style="color: var(--accent-emerald)">{{ r.fast_solves }}</span>
+          <span style="color: var(--text-main)">{{ r.total_solves }}</span>
+          <span style="color: var(--text-muted); font-size: 11px">{{ r.ended_at }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="transcript-empty-state">
+        <span>No examination records found for this student.</span>
+        <a href="/" class="btn-submit" style="text-decoration: none; padding: 8px 18px; font-size: 12px">COMMENCE FIRST EXAM</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const btnEditName = document.getElementById("btnEditName");
+  const nameEditForm = document.getElementById("nameEditForm");
+  const profileNameDisplay = document.getElementById("profileNameDisplay");
+  const profileNameInput = document.getElementById("profileNameInput");
+  const btnSaveName = document.getElementById("btnSaveName");
+  const btnCancelEditName = document.getElementById("btnCancelEditName");
+
+  if (btnEditName) {
+    btnEditName.addEventListener("click", () => {
+      btnEditName.style.display = "none";
+      profileNameDisplay.style.display = "none";
+      nameEditForm.style.display = "flex";
+      profileNameInput.focus();
+      profileNameInput.select();
+    });
+  }
+
+  if (btnCancelEditName) {
+    btnCancelEditName.addEventListener("click", () => {
+      nameEditForm.style.display = "none";
+      profileNameDisplay.style.display = "inline";
+      btnEditName.style.display = "inline-flex";
+    });
+  }
+
+  if (btnSaveName) {
+    btnSaveName.addEventListener("click", async () => {
+      const newName = profileNameInput.value.trim();
+      if (!newName) return;
+      try {
+        const res = await fetch("/api/profile/update", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name: newName })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.player && data.player.name) {
+            profileNameDisplay.textContent = data.player.name;
+          }
+        }
+      } catch (err) {
+      }
+      nameEditForm.style.display = "none";
+      profileNameDisplay.style.display = "inline";
+      btnEditName.style.display = "inline-flex";
+    });
+  }
+</script>
+{% endblock %}

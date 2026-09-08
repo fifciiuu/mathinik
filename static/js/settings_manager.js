@@ -3,6 +3,7 @@ class SettingsManager {
     this.animPacing = localStorage.getItem("mathinik_anim_pacing") || "full";
     this.vfxQuality = localStorage.getItem("mathinik_vfx") || "full";
     this.vignette = localStorage.getItem("mathinik_vignette") || "on";
+    this.screenShake = localStorage.getItem("mathinik_shake") || "full";
 
     this.masterMuted = localStorage.getItem("mathinik_master_muted") === "true";
     this.masterVolume = parseInt(
@@ -90,6 +91,7 @@ class SettingsManager {
     this.vignetteBtns = [];
     this.pacingCards = [];
     this.vfxCards = [];
+    this.shakeCards = [];
   }
 
   getSettings() {
@@ -97,6 +99,7 @@ class SettingsManager {
       animPacing: this.animPacing,
       vfxQuality: this.vfxQuality,
       vignette: this.vignette,
+      screenShake: this.screenShake,
       masterMuted: this.masterMuted,
       masterVolume: this.masterVolume,
       bgmMuted: this.bgmMuted,
@@ -147,6 +150,15 @@ class SettingsManager {
       document.body.classList.add("vfx-off");
     } else {
       document.body.classList.add("vfx-full");
+    }
+
+    document.body.classList.remove("shake-full", "shake-reduced", "shake-off");
+    if (this.screenShake === "reduced") {
+      document.body.classList.add("shake-reduced");
+    } else if (this.screenShake === "off") {
+      document.body.classList.add("shake-off");
+    } else {
+      document.body.classList.add("shake-full");
     }
 
     if (this.vignette === "off") {
@@ -225,6 +237,12 @@ class SettingsManager {
     this.vfxCards = Array.from(
       document.querySelectorAll(
         "#vfxOptions .setting-card, #pauseVfxOptions .setting-card",
+      ),
+    );
+
+    this.shakeCards = Array.from(
+      document.querySelectorAll(
+        "#shakeOptions .setting-card, #pauseShakeOptions .setting-card",
       ),
     );
 
@@ -525,6 +543,27 @@ class SettingsManager {
         }
       });
     });
+
+    this.shakeCards.forEach((card) => {
+      card.addEventListener("click", () => {
+        const chosen = card.getAttribute("data-value");
+        if (chosen) {
+          this.screenShake = chosen;
+          localStorage.setItem("mathinik_shake", chosen);
+          this.applyBodyClasses();
+          this.syncDom();
+          if (
+            this.sfx &&
+            !this.masterMuted &&
+            !this.sfxMuted &&
+            this.sfx.playKeyClick
+          ) {
+            this.sfx.playKeyClick();
+          }
+          this.emitChange();
+        }
+      });
+    });
   }
 
   syncDom() {
@@ -591,6 +630,14 @@ class SettingsManager {
 
     this.vfxCards.forEach((card) => {
       if (card.getAttribute("data-value") === this.vfxQuality) {
+        card.classList.add("active");
+      } else {
+        card.classList.remove("active");
+      }
+    });
+
+    this.shakeCards.forEach((card) => {
+      if (card.getAttribute("data-value") === this.screenShake) {
         card.classList.add("active");
       } else {
         card.classList.remove("active");

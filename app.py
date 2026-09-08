@@ -79,6 +79,32 @@ def record_run():
 
     return jsonify({'success': True, 'run_id': run_id})
 
+@app.route('/profile')
+def profile():
+    player_id = session.get('player_id')
+    stats = db_helper.get_player_stats(player_id)
+    return render_template('profile.html', stats=stats)
+
+@app.route('/api/profile/update', methods=['POST'])
+def update_profile():
+    player_id = session.get('player_id')
+    if not player_id:
+        return jsonify({'error': 'Unauthorized session'}), 401
+    data = request.get_json() or {}
+    name = data.get('name')
+    major = data.get('major')
+    valid_majors = ['CRAMMER', 'CS', 'ENG', 'ACCT', 'PHYS', 'MED']
+    if major and str(major).upper() in valid_majors:
+        major = str(major).upper()
+    else:
+        major = None
+    if name is not None:
+        name = str(name).strip()[:32]
+        if not name:
+            name = 'Student'
+    updated = db_helper.update_player_profile(player_id, name=name, major=major)
+    return jsonify({'success': True, 'player': updated})
+
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000, debug=True)
 
