@@ -9,7 +9,7 @@
 <div class="battle-container" id="battleContainer">
   <header class="battle-header">
     <div class="header-badges">
-      <span class="badge badge-floor" id="floorBadge">Round 1</span>
+      <span class="badge badge-floor badge-round" id="roundBadge">Round 1</span>
       <span class="badge badge-realm" id="realmBadge">{{ realm }}</span>
       <span class="badge badge-tier" id="tierBadge">EASY</span>
       <span class="badge badge-spike" id="spikeBadge" style="display: none"
@@ -343,7 +343,7 @@
       <div>
         <div
           style="font-size: 18px; font-weight: bold; color: var(--accent-cyan)"
-          id="defeatFloorReached"
+          id="defeatRoundReached"
         >
           1
         </div>
@@ -873,6 +873,7 @@
 <script src="{{ url_for('static', filename='js/data/enemies_catalog.js') }}"></script>
 <script src="{{ url_for('static', filename='js/data/perks_catalog.js') }}"></script>
 <script src="{{ url_for('static', filename='js/data/enemy_dialogue_catalog.js') }}"></script>
+<script src="{{ url_for('static', filename='js/data/equation_generator.js') }}"></script>
 <script src="{{ url_for('static', filename='js/math_engine.js') }}"></script>
 <script src="{{ url_for('static', filename='js/combat_engine.js') }}"></script>
 <script>

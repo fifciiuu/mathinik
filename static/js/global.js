@@ -47,7 +47,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const dom = {
     container: document.getElementById("battleContainer"),
-    floorBadge: document.getElementById("floorBadge"),
+    roundBadge: document.getElementById("roundBadge") || document.getElementById("floorBadge"),
+    floorBadge: document.getElementById("roundBadge") || document.getElementById("floorBadge"),
     realmBadge: document.getElementById("realmBadge"),
     tierBadge: document.getElementById("tierBadge"),
     spikeBadge: document.getElementById("spikeBadge"),
@@ -134,7 +135,8 @@ document.addEventListener("DOMContentLoaded", () => {
     draftModal: document.getElementById("draftModal"),
     draftChoicesGrid: document.getElementById("draftChoicesGrid"),
     defeatModal: document.getElementById("defeatModal"),
-    defeatFloorReached: document.getElementById("defeatFloorReached"),
+    defeatRoundReached: document.getElementById("defeatRoundReached") || document.getElementById("defeatFloorReached"),
+    defeatFloorReached: document.getElementById("defeatRoundReached") || document.getElementById("defeatFloorReached"),
     defeatMaxCombo: document.getElementById("defeatMaxCombo"),
     defeatFastSolves: document.getElementById("defeatFastSolves"),
     defeatModalTitle: document.getElementById("defeatModalTitle"),
@@ -183,7 +185,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   initSingleActiveTooltipManager();
-  combatEngine.startBattle(combatEngine.selectEnemyForFloor(1, config.realm));
+  combatEngine.startBattle(combatEngine.selectEnemyForRound(1, config.realm));
 
   function initPlayerAvatar() {
     let heroKey = "student_crammer";
@@ -218,7 +220,8 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function handleEngineStateChange(data) {
-    dom.floorBadge.textContent = `Round ${data.floor}`;
+    const activeBadge = dom.roundBadge || dom.floorBadge;
+    if (activeBadge) activeBadge.textContent = `Round ${data.round || data.floor}`;
     dom.realmBadge.textContent = data.realm;
     dom.tierBadge.textContent = data.tier;
 
@@ -2129,7 +2132,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function showRunEndSummary(stats, outcome) {
     const roundVal =
-      stats.round || stats.floor || (combatEngine ? combatEngine.floor : 1);
+      stats.round || stats.floor || (combatEngine ? (combatEngine.round || combatEngine.floor) : 1);
     const maxCombo =
       stats.maxCombo !== undefined
         ? stats.maxCombo
@@ -2149,7 +2152,8 @@ document.addEventListener("DOMContentLoaded", () => {
           ? combatEngine.player.totalSolvesCount
           : 0;
 
-    if (dom.defeatFloorReached) dom.defeatFloorReached.textContent = roundVal;
+    const defTarget = dom.defeatRoundReached || dom.defeatFloorReached;
+    if (defTarget) defTarget.textContent = roundVal;
     if (dom.defeatMaxCombo) dom.defeatMaxCombo.textContent = maxCombo;
     if (dom.defeatFastSolves) dom.defeatFastSolves.textContent = fastSolves;
 
@@ -2352,7 +2356,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         showRunEndSummary(
           {
-            round: combatEngine ? combatEngine.floor : 1,
+            round: combatEngine ? (combatEngine.round || combatEngine.floor) : 1,
             maxCombo:
               combatEngine && combatEngine.player
                 ? combatEngine.player.maxCombo

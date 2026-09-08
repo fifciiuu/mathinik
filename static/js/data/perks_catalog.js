@@ -632,7 +632,7 @@ const PERKS_CATALOG = {
     set: "PHLEBOTOMIST",
     assetKey: "rare_shield_gen",
     type: "CONDITIONAL",
-    desc: "Fast Solves refresh all active Bleed durations on target and restore 8 Shield",
+    desc: "Fast Solves have a 15% chance to inflict Bleed (max 3 stacks), refresh all active Bleed durations, and restore 8 Shield",
   },
   phlebotomy_arterial: {
     id: "phlebotomy_arterial",
@@ -641,7 +641,7 @@ const PERKS_CATALOG = {
     set: "PHLEBOTOMIST",
     assetKey: "legendary_all_nighter",
     type: "BUILD_DEFINING",
-    desc: "+50% Bleed damage dealt; bleeding enemies suffer -15 Speed",
+    desc: "Solves have an innate 20% chance to inflict Bleed. +40% Bleed damage dealt (capped at 35 DMG/tick); bleeding enemies suffer -15 Speed",
   },
 
   thermo_burner: {
@@ -660,7 +660,7 @@ const PERKS_CATALOG = {
     set: "THERMODYNAMICIST",
     assetKey: "epic_chronometer",
     type: "CONDITIONAL",
-    desc: "Burning enemies deal 20% less damage (Weakened) and suffer +15 AV delay",
+    desc: "Fast Solves have a 15% chance to ignite Burn (max 2 stacks, capped at 30 DMG/tick); burning enemies deal 20% less damage and suffer +15 AV delay",
   },
   thermo_plasma: {
     id: "thermo_plasma",
@@ -669,7 +669,7 @@ const PERKS_CATALOG = {
     set: "THERMODYNAMICIST",
     assetKey: "legendary_euler",
     type: "BUILD_DEFINING",
-    desc: "When Burn expires or refreshes, it detonates for 35 thermal damage and delays enemy by +20 AV",
+    desc: "Solves have an innate 20% chance to ignite Burn. When Burn expires or refreshes, it detonates for 35 damage (capped at 40) and delays enemy by +20 AV",
   },
 
   anesthesia_halothane: {
@@ -688,7 +688,7 @@ const PERKS_CATALOG = {
     set: "ANESTHESIOLOGIST",
     assetKey: "epic_adrenaline_pen",
     type: "CONDITIONAL",
-    desc: "Attacking a Weakened enemy restores 8 HP and steals 8 Action Value",
+    desc: "Fast Solves have a 15% chance to inflict Weak (-25% enemy DMG for 2 turns). Attacking a Weakened enemy restores 8 HP and steals 6 Action Value",
   },
   anesthesia_general: {
     id: "anesthesia_general",
@@ -697,7 +697,7 @@ const PERKS_CATALOG = {
     set: "ANESTHESIOLOGIST",
     assetKey: "legendary_turing",
     type: "BUILD_DEFINING",
-    desc: "Breaking enemy shield puts them to Sleep for 2 turns (skips action). Waking hit deals guaranteed 2.0x Critical Strike",
+    desc: "Fast Solves have an innate 20% chance to inflict Sleep for 1 turn. Breaking enemy shield puts them to Sleep for 2 turns (skips action). Waking hit deals guaranteed 2.0x Critical Strike",
   },
 
   chrono_hourglass: {

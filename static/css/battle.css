@@ -330,9 +330,9 @@ body:has(#battleContainer) {
 }
 
 .combatant-name {
-  font-size: 15px;
+  font-size: 14px;
   font-weight: bold;
-  max-width: 110px;
+  max-width: 100px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -342,14 +342,14 @@ body:has(#battleContainer) {
   background: #2a1215;
   border: 1px solid var(--accent-rose);
   color: #fecdd3;
-  padding: 3px 6px;
+  padding: 2px 5px;
   border-radius: 4px;
-  font-size: 10px;
+  font-size: 9px;
   font-weight: bold;
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  max-width: 118px;
+  max-width: 105px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -974,6 +974,9 @@ body:has(#battleContainer) {
 }
 
 .hallway-duel-stage {
+  flex: 1;
+  min-width: 0;
+  box-sizing: border-box;
   background: radial-gradient(
     ellipse at 50% 40%,
     #17233d 0%,
@@ -982,7 +985,7 @@ body:has(#battleContainer) {
   );
   border: 2px solid var(--border-subtle);
   border-radius: 12px;
-  padding: 8px 18px 10px 14px;
+  padding: 8px 16px 10px 12px;
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
@@ -995,7 +998,6 @@ body:has(#battleContainer) {
     inset 0 0 60px rgba(0, 0, 0, 0.9),
     0 8px 30px rgba(0, 0, 0, 0.5);
   perspective: 900px;
-  box-sizing: border-box;
 }
 
 .hallway-depth-fog {
@@ -1212,7 +1214,7 @@ body:has(#battleContainer) {
   gap: 8px;
   z-index: var(--z-content);
   position: relative;
-  width: 238px;
+  width: clamp(200px, 20vw, 214px);
   justify-content: flex-end;
 }
 
@@ -1268,7 +1270,7 @@ body:has(#battleContainer) {
   );
   border: 1px solid var(--border-subtle);
   border-radius: 8px;
-  padding: 7px 10px;
+  padding: 6px 8px;
   width: 100%;
   display: flex;
   flex-direction: column;
@@ -1757,14 +1759,17 @@ body:has(#battleContainer) {
 
 .speech-bubble.bubble-enemy {
   border-color: var(--accent-rose);
-  max-width: 270px;
+  max-width: 220px;
+  width: max-content;
+  font-size: 11px;
+  padding: 6px 10px;
   align-self: flex-end;
-  margin-right: 0;
+  margin-right: 2px;
 }
 
 .speech-bubble.bubble-enemy::after {
   border-color: var(--accent-rose) transparent;
-  right: 50px;
+  right: 40px;
   left: auto;
   transform: none;
 }
@@ -1902,7 +1907,7 @@ body.vfx-off .fighter-defeat-collapse g[class*="wand"] {
 
 .duel-center-console {
   flex: 1;
-  margin: 0 8px;
+  margin: 0 6px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1911,7 +1916,7 @@ body.vfx-off .fighter-defeat-collapse g[class*="wand"] {
   min-height: 320px;
   z-index: var(--z-content);
   position: relative;
-  max-width: 460px;
+  max-width: 380px;
 }
 
 .spell-lane {

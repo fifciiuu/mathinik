@@ -7,7 +7,7 @@ class CombatEngine {
       options.sfx || (typeof SfxSynth !== "undefined" ? new SfxSynth() : null);
     this.isSync = !!options.isSync;
 
-    this.floor = 1;
+    this.round = 1;
     this.realm = options.realm || "OVERWORLD";
     this.tier = options.tier || "EASY";
 
@@ -62,6 +62,14 @@ class CombatEngine {
     this.enemyActionCount = 0;
     this.isPauseQueued = false;
     this.initPlayerMajor(this.player.major);
+  }
+
+  get floor() {
+    return this.round;
+  }
+
+  set floor(val) {
+    this.round = val;
   }
 
   setAnimationPacing(pacing) {
@@ -698,10 +706,15 @@ class CombatEngine {
         this.log(`Corrosive Residue: Inflicted Poison on ${this.enemy.name}!`);
       }
 
-      if (
-        evalResult.isFastSolve &&
-        setBonuses.some((b) => b.bonus.type === "PHLEBOTOMIST_2PC")
-      ) {
+      const phlebo2pc = setBonuses.some((b) => b.bonus.type === "PHLEBOTOMIST_2PC");
+      const phleboArterial = this.hasPerk("phlebotomy_arterial");
+      const phleboTourniquet = this.hasPerk("phlebotomy_tourniquet");
+      const shouldBleed =
+        (evalResult.isFastSolve && phlebo2pc) ||
+        (phleboArterial && Math.random() < 0.20) ||
+        (evalResult.isFastSolve && phleboTourniquet && Math.random() < 0.15);
+
+      if (shouldBleed) {
         this.applyStatus(this.enemy, {
           type: "BLEED",
           value: 10,
@@ -711,16 +724,29 @@ class CombatEngine {
         this.log(`Arterial Puncture: Inflicted Bleed on ${this.enemy.name}!`);
       }
 
-      if (
-        this.player.combo >= 2 &&
-        setBonuses.some((b) => b.bonus.type === "THERMODYNAMICIST_2PC")
-      ) {
+      if (evalResult.isFastSolve && phleboTourniquet) {
+        (this.enemy.statuses || []).forEach((st) => {
+          if (st.type === "BLEED") st.duration = 3;
+        });
+        this.player.shield += 8;
+        this.log("Arterial Clamp: Refreshed Bleed durations and restored 8 Shield!");
+      }
+
+      const thermo2pc = setBonuses.some((b) => b.bonus.type === "THERMODYNAMICIST_2PC");
+      const thermoPlasma = this.hasPerk("thermo_plasma");
+      const thermoConvection = this.hasPerk("thermo_convection");
+      const shouldBurn =
+        (this.player.combo >= 2 && thermo2pc) ||
+        (thermoPlasma && Math.random() < 0.20) ||
+        (evalResult.isFastSolve && thermoConvection && Math.random() < 0.15);
+
+      if (shouldBurn) {
         const hadBurn = (this.enemy.statuses || []).some(
           (s) => s.type === "BURN",
         );
         if (
           hadBurn &&
-          setBonuses.some((b) => b.bonus.type === "THERMODYNAMICIST_3PC")
+          (thermoPlasma || setBonuses.some((b) => b.bonus.type === "THERMODYNAMICIST_3PC"))
         ) {
           this.triggerBurnDetonation(this.enemy);
         }
@@ -735,12 +761,14 @@ class CombatEngine {
 
       if (evalResult.isFastSolve) {
         const halothane = this.hasPerk("anesthesia_halothane");
+        const propofol = this.hasPerk("anesthesia_propofol");
         const anesth2pc = setBonuses.some(
           (b) => b.bonus.type === "ANESTHESIOLOGIST_2PC",
         );
         if (
           (halothane && Math.random() < 0.25) ||
-          (anesth2pc && Math.random() < 0.3)
+          (anesth2pc && Math.random() < 0.3) ||
+          (propofol && Math.random() < 0.15)
         ) {
           this.applyStatus(this.enemy, {
             type: "WEAK",
@@ -750,6 +778,14 @@ class CombatEngine {
           this.log(
             `Sedative Mist: Inflicted Weak (-25% DMG) on ${this.enemy.name}!`,
           );
+        }
+
+        if (this.hasPerk("anesthesia_general") && Math.random() < 0.20) {
+          this.applyStatus(this.enemy, {
+            type: "SLEEP",
+            duration: 1,
+          });
+          this.log(`General Anesthesia: Inflicted Sleep on ${this.enemy.name}!`);
         }
       }
 
@@ -1158,6 +1194,18 @@ class CombatEngine {
       effectiveSpd = Math.max(10, Math.round(effectiveSpd * 0.8));
     }
     if (
+      (this.enemy.statuses || []).some((s) => s.type === "BLEED") &&
+      this.hasPerk("phlebotomy_arterial")
+    ) {
+      effectiveSpd = Math.max(10, effectiveSpd - 15);
+    }
+    if (
+      (this.enemy.statuses || []).some((s) => s.type === "BURN") &&
+      this.hasPerk("thermo_convection")
+    ) {
+      this.applyActionDelay(this.enemy, 15);
+    }
+    if (
       (this.enemy.statuses || []).some((s) => s.type === "WEAK") &&
       setBonuses.some((b) => b.bonus.type === "ANESTHESIOLOGIST_2PC")
     ) {
@@ -1179,388 +1227,16 @@ class CombatEngine {
   }
 
   generateProceduralEnemyEquation(tier, isBlunder, realm) {
-    let spellText = "";
-    if (realm === "NETHERCORE") {
-      if (tier === "NIGHTMARE") {
-        const roll = Math.floor(Math.random() * 4);
-        if (roll === 0) {
-          const a = Math.floor(Math.random() * 128) + 16;
-          const b = Math.floor(Math.random() * 15) + 1;
-          const res = ((a << 2) ^ b) & 0xffff;
-          const hexA = a.toString(16).toUpperCase();
-          const hexB = b.toString(16).toUpperCase();
-          const hexRes = res.toString(16).toUpperCase();
-          if (isBlunder) {
-            spellText = `MOV EAX, 0x${hexA}; SHL EAX, 2; XOR EAX, 0x${hexB} ⇒ GPF?! 0xDEADBEEF!`;
-          } else {
-            spellText = `MOV EAX, 0x${hexA}; SHL EAX, 2; XOR EAX, 0x${hexB} ⇒ EAX = 0x${hexRes}!`;
-          }
-        } else if (roll === 1) {
-          const state = Math.random() < 0.5 ? "|0⟩" : "|1⟩";
-          if (isBlunder) {
-            spellText = `H${state} ⊗ Pauli_X ⇒ Decoherence?! State = null!`;
-          } else {
-            spellText = `H${state} ⊗ Pauli_X ⇒ (|01⟩ + |11⟩)/√2 (State Coherent)!`;
-          }
-        } else if (roll === 2) {
-          const c1 = Math.floor(Math.random() * 4) + 2;
-          const c2 = Math.floor(Math.random() * 4) + 2;
-          const res = c1 + c2;
-          if (isBlunder) {
-            spellText = `(λm.λn.λf.λx.m f (n f x)) c${c1} c${c2} ⇒ Stack Overflow?!`;
-          } else {
-            spellText = `(λm.λn.λf.λx.m f (n f x)) c${c1} c${c2} ⇒ c${res} (Church Numerals)!`;
-          }
-        } else {
-          const nList = [256, 512, 1024, 2048];
-          const n = nList[Math.floor(Math.random() * nList.length)];
-          const bits = Math.round(Math.log2(n));
-          if (isBlunder) {
-            spellText = `H(X) = log₂(N)[N=${n}] ⇒ Entropy < 0?! Second Law violation!`;
-          } else {
-            spellText = `H(X) = log₂(N)[N=${n}] = ${bits}.00 bits/symbol!`;
-          }
-        }
-      } else if (tier === "HARD") {
-        const roll = Math.floor(Math.random() * 4);
-        if (roll === 0) {
-          const bases = [3, 5, 7];
-          const exps = [3, 4];
-          const mods = [11, 13, 17, 19];
-          const base = bases[Math.floor(Math.random() * bases.length)];
-          const exp = exps[Math.floor(Math.random() * exps.length)];
-          const mod = mods[Math.floor(Math.random() * mods.length)];
-          const res = Math.pow(base, exp) % mod;
-          if (isBlunder) {
-            spellText = `(${base}^${exp}) mod ${mod} = 0?! Coprime factor collapse!`;
-          } else {
-            spellText = `(${base}^${exp}) mod ${mod} = ${res}! Key authenticated!`;
-          }
-        } else if (roll === 1) {
-          const a = Math.floor(Math.random() * 240) + 10;
-          const b = Math.floor(Math.random() * 240) + 10;
-          const res = (~a | ~b) & 0xff;
-          const hexA = a.toString(16).toUpperCase().padStart(2, "0");
-          const hexB = b.toString(16).toUpperCase().padStart(2, "0");
-          const hexRes = res.toString(16).toUpperCase().padStart(2, "0");
-          if (isBlunder) {
-            spellText = `¬(0x${hexA} ∧ 0x${hexB}) = 0x00?! Logic gate array fried!`;
-          } else {
-            spellText = `¬(0x${hexA} ∧ 0x${hexB}) ≡ 0x${hexRes} (De Morgan verified)!`;
-          }
-        } else if (roll === 2) {
-          const d = Math.floor(Math.random() * 250) + 5;
-          const crc = ((d << 8) ^ 0x1021) & 0xffff;
-          const hexD = d.toString(16).toUpperCase().padStart(2, "0");
-          const hexCrc = crc.toString(16).toUpperCase().padStart(4, "0");
-          if (isBlunder) {
-            spellText = `CRC16(0x${hexD}, 0x1021) mismatch?! Frame corrupted at 0x${hexD}!`;
-          } else {
-            spellText = `CRC16(0x${hexD}, 0x1021) = 0x${hexCrc} [Frame Valid]!`;
-          }
-        } else {
-          const val = Math.floor(Math.random() * 60000) + 1000;
-          const res = (val & 0x0f00) >> 8;
-          const hexVal = val.toString(16).toUpperCase().padStart(4, "0");
-          const hexRes = res.toString(16).toUpperCase().padStart(2, "0");
-          if (isBlunder) {
-            spellText = `(0x${hexVal} & 0x0F00) >> 8 = 0xFF?! Bus alignment fault!`;
-          } else {
-            spellText = `(0x${hexVal} & 0x0F00) >> 8 = 0x${hexRes} (${res})!`;
-          }
-        }
-      } else if (tier === "MEDIUM") {
-        const roll = Math.floor(Math.random() * 4);
-        if (roll === 0) {
-          const val = Math.floor(Math.random() * 240) + 10;
-          const res = ~val & 0xff;
-          const hexVal = val.toString(16).toUpperCase().padStart(2, "0");
-          const hexRes = res.toString(16).toUpperCase().padStart(2, "0");
-          if (isBlunder) {
-            spellText = `~0x${hexVal} & 0xFF = -0?! Sign bit inverted!`;
-          } else {
-            spellText = `~0x${hexVal} & 0xFF = 0x${hexRes} (${res})!`;
-          }
-        } else if (roll === 1) {
-          const val = Math.floor(Math.random() * 255) + 1;
-          const count = val.toString(2).split("1").length - 1;
-          const hexVal = val.toString(16).toUpperCase().padStart(2, "0");
-          if (isBlunder) {
-            spellText = `popcount(0x${hexVal}) = NaN?! Bit cascade failure!`;
-          } else {
-            spellText = `popcount(0x${hexVal}) = ${count} bits active!`;
-          }
-        } else if (roll === 2) {
-          const hi = Math.floor(Math.random() * 14) + 1;
-          const lo = Math.floor(Math.random() * 14) + 1;
-          const packed = (hi << 4) | lo;
-          const hexHi = hi.toString(16).toUpperCase();
-          const hexLo = lo.toString(16).toUpperCase();
-          const hexPacked = packed.toString(16).toUpperCase().padStart(2, "0");
-          if (isBlunder) {
-            spellText = `(0x${hexHi} << 4) | 0x${hexLo} = 0x00?! Nibble pack collision!`;
-          } else {
-            spellText = `(0x${hexHi} << 4) | 0x${hexLo} = 0x${hexPacked} (${packed})!`;
-          }
-        } else {
-          const a = Math.floor(Math.random() * 14) + 1;
-          const b = Math.floor(Math.random() * 14) + 1;
-          const res = ~(a & b) & 0x0f;
-          const binA = a.toString(2).padStart(4, "0");
-          const binB = b.toString(2).padStart(4, "0");
-          const binRes = res.toString(2).padStart(4, "0");
-          if (isBlunder) {
-            spellText = `0b${binA} NAND 0b${binB} = 0b1111?! Voltage sag!`;
-          } else {
-            spellText = `0b${binA} NAND 0b${binB} = 0b${binRes}!`;
-          }
-        }
-      } else {
-        const roll = Math.floor(Math.random() * 4);
-        if (roll === 0) {
-          const a = Math.floor(Math.random() * 12) + 4;
-          const b = Math.floor(Math.random() * 12) + 4;
-          const op = Math.random() < 0.5 ? "&" : "|";
-          const res = op === "&" ? a & b : a | b;
-          const binA = a.toString(2).padStart(4, "0");
-          const binB = b.toString(2).padStart(4, "0");
-          const binRes = res.toString(2).padStart(4, "0");
-          if (isBlunder) {
-            spellText = `0b${binA} ${op} 0b${binB} = 0b1111?! Parity bit corrupted!`;
-          } else {
-            spellText = `0b${binA} ${op} 0b${binB} = 0b${binRes} (${res})!`;
-          }
-        } else if (roll === 1) {
-          const a = Math.floor(Math.random() * 180) + 20;
-          const b = Math.floor(Math.random() * 80) + 10;
-          const res = a + b;
-          const hexA = a.toString(16).toUpperCase().padStart(2, "0");
-          const hexB = b.toString(16).toUpperCase().padStart(2, "0");
-          const hexRes = res.toString(16).toUpperCase();
-          if (isBlunder) {
-            spellText = `0x${hexA} + 0x${hexB} = 0xZZ?! Hex overflow!`;
-          } else {
-            spellText = `0x${hexA} + 0x${hexB} = 0x${hexRes} (${res})!`;
-          }
-        } else if (roll === 2) {
-          const a = Math.floor(Math.random() * 7) + 1;
-          const shift = Math.floor(Math.random() * 3) + 1;
-          const c = Math.floor(Math.random() * 8) + 1;
-          const res = (a << shift) + c;
-          const binA = a.toString(2).padStart(4, "0");
-          if (isBlunder) {
-            spellText = `(0b${binA} << ${shift + 8}) = -1?! Register underflow!`;
-          } else {
-            spellText = `(0b${binA} << ${shift}) + ${c} = ${res} (0x${res.toString(16).toUpperCase()})!`;
-          }
-        } else {
-          const a = Math.floor(Math.random() * 14) + 1;
-          const b = Math.floor(Math.random() * 14) + 1;
-          const res = a ^ b;
-          const binA = a.toString(2).padStart(4, "0");
-          const binB = b.toString(2).padStart(4, "0");
-          const binRes = res.toString(2).padStart(4, "0");
-          if (isBlunder) {
-            spellText = `0b${binA} ^ 0b${binB} = 0b0000?! Inverter fuse blown!`;
-          } else {
-            spellText = `0b${binA} ^ 0b${binB} = 0b${binRes} (${res})!`;
-          }
-        }
-      }
-      return spellText;
+    const generator =
+      typeof EquationGenerator !== "undefined"
+        ? EquationGenerator
+        : typeof require !== "undefined"
+          ? require("./data/equation_generator.js")
+          : null;
+    if (generator && generator.generateProceduralEnemyEquation) {
+      return generator.generateProceduralEnemyEquation(tier, isBlunder, realm);
     }
-
-    if (tier === "NIGHTMARE") {
-      const roll = Math.floor(Math.random() * 4);
-      if (roll === 0) {
-        const u = Math.floor(Math.random() * 3) + 2;
-        const k = Math.floor(Math.random() * 3) + 1;
-        const a = 2 * k;
-        const b = Math.floor(Math.random() * 3) + 1;
-        const correctVal = k * u * u - b * u;
-        if (isBlunder) {
-          spellText = `∫₀^${u} (${a}x - ${b})dx = -${Math.abs(correctVal) + 23}?! Diverges!`;
-        } else {
-          spellText = `∫₀^${u} (${a}x - ${b})dx = ${correctVal}!`;
-        }
-      } else if (roll === 1) {
-        const a = Math.floor(Math.random() * 4) + 2;
-        const b = Math.floor(Math.random() * 4) + 2;
-        const c = Math.floor(Math.random() * 4) + 2;
-        const correctVal = 2 * a + 2 * b + 2 * c;
-        if (isBlunder) {
-          spellText = `∇ · (${a}x²î + ${b}y²ĵ + ${c}z²k̂) = ∞?! Divergence!`;
-        } else {
-          spellText = `∇ · (${a}x²î + ${b}y²ĵ + ${c}z²k̂)|_{(1,1,1)} = ${correctVal}!`;
-        }
-      } else if (roll === 2) {
-        const a = Math.floor(Math.random() * 4) + 2;
-        const b = Math.floor(Math.random() * 4) + 2;
-        if (isBlunder) {
-          spellText = `∮_C (${a}y dx - ${b}x dy) = 0/0?! Singular vortex!`;
-        } else {
-          spellText = `∮_C (${a}y dx - ${b}x dy) = -${a + b}π!`;
-        }
-      } else {
-        const a = Math.floor(Math.random() * 5) + 3;
-        const b = Math.floor(Math.random() * 3) + 2;
-        const val = -1 + a * a * b;
-        if (isBlunder) {
-          spellText = `e^{iπ} + ${a}² × ${b} = +1?! Euler sign rupture!`;
-        } else {
-          spellText = `e^{iπ} + ${a}² × ${b} = ${val}!`;
-        }
-      }
-    } else if (tier === "HARD") {
-      const roll = Math.floor(Math.random() * 4);
-      if (roll === 0) {
-        const a = Math.floor(Math.random() * 3) + 2;
-        const b = Math.floor(Math.random() * 3) + 2;
-        const c = Math.floor(Math.random() * 5) + 3;
-        const x = 2;
-        const correctVal = 3 * a * x * x - 2 * b * x + c;
-        if (isBlunder) {
-          spellText = `d/dx(${a}x³ - ${b}x² + ${c}x)|_{x=2} = 0?! Cuspidal!`;
-        } else {
-          spellText = `d/dx(${a}x³ - ${b}x² + ${c}x)|_{x=2} = ${correctVal}!`;
-        }
-      } else if (roll === 1) {
-        const n = Math.floor(Math.random() * 2) + 3;
-        const a = Math.floor(Math.random() * 3) + 1;
-        const b = Math.floor(Math.random() * 3) + 1;
-        const correctVal = a * ((n * (n + 1)) / 2) + b * n;
-        if (isBlunder) {
-          spellText = `∑_{k=1}^${n} (${a}k + ${b}) = -${correctVal + 19}?!`;
-        } else {
-          spellText = `∑_{k=1}^${n} (${a}k + ${b}) = ${correctVal}!`;
-        }
-      } else if (roll === 2) {
-        const a = Math.floor(Math.random() * 4) + 2;
-        const b = Math.floor(Math.random() * 3) + 1;
-        const c = Math.floor(Math.random() * 3) + 1;
-        const d = Math.floor(Math.random() * 4) + 2;
-        const k = Math.floor(Math.random() * 3) + 2;
-        const correctVal = a * d - b * c + k * k;
-        if (isBlunder) {
-          spellText = `det([${a} ${b}; ${c} ${d}]) + ${k}² = Singular?!`;
-        } else {
-          spellText = `det([${a} ${b}; ${c} ${d}]) + ${k}² = ${correctVal}!`;
-        }
-      } else {
-        const b = Math.floor(Math.random() * 2) + 2;
-        const k = Math.floor(Math.random() * 3) + 2;
-        const a = b * k;
-        const c = Math.floor(Math.random() * 3) + 2;
-        const correctVal = k + c * c;
-        if (isBlunder) {
-          spellText = `lim[x→0](sin(${a}x)/${b}x) + ${c}² = undefined?!`;
-        } else {
-          spellText = `lim[x→0](sin(${a}x)/${b}x) + ${c}² = ${correctVal}!`;
-        }
-      }
-    } else if (tier === "MEDIUM") {
-      const roll = Math.floor(Math.random() * 4);
-      if (roll === 0) {
-        const roots = [16, 25, 36, 49, 64, 81, 100, 121, 144];
-        const sq = roots[Math.floor(Math.random() * roots.length)];
-        const root = Math.round(Math.sqrt(sq));
-        const a = Math.floor(Math.random() * 3) + 2;
-        const b = Math.floor(Math.random() * 3) + 1;
-        const c = Math.floor(Math.random() * 6) + 2;
-        const correctVal = root + a * a * b - c;
-        if (isBlunder) {
-          spellText = `√(-${sq}) + ${a}² × ${b} - ${c} = NaN?! Domain err!`;
-        } else {
-          spellText = `√(${sq}) + ${a}² × ${b} - ${c} = ${correctVal}!`;
-        }
-      } else if (roll === 1) {
-        const pows = [8, 16, 32, 64, 128];
-        const pow = pows[Math.floor(Math.random() * pows.length)];
-        const logVal = Math.round(Math.log2(pow));
-        const a = Math.floor(Math.random() * 4) + 2;
-        const b = Math.floor(Math.random() * 4) + 2;
-        const correctVal = logVal + a * b;
-        if (isBlunder) {
-          spellText = `log₂(-${pow}) + ${a} × ${b} = 0?! Domain err!`;
-        } else {
-          spellText = `log₂(${pow}) + ${a} × ${b} = ${correctVal}!`;
-        }
-      } else if (roll === 2) {
-        const pairs = [
-          [4, 2, 12],
-          [5, 3, 20],
-          [6, 4, 30],
-          [4, 3, 4],
-        ];
-        const p = pairs[Math.floor(Math.random() * pairs.length)];
-        const a = p[0];
-        const b = p[1];
-        const factRatio = p[2];
-        const c = Math.floor(Math.random() * 4) + 2;
-        const correctVal = factRatio + c * c;
-        if (isBlunder) {
-          spellText = `(${a}! ÷ ${b}!) + ${c}² = ${correctVal + 17}?!`;
-        } else {
-          spellText = `(${a}! ÷ ${b}!) + ${c}² = ${correctVal}!`;
-        }
-      } else {
-        const a = Math.floor(Math.random() * 3) + 3;
-        const c = 2;
-        const b = a * a * a - 10 * c;
-        const correctVal = 10;
-        if (isBlunder) {
-          spellText = `(${a}³ - ${b}) ÷ ${c} = -14?!`;
-        } else {
-          spellText = `(${a}³ - ${b}) ÷ ${c} = ${correctVal}!`;
-        }
-      }
-    } else {
-      const roll = Math.floor(Math.random() * 4);
-      if (roll === 0) {
-        const a = Math.floor(Math.random() * 12) + 3;
-        const b = Math.floor(Math.random() * 6) + 2;
-        const c = Math.floor(Math.random() * 15) + 3;
-        const correctVal = a * b - c;
-        if (isBlunder) {
-          spellText = `(${a} × ${b}) - ${c} = ${correctVal + 9}?!`;
-        } else {
-          spellText = `(${a} × ${b}) - ${c} = ${correctVal}!`;
-        }
-      } else if (roll === 1) {
-        const a = Math.floor(Math.random() * 8) + 2;
-        const b = Math.floor(Math.random() * 8) + 2;
-        const c = Math.floor(Math.random() * 4) + 2;
-        const d = Math.floor(Math.random() * 10) + 2;
-        const correctVal = (a + b) * c - d;
-        if (isBlunder) {
-          spellText = `(${a} + ${b}) × ${c} - ${d} = ${correctVal - 8}?!`;
-        } else {
-          spellText = `(${a} + ${b}) × ${c} - ${d} = ${correctVal}!`;
-        }
-      } else if (roll === 2) {
-        const a = Math.floor(Math.random() * 6) + 3;
-        const b = Math.floor(Math.random() * 4) + 2;
-        const c = Math.floor(Math.random() * 5) + 2;
-        const d = Math.floor(Math.random() * 4) + 2;
-        const correctVal = a + c * d;
-        if (isBlunder) {
-          spellText = `(${a * b} ÷ ${b}) + ${c} × ${d} = ${correctVal + 14}?!`;
-        } else {
-          spellText = `(${a * b} ÷ ${b}) + ${c} × ${d} = ${correctVal}!`;
-        }
-      } else {
-        const a = Math.floor(Math.random() * 5) + 3;
-        const b = Math.floor(Math.random() * 6) + 2;
-        const c = Math.floor(Math.random() * 8) + 2;
-        const correctVal = a * a - b + c;
-        if (isBlunder) {
-          spellText = `(${a}² - ${b}) + ${c} = ${correctVal + 12}?!`;
-        } else {
-          spellText = `(${a}² - ${b}) + ${c} = ${correctVal}!`;
-        }
-      }
-    }
-    return spellText;
+    return isBlunder ? "1 + 1 = 3?!" : "1 + 1 = 2!";
   }
 
   generateEnemyEquationSpell() {
@@ -2003,6 +1679,13 @@ class CombatEngine {
       rawDamage = Math.max(1, Math.round(rawDamage * 0.75));
       this.log(`${this.enemy.name}'s attack power is weakened by -25%!`);
     }
+    if (
+      (this.enemy.statuses || []).some((s) => s.type === "BURN") &&
+      this.hasPerk("thermo_convection")
+    ) {
+      rawDamage = Math.max(1, Math.round(rawDamage * 0.8));
+      this.log(`${this.enemy.name}'s attack power is dampened by -20% from Adiabatic Expansion!`);
+    }
 
     let dodgeRate = this.player.agi * 0.06;
     if (this.hasPerk("rare_anti_glare_screen")) {
@@ -2184,12 +1867,41 @@ class CombatEngine {
   }
 
   applyStatus(target, statusObj) {
+    if (!target.statuses) target.statuses = [];
+    if (statusObj.type === "BLEED") {
+      const bleedList = target.statuses.filter((s) => s.type === "BLEED");
+      if (bleedList.length >= 3) {
+        let minStack = bleedList[0];
+        bleedList.forEach((s) => {
+          if (s.duration < minStack.duration) minStack = s;
+        });
+        minStack.duration = Math.max(minStack.duration, statusObj.duration);
+        minStack.value = Math.max(minStack.value || 0, statusObj.value || 0);
+        return;
+      }
+    } else if (statusObj.type === "BURN") {
+      const burnList = target.statuses.filter((s) => s.type === "BURN");
+      if (burnList.length >= 2) {
+        let minStack = burnList[0];
+        burnList.forEach((s) => {
+          if (s.duration < minStack.duration) minStack = s;
+        });
+        minStack.duration = Math.max(minStack.duration, statusObj.duration);
+        minStack.value = Math.max(minStack.value || 0, statusObj.value || 0);
+        return;
+      }
+    } else if (statusObj.type === "POISON") {
+      const poisonCount = target.statuses.filter((s) => s.type === "POISON").length;
+      if (poisonCount >= 5) {
+        return;
+      }
+    }
     target.statuses.push({ ...statusObj });
   }
 
   triggerBurnDetonation(target) {
     if (!target) return;
-    const dmg = 35;
+    const dmg = Math.min(40, 35);
     this.applyDamageTo(target, dmg);
     this.applyActionDelay(target, 20);
     this.log("Thermal Runaway: Burn detonated for " + dmg + " damage and delayed target by +20 AV!");
@@ -2206,8 +1918,9 @@ class CombatEngine {
     const remaining = [];
     target.statuses.forEach((st) => {
       if (st.type === "POISON") {
-        target.hp = Math.max(0, target.hp - st.value);
-        this.log(`${targetName} took ${st.value} Poison damage.`);
+        const dmg = Math.min(25, st.value || 8);
+        target.hp = Math.max(0, target.hp - dmg);
+        this.log(`${targetName} took ${dmg} Poison damage.`);
         st.duration -= 1;
         if (st.duration > 0) {
           remaining.push(st);
@@ -2215,12 +1928,16 @@ class CombatEngine {
       } else if (st.type === "BLEED") {
         let dmg = st.value || 10;
         if (isTargetEnemy) {
+          if (this.hasPerk("phlebotomy_arterial")) {
+            dmg = Math.round(dmg * 1.4);
+          }
           const phlebo3pc = setBonuses.find((b) => b.bonus.type === "PHLEBOTOMIST_3PC");
           if (phlebo3pc) {
             const scaling = 1 + (this.player.combo || 0) * 0.15;
             dmg = Math.round(dmg * scaling);
           }
         }
+        dmg = Math.min(35, dmg);
         target.hp = Math.max(0, target.hp - dmg);
         this.log(`${targetName} took ${dmg} Bleed damage.`);
         st.duration -= 1;
@@ -2228,7 +1945,7 @@ class CombatEngine {
           remaining.push(st);
         }
       } else if (st.type === "BURN") {
-        const dmg = st.value || 12;
+        const dmg = Math.min(30, st.value || 12);
         target.hp = Math.max(0, target.hp - dmg);
         if (st.shieldMelt && target.shield > 0) {
           const melted = Math.min(target.shield, st.shieldMelt);
@@ -2240,7 +1957,11 @@ class CombatEngine {
         if (st.duration > 0) {
           remaining.push(st);
         } else {
-          if (isTargetEnemy && setBonuses.some((b) => b.bonus.type === "THERMODYNAMICIST_3PC")) {
+          if (
+            isTargetEnemy &&
+            (this.hasPerk("thermo_plasma") ||
+              setBonuses.some((b) => b.bonus.type === "THERMODYNAMICIST_3PC"))
+          ) {
             this.triggerBurnDetonation(target);
           }
         }
@@ -2416,7 +2137,7 @@ class CombatEngine {
     this.state = "VICTORY";
     this.clearTurnCountdown();
     if (this.sfx) this.sfx.playVictory();
-    this.log(`Victory in Round ${this.floor}! ${this.enemy.name} defeated.`);
+    this.log(`Victory in Round ${this.round}! ${this.enemy.name} defeated.`);
 
     const enemyId = (this.enemy && this.enemy.id) || "";
     let defeatQuote = "";
@@ -2482,7 +2203,7 @@ class CombatEngine {
         typeof PerkDraftingManager !== "undefined"
           ? PerkDraftingManager.generateDraftPool(
               this.player.ownedPerks,
-              this.floor,
+              this.round,
               this.enemy.isBoss,
             )
           : [];
@@ -2491,7 +2212,7 @@ class CombatEngine {
         if (selectedPerkId) {
           this.addPerk(selectedPerkId);
         }
-        this.advanceFloor();
+        this.advanceRound();
       });
 
       this.notifyState();
@@ -2506,13 +2227,13 @@ class CombatEngine {
     }
   }
 
-  advanceFloor() {
-    this.floor += 1;
-    if (this.floor >= 8) {
+  advanceRound() {
+    this.round += 1;
+    if (this.round >= 8) {
       this.tier = "NIGHTMARE";
-    } else if (this.floor >= 5) {
+    } else if (this.round >= 5) {
       this.tier = "HARD";
-    } else if (this.floor >= 3) {
+    } else if (this.round >= 3) {
       this.tier = "MEDIUM";
     } else {
       this.tier = "EASY";
@@ -2522,15 +2243,19 @@ class CombatEngine {
       this.player.hp = this.player.maxHp;
     }
 
-    const nextEnemyKey = this.selectEnemyForFloor(this.floor, this.realm);
+    const nextEnemyKey = this.selectEnemyForRound(this.round, this.realm);
     this.onRoundTransition(() => {
       this.startBattle(nextEnemyKey);
     });
   }
 
-  selectEnemyForFloor(floor, realm) {
+  advanceFloor() {
+    return this.advanceRound();
+  }
+
+  selectEnemyForRound(round, realm) {
     if (realm === "OVERWORLD") {
-      const overworldFloorRoster = [
+      const overworldRoundRoster = [
         "slacker_jock",
         "stressed_crammer",
         "procrastinating_freshman",
@@ -2554,12 +2279,12 @@ class CombatEngine {
       ];
       const index = Math.max(
         0,
-        Math.min(overworldFloorRoster.length - 1, floor - 1),
+        Math.min(overworldRoundRoster.length - 1, round - 1),
       );
-      return overworldFloorRoster[index];
+      return overworldRoundRoster[index];
     }
 
-    const nethercoreFloorRoster = [
+    const nethercoreRoundRoster = [
       "silicon_freshman",
       "overclocked_ta",
       "stack_overflow_lurker",
@@ -2583,16 +2308,20 @@ class CombatEngine {
     ];
     const netherIndex = Math.max(
       0,
-      Math.min(nethercoreFloorRoster.length - 1, floor - 1),
+      Math.min(nethercoreRoundRoster.length - 1, round - 1),
     );
-    return nethercoreFloorRoster[netherIndex];
+    return nethercoreRoundRoster[netherIndex];
+  }
+
+  selectEnemyForFloor(floor, realm) {
+    return this.selectEnemyForRound(floor, realm);
   }
 
   handleDefeat() {
     this.state = "DEFEAT";
     this.clearTurnCountdown();
     if (this.sfx) this.sfx.playDefeat();
-    this.log(`Defeat in Round ${this.floor}. Academic probation enforced.`);
+    this.log(`Defeat in Round ${this.round}. Academic probation enforced.`);
 
     let defeatQuote = "";
     const catalog =
@@ -2633,8 +2362,8 @@ class CombatEngine {
     const finalizeDefeat = () => {
       this.notifyState();
       this.onDefeat({
-        round: this.floor,
-        floor: this.floor,
+        round: this.round,
+        floor: this.round,
         maxCombo: this.player.maxCombo,
         fastSolves: this.player.fastSolvesCount,
         totalSolves: this.player.totalSolvesCount,
@@ -2657,7 +2386,8 @@ class CombatEngine {
   notifyState() {
     this.onStateChange({
       state: this.state,
-      floor: this.floor,
+      round: this.round,
+      floor: this.round,
       realm: this.realm,
       tier: this.tier,
       player: { ...this.player },
