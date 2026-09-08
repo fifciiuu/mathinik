@@ -69,7 +69,8 @@
 
         <div class="fighter-stat-plate player-plate" id="playerCard">
           <div class="combatant-name-row">
-            <span class="combatant-name" id="playerName">Student</span>
+            <span class="combatant-name" id="playerName">{{ player_name or 'Student' }}</span>
+            <div class="combo-badge" id="comboBadge">x0</div>
             <span class="badge badge-tier" id="playerMajorBadge"
               >{{ major }}</span
             >
@@ -95,11 +96,10 @@
           <div class="stats-row">
             <span>ATK: <b id="playerAtk">15</b></span>
             <span>SPD: <b id="playerSpd">100</b></span>
-            <div class="combo-badge" id="comboBadge">x0</div>
-          </div>
-          <div class="agi-row">
-            <span style="font-size: 10px; color: var(--text-muted)">AGI:</span>
-            <div id="agiPipsContainer" style="display: flex; gap: 2px"></div>
+            <div class="agi-row" style="margin: 0; padding: 0;">
+              <span style="font-size: 9px; color: var(--text-muted); font-weight: 700;">AGI:</span>
+              <div id="agiPipsContainer" style="display: flex; gap: 2px"></div>
+            </div>
           </div>
           <div
             id="playerStatusList"
@@ -838,6 +838,7 @@
   window.BATTLE_CONFIG = {
     major: "{{ major }}",
     realm: "{{ realm }}",
+    player_name: "{{ player_name or 'Student' }}",
   };
 </script>
 <script src="{{ url_for('static', filename='js/global.js') }}"></script>

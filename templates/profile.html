@@ -291,6 +291,15 @@ endblock %} {% block extra_css %}
 {% endblock %} {% block content %}
 <div class="profile-container">
   <div class="profile-top-nav">
+    <button
+      type="button"
+      class="btn-secondary"
+      id="btnProfileSettings"
+      data-action="open-settings"
+      style="font-size: 11px; padding: 6px 14px; letter-spacing: 0.5px"
+    >
+      ⚙️ SETTINGS
+    </button>
     <a
       href="/"
       class="btn-secondary"
@@ -306,15 +315,6 @@ endblock %} {% block extra_css %}
     >
       ◀ HOME ARENA
     </a>
-    <button
-      type="button"
-      class="btn-secondary"
-      id="btnProfileSettings"
-      data-action="open-settings"
-      style="font-size: 11px; padding: 6px 14px; letter-spacing: 0.5px"
-    >
-      ⚙️ SETTINGS
-    </button>
   </div>
 
   <div class="profile-hero-card">

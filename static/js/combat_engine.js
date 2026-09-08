@@ -200,15 +200,22 @@ class CombatEngine {
 
     this.notifyState();
 
+    const pacing = this.animationPacing || "full";
     if (this.player.currentAv <= this.enemy.currentAv) {
-      this.startPlayerTurn();
+      if (this.isSync || pacing === "off") {
+        this.startPlayerTurn();
+      } else {
+        setTimeout(() => {
+          this.startPlayerTurn();
+        }, pacing === "reduced" ? 250 : 550);
+      }
     } else {
-      if (this.isSync) {
+      if (this.isSync || pacing === "off") {
         this.executeEnemyTurn();
       } else {
         setTimeout(() => {
           this.executeEnemyTurn();
-        }, 700);
+        }, pacing === "reduced" ? 300 : 650);
       }
     }
   }
@@ -416,11 +423,20 @@ class CombatEngine {
       this.onDamageText(finalDamage, false, "enemy");
     }
 
+    const totalTime =
+      (this.currentProblem && this.currentProblem.timeLimit) || 30;
+    const rem =
+      this.remainingTurnSeconds !== undefined
+        ? this.remainingTurnSeconds
+        : totalTime;
+    const isLateSolve = rem < totalTime * 0.5;
+
     this.onPlayerSpellCast({
       equation: `${this.currentProblem.prompt} = ${this.currentProblem.correctAnswer}`,
       isCrit: evalResult.isFastSolve,
       damage: finalDamage,
       major: this.major,
+      isLateSolve: isLateSolve,
     });
 
     this.applyDamageTo(this.enemy, finalDamage);
@@ -430,8 +446,11 @@ class CombatEngine {
     this.playerActionCount++;
 
     const pacing = this.animationPacing || "full";
-    const postTurnDelay =
-      pacing === "off" ? 0 : pacing === "reduced" ? 200 : 500;
+    let postTurnDelay = 950;
+    if (isLateSolve) postTurnDelay = 1250;
+    if (evalResult.isFastSolve) postTurnDelay += 100;
+    if (pacing === "reduced") postTurnDelay = 450;
+    else if (pacing === "off") postTurnDelay = 0;
 
     if (this.isSync || postTurnDelay === 0) {
       this.finishPlayerTurn();
@@ -598,6 +617,22 @@ class CombatEngine {
       });
     }
 
+    let attackDuration = 880;
+    const isPhysicalRush =
+      this.enemy.assetKey &&
+      (this.enemy.assetKey.includes("jock") ||
+        this.enemy.assetKey.includes("slacker")) &&
+      (intent.attackStyle === "MELEE" ||
+        (intent.label && intent.label.toLowerCase().includes("tackle")));
+
+    if (spell.isBlunder && spell.blunderType !== "BACKFIRE") {
+      attackDuration = 1180;
+    } else if (isPhysicalRush) {
+      attackDuration = 820;
+    }
+    if (pacing === "reduced") attackDuration = 400;
+    else if (pacing === "off") attackDuration = 0;
+
     if (this.isSync || enemySpeechMs === 0) {
       this.resolveEnemyIntent(intent, spell);
       this.finishEnemyTurn();
@@ -605,12 +640,12 @@ class CombatEngine {
       setTimeout(() => {
         if (this.enemy && this.enemy.hp > 0 && this.player.hp > 0) {
           this.resolveEnemyIntent(intent, spell);
-          if (spellFlightMs === 0) {
+          if (attackDuration === 0) {
             this.finishEnemyTurn();
           } else {
             setTimeout(() => {
               this.finishEnemyTurn();
-            }, spellFlightMs);
+            }, attackDuration);
           }
         }
       }, enemySpeechMs);
@@ -736,7 +771,11 @@ class CombatEngine {
       isCrit: isEnemyCrit,
       label: intent.label,
       intentType: intent.type,
-      attackStyle: intent.attackStyle || (intent.label && intent.label.toLowerCase().includes("tackle") ? "MELEE" : "RANGED"),
+      attackStyle:
+        intent.attackStyle ||
+        (intent.label && intent.label.toLowerCase().includes("tackle")
+          ? "MELEE"
+          : "RANGED"),
       selfDamage: backfireSelfDamage,
     });
 

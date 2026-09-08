@@ -791,7 +791,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (dom.playerBubble) {
       dom.playerBubble.classList.remove("hidden");
       dom.playerBubble.classList.add("visible");
-      dom.playerBubble.textContent = "Cast!";
+      dom.playerBubble.textContent = spellData.isLateSolve ? "Chipped!" : "Cast!";
     }
 
     const pacing = combatEngine.animationPacing || "full";
@@ -838,7 +838,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       spawnSparkParticles(
         dom.enemyAvatarSlot || dom.enemyFighterPod,
-        spellData.isCrit ? 14 : 7,
+        spellData.isCrit ? 14 : (spellData.isLateSolve ? 4 : 7),
         spellData.major,
         spellData.isCrit,
       );
@@ -846,16 +846,22 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (pacing !== "off" && dom.spellLane) {
       const proj = document.createElement("div");
-      let courseClass = "spell-crammer";
-      if (spellData.major === "CS") courseClass = "spell-cs";
-      else if (spellData.major === "ENG") courseClass = "spell-eng";
-      else if (spellData.major === "ACCT") courseClass = "spell-acct";
-      else if (spellData.major === "PHYS") courseClass = "spell-phys";
-      else if (spellData.major === "MED") courseClass = "spell-med";
+      if (spellData.isLateSolve) {
+        proj.className = "spell-projectile spell-player-blunder";
+      } else {
+        let courseClass = "spell-crammer";
+        if (spellData.major === "CS") courseClass = "spell-cs";
+        else if (spellData.major === "ENG") courseClass = "spell-eng";
+        else if (spellData.major === "ACCT") courseClass = "spell-acct";
+        else if (spellData.major === "PHYS") courseClass = "spell-phys";
+        else if (spellData.major === "MED") courseClass = "spell-med";
 
-      proj.className = `spell-projectile ${courseClass} ${spellData.isCrit ? "crit" : ""}`;
+        proj.className = `spell-projectile ${courseClass} ${spellData.isCrit ? "crit" : ""}`;
+      }
       dom.spellLane.appendChild(proj);
-      const flightDuration = pacing === "reduced" ? 200 : 420;
+      const flightDuration = spellData.isLateSolve
+        ? (pacing === "reduced" ? 320 : 750)
+        : (pacing === "reduced" ? 200 : 420);
       setTimeout(() => {
         proj.remove();
         triggerImpactEffects();
@@ -1012,8 +1018,18 @@ document.addEventListener("DOMContentLoaded", () => {
           const proj = document.createElement("div");
           proj.className = "spell-projectile spell-enemy-blunder";
           dom.spellLane.appendChild(proj);
-          const flightDuration = pacing === "reduced" ? 220 : 650;
-          setTimeout(() => proj.remove(), flightDuration);
+          const flightDuration = pacing === "reduced" ? 320 : 750;
+          setTimeout(() => {
+            proj.remove();
+            if (dom.playerAvatarSlot) {
+              dom.playerAvatarSlot.classList.add("character-flinch-player");
+              setTimeout(() => {
+                if (dom.playerAvatarSlot) {
+                  dom.playerAvatarSlot.classList.remove("character-flinch-player");
+                }
+              }, 350);
+            }
+          }, flightDuration);
         }
       }
     } else {
@@ -1025,7 +1041,9 @@ document.addEventListener("DOMContentLoaded", () => {
             spellData.label.toLowerCase().includes("pass")));
 
       const isPhysicalRush = isJock && isMeleeAttack;
-      const animClass = isPhysicalRush ? "enemy-punch-dash" : "enemy-wand-swing";
+      const animClass = isPhysicalRush
+        ? "enemy-punch-dash"
+        : "enemy-wand-swing";
       const animDuration = isPhysicalRush ? 500 : 420;
 
       if (dom.enemyAvatarSlot) {
@@ -1038,23 +1056,66 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       const triggerEnemyImpact = () => {
+        const isBossOrMini =
+          spellData.tier === "BOSS" ||
+          spellData.tier === "MINIBOSS" ||
+          (combatEngine &&
+            combatEngine.currentEnemy &&
+            (combatEngine.currentEnemy.tier === "BOSS" ||
+              combatEngine.currentEnemy.tier === "MINIBOSS"));
+
         if (
           spellData.isCrit &&
-          dom.stageImpactFlash &&
           pacing !== "off" &&
           !document.body.classList.contains("vfx-off")
         ) {
-          dom.stageImpactFlash.classList.remove("active");
-          void dom.stageImpactFlash.offsetWidth;
-          dom.stageImpactFlash.classList.add("active");
-          setTimeout(() => {
-            if (dom.stageImpactFlash)
-              dom.stageImpactFlash.classList.remove("active");
-          }, 400);
+          if (dom.stageImpactFlash) {
+            dom.stageImpactFlash.classList.remove("active");
+            void dom.stageImpactFlash.offsetWidth;
+            dom.stageImpactFlash.classList.add("active");
+            setTimeout(() => {
+              if (dom.stageImpactFlash)
+                dom.stageImpactFlash.classList.remove("active");
+            }, 400);
+          }
+
+          if (isBossOrMini) {
+            if (dom.critShockwaveRing) {
+              dom.critShockwaveRing.classList.remove("active");
+              void dom.critShockwaveRing.offsetWidth;
+              dom.critShockwaveRing.classList.add("active");
+              setTimeout(() => {
+                if (dom.critShockwaveRing)
+                  dom.critShockwaveRing.classList.remove("active");
+              }, 600);
+            }
+            if (dom.container && pacing === "full") {
+              dom.container.classList.add("violent-screen-rumble");
+              setTimeout(() => {
+                if (dom.container) {
+                  dom.container.classList.remove("violent-screen-rumble");
+                }
+              }, 400);
+            }
+          } else {
+            if (dom.container && pacing === "full") {
+              dom.container.classList.add("shake-effect");
+              setTimeout(() => {
+                if (dom.container) {
+                  dom.container.classList.remove("shake-effect");
+                }
+              }, 320);
+            }
+          }
         }
+
+        const sparkCount = spellData.isCrit
+          ? (isBossOrMini ? 14 : 8)
+          : 6;
+
         spawnSparkParticles(
           dom.playerAvatarSlot || dom.playerFighterPod,
-          spellData.isCrit ? 12 : 6,
+          sparkCount,
           isPhysicalRush ? "GOLD" : "DARK",
           spellData.isCrit,
         );
@@ -1214,6 +1275,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (dom.intelPlayerName) {
       dom.intelPlayerName.textContent =
+        (window.BATTLE_CONFIG && window.BATTLE_CONFIG.player_name) ||
         player.name ||
         (dom.playerName ? dom.playerName.textContent : "Student");
     }
@@ -1319,6 +1381,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (dom.pausePlayerName) {
       dom.pausePlayerName.textContent =
+        (window.BATTLE_CONFIG && window.BATTLE_CONFIG.player_name) ||
         player.name ||
         (dom.playerName ? dom.playerName.textContent : "Student");
     }
@@ -2142,27 +2205,18 @@ document.addEventListener("DOMContentLoaded", () => {
           intelHideTimer = null;
         }
         dom.enemyIntelTooltip.classList.add("visible");
-        if (dom.enemyFighterPod) {
-          dom.enemyFighterPod.classList.add("intel-active");
-        }
       };
 
       const hideIntel = () => {
         if (intelHideTimer) clearTimeout(intelHideTimer);
         intelHideTimer = setTimeout(() => {
           dom.enemyIntelTooltip.classList.remove("visible");
-          if (dom.enemyFighterPod) {
-            dom.enemyFighterPod.classList.remove("intel-active");
-          }
           intelHideTimer = null;
         }, 250);
       };
 
       const targets = [
-        dom.enemyFighterPod,
         dom.enemyCard,
-        dom.enemyAvatarSlot,
-        dom.enemyIntentTag,
         dom.enemyIntelTooltip,
       ];
 
@@ -2182,26 +2236,18 @@ document.addEventListener("DOMContentLoaded", () => {
           playerIntelHideTimer = null;
         }
         dom.playerIntelTooltip.classList.add("visible");
-        if (dom.playerFighterPod) {
-          dom.playerFighterPod.classList.add("intel-active");
-        }
       };
 
       const hidePlayerIntel = () => {
         if (playerIntelHideTimer) clearTimeout(playerIntelHideTimer);
         playerIntelHideTimer = setTimeout(() => {
           dom.playerIntelTooltip.classList.remove("visible");
-          if (dom.playerFighterPod) {
-            dom.playerFighterPod.classList.remove("intel-active");
-          }
           playerIntelHideTimer = null;
         }, 250);
       };
 
       const playerTargets = [
-        dom.playerFighterPod,
         dom.playerCard,
-        dom.playerAvatarSlot,
         dom.playerIntelTooltip,
       ];
 

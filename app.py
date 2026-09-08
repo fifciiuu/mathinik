@@ -29,8 +29,10 @@ def battle():
         major = 'CRAMMER'
     if realm not in valid_realms:
         realm = 'OVERWORLD'
+    player = db_helper.get_or_create_player(session['player_id'], 'Student', major)
+    player_name = player.get('name', 'Student') if player else 'Student'
 
-    return render_template('battle.html', major=major, realm=realm)
+    return render_template('battle.html', major=major, realm=realm, player_name=player_name)
 
 @app.route('/api/run/record', methods=['POST'])
 def record_run():
