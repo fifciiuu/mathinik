@@ -127,6 +127,11 @@ document.addEventListener("DOMContentLoaded", () => {
     defeatFloorReached: document.getElementById("defeatFloorReached"),
     defeatMaxCombo: document.getElementById("defeatMaxCombo"),
     defeatFastSolves: document.getElementById("defeatFastSolves"),
+    defeatModalTitle: document.getElementById("defeatModalTitle"),
+    defeatModalSubtitle: document.getElementById("defeatModalSubtitle"),
+    defeatAccuracyRate: document.getElementById("defeatAccuracyRate"),
+    defeatTotalSolvesCount: document.getElementById("defeatTotalSolvesCount"),
+    defeatPerksContainer: document.getElementById("defeatPerksContainer"),
     btnRestartRun: document.getElementById("btnRestartRun"),
     scratchpadModal: document.getElementById("scratchpadModal"),
     scratchpadCanvas: document.getElementById("scratchpadCanvas"),
@@ -1638,8 +1643,45 @@ document.addEventListener("DOMContentLoaded", () => {
   function handleDefeatEvent(stats) {
     const roundVal = stats.round || stats.floor || 1;
     dom.defeatFloorReached.textContent = roundVal;
-    dom.defeatMaxCombo.textContent = stats.maxCombo;
-    dom.defeatFastSolves.textContent = stats.fastSolves;
+    dom.defeatMaxCombo.textContent = stats.maxCombo || 0;
+    dom.defeatFastSolves.textContent = stats.fastSolves || 0;
+
+    const totalSolves = stats.totalSolves || 0;
+    const fastSolves = stats.fastSolves || 0;
+    const fastRate =
+      totalSolves > 0 ? Math.round((fastSolves / totalSolves) * 100) : 0;
+    if (dom.defeatAccuracyRate) {
+      dom.defeatAccuracyRate.textContent = `${fastRate}%`;
+    }
+    if (dom.defeatTotalSolvesCount) {
+      dom.defeatTotalSolvesCount.textContent = `${totalSolves} problems solved`;
+    }
+
+    if (dom.defeatPerksContainer) {
+      dom.defeatPerksContainer.innerHTML = "";
+      const owned =
+        (combatEngine &&
+          combatEngine.player &&
+          combatEngine.player.ownedPerks) ||
+        [];
+      if (owned.length === 0) {
+        dom.defeatPerksContainer.innerHTML =
+          '<span style="font-size: 11px; color: var(--text-dim)">No perks drafted</span>';
+      } else {
+        const catalog =
+          typeof PERKS_CATALOG !== "undefined" ? PERKS_CATALOG : {};
+        owned.forEach((pid) => {
+          const perk = catalog[pid] || { name: pid, tier: "COMMON" };
+          const chip = document.createElement("span");
+          const tier = (perk.tier || "COMMON").toLowerCase();
+          chip.className = `badge badge-${tier}`;
+          chip.style.fontSize = "10px";
+          chip.style.padding = "3px 8px";
+          chip.textContent = perk.name;
+          dom.defeatPerksContainer.appendChild(chip);
+        });
+      }
+    }
 
     openModal(dom.defeatModal);
 
@@ -1653,6 +1695,7 @@ document.addEventListener("DOMContentLoaded", () => {
         max_combo: stats.maxCombo,
         fast_solves: stats.fastSolves,
         total_solves: stats.totalSolves,
+        outcome: "DEFEAT",
       }),
     }).catch(() => {});
   }
@@ -1758,6 +1801,38 @@ document.addEventListener("DOMContentLoaded", () => {
       dom.btnPauseResume.addEventListener("click", () => {
         sfx.playKeyClick();
         startResumeCountdown();
+      });
+    }
+
+    if (dom.btnPauseForfeit) {
+      dom.btnPauseForfeit.addEventListener("click", (e) => {
+        e.preventDefault();
+        sfx.playKeyClick();
+        dom.btnPauseForfeit.textContent = "SAVING...";
+        dom.btnPauseForfeit.style.pointerEvents = "none";
+        dom.btnPauseForfeit.style.opacity = "0.6";
+
+        const roundVal = combatEngine.floor || 1;
+        const payload = {
+          realm: config.realm,
+          round_reached: roundVal,
+          floor_reached: roundVal,
+          max_combo: combatEngine.player.maxCombo || 0,
+          fast_solves: combatEngine.player.fastSolvesCount || 0,
+          total_solves: combatEngine.player.totalSolvesCount || 0,
+          outcome: "FORFEIT",
+        };
+
+        const redirectUrl = dom.btnPauseForfeit.getAttribute("href") || "/";
+        fetch("/api/run/record", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        })
+          .catch(() => {})
+          .finally(() => {
+            window.location.href = redirectUrl;
+          });
       });
     }
 

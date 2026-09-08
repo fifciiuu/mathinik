@@ -208,6 +208,23 @@ class GeometryFactory {
       wandShaftColor = "#64748b";
       headAccessory = `<line x1="48" y1="12" x2="48" y2="6" stroke="#38bdf8" stroke-width="2" /><circle cx="48" cy="5" r="2.5" fill="#38bdf8" />`;
       faceDetails = `<rect x="38" y="27" width="20" height="6" rx="2" fill="#0284c7" /><line x1="41" y1="30" x2="55" y2="30" stroke="#38bdf8" stroke-width="2" />`;
+    } else if (characterKey.includes("gauss")) {
+      hairColor = "#e2e8f0";
+      outfitColor = "#1e1b4b";
+      outfitAccent = "#facc15";
+      wandTipColor = "#818cf8";
+      wandShaftColor = "#4338ca";
+      headAccessory = `<circle cx="48" cy="18" r="10" stroke="#facc15" stroke-width="1.5" fill="none" opacity="0.8" />`;
+      faceDetails += `<line x1="41" y1="31" x2="55" y2="31" stroke="#312e81" stroke-width="1" />`;
+    } else if (characterKey.includes("lovelace")) {
+      skinTone = "#fce7f3";
+      hairColor = "#581c87";
+      outfitColor = "#3b0764";
+      outfitAccent = "#34d399";
+      wandTipColor = "#a855f7";
+      wandShaftColor = "#701a75";
+      headAccessory = `<path d="M 38 18 Q 48 10 58 18 Q 48 14 38 18 Z" fill="#c084fc" /><circle cx="48" cy="13" r="2.5" fill="#34d399" />`;
+      faceDetails += `<circle cx="43" cy="30" r="2" stroke="#34d399" stroke-width="0.8" fill="none" /><circle cx="53" cy="30" r="2" stroke="#34d399" stroke-width="0.8" fill="none" />`;
     } else {
       hairColor = "#334155";
       outfitColor = "#1e1b4b";

@@ -61,6 +61,10 @@ def record_run():
     if not (0 <= total_solves <= 500):
         return jsonify({'error': 'total_solves out of allowed bounds'}), 400
 
+    outcome = str(data.get('outcome', 'DEFEAT')).upper()
+    if outcome not in ['DEFEAT', 'FORFEIT', 'VICTORY']:
+        outcome = 'DEFEAT'
+
     run_id = f"run_{uuid.uuid4().hex[:12]}"
     db_helper.save_run_record(
         run_id=run_id,
@@ -69,7 +73,8 @@ def record_run():
         round_reached=round_reached,
         max_combo=max_combo,
         fast_solves=fast_solves,
-        total_solves=total_solves
+        total_solves=total_solves,
+        outcome=outcome
     )
 
     return jsonify({'success': True, 'run_id': run_id})

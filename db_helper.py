@@ -31,6 +31,9 @@ def init_db():
             cursor.execute("ALTER TABLE run_history ADD COLUMN round_reached INTEGER NOT NULL DEFAULT 1")
             cursor.execute("UPDATE run_history SET round_reached = floor_reached")
             conn.commit()
+        if 'outcome' not in run_cols:
+            cursor.execute("ALTER TABLE run_history ADD COLUMN outcome TEXT DEFAULT 'DEFEAT'")
+            conn.commit()
     finally:
         conn.close()
 
@@ -72,27 +75,29 @@ def get_or_create_player(player_id, name='Student', major='CRAMMER'):
     finally:
         conn.close()
 
-def save_run_record(run_id, player_id, realm, round_reached, max_combo, fast_solves, total_solves):
+def save_run_record(run_id, player_id, realm, round_reached, max_combo, fast_solves, total_solves, outcome='DEFEAT'):
     conn = get_connection()
     try:
         cursor = conn.cursor()
         cursor.execute("PRAGMA table_info(run_history)")
         cols = [r[1] for r in cursor.fetchall()]
-        if 'floor_reached' in cols and 'round_reached' in cols:
-            cursor.execute(
-                "INSERT INTO run_history (id, player_id, realm, round_reached, floor_reached, max_combo, fast_solves, total_solves) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                (run_id, player_id, realm, round_reached, round_reached, max_combo, fast_solves, total_solves)
-            )
-        elif 'round_reached' in cols:
-            cursor.execute(
-                "INSERT INTO run_history (id, player_id, realm, round_reached, max_combo, fast_solves, total_solves) VALUES (?, ?, ?, ?, ?, ?, ?)",
-                (run_id, player_id, realm, round_reached, max_combo, fast_solves, total_solves)
-            )
-        else:
-            cursor.execute(
-                "INSERT INTO run_history (id, player_id, realm, floor_reached, max_combo, fast_solves, total_solves) VALUES (?, ?, ?, ?, ?, ?, ?)",
-                (run_id, player_id, realm, round_reached, max_combo, fast_solves, total_solves)
-            )
+        
+        insert_fields = ['id', 'player_id', 'realm', 'max_combo', 'fast_solves', 'total_solves']
+        insert_values = [run_id, player_id, realm, max_combo, fast_solves, total_solves]
+        
+        if 'round_reached' in cols:
+            insert_fields.append('round_reached')
+            insert_values.append(round_reached)
+        if 'floor_reached' in cols:
+            insert_fields.append('floor_reached')
+            insert_values.append(round_reached)
+        if 'outcome' in cols:
+            insert_fields.append('outcome')
+            insert_values.append(outcome)
+            
+        placeholders = ', '.join(['?'] * len(insert_fields))
+        field_str = ', '.join(insert_fields)
+        cursor.execute(f"INSERT INTO run_history ({field_str}) VALUES ({placeholders})", tuple(insert_values))
 
         cursor.execute("PRAGMA table_info(players)")
         pcols = [r[1] for r in cursor.fetchall()]
@@ -122,8 +127,13 @@ def get_player_stats(player_id):
         cursor = conn.cursor()
         cursor.execute("SELECT * FROM players WHERE id = ?", (player_id,))
         player = cursor.fetchone()
-        cursor.execute("SELECT * FROM run_history WHERE player_id = ? ORDER BY ended_at DESC LIMIT 5", (player_id,))
-        runs = [dict(r) for r in cursor.fetchall()]
+        cursor.execute("SELECT * FROM run_history WHERE player_id = ? ORDER BY ended_at DESC LIMIT 10", (player_id,))
+        runs = []
+        for r in cursor.fetchall():
+            run_d = dict(r)
+            if not run_d.get('outcome'):
+                run_d['outcome'] = 'DEFEAT'
+            runs.append(run_d)
         p_dict = dict(player) if player else None
         if p_dict:
             if 'highest_round' in p_dict:

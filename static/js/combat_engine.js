@@ -1048,6 +1048,8 @@ class CombatEngine {
   selectEnemyForFloor(floor, realm) {
     if (floor === 10)
       return realm === "NETHERCORE" ? "boss_tesla" : "boss_newton";
+    if (floor === 15)
+      return realm === "NETHERCORE" ? "boss_lovelace" : "boss_gauss";
     if (floor === 20)
       return realm === "NETHERCORE" ? "boss_turing" : "boss_einstein";
     if (floor === 5) return "pop_quiz_terror";
@@ -1055,11 +1057,21 @@ class CombatEngine {
       return realm === "NETHERCORE" ? "thesis_panelist" : "department_chair";
 
     if (realm === "NETHERCORE") {
-      const netherList = ["robot_ta", "stressed_crammer", "thesis_panelist"];
+      const netherList = [
+        "robot_ta",
+        "stressed_crammer",
+        "thesis_panelist",
+        "department_chair",
+      ];
       return netherList[(floor - 1) % netherList.length];
     }
 
-    const overList = ["slacker_jock", "stressed_crammer", "honor_gatekeeper"];
+    const overList = [
+      "slacker_jock",
+      "stressed_crammer",
+      "honor_gatekeeper",
+      "pop_quiz_terror",
+    ];
     return overList[(floor - 1) % overList.length];
   }
 

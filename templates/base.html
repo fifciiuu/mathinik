@@ -183,85 +183,85 @@
             "
             >Animation Pacing</label
           >
-        <div class="settings-option-grid" id="animPacingOptions">
-          <button type="button" class="setting-card active" data-value="full">
-            <div class="setting-title">FULL</div>
-            <div class="setting-desc">
-              Cinematic typewriter (0.7s), 1.5s enemy equation speech, full
-              spell trajectory
-            </div>
-          </button>
-          <button type="button" class="setting-card" data-value="reduced">
-            <div class="setting-title">REDUCED</div>
-            <div class="setting-desc">
-              Snappy typewriter (0.2s), 0.5s enemy speech, quick spell flash
-            </div>
-          </button>
-          <button type="button" class="setting-card" data-value="off">
-            <div class="setting-title">OFF</div>
-            <div class="setting-desc">
-              Instant text reveal, instant enemy action, zero delays for
-              speedrunners
-            </div>
-          </button>
+          <div class="settings-option-grid" id="animPacingOptions">
+            <button type="button" class="setting-card active" data-value="full">
+              <div class="setting-title">FULL</div>
+              <div class="setting-desc">
+                Cinematic typewriter (0.7s), 1.5s enemy equation speech, full
+                spell trajectory
+              </div>
+            </button>
+            <button type="button" class="setting-card" data-value="reduced">
+              <div class="setting-title">REDUCED</div>
+              <div class="setting-desc">
+                Snappy typewriter (0.2s), 0.5s enemy speech, quick spell flash
+              </div>
+            </button>
+            <button type="button" class="setting-card" data-value="off">
+              <div class="setting-title">OFF</div>
+              <div class="setting-desc">
+                Instant text reveal, instant enemy action, zero delays for
+                speedrunners
+              </div>
+            </button>
+          </div>
         </div>
-      </div>
 
-      <div
-        style="
-          margin-bottom: 16px;
-          padding-top: 12px;
-          border-top: 1px solid var(--border-subtle);
-        "
-      >
-        <label
-          style="
-            display: block;
-            font-size: 11px;
-            color: var(--text-muted);
-            margin-bottom: 8px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-          "
-          >Visual Effects</label
-        >
         <div
-          class="settings-option-grid"
-          id="vfxOptions"
-          style="margin-bottom: 10px"
+          style="
+            margin-bottom: 16px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border-subtle);
+          "
         >
-          <button type="button" class="setting-card active" data-value="full">
-            <div class="setting-title">FULL</div>
-            <div class="setting-desc">
-              Improved animations, flashier spell trails, radiant gradients
-            </div>
-          </button>
-          <button type="button" class="setting-card" data-value="reduced">
-            <div class="setting-title">REDUCED</div>
-            <div class="setting-desc">
-              Polished standard animations, balanced subtle glows
-            </div>
-          </button>
-          <button type="button" class="setting-card" data-value="off">
-            <div class="setting-title">OFF</div>
-            <div class="setting-desc">
-              Clean minimalist combat, zero particle bursts or glows
-            </div>
-          </button>
-        </div>
-        <div style="display: flex; gap: 8px">
-          <button
-            type="button"
-            class="btn-secondary"
-            id="btnSettingsVignette"
-            style="flex: 1; font-size: 11px; padding: 8px"
+          <label
+            style="
+              display: block;
+              font-size: 11px;
+              color: var(--text-muted);
+              margin-bottom: 8px;
+              text-transform: uppercase;
+              letter-spacing: 0.5px;
+            "
+            >Visual Effects</label
           >
-            VIGNETTE: ON
-          </button>
+          <div
+            class="settings-option-grid"
+            id="vfxOptions"
+            style="margin-bottom: 10px"
+          >
+            <button type="button" class="setting-card active" data-value="full">
+              <div class="setting-title">FULL</div>
+              <div class="setting-desc">
+                Improved animations, flashier spell trails, radiant gradients
+              </div>
+            </button>
+            <button type="button" class="setting-card" data-value="reduced">
+              <div class="setting-title">REDUCED</div>
+              <div class="setting-desc">
+                Polished standard animations, balanced subtle glows
+              </div>
+            </button>
+            <button type="button" class="setting-card" data-value="off">
+              <div class="setting-title">OFF</div>
+              <div class="setting-desc">
+                Clean minimalist combat, zero particle bursts or glows
+              </div>
+            </button>
+          </div>
+          <div style="display: flex; gap: 8px">
+            <button
+              type="button"
+              class="btn-secondary"
+              id="btnSettingsVignette"
+              style="flex: 1; font-size: 11px; padding: 8px"
+            >
+              VIGNETTE: ON
+            </button>
+          </div>
         </div>
       </div>
     </div>
-  </div>
 
     <script src="{{ url_for('static', filename='js/audio/sfx_synth.js') }}"></script>
     <script src="{{ url_for('static', filename='js/settings_manager.js') }}"></script>
@@ -284,8 +284,17 @@
           window.addEventListener("click", startCalmBgm, { once: true });
 
           document.addEventListener("click", (e) => {
-            const el = e.target.closest("button, a, .setting-card, .major-card, .realm-card");
-            if (el && window.settingsManager && window.settingsManager.sfx && !window.settingsManager.masterMuted && !window.settingsManager.sfxMuted && window.settingsManager.sfx.playKeyClick) {
+            const el = e.target.closest(
+              "button, a, .setting-card, .major-card, .realm-card",
+            );
+            if (
+              el &&
+              window.settingsManager &&
+              window.settingsManager.sfx &&
+              !window.settingsManager.masterMuted &&
+              !window.settingsManager.sfxMuted &&
+              window.settingsManager.sfx.playKeyClick
+            ) {
               window.settingsManager.sfx.playKeyClick();
             }
           });

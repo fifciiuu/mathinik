@@ -278,47 +278,70 @@
 </div>
 
 <div class="modal-backdrop" id="defeatModal">
-  <div class="modal-content" style="text-align: center">
-    <h2 style="font-size: 24px; color: var(--accent-rose); margin-bottom: 8px">
+  <div class="modal-content" style="text-align: center; max-width: 480px">
+    <h2
+      style="font-size: 24px; color: var(--accent-rose); margin-bottom: 8px"
+      id="defeatModalTitle"
+    >
       ACADEMIC PROBATION
     </h2>
-    <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px">
+    <p
+      style="font-size: 13px; color: var(--text-muted); margin-bottom: 18px"
+      id="defeatModalSubtitle"
+    >
       You ran out of stamina before clearing the finals.
     </p>
+
     <div
       style="
-        display: flex;
-        justify-content: space-around;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
         background: var(--bg-card);
-        padding: 14px;
+        padding: 12px 8px;
         border-radius: 8px;
-        margin-bottom: 20px;
+        margin-bottom: 16px;
+        border: 1px solid var(--border-subtle);
       "
     >
       <div>
         <div
-          style="font-size: 20px; font-weight: bold; color: var(--accent-cyan)"
+          style="font-size: 18px; font-weight: bold; color: var(--accent-cyan)"
           id="defeatFloorReached"
         >
           1
         </div>
-        <div style="font-size: 10px; color: var(--text-muted)">
-          Round Reached
+        <div
+          style="
+            font-size: 9px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+          "
+        >
+          Round
         </div>
       </div>
       <div>
         <div
-          style="font-size: 20px; font-weight: bold; color: var(--accent-gold)"
+          style="font-size: 18px; font-weight: bold; color: var(--accent-gold)"
           id="defeatMaxCombo"
         >
           0
         </div>
-        <div style="font-size: 10px; color: var(--text-muted)">Max Combo</div>
+        <div
+          style="
+            font-size: 9px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+          "
+        >
+          Max Combo
+        </div>
       </div>
       <div>
         <div
           style="
-            font-size: 20px;
+            font-size: 18px;
             font-weight: bold;
             color: var(--accent-emerald);
           "
@@ -326,9 +349,76 @@
         >
           0
         </div>
-        <div style="font-size: 10px; color: var(--text-muted)">Fast Solves</div>
+        <div
+          style="
+            font-size: 9px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+          "
+        >
+          Fast Solves
+        </div>
+      </div>
+      <div>
+        <div
+          style="font-size: 18px; font-weight: bold; color: #a855f7"
+          id="defeatAccuracyRate"
+        >
+          0%
+        </div>
+        <div
+          style="
+            font-size: 9px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+          "
+        >
+          Fast Rate
+        </div>
       </div>
     </div>
+
+    <div
+      id="defeatPerksSection"
+      style="
+        margin-bottom: 20px;
+        text-align: left;
+        background: rgba(15, 23, 42, 0.6);
+        padding: 10px 12px;
+        border-radius: 8px;
+        border: 1px solid var(--border-subtle);
+      "
+    >
+      <div
+        style="
+          font-size: 10px;
+          color: var(--text-muted);
+          text-transform: uppercase;
+          letter-spacing: 0.8px;
+          margin-bottom: 8px;
+          display: flex;
+          justify-content: space-between;
+        "
+      >
+        <span>ACQUIRED SYLLABUS PERKS</span>
+        <span id="defeatTotalSolvesCount">0 problems solved</span>
+      </div>
+      <div
+        id="defeatPerksContainer"
+        style="
+          display: flex;
+          flex-wrap: wrap;
+          gap: 6px;
+          min-height: 24px;
+          align-items: center;
+        "
+      >
+        <span style="font-size: 11px; color: var(--text-dim)"
+          >No perks drafted</span
+        >
+      </div>
+    </div>
+
     <div style="display: flex; justify-content: center; gap: 12px">
       <button class="btn-primary" id="btnRestartRun">RETAKE EXAM</button>
       <a

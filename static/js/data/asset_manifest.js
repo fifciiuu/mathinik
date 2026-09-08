@@ -197,6 +197,32 @@ const ASSET_MANIFEST = {
       name: "Albert Einstein",
       src: null,
     },
+    boss_gauss: {
+      mode: "geometric",
+      shape: "hexagon",
+      palette: {
+        primary: "#4f46e5",
+        secondary: "#312e81",
+        accent: "#facc15",
+        glow: "rgba(79, 70, 229, 0.6)",
+      },
+      emblem: "COMPASS",
+      name: "Carl Friedrich Gauss",
+      src: null,
+    },
+    boss_lovelace: {
+      mode: "geometric",
+      shape: "diamond",
+      palette: {
+        primary: "#7c3aed",
+        secondary: "#4c1d95",
+        accent: "#34d399",
+        glow: "rgba(124, 58, 237, 0.6)",
+      },
+      emblem: "TERMINAL",
+      name: "Countess Ada Lovelace",
+      src: null,
+    },
   },
   perks: {
     common_atk: {

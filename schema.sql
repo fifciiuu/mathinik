@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS run_history (
     max_combo INTEGER NOT NULL,
     fast_solves INTEGER NOT NULL,
     total_solves INTEGER NOT NULL,
+    outcome TEXT DEFAULT 'DEFEAT',
     ended_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY(player_id) REFERENCES players(id)
 );
