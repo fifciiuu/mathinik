@@ -693,7 +693,73 @@ class SfxSynth {
     osc.stop(t + 0.012);
   }
 
-  scheduleBgmStep(step, targetTime) {
+  scheduleCalmBgmStep(step, targetTime) {
+    if (!this.ctx || !this.bgmGain) return;
+
+    const bassNotes = [
+      130.81, 130.81, 196.0, 130.81,
+      123.47, 123.47, 146.83, 98.0,
+      110.0, 110.0, 164.81, 110.0,
+      87.31, 87.31, 98.0, 123.47,
+    ];
+
+    const leadNotes = [
+      329.63, 392.0, 523.25, 659.25,
+      293.66, 392.0, 493.88, 587.33,
+      261.63, 329.63, 440.0, 523.25,
+      440.0, 523.25, 493.88, 392.0,
+    ];
+
+    const idx = step % 16;
+    const noteDuration = 0.17;
+
+    const bFreq = bassNotes[idx];
+    if (bFreq > 0) {
+      const bOsc = this.ctx.createOscillator();
+      const bGain = this.ctx.createGain();
+      bOsc.type = "sine";
+      bOsc.frequency.setValueAtTime(bFreq, targetTime);
+      bGain.gain.setValueAtTime(0.22, targetTime);
+      bGain.gain.exponentialRampToValueAtTime(0.001, targetTime + noteDuration);
+      bOsc.connect(bGain);
+      bGain.connect(this.bgmGain);
+      bOsc.start(targetTime);
+      bOsc.stop(targetTime + noteDuration);
+    }
+
+    const lFreq = leadNotes[idx];
+    if (lFreq > 0) {
+      const lOsc = this.ctx.createOscillator();
+      const lGain = this.ctx.createGain();
+      lOsc.type = "triangle";
+      lOsc.frequency.setValueAtTime(lFreq, targetTime);
+      lGain.gain.setValueAtTime(0.11, targetTime);
+      lGain.gain.exponentialRampToValueAtTime(
+        0.001,
+        targetTime + noteDuration * 0.9,
+      );
+      lOsc.connect(lGain);
+      lGain.connect(this.bgmGain);
+      lOsc.start(targetTime);
+      lOsc.stop(targetTime + noteDuration * 0.9);
+    }
+
+    if (idx % 4 === 2) {
+      const tOsc = this.ctx.createOscillator();
+      const tGain = this.ctx.createGain();
+      tOsc.type = "triangle";
+      tOsc.frequency.setValueAtTime(900, targetTime);
+      tOsc.frequency.exponentialRampToValueAtTime(200, targetTime + 0.025);
+      tGain.gain.setValueAtTime(0.04, targetTime);
+      tGain.gain.exponentialRampToValueAtTime(0.001, targetTime + 0.03);
+      tOsc.connect(tGain);
+      tGain.connect(this.bgmGain);
+      tOsc.start(targetTime);
+      tOsc.stop(targetTime + 0.03);
+    }
+  }
+
+  scheduleBattleBgmStep(step, targetTime) {
     if (!this.ctx || !this.bgmGain) return;
 
     const bassNotes = [
@@ -734,7 +800,10 @@ class SfxSynth {
       lOsc.type = "square";
       lOsc.frequency.setValueAtTime(lFreq, targetTime);
       lGain.gain.setValueAtTime(0.12, targetTime);
-      lGain.gain.exponentialRampToValueAtTime(0.001, targetTime + noteDuration * 0.9);
+      lGain.gain.exponentialRampToValueAtTime(
+        0.001,
+        targetTime + noteDuration * 0.9,
+      );
       lOsc.connect(lGain);
       lGain.connect(this.bgmGain);
       lOsc.start(targetTime);
@@ -768,10 +837,18 @@ class SfxSynth {
     }
   }
 
+  scheduleBgmStep(step, targetTime) {
+    if (this.bgmMode === "calm") {
+      this.scheduleCalmBgmStep(step, targetTime);
+    } else {
+      this.scheduleBattleBgmStep(step, targetTime);
+    }
+  }
+
   scheduleNextNotes() {
     if (!this.isBgmPlaying || !this.ctx || !this.bgmGain) return;
     const horizon = this.ctx.currentTime + 0.15;
-    const stepDuration = 0.125;
+    const stepDuration = this.bgmMode === "calm" ? 0.185 : 0.125;
 
     while (this.nextNoteTime < horizon) {
       this.scheduleBgmStep(this.bgmStep, this.nextNoteTime);
@@ -780,12 +857,24 @@ class SfxSynth {
     }
   }
 
-  startBgm() {
-    if (this.isBgmPlaying) return;
+  startBgm(mode = "battle") {
     this.ensureReady();
     if (!this.ctx || !this.bgmGain) return;
 
+    if (this.isBgmPlaying && this.bgmMode === mode) {
+      return;
+    }
+
+    if (this.isBgmPlaying && this.bgmMode !== mode) {
+      this.bgmMode = mode;
+      this.bgmStep = 0;
+      this.nextNoteTime = this.ctx.currentTime + 0.04;
+      return;
+    }
+
+    this.bgmMode = mode;
     this.isBgmPlaying = true;
+    this.bgmStep = 0;
     this.nextNoteTime = this.ctx.currentTime + 0.04;
     this.scheduleNextNotes();
 

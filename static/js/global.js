@@ -778,7 +778,11 @@ document.addEventListener("DOMContentLoaded", () => {
       }, 750);
     }
 
-    if (isCatastrophic && dom.playerFighterPod && !document.body.classList.contains("vfx-off")) {
+    if (
+      isCatastrophic &&
+      dom.playerFighterPod &&
+      !document.body.classList.contains("vfx-off")
+    ) {
       const poof = document.createElement("div");
       poof.className = "wand-backfire-poof";
       dom.playerFighterPod.appendChild(poof);
@@ -834,7 +838,10 @@ document.addEventListener("DOMContentLoaded", () => {
           }
         }
 
-        if (dom.enemyAvatarSlot && !document.body.classList.contains("vfx-off")) {
+        if (
+          dom.enemyAvatarSlot &&
+          !document.body.classList.contains("vfx-off")
+        ) {
           const poof = document.createElement("div");
           poof.className = "wand-backfire-poof";
           dom.enemyAvatarSlot.appendChild(poof);
@@ -1719,7 +1726,7 @@ document.addEventListener("DOMContentLoaded", () => {
             dom.countdownOverlay.classList.add("hidden");
           }
           if (sfx) {
-            sfx.startBgm();
+            sfx.startBgm("battle");
           }
           combatEngine.resumeCombat();
           if (dom.answerInput && !dom.answerInput.disabled) {
@@ -1921,9 +1928,15 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     }
 
+    if (sfx) {
+      sfx.ensureReady();
+      sfx.startBgm("battle");
+    }
+
     const startAudioOnInteraction = () => {
       if (sfx) {
-        sfx.startBgm();
+        sfx.ensureReady();
+        sfx.startBgm("battle");
       }
       window.removeEventListener("pointerdown", startAudioOnInteraction);
       window.removeEventListener("keydown", startAudioOnInteraction);

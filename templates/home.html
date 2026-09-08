@@ -497,6 +497,7 @@ Roguelike{% endblock %} {% block extra_css %}
       type="button"
       class="btn-secondary"
       id="btnHomeSettings"
+      data-action="open-settings"
       style="font-size: 11px; padding: 6px 14px; letter-spacing: 0.5px"
     >
       SETTINGS
@@ -854,12 +855,18 @@ Roguelike{% endblock %} {% block extra_css %}
   if (btnHomeSettings) {
     btnHomeSettings.addEventListener("click", () => {
       if (window.settingsManager) {
-        window.settingsManager.openModal();
+        window.settingsManager.open();
       }
     });
   }
 
   document.getElementById("btnLaunch").addEventListener("click", () => {
+    if (window.settingsManager && window.settingsManager.sfx) {
+      window.settingsManager.sfx.ensureReady();
+      if (window.settingsManager.sfx.playKeyClick) {
+        window.settingsManager.sfx.playKeyClick();
+      }
+    }
     window.location.href = `/battle?major=${selectedMajor}&realm=${selectedRealm}`;
   });
 </script>

@@ -34,24 +34,40 @@ class SettingsManager {
       10,
     );
 
-    if (isNaN(this.masterVolume) || this.masterVolume < 0 || this.masterVolume > 100) {
+    if (
+      isNaN(this.masterVolume) ||
+      this.masterVolume < 0 ||
+      this.masterVolume > 100
+    ) {
       this.masterVolume = 70;
     }
-    if (isNaN(this.preMuteMaster) || this.preMuteMaster < 0 || this.preMuteMaster > 100) {
+    if (
+      isNaN(this.preMuteMaster) ||
+      this.preMuteMaster < 0 ||
+      this.preMuteMaster > 100
+    ) {
       this.preMuteMaster = 70;
     }
 
     if (isNaN(this.bgmVolume) || this.bgmVolume < 0 || this.bgmVolume > 100) {
       this.bgmVolume = 60;
     }
-    if (isNaN(this.preMuteBgm) || this.preMuteBgm < 0 || this.preMuteBgm > 100) {
+    if (
+      isNaN(this.preMuteBgm) ||
+      this.preMuteBgm < 0 ||
+      this.preMuteBgm > 100
+    ) {
       this.preMuteBgm = 60;
     }
 
     if (isNaN(this.sfxVolume) || this.sfxVolume < 0 || this.sfxVolume > 100) {
       this.sfxVolume = 80;
     }
-    if (isNaN(this.preMuteSfx) || this.preMuteSfx < 0 || this.preMuteSfx > 100) {
+    if (
+      isNaN(this.preMuteSfx) ||
+      this.preMuteSfx < 0 ||
+      this.preMuteSfx > 100
+    ) {
       this.preMuteSfx = 80;
     }
 
@@ -293,16 +309,25 @@ class SettingsManager {
     this.masterMuteBtns.forEach((btn) => {
       btn.addEventListener("click", () => {
         this.masterMuted = !this.masterMuted;
-        localStorage.setItem("mathinik_master_muted", this.masterMuted.toString());
+        localStorage.setItem(
+          "mathinik_master_muted",
+          this.masterMuted.toString(),
+        );
 
         if (this.masterMuted) {
           if (this.masterVolume > 0) {
             this.preMuteMaster = this.masterVolume;
-            localStorage.setItem("mathinik_master_premute", this.preMuteMaster.toString());
+            localStorage.setItem(
+              "mathinik_master_premute",
+              this.preMuteMaster.toString(),
+            );
           }
         } else {
           this.masterVolume = this.preMuteMaster > 0 ? this.preMuteMaster : 70;
-          localStorage.setItem("mathinik_master_volume", this.masterVolume.toString());
+          localStorage.setItem(
+            "mathinik_master_volume",
+            this.masterVolume.toString(),
+          );
         }
 
         if (this.sfx) {
@@ -354,11 +379,17 @@ class SettingsManager {
         if (this.bgmMuted) {
           if (this.bgmVolume > 0) {
             this.preMuteBgm = this.bgmVolume;
-            localStorage.setItem("mathinik_bgm_premute", this.preMuteBgm.toString());
+            localStorage.setItem(
+              "mathinik_bgm_premute",
+              this.preMuteBgm.toString(),
+            );
           }
         } else {
           this.bgmVolume = this.preMuteBgm > 0 ? this.preMuteBgm : 60;
-          localStorage.setItem("mathinik_bgm_volume", this.bgmVolume.toString());
+          localStorage.setItem(
+            "mathinik_bgm_volume",
+            this.bgmVolume.toString(),
+          );
         }
 
         if (this.sfx && typeof this.sfx.setBgmMuted === "function") {
@@ -410,11 +441,17 @@ class SettingsManager {
         if (this.sfxMuted) {
           if (this.sfxVolume > 0) {
             this.preMuteSfx = this.sfxVolume;
-            localStorage.setItem("mathinik_sfx_premute", this.preMuteSfx.toString());
+            localStorage.setItem(
+              "mathinik_sfx_premute",
+              this.preMuteSfx.toString(),
+            );
           }
         } else {
           this.sfxVolume = this.preMuteSfx > 0 ? this.preMuteSfx : 80;
-          localStorage.setItem("mathinik_sfx_volume", this.sfxVolume.toString());
+          localStorage.setItem(
+            "mathinik_sfx_volume",
+            this.sfxVolume.toString(),
+          );
         }
 
         if (this.sfx && typeof this.sfx.setSfxMuted === "function") {
@@ -435,7 +472,12 @@ class SettingsManager {
         localStorage.setItem("mathinik_vignette", this.vignette);
         this.applyBodyClasses();
         this.syncDom();
-        if (this.sfx && !this.masterMuted && !this.sfxMuted && this.sfx.playKeyClick) {
+        if (
+          this.sfx &&
+          !this.masterMuted &&
+          !this.sfxMuted &&
+          this.sfx.playKeyClick
+        ) {
           this.sfx.playKeyClick();
         }
         this.emitChange();
@@ -450,7 +492,12 @@ class SettingsManager {
           localStorage.setItem("mathinik_anim_pacing", chosen);
           this.applyBodyClasses();
           this.syncDom();
-          if (this.sfx && !this.masterMuted && !this.sfxMuted && this.sfx.playKeyClick) {
+          if (
+            this.sfx &&
+            !this.masterMuted &&
+            !this.sfxMuted &&
+            this.sfx.playKeyClick
+          ) {
             this.sfx.playKeyClick();
           }
           this.emitChange();
@@ -466,7 +513,12 @@ class SettingsManager {
           localStorage.setItem("mathinik_vfx", chosen);
           this.applyBodyClasses();
           this.syncDom();
-          if (this.sfx && !this.masterMuted && !this.sfxMuted && this.sfx.playKeyClick) {
+          if (
+            this.sfx &&
+            !this.masterMuted &&
+            !this.sfxMuted &&
+            this.sfx.playKeyClick
+          ) {
             this.sfx.playKeyClick();
           }
           this.emitChange();
@@ -557,7 +609,12 @@ class SettingsManager {
       this.syncDom();
       this.modalEl.classList.remove("closing");
       this.modalEl.classList.add("active");
-      if (this.sfx && !this.masterMuted && !this.sfxMuted && this.sfx.playKeyClick) {
+      if (
+        this.sfx &&
+        !this.masterMuted &&
+        !this.sfxMuted &&
+        this.sfx.playKeyClick
+      ) {
         this.sfx.playKeyClick();
       }
     }
@@ -575,6 +632,14 @@ class SettingsManager {
         answerInput.focus();
       }
     }
+  }
+
+  openModal() {
+    this.open();
+  }
+
+  closeModal() {
+    this.close();
   }
 }
 
