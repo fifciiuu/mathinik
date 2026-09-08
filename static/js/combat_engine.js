@@ -736,6 +736,7 @@ class CombatEngine {
       isCrit: isEnemyCrit,
       label: intent.label,
       intentType: intent.type,
+      attackStyle: intent.attackStyle || (intent.label && intent.label.toLowerCase().includes("tackle") ? "MELEE" : "RANGED"),
       selfDamage: backfireSelfDamage,
     });
 

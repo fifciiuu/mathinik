@@ -12,14 +12,16 @@ const ENEMIES_CATALOG = {
       {
         type: "ATTACK",
         value: 14,
-        label: "Heavy Pass",
-        desc: "Deals 14 physical damage",
+        label: "Varsity Tackle",
+        desc: "Charges forward in an aggressive physical tackle for 14 damage",
+        attackStyle: "MELEE",
       },
       {
         type: "ATTACK",
         value: 18,
-        label: "Slam Dunk",
-        desc: "Deals 18 blunt damage",
+        label: "Homework Burner",
+        desc: "Hurls a dark fireball projectile from his wand for 18 damage",
+        attackStyle: "RANGED",
       },
       {
         type: "SHIELD",

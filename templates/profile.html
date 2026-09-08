@@ -1,7 +1,5 @@
-{% extends "base.html" %}
-{% block title %}MATHINIK - Student Academic Dossier{% endblock %}
-
-{% block extra_css %}
+{% extends "base.html" %} {% block title %}MATHINIK - Student Academic Dossier{%
+endblock %} {% block extra_css %}
 <style>
   .profile-container {
     max-width: 960px;
@@ -21,7 +19,11 @@
   }
 
   .profile-hero-card {
-    background: linear-gradient(135deg, rgba(15, 23, 42, 0.95) 0%, rgba(30, 41, 59, 0.85) 100%);
+    background: linear-gradient(
+      135deg,
+      rgba(15, 23, 42, 0.95) 0%,
+      rgba(30, 41, 59, 0.85) 100%
+    );
     border: 1px solid var(--border-subtle);
     border-top: 3px solid var(--accent-cyan);
     border-radius: 14px;
@@ -29,7 +31,9 @@
     display: flex;
     gap: 24px;
     align-items: center;
-    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.4), 0 0 20px rgba(56, 189, 248, 0.15);
+    box-shadow:
+      0 16px 36px rgba(0, 0, 0, 0.4),
+      0 0 20px rgba(56, 189, 248, 0.15);
   }
 
   .profile-avatar-box {
@@ -133,7 +137,9 @@
     display: flex;
     flex-direction: column;
     gap: 4px;
-    transition: transform 0.15s ease, border-color 0.15s ease;
+    transition:
+      transform 0.15s ease,
+      border-color 0.15s ease;
   }
 
   .stat-card:hover {
@@ -282,15 +288,21 @@
     border: 1px solid rgba(16, 185, 129, 0.35);
   }
 </style>
-{% endblock %}
-
-{% block content %}
+{% endblock %} {% block content %}
 <div class="profile-container">
   <div class="profile-top-nav">
     <a
       href="/"
       class="btn-secondary"
-      style="font-size: 11px; padding: 6px 14px; letter-spacing: 0.5px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px"
+      style="
+        font-size: 11px;
+        padding: 6px 14px;
+        letter-spacing: 0.5px;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      "
     >
       ◀ HOME ARENA
     </a>
@@ -307,19 +319,16 @@
 
   <div class="profile-hero-card">
     <div class="profile-avatar-box" id="profileAvatar">
-      {% set m = stats.player.major if stats.player else 'CRAMMER' %}
-      {% if m == 'CS' %}💻
-      {% elif m == 'ENG' %}⚙️
-      {% elif m == 'ACCT' %}📊
-      {% elif m == 'PHYS' %}⚛️
-      {% elif m == 'MED' %}🧬
-      {% else %}📖
-      {% endif %}
+      {% set m = stats.player.major if stats.player else 'CRAMMER' %} {% if m ==
+      'CS' %}💻 {% elif m == 'ENG' %}⚙️ {% elif m == 'ACCT' %}📊 {% elif m ==
+      'PHYS' %}⚛️ {% elif m == 'MED' %}🧬 {% else %}📖 {% endif %}
     </div>
 
     <div class="profile-info">
       <div class="profile-name-row">
-        <span class="profile-name-text" id="profileNameDisplay">{{ stats.player.name if stats.player else 'Student' }}</span>
+        <span class="profile-name-text" id="profileNameDisplay"
+          >{{ stats.player.name if stats.player else 'Student' }}</span
+        >
         <button
           type="button"
           class="btn-secondary"
@@ -356,9 +365,21 @@
       </div>
 
       <div class="profile-meta-row">
-        <span>ID: <span class="meta-tag">{{ stats.player.id if stats.player else 'N/A' }}</span></span>
-        <span>MAJOR: <span class="badge badge-tier">{{ stats.player.major if stats.player else 'CRAMMER' }}</span></span>
-        <span>STATUS: <span class="badge badge-realm">ACTIVE CANDIDATE</span></span>
+        <span
+          >ID:
+          <span class="meta-tag"
+            >{{ stats.player.id if stats.player else 'N/A' }}</span
+          ></span
+        >
+        <span
+          >MAJOR:
+          <span class="badge badge-tier"
+            >{{ stats.player.major if stats.player else 'CRAMMER' }}</span
+          ></span
+        >
+        <span
+          >STATUS: <span class="badge badge-realm">ACTIVE CANDIDATE</span></span
+        >
       </div>
     </div>
   </div>
@@ -374,7 +395,9 @@
     <div class="analytics-grid">
       <div class="stat-card">
         <div class="stat-card-val" style="color: var(--accent-cyan)">
-          {{ stats.player.highest_round if stats.player and stats.player.highest_round else (stats.player.highest_floor if stats.player else 1) }}
+          {{ stats.player.highest_round if stats.player and
+          stats.player.highest_round else (stats.player.highest_floor if
+          stats.player else 1) }}
         </div>
         <div class="stat-card-lbl">Highest Round Conquered</div>
       </div>
@@ -430,33 +453,53 @@
     </div>
   </div>
 
-  {% set total_records = (stats.career.victory_count or 0) + (stats.career.forfeit_count or 0) + (stats.career.defeat_count or 0) %}
-  {% if total_records > 0 %}
+  {% set total_records = (stats.career.victory_count or 0) +
+  (stats.career.forfeit_count or 0) + (stats.career.defeat_count or 0) %} {% if
+  total_records > 0 %}
   <div class="outcome-bar-card">
-    <div style="display: flex; justify-content: space-between; align-items: center">
-      <span style="font-size: 12px; font-weight: 700; color: #ffffff">EXAM OUTCOME RATIO</span>
-      <span style="font-size: 11px; color: var(--text-muted)">{{ total_records }} Total Attempts</span>
+    <div
+      style="display: flex; justify-content: space-between; align-items: center"
+    >
+      <span style="font-size: 12px; font-weight: 700; color: #ffffff"
+        >EXAM OUTCOME RATIO</span
+      >
+      <span style="font-size: 11px; color: var(--text-muted)"
+        >{{ total_records }} Total Attempts</span
+      >
     </div>
     <div class="outcome-bar-track">
-      {% set vic_pct = ((stats.career.victory_count or 0) / total_records * 100)|round(1) %}
-      {% set for_pct = ((stats.career.forfeit_count or 0) / total_records * 100)|round(1) %}
-      {% set def_pct = (100 - vic_pct - for_pct)|round(1) %}
+      {% set vic_pct = ((stats.career.victory_count or 0) / total_records *
+      100)|round(1) %} {% set for_pct = ((stats.career.forfeit_count or 0) /
+      total_records * 100)|round(1) %} {% set def_pct = (100 - vic_pct -
+      for_pct)|round(1) %}
       <div class="outcome-seg-victory" style="width: {{ vic_pct }}%"></div>
       <div class="outcome-seg-forfeit" style="width: {{ for_pct }}%"></div>
       <div class="outcome-seg-defeat" style="width: {{ def_pct }}%"></div>
     </div>
     <div class="outcome-legend">
       <div class="outcome-legend-item">
-        <span class="legend-dot" style="background: var(--accent-emerald)"></span>
-        <span>Victories: <b>{{ stats.career.victory_count or 0 }}</b> ({{ vic_pct }}%)</span>
+        <span
+          class="legend-dot"
+          style="background: var(--accent-emerald)"
+        ></span>
+        <span
+          >Victories: <b>{{ stats.career.victory_count or 0 }}</b> ({{ vic_pct
+          }}%)</span
+        >
       </div>
       <div class="outcome-legend-item">
         <span class="legend-dot" style="background: var(--accent-gold)"></span>
-        <span>Withdrawals: <b>{{ stats.career.forfeit_count or 0 }}</b> ({{ for_pct }}%)</span>
+        <span
+          >Withdrawals: <b>{{ stats.career.forfeit_count or 0 }}</b> ({{ for_pct
+          }}%)</span
+        >
       </div>
       <div class="outcome-legend-item">
         <span class="legend-dot" style="background: var(--accent-rose)"></span>
-        <span>Probations: <b>{{ stats.career.defeat_count or 0 }}</b> ({{ def_pct }}%)</span>
+        <span
+          >Probations: <b>{{ stats.career.defeat_count or 0 }}</b> ({{ def_pct
+          }}%)</span
+        >
       </div>
     </div>
   </div>
@@ -491,7 +534,8 @@
             >
           </span>
           <span style="font-weight: 700; color: var(--accent-cyan)">
-            Round {{ r.round_reached if r.round_reached else (r.floor_reached if r.floor_reached else 1) }}
+            Round {{ r.round_reached if r.round_reached else (r.floor_reached if
+            r.floor_reached else 1) }}
           </span>
           <span>
             <span
@@ -501,25 +545,32 @@
               {{ r.outcome or 'DEFEAT' }}
             </span>
           </span>
-          <span style="color: var(--accent-gold); font-weight: 600">x{{ r.max_combo }}</span>
+          <span style="color: var(--accent-gold); font-weight: 600"
+            >x{{ r.max_combo }}</span
+          >
           <span style="color: var(--accent-emerald)">{{ r.fast_solves }}</span>
           <span style="color: var(--text-main)">{{ r.total_solves }}</span>
-          <span style="color: var(--text-muted); font-size: 11px">{{ r.ended_at }}</span>
+          <span style="color: var(--text-muted); font-size: 11px"
+            >{{ r.ended_at }}</span
+          >
         </div>
         {% endfor %}
       </div>
       {% else %}
       <div class="transcript-empty-state">
         <span>No examination records found for this student.</span>
-        <a href="/" class="btn-submit" style="text-decoration: none; padding: 8px 18px; font-size: 12px">COMMENCE FIRST EXAM</a>
+        <a
+          href="/"
+          class="btn-submit"
+          style="text-decoration: none; padding: 8px 18px; font-size: 12px"
+          >COMMENCE FIRST EXAM</a
+        >
       </div>
       {% endif %}
     </div>
   </div>
 </div>
-{% endblock %}
-
-{% block scripts %}
+{% endblock %} {% block scripts %}
 <script>
   const btnEditName = document.getElementById("btnEditName");
   const nameEditForm = document.getElementById("nameEditForm");
@@ -554,7 +605,7 @@
         const res = await fetch("/api/profile/update", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name: newName })
+          body: JSON.stringify({ name: newName }),
         });
         if (res.ok) {
           const data = await res.json();
@@ -562,8 +613,7 @@
             profileNameDisplay.textContent = data.player.name;
           }
         }
-      } catch (err) {
-      }
+      } catch (err) {}
       nameEditForm.style.display = "none";
       profileNameDisplay.style.display = "inline";
       btnEditName.style.display = "inline-flex";

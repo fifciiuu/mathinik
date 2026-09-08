@@ -254,7 +254,7 @@ class GeometryFactory {
     const flipClose = isPlayer ? "" : `</g>`;
 
     return `
-      <svg width="${width}" height="${height}" viewBox="0 0 100 135" class="humanoid-fighter-svg" xmlns="http://www.w3.org/2000/svg">
+      <svg width="${width}" height="${height}" viewBox="-16 0 132 142" style="overflow: visible;" class="humanoid-fighter-svg" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <radialGradient id="${wandGlowId}" cx="50%" cy="50%" r="50%">
             <stop offset="0%" stop-color="${wandTipColor}" stop-opacity="1" />

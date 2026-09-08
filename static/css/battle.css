@@ -720,7 +720,7 @@ body:has(#battleContainer) {
 
 .combat-log-container {
   padding: 4px 12px;
-  height: clamp(80px, 12vh, 100px);
+  height: clamp(90px, 14vh, 115px);
   overflow-y: auto;
   display: flex;
   flex-direction: column-reverse;
@@ -973,8 +973,8 @@ body:has(#battleContainer) {
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
-  min-height: clamp(330px, 44vh, 375px);
-  height: clamp(330px, 44vh, 375px);
+  min-height: clamp(380px, 49vh, 425px);
+  height: clamp(380px, 49vh, 425px);
   position: relative;
   overflow: hidden;
   box-shadow:
@@ -1201,6 +1201,11 @@ body:has(#battleContainer) {
   animation: fighterBob 2.4s ease-in-out infinite alternate;
   position: relative;
   transition: transform 0.2s ease;
+  overflow: visible;
+}
+
+.humanoid-fighter-svg {
+  overflow: visible;
 }
 
 .fighter-pod.enemy-pod .fighter-avatar-wrapper {
@@ -1244,7 +1249,7 @@ body:has(#battleContainer) {
   );
   border: 1px solid var(--border-subtle);
   border-radius: 8px;
-  padding: 6px 10px;
+  padding: 7px 10px;
   width: 100%;
   display: flex;
   flex-direction: column;
@@ -1253,7 +1258,7 @@ body:has(#battleContainer) {
     0 6px 18px rgba(0, 0, 0, 0.7),
     inset 0 1px 0 rgba(255, 255, 255, 0.08);
   backdrop-filter: blur(6px);
-  min-height: 98px;
+  min-height: 104px;
   height: auto;
   box-sizing: border-box;
   justify-content: space-between;
@@ -1280,43 +1285,46 @@ body:has(#battleContainer) {
 }
 
 .fighter-pod.player-pod.intel-active,
-.fighter-pod.player-pod:hover,
+.fighter-pod.player-pod:has(.fighter-stat-plate.player-plate:hover),
 .fighter-pod.player-pod:has(.player-intel-tooltip:hover),
 .fighter-pod.player-pod:has(.player-intel-tooltip.visible) {
   z-index: 60 !important;
 }
 
-.fighter-pod.enemy-pod:hover {
-  z-index: var(--z-overlay);
+.fighter-pod.enemy-pod:has(.fighter-stat-plate.enemy-plate:hover),
+.fighter-pod.enemy-pod:has(.enemy-intel-tooltip:hover),
+.fighter-pod.enemy-pod:has(.enemy-intel-tooltip.visible),
+.fighter-pod.enemy-pod.intel-active {
+  z-index: var(--z-overlay) !important;
 }
 
 .enemy-intel-tooltip {
   position: absolute;
-  bottom: 8px;
-  right: calc(100% + 14px);
-  width: 280px;
-  max-width: 280px;
-  max-height: calc(100% - 16px);
+  bottom: 0;
+  right: calc(100% + 10px);
+  width: clamp(210px, 22vw, 235px);
+  max-width: 235px;
+  max-height: 270px;
   overflow-y: auto !important;
   overflow-x: hidden !important;
   box-sizing: border-box;
   background: rgba(15, 23, 42, 0.96);
   border: 1px solid rgba(244, 63, 94, 0.4);
   box-shadow:
-    0 12px 28px -4px rgba(0, 0, 0, 0.75),
-    0 0 16px rgba(244, 63, 94, 0.2);
+    0 8px 24px -4px rgba(0, 0, 0, 0.75),
+    0 0 14px rgba(244, 63, 94, 0.2);
   backdrop-filter: blur(10px);
   border-radius: 8px;
-  padding: 12px;
+  padding: 8px 10px;
   z-index: var(--z-overlay);
   pointer-events: none;
   opacity: 0;
-  transform: translateY(8px) scale(0.96);
+  transform: translateY(6px) scale(0.96);
   scrollbar-width: thin;
   scrollbar-color: #881337 #080c16;
   transition:
-    opacity 0.25s ease,
-    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    opacity 0.2s ease,
+    transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .enemy-intel-tooltip * {
@@ -1325,21 +1333,9 @@ body:has(#battleContainer) {
   word-break: break-word;
 }
 
-.enemy-intel-tooltip::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  right: -20px;
-  width: 24px;
-  height: 100%;
-  pointer-events: auto;
-}
-
 .enemy-intel-tooltip.visible,
 .enemy-intel-tooltip:hover,
 .enemy-pod.intel-active .enemy-intel-tooltip,
-.enemy-pod:hover .enemy-intel-tooltip,
-.enemy-avatar-wrapper:hover ~ .enemy-intel-tooltip,
 .fighter-stat-plate.enemy-plate:hover ~ .enemy-intel-tooltip {
   opacity: 1 !important;
   pointer-events: auto !important;
@@ -1503,31 +1499,31 @@ body:has(#battleContainer) {
 
 .player-intel-tooltip {
   position: absolute;
-  bottom: 8px;
-  left: calc(100% + 14px);
-  width: 285px;
-  max-width: 285px;
-  max-height: calc(100% - 16px);
+  bottom: 0;
+  left: calc(100% + 10px);
+  width: clamp(210px, 22vw, 235px);
+  max-width: 235px;
+  max-height: 270px;
   overflow-y: auto !important;
   overflow-x: hidden !important;
   box-sizing: border-box;
   background: rgba(15, 23, 42, 0.96);
   border: 1px solid rgba(56, 189, 248, 0.4);
   box-shadow:
-    0 12px 28px -4px rgba(0, 0, 0, 0.75),
-    0 0 16px rgba(56, 189, 248, 0.2);
+    0 8px 24px -4px rgba(0, 0, 0, 0.75),
+    0 0 14px rgba(56, 189, 248, 0.2);
   backdrop-filter: blur(10px);
   border-radius: 8px;
-  padding: 12px;
+  padding: 8px 10px;
   z-index: 100 !important;
   pointer-events: none;
   opacity: 0;
-  transform: translateY(8px) scale(0.96);
+  transform: translateY(6px) scale(0.96);
   scrollbar-width: thin;
   scrollbar-color: #0284c7 #080c16;
   transition:
-    opacity 0.25s ease,
-    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    opacity 0.2s ease,
+    transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .player-intel-tooltip * {
@@ -1536,21 +1532,9 @@ body:has(#battleContainer) {
   word-break: break-word;
 }
 
-.player-intel-tooltip::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: -20px;
-  width: 24px;
-  height: 100%;
-  pointer-events: auto;
-}
-
 .player-intel-tooltip.visible,
 .player-intel-tooltip:hover,
 .player-pod.intel-active .player-intel-tooltip,
-.player-pod:hover .player-intel-tooltip,
-.player-pod .fighter-avatar-wrapper:hover ~ .player-intel-tooltip,
 .fighter-stat-plate.player-plate:hover ~ .player-intel-tooltip {
   opacity: 1 !important;
   pointer-events: auto !important;
@@ -1764,7 +1748,7 @@ body:has(#battleContainer) {
   align-items: center;
   justify-content: space-between;
   height: 100%;
-  min-height: 290px;
+  min-height: 345px;
   z-index: var(--z-content);
   position: relative;
   max-width: 460px;
@@ -1772,7 +1756,7 @@ body:has(#battleContainer) {
 
 .spell-lane {
   width: 100%;
-  height: 50px;
+  height: 60px;
   position: relative;
   pointer-events: none;
   overflow: visible;
@@ -3422,26 +3406,48 @@ body.vignette-disabled .screen-vignette {
 .countdown-number {
   font-size: 96px;
   font-weight: 900;
-  color: var(--accent-gold);
+  color: #ffffff;
   text-shadow:
-    0 0 30px rgba(250, 204, 21, 0.9),
-    0 0 60px rgba(250, 204, 21, 0.5);
-  animation: countdownPulseAnim 0.9s ease-out infinite;
+    0 0 30px rgba(255, 255, 255, 0.95),
+    0 0 60px rgba(56, 189, 248, 0.6);
+  animation: countdownPulseAnim 0.85s ease-out forwards;
   letter-spacing: 2px;
+}
+
+.countdown-number.countdown-go {
+  animation: countdownGoBurst 0.9s ease-out forwards !important;
 }
 
 @keyframes countdownPulseAnim {
   0% {
-    transform: scale(0.65);
+    transform: scale(0.7);
     opacity: 0.2;
   }
-  40% {
-    transform: scale(1.15);
+  35% {
+    transform: scale(1.08);
     opacity: 1;
   }
   100% {
     transform: scale(1);
-    opacity: 0.9;
+    opacity: 0.95;
+  }
+}
+
+@keyframes countdownGoBurst {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.4;
+  }
+  30% {
+    transform: scale(1.2);
+    opacity: 1;
+    text-shadow:
+      0 0 40px rgba(255, 255, 255, 1),
+      0 0 80px rgba(56, 189, 248, 0.85);
+  }
+  100% {
+    transform: scale(1.28);
+    opacity: 0;
   }
 }
 
@@ -3552,7 +3558,6 @@ body.vfx-off .problem-display {
 body.vfx-off .screen-shake {
   animation: none !important;
 }
-
 
 .crit-shockwave-ring {
   position: absolute;

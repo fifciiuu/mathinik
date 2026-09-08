@@ -1017,8 +1017,17 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       }
     } else {
-      const animClass = isJock ? "enemy-punch-dash" : "enemy-wand-swing";
-      const animDuration = isJock ? 500 : 420;
+      const isMeleeAttack =
+        spellData.attackStyle === "MELEE" ||
+        (spellData.label &&
+          (spellData.label.toLowerCase().includes("tackle") ||
+            spellData.label.toLowerCase().includes("slam") ||
+            spellData.label.toLowerCase().includes("pass")));
+
+      const isPhysicalRush = isJock && isMeleeAttack;
+      const animClass = isPhysicalRush ? "enemy-punch-dash" : "enemy-wand-swing";
+      const animDuration = isPhysicalRush ? 500 : 420;
+
       if (dom.enemyAvatarSlot) {
         dom.enemyAvatarSlot.classList.add(animClass);
         setTimeout(() => {
@@ -1027,6 +1036,7 @@ document.addEventListener("DOMContentLoaded", () => {
           }
         }, animDuration);
       }
+
       const triggerEnemyImpact = () => {
         if (
           spellData.isCrit &&
@@ -1045,32 +1055,9 @@ document.addEventListener("DOMContentLoaded", () => {
         spawnSparkParticles(
           dom.playerAvatarSlot || dom.playerFighterPod,
           spellData.isCrit ? 12 : 6,
-          "DARK",
+          isPhysicalRush ? "GOLD" : "DARK",
           spellData.isCrit,
         );
-      };
-
-      if (pacing !== "off" && dom.spellLane) {
-        const proj = document.createElement("div");
-        proj.className = `spell-projectile spell-enemy-dark ${spellData.isCrit ? "crit" : ""}`;
-        dom.spellLane.appendChild(proj);
-        const flightDuration = pacing === "reduced" ? 200 : 450;
-        setTimeout(() => {
-          proj.remove();
-          triggerEnemyImpact();
-          if (dom.playerAvatarSlot) {
-            dom.playerAvatarSlot.classList.add("character-flinch-player");
-            setTimeout(() => {
-              if (dom.playerAvatarSlot) {
-                dom.playerAvatarSlot.classList.remove(
-                  "character-flinch-player",
-                );
-              }
-            }, 350);
-          }
-        }, flightDuration);
-      } else {
-        triggerEnemyImpact();
         if (dom.playerAvatarSlot) {
           dom.playerAvatarSlot.classList.add("character-flinch-player");
           setTimeout(() => {
@@ -1078,6 +1065,26 @@ document.addEventListener("DOMContentLoaded", () => {
               dom.playerAvatarSlot.classList.remove("character-flinch-player");
             }
           }, 350);
+        }
+      };
+
+      if (isPhysicalRush) {
+        const impactDelay = pacing === "reduced" ? 180 : 340;
+        setTimeout(() => {
+          triggerEnemyImpact();
+        }, impactDelay);
+      } else {
+        if (pacing !== "off" && dom.spellLane) {
+          const proj = document.createElement("div");
+          proj.className = `spell-projectile spell-enemy-dark ${spellData.isCrit ? "crit" : ""}`;
+          dom.spellLane.appendChild(proj);
+          const flightDuration = pacing === "reduced" ? 200 : 450;
+          setTimeout(() => {
+            proj.remove();
+            triggerEnemyImpact();
+          }, flightDuration);
+        } else {
+          triggerEnemyImpact();
         }
       }
     }
@@ -1795,16 +1802,33 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function showRunEndSummary(stats, outcome) {
-    const roundVal = stats.round || stats.floor || (combatEngine ? combatEngine.floor : 1);
-    const maxCombo = stats.maxCombo !== undefined ? stats.maxCombo : (combatEngine ? combatEngine.player.maxCombo : 0);
-    const fastSolves = stats.fastSolves !== undefined ? stats.fastSolves : (combatEngine ? combatEngine.player.fastSolvesCount : 0);
-    const totalSolves = stats.totalSolves !== undefined ? stats.totalSolves : (combatEngine ? combatEngine.player.totalSolvesCount : 0);
+    const roundVal =
+      stats.round || stats.floor || (combatEngine ? combatEngine.floor : 1);
+    const maxCombo =
+      stats.maxCombo !== undefined
+        ? stats.maxCombo
+        : combatEngine
+          ? combatEngine.player.maxCombo
+          : 0;
+    const fastSolves =
+      stats.fastSolves !== undefined
+        ? stats.fastSolves
+        : combatEngine
+          ? combatEngine.player.fastSolvesCount
+          : 0;
+    const totalSolves =
+      stats.totalSolves !== undefined
+        ? stats.totalSolves
+        : combatEngine
+          ? combatEngine.player.totalSolvesCount
+          : 0;
 
     if (dom.defeatFloorReached) dom.defeatFloorReached.textContent = roundVal;
     if (dom.defeatMaxCombo) dom.defeatMaxCombo.textContent = maxCombo;
     if (dom.defeatFastSolves) dom.defeatFastSolves.textContent = fastSolves;
 
-    const fastRate = totalSolves > 0 ? Math.round((fastSolves / totalSolves) * 100) : 0;
+    const fastRate =
+      totalSolves > 0 ? Math.round((fastSolves / totalSolves) * 100) : 0;
     if (dom.defeatAccuracyRate) {
       dom.defeatAccuracyRate.textContent = `${fastRate}%`;
     }
@@ -1818,7 +1842,8 @@ document.addEventListener("DOMContentLoaded", () => {
         dom.defeatModalTitle.style.color = "var(--accent-gold)";
       }
       if (dom.defeatModalSubtitle) {
-        dom.defeatModalSubtitle.textContent = "You have formally withdrawn from this examination session. Your performance has been logged to your academic transcript.";
+        dom.defeatModalSubtitle.textContent =
+          "You have formally withdrawn from this examination session. Your performance has been logged to your academic transcript.";
       }
     } else {
       if (dom.defeatModalTitle) {
@@ -1826,7 +1851,8 @@ document.addEventListener("DOMContentLoaded", () => {
         dom.defeatModalTitle.style.color = "var(--accent-rose)";
       }
       if (dom.defeatModalSubtitle) {
-        dom.defeatModalSubtitle.textContent = "You ran out of stamina before clearing the finals. Review syllabus and attempt examination again.";
+        dom.defeatModalSubtitle.textContent =
+          "You ran out of stamina before clearing the finals. Review syllabus and attempt examination again.";
       }
     }
 
@@ -1913,6 +1939,7 @@ document.addEventListener("DOMContentLoaded", () => {
       let count = 3;
       if (dom.countdownOverlay && dom.countdownNumber) {
         dom.countdownOverlay.classList.remove("hidden");
+        dom.countdownNumber.classList.remove("countdown-go");
         dom.countdownNumber.textContent = count;
         dom.countdownNumber.style.animation = "none";
         void dom.countdownNumber.offsetWidth;
@@ -1924,6 +1951,7 @@ document.addEventListener("DOMContentLoaded", () => {
         count--;
         if (count > 0) {
           if (dom.countdownNumber) {
+            dom.countdownNumber.classList.remove("countdown-go");
             dom.countdownNumber.textContent = count;
             dom.countdownNumber.style.animation = "none";
             void dom.countdownNumber.offsetWidth;
@@ -1932,6 +1960,7 @@ document.addEventListener("DOMContentLoaded", () => {
           sfx.playKeyClick();
         } else if (count === 0) {
           if (dom.countdownNumber) {
+            dom.countdownNumber.classList.add("countdown-go");
             dom.countdownNumber.textContent = "GO!";
             dom.countdownNumber.style.animation = "none";
             void dom.countdownNumber.offsetWidth;
@@ -1944,6 +1973,9 @@ document.addEventListener("DOMContentLoaded", () => {
           isCountingDown = false;
           if (dom.countdownOverlay) {
             dom.countdownOverlay.classList.add("hidden");
+          }
+          if (dom.countdownNumber) {
+            dom.countdownNumber.classList.remove("countdown-go");
           }
           if (sfx) {
             sfx.startBgm("battle");
@@ -1995,9 +2027,18 @@ document.addEventListener("DOMContentLoaded", () => {
         showRunEndSummary(
           {
             round: combatEngine ? combatEngine.floor : 1,
-            maxCombo: combatEngine && combatEngine.player ? combatEngine.player.maxCombo : 0,
-            fastSolves: combatEngine && combatEngine.player ? combatEngine.player.fastSolvesCount : 0,
-            totalSolves: combatEngine && combatEngine.player ? combatEngine.player.totalSolvesCount : 0,
+            maxCombo:
+              combatEngine && combatEngine.player
+                ? combatEngine.player.maxCombo
+                : 0,
+            fastSolves:
+              combatEngine && combatEngine.player
+                ? combatEngine.player.fastSolvesCount
+                : 0,
+            totalSolves:
+              combatEngine && combatEngine.player
+                ? combatEngine.player.totalSolvesCount
+                : 0,
           },
           "FORFEIT",
         );

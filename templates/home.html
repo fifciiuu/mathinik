@@ -1,70 +1,115 @@
-{% extends "base.html" %} {% block title %}MATHINIK - Tactical Academic
-Roguelike{% endblock %} {% block extra_css %}
+{% extends "base.html" %}
+{% block title %}MATHINIK - Tactical Academic Roguelike{% endblock %}
+{% block extra_css %}
 <style>
   .home-container {
-    max-width: 1040px;
-    margin: 28px auto 48px;
+    max-width: 1060px;
+    margin: 20px auto 44px;
     padding: 0 20px;
     position: relative;
     z-index: var(--z-content);
     display: flex;
     flex-direction: column;
-    gap: 28px;
+    gap: 24px;
   }
 
   .home-top-nav {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 12px;
   }
 
-  .brand-badge {
+  .nav-action-btn {
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-main);
     font-size: 11px;
-    letter-spacing: 1.5px;
-    color: var(--accent-cyan);
-    background: rgba(56, 189, 248, 0.08);
-    border: 1px solid rgba(56, 189, 248, 0.25);
-    padding: 4px 12px;
-    border-radius: 20px;
-    display: flex;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    padding: 7px 14px;
+    border-radius: 8px;
+    display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 7px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
   }
 
-  .brand-dot {
-    width: 6px;
-    height: 6px;
-    background: var(--accent-cyan);
+  .nav-action-btn:hover {
+    border-color: var(--accent-cyan);
+    color: var(--accent-cyan);
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.2);
+    transform: translateY(-1px);
+  }
+
+  .candidate-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 14px;
+    border-radius: 20px;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    font-size: 11px;
+    letter-spacing: 0.6px;
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.12);
+  }
+
+  .pulse-beacon {
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
-    box-shadow: 0 0 6px var(--accent-cyan);
-    animation: pulseDot 2s infinite;
+    background: var(--accent-cyan);
+    box-shadow: 0 0 8px var(--accent-cyan);
+    animation: beaconPulse 2s infinite ease-in-out;
   }
 
-  @keyframes pulseDot {
-    0%,
-    100% {
+  @keyframes beaconPulse {
+    0%, 100% {
       opacity: 1;
       transform: scale(1);
     }
     50% {
-      opacity: 0.4;
-      transform: scale(0.8);
+      opacity: 0.35;
+      transform: scale(0.75);
     }
+  }
+
+  .candidate-tag {
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .candidate-name {
+    color: #ffffff;
+    font-weight: 800;
+  }
+
+  .candidate-badge {
+    background: rgba(56, 189, 248, 0.15);
+    color: var(--accent-cyan);
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 800;
+    border: 1px solid rgba(56, 189, 248, 0.3);
   }
 
   .home-hero {
     position: relative;
     text-align: center;
-    padding: 36px 20px 24px;
+    padding: 34px 24px 26px;
     border-radius: 16px;
     background: radial-gradient(
-      ellipse at 50% 30%,
-      rgba(56, 189, 248, 0.12) 0%,
-      rgba(19, 27, 46, 0.6) 70%,
-      transparent 100%
+      ellipse at 50% 25%,
+      rgba(56, 189, 248, 0.14) 0%,
+      rgba(15, 23, 42, 0.85) 65%,
+      rgba(10, 15, 29, 0.95) 100%
     );
-    border: 1px solid rgba(56, 189, 248, 0.18);
-    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(56, 189, 248, 0.22);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5), 0 0 30px rgba(56, 189, 248, 0.1);
     overflow: hidden;
   }
 
@@ -72,8 +117,8 @@ Roguelike{% endblock %} {% block extra_css %}
     position: absolute;
     inset: 0;
     pointer-events: none;
-    opacity: 0.06;
-    font-size: 24px;
+    opacity: 0.05;
+    font-size: 26px;
     font-weight: bold;
     display: grid;
     grid-template-columns: repeat(6, 1fr);
@@ -83,9 +128,9 @@ Roguelike{% endblock %} {% block extra_css %}
   }
 
   .title-logo {
-    font-size: 56px;
+    font-size: 54px;
     font-weight: 900;
-    letter-spacing: 5px;
+    letter-spacing: 6px;
     background: linear-gradient(
       135deg,
       #ffffff 0%,
@@ -95,17 +140,17 @@ Roguelike{% endblock %} {% block extra_css %}
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
-    filter: drop-shadow(0 0 24px rgba(56, 189, 248, 0.4));
+    filter: drop-shadow(0 0 26px rgba(56, 189, 248, 0.4));
     margin-bottom: 6px;
   }
 
   .hero-tagline {
-    font-size: 13px;
-    letter-spacing: 2px;
+    font-size: 12px;
+    letter-spacing: 2.5px;
     text-transform: uppercase;
     color: var(--text-muted);
     margin-bottom: 18px;
-    font-weight: 600;
+    font-weight: 700;
   }
 
   .hero-feature-pills {
@@ -118,11 +163,14 @@ Roguelike{% endblock %} {% block extra_css %}
   .feature-pill {
     font-size: 11px;
     letter-spacing: 0.5px;
-    background: rgba(15, 23, 42, 0.8);
+    background: rgba(15, 23, 42, 0.85);
     border: 1px solid var(--border-subtle);
     border-radius: 20px;
-    padding: 5px 14px;
+    padding: 5px 13px;
     color: var(--text-main);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
   }
 
   .stats-grid {
@@ -131,14 +179,21 @@ Roguelike{% endblock %} {% block extra_css %}
     gap: 12px;
   }
 
+  @media (max-width: 768px) {
+    .stats-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
   .stat-card {
     background: var(--bg-panel);
     border: 1px solid var(--border-subtle);
-    border-radius: 10px;
-    padding: 14px;
+    border-radius: 12px;
+    padding: 14px 16px;
     text-align: center;
     position: relative;
     overflow: hidden;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
   }
 
   .stat-card::before {
@@ -169,6 +224,7 @@ Roguelike{% endblock %} {% block extra_css %}
     text-transform: uppercase;
     letter-spacing: 1px;
     margin-top: 4px;
+    font-weight: 700;
   }
 
   .section-header {
@@ -176,14 +232,16 @@ Roguelike{% endblock %} {% block extra_css %}
     align-items: center;
     justify-content: space-between;
     margin-bottom: 12px;
+    gap: 10px;
+    flex-wrap: wrap;
   }
 
   .section-title {
-    font-size: 14px;
+    font-size: 13px;
     text-transform: uppercase;
-    letter-spacing: 1.5px;
+    letter-spacing: 1.6px;
     color: var(--accent-cyan);
-    font-weight: 700;
+    font-weight: 800;
     display: flex;
     align-items: center;
     gap: 8px;
@@ -191,7 +249,7 @@ Roguelike{% endblock %} {% block extra_css %}
 
   .section-title-tag {
     font-size: 11px;
-    color: var(--text-dim);
+    color: var(--text-muted);
     letter-spacing: 0.5px;
   }
 
@@ -201,7 +259,7 @@ Roguelike{% endblock %} {% block extra_css %}
     gap: 10px;
   }
 
-  @media (max-width: 900px) {
+  @media (max-width: 960px) {
     .major-selection-grid {
       grid-template-columns: repeat(3, 1fr);
     }
@@ -217,14 +275,14 @@ Roguelike{% endblock %} {% block extra_css %}
     background: var(--bg-panel);
     border: 2px solid var(--border-subtle);
     border-radius: 12px;
-    padding: 16px 14px;
+    padding: 15px 12px;
     display: flex;
     flex-direction: column;
     align-items: center;
     text-align: center;
-    gap: 8px;
+    gap: 7px;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
     position: relative;
     overflow: hidden;
   }
@@ -238,7 +296,7 @@ Roguelike{% endblock %} {% block extra_css %}
   .major-card.selected {
     border-color: var(--accent-gold);
     background: #172138;
-    box-shadow: 0 0 20px rgba(250, 204, 21, 0.25);
+    box-shadow: 0 0 22px rgba(250, 204, 21, 0.28);
   }
 
   .major-badge-icon {
@@ -249,27 +307,31 @@ Roguelike{% endblock %} {% block extra_css %}
     align-items: center;
     justify-content: center;
     font-size: 20px;
-    background: rgba(15, 23, 42, 0.8);
+    background: rgba(15, 23, 42, 0.85);
     border: 1px solid var(--border-subtle);
     margin-bottom: 2px;
+    transition: all 0.2s ease;
   }
 
   .major-card.selected .major-badge-icon {
     border-color: var(--accent-gold);
-    background: rgba(250, 204, 21, 0.12);
+    background: rgba(250, 204, 21, 0.14);
+    transform: scale(1.06);
   }
 
   .major-name {
-    font-size: 14px;
-    font-weight: bold;
+    font-size: 13px;
+    font-weight: 800;
     color: #ffffff;
+    line-height: 1.25;
   }
 
   .major-role {
     font-size: 10px;
     text-transform: uppercase;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.6px;
     color: var(--accent-cyan);
+    font-weight: 700;
   }
 
   .major-stats-mini {
@@ -289,29 +351,37 @@ Roguelike{% endblock %} {% block extra_css %}
   }
 
   .dossier-panel {
-    background: rgba(19, 27, 46, 0.85);
+    background: rgba(19, 27, 46, 0.88);
     border: 1px solid var(--border-subtle);
+    border-left: 4px solid var(--accent-gold);
     border-radius: 12px;
     padding: 16px 20px;
     display: grid;
-    grid-template-columns: 1.2fr 0.8fr;
+    grid-template-columns: 1.3fr 0.7fr;
     gap: 20px;
-    backdrop-filter: blur(6px);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  }
+
+  @media (max-width: 768px) {
+    .dossier-panel {
+      grid-template-columns: 1fr;
+    }
   }
 
   .dossier-title {
     font-size: 12px;
     text-transform: uppercase;
-    letter-spacing: 1px;
+    letter-spacing: 1.2px;
     color: var(--accent-gold);
     margin-bottom: 6px;
-    font-weight: 700;
+    font-weight: 800;
   }
 
   .dossier-desc {
     font-size: 12px;
     color: var(--text-muted);
-    line-height: 1.5;
+    line-height: 1.55;
   }
 
   .dossier-bars {
@@ -331,27 +401,29 @@ Roguelike{% endblock %} {% block extra_css %}
   .dossier-bar-lbl {
     width: 32px;
     color: var(--text-muted);
-    font-weight: bold;
+    font-weight: 800;
+    letter-spacing: 0.5px;
   }
 
   .dossier-meter-bg {
     flex: 1;
-    height: 6px;
+    height: 7px;
     background: #0f172a;
-    border-radius: 3px;
+    border-radius: 4px;
     overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.05);
   }
 
   .dossier-meter-fill {
     height: 100%;
-    border-radius: 3px;
-    transition: width 0.3s ease;
+    border-radius: 4px;
+    transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   .dossier-bar-val {
     width: 28px;
     text-align: right;
-    font-weight: bold;
+    font-weight: 800;
     color: #ffffff;
   }
 
@@ -361,13 +433,19 @@ Roguelike{% endblock %} {% block extra_css %}
     gap: 16px;
   }
 
+  @media (max-width: 680px) {
+    .realm-selection-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
   .realm-card {
     background: var(--bg-panel);
     border: 2px solid var(--border-subtle);
     border-radius: 12px;
-    padding: 20px;
+    padding: 18px 20px;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -388,10 +466,10 @@ Roguelike{% endblock %} {% block extra_css %}
   .realm-card.realm-overworld.selected {
     background: linear-gradient(
       180deg,
-      rgba(16, 185, 129, 0.12) 0%,
+      rgba(16, 185, 129, 0.14) 0%,
       var(--bg-panel) 80%
     );
-    box-shadow: 0 0 20px rgba(16, 185, 129, 0.25);
+    box-shadow: 0 0 24px rgba(16, 185, 129, 0.28);
   }
 
   .realm-card.realm-nethercore:hover,
@@ -402,21 +480,23 @@ Roguelike{% endblock %} {% block extra_css %}
   .realm-card.realm-nethercore.selected {
     background: linear-gradient(
       180deg,
-      rgba(192, 132, 252, 0.12) 0%,
+      rgba(192, 132, 252, 0.14) 0%,
       var(--bg-panel) 80%
     );
-    box-shadow: 0 0 20px rgba(192, 132, 252, 0.25);
+    box-shadow: 0 0 24px rgba(192, 132, 252, 0.28);
   }
 
   .realm-card-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 8px;
   }
 
   .realm-card-title {
     font-size: 16px;
-    font-weight: bold;
+    font-weight: 800;
+    letter-spacing: 0.5px;
   }
 
   .realm-card-curriculum {
@@ -435,48 +515,18 @@ Roguelike{% endblock %} {% block extra_css %}
     font-size: 10px;
     padding: 3px 8px;
     border-radius: 4px;
-    background: rgba(15, 23, 42, 0.8);
+    background: rgba(15, 23, 42, 0.85);
     border: 1px solid var(--border-subtle);
     color: var(--text-muted);
-  }
-
-  .briefing-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
-  }
-
-  .briefing-card {
-    background: rgba(15, 23, 42, 0.6);
-    border: 1px solid var(--border-subtle);
-    border-radius: 10px;
-    padding: 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  .briefing-card-title {
-    font-size: 11px;
-    font-weight: bold;
-    color: var(--accent-cyan);
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-
-  .briefing-card-desc {
-    font-size: 11px;
-    color: var(--text-muted);
-    line-height: 1.4;
+    font-weight: 600;
   }
 
   .launch-section {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 12px;
-    margin-top: 8px;
+    gap: 8px;
+    margin: 4px 0 6px;
   }
 
   .btn-start-run {
@@ -485,11 +535,11 @@ Roguelike{% endblock %} {% block extra_css %}
     font-size: 18px;
     font-weight: 900;
     letter-spacing: 2px;
-    padding: 18px 56px;
+    padding: 16px 54px;
     border-radius: 12px;
     border: 2px solid var(--accent-cyan);
     box-shadow: 0 0 28px rgba(56, 189, 248, 0.45);
-    transition: all 0.2s ease;
+    transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
     cursor: pointer;
   }
 
@@ -498,95 +548,79 @@ Roguelike{% endblock %} {% block extra_css %}
     box-shadow: 0 0 42px rgba(56, 189, 248, 0.75);
   }
 
-  .transcript-table-card {
-    background: var(--bg-panel);
-    border: 1px solid var(--border-subtle);
-    border-radius: 12px;
-    overflow: hidden;
-  }
-
-  .transcript-table-header {
-    display: grid;
-    grid-template-columns: 1.2fr 1fr 1fr 1fr 1fr 1fr 1.6fr;
-    gap: 8px;
-    padding: 10px 16px;
-    background: rgba(15, 23, 42, 0.6);
-    border-bottom: 1px solid var(--border-subtle);
+  .launch-subtext {
     font-size: 10px;
-    text-transform: uppercase;
-    letter-spacing: 0.8px;
     color: var(--text-muted);
-    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
   }
 
-  .transcript-rows {
+  .briefing-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  @media (max-width: 768px) {
+    .briefing-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .briefing-card {
+    background: rgba(15, 23, 42, 0.75);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 14px 16px;
     display: flex;
     flex-direction: column;
+    gap: 6px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
   }
 
-  .transcript-row {
-    display: grid;
-    grid-template-columns: 1.2fr 1fr 1fr 1fr 1fr 1fr 1.6fr;
-    gap: 8px;
-    padding: 11px 16px;
+  .briefing-card-title {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--accent-cyan);
+    display: flex;
     align-items: center;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
-    font-size: 12px;
-    transition: background 0.15s ease;
+    gap: 6px;
+    letter-spacing: 0.6px;
   }
 
-  .transcript-row:hover {
-    background: rgba(56, 189, 248, 0.04);
-  }
-
-  .transcript-row:last-child {
-    border-bottom: none;
-  }
-
-  .transcript-empty-state {
-    padding: 24px;
-    text-align: center;
+  .briefing-card-desc {
+    font-size: 11px;
     color: var(--text-muted);
-    font-size: 12px;
-  }
-
-  .badge-rose {
-    background: rgba(244, 63, 94, 0.15);
-    color: #fb7185;
-    border: 1px solid rgba(244, 63, 94, 0.35);
-  }
-
-  .badge-gold {
-    background: rgba(250, 204, 21, 0.15);
-    color: #facc15;
-    border: 1px solid rgba(250, 204, 21, 0.35);
-  }
-
-  .badge-emerald {
-    background: rgba(16, 185, 129, 0.15);
-    color: #34d399;
-    border: 1px solid rgba(16, 185, 129, 0.35);
+    line-height: 1.45;
   }
 </style>
-{% endblock %} {% block content %}
+{% endblock %}
+
+{% block content %}
 <div class="home-container">
   <div class="home-top-nav">
     <button
       type="button"
-      class="btn-secondary"
+      class="nav-action-btn"
       id="btnHomeSettings"
       data-action="open-settings"
-      style="font-size: 11px; padding: 6px 14px; letter-spacing: 0.5px"
     >
-      ⚙️ SETTINGS
+      <span>⚙️</span>
+      <span>SETTINGS</span>
     </button>
+    <div class="candidate-status-pill">
+      <span class="pulse-beacon"></span>
+      <span class="candidate-tag">CANDIDATE:</span>
+      <span class="candidate-name">{{ stats.player.name if stats.player else 'STUDENT' }}</span>
+      <span class="candidate-badge">{{ stats.player.major if stats.player else 'CRAMMER' }}</span>
+    </div>
     <a
       href="/profile"
-      class="btn-secondary"
+      class="nav-action-btn"
       id="btnHomeProfile"
-      style="font-size: 11px; padding: 6px 14px; letter-spacing: 0.5px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px"
     >
-      👤 PROFILE
+      <span>👤</span>
+      <span>PROFILE</span>
     </a>
   </div>
 
@@ -606,39 +640,39 @@ Roguelike{% endblock %} {% block extra_css %}
       <span>dx</span>
     </div>
     <h1 class="title-logo">MATHINIK</h1>
-    <div class="hero-tagline">Turn-Based Action Value Academic Roguelike</div>
+    <div class="hero-tagline">Tactical Turn-Based Action Value Academic Roguelike</div>
     <div class="hero-feature-pills">
       <div class="feature-pill">⚡ Action Value Timeline</div>
       <div class="feature-pill">🎯 20% Fast Solve Crit Window</div>
       <div class="feature-pill">📜 Syllabus Perk Deckbuilding</div>
-      <div class="feature-pill">🛡️ Zero Pay-to-Win</div>
+      <div class="feature-pill">🛡️ Zero Pay-to-Win Fair Play</div>
     </div>
   </div>
 
   <div class="stats-grid">
     <div class="stat-card">
       <div class="stat-card-val">
-        {{ stats.player.highest_round if stats.player and
-        stats.player.highest_round else (stats.player.highest_floor if
-        stats.player else 1) }}
+        {{ stats.player.highest_round if stats.player and stats.player.highest_round else (stats.player.highest_floor if stats.player else 1) }}
       </div>
       <div class="stat-card-lbl">Highest Round</div>
     </div>
     <div class="stat-card">
       <div class="stat-card-val">
-        {{ stats.player.total_runs if stats.player else 0 }}
+        {{ stats.career.total_solves if stats.career else (stats.player.total_runs if stats.player else 0) }}
       </div>
-      <div class="stat-card-lbl">Total Runs</div>
+      <div class="stat-card-lbl">Total Solves</div>
     </div>
     <div class="stat-card">
       <div class="stat-card-val" style="color: var(--accent-emerald)">
-        ACTIVE
+        {{ stats.career.fast_solve_pct if stats.career else 0 }}%
       </div>
-      <div class="stat-card-lbl">Curriculum Status</div>
+      <div class="stat-card-lbl">Fast Solve Rate</div>
     </div>
     <div class="stat-card">
-      <div class="stat-card-val" style="color: var(--accent-cyan)">0% P2W</div>
-      <div class="stat-card-lbl">Cosmetics Only</div>
+      <div class="stat-card-val" style="color: var(--accent-cyan)">
+        x{{ stats.career.career_highest_combo if stats.career else 0 }}
+      </div>
+      <div class="stat-card-lbl">Career Best Streak</div>
     </div>
   </div>
 
@@ -647,9 +681,7 @@ Roguelike{% endblock %} {% block extra_css %}
       <div class="section-title">
         <span>Select Your Major</span>
       </div>
-      <span class="section-title-tag"
-        >Determines Base Attributes & Passive Playstyle</span
-      >
+      <span class="section-title-tag">Determines Base Attributes & Signature Passive Playstyle</span>
     </div>
     <div class="major-selection-grid" id="majorGrid">
       <div class="major-card selected" data-major="CRAMMER">
@@ -717,12 +749,9 @@ Roguelike{% endblock %} {% block extra_css %}
 
   <div class="dossier-panel" id="dossierPanel">
     <div>
-      <div class="dossier-title" id="dossierTitle">
-        SYLLABUS DOSSIER: CRAMMING STUDENT
-      </div>
+      <div class="dossier-title" id="dossierTitle">SYLLABUS DOSSIER: CRAMMING STUDENT</div>
       <div class="dossier-desc" id="dossierDesc">
-        Balanced academic build. High adrenaline under exam panic unlocks wild
-        card clutch saves and steady problem progression.
+        Balanced academic build. High adrenaline under exam panic unlocks wild card clutch saves and steady problem progression.
       </div>
     </div>
     <div class="dossier-bars">
@@ -767,54 +796,37 @@ Roguelike{% endblock %} {% block extra_css %}
       <div class="section-title">
         <span>Choose Your Realm Track</span>
       </div>
-      <span class="section-title-tag"
-        >Select Curriculum Domain & Difficulty Track</span
-      >
+      <span class="section-title-tag">Select Curriculum Domain & Difficulty Track</span>
     </div>
     <div class="realm-selection-grid" id="realmGrid">
       <div class="realm-card realm-overworld selected" data-realm="OVERWORLD">
         <div class="realm-card-header">
-          <div class="realm-card-title" style="color: var(--accent-emerald)">
-            The Overworld
-          </div>
-          <span class="threat-tag" style="border-color: var(--accent-emerald)"
-            >CORE CURRICULUM</span
-          >
+          <div class="realm-card-title" style="color: var(--accent-emerald)">The Overworld</div>
+          <span class="threat-tag" style="border-color: var(--accent-emerald)">CORE CURRICULUM</span>
         </div>
         <div class="realm-card-curriculum">
-          Daylight academy corridors and lecture halls. Mental speed-math
-          featuring rapid addition, subtraction, multiplication, and integer
-          division.
+          Daylight academy corridors and lecture halls. Mental speed-math featuring rapid addition, subtraction, multiplication, and integer division.
         </div>
         <div class="realm-threat-tags">
           <span class="threat-tag">Slacker Jock</span>
           <span class="threat-tag">Stressed Crammer</span>
           <span class="threat-tag">Honor Gatekeeper</span>
-          <span class="threat-tag" style="color: var(--accent-gold)"
-            >Boss: Sir Isaac Newton</span
-          >
+          <span class="threat-tag" style="color: var(--accent-gold)">Boss: Sir Isaac Newton</span>
         </div>
       </div>
       <div class="realm-card realm-nethercore" data-realm="NETHERCORE">
         <div class="realm-card-header">
-          <div class="realm-card-title" style="color: var(--accent-purple)">
-            The Nethercore
-          </div>
-          <span class="threat-tag" style="border-color: var(--accent-purple)"
-            >ADVANCED LOGIC</span
-          >
+          <div class="realm-card-title" style="color: var(--accent-purple)">The Nethercore</div>
+          <span class="threat-tag" style="border-color: var(--accent-purple)">ADVANCED LOGIC</span>
         </div>
         <div class="realm-card-curriculum">
-          Subterranean terminal server labs. Binary arithmetic, hexadecimal
-          conversions, bitwise logic gates (AND, OR, XOR), and two's complement.
+          Subterranean terminal server labs. Binary arithmetic, hexadecimal conversions, bitwise logic gates (AND, OR, XOR), and two's complement.
         </div>
         <div class="realm-threat-tags">
           <span class="threat-tag">Robot TA</span>
           <span class="threat-tag">Thesis Panelist</span>
           <span class="threat-tag">Department Chair</span>
-          <span class="threat-tag" style="color: var(--accent-gold)"
-            >Boss: Nikola Tesla</span
-          >
+          <span class="threat-tag" style="color: var(--accent-gold)">Boss: Nikola Tesla</span>
         </div>
       </div>
     </div>
@@ -822,68 +834,7 @@ Roguelike{% endblock %} {% block extra_css %}
 
   <div class="launch-section">
     <button id="btnLaunch" class="btn-start-run">COMMENCE EXAM</button>
-  </div>
-
-  <div>
-    <div class="section-header">
-      <div class="section-title">
-        <span>Academic Transcript</span>
-      </div>
-      <span class="section-title-tag">Recent Curriculum Runs</span>
-    </div>
-    <div class="transcript-table-card">
-      {% if stats.recent_runs and stats.recent_runs|length > 0 %}
-      <div class="transcript-table-header">
-        <span>Realm</span>
-        <span>Round</span>
-        <span>Outcome</span>
-        <span>Max Combo</span>
-        <span>Fast Solves</span>
-        <span>Total Solves</span>
-        <span>Ended At</span>
-      </div>
-      <div class="transcript-rows">
-        {% for r in stats.recent_runs %}
-        <div class="transcript-row">
-          <span>
-            <span
-              class="badge badge-realm"
-              style="font-size: 10px; padding: 2px 8px"
-              >{{ r.realm }}</span
-            >
-          </span>
-          <span style="font-weight: 700; color: var(--accent-cyan)">
-            Round {{ r.round_reached if r.round_reached else (r.floor_reached if
-            r.floor_reached else 1) }}
-          </span>
-          <span>
-            <span
-              class="badge {{ 'badge-rose' if r.outcome == 'DEFEAT' else ('badge-gold' if r.outcome == 'FORFEIT' else 'badge-emerald') }}"
-              style="font-size: 10px; padding: 2px 8px"
-            >
-              {{ r.outcome or 'DEFEAT' }}
-            </span>
-          </span>
-          <span style="color: var(--accent-gold); font-weight: 600"
-            >x{{ r.max_combo }}</span
-          >
-          <span style="color: var(--accent-emerald)">{{ r.fast_solves }}</span>
-          <span style="color: var(--text-main)">{{ r.total_solves }}</span>
-          <span style="color: var(--text-muted); font-size: 11px"
-            >{{ r.ended_at }}</span
-          >
-        </div>
-        {% endfor %}
-      </div>
-      {% else %}
-      <div class="transcript-empty-state">
-        <span
-          >No exam transcripts recorded yet. Select your major and launch your
-          first run above!</span
-        >
-      </div>
-      {% endif %}
-    </div>
+    <div class="launch-subtext">Action Value Turn-Based Battle Simulation</div>
   </div>
 
   <div>
@@ -900,9 +851,7 @@ Roguelike{% endblock %} {% block extra_css %}
           <span>CRIT WINDOW (FAST SOLVE)</span>
         </div>
         <div class="briefing-card-desc">
-          Submit correct answers within the first 20% of the countdown to score
-          a Fast Solve: deals double critical damage and accelerates your next
-          turn.
+          Submit correct answers within the first 20% of the countdown to score a Fast Solve: deals double critical damage and accelerates your next turn.
         </div>
       </div>
       <div class="briefing-card">
@@ -911,8 +860,7 @@ Roguelike{% endblock %} {% block extra_css %}
           <span>ACTION VALUE TIMELINE</span>
         </div>
         <div class="briefing-card-desc">
-          Turns are calculated via Action Value: AV = 10000 / SPD. The lowest AV
-          acts first. Speed perks let you act multiple times before opponents.
+          Turns are calculated via Action Value: AV = 10000 / SPD. The lowest AV acts first. Speed perks let you act multiple times before opponents.
         </div>
       </div>
       <div class="briefing-card">
@@ -921,15 +869,15 @@ Roguelike{% endblock %} {% block extra_css %}
           <span>BLUNDER VULNERABILITY</span>
         </div>
         <div class="briefing-card-desc">
-          Opponents carry blunder vulnerabilities. When pressured, they can
-          fumble their spells, dealing self-damage and missing their strikes
-          entirely.
+          Opponents carry blunder vulnerabilities. When pressured, they can fumble their spells, dealing self-damage and missing their strikes entirely.
         </div>
       </div>
     </div>
   </div>
 </div>
-{% endblock %} {% block scripts %}
+{% endblock %}
+
+{% block scripts %}
 <script>
   const majorProfiles = {
     CRAMMER: {
@@ -940,7 +888,7 @@ Roguelike{% endblock %} {% block extra_css %}
       spd: 100,
       hpPct: 80,
       atkPct: 75,
-      spdPct: 78,
+      spdPct: 78
     },
     CS: {
       title: "SYLLABUS DOSSIER: COMPUTER SCIENCE",
@@ -950,7 +898,7 @@ Roguelike{% endblock %} {% block extra_css %}
       spd: 110,
       hpPct: 72,
       atkPct: 80,
-      spdPct: 88,
+      spdPct: 88
     },
     ENG: {
       title: "SYLLABUS DOSSIER: ENGINEERING",
@@ -960,7 +908,7 @@ Roguelike{% endblock %} {% block extra_css %}
       spd: 90,
       hpPct: 88,
       atkPct: 85,
-      spdPct: 70,
+      spdPct: 70
     },
     ACCT: {
       title: "SYLLABUS DOSSIER: ACCOUNTANCY",
@@ -970,7 +918,7 @@ Roguelike{% endblock %} {% block extra_css %}
       spd: 105,
       hpPct: 80,
       atkPct: 70,
-      spdPct: 82,
+      spdPct: 82
     },
     PHYS: {
       title: "SYLLABUS DOSSIER: THEORETICAL PHYSICS",
@@ -980,7 +928,7 @@ Roguelike{% endblock %} {% block extra_css %}
       spd: 112,
       hpPct: 68,
       atkPct: 95,
-      spdPct: 90,
+      spdPct: 90
     },
     MED: {
       title: "SYLLABUS DOSSIER: MEDICAL SCIENCES",
@@ -990,11 +938,14 @@ Roguelike{% endblock %} {% block extra_css %}
       spd: 96,
       hpPct: 88,
       atkPct: 70,
-      spdPct: 76,
-    },
+      spdPct: 76
+    }
   };
 
-  let selectedMajor = "CRAMMER";
+  let selectedMajor = "{{ stats.player.major if stats.player and stats.player.major else 'CRAMMER' }}";
+  if (!majorProfiles[selectedMajor]) {
+    selectedMajor = "CRAMMER";
+  }
   let selectedRealm = "OVERWORLD";
 
   const dossierTitle = document.getElementById("dossierTitle");
@@ -1018,11 +969,22 @@ Roguelike{% endblock %} {% block extra_css %}
     meterSpd.style.width = p.spdPct + "%";
   }
 
+  function syncInitialMajorSelection() {
+    document.querySelectorAll("#majorGrid .major-card").forEach((c) => {
+      if (c.getAttribute("data-major") === selectedMajor) {
+        c.classList.add("selected");
+      } else {
+        c.classList.remove("selected");
+      }
+    });
+    updateDossier(selectedMajor);
+  }
+
+  syncInitialMajorSelection();
+
   document.querySelectorAll("#majorGrid .major-card").forEach((card) => {
     card.addEventListener("click", () => {
-      document
-        .querySelectorAll("#majorGrid .major-card")
-        .forEach((c) => c.classList.remove("selected"));
+      document.querySelectorAll("#majorGrid .major-card").forEach((c) => c.classList.remove("selected"));
       card.classList.add("selected");
       selectedMajor = card.getAttribute("data-major");
       updateDossier(selectedMajor);
@@ -1031,9 +993,7 @@ Roguelike{% endblock %} {% block extra_css %}
 
   document.querySelectorAll("#realmGrid .realm-card").forEach((card) => {
     card.addEventListener("click", () => {
-      document
-        .querySelectorAll("#realmGrid .realm-card")
-        .forEach((c) => c.classList.remove("selected"));
+      document.querySelectorAll("#realmGrid .realm-card").forEach((c) => c.classList.remove("selected"));
       card.classList.add("selected");
       selectedRealm = card.getAttribute("data-realm");
     });
