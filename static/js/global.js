@@ -691,7 +691,14 @@ document.addEventListener("DOMContentLoaded", () => {
       dom.enemyBubble.className = payload.isBlunder
         ? "speech-bubble bubble-enemy bubble-blunder visible"
         : "speech-bubble bubble-enemy visible";
-      dom.enemyBubble.textContent = payload.equation;
+      if (payload.quote) {
+        dom.enemyBubble.innerHTML = `
+          <div class="bubble-equation">${escapeHtml(payload.equation)}</div>
+          <div class="bubble-quote quote-${escapeHtml(payload.outcomeType || "solve")}">"${escapeHtml(payload.quote)}"</div>
+        `;
+      } else {
+        dom.enemyBubble.textContent = payload.equation;
+      }
     }
   }
 
@@ -994,9 +1001,6 @@ document.addEventListener("DOMContentLoaded", () => {
       if (isBackfire) {
         if (sfx) sfx.playBackfire();
         if (isJock) {
-          if (dom.enemyBubble) {
-            dom.enemyBubble.textContent = "Slip! *crash*";
-          }
           if (dom.enemyAvatarSlot) {
             dom.enemyAvatarSlot.classList.add("jock-slip-fumble");
             setTimeout(() => {
@@ -1006,9 +1010,6 @@ document.addEventListener("DOMContentLoaded", () => {
             }, 750);
           }
         } else {
-          if (dom.enemyBubble) {
-            dom.enemyBubble.textContent = "Backfire! *boom*";
-          }
           if (dom.enemyAvatarSlot) {
             dom.enemyAvatarSlot.classList.add("enemy-blunder-fumble");
             setTimeout(() => {
@@ -1031,9 +1032,6 @@ document.addEventListener("DOMContentLoaded", () => {
       } else {
         if (sfx) sfx.playFizzle();
         if (isJock) {
-          if (dom.enemyBubble) {
-            dom.enemyBubble.textContent = "Slip! *oof*";
-          }
           if (dom.enemyAvatarSlot) {
             dom.enemyAvatarSlot.classList.add("jock-slip-fumble");
             setTimeout(() => {
@@ -1043,9 +1041,6 @@ document.addEventListener("DOMContentLoaded", () => {
             }, 750);
           }
         } else {
-          if (dom.enemyBubble) {
-            dom.enemyBubble.textContent = "Dud! *cough*";
-          }
           if (dom.enemyAvatarSlot) {
             dom.enemyAvatarSlot.classList.add("enemy-blunder-fumble");
             setTimeout(() => {

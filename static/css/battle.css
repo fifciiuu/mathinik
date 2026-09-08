@@ -1668,18 +1668,20 @@ body:has(#battleContainer) {
   background: #0f172a;
   border: 2px solid var(--accent-cyan);
   border-radius: 10px;
-  padding: 6px 14px;
+  padding: 8px 14px;
   font-size: 12px;
   font-weight: bold;
   color: #ffffff;
   position: relative;
-  max-width: 280px;
+  max-width: 290px;
   text-align: center;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
-  min-height: 36px;
+  min-height: 38px;
   line-height: 1.25;
   word-break: break-word;
   display: flex;
+  flex-direction: column;
+  gap: 3px;
   align-items: center;
   justify-content: center;
   opacity: 0;
@@ -1690,6 +1692,40 @@ body:has(#battleContainer) {
     opacity 0.35s ease,
     transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
     visibility 0.35s !important;
+}
+
+.bubble-equation {
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: 0.2px;
+}
+
+.bubble-quote {
+  font-size: 10px;
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0.1px;
+}
+
+.bubble-quote.quote-solve {
+  color: #93c5fd;
+}
+
+.bubble-quote.quote-crit {
+  color: #facc15;
+  text-shadow: 0 0 8px rgba(250, 204, 21, 0.5);
+}
+
+.bubble-quote.quote-dud {
+  color: #cbd5e1;
+}
+
+.bubble-quote.quote-self_damage {
+  color: #fb7185;
+  text-shadow: 0 0 8px rgba(251, 113, 133, 0.5);
 }
 
 .speech-bubble.hidden {

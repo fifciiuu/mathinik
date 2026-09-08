@@ -787,8 +787,11 @@ class CombatEngine {
       this.onEnemyEquationRevealed({
         enemyName: this.enemy.name,
         assetKey: this.enemy.assetKey,
-        equation: spell.text,
+        equation: spell.equation || spell.text,
+        quote: spell.quote || "",
+        outcomeType: spell.outcomeType || (spell.isBlunder ? "dud" : "solve"),
         isBlunder: spell.isBlunder,
+        isCrit: spell.isCrit,
         duration: enemySpeechMs,
         intent: intent,
       });
@@ -845,167 +848,215 @@ class CombatEngine {
     }
   }
 
-  generateEnemyEquationSpell() {
-    let blunderChance = 0.35;
-    let blunderCap = 0.5;
-
-    if (this.enemy.isBoss) {
-      blunderChance = 0.02;
-      blunderCap = 0.2;
-      if (this.hasPerk("intimidation_prestige")) {
-        blunderChance += 0.08;
-      }
-    } else if (this.enemy.isMiniBoss) {
-      blunderChance = 0.08;
-      blunderCap = 0.3;
-      if (this.hasPerk("intimidation_presence")) {
-        blunderChance += 0.1;
-      }
-    } else {
-      if (this.enemy.tier === "MEDIUM") {
-        blunderChance = 0.22;
-      } else if (
-        this.enemy.tier === "HARD" ||
-        this.enemy.tier === "NIGHTMARE"
-      ) {
-        blunderChance = 0.15;
-      }
-      if (this.hasPerk("intimidation_stare")) {
-        blunderChance += 0.12;
-      }
-    }
-
-    if (this.hasPerk("stat_loaded_die")) {
-      blunderChance += 0.1;
-    }
-    if (this.hasPerk("epic_socratic_paradox")) {
-      blunderChance += 0.1;
-    }
-
-    blunderChance = Math.min(blunderCap, blunderChance);
-    this.enemy.currentBlunderRate = blunderChance;
-
-    const isBlunder = Math.random() < blunderChance;
-    const isBackfire = isBlunder && Math.random() < 0.25;
-    const blunderType = isBlunder ? (isBackfire ? "BACKFIRE" : "DUD") : null;
-    const damageMod = isBlunder ? (isBackfire ? 0 : 0.35) : 1.0;
-
-    const enemyId = this.enemy.id || "";
-    const tier = this.enemy.tier || "EASY";
+  generateProceduralEnemyEquation(tier, isBlunder, realm) {
     let spellText = "";
+    if (realm === "NETHERCORE") {
+      if (tier === "NIGHTMARE") {
+        const roll = Math.floor(Math.random() * 4);
+        if (roll === 0) {
+          const a = Math.floor(Math.random() * 128) + 16;
+          const b = Math.floor(Math.random() * 15) + 1;
+          const res = ((a << 2) ^ b) & 0xffff;
+          const hexA = a.toString(16).toUpperCase();
+          const hexB = b.toString(16).toUpperCase();
+          const hexRes = res.toString(16).toUpperCase();
+          if (isBlunder) {
+            spellText = `MOV EAX, 0x${hexA}; SHL EAX, 2; XOR EAX, 0x${hexB} ⇒ GPF?! 0xDEADBEEF!`;
+          } else {
+            spellText = `MOV EAX, 0x${hexA}; SHL EAX, 2; XOR EAX, 0x${hexB} ⇒ EAX = 0x${hexRes}!`;
+          }
+        } else if (roll === 1) {
+          const state = Math.random() < 0.5 ? "|0⟩" : "|1⟩";
+          if (isBlunder) {
+            spellText = `H${state} ⊗ Pauli_X ⇒ Decoherence?! State = null!`;
+          } else {
+            spellText = `H${state} ⊗ Pauli_X ⇒ (|01⟩ + |11⟩)/√2 (State Coherent)!`;
+          }
+        } else if (roll === 2) {
+          const c1 = Math.floor(Math.random() * 4) + 2;
+          const c2 = Math.floor(Math.random() * 4) + 2;
+          const res = c1 + c2;
+          if (isBlunder) {
+            spellText = `(λm.λn.λf.λx.m f (n f x)) c${c1} c${c2} ⇒ Stack Overflow?!`;
+          } else {
+            spellText = `(λm.λn.λf.λx.m f (n f x)) c${c1} c${c2} ⇒ c${res} (Church Numerals)!`;
+          }
+        } else {
+          const nList = [256, 512, 1024, 2048];
+          const n = nList[Math.floor(Math.random() * nList.length)];
+          const bits = Math.round(Math.log2(n));
+          if (isBlunder) {
+            spellText = `H(X) = log₂(N)[N=${n}] ⇒ Entropy < 0?! Second Law violation!`;
+          } else {
+            spellText = `H(X) = log₂(N)[N=${n}] = ${bits}.00 bits/symbol!`;
+          }
+        }
+      } else if (tier === "HARD") {
+        const roll = Math.floor(Math.random() * 4);
+        if (roll === 0) {
+          const bases = [3, 5, 7];
+          const exps = [3, 4];
+          const mods = [11, 13, 17, 19];
+          const base = bases[Math.floor(Math.random() * bases.length)];
+          const exp = exps[Math.floor(Math.random() * exps.length)];
+          const mod = mods[Math.floor(Math.random() * mods.length)];
+          const res = Math.pow(base, exp) % mod;
+          if (isBlunder) {
+            spellText = `(${base}^${exp}) mod ${mod} = 0?! Coprime factor collapse!`;
+          } else {
+            spellText = `(${base}^${exp}) mod ${mod} = ${res}! Key authenticated!`;
+          }
+        } else if (roll === 1) {
+          const a = Math.floor(Math.random() * 240) + 10;
+          const b = Math.floor(Math.random() * 240) + 10;
+          const res = ((~a) | (~b)) & 0xff;
+          const hexA = a.toString(16).toUpperCase().padStart(2, "0");
+          const hexB = b.toString(16).toUpperCase().padStart(2, "0");
+          const hexRes = res.toString(16).toUpperCase().padStart(2, "0");
+          if (isBlunder) {
+            spellText = `¬(0x${hexA} ∧ 0x${hexB}) = 0x00?! Logic gate array fried!`;
+          } else {
+            spellText = `¬(0x${hexA} ∧ 0x${hexB}) ≡ 0x${hexRes} (De Morgan verified)!`;
+          }
+        } else if (roll === 2) {
+          const d = Math.floor(Math.random() * 250) + 5;
+          const crc = ((d << 8) ^ 0x1021) & 0xffff;
+          const hexD = d.toString(16).toUpperCase().padStart(2, "0");
+          const hexCrc = crc.toString(16).toUpperCase().padStart(4, "0");
+          if (isBlunder) {
+            spellText = `CRC16(0x${hexD}, 0x1021) mismatch?! Frame corrupted at 0x${hexD}!`;
+          } else {
+            spellText = `CRC16(0x${hexD}, 0x1021) = 0x${hexCrc} [Frame Valid]!`;
+          }
+        } else {
+          const val = Math.floor(Math.random() * 60000) + 1000;
+          const res = (val & 0x0f00) >> 8;
+          const hexVal = val.toString(16).toUpperCase().padStart(4, "0");
+          const hexRes = res.toString(16).toUpperCase().padStart(2, "0");
+          if (isBlunder) {
+            spellText = `(0x${hexVal} & 0x0F00) >> 8 = 0xFF?! Bus alignment fault!`;
+          } else {
+            spellText = `(0x${hexVal} & 0x0F00) >> 8 = 0x${hexRes} (${res})!`;
+          }
+        }
+      } else if (tier === "MEDIUM") {
+        const roll = Math.floor(Math.random() * 4);
+        if (roll === 0) {
+          const val = Math.floor(Math.random() * 240) + 10;
+          const res = (~val) & 0xff;
+          const hexVal = val.toString(16).toUpperCase().padStart(2, "0");
+          const hexRes = res.toString(16).toUpperCase().padStart(2, "0");
+          if (isBlunder) {
+            spellText = `~0x${hexVal} & 0xFF = -0?! Sign bit inverted!`;
+          } else {
+            spellText = `~0x${hexVal} & 0xFF = 0x${hexRes} (${res})!`;
+          }
+        } else if (roll === 1) {
+          const val = Math.floor(Math.random() * 255) + 1;
+          const count = val.toString(2).split("1").length - 1;
+          const hexVal = val.toString(16).toUpperCase().padStart(2, "0");
+          if (isBlunder) {
+            spellText = `popcount(0x${hexVal}) = NaN?! Bit cascade failure!`;
+          } else {
+            spellText = `popcount(0x${hexVal}) = ${count} bits active!`;
+          }
+        } else if (roll === 2) {
+          const hi = Math.floor(Math.random() * 14) + 1;
+          const lo = Math.floor(Math.random() * 14) + 1;
+          const packed = (hi << 4) | lo;
+          const hexHi = hi.toString(16).toUpperCase();
+          const hexLo = lo.toString(16).toUpperCase();
+          const hexPacked = packed.toString(16).toUpperCase().padStart(2, "0");
+          if (isBlunder) {
+            spellText = `(0x${hexHi} << 4) | 0x${hexLo} = 0x00?! Nibble pack collision!`;
+          } else {
+            spellText = `(0x${hexHi} << 4) | 0x${hexLo} = 0x${hexPacked} (${packed})!`;
+          }
+        } else {
+          const a = Math.floor(Math.random() * 14) + 1;
+          const b = Math.floor(Math.random() * 14) + 1;
+          const res = (~(a & b)) & 0x0f;
+          const binA = a.toString(2).padStart(4, "0");
+          const binB = b.toString(2).padStart(4, "0");
+          const binRes = res.toString(2).padStart(4, "0");
+          if (isBlunder) {
+            spellText = `0b${binA} NAND 0b${binB} = 0b1111?! Voltage sag!`;
+          } else {
+            spellText = `0b${binA} NAND 0b${binB} = 0b${binRes}!`;
+          }
+        }
+      } else {
+        const roll = Math.floor(Math.random() * 4);
+        if (roll === 0) {
+          const a = Math.floor(Math.random() * 12) + 4;
+          const b = Math.floor(Math.random() * 12) + 4;
+          const op = Math.random() < 0.5 ? "&" : "|";
+          const res = op === "&" ? (a & b) : (a | b);
+          const binA = a.toString(2).padStart(4, "0");
+          const binB = b.toString(2).padStart(4, "0");
+          const binRes = res.toString(2).padStart(4, "0");
+          if (isBlunder) {
+            spellText = `0b${binA} ${op} 0b${binB} = 0b1111?! Parity bit corrupted!`;
+          } else {
+            spellText = `0b${binA} ${op} 0b${binB} = 0b${binRes} (${res})!`;
+          }
+        } else if (roll === 1) {
+          const a = Math.floor(Math.random() * 180) + 20;
+          const b = Math.floor(Math.random() * 80) + 10;
+          const res = a + b;
+          const hexA = a.toString(16).toUpperCase().padStart(2, "0");
+          const hexB = b.toString(16).toUpperCase().padStart(2, "0");
+          const hexRes = res.toString(16).toUpperCase();
+          if (isBlunder) {
+            spellText = `0x${hexA} + 0x${hexB} = 0xZZ?! Hex overflow!`;
+          } else {
+            spellText = `0x${hexA} + 0x${hexB} = 0x${hexRes} (${res})!`;
+          }
+        } else if (roll === 2) {
+          const a = Math.floor(Math.random() * 7) + 1;
+          const shift = Math.floor(Math.random() * 3) + 1;
+          const c = Math.floor(Math.random() * 8) + 1;
+          const res = (a << shift) + c;
+          const binA = a.toString(2).padStart(4, "0");
+          if (isBlunder) {
+            spellText = `(0b${binA} << ${shift + 8}) = -1?! Register underflow!`;
+          } else {
+            spellText = `(0b${binA} << ${shift}) + ${c} = ${res} (0x${res.toString(16).toUpperCase()})!`;
+          }
+        } else {
+          const a = Math.floor(Math.random() * 14) + 1;
+          const b = Math.floor(Math.random() * 14) + 1;
+          const res = a ^ b;
+          const binA = a.toString(2).padStart(4, "0");
+          const binB = b.toString(2).padStart(4, "0");
+          const binRes = res.toString(2).padStart(4, "0");
+          if (isBlunder) {
+            spellText = `0b${binA} ^ 0b${binB} = 0b0000?! Inverter fuse blown!`;
+          } else {
+            spellText = `0b${binA} ^ 0b${binB} = 0b${binRes} (${res})!`;
+          }
+        }
+      }
+      return spellText;
+    }
 
-    if (enemyId === "boss_turing") {
-      const solves = [
-        "δ(q₀, w) ⊢* (q_accept, 1) ⇒ TM_Halt(M, w) = TRUE!",
-        "2^ℵ₀ > ℵ₀ ⇒ Halting Problem Undecidable!",
-        "K(s) ≤ |s| + c ⇒ Kolmogorov Complexity = 42!",
-        "L = {0ⁿ1ⁿ | n ≥ 1} ⇒ Pumping Lemma holds!",
-      ];
-      const blunders = [
-        "δ(q₀, w) ⊢* TM_Halt = UNDEFINED?! Halting paradox!",
-        "K(s) ≤ -1?! Negative complexity crash!",
-        "P = NP?! Proof rejected by Gödel!",
-        "Infinite state loop: Machine stack blown?!",
-      ];
-      spellText = isBlunder
-        ? blunders[Math.floor(Math.random() * blunders.length)]
-        : solves[Math.floor(Math.random() * solves.length)];
-    } else if (enemyId === "boss_tesla") {
-      const solves = [
-        "∇ × B = μ₀(J + ε₀ ∂E/∂t) ⇒ Resonant_ω₀ = 284 kHz!",
-        "f₀ = 1 / (2π√(LC)) ⇒ LC Resonance = 60 Hz!",
-        "P = V·I·cos(θ) ⇒ Power Factor = 1.00!",
-        "B = μ₀ n I ⇒ Magnetic Flux = 12.5 T!",
-      ];
-      const blunders = [
-        "∇ × B = 0?! Open circuit spark blow!",
-        "f₀ = 1 / (2π√(-LC))?! Imaginary frequency arc!",
-        "Power Factor = 99.9?! Phase blown out!",
-        "Arc gap discharge: -999 kV?!",
-      ];
-      spellText = isBlunder
-        ? blunders[Math.floor(Math.random() * blunders.length)]
-        : solves[Math.floor(Math.random() * solves.length)];
-    } else if (enemyId === "boss_babbage") {
-      const solves = [
-        "Δ⁴ f(x) = a₀ + ∑ c_k x^k ⇒ Engine_Ticks = 4096!",
-        "d²y/dx² + P(x)dy/dx = Q(x) ⇒ Difference Gears = 8192!",
-        "Punched Card Stream [0x3F] ⇒ Carry Lever Engaged!",
-      ];
-      const blunders = [
-        "Difference Engine jammed! Gear_4 teeth stripped?! = ERR_OVERFLOW!",
-        "Punchcard misalignment! Hole 7 missing?! = NULL!",
-        "Crank arm snapped! Gear ratio = 0/0?!",
-      ];
-      spellText = isBlunder
-        ? blunders[Math.floor(Math.random() * blunders.length)]
-        : solves[Math.floor(Math.random() * solves.length)];
-    } else if (enemyId === "boss_lovelace") {
-      const solves = [
-        "B_n = -1/(n+1) ∑ C(n+1,k) B_k ⇒ B₆ = 1/42!",
-        "Algorithm Subroutine [Loop_k]: Bernoulli(8) = -1/30!",
-        "Analytical Sequence: f(n) = f(n-1) + f(n-2) ⇒ F₁₂ = 144!",
-      ];
-      const blunders = [
-        "Analytical Engine card error! Bernoulli_B₆ = NULL?!",
-        "Recursive loop depth exceeded! Memory blown?!",
-        "C(n+1, k) < 0?! Combinatoric paradox!",
-      ];
-      spellText = isBlunder
-        ? blunders[Math.floor(Math.random() * blunders.length)]
-        : solves[Math.floor(Math.random() * solves.length)];
-    } else if (enemyId === "boss_newton") {
-      const solves = [
-        "F = dp/dt = m(d²r/dt²) ⇒ G(M₁M₂)/r² = 9.81 m/s²!",
-        "∫₀⁴ (3t² - 2t)dt = 48! Fluxion resolved!",
-      ];
-      const blunders = [
-        "Gravity reversed! G = -9.81 m/s²?! Apple flew upward!",
-        "d/dt(0) = ∞?! Derivative singularity!",
-      ];
-      spellText = isBlunder
-        ? blunders[Math.floor(Math.random() * blunders.length)]
-        : solves[Math.floor(Math.random() * solves.length)];
-    } else if (enemyId === "boss_gauss") {
-      const solves = [
-        "∮ E · dA = Q_enc / ε₀ ⇒ ∑_{i=1}^{100} i = 5050!",
-        "f(x) = (1/σ√(2π)) e^(-(x-μ)²/2σ²) ⇒ P(Z ≤ 0) = 0.50!",
-      ];
-      const blunders = [
-        "Normal curve collapsed into flatline?! σ = 0!",
-        "∑_{i=1}^{100} i = -1/12?! Modular breakdown!",
-      ];
-      spellText = isBlunder
-        ? blunders[Math.floor(Math.random() * blunders.length)]
-        : solves[Math.floor(Math.random() * solves.length)];
-    } else if (enemyId === "boss_einstein") {
-      const solves = [
-        "R_μν - 1/2 R g_μν + Λ g_μν = (8πG/c⁴) T_μν ⇒ E = mc²!",
-        "t' = t / √(1 - v²/c²) ⇒ Time Dilation γ = 2.50!",
-      ];
-      const blunders = [
-        "v > c?! Tachyonic imaginary mass singularity!",
-        "E = mc² ⇒ m = 0/0?! Spacetime rip!",
-      ];
-      spellText = isBlunder
-        ? blunders[Math.floor(Math.random() * blunders.length)]
-        : solves[Math.floor(Math.random() * solves.length)];
-    } else if (tier === "NIGHTMARE") {
+    if (tier === "NIGHTMARE") {
       const roll = Math.floor(Math.random() * 4);
       if (roll === 0) {
         const u = Math.floor(Math.random() * 3) + 2;
-        const a = (Math.floor(Math.random() * 3) + 1) * 2;
+        const k = Math.floor(Math.random() * 3) + 1;
+        const a = 2 * k;
         const b = Math.floor(Math.random() * 3) + 1;
-        const correctVal = Math.round((a * u * u) / 2 - b * u);
+        const correctVal = k * u * u - b * u;
         if (isBlunder) {
-          spellText = `∫₀^${u} (${a}x - ${b})dx = -${correctVal + 17}?! Diverges!`;
+          spellText = `∫₀^${u} (${a}x - ${b})dx = -${Math.abs(correctVal) + 23}?! Diverges!`;
         } else {
           spellText = `∫₀^${u} (${a}x - ${b})dx = ${correctVal}!`;
         }
       } else if (roll === 1) {
-        const a = Math.floor(Math.random() * 3) + 2;
-        const b = Math.floor(Math.random() * 3) + 2;
-        const c = Math.floor(Math.random() * 3) + 2;
+        const a = Math.floor(Math.random() * 4) + 2;
+        const b = Math.floor(Math.random() * 4) + 2;
+        const c = Math.floor(Math.random() * 4) + 2;
         const correctVal = 2 * a + 2 * b + 2 * c;
         if (isBlunder) {
           spellText = `∇ · (${a}x²î + ${b}y²ĵ + ${c}z²k̂) = ∞?! Divergence!`;
@@ -1021,20 +1072,19 @@ class CombatEngine {
           spellText = `∮_C (${a}y dx - ${b}x dy) = -${a + b}π!`;
         }
       } else {
-        const a = (Math.floor(Math.random() * 3) + 2) * 2;
-        const b = 2;
-        const c = Math.floor(Math.random() * 3) + 2;
-        const correctVal = Math.round(a / b + c * c);
+        const a = Math.floor(Math.random() * 5) + 3;
+        const b = Math.floor(Math.random() * 3) + 2;
+        const val = -1 + a * a * b;
         if (isBlunder) {
-          spellText = `lim[x→0](sin(${a}x)/${b}x) + ${c}² = undefined?!`;
+          spellText = `e^{iπ} + ${a}² × ${b} = +1?! Euler sign rupture!`;
         } else {
-          spellText = `lim[x→0](sin(${a}x)/${b}x) + ${c}² = ${correctVal}!`;
+          spellText = `e^{iπ} + ${a}² × ${b} = ${val}!`;
         }
       }
     } else if (tier === "HARD") {
       const roll = Math.floor(Math.random() * 4);
       if (roll === 0) {
-        const a = Math.floor(Math.random() * 2) + 2;
+        const a = Math.floor(Math.random() * 3) + 2;
         const b = Math.floor(Math.random() * 3) + 2;
         const c = Math.floor(Math.random() * 5) + 3;
         const x = 2;
@@ -1045,13 +1095,14 @@ class CombatEngine {
           spellText = `d/dx(${a}x³ - ${b}x² + ${c}x)|_{x=2} = ${correctVal}!`;
         }
       } else if (roll === 1) {
-        const a = Math.floor(Math.random() * 2) + 1;
+        const n = Math.floor(Math.random() * 2) + 3;
+        const a = Math.floor(Math.random() * 3) + 1;
         const b = Math.floor(Math.random() * 3) + 1;
-        const correctVal = a * 10 + b * 4;
+        const correctVal = a * ((n * (n + 1)) / 2) + b * n;
         if (isBlunder) {
-          spellText = `∑_{k=1}^4 (${a}k + ${b}) = -${correctVal + 11}?!`;
+          spellText = `∑_{k=1}^${n} (${a}k + ${b}) = -${correctVal + 19}?!`;
         } else {
-          spellText = `∑_{k=1}^4 (${a}k + ${b}) = ${correctVal}!`;
+          spellText = `∑_{k=1}^${n} (${a}k + ${b}) = ${correctVal}!`;
         }
       } else if (roll === 2) {
         const a = Math.floor(Math.random() * 4) + 2;
@@ -1066,19 +1117,21 @@ class CombatEngine {
           spellText = `det([${a} ${b}; ${c} ${d}]) + ${k}² = ${correctVal}!`;
         }
       } else {
-        const a = Math.floor(Math.random() * 3) + 2;
-        const b = Math.floor(Math.random() * 2) + 1;
-        const correctVal = 12 * a - 6 * b;
+        const b = Math.floor(Math.random() * 2) + 2;
+        const k = Math.floor(Math.random() * 3) + 2;
+        const a = b * k;
+        const c = Math.floor(Math.random() * 3) + 2;
+        const correctVal = k + c * c;
         if (isBlunder) {
-          spellText = `d²/dx²(${a}x⁴ - ${b}x³)|_{x=1} = NaN?!`;
+          spellText = `lim[x→0](sin(${a}x)/${b}x) + ${c}² = undefined?!`;
         } else {
-          spellText = `d²/dx²(${a}x⁴ - ${b}x³)|_{x=1} = ${correctVal}!`;
+          spellText = `lim[x→0](sin(${a}x)/${b}x) + ${c}² = ${correctVal}!`;
         }
       }
     } else if (tier === "MEDIUM") {
       const roll = Math.floor(Math.random() * 4);
       if (roll === 0) {
-        const roots = [16, 25, 36, 49, 64, 81, 100, 144];
+        const roots = [16, 25, 36, 49, 64, 81, 100, 121, 144];
         const sq = roots[Math.floor(Math.random() * roots.length)];
         const root = Math.round(Math.sqrt(sq));
         const a = Math.floor(Math.random() * 3) + 2;
@@ -1086,36 +1139,49 @@ class CombatEngine {
         const c = Math.floor(Math.random() * 6) + 2;
         const correctVal = root + a * a * b - c;
         if (isBlunder) {
-          spellText = `√(${sq}) + ${a}² × ${b} - ${c} = ${correctVal + 13}?!`;
+          spellText = `√(-${sq}) + ${a}² × ${b} - ${c} = NaN?! Domain err!`;
         } else {
           spellText = `√(${sq}) + ${a}² × ${b} - ${c} = ${correctVal}!`;
         }
       } else if (roll === 1) {
-        const correctVal = 10;
-        if (isBlunder) {
-          spellText = `(3³ - 7) ÷ 2 = -14?!`;
-        } else {
-          spellText = `(3³ - 7) ÷ 2 = ${correctVal}!`;
-        }
-      } else if (roll === 2) {
-        const pows = [8, 16, 32, 64];
+        const pows = [8, 16, 32, 64, 128];
         const pow = pows[Math.floor(Math.random() * pows.length)];
         const logVal = Math.round(Math.log2(pow));
         const a = Math.floor(Math.random() * 4) + 2;
         const b = Math.floor(Math.random() * 4) + 2;
         const correctVal = logVal + a * b;
         if (isBlunder) {
-          spellText = `log₂(${pow}) + ${a} × ${b} = 0?! Domain err!`;
+          spellText = `log₂(-${pow}) + ${a} × ${b} = 0?! Domain err!`;
         } else {
           spellText = `log₂(${pow}) + ${a} × ${b} = ${correctVal}!`;
         }
-      } else {
+      } else if (roll === 2) {
+        const pairs = [
+          [4, 2, 12],
+          [5, 3, 20],
+          [6, 4, 30],
+          [4, 3, 4],
+        ];
+        const p = pairs[Math.floor(Math.random() * pairs.length)];
+        const a = p[0];
+        const b = p[1];
+        const factRatio = p[2];
         const c = Math.floor(Math.random() * 4) + 2;
-        const correctVal = 4 + c * c;
+        const correctVal = factRatio + c * c;
         if (isBlunder) {
-          spellText = `(4! ÷ 3!) + ${c}² = ${correctVal + 19}?!`;
+          spellText = `(${a}! ÷ ${b}!) + ${c}² = ${correctVal + 17}?!`;
         } else {
-          spellText = `(4! ÷ 3!) + ${c}² = ${correctVal}!`;
+          spellText = `(${a}! ÷ ${b}!) + ${c}² = ${correctVal}!`;
+        }
+      } else {
+        const a = Math.floor(Math.random() * 3) + 3;
+        const c = 2;
+        const b = a * a * a - 10 * c;
+        const correctVal = 10;
+        if (isBlunder) {
+          spellText = `(${a}³ - ${b}) ÷ ${c} = -14?!`;
+        } else {
+          spellText = `(${a}³ - ${b}) ÷ ${c} = ${correctVal}!`;
         }
       }
     } else {
@@ -1164,10 +1230,218 @@ class CombatEngine {
         }
       }
     }
+    return spellText;
+  }
+
+  generateEnemyEquationSpell() {
+    let blunderChance = 0.35;
+    let blunderCap = 0.5;
+
+    if (this.enemy.isBoss) {
+      blunderChance = 0.02;
+      blunderCap = 0.2;
+      if (this.hasPerk("intimidation_prestige")) {
+        blunderChance += 0.08;
+      }
+    } else if (this.enemy.isMiniBoss) {
+      blunderChance = 0.08;
+      blunderCap = 0.3;
+      if (this.hasPerk("intimidation_presence")) {
+        blunderChance += 0.1;
+      }
+    } else {
+      if (this.enemy.tier === "MEDIUM") {
+        blunderChance = 0.22;
+      } else if (
+        this.enemy.tier === "HARD" ||
+        this.enemy.tier === "NIGHTMARE"
+      ) {
+        blunderChance = 0.15;
+      }
+      if (this.hasPerk("intimidation_stare")) {
+        blunderChance += 0.12;
+      }
+    }
+
+    if (this.hasPerk("stat_loaded_die")) {
+      blunderChance += 0.1;
+    }
+    if (this.hasPerk("epic_socratic_paradox")) {
+      blunderChance += 0.1;
+    }
+
+    blunderChance = Math.min(blunderCap, blunderChance);
+    this.enemy.currentBlunderRate = blunderChance;
+
+    const isBlunder = Math.random() < blunderChance;
+    const isBackfire = isBlunder && Math.random() < 0.25;
+    const blunderType = isBlunder ? (isBackfire ? "BACKFIRE" : "DUD") : null;
+    const damageMod = isBlunder ? (isBackfire ? 0 : 0.35) : 1.0;
+    const isEnemyCrit = !isBlunder && Math.random() < 0.15;
+
+    let outcomeType = "solve";
+    if (isBlunder) {
+      outcomeType = isBackfire ? "self_damage" : "dud";
+    } else if (isEnemyCrit) {
+      outcomeType = "crit";
+    }
+
+    const enemyId = this.enemy.id || "";
+    const tier = this.enemy.tier || "EASY";
+    const realm = (this.enemy && this.enemy.realm) || this.realm || "OVERWORLD";
+    let equationStr = "";
+
+    if (enemyId === "boss_turing") {
+      const solves = [
+        "δ(q₀, w) ⊢* (q_accept, 1) ⇒ TM_Halt(M, w) = TRUE!",
+        "2^ℵ₀ > ℵ₀ ⇒ Halting Problem Undecidable!",
+        "K(s) ≤ |s| + c ⇒ Kolmogorov Complexity = 42!",
+        "L = {0ⁿ1ⁿ | n ≥ 1} ⇒ Pumping Lemma holds!",
+      ];
+      const blunders = [
+        "δ(q₀, w) ⊢* TM_Halt = UNDEFINED?! Halting paradox!",
+        "K(s) ≤ -1?! Negative complexity crash!",
+        "P = NP?! Proof rejected by Gödel!",
+        "Infinite state loop: Machine stack blown?!",
+      ];
+      equationStr = isBlunder
+        ? blunders[Math.floor(Math.random() * blunders.length)]
+        : solves[Math.floor(Math.random() * solves.length)];
+    } else if (enemyId === "boss_tesla") {
+      const solves = [
+        "∇ × B = μ₀(J + ε₀ ∂E/∂t) ⇒ Resonant_ω₀ = 284 kHz!",
+        "f₀ = 1 / (2π√(LC)) ⇒ LC Resonance = 60 Hz!",
+        "P = V·I·cos(θ) ⇒ Power Factor = 1.00!",
+        "B = μ₀ n I ⇒ Magnetic Flux = 12.5 T!",
+      ];
+      const blunders = [
+        "∇ × B = 0?! Open circuit spark blow!",
+        "f₀ = 1 / (2π√(-LC))?! Imaginary frequency arc!",
+        "Power Factor = 99.9?! Phase blown out!",
+        "Arc gap discharge: -999 kV?!",
+      ];
+      equationStr = isBlunder
+        ? blunders[Math.floor(Math.random() * blunders.length)]
+        : solves[Math.floor(Math.random() * solves.length)];
+    } else if (enemyId === "boss_babbage") {
+      const solves = [
+        "Δ⁴ f(x) = a₀ + ∑ c_k x^k ⇒ Engine_Ticks = 4096!",
+        "d²y/dx² + P(x)dy/dx = Q(x) ⇒ Difference Gears = 8192!",
+        "Punched Card Stream [0x3F] ⇒ Carry Lever Engaged!",
+      ];
+      const blunders = [
+        "Difference Engine jammed! Gear_4 teeth stripped?! = ERR_OVERFLOW!",
+        "Punchcard misalignment! Hole 7 missing?! = NULL!",
+        "Crank arm snapped! Gear ratio = 0/0?!",
+      ];
+      equationStr = isBlunder
+        ? blunders[Math.floor(Math.random() * blunders.length)]
+        : solves[Math.floor(Math.random() * solves.length)];
+    } else if (enemyId === "boss_lovelace") {
+      const solves = [
+        "B_n = -1/(n+1) ∑ C(n+1,k) B_k ⇒ B₆ = 1/42!",
+        "Algorithm Subroutine [Loop_k]: Bernoulli(8) = -1/30!",
+        "Analytical Sequence: f(n) = f(n-1) + f(n-2) ⇒ F₁₂ = 144!",
+      ];
+      const blunders = [
+        "Analytical Engine card error! Bernoulli_B₆ = NULL?!",
+        "Recursive loop depth exceeded! Memory blown?!",
+        "C(n+1, k) < 0?! Combinatoric paradox!",
+      ];
+      equationStr = isBlunder
+        ? blunders[Math.floor(Math.random() * blunders.length)]
+        : solves[Math.floor(Math.random() * solves.length)];
+    } else if (enemyId === "boss_newton") {
+      const solves = [
+        "F = dp/dt = m(d²r/dt²) ⇒ G(M₁M₂)/r² = 9.81 m/s²!",
+        "∫₀⁴ (3t² - 2t)dt = 48! Fluxion resolved!",
+      ];
+      const blunders = [
+        "Gravity reversed! G = -9.81 m/s²?! Apple flew upward!",
+        "d/dt(0) = ∞?! Derivative singularity!",
+      ];
+      equationStr = isBlunder
+        ? blunders[Math.floor(Math.random() * blunders.length)]
+        : solves[Math.floor(Math.random() * solves.length)];
+    } else if (enemyId === "boss_gauss") {
+      const solves = [
+        "∮ E · dA = Q_enc / ε₀ ⇒ ∑_{i=1}^{100} i = 5050!",
+        "f(x) = (1/σ√(2π)) e^(-(x-μ)²/2σ²) ⇒ P(Z ≤ 0) = 0.50!",
+      ];
+      const blunders = [
+        "Normal curve collapsed into flatline?! σ = 0!",
+        "∑_{i=1}^{100} i = -1/12?! Modular breakdown!",
+      ];
+      equationStr = isBlunder
+        ? blunders[Math.floor(Math.random() * blunders.length)]
+        : solves[Math.floor(Math.random() * solves.length)];
+    } else if (enemyId === "boss_einstein") {
+      const solves = [
+        "R_μν - 1/2 R g_μν + Λ g_μν = (8πG/c⁴) T_μν ⇒ E = mc²!",
+        "t' = t / √(1 - v²/c²) ⇒ Time Dilation γ = 2.50!",
+      ];
+      const blunders = [
+        "v > c?! Tachyonic imaginary mass singularity!",
+        "E = mc² ⇒ m = 0/0?! Spacetime rip!",
+      ];
+      equationStr = isBlunder
+        ? blunders[Math.floor(Math.random() * blunders.length)]
+        : solves[Math.floor(Math.random() * solves.length)];
+    } else if (enemyId === "pop_quiz_terror") {
+      const solves = [
+        "Question 1: Solve for x: 3x - 12 = 0 ⇒ x = 4! Time remaining: 0s!",
+        "Question 2: (15 × 8) ÷ 4 + 10 = 40! Turn in your papers!",
+        "Question 3: 20% of 250 + √144 = 62! Pencils DOWN!",
+      ];
+      const blunders = [
+        "Pop Quiz leaked! Answer key missing?! = CANCELLED!",
+        "Cheating detected! Grade: 0/100?! Red ink explosion!",
+        "Wait, this question has no solution?! Typo on exam!",
+      ];
+      equationStr = isBlunder
+        ? blunders[Math.floor(Math.random() * blunders.length)]
+        : solves[Math.floor(Math.random() * solves.length)];
+    } else {
+      equationStr = this.generateProceduralEnemyEquation(tier, isBlunder, realm);
+    }
+
+    let quoteStr = "";
+    const catalog =
+      typeof ENEMY_DIALOGUE_CATALOG !== "undefined"
+        ? ENEMY_DIALOGUE_CATALOG
+        : typeof require !== "undefined"
+          ? require("./data/enemy_dialogue_catalog.js")
+          : null;
+
+    if (catalog) {
+      if (
+        catalog.bosses &&
+        catalog.bosses[enemyId] &&
+        catalog.bosses[enemyId][outcomeType] &&
+        catalog.bosses[enemyId][outcomeType].length > 0
+      ) {
+        const pool = catalog.bosses[enemyId][outcomeType];
+        quoteStr = pool[Math.floor(Math.random() * pool.length)];
+      } else if (catalog.generic && catalog.generic[outcomeType]) {
+        const pool = catalog.generic[outcomeType];
+        quoteStr = pool[Math.floor(Math.random() * pool.length)];
+      }
+    }
+
+    if (!quoteStr) {
+      if (outcomeType === "self_damage") quoteStr = "Backfire! *boom*";
+      else if (outcomeType === "dud") quoteStr = "Dud! *cough*";
+      else if (outcomeType === "crit") quoteStr = "CRITICAL CALCULATION!";
+      else quoteStr = "Calculated to perfection!";
+    }
 
     return {
-      text: spellText,
+      text: `${equationStr} — "${quoteStr}"`,
+      equation: equationStr,
+      quote: quoteStr,
+      outcomeType: outcomeType,
       isBlunder: isBlunder,
+      isCrit: isEnemyCrit,
       blunderType: blunderType,
       damageMod: damageMod,
     };
@@ -1175,7 +1449,10 @@ class CombatEngine {
 
   resolveEnemyIntent(intent, precomputedSpell) {
     const spell = precomputedSpell || this.generateEnemyEquationSpell();
-    const isEnemyCrit = !spell.isBlunder && Math.random() < 0.15;
+    const isEnemyCrit =
+      spell.isCrit !== undefined
+        ? spell.isCrit
+        : !spell.isBlunder && Math.random() < 0.15;
 
     let isBackfire = false;
     let backfireSelfDamage = 0;
@@ -1242,9 +1519,20 @@ class CombatEngine {
     this.onEnemySpellCast({
       enemyName: this.enemy.name,
       assetKey: this.enemy.assetKey,
-      equation: spell.text,
+      equation: spell.equation || spell.text,
+      quote: spell.quote || "",
+      outcomeType:
+        spell.outcomeType ||
+        (spell.isBlunder
+          ? isBackfire
+            ? "self_damage"
+            : "dud"
+          : isEnemyCrit
+            ? "crit"
+            : "solve"),
       isBlunder: spell.isBlunder,
       blunderType: spell.isBlunder ? (isBackfire ? "BACKFIRE" : "DUD") : null,
+      isBackfire: isBackfire,
       isCrit: isEnemyCrit,
       label: intent.label,
       intentType: intent.type,
@@ -1477,6 +1765,7 @@ class CombatEngine {
   }
 
   processStatuses(target, targetName) {
+    if (!target || !target.statuses) return;
     const remaining = [];
     target.statuses.forEach((st) => {
       if (st.type === "POISON") {
