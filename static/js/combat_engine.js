@@ -142,6 +142,8 @@ class CombatEngine {
     this.player.shield = 0;
     this.playerActionCount = 0;
     this.enemyActionCount = 0;
+    this.player.pepTalkUsed = false;
+    this.player.eventHorizonUsed = false;
 
     const setBonuses =
       typeof PerkDraftingManager !== "undefined"
@@ -149,10 +151,24 @@ class CombatEngine {
         : [];
 
     setBonuses.forEach((b) => {
-      if (b.bonus.type === "BATTLE_START_SHIELD") {
-        this.player.shield += b.bonus.value;
+      if (b.bonus.type === "SCHOLAR_SYNERGY" && b.bonus.shield) {
+        this.player.shield += b.bonus.shield;
+      }
+      if (b.bonus.type === "OVERCLOCKER_SYNERGY" && b.bonus.instantFirstTurn) {
+        this.player.currentAv = 0;
+      }
+      if (b.bonus.type === "ARCHIVIST_SYNERGY") {
+        this.player.activeVerbs.autoSolveCharges =
+          (this.player.activeVerbs.autoSolveCharges || 0) + (b.bonus.skipCharges || 1);
+        this.player.activeVerbs.rerollCharges =
+          (this.player.activeVerbs.rerollCharges || 0) + (b.bonus.rerollCharges || 1);
       }
     });
+
+    if (this.hasPerk("rare_study_snack")) {
+      this.healPlayer(15);
+      this.log("Electrolyte Gummy Pack: Restored 15 HP at battle start.");
+    }
 
     this.rollEnemyIntent();
     this.state = "IN_COMBAT";
@@ -351,6 +367,64 @@ class CombatEngine {
     if (this.hasPerk("legendary_all_nighter")) {
       finalDamage = Math.round(finalDamage * 1.5);
     }
+    if (this.hasPerk("epic_double_major")) {
+      finalDamage = Math.round(finalDamage * 1.2);
+    }
+    if (
+      this.hasPerk("alchemist_catalyst") &&
+      this.enemy &&
+      this.enemy.statuses &&
+      this.enemy.statuses.length > 0
+    ) {
+      finalDamage = Math.round(finalDamage * 1.3);
+    }
+
+    const totalTime =
+      (this.currentProblem && this.currentProblem.timeLimit) || 30;
+    const rem =
+      this.remainingTurnSeconds !== undefined
+        ? this.remainingTurnSeconds
+        : totalTime;
+
+    if (
+      this.hasPerk("stat_bell_curve") &&
+      rem >= totalTime * 0.4 &&
+      rem <= totalTime * 0.75
+    ) {
+      finalDamage = Math.round(finalDamage * 1.3);
+      this.log("Normal Distribution: +30% mid-window bonus damage!");
+    }
+
+    if (this.hasPerk("legendary_fibonacci")) {
+      const fibStages = [0, 0.1, 0.2, 0.35, 0.55];
+      const stageIdx = Math.min(
+        fibStages.length - 1,
+        Math.max(0, this.player.combo - 1),
+      );
+      if (fibStages[stageIdx] > 0) {
+        finalDamage = Math.round(finalDamage * (1 + fibStages[stageIdx]));
+      }
+    }
+
+    if (this.hasPerk("stat_monte_carlo") && Math.random() < 0.25) {
+      finalDamage = Math.round(finalDamage * 1.5);
+      this.applyActionAdvance(this.player, 30);
+      this.log("Monte Carlo Engine: Lucky Roll triggered (1.5x DMG & +30% Action Advance)!");
+    }
+
+    if (
+      this.hasPerk("epic_endothermic_barrier") &&
+      this.player.storedDamage &&
+      this.player.storedDamage > 0
+    ) {
+      finalDamage += this.player.storedDamage;
+      this.log(
+        "Endothermic Barrier: Released " +
+          this.player.storedDamage +
+          " stored energy into attack!",
+      );
+      this.player.storedDamage = 0;
+    }
 
     const setBonuses =
       typeof PerkDraftingManager !== "undefined"
@@ -359,13 +433,25 @@ class CombatEngine {
 
     setBonuses.forEach((b) => {
       if (
-        b.bonus.type === "CRISIS_DAMAGE" &&
-        this.player.hp / this.player.maxHp <= 0.4
+        b.bonus.type === "CRAMMER_SYNERGY" &&
+        this.player.hp / this.player.maxHp <= 0.5
       ) {
-        finalDamage = Math.round(finalDamage * (1 + b.bonus.value));
+        finalDamage = Math.round(finalDamage * 1.45);
       }
-      if (b.bonus.type === "SOLVE_HEAL") {
-        this.healPlayer(b.bonus.value);
+      if (b.bonus.type === "SCHOLAR_SYNERGY" && b.bonus.heal) {
+        this.healPlayer(b.bonus.heal);
+      }
+      if (
+        b.bonus.type === "ASTRONOMER_SYNERGY" &&
+        this.player.totalSolvesCount % 3 === 0
+      ) {
+        finalDamage = Math.round(finalDamage * 2.0);
+        if (this.enemy) {
+          this.enemy.shield = Math.max(0, this.enemy.shield - 25);
+        }
+        this.log(
+          "Singularity Collapse: 2.0x Spacetime critical strike and shredded 25 enemy Shield!",
+        );
       }
     });
 
@@ -381,18 +467,16 @@ class CombatEngine {
     }
 
     if (evalResult.isFastSolve) {
-      if (this.player.major === "PHYS") {
-        finalDamage = Math.round(finalDamage * 1.25);
+      let critMult = 1.0;
+      if (this.player.major === "PHYS") critMult += 0.25;
+      if (this.hasPerk("logician_truth_table")) critMult += 0.15;
+      if (this.hasPerk("rare_highlighter_trio")) critMult += 0.25;
+      if (critMult > 1.0) {
+        finalDamage = Math.round(finalDamage * critMult);
       }
 
       this.player.fastSolvesCount += 1;
       this.player.agi = Math.min(5, this.player.agi + 1);
-
-      if (this.sfx) this.sfx.playFastSolve();
-      this.log(
-        `Fast Solve: Critical Hit deals ${finalDamage} damage! Combo: x${this.player.combo}!`,
-      );
-      this.onDamageText(finalDamage, true, "enemy");
 
       let advancePct = evalResult.actionAdvancePercent;
       if (this.player.major === "PHYS") {
@@ -402,25 +486,90 @@ class CombatEngine {
         );
       }
       if (this.hasPerk("overclock_core")) {
-        advancePct *= 2;
+        advancePct += 20;
       }
       setBonuses.forEach((b) => {
-        if (b.bonus.type === "EXTRA_ACTION_ADVANCE") {
-          advancePct += b.bonus.value;
+        if (
+          b.bonus.type === "OVERCLOCKER_SYNERGY" &&
+          b.bonus.extraAdvance
+        ) {
+          advancePct += b.bonus.extraAdvance;
         }
       });
 
       this.applyActionAdvance(this.player, advancePct);
 
       if (this.hasPerk("scholar_spectacles")) {
-        this.player.shield += 12;
-        this.log("Prism Spectacles: +12 temporary Shield.");
+        this.player.shield += 14;
+        this.log("Prism Spectacles: +14 temporary Shield.");
       }
-      if (this.hasPerk("overclock_bypass")) {
-        const leech = Math.round(finalDamage * 0.15);
-        this.healPlayer(leech);
-        this.log(`Buffer Bypass Lifesteal: Restored ${leech} HP.`);
+      if (this.hasPerk("rare_graphing_calculator")) {
+        this.player.shield += 10;
+        this.log("TI-84 Graphing Matrix: +10 temporary Shield.");
       }
+      if (this.hasPerk("hematology_centrifuge")) {
+        this.player.shield += 10;
+      }
+      if (this.hasPerk("legendary_turing")) {
+        this.player.spd += 2;
+        this.log("Turing's Oracle: +2 permanent SPD.");
+      }
+      if (this.hasPerk("astronomer_slingshot")) {
+        this.applyActionAdvance(this.player, 25);
+        this.log("Gravitational Slingshot: +25 AV warp.");
+      }
+      if (this.hasPerk("epic_chronometer")) {
+        this.applyActionDelay(this.enemy, 20);
+        this.log("Relativistic Chronometer: Delayed enemy by +20 AV.");
+      }
+      if (
+        this.hasPerk("alchemist_centrifuge") &&
+        this.player.statuses &&
+        this.player.statuses.length > 0
+      ) {
+        this.player.statuses = [];
+        this.healPlayer(12);
+        this.log("Centrifuge Filter: Purged all debuffs and restored 12 HP!");
+      }
+      if (setBonuses.some((b) => b.bonus.type === "ALCHEMIST_SYNERGY")) {
+        this.applyDamageTo(this.enemy, 25);
+        this.applyStatus(this.enemy, {
+          type: "VULNERABLE",
+          value: 0.2,
+          duration: 2,
+        });
+        this.log(
+          "Exothermic Reaction: 25 splash DMG & target afflicted with Vulnerable (+20% DMG)!",
+        );
+      }
+    }
+
+    if (this.hasPerk("alchemist_flask")) {
+      this.applyStatus(this.enemy, {
+        type: "ACID_BURN",
+        value: Math.max(3, Math.round(this.player.atk * 0.15)),
+        duration: 2,
+      });
+    }
+
+    if (this.hasPerk("legendary_newton_apple") && Math.random() < 0.25) {
+      this.applyActionDelay(this.enemy, 25);
+      this.log("Newton's Gravitational Apple: Impact Stun delayed enemy by +25 AV!");
+    }
+
+    const isLateSolve = rem < totalTime * 0.4;
+    if (isLateSolve) {
+      const fraction = Math.max(0, rem / (totalTime * 0.4));
+      const dudMultiplier = 0.1 + 0.9 * Math.pow(fraction, 1.8);
+      finalDamage = Math.max(1, Math.round(finalDamage * dudMultiplier));
+    }
+
+    if (evalResult.isFastSolve) {
+      if (this.sfx) this.sfx.playFastSolve();
+      this.log(
+        `Fast Solve: Critical Hit deals ${finalDamage} damage! Combo: x${this.player.combo}!`,
+      );
+      this.onDamageText(finalDamage, true, "enemy");
     } else {
       if (this.sfx) this.sfx.playCorrect(this.player.combo);
       this.log(
@@ -429,13 +578,30 @@ class CombatEngine {
       this.onDamageText(finalDamage, false, "enemy");
     }
 
-    const totalTime =
-      (this.currentProblem && this.currentProblem.timeLimit) || 30;
-    const rem =
-      this.remainingTurnSeconds !== undefined
-        ? this.remainingTurnSeconds
-        : totalTime;
-    const isLateSolve = rem < totalTime * 0.4;
+    const totalLifestealRate =
+      typeof PerkDraftingManager !== "undefined"
+        ? PerkDraftingManager.calculateTotalLifesteal(this.player.ownedPerks)
+        : 0;
+    const effectiveLifesteal = Math.min(1.0, totalLifestealRate);
+    if (effectiveLifesteal > 0 && finalDamage > 0) {
+      const rawHeal = Math.max(1, Math.round(finalDamage * effectiveLifesteal));
+      const missingHp = this.player.maxHp - this.player.hp;
+      this.healPlayer(rawHeal);
+      this.log(
+        `Drain: Restored ${rawHeal} HP (${Math.round(effectiveLifesteal * 100)}% lifesteal).`,
+      );
+      if (
+        rawHeal > missingHp &&
+        setBonuses.some((b) => b.bonus.type === "HEMATOLOGIST_SYNERGY")
+      ) {
+        const excessHeal = rawHeal - missingHp;
+        const addedShield = Math.min(30 - this.player.shield, excessHeal);
+        if (addedShield > 0) {
+          this.player.shield += addedShield;
+          this.log(`Complete Hemodialysis: Converted ${addedShield} overheal into Shield.`);
+        }
+      }
+    }
 
     this.onPlayerSpellCast({
       equation: `${this.currentProblem.prompt} = ${this.currentProblem.correctAnswer}`,
@@ -676,24 +842,40 @@ class CombatEngine {
 
   generateEnemyEquationSpell() {
     let blunderChance = 0.35;
+    let blunderCap = 0.5;
+
     if (this.enemy.isBoss) {
       blunderChance = 0.02;
+      blunderCap = 0.2;
       if (this.hasPerk("intimidation_prestige")) {
         blunderChance += 0.08;
       }
     } else if (this.enemy.isMiniBoss) {
       blunderChance = 0.08;
+      blunderCap = 0.3;
       if (this.hasPerk("intimidation_presence")) {
         blunderChance += 0.1;
       }
     } else {
       if (this.enemy.tier === "MEDIUM") {
-        blunderChance = 0.18;
+        blunderChance = 0.22;
+      } else if (this.enemy.tier === "HARD" || this.enemy.tier === "NIGHTMARE") {
+        blunderChance = 0.15;
       }
       if (this.hasPerk("intimidation_stare")) {
-        blunderChance += 0.1;
+        blunderChance += 0.12;
       }
     }
+
+    if (this.hasPerk("stat_loaded_die")) {
+      blunderChance += 0.1;
+    }
+    if (this.hasPerk("epic_socratic_paradox")) {
+      blunderChance += 0.1;
+    }
+
+    blunderChance = Math.min(blunderCap, blunderChance);
+    this.enemy.currentBlunderRate = blunderChance;
 
     const isBlunder = Math.random() < blunderChance;
     const a = Math.floor(Math.random() * 12) + 2;
@@ -734,6 +916,28 @@ class CombatEngine {
     let backfireSelfDamage = 0;
 
     if (spell.isBlunder) {
+      if (this.hasPerk("epic_socratic_paradox")) {
+        this.player.shield += 10;
+        this.log("Socratic Paradox: Gained 10 temporary Shield from enemy blunder.");
+      }
+
+      const setBonuses =
+        typeof PerkDraftingManager !== "undefined"
+          ? PerkDraftingManager.getActiveSetBonuses(this.player.ownedPerks)
+          : [];
+
+      if (setBonuses.some((b) => b.bonus.type === "DISCIPLINE_SYNERGY")) {
+        this.applyActionDelay(this.enemy, 25);
+        this.applyStatus(this.enemy, {
+          type: "DISGRACED",
+          value: 0.25,
+          duration: 2,
+        });
+        this.log(
+          `${this.enemy.name} is Disgraced by Academic Probation (+25 AV delay & defense reduced)!`,
+        );
+      }
+
       let avLossChance = 0.25;
       if (this.enemy.isBoss) {
         avLossChance = 0.05;
@@ -747,20 +951,31 @@ class CombatEngine {
         avLossChance = 0.2;
       }
 
-      if (Math.random() < avLossChance) {
+      const isStatSynergy = setBonuses.some(
+        (b) => b.bonus.type === "STATISTICIAN_SYNERGY",
+      );
+
+      if (Math.random() < avLossChance || isStatSynergy) {
         isBackfire = true;
         const avPenalty = Math.max(
           20,
           Math.round(this.calculateBaseAv(this.enemy.spd) * 0.25),
         );
         this.applyActionDelay(this.enemy, avPenalty);
-        backfireSelfDamage = Math.max(3, Math.round(this.enemy.atk * 0.5));
+        backfireSelfDamage = isStatSynergy
+          ? Math.max(5, Math.round(this.enemy.atk * 1.0))
+          : Math.max(3, Math.round(this.enemy.atk * 0.5));
         this.applyDamageTo(this.enemy, backfireSelfDamage);
         this.log(
           `${this.enemy.name} suffered a catastrophic blunder! The spell backfired for ${backfireSelfDamage} self-damage and caused a stumble (+${avPenalty} AV delay)!`,
         );
         this.onDamageText(`+${avPenalty} AV`, false, "enemy");
         this.onDamageText(backfireSelfDamage, false, "enemy");
+
+        if (isStatSynergy) {
+          this.applyActionAdvance(this.player, 100);
+          this.log("Law of Large Numbers: Instant player turn triggered!");
+        }
       }
     }
 
@@ -849,18 +1064,24 @@ class CombatEngine {
     }
 
     let dodgeRate = this.player.agi * 0.06;
+    if (this.hasPerk("rare_anti_glare_screen")) {
+      dodgeRate += 0.08;
+    }
     const setBonuses =
       typeof PerkDraftingManager !== "undefined"
         ? PerkDraftingManager.getActiveSetBonuses(this.player.ownedPerks)
         : [];
 
     setBonuses.forEach((b) => {
-      if (b.bonus.type === "EXTRA_AGI_DODGE") {
-        dodgeRate += this.player.agi * b.bonus.value;
+      if (
+        b.bonus.type === "CRAMMER_SYNERGY" &&
+        this.player.hp / this.player.maxHp <= 0.5
+      ) {
+        dodgeRate += b.bonus.dodgeBoost || 0.15;
       }
     });
 
-    dodgeRate = Math.min(0.4, dodgeRate);
+    dodgeRate = Math.min(0.55, dodgeRate);
 
     if (Math.random() < dodgeRate) {
       if (this.sfx) this.sfx.playDodge();
@@ -868,8 +1089,13 @@ class CombatEngine {
       this.onDamageText("DODGE!", true, "player");
 
       if (this.hasPerk("crammer_eraser")) {
-        this.healPlayer(10);
-        this.log("Correction Tape: Restored 10 HP on dodge.");
+        this.healPlayer(14);
+        this.log("Correction Tape: Restored 14 HP on dodge.");
+      }
+      if (this.hasPerk("rare_rubber_eraser")) {
+        this.healPlayer(12);
+        this.applyActionAdvance(this.player, 15);
+        this.log("Kneaded Eraser: Restored 12 HP & advanced next action by 15% on dodge.");
       }
       return;
     }
@@ -925,6 +1151,47 @@ class CombatEngine {
 
     if (unblocked > 0) {
       target.hp = Math.max(0, target.hp - unblocked);
+    }
+
+    if (target === this.player) {
+      if (this.hasPerk("epic_endothermic_barrier")) {
+        this.player.storedDamage =
+          (this.player.storedDamage || 0) + Math.round(amount * 0.25);
+      }
+
+      if (
+        this.player.hp <= 0 &&
+        this.hasPerk("epic_adrenaline_pen") &&
+        !this.player.adrenalinePenUsed
+      ) {
+        this.player.adrenalinePenUsed = true;
+        this.player.hp = 1;
+        this.player.shield += 40;
+        this.applyActionAdvance(this.player, 100);
+        this.log(
+          "Epinephrine Auto-Injector: Lethal blow prevented! Survived at 1 HP with 40 Shield and immediate turn!",
+        );
+        this.onDamageText("REVIVED!", true, "player");
+      }
+
+      if (
+        this.player.hp > 0 &&
+        this.player.hp / this.player.maxHp <= 0.35
+      ) {
+        if (this.hasPerk("rare_pep_talk") && !this.player.pepTalkUsed) {
+          this.player.pepTalkUsed = true;
+          this.player.shield += 25;
+          this.log("T.A. Office Hours: Emergency Shield +25 activated!");
+        }
+        if (
+          this.hasPerk("astronomer_event_horizon") &&
+          !this.player.eventHorizonUsed
+        ) {
+          this.player.eventHorizonUsed = true;
+          this.applyActionDelay(this.enemy, 40);
+          this.log("Event Horizon: Singularity delayed enemy action by +40 AV!");
+        }
+      }
     }
   }
 
@@ -1047,30 +1314,67 @@ class CombatEngine {
       if (perk.stat === "spd") this.player.spd += perk.value;
     }
 
+    if (perk.type === "FLAT_STAT_DUAL") {
+      if (perk.stat1 === "spd") this.player.spd += perk.val1;
+      if (perk.stat1 === "maxHp") {
+        this.player.maxHp += perk.val1;
+        this.player.hp += perk.val1;
+      }
+      if (perk.stat2 === "maxHp") {
+        this.player.maxHp += perk.val2;
+        this.player.hp += perk.val2;
+      }
+      if (perk.stat2 === "atk") this.player.atk += perk.val2;
+    }
+
+    if (perk.type === "DODGE_BOOST" && perk.spdVal) {
+      this.player.spd += perk.spdVal;
+    }
+
+    if (perk.type === "SET_SCALING") {
+      const distinctSets = Object.keys(
+        typeof PerkDraftingManager !== "undefined"
+          ? PerkDraftingManager.getSetCounts(this.player.ownedPerks)
+          : {},
+      ).length;
+      this.player.atk += distinctSets * (perk.statPerSet || 4);
+      this.player.spd += distinctSets * (perk.statPerSet || 4);
+    }
+
     if (perk.type === "NEW_VERB") {
       if (perk.verb === "REROLL")
-        this.player.activeVerbs.rerollCharges += perk.charges || 1;
+        this.player.activeVerbs.rerollCharges =
+          (this.player.activeVerbs.rerollCharges || 0) + (perk.charges || 1);
       if (perk.verb === "AUTO_SOLVE")
-        this.player.activeVerbs.autoSolveCharges += perk.charges || 1;
+        this.player.activeVerbs.autoSolveCharges =
+          (this.player.activeVerbs.autoSolveCharges || 0) + (perk.charges || 1);
     }
 
     if (perkId === "legendary_all_nighter") {
       this.player.spd += 25;
     }
 
-    const setBonuses =
-      typeof PerkDraftingManager !== "undefined"
-        ? PerkDraftingManager.getActiveSetBonuses(this.player.ownedPerks)
-        : [];
-
-    setBonuses.forEach((b) => {
-      if (b.bonus.type === "STAT_SPD") {
-        this.player.spd += b.bonus.value;
-      }
-    });
-
+    this.updateLifestealAndSpeed();
     this.log(`Acquired ${perk.name}! ${perk.desc}`);
     this.notifyState();
+  }
+
+  updateLifestealAndSpeed() {
+    this.player.lifesteal =
+      typeof PerkDraftingManager !== "undefined"
+        ? PerkDraftingManager.calculateTotalLifesteal(this.player.ownedPerks)
+        : 0;
+
+    if (this.hasPerk("epic_hypervolemia")) {
+      const excessPct = Math.max(
+        0,
+        Math.round((this.player.lifesteal - 1.0) * 100),
+      );
+      const prevBonus = this.player.hypervolemiaSpeed || 0;
+      const delta = excessPct - prevBonus;
+      this.player.spd += delta;
+      this.player.hypervolemiaSpeed = excessPct;
+    }
   }
 
   handleVictory() {

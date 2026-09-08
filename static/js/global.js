@@ -94,6 +94,9 @@ document.addEventListener("DOMContentLoaded", () => {
     playerHpText: document.getElementById("playerHpText"),
     playerAtk: document.getElementById("playerAtk"),
     playerSpd: document.getElementById("playerSpd"),
+    playerDrain: document.getElementById("playerDrain"),
+    pausePlayerStatsGrid: document.getElementById("pausePlayerStatsGrid"),
+    pauseEnemyStatsGrid: document.getElementById("pauseEnemyStatsGrid"),
     agiPipsContainer: document.getElementById("agiPipsContainer"),
     comboBadge: document.getElementById("comboBadge"),
     playerStatusList: document.getElementById("playerStatusList"),
@@ -250,6 +253,13 @@ document.addEventListener("DOMContentLoaded", () => {
         : `${player.hp} / ${player.maxHp}`;
     dom.playerAtk.textContent = player.atk;
     dom.playerSpd.textContent = player.spd;
+    if (dom.playerDrain) {
+      const drainVal = Math.min(
+        100,
+        Math.round((player.lifesteal || 0) * 100),
+      );
+      dom.playerDrain.textContent = `${drainVal}%`;
+    }
     dom.comboBadge.textContent = `x${player.combo} COMBO`;
 
     if (player.combo >= 6) {
@@ -876,11 +886,14 @@ document.addEventListener("DOMContentLoaded", () => {
             ? "character-flinch-enemy-light"
             : "character-flinch-enemy";
           dom.enemyAvatarSlot.classList.add(flinchClass);
-          setTimeout(() => {
-            if (dom.enemyAvatarSlot) {
-              dom.enemyAvatarSlot.classList.remove(flinchClass);
-            }
-          }, spellData.isLateSolve ? 260 : 350);
+          setTimeout(
+            () => {
+              if (dom.enemyAvatarSlot) {
+                dom.enemyAvatarSlot.classList.remove(flinchClass);
+              }
+            },
+            spellData.isLateSolve ? 260 : 350,
+          );
         }
       }, flightDuration);
     } else {
@@ -890,11 +903,14 @@ document.addEventListener("DOMContentLoaded", () => {
           ? "character-flinch-enemy-light"
           : "character-flinch-enemy";
         dom.enemyAvatarSlot.classList.add(flinchClass);
-        setTimeout(() => {
-          if (dom.enemyAvatarSlot) {
-            dom.enemyAvatarSlot.classList.remove(flinchClass);
-          }
-        }, spellData.isLateSolve ? 260 : 350);
+        setTimeout(
+          () => {
+            if (dom.enemyAvatarSlot) {
+              dom.enemyAvatarSlot.classList.remove(flinchClass);
+            }
+          },
+          spellData.isLateSolve ? 260 : 350,
+        );
       }
     }
   }
@@ -1441,6 +1457,115 @@ document.addEventListener("DOMContentLoaded", () => {
       critWindowPct = 20;
     }
 
+    if (dom.pausePlayerStatsGrid) {
+      const hasAntiGlare =
+        player.ownedPerks &&
+        player.ownedPerks.includes("rare_anti_glare_screen");
+      const dodgeRate = Math.min(
+        55,
+        Math.round((player.agi || 0) * 6 + (hasAntiGlare ? 8 : 0)),
+      );
+
+      const uncappedDrain = Math.round((player.lifesteal || 0) * 100);
+      let drainStr = `${uncappedDrain}%`;
+      if (uncappedDrain > 100) {
+        const excess = uncappedDrain - 100;
+        if (
+          player.ownedPerks &&
+          player.ownedPerks.includes("epic_hypervolemia")
+        ) {
+          drainStr = `100% (+${excess}%) ➔ +${excess} SPD`;
+        } else {
+          drainStr = `100% (+${excess}%)`;
+        }
+      }
+
+      let spdDesc = `${player.spd}`;
+      if (player.hypervolemiaSpeed && player.hypervolemiaSpeed > 0) {
+        spdDesc += ` (+${player.hypervolemiaSpeed} from Drain)`;
+      }
+
+      dom.pausePlayerStatsGrid.innerHTML = `
+        <div class="pause-stat-item">
+          <span class="pause-stat-label">Health</span>
+          <span class="pause-stat-val stat-emerald">${player.hp} / ${player.maxHp}</span>
+        </div>
+        <div class="pause-stat-item">
+          <span class="pause-stat-label">Shield</span>
+          <span class="pause-stat-val stat-cyan">${player.shield || 0}</span>
+        </div>
+        <div class="pause-stat-item">
+          <span class="pause-stat-label">Attack (ATK)</span>
+          <span class="pause-stat-val stat-rose">${player.atk}</span>
+        </div>
+        <div class="pause-stat-item">
+          <span class="pause-stat-label">Speed (SPD)</span>
+          <span class="pause-stat-val stat-highlight">${spdDesc}</span>
+        </div>
+        <div class="pause-stat-item">
+          <span class="pause-stat-label">Action Value</span>
+          <span class="pause-stat-val">${Math.round(player.currentAv || 0)} AV</span>
+        </div>
+        <div class="pause-stat-item">
+          <span class="pause-stat-label">Fast Solve</span>
+          <span class="pause-stat-val stat-highlight">${critWindowPct}% Timer</span>
+        </div>
+        <div class="pause-stat-item">
+          <span class="pause-stat-label">Dodge Evasion</span>
+          <span class="pause-stat-val">${dodgeRate}%</span>
+        </div>
+        <div class="pause-stat-item">
+          <span class="pause-stat-label">Lifesteal / Drain</span>
+          <span class="pause-stat-val stat-emerald">${drainStr}</span>
+        </div>
+      `;
+    }
+
+    if (dom.pauseEnemyStatsGrid && enemy) {
+      const blunderRate = Math.round(
+        (enemy.currentBlunderRate || 0.25) * 100,
+      );
+      const statusStr =
+        enemy.statuses && enemy.statuses.length > 0
+          ? enemy.statuses.map((s) => s.type).join(", ")
+          : "None";
+
+      dom.pauseEnemyStatsGrid.innerHTML = `
+        <div class="pause-stat-item">
+          <span class="pause-stat-label">Health</span>
+          <span class="pause-stat-val stat-emerald">${enemy.hp} / ${enemy.maxHp}</span>
+        </div>
+        <div class="pause-stat-item">
+          <span class="pause-stat-label">Shield</span>
+          <span class="pause-stat-val stat-cyan">${enemy.shield || 0}</span>
+        </div>
+        <div class="pause-stat-item">
+          <span class="pause-stat-label">Attack (ATK)</span>
+          <span class="pause-stat-val stat-rose">${enemy.atk}</span>
+        </div>
+        <div class="pause-stat-item">
+          <span class="pause-stat-label">Speed (SPD)</span>
+          <span class="pause-stat-val stat-highlight">${enemy.spd}</span>
+        </div>
+        <div class="pause-stat-item">
+          <span class="pause-stat-label">Action Value</span>
+          <span class="pause-stat-val">${Math.round(enemy.currentAv || 0)} AV</span>
+        </div>
+        <div class="pause-stat-item">
+          <span class="pause-stat-label">Blunder Vulnerability</span>
+          <span class="pause-stat-val stat-highlight">${blunderRate}%</span>
+        </div>
+        <div class="pause-stat-item">
+          <span class="pause-stat-label">Active Intent</span>
+          <span class="pause-stat-val">${enemy.currentIntent ? escapeHtml(enemy.currentIntent.label) : "Evaluating"}</span>
+        </div>
+        <div class="pause-stat-item">
+          <span class="pause-stat-label">Afflictions</span>
+          <span class="pause-stat-val">${escapeHtml(statusStr)}</span>
+        </div>
+      `;
+    }
+
     if (dom.pausePlayerAbilitiesList) {
       dom.pausePlayerAbilitiesList.innerHTML = "";
       const abilities = [
@@ -1531,7 +1656,7 @@ document.addEventListener("DOMContentLoaded", () => {
                   <span class="intel-perk-title" style="color: var(--accent-gold)">⚡ Synergy: ${escapeHtml(sb.setName)}</span>
                   <span class="intel-perk-tier" style="background: rgba(250, 204, 21, 0.25); color: #facc15">${sb.threshold}/3</span>
                 </div>
-                <div class="intel-perk-desc">${escapeHtml(sb.bonus.desc)}</div>
+                <div class="intel-perk-desc">${escapeHtml(sb.desc || "")}</div>
               `;
               dom.pausePlayerPerksList.appendChild(synergyRow);
             });
@@ -1863,11 +1988,15 @@ document.addEventListener("DOMContentLoaded", () => {
       const setTag = perk.set
         ? `<div class="perk-card-set">${perk.set} (${count}/3)</div>`
         : "";
+      const capTag = perk.capNote
+        ? `<div style="font-size:10px; font-weight:800; color:#f87171; margin-top:2px;">${escapeHtml(perk.capNote)}</div>`
+        : "";
 
       card.innerHTML = `
         <div>${emblemSvg}</div>
         <div class="perk-card-title">${perk.name}</div>
         ${setTag}
+        ${capTag}
         <div class="perk-card-desc">${perk.desc}</div>
       `;
 

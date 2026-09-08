@@ -2825,7 +2825,7 @@ body:has(#battleContainer) {
 
 .spell-projectile {
   position: absolute;
-  top: calc(50% - 55px);
+  top: calc(50% - 35px);
   transform: translateY(-50%);
   display: flex;
   align-items: center;
@@ -2994,12 +2994,12 @@ body:has(#battleContainer) {
   }
   75% {
     left: 24%;
-    transform: translateY(calc(-50% + 45px)) scale(0.55);
+    transform: translateY(calc(-50% + 35px)) scale(0.55);
     opacity: 0.45;
   }
   100% {
     left: 30%;
-    transform: translateY(calc(-50% + 68px)) scale(0.2);
+    transform: translateY(calc(-50% + 48px)) scale(0.2);
     opacity: 0;
   }
 }
@@ -3017,30 +3017,30 @@ body:has(#battleContainer) {
   }
   34% {
     right: 38%;
-    transform: translateY(46px) rotate(110deg) scale(0.9);
+    transform: translateY(28px) rotate(110deg) scale(0.9);
     background: #94a3b8;
   }
   48% {
     right: 52%;
-    transform: translateY(0px) rotate(175deg) scale(0.95);
+    transform: translateY(-12px) rotate(175deg) scale(0.95);
     box-shadow: 0 0 16px rgba(245, 158, 11, 0.7);
   }
   62% {
     right: 64%;
-    transform: translateY(48px) rotate(240deg) scale(0.85);
+    transform: translateY(28px) rotate(240deg) scale(0.85);
     background: #64748b;
   }
   74% {
     right: 74%;
-    transform: translateY(20px) rotate(295deg) scale(0.9);
+    transform: translateY(4px) rotate(295deg) scale(0.9);
   }
   86% {
     right: 82%;
-    transform: translateY(48px) rotate(350deg) scale(0.85);
+    transform: translateY(28px) rotate(350deg) scale(0.85);
   }
   94% {
     right: 86%;
-    transform: translateY(20px) scale(1.9);
+    transform: translateY(8px) scale(1.9);
     background: radial-gradient(
       circle,
       #facc15 0%,
@@ -3051,7 +3051,7 @@ body:has(#battleContainer) {
   }
   100% {
     right: 86%;
-    transform: translateY(18px) scale(2.4);
+    transform: translateY(8px) scale(2.4);
     opacity: 0;
   }
 }
@@ -3069,30 +3069,30 @@ body:has(#battleContainer) {
   }
   34% {
     left: 38%;
-    transform: translateY(46px) rotate(-110deg) scale(0.9);
+    transform: translateY(28px) rotate(-110deg) scale(0.9);
     background: #94a3b8;
   }
   48% {
     left: 52%;
-    transform: translateY(0px) rotate(-175deg) scale(0.95);
+    transform: translateY(-12px) rotate(-175deg) scale(0.95);
     box-shadow: 0 0 16px rgba(245, 158, 11, 0.7);
   }
   62% {
     left: 64%;
-    transform: translateY(48px) rotate(-240deg) scale(0.85);
+    transform: translateY(28px) rotate(-240deg) scale(0.85);
     background: #64748b;
   }
   74% {
     left: 74%;
-    transform: translateY(20px) rotate(-295deg) scale(0.9);
+    transform: translateY(4px) rotate(-295deg) scale(0.9);
   }
   86% {
     left: 82%;
-    transform: translateY(48px) rotate(-350deg) scale(0.85);
+    transform: translateY(28px) rotate(-350deg) scale(0.85);
   }
   94% {
     left: 86%;
-    transform: translateY(20px) scale(1.9);
+    transform: translateY(8px) scale(1.9);
     background: radial-gradient(
       circle,
       #facc15 0%,
@@ -3103,7 +3103,7 @@ body:has(#battleContainer) {
   }
   100% {
     left: 86%;
-    transform: translateY(18px) scale(2.4);
+    transform: translateY(8px) scale(2.4);
     opacity: 0;
   }
 }
@@ -3521,6 +3521,79 @@ body.vignette-disabled .screen-vignette {
   gap: 6px;
   max-height: 220px;
   overflow-y: auto;
+}
+
+.pause-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  padding: 8px 10px;
+}
+
+.pause-stat-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pause-stat-label {
+  font-size: 8.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.pause-stat-val {
+  font-size: 11px;
+  font-weight: 800;
+  color: #ffffff;
+  font-family: var(--font-mono, monospace);
+  line-height: 1.2;
+}
+
+.pause-stat-val.stat-highlight {
+  color: var(--accent-gold);
+}
+
+.pause-stat-val.stat-cyan {
+  color: var(--accent-cyan);
+}
+
+.pause-stat-val.stat-emerald {
+  color: var(--accent-emerald);
+}
+
+.pause-stat-val.stat-rose {
+  color: var(--accent-rose);
+}
+
+.pause-perks-section {
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+  margin-bottom: 10px;
+}
+
+.pause-perks-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 8px;
+  max-height: 180px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.drain-stat-chip {
+  color: #34d399;
 }
 
 .pause-modal-footer {
