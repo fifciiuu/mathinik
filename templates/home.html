@@ -197,8 +197,20 @@ Roguelike{% endblock %} {% block extra_css %}
 
   .major-selection-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 12px;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 10px;
+  }
+
+  @media (max-width: 900px) {
+    .major-selection-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @media (max-width: 580px) {
+    .major-selection-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
   }
 
   .major-card {
@@ -738,6 +750,26 @@ Roguelike{% endblock %} {% block extra_css %}
           <span>SPD <b>105</b></span>
         </div>
       </div>
+      <div class="major-card" data-major="PHYS">
+        <div class="major-badge-icon">⚛️</div>
+        <div class="major-name">Theoretical Physics</div>
+        <div class="major-role">Quantum Disruptor</div>
+        <div class="major-stats-mini">
+          <span>HP <b>85</b></span>
+          <span>ATK <b>19</b></span>
+          <span>SPD <b>112</b></span>
+        </div>
+      </div>
+      <div class="major-card" data-major="MED">
+        <div class="major-badge-icon">🧬</div>
+        <div class="major-name">Medical Sciences</div>
+        <div class="major-role">Bio-Catalyst</div>
+        <div class="major-stats-mini">
+          <span>HP <b>110</b></span>
+          <span>ATK <b>14</b></span>
+          <span>SPD <b>96</b></span>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -935,6 +967,26 @@ Roguelike{% endblock %} {% block extra_css %}
       hpPct: 80,
       atkPct: 70,
       spdPct: 82,
+    },
+    PHYS: {
+      title: "SYLLABUS DOSSIER: THEORETICAL PHYSICS",
+      desc: "Relativistic glass cannon. High base attack and swift speed. Fast Solves trigger Quantum Superposition: +25% burst damage and 25% action advance.",
+      hp: 85,
+      atk: 19,
+      spd: 112,
+      hpPct: 68,
+      atkPct: 95,
+      spdPct: 90,
+    },
+    MED: {
+      title: "SYLLABUS DOSSIER: MEDICAL SCIENCES",
+      desc: "Resilient cellular biologist. Enduring vitality. Every correct solve triggers Cellular Mitosis to restore +6 HP, doubled to +12 HP with debuff purge on Fast Solves.",
+      hp: 110,
+      atk: 14,
+      spd: 96,
+      hpPct: 88,
+      atkPct: 70,
+      spdPct: 76,
     },
   };
 

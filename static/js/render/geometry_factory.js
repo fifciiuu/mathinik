@@ -181,6 +181,22 @@ class GeometryFactory {
       outfitAccent = "#10b981";
       wandTipColor = "#facc15";
       headAccessory = `<circle cx="43" cy="30" r="3.5" stroke="#facc15" stroke-width="1" fill="none" /><circle cx="53" cy="30" r="3.5" stroke="#facc15" stroke-width="1" fill="none" /><line x1="46.5" y1="30" x2="49.5" y2="30" stroke="#facc15" stroke-width="1" />`;
+    } else if (characterKey === "student_phys") {
+      hairColor = "#312e81";
+      outfitColor = "#1e1b4b";
+      outfitAccent = "#06b6d4";
+      wandTipColor = "#a855f7";
+      wandShaftColor = "#6366f1";
+      headAccessory = `<circle cx="48" cy="21" r="5" stroke="#06b6d4" stroke-width="1.2" fill="none" /><circle cx="48" cy="21" r="1.5" fill="#a855f7" />`;
+      faceDetails += `<path d="M 45 35 Q 48 37 51 35" stroke="#06b6d4" stroke-width="1" fill="none" />`;
+    } else if (characterKey === "student_med") {
+      hairColor = "#064e3b";
+      outfitColor = "#0f172a";
+      outfitAccent = "#10b981";
+      wandTipColor = "#f43f5e";
+      wandShaftColor = "#059669";
+      headAccessory = `<path d="M 42 22 Q 48 27 54 22" stroke="#f43f5e" stroke-width="1.5" fill="none" /><circle cx="48" cy="26" r="2.5" fill="#10b981" />`;
+      faceDetails += `<path d="M 44 32 H 52" stroke="#10b981" stroke-width="1.2" />`;
     } else if (characterKey.includes("jock") || characterKey.includes("gym")) {
       hairColor = "#1e293b";
       outfitColor = "#991b1b";

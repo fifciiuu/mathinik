@@ -89,6 +89,7 @@ document.addEventListener("DOMContentLoaded", () => {
     playerName: document.getElementById("playerName"),
     playerMajorBadge: document.getElementById("playerMajorBadge"),
     playerHpBar: document.getElementById("playerHpBar"),
+    playerHpGhostBar: document.getElementById("playerHpGhostBar"),
     playerShieldBar: document.getElementById("playerShieldBar"),
     playerHpText: document.getElementById("playerHpText"),
     playerAtk: document.getElementById("playerAtk"),
@@ -101,11 +102,14 @@ document.addEventListener("DOMContentLoaded", () => {
     enemyName: document.getElementById("enemyName"),
     enemyIntentTag: document.getElementById("enemyIntentTag"),
     enemyHpBar: document.getElementById("enemyHpBar"),
+    enemyHpGhostBar: document.getElementById("enemyHpGhostBar"),
     enemyShieldBar: document.getElementById("enemyShieldBar"),
     enemyHpText: document.getElementById("enemyHpText"),
     enemyAtk: document.getElementById("enemyAtk"),
     enemySpd: document.getElementById("enemySpd"),
     enemyStatusList: document.getElementById("enemyStatusList"),
+    critShockwaveRing: document.getElementById("critShockwaveRing"),
+    stageImpactFlash: document.getElementById("stageImpactFlash"),
     spellStage: document.getElementById("spellStage"),
     turnTimerBar: document.getElementById("turnTimerBar"),
     problemPromptBox: document.getElementById("problemPromptBox"),
@@ -212,12 +216,12 @@ document.addEventListener("DOMContentLoaded", () => {
     dom.tierBadge.textContent = data.tier;
 
     if (data.currentProblem && data.currentProblem.isSpike) {
-      dom.spikeBadge.style.display = "inline-block";
-      dom.problemPromptBox.classList.add("spike-box");
+      dom.spikeBadge.style.display = "inline-flex";
+      dom.problemPromptBox.classList.add("spike-box", "spike-siren");
       document.body.classList.add("spike-active");
     } else {
       dom.spikeBadge.style.display = "none";
-      dom.problemPromptBox.classList.remove("spike-box");
+      dom.problemPromptBox.classList.remove("spike-box", "spike-siren");
       document.body.classList.remove("spike-active");
     }
 
@@ -235,6 +239,9 @@ document.addEventListener("DOMContentLoaded", () => {
       Math.min(100, (player.hp / player.maxHp) * 100),
     );
     dom.playerHpBar.style.width = `${playerHpPct}%`;
+    if (dom.playerHpGhostBar) {
+      dom.playerHpGhostBar.style.width = `${playerHpPct}%`;
+    }
     const playerShieldPct = Math.min(100, (player.shield / player.maxHp) * 100);
     dom.playerShieldBar.style.width = `${playerShieldPct}%`;
     dom.playerHpText.textContent =
@@ -244,6 +251,17 @@ document.addEventListener("DOMContentLoaded", () => {
     dom.playerAtk.textContent = player.atk;
     dom.playerSpd.textContent = player.spd;
     dom.comboBadge.textContent = `x${player.combo} COMBO`;
+
+    if (player.combo >= 6) {
+      dom.comboBadge.classList.add("super-fire-aura");
+      dom.comboBadge.classList.remove("fire-aura");
+    } else if (player.combo >= 3) {
+      dom.comboBadge.classList.add("fire-aura");
+      dom.comboBadge.classList.remove("super-fire-aura");
+    } else {
+      dom.comboBadge.classList.remove("fire-aura", "super-fire-aura");
+    }
+
     updateAgiPips(player.agi);
 
     dom.rerollCount.textContent = player.activeVerbs.rerollCharges || 0;
@@ -257,6 +275,9 @@ document.addEventListener("DOMContentLoaded", () => {
         Math.min(100, (enemy.hp / enemy.maxHp) * 100),
       );
       dom.enemyHpBar.style.width = `${enemyHpPct}%`;
+      if (dom.enemyHpGhostBar) {
+        dom.enemyHpGhostBar.style.width = `${enemyHpPct}%`;
+      }
       const enemyShieldPct = Math.min(100, (enemy.shield / enemy.maxHp) * 100);
       dom.enemyShieldBar.style.width = `${enemyShieldPct}%`;
       dom.enemyHpText.textContent =
@@ -398,7 +419,7 @@ document.addEventListener("DOMContentLoaded", () => {
     );
 
     if (isFirst) {
-      unitEl.classList.add("active-turn");
+      unitEl.classList.add("active-turn", "active-turn-card");
     }
 
     const roleIcon = isPlayer ? "YOU" : "FOE";
@@ -418,9 +439,9 @@ document.addEventListener("DOMContentLoaded", () => {
       unit.uid || (unit.isPlayer ? "player" : "enemy"),
     );
     if (isFirst) {
-      el.classList.add("active-turn");
+      el.classList.add("active-turn", "active-turn-card");
     } else {
-      el.classList.remove("active-turn");
+      el.classList.remove("active-turn", "active-turn-card");
     }
 
     const valEl = el.querySelector(".av-unit-val");
@@ -700,6 +721,60 @@ document.addEventListener("DOMContentLoaded", () => {
     dom.answerInput.value = "";
   }
 
+  function spawnSparkParticles(parentEl, count, major, isCrit) {
+    if (!parentEl || document.body.classList.contains("vfx-off")) return;
+    const pacing = combatEngine.animationPacing || "full";
+    if (pacing === "off") return;
+    const colors = {
+      PHYS: ["#06b6d4", "#a855f7", "#ffffff", "#38bdf8"],
+      MED: ["#10b981", "#f43f5e", "#6ee7b7", "#ffffff"],
+      CS: ["#38bdf8", "#818cf8", "#67e8f9", "#ffffff"],
+      ENG: ["#f97316", "#eab308", "#facc15", "#ffffff"],
+      ACCT: ["#34d399", "#fbbf24", "#6ee7b7", "#ffffff"],
+      CRAMMER: ["#facc15", "#f59e0b", "#fbbf24", "#ffffff"],
+      DARK: ["#ef4444", "#7f1d1d", "#dc2626", "#ffffff"],
+    };
+    const palette = colors[major] || colors.CRAMMER;
+    const rect = parentEl.getBoundingClientRect();
+    const stageRect = (
+      dom.hallwayDuelStage || document.body
+    ).getBoundingClientRect();
+    const cx = rect.left + rect.width / 2 - stageRect.left;
+    const cy = rect.top + rect.height / 2 - stageRect.top;
+    const host = dom.hallwayDuelStage || document.body;
+
+    const actualCount =
+      pacing === "reduced" ? Math.max(3, Math.floor(count / 2)) : count;
+    for (let i = 0; i < actualCount; i++) {
+      const spark = document.createElement("div");
+      spark.className = "dynamic-spark-particle";
+      const size = isCrit
+        ? Math.floor(Math.random() * 8 + 6)
+        : Math.floor(Math.random() * 6 + 4);
+      spark.style.width = `${size}px`;
+      spark.style.height = `${size}px`;
+      spark.style.left = `${cx}px`;
+      spark.style.top = `${cy}px`;
+      const color = isCrit
+        ? "#facc15"
+        : palette[Math.floor(Math.random() * palette.length)];
+      spark.style.background = color;
+      spark.style.boxShadow = `0 0 ${size * 2}px ${color}`;
+
+      const angle = Math.random() * 2 * Math.PI;
+      const distance = isCrit
+        ? Math.random() * 70 + 40
+        : Math.random() * 45 + 20;
+      const tx = Math.cos(angle) * distance;
+      const ty = Math.sin(angle) * distance;
+      spark.style.setProperty("--tx", `${tx}px`);
+      spark.style.setProperty("--ty", `${ty}px`);
+
+      host.appendChild(spark);
+      setTimeout(() => spark.remove(), 460);
+    }
+  }
+
   function handlePlayerSpellCast(spellData) {
     if (sfx) {
       sfx.playSpellCast(spellData.major, spellData.isCrit);
@@ -720,18 +795,70 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const pacing = combatEngine.animationPacing || "full";
+    const triggerImpactEffects = () => {
+      if (spellData.isCrit) {
+        if (
+          dom.critShockwaveRing &&
+          pacing !== "off" &&
+          !document.body.classList.contains("vfx-off")
+        ) {
+          dom.critShockwaveRing.classList.remove("active");
+          void dom.critShockwaveRing.offsetWidth;
+          dom.critShockwaveRing.classList.add("active");
+          setTimeout(() => {
+            if (dom.critShockwaveRing)
+              dom.critShockwaveRing.classList.remove("active");
+          }, 600);
+        }
+        if (
+          dom.stageImpactFlash &&
+          pacing !== "off" &&
+          !document.body.classList.contains("vfx-off")
+        ) {
+          dom.stageImpactFlash.classList.remove("active");
+          void dom.stageImpactFlash.offsetWidth;
+          dom.stageImpactFlash.classList.add("active");
+          setTimeout(() => {
+            if (dom.stageImpactFlash)
+              dom.stageImpactFlash.classList.remove("active");
+          }, 400);
+        }
+        if (
+          dom.container &&
+          pacing === "full" &&
+          !document.body.classList.contains("vfx-off")
+        ) {
+          dom.container.classList.add("violent-screen-rumble");
+          setTimeout(() => {
+            if (dom.container) {
+              dom.container.classList.remove("violent-screen-rumble");
+            }
+          }, 400);
+        }
+      }
+      spawnSparkParticles(
+        dom.enemyAvatarSlot || dom.enemyFighterPod,
+        spellData.isCrit ? 14 : 7,
+        spellData.major,
+        spellData.isCrit,
+      );
+    };
+
     if (pacing !== "off" && dom.spellLane) {
       const proj = document.createElement("div");
       let courseClass = "spell-crammer";
       if (spellData.major === "CS") courseClass = "spell-cs";
       else if (spellData.major === "ENG") courseClass = "spell-eng";
       else if (spellData.major === "ACCT") courseClass = "spell-acct";
+      else if (spellData.major === "PHYS") courseClass = "spell-phys";
+      else if (spellData.major === "MED") courseClass = "spell-med";
 
       proj.className = `spell-projectile ${courseClass} ${spellData.isCrit ? "crit" : ""}`;
       dom.spellLane.appendChild(proj);
       const flightDuration = pacing === "reduced" ? 200 : 420;
       setTimeout(() => {
         proj.remove();
+        triggerImpactEffects();
         if (dom.enemyAvatarSlot) {
           dom.enemyAvatarSlot.classList.add("character-flinch-enemy");
           setTimeout(() => {
@@ -742,6 +869,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       }, flightDuration);
     } else {
+      triggerImpactEffects();
       if (dom.enemyAvatarSlot) {
         dom.enemyAvatarSlot.classList.add("character-flinch-enemy");
         setTimeout(() => {
@@ -923,6 +1051,29 @@ document.addEventListener("DOMContentLoaded", () => {
           }
         }, 420);
       }
+      const triggerEnemyImpact = () => {
+        if (
+          spellData.isCrit &&
+          dom.stageImpactFlash &&
+          pacing !== "off" &&
+          !document.body.classList.contains("vfx-off")
+        ) {
+          dom.stageImpactFlash.classList.remove("active");
+          void dom.stageImpactFlash.offsetWidth;
+          dom.stageImpactFlash.classList.add("active");
+          setTimeout(() => {
+            if (dom.stageImpactFlash)
+              dom.stageImpactFlash.classList.remove("active");
+          }, 400);
+        }
+        spawnSparkParticles(
+          dom.playerAvatarSlot || dom.playerFighterPod,
+          spellData.isCrit ? 12 : 6,
+          "DARK",
+          spellData.isCrit,
+        );
+      };
+
       if (pacing !== "off" && dom.spellLane) {
         const proj = document.createElement("div");
         proj.className = `spell-projectile spell-enemy-dark ${spellData.isCrit ? "crit" : ""}`;
@@ -930,6 +1081,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const flightDuration = pacing === "reduced" ? 200 : 450;
         setTimeout(() => {
           proj.remove();
+          triggerEnemyImpact();
           if (dom.playerAvatarSlot) {
             dom.playerAvatarSlot.classList.add("character-flinch-player");
             setTimeout(() => {
@@ -942,6 +1094,7 @@ document.addEventListener("DOMContentLoaded", () => {
           }
         }, flightDuration);
       } else {
+        triggerEnemyImpact();
         if (dom.playerAvatarSlot) {
           dom.playerAvatarSlot.classList.add("character-flinch-player");
           setTimeout(() => {
@@ -1099,6 +1252,16 @@ document.addEventListener("DOMContentLoaded", () => {
       majorLabel = "Accountancy";
       traitQuick = "105 SPD, 14 ATK, 100 HP, Balanced Compound Stats";
       critWindowPct = 20;
+    } else if (major === "PHYS") {
+      majorLabel = "Theoretical Physics";
+      traitQuick =
+        "Quantum Superposition: +25% Crit Damage & +25% AV Advance on Fast Solves. 85 HP, 19 ATK, 112 SPD";
+      critWindowPct = 20;
+    } else if (major === "MED") {
+      majorLabel = "Medical Sciences";
+      traitQuick =
+        "Cellular Mitosis: +6 HP heal on solve (+12 HP & cleanse on Fast Solves). 110 HP, 14 ATK, 96 SPD";
+      critWindowPct = 20;
     }
 
     if (dom.intelPlayerMeta) {
@@ -1197,6 +1360,16 @@ document.addEventListener("DOMContentLoaded", () => {
       majorLabel = "Accountancy";
       majorDesc =
         "Calculated Ledger: 105 SPD, 14 ATK, 100 Max HP, compounding balanced tactical play.";
+      critWindowPct = 20;
+    } else if (major === "PHYS") {
+      majorLabel = "Theoretical Physics";
+      majorDesc =
+        "Quantum Superposition: High-risk glass cannon with 85 HP, 19 ATK, 112 SPD. Critical Fast Solves deal +75% bonus damage (1.75x total) and grant +25% Action Advance.";
+      critWindowPct = 20;
+    } else if (major === "MED") {
+      majorLabel = "Medical Sciences";
+      majorDesc =
+        "Cellular Mitosis: Resilient survivalist with 110 HP, 14 ATK, 96 SPD. Regains +6 HP on every correct answer (+12 HP and immediate debuff cleanse on Fast Solves).";
       critWindowPct = 20;
     }
 
@@ -1452,12 +1625,17 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  function spawnDamageNumber(val, isCrit, targetSide) {
+  function spawnDamageNumber(val, isCrit, targetSide, type) {
     const card = targetSide === "enemy" ? dom.enemyCard : dom.playerCard;
     const floatEl = document.createElement("div");
     floatEl.className = "floating-dmg-text";
 
-    if (val === "MISS" || val === "TIMEOUT") {
+    const isHeal = String(val).startsWith("+") || type === "HEAL";
+    if (isHeal) {
+      floatEl.classList.add("heal");
+      floatEl.textContent = String(val).startsWith("+") ? val : `+${val}`;
+      triggerScreenAura("glow-green");
+    } else if (val === "MISS" || val === "TIMEOUT") {
       floatEl.classList.add("miss");
       floatEl.textContent = val;
       triggerScreenAura("glow-light-red");
@@ -1488,7 +1666,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }, 350);
       }
     } else {
-      if (val !== "DODGE!") {
+      if (val !== "DODGE!" && !isHeal) {
         dom.container.classList.add("shake-effect");
         triggerScreenAura(isCrit ? "glow-near-black" : "glow-dark-red");
         setTimeout(() => {

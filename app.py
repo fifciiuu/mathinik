@@ -22,7 +22,7 @@ def home():
 def battle():
     major = request.args.get('major', 'CRAMMER').upper()
     realm = request.args.get('realm', 'OVERWORLD').upper()
-    valid_majors = ['CRAMMER', 'CS', 'ENG', 'ACCT']
+    valid_majors = ['CRAMMER', 'CS', 'ENG', 'ACCT', 'PHYS', 'MED']
     valid_realms = ['OVERWORLD', 'NETHERCORE']
 
     if major not in valid_majors:

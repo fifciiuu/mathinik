@@ -54,6 +54,8 @@
       <div class="hallway-receding-doors"></div>
       <div class="hallway-lockers-bg"></div>
       <div class="hallway-perspective-floor"></div>
+      <div class="crit-shockwave-ring" id="critShockwaveRing"></div>
+      <div class="stage-impact-flash" id="stageImpactFlash"></div>
       <div class="countdown-overlay hidden" id="countdownOverlay">
         <div class="countdown-number" id="countdownNumber">3</div>
       </div>
@@ -73,6 +75,11 @@
             >
           </div>
           <div class="hp-bar-outer">
+            <div
+              class="hp-bar-ghost"
+              id="playerHpGhostBar"
+              style="width: 100%"
+            ></div>
             <div
               class="hp-bar-inner"
               id="playerHpBar"
@@ -184,6 +191,11 @@
             >
           </div>
           <div class="hp-bar-outer">
+            <div
+              class="hp-bar-ghost enemy"
+              id="enemyHpGhostBar"
+              style="width: 100%"
+            ></div>
             <div
               class="hp-bar-inner enemy"
               id="enemyHpBar"

@@ -52,6 +52,32 @@ const ASSET_MANIFEST = {
       name: "Accountancy Major",
       src: null,
     },
+    student_phys: {
+      mode: "geometric",
+      shape: "hexagon",
+      palette: {
+        primary: "#8b5cf6",
+        secondary: "#5b21b6",
+        accent: "#06b6d4",
+        glow: "rgba(139, 92, 246, 0.4)",
+      },
+      emblem: "ATOM",
+      name: "Physics Major",
+      src: null,
+    },
+    student_med: {
+      mode: "geometric",
+      shape: "shield",
+      palette: {
+        primary: "#10b981",
+        secondary: "#047857",
+        accent: "#f43f5e",
+        glow: "rgba(16, 185, 129, 0.4)",
+      },
+      emblem: "HEART",
+      name: "Pre-Med Major",
+      src: null,
+    },
   },
   enemies: {
     slacker_jock: {

@@ -58,6 +58,7 @@ class CombatEngine {
     this.playerActionCount = 0;
     this.enemyActionCount = 0;
     this.isPauseQueued = false;
+    this.initPlayerMajor(this.player.major);
   }
 
   setAnimationPacing(pacing) {
@@ -72,7 +73,8 @@ class CombatEngine {
   }
 
   initPlayerMajor(majorKey) {
-    this.player.major = majorKey || "CRAMMER";
+    this.major = majorKey || "CRAMMER";
+    this.player.major = this.major;
     if (majorKey === "CS") {
       this.player.maxHp = 90;
       this.player.hp = 90;
@@ -88,6 +90,16 @@ class CombatEngine {
       this.player.hp = 100;
       this.player.atk = 14;
       this.player.spd = 105;
+    } else if (majorKey === "PHYS") {
+      this.player.maxHp = 85;
+      this.player.hp = 85;
+      this.player.atk = 19;
+      this.player.spd = 112;
+    } else if (majorKey === "MED") {
+      this.player.maxHp = 110;
+      this.player.hp = 110;
+      this.player.atk = 14;
+      this.player.spd = 96;
     } else {
       this.player.maxHp = 100;
       this.player.hp = 100;
@@ -344,7 +356,22 @@ class CombatEngine {
       }
     });
 
+    if (this.player.major === "MED") {
+      this.healPlayer(6);
+      if (evalResult.isFastSolve) {
+        this.healPlayer(6);
+        if (this.player.statuses && this.player.statuses.length > 0) {
+          const removed = this.player.statuses.shift();
+          this.log(`Cellular Mitosis: Purged ${removed.type || "debuff"}!`);
+        }
+      }
+    }
+
     if (evalResult.isFastSolve) {
+      if (this.player.major === "PHYS") {
+        finalDamage = Math.round(finalDamage * 1.25);
+      }
+
       this.player.fastSolvesCount += 1;
       this.player.agi = Math.min(5, this.player.agi + 1);
 
@@ -355,6 +382,12 @@ class CombatEngine {
       this.onDamageText(finalDamage, true, "enemy");
 
       let advancePct = evalResult.actionAdvancePercent;
+      if (this.player.major === "PHYS") {
+        advancePct += 25;
+        this.log(
+          "Quantum Superposition: Relativistic +25% burst and 25% AV warp!",
+        );
+      }
       if (this.hasPerk("overclock_core")) {
         advancePct *= 2;
       }
@@ -850,7 +883,13 @@ class CombatEngine {
   }
 
   healPlayer(amount) {
+    if (!amount || amount <= 0) return;
+    const prev = this.player.hp;
     this.player.hp = Math.min(this.player.maxHp, this.player.hp + amount);
+    const diff = this.player.hp - prev;
+    if (diff > 0) {
+      this.onDamageText(`+${diff}`, false, "player", "HEAL");
+    }
   }
 
   applyActionAdvance(target, percent) {
