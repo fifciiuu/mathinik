@@ -38,6 +38,9 @@ document.addEventListener("DOMContentLoaded", () => {
     onPlayerBlunder: handlePlayerBlunder,
     onEnemySpellCast: handleEnemySpellCast,
     onEnemyEquationRevealed: handleEnemyEquationRevealed,
+    onEnemyReaction: handleEnemyReaction,
+    onEnemyDefeatAnimation: handleEnemyDefeatAnimation,
+    onPlayerDefeatAnimation: handlePlayerDefeatAnimation,
     onProblemReady: handleProblemReady,
     onRoundTransition: handleRoundTransition,
   });
@@ -179,6 +182,7 @@ document.addEventListener("DOMContentLoaded", () => {
     updateTimelineFit();
   });
 
+  initSingleActiveTooltipManager();
   combatEngine.startBattle(combatEngine.selectEnemyForFloor(1, config.realm));
 
   function initPlayerAvatar() {
@@ -688,9 +692,10 @@ document.addEventListener("DOMContentLoaded", () => {
       dom.playerBubble.classList.add("hidden");
     }
     if (dom.enemyBubble) {
-      dom.enemyBubble.className = payload.isBlunder
-        ? "speech-bubble bubble-enemy bubble-blunder visible"
-        : "speech-bubble bubble-enemy visible";
+      let cls = "speech-bubble bubble-enemy visible";
+      if (payload.isBlunder) cls += " bubble-blunder";
+      if (payload.isRedEquation) cls += " bubble-red-equation";
+      dom.enemyBubble.className = cls;
       if (payload.quote) {
         dom.enemyBubble.innerHTML = `
           <div class="bubble-equation">${escapeHtml(payload.equation)}</div>
@@ -699,6 +704,100 @@ document.addEventListener("DOMContentLoaded", () => {
       } else {
         dom.enemyBubble.textContent = payload.equation;
       }
+    }
+  }
+
+  function handleEnemyReaction(payload) {
+    if (!dom.enemyBubble) return;
+    let cls = "speech-bubble bubble-enemy visible";
+    if (payload.reactionType === "player_red_solve") {
+      cls += " bubble-red-equation";
+    }
+    dom.enemyBubble.className = cls;
+    dom.enemyBubble.innerHTML = `
+      <div class="bubble-quote quote-${escapeHtml(payload.reactionType || "solve")}">"${escapeHtml(payload.quote)}"</div>
+    `;
+    setTimeout(() => {
+      if (dom.enemyBubble && dom.enemyBubble.classList.contains("visible")) {
+        dom.enemyBubble.classList.remove("visible");
+        dom.enemyBubble.classList.add("hidden");
+      }
+    }, 2500);
+  }
+
+  function handleEnemyDefeatAnimation(payload) {
+    if (dom.enemyBubble) {
+      dom.enemyBubble.className = "speech-bubble bubble-enemy bubble-blunder visible";
+      dom.enemyBubble.innerHTML = `
+        <div class="bubble-quote quote-dud">"${escapeHtml(payload.quote || "")}"</div>
+      `;
+    }
+    const enemySlot = dom.enemyAvatarSlot || (dom.enemyFighterPod ? dom.enemyFighterPod.querySelector(".fighter-avatar-wrapper") : null);
+    if (enemySlot) {
+      enemySlot.classList.add("fighter-defeat-collapse");
+    }
+  }
+
+  function handlePlayerDefeatAnimation(payload) {
+    if (dom.playerBubble) {
+      dom.playerBubble.className = "speech-bubble visible";
+      dom.playerBubble.innerHTML = `
+        <div class="bubble-quote quote-dud">"${escapeHtml(payload.quote || "")}"</div>
+      `;
+    }
+    const playerSlot = dom.playerAvatarSlot || (dom.playerFighterPod ? dom.playerFighterPod.querySelector(".fighter-avatar-wrapper") : null);
+    if (playerSlot) {
+      playerSlot.classList.add("fighter-defeat-collapse");
+    }
+  }
+
+  function initSingleActiveTooltipManager() {
+    const playerPlate = document.getElementById("playerCard");
+    const enemyPlate = document.getElementById("enemyCard");
+    const playerTip = document.getElementById("playerIntelTooltip");
+    const enemyTip = document.getElementById("enemyIntelTooltip");
+
+    function suppress(tip) {
+      if (tip) tip.classList.add("tooltip-suppressed");
+    }
+    function unsuppress(tip) {
+      if (tip) tip.classList.remove("tooltip-suppressed");
+    }
+
+    if (playerPlate) {
+      playerPlate.addEventListener("mouseenter", () => {
+        suppress(enemyTip);
+        unsuppress(playerTip);
+      });
+      playerPlate.addEventListener("mouseleave", () => {
+        unsuppress(enemyTip);
+      });
+    }
+    if (playerTip) {
+      playerTip.addEventListener("mouseenter", () => {
+        suppress(enemyTip);
+      });
+      playerTip.addEventListener("mouseleave", () => {
+        unsuppress(enemyTip);
+      });
+    }
+
+    if (enemyPlate) {
+      enemyPlate.addEventListener("mouseenter", () => {
+        suppress(playerTip);
+        unsuppress(enemyTip);
+      });
+      enemyPlate.addEventListener("mouseleave", () => {
+        unsuppress(playerTip);
+      });
+    }
+    if (enemyTip) {
+      enemyTip.addEventListener("mouseenter", () => {
+        suppress(playerTip);
+      });
+      enemyTip.addEventListener("mouseleave", () => {
+        unsuppress(playerTip);
+      });
     }
   }
 
@@ -1895,6 +1994,14 @@ document.addEventListener("DOMContentLoaded", () => {
     if (dom.enemyBubble) {
       dom.enemyBubble.classList.remove("visible");
       dom.enemyBubble.classList.add("hidden");
+    }
+    const enemySlot = dom.enemyAvatarSlot || (dom.enemyFighterPod ? dom.enemyFighterPod.querySelector(".fighter-avatar-wrapper") : null);
+    if (enemySlot) {
+      enemySlot.classList.remove("fighter-defeat-collapse");
+    }
+    const playerSlot = dom.playerAvatarSlot || (dom.playerFighterPod ? dom.playerFighterPod.querySelector(".fighter-avatar-wrapper") : null);
+    if (playerSlot) {
+      playerSlot.classList.remove("fighter-defeat-collapse");
     }
 
     if (isAnimReduced) {

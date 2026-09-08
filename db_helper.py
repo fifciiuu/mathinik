@@ -94,10 +94,21 @@ def save_run_record(run_id, player_id, realm, round_reached, max_combo, fast_sol
         if 'outcome' in cols:
             insert_fields.append('outcome')
             insert_values.append(outcome)
-            
         placeholders = ', '.join(['?'] * len(insert_fields))
         field_str = ', '.join(insert_fields)
         cursor.execute(f"INSERT INTO run_history ({field_str}) VALUES ({placeholders})", tuple(insert_values))
+
+        cursor.execute(
+            """DELETE FROM run_history 
+               WHERE player_id = ? 
+               AND id NOT IN (
+                   SELECT id FROM run_history 
+                   WHERE player_id = ? 
+                   ORDER BY ended_at DESC 
+                   LIMIT 10
+               )""",
+            (player_id, player_id)
+        )
 
         cursor.execute("PRAGMA table_info(players)")
         pcols = [r[1] for r in cursor.fetchall()]
@@ -150,7 +161,7 @@ def get_player_stats(player_id):
         cursor = conn.cursor()
         cursor.execute("SELECT * FROM players WHERE id = ?", (player_id,))
         player = cursor.fetchone()
-        cursor.execute("SELECT * FROM run_history WHERE player_id = ? ORDER BY ended_at DESC LIMIT 20", (player_id,))
+        cursor.execute("SELECT * FROM run_history WHERE player_id = ? ORDER BY ended_at DESC LIMIT 10", (player_id,))
         runs = []
         for r in cursor.fetchall():
             run_d = dict(r)

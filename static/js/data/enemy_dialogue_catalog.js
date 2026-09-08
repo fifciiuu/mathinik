@@ -10,7 +10,7 @@ const ENEMY_DIALOGUE_CATALOG = {
       "Boxed final answer, full points!",
       "Easy arithmetic for an easy target!",
       "Formula derived and delivered!",
-      "Solved with time to spare!",
+      "Solved with time to spare!"
     ],
     crit: [
       "CRITICAL CALCULATION! MAXIMUM IMPACT!",
@@ -22,7 +22,7 @@ const ENEMY_DIALOGUE_CATALOG = {
       "UNSTOPPABLE THEOREM CRUSH!",
       "HIGH HONORS OVERKILL!",
       "THE PROCTOR HAS BLESSED THIS CRIT!",
-      "MAXIMUM DAMAGE! OFF THE BELL CURVE!",
+      "MAXIMUM DAMAGE! OFF THE BELL CURVE!"
     ],
     dud: [
       "Forgot to carry the one... *cough*",
@@ -34,7 +34,7 @@ const ENEMY_DIALOGUE_CATALOG = {
       "Premature submission! It barely fizzled!",
       "I misread question 3... embarrassing.",
       "Dud! The answer key lied to me!",
-      "That was just a scratch calculation, don't look!",
+      "That was just a scratch calculation, don't look!"
     ],
     self_damage: [
       "OUCH! Divided by zero and the universe slapped back!",
@@ -46,163 +46,403 @@ const ENEMY_DIALOGUE_CATALOG = {
       "Chalk snap into the eye! Self-inflicted academic trauma!",
       "I plugged the negative into the wrong variable! *smoke*",
       "Critical miscalculation! The wand backfired!",
-      "My scratchpad literally caught on fire!",
+      "My scratchpad literally caught on fire!"
     ],
+    player_hit: [
+      "Oof! That derivation stung!",
+      "Hey, watch the ink! That hurt!",
+      "My defense formula cracked under that hit!",
+      "Ow! A clean strike from the textbook!",
+      "Gah! You actually factored that correctly?!",
+      "Ouch! My grade point average just dropped!",
+      "Tch, decent hit... but I'm still standing!",
+      "Direct hit! My scratchpad took the brunt of it!",
+      "Ugh! You're hitting harder than midterm week!",
+      "A solid formula... but let's see you do it again!"
+    ],
+    player_crit: [
+      "GAHHH! MAXIMUM SCORE OVERKILL?!",
+      "CRITICAL THEOREM SMASH?! My shields are obliterated!",
+      "HOLY PEMDAS! That hit shattered my entire proof!",
+      "BRUTAL DERIVATION! I felt that in my soul!",
+      "THAT DAMAGE IS OFF THE BELL CURVE! MERCY!",
+      "WHAT A CRIT! Did you just weaponize pure calculus?!",
+      "OUCH! A perfect score right between the eyes!",
+      "MY DEFENSES WERE TOTALLY ANNULLED!",
+      "SUMMA CUM LAUDE CRUSH?! That's unfair!",
+      "A devastating strike! I need an academic leave of absence!"
+    ],
+    player_red_solve: [
+      "Wait... HOW THE HELL did you solve that red problem?!",
+      "No way! That was graduate-level calculus! HOW?!",
+      "Did you just solve an unsolved theorem in three seconds?!",
+      "WHAT?! That red equation was supposed to be impossible!",
+      "Are you cheating?! Nobody solves a question that brutal on the fly!",
+      "Hold on... that took my professor three weeks to prove! HOW?!",
+      "A RED QUESTION?! Solved instantly?! What kind of monster are you?!",
+      "I couldn't even parse the notation and you already boxed the answer?!",
+      "Impossible! The syllabus said that question was purely theoretical!",
+      "You solved THAT?! My confidence is completely shattered!"
+    ],
+    defeat: [
+      "My calculation... was flawed... *collapses*",
+      "Academic dismissal... accepted...",
+      "My wand... ran out of ink...",
+      "Divided by zero... fading into the margin...",
+      "The syllabus... did not prepare me for this...",
+      "Failing grade... confirmed... *thud*",
+      "My proof... has fallen apart...",
+      "Overwhelmed by your derivations... good game...",
+      "I forfeit the semester... tell my advisor I tried...",
+      "Null set... empty memory... shutting down..."
+    ]
+  },
+  player: {
+    defeat: [
+      "My calculation... was incomplete... *collapses*",
+      "Academic probation... enforced...",
+      "My wand ran out of ink... I forfeit the exam...",
+      "The formulas... overwhelmed me... *thud*"
+    ]
   },
   bosses: {
-    pop_quiz_terror: {
+    boss_pythagoras: {
       solve: [
-        "Pencils down! Time's up!",
-        "No partial credit!",
-        "Did you show your work?!",
+        "By the sacred Tetractys! The theorem stands inviolate!",
+        "3² + 4² = 5²! Perfect triangular harmony!",
+        "All is Number! Your geometry is incomplete!"
       ],
       crit: [
-        "POP QUIZ SURPRISE! 100% WEIGHTED EXAM!",
-        "AUTOMATIC ZERO ON YOUR REPORT CARD!",
+        "GOLDEN RATIO CRUSH! The universe vibrates with pure resonance!",
+        "HYPOTENUSE SMASH! An unyielding 90-degree catastrophic blow!",
+        "THE HARMONY OF THE SPHERES DESTROYS YOU!"
       ],
       dud: [
-        "Hmph... a clerical grading typo. Minuscule penalty applied.",
-        "Curve adjusted... barely chipped you.",
+        "Wait... is that an irrational square root?! My triangle warped!",
+        "The monochord string snapped! The ratio was false!",
+        "A bean slipped into my diet... my concentration wavered!"
       ],
       self_damage: [
-        "ACK! Spilled red ink all over my answer key!",
-        "Choked on chalk dust! Class dismissed!",
+        "IRRATIONAL NUMBER DETECTED! DROWN HIPPASUS! *explosion*",
+        "A non-Euclidean aberration! My sacred geometry backfired!",
+        "The square on the hypotenuse cracked and collapsed inward!"
       ],
+      player_hit: [
+        "A sharp diagonal strike! Your geometry is surprisingly sound!",
+        "Oof! You struck along the hypotenuse with great force!",
+        "My monochord rattled, student! A well-aimed angle!"
+      ],
+      player_crit: [
+        "BY THE SACRED DECADE! That critical hit fractured my golden ratio!",
+        "INCONCEIVABLE! A perpendicular strike of devastating magnitude!",
+        "THE TETRACTYS TREMBLES! What overwhelming mathematical power!"
+      ],
+      player_red_solve: [
+        "WHAT?! You resolved that irrational red anomaly without going mad?!",
+        "How did you calculate that non-constructible red polygon so effortlessly?!",
+        "BLASPHEMY AND GENIUS! Not even the Samos brotherhood could solve that red proof!"
+      ],
+      defeat: [
+        "The sacred Tetractys dissolves... my triangles crumble into dust...",
+        "You have surpassed the brotherhood of Samos... take my theorem...",
+        "Irrationality triumphs... my golden ratio is broken... *collapses*"
+      ]
     },
     boss_newton: {
       solve: [
-        "Hypotheses non fingo. Universal gravitation holds.",
-        "Every action has an equal and opposite reaction.",
-        "Fluxions never lie.",
+        "To every action there is equal and opposite reaction! Gravity rules!",
+        "Fluxions resolved! The derivative cannot be escaped!",
+        "Universal gravitation strikes! Mass times acceleration delivered!"
       ],
       crit: [
-        "PRINCIPIA MATHEMATICA CRUSH! THE APPLE STRIKES!",
-        "GRAVITATIONAL COLLAPSE! UNSTOPPABLE INERTIA!",
+        "PRINCIPIA MATHEMATICA CRITICAL SMASH! TITANIC FORCE!",
+        "LIGHT THROUGH THE PRISM! SPECTRUM OF DESTRUCTION!",
+        "INVERSE SQUARE LAW MAXIMA! UNCHARTED MASS CRUSH!"
       ],
       dud: [
-        "Confound it... air resistance was non-negligible.",
-        "A slight friction dampening. The fluxion faltered.",
+        "Gravity reversed?! The apple floated back into the tree...",
+        "A speck of dust skewed my optical lens... *cough*",
+        "My calculus fluxion diverged at t=0... embarrassing!"
       ],
       self_damage: [
-        "Ouch! The apple plummeted directly onto my head!",
-        "Leibniz must have sabotaged my manuscript!",
+        "The apple fell with terminal velocity right onto my crown! *crack*",
+        "Alchemical retort exploded! Mercury fumes everywhere!",
+        "A catastrophic sign error in the celestial orbits! *boom*"
       ],
+      player_hit: [
+        "Equal and opposite reaction... yet I feel the force!",
+        "A sharp fluxion! Your mechanics are sound, student!",
+        "An apple bruised! You understand momentum well!"
+      ],
+      player_crit: [
+        "BY THE PRINCIPIA! An astronomical impact!",
+        "Gravitational collapse! That blow shook the heavens!",
+        "A third-order fluxion of devastating magnitude!"
+      ],
+      player_red_solve: [
+        "Preposterous! It took me decades in Woolsthorpe to solve such fluxions!",
+        "You solved that red anomaly?! Did you invent your own calculus?!",
+        "Astounding! Even Leibniz could not have derived that so swiftly!"
+      ],
+      defeat: [
+        "Gravity pulls me down at last... 9.81 meters per second squared... *falls*",
+        "If I have seen further... it was to foresee my own defeat by your hand...",
+        "The fluxions cease... the prism goes dark... well derived, scholar..."
+      ]
     },
     boss_gauss: {
       solve: [
-        "Pauca sed matura. Few, but ripe.",
-        "Calculated in my head before you even picked up a pencil.",
-        "The bell curve claims its toll.",
+        "Few, but ripe! The prince of mathematics never miscalculates!",
+        "The sum from 1 to 100 resolved in a single heartbeat!",
+        "Modular congruence verified! The integers bow before me!"
       ],
       crit: [
-        "PRINCE OF MATHEMATICS! 100 TERMS SUMMED IN 5 SECONDS!",
-        "DISQUISITIONES ARITHMETICAE OVERDRIVE!",
+        "GAUSSIAN NORMAL SURGE! OFF THREE STANDARD DEVIATIONS!",
+        "THE FUNDAMENTAL THEOREM OF ALGEBRA DELIVERED WITH FORCE!",
+        "DISQUISITIONES ARITHMETICAE DECIMATION!"
       ],
       dud: [
-        "Tch. A trivial calculation unworthy of my attention.",
-        "Rounding error in the 8th decimal place. Barely grazed you.",
+        "A prime factorization anomaly... that number wasn't coprime!",
+        "A compass slip on my heptadecagon construction... *sigh*",
+        "The magnetic declination was off by half a degree..."
       ],
       self_damage: [
-        "Impossible! Did I transpose a prime factor?!",
-        "Modular congruence betrayed me! A curse upon non-Euclidean geometry!",
+        "The normal curve collapsed into a localized black hole! *flash*",
+        "Non-Euclidean geometry folded back and pinched my temporal lobe!",
+        "Modular arithmetic wrapped around and hit me from behind! *thud*"
       ],
+      player_hit: [
+        "A minor deviation from the median. Cleanly executed.",
+        "You integrated my defenses swiftly, young scholar.",
+        "A symmetrical blow. The mathematics hold."
+      ],
+      player_crit: [
+        "SIX STANDARD DEVIATIONS! A statistical catastrophe!",
+        "Singular impact! You shattered my normal distribution!",
+        "A prime strike! Truly Princeps Mathematicorum quality!"
+      ],
+      player_red_solve: [
+        "Incredible! I discovered that heptadecagon construction at nineteen, and you solve it now?!",
+        "A red congruence solved in a flash?! You rival my childhood arithmetic!",
+        "Magnificent! Few minds could navigate that modular labyrinth!"
+      ],
+      defeat: [
+        "The bell curve flattens to zero... my modular arithmetic is finished...",
+        "Few, but ripe... your mathematical triumph is absolute...",
+        "A proof complete beyond question... I yield the field to you, Princeps..."
+      ]
     },
     boss_einstein: {
       solve: [
-        "God does not play dice with the universe.",
-        "Relative to me, your score is zero.",
-        "Spacetime curves around mass.",
+        "Mass-energy equivalence holds! E equals mc squared!",
+        "Time is merely a persistent illusion... your defeat is certain!",
+        "Spacetime curves under the density of my equations!"
       ],
       crit: [
-        "E = mc² ANNIHILATION! RELATIVISTIC SHOCKWAVE!",
-        "SPECIAL RELATIVITY APPLIED AT THE SPEED OF LIGHT!",
+        "GENERAL RELATIVISTIC TIME DILATION CRUSH! EVENT HORIZON OVERKILL!",
+        "PHOTOELECTRIC DISRUPTION! MAXIMUM QUANTUM INTENSITY!",
+        "COSMOLOGICAL SINGULARITY COLLAPSE!"
       ],
       dud: [
-        "Hmm... quantum mechanics is spooky indeed. A mere fluctuation.",
-        "The cosmological constant was my biggest blunder.",
+        "Gott würfelt nicht... but I seemed to have rolled snake eyes...",
+        "My cosmological constant was an unnecessary blunder...",
+        "Tachyonic interference... the clock ran backwards for a second!"
       ],
       self_damage: [
-        "Oy vey! My hair is charged and my chalkboard blew up!",
-        "A wormhole opened under my shoes! Relativistic backfire!",
+        "Spacetime ruptured along the geodesic! Gravitational feedback! *boom*",
+        "Wormhole collapsed in my laboratory! *woosh*",
+        "The tensor contracted into a localized singularity! Ouch!"
       ],
+      player_hit: [
+        "Relatively speaking, that was quite a forceful tensor!",
+        "Spacetime curved sharply under your derivation!",
+        "A smart deduction! The momentum is undeniable!"
+      ],
+      player_crit: [
+        "E = MC SQUARED! An atomic explosion of damage!",
+        "Spacetime singularity! The metric tensor broke completely!",
+        "Cosmological constant shattered! An irresistible critical hit!"
+      ],
+      player_red_solve: [
+        "Gott würfelt nicht... but you just bent the universe to your will!",
+        "You solved that red field equation without an approximation?!",
+        "Incredible! That took ten years of general relativity to formulate!"
+      ],
+      defeat: [
+        "Spacetime collapses into a black hole... time itself stops for me...",
+        "Imagination was your greatest weapon... you have truly mastered the cosmos...",
+        "The final equation resolves to unity... farewell, brilliant mind... *fades*"
+      ]
     },
     boss_babbage: {
       solve: [
-        "Difference Engine cycle 4096 complete.",
-        "Mechanical precision brooks no folly.",
-        "Crank turned. Polynomial table generated.",
+        "The gears turn! Mechanical computation executed flawlessly!",
+        "Punched card stream processed! Output verified on the printing cylinder!",
+        "Analytical wheels locked and engaged! Full mechanical precision!"
       ],
       crit: [
-        "BRASS STEAM TURBINE MAX PRESSURE! 10,000 GEAR TICKS!",
-        "ANALYTICAL DIFFERENCE OVERHEAT! SMOKE AND BRASS!",
+        "DIFFERENCE ENGINE OVERDRIVE! 8192 REVOLUTIONS PER MINUTE!",
+        "CARRIAGE LEVER SMASH! STEAM PRESSURE AT MAXIMUM!",
+        "MECHANICAL COMPILATION CRIT! GEAR RATIO OF DOOM!"
       ],
       dud: [
-        "Cough! A speck of coal dust jammed the carriage.",
-        "Steam valve hissed... pressure lost in cylinder 3.",
+        "A gear tooth slipped in column four... *rattle clank*",
+        "Punchcard jam! The hopper rejected the second card!",
+        "Crank arm stalled... mechanical friction was underestimated."
       ],
       self_damage: [
-        "BLAST IT! Gear four stripped its teeth and sheared the crank!",
-        "A rogue brass spring launched into my spectacles!",
+        "Steam valve blew! Hot vapor scalded my brass frame! *pssshh*",
+        "Carriage spring sheared and whipped back violently! *snap*",
+        "The carry mechanism jammed and detonated gear train seven! *boom*"
       ],
+      player_hit: [
+        "Crank arm jolted! A precise tooth engaged!",
+        "Oof! My difference gears felt that mechanical vibration!",
+        "A clean calculation punched through my copper plate!"
+      ],
+      player_crit: [
+        "STEAM BLOWN! The entire Difference Engine just redlined!",
+        "Carriage gears stripped! A monumental critical strike!",
+        "4096 brass teeth rattling! Catastrophic mechanical shock!"
+      ],
+      player_red_solve: [
+        "Impossible! That red sequence would take my engine ten hours to compute!",
+        "A manual solution to the 7th difference series?! Are you a human computer?!",
+        "Great Scott! My punchcards couldn't even store that proof!"
+      ],
+      defeat: [
+        "The escapement jams... the brass gears grind to a halt... *clank*",
+        "Difference Engine halted... carriage spring snapped... impressive calculation...",
+        "My punchcards scatter to the floor... the gears fall silent..."
+      ]
     },
     boss_tesla: {
       solve: [
-        "Polyphase alternating current connects.",
-        "If you only knew the magnificence of 3, 6, and 9.",
-        "Harmonic resonance established.",
+        "The radiant energy pulses! 300,000 Hertz of harmonic power!",
+        "Alternating current courses through the air! Direct induction!",
+        "Magnetic flux density verified! The ether responds to my will!"
       ],
       crit: [
-        "WARDENCLYFFE TOWER 1,000,000 VOLT LIGHTNING ARC!",
-        "HIGH-FREQUENCY ELECTROMAGNETIC PULSE DISCHARGE!",
+        "TESLA COIL LIGHTNING STORM! MEGAVOLT ARC OF VENGEANCE!",
+        "POLYPHASE ROTATING FIELD DISCHARGE! UNMITIGATED VOLTAGE!",
+        "WARDENCLYFFE WIRELESS RESONANCE OVERKILL!"
       ],
       dud: [
-        "Tsk. Ground leak in the secondary coil.",
-        "Atmospheric dampening reduced the dielectric field.",
+        "Grounding rod disconnected... the sparks grounded into dirt...",
+        "Impedance mismatch... the resonance wave dissipated prematurely.",
+        "A blown capacitor jar... only a weak filament glowed."
       ],
       self_damage: [
-        "BZZZT! Back-EMF blew through the capacitor banks!",
-        "Edison's saboteurs switched the transformers! *cough*",
+        "High-frequency back-emf arc struck my own conductor! *ZAP*",
+        "The resonant transformer caught fire! Ozone and smoke! *cough*",
+        "Short-circuit across the spark gap! My hands are singed!"
       ],
+      player_hit: [
+        "Zzzt! A sharp counter-current through my coils!",
+        "Impedance breached! An elegant mathematical frequency!",
+        "My magnetic flux absorbs your impact... barely!"
+      ],
+      player_crit: [
+        "MEGAWATT SURGE! The resonant transformer overloaded!",
+        "Lightning strike! An ungrounded high-voltage critical blow!",
+        "Arc discharge rupture! My polyphase shields are vaporized!"
+      ],
+      player_red_solve: [
+        "Astonishing! The resonance frequency of that red problem was 300 gigahertz!",
+        "How did you harmonize that non-linear radiant equation?!",
+        "Even Wardenclyffe couldn't transmit a solution so breathtakingly pure!"
+      ],
+      defeat: [
+        "Power grid depleted... the electric arcs ground into darkness... *fizzles*",
+        "My radiant energy dissipates... you possess the spark of true invention...",
+        "The alternating current ceases... my coils grow cold... brilliant duel..."
+      ]
     },
     boss_lovelace: {
       solve: [
-        "The engine weaves algebraic patterns just as the loom weaves flowers.",
-        "Subroutine executed without fault.",
-        "Bernoulli sequence evaluated in optimal steps.",
+        "The Analytical Engine weaves algebraic patterns like Jacquard looms!",
+        "Bernoulli sequence iteration complete! The subroutine never fails!",
+        "Poetical science verified! Mathematical truth woven into code!"
       ],
       crit: [
-        "FIRST PROGRAMMER'S TRANSCENDENCE! LOOP CASCADE!",
-        "POETICAL SCIENCE AT MAXIMUM AMPLITUDE!",
+        "ALGORITHMIC RECURSION SURGE! TRANSCENDENT PROOF!",
+        "ANALYTICAL SYNTHESIS MAXIMA! ELEGANT EXECUTION OVERKILL!",
+        "BERNOULLI THEOREM DESTABILIZATION!"
       ],
       dud: [
-        "A mispunched hole on card 14. A minor syntax glitch.",
-        "The card reader skipped a cycle. Weak output.",
+        "An off-by-one error in my punchcard sequence... *frown*",
+        "The loop counter terminated one iteration too early...",
+        "A minor ink blot on my operation card... the calculation fizzled."
       ],
       self_damage: [
-        "Good heavens! The punchcard caught fire in the feeder!",
-        "Infinite recursion without a halt condition! Stack collapse!",
+        "Infinite recursive descent! The punchcard stack collapsed! *crash*",
+        "Memory store overflow! Punched paper burst into flames! *fire*",
+        "The control barrel spun backward and bruised my fingers! *ow*"
       ],
+      player_hit: [
+        "A poetic computation. It touches the fabric of the algorithm.",
+        "Loop variable decremented. A disciplined approach, student.",
+        "My analytical matrices bend to your calculation."
+      ],
+      player_crit: [
+        "ALGORITHM RUNAWAY! A sublime, overwhelming critical derivation!",
+        "The Analytical Engine weaves an algebraic tapestry of agony!",
+        "A transcendent strike! Mathematical poetry delivered with force!"
+      ],
+      player_red_solve: [
+        "Extraordinary! That red Bernoulli recurrence has baffled every machine!",
+        "You saw the hidden rhythm of the numbers! How magnificent!",
+        "A red theorem solved in a single cycle?! You embody pure computational genius!"
+      ],
+      defeat: [
+        "The algorithm reaches its return statement... end of subroutine... *slumps*",
+        "The engine weaves algebraic patterns no more... you are the master programmer...",
+        "Poetical science fulfilled... my punchcard sequence concludes gracefully..."
+      ]
     },
     boss_turing: {
       solve: [
-        "Machine state transitions to accept.",
-        "Enigma settings decrypted. Defeat was deterministic.",
-        "Tape head advances. Calculation verified.",
+        "Machine state confirmed: q_halt reached with optimal tape output!",
+        "Enigma broken! The substitution matrix yields to my deduction!",
+        "Kolmogorov complexity minimized! A solution of absolute elegance!"
       ],
       crit: [
-        "UNIVERSAL TURING MACHINE TURING-COMPLETE DECIMATION!",
-        "BOMBE ROTOR CONVERGENCE! 100% ENCRYPTION BREAK!",
+        "UNIVERSAL TURING MACHINE OVERCLOCK! COMPUTABILITY EXCEEDED!",
+        "DECISION PROBLEM RESOLUTION: MAXIMUM IMPACT COLLAPSE!",
+        "BOMBE DECRYPTION ROTOR SMASH!"
       ],
       dud: [
-        "Non-deterministic branch wandered into an infinite tape loop.",
-        "Clock cycle throttled by vacuum tube heat.",
+        "A parity check failed on tape cell forty-two... *bzzzt*",
+        "The read/write head slipped between tracks... *click*",
+        "A non-deterministic branch failed to find a valid accepting path."
       ],
       self_damage: [
-        "HALTING PARADOX! The machine attempted to compute its own output!",
-        "A moth flew into the relay switches! Bug in the machine!",
+        "Halting paradox triggered! Infinite memory allocation error! *boom*",
+        "The Bombe drum short-circuited and sprayed brass shavings! *cough*",
+        "Logic gate latch caught in a feedback loop! Kernel panic!"
       ],
-    },
-  },
+      player_hit: [
+        "State transition registered: q_defend transitions to q_damaged.",
+        "Tape read: 1. You executed a valid operational step.",
+        "An efficient algorithm. My logic registers acknowledge the hit."
+      ],
+      player_crit: [
+        "FATAL EXCEPTION! Kernel panic across all tape cells!",
+        "Enigma decrypted! A non-deterministic polynomial obliteration!",
+        "HALTING CONVICTION! A maximal critical derivation!"
+      ],
+      player_red_solve: [
+        "Impossible! That equation rivaled the cryptographic complexity of the Enigma machine!",
+        "ILLOGICAL! The Halting Problem dictates that red function is undecidable!",
+        "Are you a Hypercomputer?! That red state machine had no known bound!"
+      ],
+      defeat: [
+        "Machine state: HALT. Transition function exhausted... *powers down*",
+        "The universal machine has found its termination proof... farewell, architect...",
+        "Tape head reached end-of-file... you have computed the uncomputable..."
+      ]
+    }
+  }
 };
 
 if (typeof module !== "undefined" && module.exports) {

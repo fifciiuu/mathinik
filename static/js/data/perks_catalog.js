@@ -279,7 +279,7 @@ const PERKS_CATALOG = {
     id: "intimidation_stare",
     name: "Intimidation: Cold Glare",
     tier: "RARE",
-    set: "DISCIPLINE",
+    set: "INTIMIDATION",
     assetKey: "rare_crit_boost",
     type: "CONDITIONAL",
     effect: "INTIMIDATION_NORMAL",
@@ -290,7 +290,7 @@ const PERKS_CATALOG = {
     id: "intimidation_presence",
     name: "Intimidation: Dean's Aura",
     tier: "EPIC",
-    set: "DISCIPLINE",
+    set: "INTIMIDATION",
     assetKey: "epic_lifesteal",
     type: "CONDITIONAL",
     effect: "INTIMIDATION_MINIBOSS",
@@ -301,7 +301,7 @@ const PERKS_CATALOG = {
     id: "intimidation_prestige",
     name: "Intimidation: Apex Prestige",
     tier: "LEGENDARY",
-    set: "DISCIPLINE",
+    set: "INTIMIDATION",
     assetKey: "legendary_overclock",
     type: "BUILD_DEFINING",
     effect: "INTIMIDATION_BOSS",
@@ -586,6 +586,147 @@ const PERKS_CATALOG = {
     type: "FIBONACCI_SCALE",
     desc: "Consecutive solves deal escalating damage: 1st (+0%), 2nd (+10%), 3rd (+20%), 4th (+35%), 5th (+55%)",
   },
+  toxicology_vial: {
+    id: "toxicology_vial",
+    name: "Acid Reagent Vial",
+    tier: "RARE",
+    set: "TOXICOLOGIST",
+    assetKey: "rare_lifesteal",
+    type: "FLAT_STAT",
+    stat: "atk",
+    value: 6,
+    desc: "Infuses student attacks with toxic reagents (+6 ATK)",
+  },
+  toxicology_corrosive: {
+    id: "toxicology_corrosive",
+    name: "Corrosive Solvent",
+    tier: "EPIC",
+    set: "TOXICOLOGIST",
+    assetKey: "rare_speed",
+    type: "CONDITIONAL",
+    desc: "Fast Solves guarantee Poison infliction; Poisoned enemies take 15% more damage",
+  },
+  toxicology_catalyst: {
+    id: "toxicology_catalyst",
+    name: "Lethal Neurotoxin",
+    tier: "LEGENDARY",
+    set: "TOXICOLOGIST",
+    assetKey: "legendary_overclock",
+    type: "BUILD_DEFINING",
+    desc: "Poison stacks up to 5 times; all attacks inflict Poison",
+  },
+
+  phlebotomy_lancet: {
+    id: "phlebotomy_lancet",
+    name: "Surgical Lancet",
+    tier: "RARE",
+    set: "PHLEBOTOMIST",
+    assetKey: "rare_crit_boost",
+    type: "CONDITIONAL",
+    desc: "Critical strikes inflict Bleed (10 damage per turn for 3 turns; ruptures for 8 damage when target acts)",
+  },
+  phlebotomy_tourniquet: {
+    id: "phlebotomy_tourniquet",
+    name: "Arterial Clamp",
+    tier: "EPIC",
+    set: "PHLEBOTOMIST",
+    assetKey: "rare_shield_gen",
+    type: "CONDITIONAL",
+    desc: "Fast Solves refresh all active Bleed durations on target and restore 8 Shield",
+  },
+  phlebotomy_arterial: {
+    id: "phlebotomy_arterial",
+    name: "Exsanguinating Strike",
+    tier: "LEGENDARY",
+    set: "PHLEBOTOMIST",
+    assetKey: "legendary_all_nighter",
+    type: "BUILD_DEFINING",
+    desc: "+50% Bleed damage dealt; bleeding enemies suffer -15 Speed",
+  },
+
+  thermo_burner: {
+    id: "thermo_burner",
+    name: "Bunsen Burner",
+    tier: "RARE",
+    set: "THERMODYNAMICIST",
+    assetKey: "rare_lifesteal",
+    type: "CONDITIONAL",
+    desc: "Consecutive correct solves ignite target for 12 Burn damage for 2 turns; melts 15 Shield per tick",
+  },
+  thermo_convection: {
+    id: "thermo_convection",
+    name: "Adiabatic Expansion",
+    tier: "EPIC",
+    set: "THERMODYNAMICIST",
+    assetKey: "epic_chronometer",
+    type: "CONDITIONAL",
+    desc: "Burning enemies deal 20% less damage (Weakened) and suffer +15 AV delay",
+  },
+  thermo_plasma: {
+    id: "thermo_plasma",
+    name: "Plasma Arc Overdrive",
+    tier: "LEGENDARY",
+    set: "THERMODYNAMICIST",
+    assetKey: "legendary_euler",
+    type: "BUILD_DEFINING",
+    desc: "When Burn expires or refreshes, it detonates for 35 thermal damage and delays enemy by +20 AV",
+  },
+
+  anesthesia_halothane: {
+    id: "anesthesia_halothane",
+    name: "Halothane Inhaler",
+    tier: "EPIC",
+    set: "ANESTHESIOLOGIST",
+    assetKey: "epic_chronometer",
+    type: "CONDITIONAL",
+    desc: "Fast Solves have a 30% chance to inflict Weak (-25% enemy DMG for 2 turns); Weak enemies have -20 Speed",
+  },
+  anesthesia_propofol: {
+    id: "anesthesia_propofol",
+    name: "Propofol Drip",
+    tier: "EPIC",
+    set: "ANESTHESIOLOGIST",
+    assetKey: "epic_adrenaline_pen",
+    type: "CONDITIONAL",
+    desc: "Attacking a Weakened enemy restores 8 HP and steals 8 Action Value",
+  },
+  anesthesia_general: {
+    id: "anesthesia_general",
+    name: "General Anesthesia Protocol",
+    tier: "LEGENDARY",
+    set: "ANESTHESIOLOGIST",
+    assetKey: "legendary_turing",
+    type: "BUILD_DEFINING",
+    desc: "Breaking enemy shield puts them to Sleep for 2 turns (skips action). Waking hit deals guaranteed 2.0x Critical Strike",
+  },
+
+  chrono_hourglass: {
+    id: "chrono_hourglass",
+    name: "Entropy Hourglass",
+    tier: "EPIC",
+    set: "CHRONOMANCER",
+    assetKey: "epic_chronometer",
+    type: "CONDITIONAL",
+    desc: "Critical hits inflict Slow (+25 AV delay and -20% SPD for 2 turns); Slowed enemies take +20% more damage",
+  },
+  chrono_pendulum: {
+    id: "chrono_pendulum",
+    name: "Resonant Pendulum",
+    tier: "EPIC",
+    set: "CHRONOMANCER",
+    assetKey: "rare_speed",
+    type: "CONDITIONAL",
+    desc: "Consecutive solves advance player action by +8 AV per streak count (up to 32 AV)",
+  },
+  chrono_paradox_loop: {
+    id: "chrono_paradox_loop",
+    name: "Paradox Stasis Loop",
+    tier: "LEGENDARY",
+    set: "CHRONOMANCER",
+    assetKey: "legendary_overclock",
+    type: "BUILD_DEFINING",
+    desc: "Every 4th correct player solve inflicts Stun for 1 turn (cancels enemy action) and purges all enemy shield",
+  },
 };
 
 const PERK_SETS = {
@@ -680,6 +821,123 @@ const PERK_SETS = {
       "Universal Index: Grants +1 additional Skip charge and +1 Reroll charge per battle",
     threePiece: { type: "ARCHIVIST_SYNERGY", skipCharges: 1, rerollCharges: 1 },
   },
+  INTIMIDATION: {
+    name: "Intimidation Set",
+    theme: "Psychological Pressure",
+    twoPieceDesc:
+      "Psychological Edge: Player solves build +50% more enemy blunder pressure; expands blunder cap by +10%",
+    twoPiece: { type: "INTIMIDATION_2PC", pressureMult: 1.5, capBonus: 0.1 },
+    threePieceDesc:
+      "Total Intimidation: Doubles (+100%) blunder pressure gained. Solving Red Questions applies instant maximum blunder pressure; expands blunder cap by +20%",
+    threePiece: {
+      type: "INTIMIDATION_3PC",
+      pressureMult: 2.0,
+      capBonus: 0.2,
+      instantMaxOnRed: true,
+    },
+  },
+  TOXICOLOGIST: {
+    name: "Toxicologist Set",
+    theme: "Chemical Pathology & Corrosion",
+    twoPieceDesc:
+      "Corrosive Residue: Fast Solves have a 30% chance to inflict Poison (8 acid DMG x 3 turns)",
+    twoPiece: {
+      type: "TOXICOLOGIST_2PC",
+      poisonChance: 0.3,
+      poisonVal: 8,
+      poisonDur: 3,
+    },
+    threePieceDesc:
+      "Lethal Toxicity: All attacks inflict Poison. Each Poison stack amplifies all direct damage taken by target by +10% (up to +50%)",
+    threePiece: {
+      type: "TOXICOLOGIST_3PC",
+      alwaysPoison: true,
+      poisonVal: 10,
+      poisonDur: 3,
+      ampPerStack: 0.1,
+      maxAmp: 0.5,
+    },
+  },
+  PHLEBOTOMIST: {
+    name: "Phlebotomist Set",
+    theme: "Arterial Hemorrhage & Lacerations",
+    twoPieceDesc:
+      "Arterial Puncture: Critical hits inflict Bleed (10 damage x 3 turns; plus 8 rupture damage when target acts)",
+    twoPiece: {
+      type: "PHLEBOTOMIST_2PC",
+      bleedOnCrit: true,
+      bleedVal: 10,
+      bleedDur: 3,
+      ruptureVal: 8,
+    },
+    threePieceDesc:
+      "Hemorrhagic Shock: Bleed damage scales +15% per player Combo. If an enemy blunders while bleeding, they instantly suffer 30 rupture true damage",
+    threePiece: {
+      type: "PHLEBOTOMIST_3PC",
+      comboScaling: 0.15,
+      blunderRupture: 30,
+    },
+  },
+  THERMODYNAMICIST: {
+    name: "Thermodynamicist Set",
+    theme: "Thermal Kinetics & Immolation",
+    twoPieceDesc:
+      "Thermal Convection: Consecutive solves ignite target for 12 Burn damage for 2 turns; melts 15 shield per tick",
+    twoPiece: {
+      type: "THERMODYNAMICIST_2PC",
+      burnVal: 12,
+      burnDur: 2,
+      shieldMelt: 15,
+    },
+    threePieceDesc:
+      "Thermal Runaway: When Burn expires or is refreshed on an enemy, it detonates for 35 thermal damage and delays enemy by +20 AV",
+    threePiece: {
+      type: "THERMODYNAMICIST_3PC",
+      explosionDmg: 35,
+      delayOnExplode: 20,
+    },
+  },
+  ANESTHESIOLOGIST: {
+    name: "Anesthesiologist Set",
+    theme: "Clinical Sedation & Cognitive Damping",
+    twoPieceDesc:
+      "Cognitive Damping: Fast Solves have a 30% chance to inflict Weak (-25% enemy DMG for 2 turns); Weak enemies have -20 Speed",
+    twoPiece: {
+      type: "ANESTHESIOLOGIST_2PC",
+      weakChance: 0.3,
+      weakVal: 0.25,
+      weakDur: 2,
+      spdPenalty: 20,
+    },
+    threePieceDesc:
+      "Deep REM Hypnosis: Breaking enemy shield puts them to Sleep for 2 turns. Waking hit deals guaranteed 2.0x Critical Strike",
+    threePiece: {
+      type: "ANESTHESIOLOGIST_3PC",
+      sleepOnShieldBreak: true,
+      sleepDur: 2,
+      wakeCritMult: 2.0,
+    },
+  },
+  CHRONOMANCER: {
+    name: "Chronomancer Set",
+    theme: "Temporal Dilation & Stasis",
+    twoPieceDesc:
+      "Chronostatic Drag: Critical hits inflict Slow (+25 AV delay & -20% SPD for 2 turns); Slowed enemies take +20% more damage",
+    twoPiece: {
+      type: "CHRONOMANCER_2PC",
+      slowOnCrit: true,
+      avDelay: 25,
+      spdReduction: 0.2,
+      slowDmgBonus: 0.2,
+    },
+    threePieceDesc:
+      "Temporal Stasis: Every 4th correct player solve inflicts Stun for 1 turn (cancels enemy action) and purges all enemy shield",
+    threePiece: {
+      type: "CHRONOMANCER_3PC",
+      stunEveryNSolves: 4,
+      shieldPurge: true,
+    },
+  },
 };
 
 class PerkDraftingManager {
@@ -702,6 +960,16 @@ class PerkDraftingManager {
       const setDef = PERK_SETS[setName];
       const count = counts[setName];
       if (!setDef) return;
+
+      if (count >= 2 && setDef.twoPiece) {
+        activeBonuses.push({
+          setName: setDef.name,
+          theme: setDef.theme,
+          threshold: 2,
+          desc: setDef.twoPieceDesc,
+          bonus: setDef.twoPiece,
+        });
+      }
 
       if (count >= 3 && setDef.threePiece) {
         activeBonuses.push({

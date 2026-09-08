@@ -52,6 +52,9 @@ class CombatEngine {
       options.onEnemyEquationRevealed || (() => {});
     this.onProblemReady = options.onProblemReady || (() => {});
     this.onPlayerBlunder = options.onPlayerBlunder || (() => {});
+    this.onEnemyReaction = options.onEnemyReaction || (() => {});
+    this.onEnemyDefeatAnimation = options.onEnemyDefeatAnimation || (() => {});
+    this.onPlayerDefeatAnimation = options.onPlayerDefeatAnimation || (() => {});
     this.onRoundTransition = options.onRoundTransition || ((cb) => cb());
     this.animationPacing = options.animationPacing || "full";
     this.timelineTurnCount = options.timelineTurnCount || 8;
@@ -360,6 +363,93 @@ class CombatEngine {
     }
     this.player.totalSolvesCount += 1;
 
+    const setBonuses =
+      typeof PerkDraftingManager !== "undefined"
+        ? PerkDraftingManager.getActiveSetBonuses(this.player.ownedPerks)
+        : [];
+
+    const isSpike = !!(this.currentProblem && this.currentProblem.isSpike);
+
+    if (this.enemy) {
+      let baseRate = 0.05;
+      let baseCap = 0.30;
+      let maxCap = 0.50;
+      if (this.enemy.isBoss) {
+        baseRate = 0.01;
+        baseCap = 0.15;
+        maxCap = 0.30;
+      } else if (this.enemy.isMiniBoss) {
+        baseRate = 0.02;
+        baseCap = 0.25;
+        maxCap = 0.40;
+      }
+      let capBonus = 0;
+      setBonuses.forEach((b) => {
+        if (b.bonus.type === "INTIMIDATION_2PC") capBonus += b.bonus.capBonus || 0.1;
+        if (b.bonus.type === "INTIMIDATION_3PC") capBonus += b.bonus.capBonus || 0.2;
+      });
+      const effectiveCap = Math.min(maxCap, baseCap + capBonus);
+      const maxPressure = Math.max(0, effectiveCap - baseRate);
+
+      const pressureDelta = isSpike ? 0.12 : 0.05;
+      let pressureMult = 1.0;
+      if (setBonuses.some((b) => b.bonus.type === "INTIMIDATION_2PC")) {
+        pressureMult = 1.5;
+      }
+      if (setBonuses.some((b) => b.bonus.type === "INTIMIDATION_3PC")) {
+        pressureMult = 2.0;
+      }
+
+      if (isSpike && setBonuses.some((b) => b.bonus.type === "INTIMIDATION_3PC")) {
+        this.enemy.blunderPressure = maxPressure;
+        this.log("Total Intimidation: Red solve instantly maximized enemy blunder pressure!");
+      } else {
+        this.enemy.blunderPressure = Math.min(
+          maxPressure,
+          (this.enemy.blunderPressure || 0) + pressureDelta * pressureMult,
+        );
+      }
+
+      const reactionCat = isSpike
+        ? "player_red_solve"
+        : evalResult.isFastSolve
+          ? "player_crit"
+          : "player_hit";
+
+      const enemyId = this.enemy.id || "";
+      let reactionQuote = "";
+      const catalog =
+        typeof ENEMY_DIALOGUE_CATALOG !== "undefined"
+          ? ENEMY_DIALOGUE_CATALOG
+          : typeof require !== "undefined"
+            ? require("./data/enemy_dialogue_catalog.js")
+            : null;
+
+      if (catalog) {
+        if (
+          catalog.bosses &&
+          catalog.bosses[enemyId] &&
+          catalog.bosses[enemyId][reactionCat] &&
+          catalog.bosses[enemyId][reactionCat].length > 0
+        ) {
+          const pool = catalog.bosses[enemyId][reactionCat];
+          reactionQuote = pool[Math.floor(Math.random() * pool.length)];
+        } else if (catalog.generic && catalog.generic[reactionCat]) {
+          const pool = catalog.generic[reactionCat];
+          reactionQuote = pool[Math.floor(Math.random() * pool.length)];
+        }
+      }
+
+      if (reactionQuote && this.onEnemyReaction) {
+        this.onEnemyReaction({
+          enemyName: this.enemy.name,
+          enemyId: enemyId,
+          quote: reactionQuote,
+          reactionType: reactionCat,
+        });
+      }
+    }
+
     let baseDamage = this.player.atk;
     const comboMultiplier = 1.0 + Math.min(10, this.player.combo - 1) * 0.1;
     let finalDamage = Math.round(
@@ -379,6 +469,53 @@ class CombatEngine {
       this.enemy.statuses.length > 0
     ) {
       finalDamage = Math.round(finalDamage * 1.3);
+    }
+
+    const isEnemySleeping =
+      this.enemy &&
+      (this.enemy.statuses || []).some((s) => s.type === "SLEEP");
+    if (
+      isEnemySleeping &&
+      setBonuses.some((b) => b.bonus.type === "ANESTHESIOLOGIST_3PC")
+    ) {
+      finalDamage = Math.round(finalDamage * 2.0);
+      this.log("Deep REM Hypnosis: Waking strike dealt a 2.0x Critical Strike!");
+    }
+
+    if (
+      this.enemy &&
+      setBonuses.some((b) => b.bonus.type === "TOXICOLOGIST_3PC")
+    ) {
+      const poisonStacks = (this.enemy.statuses || []).filter(
+        (s) => s.type === "POISON",
+      ).length;
+      if (poisonStacks > 0) {
+        const amp = Math.min(0.5, poisonStacks * 0.1);
+        finalDamage = Math.round(finalDamage * (1 + amp));
+        this.log(
+          `Lethal Toxicity: +${Math.round(amp * 100)}% direct DMG from Poison corrosion!`,
+        );
+      }
+    }
+
+    if (
+      this.enemy &&
+      (this.enemy.statuses || []).some((s) => s.type === "SLOW") &&
+      setBonuses.some((b) => b.bonus.type === "CHRONOMANCER_2PC")
+    ) {
+      finalDamage = Math.round(finalDamage * 1.2);
+      this.log("Chronostatic Drag: +20% damage bonus against Slowed target!");
+    }
+
+    if (
+      this.hasPerk("anesthesia_propofol") &&
+      this.enemy &&
+      (this.enemy.statuses || []).some((s) => s.type === "WEAK")
+    ) {
+      this.healPlayer(8);
+      this.applyActionAdvance(this.player, 5);
+      this.applyActionDelay(this.enemy, 5);
+      this.log("Sedative Feedback: Restored 8 HP and stole 5 AV from Weakened target!");
     }
 
     const totalTime =
@@ -429,11 +566,6 @@ class CombatEngine {
       );
       this.player.storedDamage = 0;
     }
-
-    const setBonuses =
-      typeof PerkDraftingManager !== "undefined"
-        ? PerkDraftingManager.getActiveSetBonuses(this.player.ownedPerks)
-        : [];
 
     setBonuses.forEach((b) => {
       if (
@@ -545,6 +677,130 @@ class CombatEngine {
       }
     }
 
+    if (this.enemy) {
+      if (setBonuses.some((b) => b.bonus.type === "TOXICOLOGIST_3PC")) {
+        this.applyStatus(this.enemy, {
+          type: "POISON",
+          value: 10,
+          duration: 3,
+        });
+        this.log(`Lethal Toxicity: Inflicted Poison on ${this.enemy.name}!`);
+      } else if (
+        evalResult.isFastSolve &&
+        setBonuses.some((b) => b.bonus.type === "TOXICOLOGIST_2PC") &&
+        Math.random() < 0.3
+      ) {
+        this.applyStatus(this.enemy, {
+          type: "POISON",
+          value: 8,
+          duration: 3,
+        });
+        this.log(`Corrosive Residue: Inflicted Poison on ${this.enemy.name}!`);
+      }
+
+      if (
+        evalResult.isFastSolve &&
+        setBonuses.some((b) => b.bonus.type === "PHLEBOTOMIST_2PC")
+      ) {
+        this.applyStatus(this.enemy, {
+          type: "BLEED",
+          value: 10,
+          duration: 3,
+          ruptureVal: 8,
+        });
+        this.log(`Arterial Puncture: Inflicted Bleed on ${this.enemy.name}!`);
+      }
+
+      if (
+        this.player.combo >= 2 &&
+        setBonuses.some((b) => b.bonus.type === "THERMODYNAMICIST_2PC")
+      ) {
+        const hadBurn = (this.enemy.statuses || []).some(
+          (s) => s.type === "BURN",
+        );
+        if (
+          hadBurn &&
+          setBonuses.some((b) => b.bonus.type === "THERMODYNAMICIST_3PC")
+        ) {
+          this.triggerBurnDetonation(this.enemy);
+        }
+        this.applyStatus(this.enemy, {
+          type: "BURN",
+          value: 12,
+          duration: 2,
+          shieldMelt: 15,
+        });
+        this.log(`Thermal Convection: Ignited ${this.enemy.name} with Burn!`);
+      }
+
+      if (evalResult.isFastSolve) {
+        const halothane = this.hasPerk("anesthesia_halothane");
+        const anesth2pc = setBonuses.some(
+          (b) => b.bonus.type === "ANESTHESIOLOGIST_2PC",
+        );
+        if (
+          (halothane && Math.random() < 0.25) ||
+          (anesth2pc && Math.random() < 0.3)
+        ) {
+          this.applyStatus(this.enemy, {
+            type: "WEAK",
+            value: 0.25,
+            duration: 2,
+          });
+          this.log(
+            `Sedative Mist: Inflicted Weak (-25% DMG) on ${this.enemy.name}!`,
+          );
+        }
+      }
+
+      if (
+        evalResult.isFastSolve &&
+        (this.hasPerk("chrono_hourglass") ||
+          setBonuses.some((b) => b.bonus.type === "CHRONOMANCER_2PC"))
+      ) {
+        this.applyActionDelay(this.enemy, 25);
+        this.applyStatus(this.enemy, {
+          type: "SLOW",
+          value: 0.2,
+          duration: 2,
+        });
+        this.log(
+          `Chronostatic Drag: Inflicted Slow on ${this.enemy.name} (+25 AV delay)!`,
+        );
+      }
+
+      if (this.hasPerk("chrono_pendulum")) {
+        const adv = Math.min(40, this.player.combo * 10);
+        if (adv > 0) {
+          this.applyActionAdvance(this.player, adv);
+          this.log(
+            `Pendulum Acceleration: Advanced player action by +${adv}% AV!`,
+          );
+        }
+      }
+
+      if (
+        (this.hasPerk("chrono_paradox_loop") ||
+          setBonuses.some((b) => b.bonus.type === "CHRONOMANCER_3PC")) &&
+        this.player.totalSolvesCount > 0 &&
+        this.player.totalSolvesCount % 4 === 0
+      ) {
+        this.applyStatus(this.enemy, {
+          type: "STUN",
+          duration: 1,
+        });
+        this.log(
+          `Temporal Stasis: 4th solve reached! Inflicted STUN on ${this.enemy.name}!`,
+        );
+        if (setBonuses.some((b) => b.bonus.type === "CHRONOMANCER_3PC")) {
+          this.enemy.shield = 0;
+          this.log(
+            `Temporal Stasis: Shredded all of ${this.enemy.name}'s shield!`,
+          );
+        }
+      }
+    }
+
     if (this.hasPerk("alchemist_flask")) {
       this.applyStatus(this.enemy, {
         type: "ACID_BURN",
@@ -641,6 +897,16 @@ class CombatEngine {
   handleWrongAnswer(evalResult) {
     if (this.sfx) this.sfx.playWrong();
 
+    if (this.enemy) {
+      this.enemy.blunderPressure = Math.max(
+        0,
+        (this.enemy.blunderPressure || 0) - 0.08,
+      );
+      this.log(
+        `${this.enemy.name} breathed a sigh of relief as your streak broke! (-8% Blunder Pressure)`,
+      );
+    }
+
     const totalTime =
       (this.currentProblem && this.currentProblem.timeLimit) || 30;
     const rem =
@@ -706,6 +972,16 @@ class CombatEngine {
     if (this.state !== "PLAYER_TURN") return;
     if (this.sfx) this.sfx.playWrong();
 
+    if (this.enemy) {
+      this.enemy.blunderPressure = Math.max(
+        0,
+        (this.enemy.blunderPressure || 0) - 0.08,
+      );
+      this.log(
+        `${this.enemy.name} breathed a sigh of relief as your streak broke! (-8% Blunder Pressure)`,
+      );
+    }
+
     const selfDamage = 10;
     this.applyDamageTo(this.player, selfDamage);
     this.onDamageText(selfDamage, false, "player");
@@ -762,6 +1038,43 @@ class CombatEngine {
     if (this.enemy.hp <= 0) {
       this.handleVictory();
       return;
+    }
+
+    const sleepIdx = (this.enemy.statuses || []).findIndex(
+      (s) => s.type === "SLEEP",
+    );
+    if (sleepIdx !== -1) {
+      this.log(
+        `${this.enemy.name} is incapacitated by Deep REM Sleep and skips their action!`,
+      );
+      this.finishEnemyTurn();
+      return;
+    }
+
+    const stunIdx = (this.enemy.statuses || []).findIndex(
+      (s) => s.type === "STUN",
+    );
+    if (stunIdx !== -1) {
+      this.log(
+        `${this.enemy.name} is in Temporal Stasis (STUNNED) and skips their action!`,
+      );
+      this.finishEnemyTurn();
+      return;
+    }
+
+    const bleedSt = (this.enemy.statuses || []).find(
+      (s) => s.type === "BLEED",
+    );
+    if (bleedSt && bleedSt.ruptureVal) {
+      this.applyDamageTo(this.enemy, bleedSt.ruptureVal);
+      this.log(
+        `Arterial Rupture: ${this.enemy.name} took ${bleedSt.ruptureVal} rupture damage upon acting!`,
+      );
+      this.onDamageText(bleedSt.ruptureVal, false, "enemy");
+      if (this.enemy.hp <= 0) {
+        this.handleVictory();
+        return;
+      }
     }
 
     const intent = this.enemy.currentIntent;
@@ -834,7 +1147,24 @@ class CombatEngine {
 
   finishEnemyTurn() {
     if (!this.enemy) return;
-    const baseInterval = this.calculateBaseAv(this.enemy.spd);
+    let effectiveSpd = this.enemy.spd;
+    const setBonuses =
+      typeof PerkDraftingManager !== "undefined" &&
+      this.player &&
+      this.player.ownedPerks
+        ? PerkDraftingManager.getActiveSetBonuses(this.player.ownedPerks)
+        : [];
+    if ((this.enemy.statuses || []).some((s) => s.type === "SLOW")) {
+      effectiveSpd = Math.max(10, Math.round(effectiveSpd * 0.8));
+    }
+    if (
+      (this.enemy.statuses || []).some((s) => s.type === "WEAK") &&
+      setBonuses.some((b) => b.bonus.type === "ANESTHESIOLOGIST_2PC")
+    ) {
+      effectiveSpd = Math.max(10, effectiveSpd - 20);
+    }
+
+    const baseInterval = this.calculateBaseAv(effectiveSpd);
     this.enemy.currentAv += baseInterval;
     this.enemyActionCount++;
 
@@ -909,7 +1239,7 @@ class CombatEngine {
         } else if (roll === 1) {
           const a = Math.floor(Math.random() * 240) + 10;
           const b = Math.floor(Math.random() * 240) + 10;
-          const res = ((~a) | (~b)) & 0xff;
+          const res = (~a | ~b) & 0xff;
           const hexA = a.toString(16).toUpperCase().padStart(2, "0");
           const hexB = b.toString(16).toUpperCase().padStart(2, "0");
           const hexRes = res.toString(16).toUpperCase().padStart(2, "0");
@@ -943,7 +1273,7 @@ class CombatEngine {
         const roll = Math.floor(Math.random() * 4);
         if (roll === 0) {
           const val = Math.floor(Math.random() * 240) + 10;
-          const res = (~val) & 0xff;
+          const res = ~val & 0xff;
           const hexVal = val.toString(16).toUpperCase().padStart(2, "0");
           const hexRes = res.toString(16).toUpperCase().padStart(2, "0");
           if (isBlunder) {
@@ -975,7 +1305,7 @@ class CombatEngine {
         } else {
           const a = Math.floor(Math.random() * 14) + 1;
           const b = Math.floor(Math.random() * 14) + 1;
-          const res = (~(a & b)) & 0x0f;
+          const res = ~(a & b) & 0x0f;
           const binA = a.toString(2).padStart(4, "0");
           const binB = b.toString(2).padStart(4, "0");
           const binRes = res.toString(2).padStart(4, "0");
@@ -991,7 +1321,7 @@ class CombatEngine {
           const a = Math.floor(Math.random() * 12) + 4;
           const b = Math.floor(Math.random() * 12) + 4;
           const op = Math.random() < 0.5 ? "&" : "|";
-          const res = op === "&" ? (a & b) : (a | b);
+          const res = op === "&" ? a & b : a | b;
           const binA = a.toString(2).padStart(4, "0");
           const binB = b.toString(2).padStart(4, "0");
           const binRes = res.toString(2).padStart(4, "0");
@@ -1234,50 +1564,94 @@ class CombatEngine {
   }
 
   generateEnemyEquationSpell() {
-    let blunderChance = 0.35;
-    let blunderCap = 0.5;
+    let baseRate = 0.05;
+    let baseCap = 0.30;
+    let maxCap = 0.50;
 
     if (this.enemy.isBoss) {
-      blunderChance = 0.02;
-      blunderCap = 0.2;
+      baseRate = 0.01;
+      baseCap = 0.15;
+      maxCap = 0.30;
       if (this.hasPerk("intimidation_prestige")) {
-        blunderChance += 0.08;
+        baseRate += 0.08;
       }
     } else if (this.enemy.isMiniBoss) {
-      blunderChance = 0.08;
-      blunderCap = 0.3;
+      baseRate = 0.02;
+      baseCap = 0.25;
+      maxCap = 0.40;
       if (this.hasPerk("intimidation_presence")) {
-        blunderChance += 0.1;
+        baseRate += 0.1;
       }
     } else {
       if (this.enemy.tier === "MEDIUM") {
-        blunderChance = 0.22;
+        baseRate = 0.08;
       } else if (
         this.enemy.tier === "HARD" ||
         this.enemy.tier === "NIGHTMARE"
       ) {
-        blunderChance = 0.15;
+        baseRate = 0.05;
       }
       if (this.hasPerk("intimidation_stare")) {
-        blunderChance += 0.12;
+        baseRate += 0.12;
       }
     }
 
     if (this.hasPerk("stat_loaded_die")) {
-      blunderChance += 0.1;
+      baseRate += 0.1;
+      baseCap += 0.05;
     }
     if (this.hasPerk("epic_socratic_paradox")) {
-      blunderChance += 0.1;
+      baseRate += 0.1;
+      baseCap += 0.05;
     }
 
-    blunderChance = Math.min(blunderCap, blunderChance);
+    const setBonuses =
+      typeof PerkDraftingManager !== "undefined"
+        ? PerkDraftingManager.getActiveSetBonuses(this.player.ownedPerks)
+        : [];
+
+    let capBonus = 0;
+    setBonuses.forEach((b) => {
+      if (b.bonus.type === "INTIMIDATION_2PC") {
+        capBonus += b.bonus.capBonus || 0.1;
+      }
+      if (b.bonus.type === "INTIMIDATION_3PC") {
+        capBonus += b.bonus.capBonus || 0.2;
+      }
+    });
+
+    const effectiveCap = Math.min(maxCap, baseCap + capBonus);
+    this.enemy.blunderPressure = this.enemy.blunderPressure || 0.0;
+    let blunderChance = Math.min(
+      effectiveCap,
+      baseRate + this.enemy.blunderPressure,
+    );
+
+    const redChance = this.enemy.isBoss
+      ? 0.3
+      : this.enemy.isMiniBoss
+        ? 0.25
+        : 0.2;
+    const isRedEquation = Math.random() < redChance;
+
+    if (isRedEquation) {
+      blunderChance += 0.15;
+    }
+
     this.enemy.currentBlunderRate = blunderChance;
 
     const isBlunder = Math.random() < blunderChance;
     const isBackfire = isBlunder && Math.random() < 0.25;
     const blunderType = isBlunder ? (isBackfire ? "BACKFIRE" : "DUD") : null;
     const damageMod = isBlunder ? (isBackfire ? 0 : 0.35) : 1.0;
-    const isEnemyCrit = !isBlunder && Math.random() < 0.15;
+    const isEnemyCrit = !isBlunder && isRedEquation;
+
+    if (isEnemyCrit) {
+      this.enemy.blunderPressure = Math.max(
+        0,
+        this.enemy.blunderPressure - 0.15,
+      );
+    }
 
     let outcomeType = "solve";
     if (isBlunder) {
@@ -1387,22 +1761,29 @@ class CombatEngine {
       equationStr = isBlunder
         ? blunders[Math.floor(Math.random() * blunders.length)]
         : solves[Math.floor(Math.random() * solves.length)];
-    } else if (enemyId === "pop_quiz_terror") {
+    } else if (
+      enemyId === "boss_pythagoras" ||
+      enemyId === "pop_quiz_terror"
+    ) {
       const solves = [
-        "Question 1: Solve for x: 3x - 12 = 0 ⇒ x = 4! Time remaining: 0s!",
-        "Question 2: (15 × 8) ÷ 4 + 10 = 40! Turn in your papers!",
-        "Question 3: 20% of 250 + √144 = 62! Pencils DOWN!",
+        "3² + 4² = 5² ⇒ 9 + 16 = 25! Triangle harmonic resolved!",
+        "a² + b² = c² ⇒ 5² + 12² = 13²! Pythagorean perfection!",
+        "Tetractys: 1 + 2 + 3 + 4 = 10! The sacred decade!",
       ];
       const blunders = [
-        "Pop Quiz leaked! Answer key missing?! = CANCELLED!",
-        "Cheating detected! Grade: 0/100?! Red ink explosion!",
-        "Wait, this question has no solution?! Typo on exam!",
+        "√2 is irrational?! Drown Hippasus! Geometric order ruined!",
+        "3² + 4² = 24?! Right angle distorted!",
+        "Beans detected in the diet?! Sacred harmony shattered!",
       ];
       equationStr = isBlunder
         ? blunders[Math.floor(Math.random() * blunders.length)]
         : solves[Math.floor(Math.random() * solves.length)];
     } else {
-      equationStr = this.generateProceduralEnemyEquation(tier, isBlunder, realm);
+      equationStr = this.generateProceduralEnemyEquation(
+        tier,
+        isBlunder,
+        realm,
+      );
     }
 
     let quoteStr = "";
@@ -1442,6 +1823,7 @@ class CombatEngine {
       outcomeType: outcomeType,
       isBlunder: isBlunder,
       isCrit: isEnemyCrit,
+      isRedEquation: isRedEquation,
       blunderType: blunderType,
       damageMod: damageMod,
     };
@@ -1489,6 +1871,17 @@ class CombatEngine {
       if (isStatSynergy) {
         spell.blunderType = "BACKFIRE";
         spell.damageMod = 0;
+      }
+
+      if (
+        setBonuses.some((b) => b.bonus.type === "PHLEBOTOMIST_3PC") &&
+        (this.enemy.statuses || []).some((s) => s.type === "BLEED")
+      ) {
+        this.applyDamageTo(this.enemy, 30);
+        this.log(
+          `Hemorrhagic Shock: ${this.enemy.name} blundered while bleeding and suffered 30 rupture true damage!`,
+        );
+        this.onDamageText(30, true, "enemy");
       }
 
       isBackfire = spell.blunderType === "BACKFIRE";
@@ -1606,6 +1999,10 @@ class CombatEngine {
     if (isEnemyCrit) {
       rawDamage = Math.round(rawDamage * 1.4);
     }
+    if ((this.enemy.statuses || []).some((s) => s.type === "WEAK")) {
+      rawDamage = Math.max(1, Math.round(rawDamage * 0.75));
+      this.log(`${this.enemy.name}'s attack power is weakened by -25%!`);
+    }
 
     let dodgeRate = this.player.agi * 0.06;
     if (this.hasPerk("rare_anti_glare_screen")) {
@@ -1684,6 +2081,7 @@ class CombatEngine {
   }
 
   applyDamageTo(target, amount) {
+    const prevShield = target.shield;
     let unblocked = amount;
     if (target.shield > 0) {
       if (target.shield >= unblocked) {
@@ -1695,8 +2093,33 @@ class CombatEngine {
       }
     }
 
+    if (target === this.enemy && prevShield > 0 && target.shield === 0) {
+      const setBonuses =
+        typeof PerkDraftingManager !== "undefined" &&
+        this.player &&
+        this.player.ownedPerks
+          ? PerkDraftingManager.getActiveSetBonuses(this.player.ownedPerks)
+          : [];
+      if (
+        this.hasPerk("anesthesia_general") ||
+        setBonuses.some((b) => b.bonus.type === "ANESTHESIOLOGIST_3PC")
+      ) {
+        this.applyStatus(this.enemy, { type: "SLEEP", duration: 2 });
+        this.log(
+          `Clinical Anesthesia: Shield shattered! ${this.enemy.name} fell into a deep coma (SLEEP for 2 turns)!`,
+        );
+      }
+    }
+
     if (unblocked > 0) {
       target.hp = Math.max(0, target.hp - unblocked);
+      const sleepIndex = (target.statuses || []).findIndex(
+        (s) => s.type === "SLEEP",
+      );
+      if (sleepIndex !== -1) {
+        target.statuses.splice(sleepIndex, 1);
+        this.log(`${target.name} woke up from damage!`);
+      }
     }
 
     if (target === this.player) {
@@ -1764,13 +2187,79 @@ class CombatEngine {
     target.statuses.push({ ...statusObj });
   }
 
+  triggerBurnDetonation(target) {
+    if (!target) return;
+    const dmg = 35;
+    this.applyDamageTo(target, dmg);
+    this.applyActionDelay(target, 20);
+    this.log("Thermal Runaway: Burn detonated for " + dmg + " damage and delayed target by +20 AV!");
+    this.onDamageText(dmg, true, target === this.player ? "player" : "enemy");
+  }
+
   processStatuses(target, targetName) {
     if (!target || !target.statuses) return;
+    const isTargetEnemy = target === this.enemy;
+    const setBonuses =
+      typeof PerkDraftingManager !== "undefined" && this.player && this.player.ownedPerks
+        ? PerkDraftingManager.getActiveSetBonuses(this.player.ownedPerks)
+        : [];
     const remaining = [];
     target.statuses.forEach((st) => {
       if (st.type === "POISON") {
         target.hp = Math.max(0, target.hp - st.value);
         this.log(`${targetName} took ${st.value} Poison damage.`);
+        st.duration -= 1;
+        if (st.duration > 0) {
+          remaining.push(st);
+        }
+      } else if (st.type === "BLEED") {
+        let dmg = st.value || 10;
+        if (isTargetEnemy) {
+          const phlebo3pc = setBonuses.find((b) => b.bonus.type === "PHLEBOTOMIST_3PC");
+          if (phlebo3pc) {
+            const scaling = 1 + (this.player.combo || 0) * 0.15;
+            dmg = Math.round(dmg * scaling);
+          }
+        }
+        target.hp = Math.max(0, target.hp - dmg);
+        this.log(`${targetName} took ${dmg} Bleed damage.`);
+        st.duration -= 1;
+        if (st.duration > 0) {
+          remaining.push(st);
+        }
+      } else if (st.type === "BURN") {
+        const dmg = st.value || 12;
+        target.hp = Math.max(0, target.hp - dmg);
+        if (st.shieldMelt && target.shield > 0) {
+          const melted = Math.min(target.shield, st.shieldMelt);
+          target.shield -= melted;
+          this.log(`Thermal Convection: Melted ${melted} of ${targetName}'s shield!`);
+        }
+        this.log(`${targetName} took ${dmg} Burn damage.`);
+        st.duration -= 1;
+        if (st.duration > 0) {
+          remaining.push(st);
+        } else {
+          if (isTargetEnemy && setBonuses.some((b) => b.bonus.type === "THERMODYNAMICIST_3PC")) {
+            this.triggerBurnDetonation(target);
+          }
+        }
+      } else if (st.type === "SLEEP") {
+        st.duration -= 1;
+        if (st.duration > 0) {
+          remaining.push(st);
+        }
+      } else if (st.type === "STUN") {
+        st.duration -= 1;
+        if (st.duration > 0) {
+          remaining.push(st);
+        }
+      } else if (st.type === "WEAK") {
+        st.duration -= 1;
+        if (st.duration > 0) {
+          remaining.push(st);
+        }
+      } else if (st.type === "SLOW") {
         st.duration -= 1;
         if (st.duration > 0) {
           remaining.push(st);
@@ -1929,33 +2418,92 @@ class CombatEngine {
     if (this.sfx) this.sfx.playVictory();
     this.log(`Victory in Round ${this.floor}! ${this.enemy.name} defeated.`);
 
-    if (this.hasPerk("legendary_all_nighter")) {
-      this.log(
-        "All-Nighter Marathon: Health persistence active (+50% DMG, +25 SPD).",
-      );
-    } else {
-      this.player.hp = this.player.maxHp;
-      this.log("Round cleared: Health fully restored to maximum!");
-      this.onDamageText("+FULL HP", false, "player");
+    const enemyId = (this.enemy && this.enemy.id) || "";
+    let defeatQuote = "";
+    const catalog =
+      typeof ENEMY_DIALOGUE_CATALOG !== "undefined"
+        ? ENEMY_DIALOGUE_CATALOG
+        : typeof require !== "undefined"
+          ? require("./data/enemy_dialogue_catalog.js")
+          : null;
+
+    if (catalog) {
+      if (
+        catalog.bosses &&
+        catalog.bosses[enemyId] &&
+        catalog.bosses[enemyId].defeat &&
+        catalog.bosses[enemyId].defeat.length > 0
+      ) {
+        const pool = catalog.bosses[enemyId].defeat;
+        defeatQuote = pool[Math.floor(Math.random() * pool.length)];
+      } else if (catalog.generic && catalog.generic.defeat) {
+        const pool = catalog.generic.defeat;
+        defeatQuote = pool[Math.floor(Math.random() * pool.length)];
+      }
+    }
+    if (!defeatQuote) {
+      defeatQuote = "My calculation... was flawed... *collapses*";
     }
 
-    const draftChoices =
-      typeof PerkDraftingManager !== "undefined"
-        ? PerkDraftingManager.generateDraftPool(
-            this.player.ownedPerks,
-            this.floor,
-            this.enemy.isBoss,
-          )
-        : [];
+    const pacing = this.animationPacing || "full";
+    let animMs = 1200;
+    let pauseMs = 1000;
+    if (pacing === "reduced") {
+      animMs = 500;
+      pauseMs = 400;
+    } else if (pacing === "off" || this.isSync) {
+      animMs = 0;
+      pauseMs = 0;
+    }
 
-    this.onDraftPrompt(draftChoices, (selectedPerkId) => {
-      if (selectedPerkId) {
-        this.addPerk(selectedPerkId);
+    if (this.onEnemyDefeatAnimation) {
+      this.onEnemyDefeatAnimation({
+        enemyName: this.enemy ? this.enemy.name : "",
+        enemyId: enemyId,
+        quote: defeatQuote,
+        duration: animMs,
+      });
+    }
+
+    const totalWait = animMs + pauseMs;
+
+    const proceedToDraft = () => {
+      if (this.hasPerk("legendary_all_nighter")) {
+        this.log(
+          "All-Nighter Marathon: Health persistence active (+50% DMG, +25 SPD).",
+        );
+      } else {
+        this.player.hp = this.player.maxHp;
+        this.log("Round cleared: Health fully restored to maximum!");
+        this.onDamageText("+FULL HP", false, "player");
       }
-      this.advanceFloor();
-    });
 
-    this.notifyState();
+      const draftChoices =
+        typeof PerkDraftingManager !== "undefined"
+          ? PerkDraftingManager.generateDraftPool(
+              this.player.ownedPerks,
+              this.floor,
+              this.enemy.isBoss,
+            )
+          : [];
+
+      this.onDraftPrompt(draftChoices, (selectedPerkId) => {
+        if (selectedPerkId) {
+          this.addPerk(selectedPerkId);
+        }
+        this.advanceFloor();
+      });
+
+      this.notifyState();
+    };
+
+    if (totalWait === 0) {
+      proceedToDraft();
+    } else {
+      setTimeout(() => {
+        proceedToDraft();
+      }, totalWait);
+    }
   }
 
   advanceFloor() {
@@ -1987,7 +2535,7 @@ class CombatEngine {
         "stressed_crammer",
         "procrastinating_freshman",
         "textbook_scalper",
-        "pop_quiz_terror",
+        "boss_pythagoras",
         "honor_gatekeeper",
         "red_pen_perfectionist",
         "bell_curve_saboteur",
@@ -2045,14 +2593,61 @@ class CombatEngine {
     this.clearTurnCountdown();
     if (this.sfx) this.sfx.playDefeat();
     this.log(`Defeat in Round ${this.floor}. Academic probation enforced.`);
-    this.notifyState();
-    this.onDefeat({
-      round: this.floor,
-      floor: this.floor,
-      maxCombo: this.player.maxCombo,
-      fastSolves: this.player.fastSolvesCount,
-      totalSolves: this.player.totalSolvesCount,
-    });
+
+    let defeatQuote = "";
+    const catalog =
+      typeof ENEMY_DIALOGUE_CATALOG !== "undefined"
+        ? ENEMY_DIALOGUE_CATALOG
+        : typeof require !== "undefined"
+          ? require("./data/enemy_dialogue_catalog.js")
+          : null;
+
+    if (catalog && catalog.player && catalog.player.defeat && catalog.player.defeat.length > 0) {
+      const pool = catalog.player.defeat;
+      defeatQuote = pool[Math.floor(Math.random() * pool.length)];
+    }
+    if (!defeatQuote) {
+      defeatQuote = "My calculation... was incomplete... *collapses*";
+    }
+
+    const pacing = this.animationPacing || "full";
+    let animMs = 1200;
+    let pauseMs = 1000;
+    if (pacing === "reduced") {
+      animMs = 500;
+      pauseMs = 400;
+    } else if (pacing === "off" || this.isSync) {
+      animMs = 0;
+      pauseMs = 0;
+    }
+
+    if (this.onPlayerDefeatAnimation) {
+      this.onPlayerDefeatAnimation({
+        quote: defeatQuote,
+        duration: animMs,
+      });
+    }
+
+    const totalWait = animMs + pauseMs;
+
+    const finalizeDefeat = () => {
+      this.notifyState();
+      this.onDefeat({
+        round: this.floor,
+        floor: this.floor,
+        maxCombo: this.player.maxCombo,
+        fastSolves: this.player.fastSolvesCount,
+        totalSolves: this.player.totalSolvesCount,
+      });
+    };
+
+    if (totalWait === 0) {
+      finalizeDefeat();
+    } else {
+      setTimeout(() => {
+        finalizeDefeat();
+      }, totalWait);
+    }
   }
 
   log(msg) {
