@@ -592,61 +592,92 @@ const PERK_SETS = {
   SCHOLAR: {
     name: "Scholar Set",
     theme: "Pure Mathematics",
-    threePieceDesc: "Dean's Honor Roll: Start each battle with 22 Shield; every correct answer restores 5 HP",
+    threePieceDesc:
+      "Dean's Honor Roll: Start each battle with 22 Shield; every correct answer restores 5 HP",
     threePiece: { type: "SCHOLAR_SYNERGY", shield: 22, heal: 5 },
   },
   OVERCLOCKER: {
     name: "Overclocker Set",
     theme: "Computer Architecture",
-    threePieceDesc: "Hyper-Threading: Fast Solves reduce AV by another 15%; first turn in each battle starts at 0 AV",
-    threePiece: { type: "OVERCLOCKER_SYNERGY", extraAdvance: 15, instantFirstTurn: true },
+    threePieceDesc:
+      "Hyper-Threading: Fast Solves reduce AV by another 15%; first turn in each battle starts at 0 AV",
+    threePiece: {
+      type: "OVERCLOCKER_SYNERGY",
+      extraAdvance: 15,
+      instantFirstTurn: true,
+    },
   },
   CRAMMER: {
     name: "Crammer Set",
     theme: "Midnight Study Guild",
-    threePieceDesc: "Adrenaline Cramming: While below 50% HP, deal +45% bonus damage and gain +15% dodge",
+    threePieceDesc:
+      "Adrenaline Cramming: While below 50% HP, deal +45% bonus damage and gain +15% dodge",
     threePiece: { type: "CRAMMER_SYNERGY", crisisDmg: 0.45, dodgeBoost: 0.15 },
   },
   HEMATOLOGIST: {
     name: "Hematologist Set",
     theme: "Clinical Phlebotomy",
-    threePieceDesc: "Complete Hemodialysis: +25% Lifesteal (100% total); excess lifesteal heals convert to Shield up to 30",
-    threePiece: { type: "HEMATOLOGIST_SYNERGY", lifesteal: 0.25, overhealShield: 30 },
+    threePieceDesc:
+      "Complete Hemodialysis: +25% Lifesteal (100% total); excess lifesteal heals convert to Shield up to 30",
+    threePiece: {
+      type: "HEMATOLOGIST_SYNERGY",
+      lifesteal: 0.25,
+      overhealShield: 30,
+    },
   },
   LOGICIAN: {
     name: "Logician Set",
     theme: "Formal Logic & Proofs",
-    threePieceDesc: "Incontestable Theorem: Unbroken streaks build Axiom stacks (+8% DMG, max 5); hit consumes 1 to halve damage",
+    threePieceDesc:
+      "Incontestable Theorem: Unbroken streaks build Axiom stacks (+8% DMG, max 5); hit consumes 1 to halve damage",
     threePiece: { type: "LOGICIAN_SYNERGY", axiomBonus: 0.08, maxAxiom: 5 },
   },
   ALCHEMIST: {
     name: "Alchemist Set",
     theme: "Biochemistry & Reaction Kinetics",
-    threePieceDesc: "Exothermic Reaction: Fast Solves explode for 25 splash DMG; target takes +20% DMG for 2 turns",
-    threePiece: { type: "ALCHEMIST_SYNERGY", splashDmg: 25, vulnerability: 0.2 },
+    threePieceDesc:
+      "Exothermic Reaction: Fast Solves explode for 25 splash DMG; target takes +20% DMG for 2 turns",
+    threePiece: {
+      type: "ALCHEMIST_SYNERGY",
+      splashDmg: 25,
+      vulnerability: 0.2,
+    },
   },
   STATISTICIAN: {
     name: "Statistician Set",
     theme: "Stochastics & Probability",
-    threePieceDesc: "Law of Large Numbers: Enemy blunders deal 100% self-damage & grant player immediate 100% Action Advance",
-    threePiece: { type: "STATISTICIAN_SYNERGY", fullBackfire: true, instantTurnOnBlunder: true },
+    threePieceDesc:
+      "Law of Large Numbers: Enemy blunders deal 100% self-damage & grant player immediate 100% Action Advance",
+    threePiece: {
+      type: "STATISTICIAN_SYNERGY",
+      fullBackfire: true,
+      instantTurnOnBlunder: true,
+    },
   },
   ASTRONOMER: {
     name: "Astronomer Set",
     theme: "Astrophysics & Relativity",
-    threePieceDesc: "Singularity Collapse: Every 3rd solve deals 2.0x massive critical DMG and shreds 25 enemy Shield",
-    threePiece: { type: "ASTRONOMER_SYNERGY", interval: 3, critMultiplier: 2.0, shieldShred: 25 },
+    threePieceDesc:
+      "Singularity Collapse: Every 3rd solve deals 2.0x massive critical DMG and shreds 25 enemy Shield",
+    threePiece: {
+      type: "ASTRONOMER_SYNERGY",
+      interval: 3,
+      critMultiplier: 2.0,
+      shieldShred: 25,
+    },
   },
   DISCIPLINE: {
     name: "Dean's Discipline Set",
     theme: "Campus Hierarchy & Intimidation",
-    threePieceDesc: "Academic Probation: Enemy blunders inflict Disgraced (+25 AV delay & -25% defense for 2 turns)",
+    threePieceDesc:
+      "Academic Probation: Enemy blunders inflict Disgraced (+25 AV delay & -25% defense for 2 turns)",
     threePiece: { type: "DISCIPLINE_SYNERGY", delay: 25, defReduction: 0.25 },
   },
   ARCHIVIST: {
     name: "Archivist Set",
     theme: "Library Science",
-    threePieceDesc: "Universal Index: Grants +1 additional Skip charge and +1 Reroll charge per battle",
+    threePieceDesc:
+      "Universal Index: Grants +1 additional Skip charge and +1 Reroll charge per battle",
     threePiece: { type: "ARCHIVIST_SYNERGY", skipCharges: 1, rerollCharges: 1 },
   },
 };
@@ -692,7 +723,8 @@ class PerkDraftingManager {
       const p = PERKS_CATALOG[id];
       if (!p) return;
       if (p.lifesteal) rate += p.lifesteal;
-      if (p.type === "LIFESTEAL" || p.type === "LIFESTEAL_DUAL") rate += p.value || 0;
+      if (p.type === "LIFESTEAL" || p.type === "LIFESTEAL_DUAL")
+        rate += p.value || 0;
     });
 
     const setBonuses = this.getActiveSetBonuses(ownedPerkIds);

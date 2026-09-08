@@ -254,10 +254,7 @@ document.addEventListener("DOMContentLoaded", () => {
     dom.playerAtk.textContent = player.atk;
     dom.playerSpd.textContent = player.spd;
     if (dom.playerDrain) {
-      const drainVal = Math.min(
-        100,
-        Math.round((player.lifesteal || 0) * 100),
-      );
+      const drainVal = Math.min(100, Math.round((player.lifesteal || 0) * 100));
       dom.playerDrain.textContent = `${drainVal}%`;
     }
     dom.comboBadge.textContent = `x${player.combo} COMBO`;
@@ -880,6 +877,15 @@ document.addEventListener("DOMContentLoaded", () => {
           : 420;
       setTimeout(() => {
         proj.remove();
+        if (spellData.isLateSolve) {
+          const dudBurst = document.createElement("div");
+          dudBurst.className = "dud-impact-burst";
+          const burstTarget = dom.enemyAvatarSlot || dom.enemyFighterPod;
+          if (burstTarget) {
+            burstTarget.appendChild(dudBurst);
+            setTimeout(() => dudBurst.remove(), 340);
+          }
+        }
         triggerImpactEffects();
         if (dom.enemyAvatarSlot) {
           const flinchClass = spellData.isLateSolve
@@ -1057,6 +1063,13 @@ document.addEventListener("DOMContentLoaded", () => {
           const flightDuration = pacing === "reduced" ? 320 : 750;
           setTimeout(() => {
             proj.remove();
+            const dudBurst = document.createElement("div");
+            dudBurst.className = "dud-impact-burst";
+            const burstTarget = dom.playerAvatarSlot || dom.playerFighterPod;
+            if (burstTarget) {
+              burstTarget.appendChild(dudBurst);
+              setTimeout(() => dudBurst.remove(), 340);
+            }
             if (dom.playerAvatarSlot) {
               dom.playerAvatarSlot.classList.add(
                 "character-flinch-player-light",
@@ -1522,9 +1535,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     if (dom.pauseEnemyStatsGrid && enemy) {
-      const blunderRate = Math.round(
-        (enemy.currentBlunderRate || 0.25) * 100,
-      );
+      const blunderRate = Math.round((enemy.currentBlunderRate || 0.25) * 100);
       const statusStr =
         enemy.statuses && enemy.statuses.length > 0
           ? enemy.statuses.map((s) => s.type).join(", ")

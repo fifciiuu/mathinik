@@ -391,6 +391,129 @@ class GeometryFactory {
       wandShaftColor = "#701a75";
       headAccessory = `<path d="M 38 18 Q 48 10 58 18 Q 48 14 38 18 Z" fill="#c084fc" /><circle cx="48" cy="13" r="2.5" fill="#34d399" />`;
       faceDetails += `<circle cx="43" cy="30" r="2" stroke="#34d399" stroke-width="0.8" fill="none" /><circle cx="53" cy="30" r="2" stroke="#34d399" stroke-width="0.8" fill="none" />`;
+    } else if (characterKey.includes("babbage")) {
+      hairColor = "#cbd5e1";
+      outfitColor = "#451a03";
+      outfitAccent = "#f59e0b";
+      wandTipColor = "#fbbf24";
+      wandShaftColor = "#78350f";
+      headAccessory = `<circle cx="48" cy="18" r="8" stroke="#f59e0b" stroke-width="2" fill="none" /><line x1="48" y1="10" x2="48" y2="26" stroke="#f59e0b" stroke-width="1.5" /><line x1="40" y1="18" x2="56" y2="18" stroke="#f59e0b" stroke-width="1.5" />`;
+      faceDetails += `<line x1="42" y1="31" x2="54" y2="31" stroke="#78350f" stroke-width="1.2" />`;
+    } else if (characterKey.includes("tesla")) {
+      hairColor = "#0f172a";
+      outfitColor = "#0f172a";
+      outfitAccent = "#38bdf8";
+      wandTipColor = "#a855f7";
+      wandShaftColor = "#38bdf8";
+      headAccessory = `<path d="M 42 16 L 46 22 L 44 24 L 50 18 L 47 24 L 54 18" stroke="#38bdf8" stroke-width="1.5" fill="none" />`;
+      faceDetails += `<circle cx="43" cy="30" r="1.5" fill="#38bdf8" /><circle cx="53" cy="30" r="1.5" fill="#38bdf8" />`;
+    } else if (characterKey.includes("turing")) {
+      hairColor = "#1e293b";
+      outfitColor = "#022c22";
+      outfitAccent = "#34d399";
+      wandTipColor = "#10b981";
+      wandShaftColor = "#064e3b";
+      headAccessory = `<rect x="36" y="16" width="24" height="6" rx="2" stroke="#34d399" stroke-width="1" fill="#064e3b" /><circle cx="42" cy="19" r="1.5" fill="#34d399" /><circle cx="48" cy="19" r="1.5" fill="#34d399" /><circle cx="54" cy="19" r="1.5" fill="#34d399" />`;
+      faceDetails += `<line x1="42" y1="31" x2="54" y2="31" stroke="#34d399" stroke-width="1" />`;
+    } else if (characterKey.includes("silicon")) {
+      hairColor = "#0f172a";
+      outfitColor = "#0369a1";
+      outfitAccent = "#38bdf8";
+      wandTipColor = "#38bdf8";
+      headAccessory = `<rect x="37" y="27" width="22" height="5" rx="2" fill="#38bdf8" opacity="0.9" />`;
+    } else if (characterKey.includes("overclocked")) {
+      hairColor = "#b91c1c";
+      outfitColor = "#7f1d1d";
+      outfitAccent = "#f97316";
+      wandTipColor = "#ef4444";
+      headAccessory = `<path d="M 40 18 L 44 12 L 48 16 L 52 10 L 56 18 Z" fill="#f97316" />`;
+    } else if (characterKey.includes("stack_overflow")) {
+      hairColor = "#c2410c";
+      outfitColor = "#431407";
+      outfitAccent = "#fb923c";
+      wandTipColor = "#f97316";
+      headAccessory = `<rect x="39" y="18" width="18" height="3" rx="1" fill="#f97316" /><rect x="41" y="14" width="14" height="3" rx="1" fill="#fb923c" transform="rotate(-8 48 15)" />`;
+    } else if (characterKey.includes("memory_leak")) {
+      skinTone = "#e0e7ff";
+      hairColor = "#4338ca";
+      outfitColor = "#312e81";
+      outfitAccent = "#c084fc";
+      wandTipColor = "#a855f7";
+      headAccessory = `<circle cx="48" cy="16" r="6" fill="#c084fc" opacity="0.6" /><circle cx="48" cy="24" r="2" fill="#a855f7" />`;
+    } else if (characterKey.includes("bitwise")) {
+      hairColor = "#047857";
+      outfitColor = "#064e3b";
+      outfitAccent = "#34d399";
+      wandTipColor = "#10b981";
+      headAccessory = `<text x="38" y="18" font-size="7" fill="#34d399" font-family="monospace">0101</text>`;
+    } else if (characterKey.includes("algorithmic")) {
+      hairColor = "#1d4ed8";
+      outfitColor = "#1e3a8a";
+      outfitAccent = "#60a5fa";
+      wandTipColor = "#3b82f6";
+      headAccessory = `<polygon points="48,13 54,18 48,23 42,18" stroke="#60a5fa" stroke-width="1.2" fill="none" />`;
+    } else if (characterKey.includes("cybernetic")) {
+      skinTone = "#94a3b8";
+      hairColor = "#334155";
+      outfitColor = "#1e293b";
+      outfitAccent = "#ef4444";
+      wandTipColor = "#dc2626";
+      headAccessory = `<circle cx="48" cy="28" r="3" fill="#ef4444" /><line x1="38" y1="28" x2="58" y2="28" stroke="#ef4444" stroke-width="1" />`;
+    } else if (characterKey.includes("recursive")) {
+      hairColor = "#6d28d9";
+      outfitColor = "#4c1d95";
+      outfitAccent = "#a78bfa";
+      wandTipColor = "#8b5cf6";
+      headAccessory = `<circle cx="48" cy="18" r="7" stroke="#a78bfa" stroke-width="1" fill="none" /><circle cx="48" cy="18" r="4" stroke="#c4b5fd" stroke-width="0.8" fill="none" />`;
+    } else if (characterKey.includes("quantum")) {
+      hairColor = "#0284c7";
+      outfitColor = "#0c4a6e";
+      outfitAccent = "#38bdf8";
+      wandTipColor = "#06b6d4";
+      headAccessory = `<ellipse cx="48" cy="18" rx="9" ry="3" stroke="#38bdf8" stroke-width="1" fill="none" transform="rotate(30 48 18)" /><ellipse cx="48" cy="18" rx="9" ry="3" stroke="#38bdf8" stroke-width="1" fill="none" transform="rotate(-30 48 18)" />`;
+    } else if (characterKey.includes("heuristic")) {
+      hairColor = "#d97706";
+      outfitColor = "#78350f";
+      outfitAccent = "#fbbf24";
+      wandTipColor = "#f59e0b";
+      headAccessory = `<circle cx="48" cy="18" r="6" stroke="#fbbf24" stroke-width="1.2" fill="none" /><line x1="48" y1="10" x2="48" y2="26" stroke="#fbbf24" stroke-width="1" /><line x1="40" y1="18" x2="56" y2="18" stroke="#fbbf24" stroke-width="1" />`;
+    } else if (characterKey.includes("cipherkeeper")) {
+      hairColor = "#374151";
+      outfitColor = "#111827";
+      outfitAccent = "#10b981";
+      wandTipColor = "#059669";
+      headAccessory = `<rect x="43" y="16" width="10" height="8" rx="1.5" stroke="#10b981" stroke-width="1.2" fill="#064e3b" /><path d="M 45 16 V 13 A 3 3 0 0 1 51 13 V 16" stroke="#10b981" stroke-width="1.2" fill="none" />`;
+    } else if (characterKey.includes("neural")) {
+      hairColor = "#831843";
+      outfitColor = "#500724";
+      outfitAccent = "#f472b6";
+      wandTipColor = "#ec4899";
+      headAccessory = `<circle cx="44" cy="16" r="2" fill="#f472b6" /><circle cx="52" cy="16" r="2" fill="#f472b6" /><circle cx="48" cy="22" r="2" fill="#f472b6" /><line x1="44" y1="16" x2="52" y2="16" stroke="#f472b6" stroke-width="0.8" /><line x1="44" y1="16" x2="48" y2="22" stroke="#f472b6" stroke-width="0.8" /><line x1="52" y1="16" x2="48" y2="22" stroke="#f472b6" stroke-width="0.8" />`;
+    } else if (characterKey.includes("asymptotic")) {
+      hairColor = "#4b5563";
+      outfitColor = "#1f2937";
+      outfitAccent = "#e11d48";
+      wandTipColor = "#f43f5e";
+      headAccessory = `<path d="M 40 24 Q 46 20 48 14 Q 50 18 56 12" stroke="#f43f5e" stroke-width="1.5" fill="none" />`;
+    } else if (characterKey.includes("infinite_loop")) {
+      hairColor = "#0e7490";
+      outfitColor = "#155e75";
+      outfitAccent = "#22d3ee";
+      wandTipColor = "#06b6d4";
+      headAccessory = `<path d="M 43 18 C 40 14 38 22 43 22 C 48 22 48 14 53 14 C 58 14 56 22 53 22 Z" stroke="#22d3ee" stroke-width="1.5" fill="none" />`;
+    } else if (characterKey.includes("entropy")) {
+      skinTone = "#334155";
+      hairColor = "#020617";
+      outfitColor = "#0f172a";
+      outfitAccent = "#9333ea";
+      wandTipColor = "#a855f7";
+      headAccessory = `<circle cx="48" cy="18" r="8" stroke="#9333ea" stroke-width="1.5" stroke-dasharray="3 2" fill="none" />`;
+    } else if (characterKey.includes("compiler")) {
+      hairColor = "#d97706";
+      outfitColor = "#451a03";
+      outfitAccent = "#fbbf24";
+      wandTipColor = "#f59e0b";
+      headAccessory = `<polygon points="48,11 56,15 56,23 48,27 40,23 40,15" stroke="#fbbf24" stroke-width="1.2" fill="rgba(251, 191, 36, 0.2)" />`;
     } else {
       hairColor = "#334155";
       outfitColor = "#1e1b4b";
