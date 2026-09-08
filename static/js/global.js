@@ -791,7 +791,9 @@ document.addEventListener("DOMContentLoaded", () => {
     if (dom.playerBubble) {
       dom.playerBubble.classList.remove("hidden");
       dom.playerBubble.classList.add("visible");
-      dom.playerBubble.textContent = spellData.isLateSolve ? "Chipped!" : "Cast!";
+      dom.playerBubble.textContent = spellData.isLateSolve
+        ? "Chipped!"
+        : "Cast!";
     }
 
     const pacing = combatEngine.animationPacing || "full";
@@ -838,7 +840,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       spawnSparkParticles(
         dom.enemyAvatarSlot || dom.enemyFighterPod,
-        spellData.isCrit ? 14 : (spellData.isLateSolve ? 4 : 7),
+        spellData.isCrit ? 14 : spellData.isLateSolve ? 4 : 7,
         spellData.major,
         spellData.isCrit,
       );
@@ -860,29 +862,39 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       dom.spellLane.appendChild(proj);
       const flightDuration = spellData.isLateSolve
-        ? (pacing === "reduced" ? 320 : 750)
-        : (pacing === "reduced" ? 200 : 420);
+        ? pacing === "reduced"
+          ? 320
+          : 750
+        : pacing === "reduced"
+          ? 200
+          : 420;
       setTimeout(() => {
         proj.remove();
         triggerImpactEffects();
         if (dom.enemyAvatarSlot) {
-          dom.enemyAvatarSlot.classList.add("character-flinch-enemy");
+          const flinchClass = spellData.isLateSolve
+            ? "character-flinch-enemy-light"
+            : "character-flinch-enemy";
+          dom.enemyAvatarSlot.classList.add(flinchClass);
           setTimeout(() => {
             if (dom.enemyAvatarSlot) {
-              dom.enemyAvatarSlot.classList.remove("character-flinch-enemy");
+              dom.enemyAvatarSlot.classList.remove(flinchClass);
             }
-          }, 350);
+          }, spellData.isLateSolve ? 260 : 350);
         }
       }, flightDuration);
     } else {
       triggerImpactEffects();
       if (dom.enemyAvatarSlot) {
-        dom.enemyAvatarSlot.classList.add("character-flinch-enemy");
+        const flinchClass = spellData.isLateSolve
+          ? "character-flinch-enemy-light"
+          : "character-flinch-enemy";
+        dom.enemyAvatarSlot.classList.add(flinchClass);
         setTimeout(() => {
           if (dom.enemyAvatarSlot) {
-            dom.enemyAvatarSlot.classList.remove("character-flinch-enemy");
+            dom.enemyAvatarSlot.classList.remove(flinchClass);
           }
-        }, 350);
+        }, spellData.isLateSolve ? 260 : 350);
       }
     }
   }
@@ -931,10 +943,18 @@ document.addEventListener("DOMContentLoaded", () => {
     const pacing = combatEngine.animationPacing || "full";
     if (!isCatastrophic && pacing !== "off" && dom.spellLane) {
       const proj = document.createElement("div");
-      proj.className = "spell-projectile spell-player-blunder";
+      proj.className = "spell-projectile spell-player-fizzle";
       dom.spellLane.appendChild(proj);
-      const flightDuration = pacing === "reduced" ? 220 : 650;
-      setTimeout(() => proj.remove(), flightDuration);
+      const flightDuration = pacing === "reduced" ? 220 : 480;
+      setTimeout(() => {
+        proj.remove();
+        spawnSparkParticles(
+          dom.playerAvatarSlot || dom.playerFighterPod,
+          4,
+          "CRAMMER",
+          false,
+        );
+      }, flightDuration);
     }
   }
 
@@ -1022,12 +1042,16 @@ document.addEventListener("DOMContentLoaded", () => {
           setTimeout(() => {
             proj.remove();
             if (dom.playerAvatarSlot) {
-              dom.playerAvatarSlot.classList.add("character-flinch-player");
+              dom.playerAvatarSlot.classList.add(
+                "character-flinch-player-light",
+              );
               setTimeout(() => {
                 if (dom.playerAvatarSlot) {
-                  dom.playerAvatarSlot.classList.remove("character-flinch-player");
+                  dom.playerAvatarSlot.classList.remove(
+                    "character-flinch-player-light",
+                  );
                 }
-              }, 350);
+              }, 260);
             }
           }, flightDuration);
         }
@@ -1109,9 +1133,7 @@ document.addEventListener("DOMContentLoaded", () => {
           }
         }
 
-        const sparkCount = spellData.isCrit
-          ? (isBossOrMini ? 14 : 8)
-          : 6;
+        const sparkCount = spellData.isCrit ? (isBossOrMini ? 14 : 8) : 6;
 
         spawnSparkParticles(
           dom.playerAvatarSlot || dom.playerFighterPod,
@@ -2215,10 +2237,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }, 250);
       };
 
-      const targets = [
-        dom.enemyCard,
-        dom.enemyIntelTooltip,
-      ];
+      const targets = [dom.enemyCard, dom.enemyIntelTooltip];
 
       targets.forEach((target) => {
         if (!target) return;
@@ -2246,10 +2265,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }, 250);
       };
 
-      const playerTargets = [
-        dom.playerCard,
-        dom.playerIntelTooltip,
-      ];
+      const playerTargets = [dom.playerCard, dom.playerIntelTooltip];
 
       playerTargets.forEach((target) => {
         if (!target) return;

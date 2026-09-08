@@ -782,7 +782,7 @@ class MathEngine {
       };
     }
 
-    const baseFastRatio = 0.2;
+    const baseFastRatio = 0.25;
     const effectiveFastRatio = Math.max(
       0.05,
       Math.min(0.5, baseFastRatio + fastSolveWindowModifier),

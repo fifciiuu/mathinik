@@ -205,17 +205,23 @@ class CombatEngine {
       if (this.isSync || pacing === "off") {
         this.startPlayerTurn();
       } else {
-        setTimeout(() => {
-          this.startPlayerTurn();
-        }, pacing === "reduced" ? 250 : 550);
+        setTimeout(
+          () => {
+            this.startPlayerTurn();
+          },
+          pacing === "reduced" ? 250 : 550,
+        );
       }
     } else {
       if (this.isSync || pacing === "off") {
         this.executeEnemyTurn();
       } else {
-        setTimeout(() => {
-          this.executeEnemyTurn();
-        }, pacing === "reduced" ? 300 : 650);
+        setTimeout(
+          () => {
+            this.executeEnemyTurn();
+          },
+          pacing === "reduced" ? 300 : 650,
+        );
       }
     }
   }
@@ -429,7 +435,7 @@ class CombatEngine {
       this.remainingTurnSeconds !== undefined
         ? this.remainingTurnSeconds
         : totalTime;
-    const isLateSolve = rem < totalTime * 0.5;
+    const isLateSolve = rem < totalTime * 0.4;
 
     this.onPlayerSpellCast({
       equation: `${this.currentProblem.prompt} = ${this.currentProblem.correctAnswer}`,
@@ -1125,33 +1131,49 @@ class CombatEngine {
   }
 
   selectEnemyForFloor(floor, realm) {
-    if (floor === 10)
-      return realm === "NETHERCORE" ? "boss_tesla" : "boss_newton";
-    if (floor === 15)
-      return realm === "NETHERCORE" ? "boss_lovelace" : "boss_gauss";
-    if (floor === 20)
-      return realm === "NETHERCORE" ? "boss_turing" : "boss_einstein";
-    if (floor === 5) return "pop_quiz_terror";
-    if (floor === 7)
-      return realm === "NETHERCORE" ? "thesis_panelist" : "department_chair";
-
-    if (realm === "NETHERCORE") {
-      const netherList = [
-        "robot_ta",
+    if (realm === "OVERWORLD") {
+      const overworldFloorRoster = [
+        "slacker_jock",
         "stressed_crammer",
-        "thesis_panelist",
-        "department_chair",
+        "procrastinating_freshman",
+        "textbook_scalper",
+        "pop_quiz_terror",
+        "honor_gatekeeper",
+        "red_pen_perfectionist",
+        "bell_curve_saboteur",
+        "lab_report_grader",
+        "boss_newton",
+        "tenured_lecturer",
+        "euclidean_purist",
+        "probability_manipulator",
+        "deans_list_enforcer",
+        "boss_gauss",
+        "axiomatic_inquisitor",
+        "topology_knot_weaver",
+        "prime_archon",
+        "grand_provost_emeritus",
+        "boss_einstein",
       ];
-      return netherList[(floor - 1) % netherList.length];
+      const index = Math.max(
+        0,
+        Math.min(overworldFloorRoster.length - 1, floor - 1),
+      );
+      return overworldFloorRoster[index];
     }
 
-    const overList = [
-      "slacker_jock",
+    if (floor === 10) return "boss_tesla";
+    if (floor === 15) return "boss_lovelace";
+    if (floor === 20) return "boss_turing";
+    if (floor === 5) return "robot_ta";
+    if (floor === 7) return "thesis_panelist";
+
+    const netherList = [
+      "robot_ta",
       "stressed_crammer",
-      "honor_gatekeeper",
-      "pop_quiz_terror",
+      "thesis_panelist",
+      "department_chair",
     ];
-    return overList[(floor - 1) % overList.length];
+    return netherList[(floor - 1) % netherList.length];
   }
 
   handleDefeat() {

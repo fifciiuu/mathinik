@@ -204,6 +204,120 @@ class GeometryFactory {
       wandTipColor = "#f43f5e";
       wandShaftColor = "#78350f";
       headAccessory = `<path d="M 33 22 Q 48 14 63 22 L 68 20 L 63 25 Z" fill="#b91c1c" /><rect x="34" y="24" width="28" height="4" fill="#ffffff" />`;
+    } else if (characterKey.includes("freshman") || characterKey.includes("procrastinating")) {
+      hairColor = "#78350f";
+      outfitColor = "#1d4ed8";
+      outfitAccent = "#38bdf8";
+      wandTipColor = "#60a5fa";
+      wandShaftColor = "#94a3b8";
+      headAccessory = `<rect x="52" y="26" width="10" height="15" rx="1.5" fill="#38bdf8" opacity="0.85" />`;
+      faceDetails += `<path d="M 45 35 Q 48 37 51 35" stroke="#0f172a" stroke-width="1.2" fill="none" />`;
+    } else if (characterKey.includes("scalper")) {
+      hairColor = "#09090b";
+      outfitColor = "#18181b";
+      outfitAccent = "#10b981";
+      wandTipColor = "#facc15";
+      wandShaftColor = "#27272a";
+      headAccessory = `<rect x="36" y="27" width="24" height="6" rx="1.5" fill="#09090b" /><line x1="36" y1="30" x2="60" y2="30" stroke="#facc15" stroke-width="0.8" />`;
+    } else if (characterKey.includes("pop_quiz")) {
+      hairColor = "#1e293b";
+      outfitColor = "#0f172a";
+      outfitAccent = "#f43f5e";
+      wandTipColor = "#fb7185";
+      wandShaftColor = "#475569";
+      headAccessory = `<circle cx="53" cy="29" r="4" stroke="#f43f5e" stroke-width="1.2" fill="none" /><line x1="53" y1="25" x2="53" y2="23" stroke="#f43f5e" stroke-width="1.2" />`;
+    } else if (characterKey.includes("red_pen") || characterKey.includes("perfectionist")) {
+      hairColor = "#450a0a";
+      outfitColor = "#7f1d1d";
+      outfitAccent = "#ef4444";
+      wandTipColor = "#dc2626";
+      wandShaftColor = "#991b1b";
+      headAccessory = `<circle cx="43" cy="29" r="3" stroke="#ef4444" stroke-width="1.2" fill="none" /><circle cx="53" cy="29" r="3" stroke="#ef4444" stroke-width="1.2" fill="none" /><line x1="46" y1="29" x2="50" y2="29" stroke="#ef4444" stroke-width="1.2" />`;
+    } else if (characterKey.includes("bell_curve") || characterKey.includes("saboteur")) {
+      hairColor = "#312e81";
+      outfitColor = "#1e1b4b";
+      outfitAccent = "#c084fc";
+      wandTipColor = "#a855f7";
+      wandShaftColor = "#4338ca";
+      headAccessory = `<path d="M 36 22 Q 48 10 60 22" stroke="#c084fc" stroke-width="1.8" fill="none" />`;
+    } else if (characterKey.includes("lab_report") || characterKey.includes("grader")) {
+      hairColor = "#0284c7";
+      outfitColor = "#f8fafc";
+      outfitAccent = "#0284c7";
+      wandTipColor = "#38bdf8";
+      wandShaftColor = "#0369a1";
+      headAccessory = `<rect x="38" y="26" width="20" height="6" rx="2" fill="#0284c7" opacity="0.8" /><line x1="40" y1="29" x2="56" y2="29" stroke="#ffffff" stroke-width="1.2" />`;
+    } else if (characterKey.includes("newton")) {
+      hairColor = "#f1f5f9";
+      outfitColor = "#1e3a8a";
+      outfitAccent = "#facc15";
+      wandTipColor = "#ef4444";
+      wandShaftColor = "#b45309";
+      headAccessory = `<path d="M 32 24 C 32 12 64 12 64 24 C 68 28 66 38 62 42 M 32 24 C 28 28 30 38 34 42" stroke="#f1f5f9" stroke-width="3" fill="none" /><circle cx="48" cy="14" r="3" fill="#ef4444" />`;
+    } else if (characterKey.includes("tenured") || characterKey.includes("lecturer")) {
+      hairColor = "#64748b";
+      outfitColor = "#3f2c1d";
+      outfitAccent = "#d97706";
+      wandTipColor = "#f59e0b";
+      wandShaftColor = "#78350f";
+      headAccessory = `<circle cx="43" cy="29" r="3" stroke="#d97706" stroke-width="1" fill="none" /><circle cx="53" cy="29" r="3" stroke="#d97706" stroke-width="1" fill="none" /><rect x="36" y="58" width="8" height="6" rx="1" fill="#78350f" />`;
+    } else if (characterKey.includes("euclidean") || characterKey.includes("purist")) {
+      hairColor = "#d97706";
+      outfitColor = "#f8fafc";
+      outfitAccent = "#f59e0b";
+      wandTipColor = "#f59e0b";
+      wandShaftColor = "#b45309";
+      headAccessory = `<polygon points="48,14 42,22 54,22" stroke="#f59e0b" stroke-width="1.5" fill="none" />`;
+    } else if (characterKey.includes("probability") || characterKey.includes("manipulator")) {
+      hairColor = "#047857";
+      outfitColor = "#064e3b";
+      outfitAccent = "#10b981";
+      wandTipColor = "#34d399";
+      wandShaftColor = "#065f46";
+      headAccessory = `<rect x="43" y="14" width="10" height="10" rx="1.5" stroke="#34d399" stroke-width="1.2" fill="none" transform="rotate(45 48 19)" />`;
+    } else if (characterKey.includes("deans_list") || characterKey.includes("enforcer")) {
+      hairColor = "#1e293b";
+      outfitColor = "#09090b";
+      outfitAccent = "#fbbf24";
+      wandTipColor = "#fbbf24";
+      wandShaftColor = "#b45309";
+      headAccessory = `<circle cx="48" cy="18" r="6" stroke="#fbbf24" stroke-width="1.5" fill="none" /><polygon points="48,15 50,19 46,19" fill="#fbbf24" />`;
+    } else if (characterKey.includes("axiomatic") || characterKey.includes("inquisitor")) {
+      hairColor = "#030712";
+      outfitColor = "#0f172a";
+      outfitAccent = "#6366f1";
+      wandTipColor = "#818cf8";
+      wandShaftColor = "#312e81";
+      headAccessory = `<path d="M 34 22 L 48 10 L 62 22 Z" fill="#0f172a" /><circle cx="53" cy="29" r="3.5" stroke="#818cf8" stroke-width="1.2" fill="none" />`;
+    } else if (characterKey.includes("topology") || characterKey.includes("knot")) {
+      hairColor = "#581c87";
+      outfitColor = "#3b0764";
+      outfitAccent = "#c084fc";
+      wandTipColor = "#e879f9";
+      wandShaftColor = "#701a75";
+      headAccessory = `<ellipse cx="48" cy="18" rx="12" ry="4" stroke="#c084fc" stroke-width="1.5" fill="none" transform="rotate(-15 48 18)" />`;
+    } else if (characterKey.includes("prime") || characterKey.includes("archon")) {
+      hairColor = "#713f12";
+      outfitColor = "#0c0a09";
+      outfitAccent = "#eab308";
+      wandTipColor = "#facc15";
+      wandShaftColor = "#854d0e";
+      headAccessory = `<polygon points="38,20 43,14 48,19 53,14 58,20" stroke="#facc15" stroke-width="1.5" fill="#ca8a04" />`;
+    } else if (characterKey.includes("provost") || characterKey.includes("emeritus")) {
+      hairColor = "#e2e8f0";
+      outfitColor = "#1e293b";
+      outfitAccent = "#e2e8f0";
+      wandTipColor = "#38bdf8";
+      wandShaftColor = "#475569";
+      headAccessory = `<path d="M 36 20 Q 48 14 60 20" stroke="#f8fafc" stroke-width="2" fill="none" /><circle cx="48" cy="14" r="3" fill="#38bdf8" />`;
+    } else if (characterKey.includes("einstein")) {
+      hairColor = "#f8fafc";
+      outfitColor = "#451a03";
+      outfitAccent = "#06b6d4";
+      wandTipColor = "#22d3ee";
+      wandShaftColor = "#78350f";
+      headAccessory = `<path d="M 30 22 C 26 12 36 10 38 16 C 42 8 54 8 58 16 C 60 10 70 12 66 22" stroke="#f8fafc" stroke-width="2.5" fill="none" />`;
+      faceDetails += `<path d="M 42 34 Q 48 37 54 34" stroke="#f8fafc" stroke-width="1.8" fill="none" />`;
     } else if (
       characterKey.includes("prof") ||
       characterKey.includes("chair") ||
