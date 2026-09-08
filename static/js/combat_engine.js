@@ -894,10 +894,12 @@ class CombatEngine {
           ? Math.floor(Math.random() * 4) + 1
           : -(Math.floor(Math.random() * 3) + 1);
       const wrongVal = Math.max(0, correctVal + offset);
+      const isBackfire = Math.random() < 0.25;
       return {
         text: `${a} ${op} ${b} = ${wrongVal}?!`,
         isBlunder: true,
-        damageMod: 0.35,
+        blunderType: isBackfire ? "BACKFIRE" : "DUD",
+        damageMod: isBackfire ? 0 : 0.35,
       };
     }
 
@@ -938,25 +940,18 @@ class CombatEngine {
         );
       }
 
-      let avLossChance = 0.25;
-      if (this.enemy.isBoss) {
-        avLossChance = 0.05;
-      } else if (this.enemy.isMiniBoss) {
-        avLossChance = 0.1;
-      } else if (this.tier === "NIGHTMARE") {
-        avLossChance = 0.08;
-      } else if (this.tier === "HARD") {
-        avLossChance = 0.14;
-      } else if (this.tier === "MEDIUM") {
-        avLossChance = 0.2;
-      }
-
       const isStatSynergy = setBonuses.some(
         (b) => b.bonus.type === "STATISTICIAN_SYNERGY",
       );
 
-      if (Math.random() < avLossChance || isStatSynergy) {
-        isBackfire = true;
+      if (isStatSynergy) {
+        spell.blunderType = "BACKFIRE";
+        spell.damageMod = 0;
+      }
+
+      isBackfire = spell.blunderType === "BACKFIRE";
+
+      if (isBackfire) {
         const avPenalty = Math.max(
           20,
           Math.round(this.calculateBaseAv(this.enemy.spd) * 0.25),
@@ -987,7 +982,7 @@ class CombatEngine {
       blunderType: spell.isBlunder
         ? isBackfire
           ? "BACKFIRE"
-          : "FIZZLE"
+          : "DUD"
         : null,
       isCrit: isEnemyCrit,
       label: intent.label,
@@ -1102,7 +1097,7 @@ class CombatEngine {
 
     if (spell.isBlunder) {
       this.log(
-        `${this.enemy.name} miscalculated ("${spell.text}")! Weak spell dealt only ${rawDamage} damage.`,
+        `${this.enemy.name} miscalculated ("${spell.text}")! Weak dud spell dealt only ${rawDamage} damage.`,
       );
     } else if (isEnemyCrit) {
       this.log(

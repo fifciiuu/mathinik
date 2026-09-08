@@ -1038,7 +1038,7 @@ document.addEventListener("DOMContentLoaded", () => {
           }
         } else {
           if (dom.enemyBubble) {
-            dom.enemyBubble.textContent = "Fizzle! *cough*";
+            dom.enemyBubble.textContent = "Dud! *cough*";
           }
           if (dom.enemyAvatarSlot) {
             dom.enemyAvatarSlot.classList.add("enemy-blunder-fumble");
@@ -1898,29 +1898,20 @@ document.addEventListener("DOMContentLoaded", () => {
       setTimeout(() => {
         if (dom.enemyFighterPod) {
           dom.enemyFighterPod.classList.remove("enemy-defeated-exit");
-          dom.enemyFighterPod.classList.add("enemy-entering");
         }
-        if (dom.hallwayDuelStage) {
-          dom.hallwayDuelStage.classList.add("hallway-traveling");
+        if (dom.problemDisplay) {
+          dom.problemDisplay.textContent = "TRAVERSING CORRIDOR...";
         }
-        if (dom.playerAvatarSlot) {
-          dom.playerAvatarSlot.classList.add("player-walking");
-        }
-        dom.problemDisplay.textContent = "TRAVERSING CORRIDOR...";
         done();
-
-        setTimeout(() => {
-          if (dom.hallwayDuelStage) {
-            dom.hallwayDuelStage.classList.remove("hallway-traveling");
-          }
-          if (dom.playerAvatarSlot) {
-            dom.playerAvatarSlot.classList.remove("player-walking");
-          }
-          if (dom.enemyFighterPod) {
-            dom.enemyFighterPod.classList.remove("enemy-entering");
-          }
-        }, 350);
-      }, 150);
+        if (dom.enemyFighterPod) {
+          dom.enemyFighterPod.classList.add("enemy-entering");
+          setTimeout(() => {
+            if (dom.enemyFighterPod) {
+              dom.enemyFighterPod.classList.remove("enemy-entering");
+            }
+          }, 350);
+        }
+      }, 200);
       return;
     }
 
@@ -1931,7 +1922,7 @@ document.addEventListener("DOMContentLoaded", () => {
     setTimeout(() => {
       if (dom.enemyFighterPod) {
         dom.enemyFighterPod.classList.remove("enemy-defeated-exit");
-        dom.enemyFighterPod.classList.add("enemy-entering");
+        dom.enemyFighterPod.style.opacity = "0";
       }
       if (dom.hallwayDuelStage) {
         dom.hallwayDuelStage.classList.add("hallway-traveling");
@@ -1939,9 +1930,9 @@ document.addEventListener("DOMContentLoaded", () => {
       if (dom.playerAvatarSlot) {
         dom.playerAvatarSlot.classList.add("player-walking");
       }
-      dom.problemDisplay.textContent = "TRAVERSING CORRIDOR...";
-
-      done();
+      if (dom.problemDisplay) {
+        dom.problemDisplay.textContent = "TRAVERSING CORRIDOR...";
+      }
 
       setTimeout(() => {
         if (dom.hallwayDuelStage) {
@@ -1951,10 +1942,18 @@ document.addEventListener("DOMContentLoaded", () => {
           dom.playerAvatarSlot.classList.remove("player-walking");
         }
         if (dom.enemyFighterPod) {
-          dom.enemyFighterPod.classList.remove("enemy-entering");
+          dom.enemyFighterPod.style.opacity = "";
+          dom.enemyFighterPod.classList.add("enemy-entering");
         }
-      }, 1200);
-    }, 350);
+        done();
+
+        setTimeout(() => {
+          if (dom.enemyFighterPod) {
+            dom.enemyFighterPod.classList.remove("enemy-entering");
+          }
+        }, 550);
+      }, 900);
+    }, 300);
   }
 
   function handleDraftPrompt(draftChoices, callback) {

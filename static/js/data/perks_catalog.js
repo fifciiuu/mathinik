@@ -781,12 +781,8 @@ class PerkDraftingManager {
         (clone.effect && clone.effect.includes("INTIMIDATION"));
 
       if (isLifestealPerk) {
-        if (currentLifesteal >= 1.0) {
-          if (hasHypervolemia) {
-            clone.capNote = "(Current: 100%+ • Converts to Speed)";
-          } else {
-            clone.capNote = "[DRAIN CAPPED: 100%]";
-          }
+        if (currentLifesteal >= 1.0 && !hasHypervolemia) {
+          clone.capNote = "[DRAIN CAPPED: 100%]";
         }
       }
 

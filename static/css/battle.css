@@ -324,25 +324,36 @@ body:has(#battleContainer) {
 .combatant-name-row {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
 }
 
 .combatant-name {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: bold;
+  max-width: 110px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .combatant-intent {
   background: #2a1215;
   border: 1px solid var(--accent-rose);
   color: #fecdd3;
-  padding: 4px 8px;
+  padding: 3px 6px;
   border-radius: 4px;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: bold;
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  max-width: 118px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: help;
 }
 
 .hp-bar-outer {
@@ -428,23 +439,25 @@ body:has(#battleContainer) {
 
 .stats-row {
   display: flex;
-  gap: 12px;
-  font-size: 12px;
+  gap: 7px;
+  font-size: 10.5px;
   color: var(--text-muted);
+  align-items: center;
+  flex-wrap: nowrap;
 }
 
 .agi-stack-display {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
 }
 
 .agi-pip {
-  width: 8px;
-  height: 14px;
+  width: 5.5px;
+  height: 10px;
   background: #1e293b;
   border: 1px solid var(--border-subtle);
-  border-radius: 2px;
+  border-radius: 1.5px;
 }
 
 .agi-pip.filled {
@@ -977,6 +990,7 @@ body:has(#battleContainer) {
   height: clamp(340px, 45vh, 400px);
   position: relative;
   overflow: hidden;
+  contain: paint;
   box-shadow:
     inset 0 0 60px rgba(0, 0, 0, 0.9),
     0 8px 30px rgba(0, 0, 0, 0.5);
@@ -1103,37 +1117,37 @@ body:has(#battleContainer) {
 
 @keyframes corridorFloorScroll {
   from {
-    background-position-x: 0;
+    background-position: 0 0, 0 0;
   }
   to {
-    background-position-x: -336px;
+    background-position: 0 0, -336px 0;
   }
 }
 
 @keyframes corridorLockersScroll {
   from {
-    background-position-x: 0;
+    background-position: 0 0;
   }
   to {
-    background-position-x: -300px;
+    background-position: -300px 0;
   }
 }
 
 @keyframes corridorLightsScroll {
   from {
-    background-position-x: 0;
+    background-position: 0 0, 0 0;
   }
   to {
-    background-position-x: -282px;
+    background-position: 0 0, -282px 0;
   }
 }
 
 @keyframes corridorDoorsScroll {
   from {
-    background-position-x: 0;
+    background-position: 0 0;
   }
   to {
-    background-position-x: -220px;
+    background-position: -220px 0;
   }
 }
 
@@ -1154,7 +1168,7 @@ body:has(#battleContainer) {
 }
 
 .enemy-pod.enemy-defeated-exit {
-  animation: enemyDefeatedFade 0.35s ease-out forwards;
+  animation: enemyDefeatedFade 0.3s ease-out forwards;
 }
 
 @keyframes enemyDefeatedFade {
@@ -1164,21 +1178,18 @@ body:has(#battleContainer) {
   }
   100% {
     opacity: 0;
-    transform: scale(0.85) translateX(-40px);
+    transform: scale(0.85) translateX(-30px);
   }
 }
 
 .enemy-pod.enemy-entering {
-  animation: enemySlideFromRight 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: enemySlideFromRight 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 @keyframes enemySlideFromRight {
   0% {
-    transform: translateX(360px);
+    transform: translateX(70px);
     opacity: 0;
-  }
-  30% {
-    opacity: 1;
   }
   100% {
     transform: translateX(0);
@@ -1193,7 +1204,7 @@ body:has(#battleContainer) {
   gap: 8px;
   z-index: var(--z-content);
   position: relative;
-  width: 210px;
+  width: 226px;
   justify-content: flex-end;
 }
 
@@ -1300,9 +1311,9 @@ body:has(#battleContainer) {
   position: absolute;
   bottom: 0;
   right: calc(100% + 10px);
-  width: clamp(210px, 22vw, 235px);
-  max-width: 235px;
-  max-height: 270px;
+  width: clamp(210px, 22vw, 240px);
+  max-width: 240px;
+  max-height: min(290px, 75vh);
   overflow-y: auto !important;
   overflow-x: hidden !important;
   box-sizing: border-box;
@@ -3455,7 +3466,7 @@ body.vignette-disabled .screen-vignette {
 .pause-tab-pane {
   display: none;
   overflow-y: auto;
-  max-height: 55vh;
+  max-height: 65vh;
   padding-right: 4px;
 }
 
@@ -3477,6 +3488,8 @@ body.vignette-disabled .screen-vignette {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  min-width: 0;
+  word-break: break-word;
 }
 
 .pause-intel-column.player-column {
@@ -3513,6 +3526,9 @@ body.vignette-disabled .screen-vignette {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  max-height: 240px;
+  overflow-y: auto;
+  padding-right: 2px;
 }
 
 .pause-perks-list {
