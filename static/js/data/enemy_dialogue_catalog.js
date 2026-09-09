@@ -65,7 +65,7 @@ const ENEMY_DIALOGUE_CATALOG = {
       "CRITICAL THEOREM SMASH?! My shields are obliterated!",
       "HOLY PEMDAS! That hit shattered my entire proof!",
       "BRUTAL DERIVATION! I felt that in my soul!",
-      "THAT DAMAGE IS OFF THE BELL CURVE! MERCY!",
+      "STATISTICAL ANOMALY! That hit broke all known standard deviations!",
       "WHAT A CRIT! Did you just weaponize pure calculus?!",
       "OUCH! A perfect score right between the eyes!",
       "MY DEFENSES WERE TOTALLY ANNULLED!",
@@ -111,13 +111,223 @@ const ENEMY_DIALOGUE_CATALOG = {
   },
   player: {
     defeat: [
-      "My calculation... was incomplete... *collapses*",
-      "Academic probation... enforced...",
-      "My wand ran out of ink... I forfeit the exam...",
-      "The formulas... overwhelmed me... *thud*",
+      "Failing grade on my permanent transcript... I can't keep going... *slumps*",
+      "Disqualified by the registrar... back to remedial studies...",
+      "My thesis defense crumbled under pressure... *drops wand*",
+      "Academic probation enforced... my enrollment is canceled... *fades*",
     ],
   },
   bosses: {
+    slacker_jock: {
+      solve: [
+        "Varsity tackle coming through!",
+        "Hit the playbook, nerd!",
+        "Raw athletic calculation!",
+      ],
+      crit: [
+        "TOUCHDOWN CRITICAL SMASH!",
+        "FULL COURT DERIVATION OVERKILL!",
+        "HEAVY IMPACT VARSITY SLAM!",
+      ],
+      dud: [
+        "Fumbled the snap... *cough*",
+        "Tripped on the turf... math is hard...",
+        "Wait, what page was the homework on?!",
+      ],
+      self_damage: [
+        "Sprained my throwing arm! *ouch*",
+        "Tackled the goalpost by accident! *clang*",
+        "Chalk dust in my eyes! Time out!",
+      ],
+      player_hit: [
+        "Decent hit... won't stop a varsity athlete!",
+        "My pads absorbed most of that algebra!",
+        "You actually landed a solid formula!",
+      ],
+      player_crit: [
+        "KNOCKED OFF MY CLEATS! A devastating blow!",
+        "CRACKED MY HELMET! That derivation was brutal!",
+        "BENCH ME, COACH! That hit was collegiate level!",
+      ],
+      defeat: [
+        "Bench me, coach... I'm out of stamina... *drops ball*",
+        "I didn't even study chapter one... *falls*",
+        "Game over... see you in summer school...",
+      ],
+      victory: [
+        "Hit the showers, nerd! Varsity always wins!",
+        "That's how we handle midterms on the field!",
+        "Calculated a home run right through your defenses!",
+      ],
+    },
+    stressed_crammer: {
+      solve: [
+        "Three cans of energy drink in my veins!",
+        "No sleep for ninety hours! Solve it all!",
+        "Panic pacing speedrun!",
+      ],
+      crit: [
+        "TACHYCARDIA CRITICAL SURGE!",
+        "ADRENALINE OVERDRIVE DERIVATION!",
+        "ALL-NIGHTER HYPER-FOCUS EXPLOSION!",
+      ],
+      dud: [
+        "My eyelid is twitching... I can't read the screen...",
+        "Is that a hallucination or an integral sign?!",
+        "Heart palpitations... need a water break...",
+      ],
+      self_damage: [
+        "Spilled scorching coffee on my lap! *screams*",
+        "Crushed my own glasses in a panic! *crunch*",
+        "Caffeine tremor caused my wand to misfire!",
+      ],
+      player_hit: [
+        "Oof! Don't ruin my notes, they took 12 hours!",
+        "My flashcard shield took the hit!",
+        "I don't have the bandwidth for this damage!",
+      ],
+      player_crit: [
+        "MY ENTIRE NOTION DATABASE DELETED! A catastrophic crit!",
+        "MIND BLANK! The test anxiety is real!",
+        "I'M SPIRALING! That hit triggered full exam panic!",
+      ],
+      defeat: [
+        "The caffeine... wore off... four days no sleep... *passes out*",
+        "My panic flashcards... scattered everywhere...",
+        "Heart rate dropping... need another energy drink...",
+      ],
+      victory: [
+        "Caffeine overdose triumphs! I don't even need sleep!",
+        "Panic study session paid off! A on the exam!",
+        "Adrenaline beats preparation every single time!",
+      ],
+    },
+    textbook_scalper: {
+      solve: [
+        "Special Edition with non-refundable access code!",
+        "Market pricing applied directly to your stamina!",
+        "Exclusive bookstore markup delivered!",
+      ],
+      crit: [
+        "500% RESELLER MARKUP CRITICAL OBLITERATION!",
+        "MANDATORY BUNDLE PRICE CRUSH!",
+        "ACCESS CODE EXPIRED! MAXIMUM PENALTY!",
+      ],
+      dud: [
+        "Someone pirated my PDF online... revenue dropped...",
+        "The professor switched to an open-source syllabus...",
+        "Counterfeit binding... my margin slipped.",
+      ],
+      self_damage: [
+        "Dropped a crate of hardcover calculus books on my foot! *thud*",
+        "Got caught in the student union! Fined by security!",
+        "Paper cut from a thousand-page physics volume! *ow*",
+      ],
+      player_hit: [
+        "Hey! Damaging merchandise reduces resale value!",
+        "My shrinkwrap barrier absorbed your hit!",
+        "You can't afford to hit that hard, student!",
+      ],
+      player_crit: [
+        "MY INVENTORY IS DESTROYED! That hit voided the warranty!",
+        "MARKET COLLAPSE! A devastating economic strike!",
+        "BANKRUPTCY IMMINENT! My monopoly is shattered!",
+      ],
+      defeat: [
+        "My profit margins... decimated... *drops edition 14*",
+        "No refunds... store credit only... *cough*",
+        "My monopoly on required reading... collapsed...",
+      ],
+      victory: [
+        "That'll be four hundred dollars for the access code!",
+        "Supply and demand, student! Market forces crush you!",
+        "Edition 15 is required for next semester! Pay up!",
+      ],
+    },
+    silicon_freshman: {
+      solve: [
+        "Git commit -m 'strike delivered' --force!",
+        "Instruction pipeline executed with zero cache misses!",
+        "Binary logic pulse dispatched across the bus!",
+      ],
+      crit: [
+        "OVERCLOCK CRITICAL PULSE! ZERO WAIT STATES!",
+        "KERNEL PANIC OBLITERATION! MAXIMUM THROUGHPUT!",
+        "ROOT ACCESS OVERRIDE STRIKE!",
+      ],
+      dud: [
+        "Syntax error: unexpected token on line 42...",
+        "Indentation error... Python betrayed me...",
+        "Forgot a semicolon... compilation aborted.",
+      ],
+      self_damage: [
+        "Recursive function with no base case! Stack overflow! *bang*",
+        "Dangling pointer dereferenced! Core dumped onto myself!",
+        "Heatsink detached! Thermal throttling initiated! *smoke*",
+      ],
+      player_hit: [
+        "Buffer overflow absorbed by defensive array!",
+        "Input parsed: non-fatal hit registered.",
+        "Clock cycle delayed by your derivation.",
+      ],
+      player_crit: [
+        "BLUE SCREEN OF DEATH! Catastrophic logic failure!",
+        "UNHANDLED SYSTEM EXCEPTION! Motherboard cracked!",
+        "HARD DRIVE CORRUPTION! A critical hit of pure binary fury!",
+      ],
+      defeat: [
+        "Segmentation fault... core dumped... *fizzles*",
+        "Stack overflow in main()... shutting down...",
+        "Null pointer exception... fatal error... *powers off*",
+      ],
+      victory: [
+        "Compiled with zero warnings! Output: flawless victory!",
+        "Your logic was an unhandled exception!",
+        "Code review failed: student rejected at merge!",
+      ],
+    },
+    memory_leak_spectre: {
+      solve: [
+        "Allocating heap memory without freeing it!",
+        "RAM consumed! System sluggishness intensifies!",
+        "Pointer drift draining your vital resources!",
+      ],
+      crit: [
+        "OUT OF MEMORY KILLER CRITICAL SPIKE!",
+        "VIRTUAL SWAP EXHAUSTION! TOTAL SYSTEM FREEZE!",
+        "CASCADING LEAK OVERFLOW!",
+      ],
+      dud: [
+        "Garbage collector ran unexpectedly... leak neutralized...",
+        "Free() was called prematurely... dangling pointer...",
+        "Process page evicted to swap... delay incurred.",
+      ],
+      self_damage: [
+        "Exceeded system limits! Kernel sent SIGKILL! *zap*",
+        "Thrashing swap space until CPU melted! *steam*",
+        "Corrupted own page table! Memory fragmentation explosion!",
+      ],
+      player_hit: [
+        "You struck my ephemeral address space!",
+        "Virtual memory buffer absorbed the calculation.",
+        "A sharp deallocation request... but I persist!",
+      ],
+      player_crit: [
+        "FORCED DEALLOCATION! My entire heap space vanished!",
+        "MEMORY PURGED! A critical hit through my virtual memory!",
+        "PAGE FAULT COLLAPSE! My shadowy pointers dissolved!",
+      ],
+      defeat: [
+        "Garbage collection initiated... memory freed...",
+        "Out of heap space... deallocating... *dissipates*",
+        "Process killed by OS... signal 9 SIGKILL...",
+      ],
+      victory: [
+        "All your available RAM belongs to me now!",
+        "Memory consumption: 100%! System freeze!",
+        "Unreleased memory pointers consumed your stamina!",
+      ],
+    },
     boss_pythagoras: {
       solve: [
         "By the sacred Tetractys! The theorem stands inviolate!",

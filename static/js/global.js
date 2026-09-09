@@ -356,10 +356,10 @@ document.addEventListener("DOMContentLoaded", () => {
     if (dom.btnPauseGame) {
       if (data.isPauseQueued) {
         dom.btnPauseGame.classList.add("pause-queued");
-        if (dom.pauseBtnText) dom.pauseBtnText.textContent = "PAUSE QUEUED...";
+        if (dom.pauseBtnText) dom.pauseBtnText.textContent = " [QUEUED]";
       } else {
         dom.btnPauseGame.classList.remove("pause-queued");
-        if (dom.pauseBtnText) dom.pauseBtnText.textContent = "PAUSE (ESC)";
+        if (dom.pauseBtnText) dom.pauseBtnText.textContent = "";
       }
     }
 
@@ -1783,7 +1783,7 @@ document.addEventListener("DOMContentLoaded", () => {
     } else if (major === "PHIL") {
       majorLabel = "Philosophy";
       majorDesc =
-        "Socratic Mindbender: 85 HP, 13 ATK, 115 SPD. Inflicts +10% enemy blunder pressure and amplifies Red Equation backfire; Fast Solves inflict Doubt (+15 AV enemy delay).";
+        "Socratic Mindbender: 95 HP, 13 ATK, 115 SPD. Inflicts +10% enemy blunder pressure and amplifies Red Equation backfire; Fast Solves inflict Doubt (+15 AV enemy delay).";
       critWindowPct = 20;
     } else if (major === "CRIM") {
       majorLabel = "Criminology";
@@ -1808,22 +1808,22 @@ document.addEventListener("DOMContentLoaded", () => {
     } else if (major === "FINE_ARTS") {
       majorLabel = "Fine Arts";
       majorDesc =
-        "Granite Sculptor: 110 HP, 15 ATK, 92 SPD. Physical chisel melee. Flat 4 damage reduction while Shield is active; Fast Solves shatter 100% of enemy shield.";
+        "Granite Sculptor: 110 HP, 15 ATK, 92 SPD. Physical chisel melee. Solves chisel flaws to inflict Vulnerable (+15% damage); Fast Solves unleash Magnum Opus (+30% bonus damage & +5 Shield); -4 damage while shielded.";
       critWindowPct = 20;
     } else if (major === "DENT") {
       majorLabel = "Dentistry";
       majorDesc =
-        "Precision Orthodontist: 90 HP, 18 ATK, 104 SPD. Physical surgical drill melee. Critical hits bypass enemy shields entirely; Fast Solves reduce enemy Speed by -15 SPD.";
+        "Precision Orthodontist: 95 HP, 18 ATK, 104 SPD. Physical surgical drill melee. Critical hits bypass enemy shields entirely; Fast Solves reduce enemy Speed by -15 SPD.";
       critWindowPct = 20;
     } else if (major === "AGRI") {
       majorLabel = "Agriculture";
       majorDesc =
-        "Field Harvester: 115 HP, 15 ATK, 94 SPD. Physical timber axe melee. Hits permanently reinforce +2 Max HP and +2 Shield; Fast Solves cleave for +30% damage and inflict Bleed.";
+        "Field Harvester: 115 HP, 15 ATK, 94 SPD. Physical timber axe melee. Solves grant +2 Shield and 3 HP heal; Fast Solves cleave for Bleed and cultivate +1 Max HP (capped at +30).";
       critWindowPct = 20;
     } else if (major === "GEO") {
       majorLabel = "Geology";
       majorDesc =
-        "Bedrock Striker: 110 HP, 16 ATK, 96 SPD. Physical rock hammer melee. Correct solves forge +3 Shield via Mineral Armor; Fast Solves shatter 50% of enemy shield and knock back enemy timeline by +15 AV.";
+        "Bedrock Striker: 110 HP, 16 ATK, 96 SPD. Physical rock hammer melee. Correct solves forge +3 Shield via Mineral Armor; Fast Solves trigger Tectonic Tremor (+15 tremor damage and +15 AV delay).";
       critWindowPct = 20;
     } else if (major === "CHEM") {
       majorLabel = "Chemistry";
@@ -2432,7 +2432,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         if (dom.defeatModalSubtitle) {
           dom.defeatModalSubtitle.textContent =
-            "Conferred Summa Cum Laude across all 20 historical halls.";
+            "Conferred Summa Cum Laude across all academic halls.";
         }
         dom.defeatModal.classList.add("visible");
       }

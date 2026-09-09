@@ -604,9 +604,9 @@ Roguelike{% endblock %} {% block extra_css %}
       class="nav-action-btn"
       id="btnHomeSettings"
       data-action="open-settings"
+      title="Settings"
     >
-      <span>[OPT]</span>
-      <span>SETTINGS</span>
+      <span>⚙️</span>
     </button>
     <div class="candidate-status-pill">
       <span class="pulse-beacon"></span>
@@ -618,9 +618,8 @@ Roguelike{% endblock %} {% block extra_css %}
         >{{ stats.player.major if stats.player else 'CRAMMER' }}</span
       >
     </div>
-    <a href="/profile" class="nav-action-btn" id="btnHomeProfile">
-      <span>[ID]</span>
-      <span>PROFILE</span>
+    <a href="/profile" class="nav-action-btn" id="btnHomeProfile" title="Profile">
+      <span>👤</span>
     </a>
   </div>
 
@@ -677,7 +676,7 @@ Roguelike{% endblock %} {% block extra_css %}
         <div class="major-name">Computer Science</div>
         <div class="major-role">Nimble Speedster</div>
         <div class="major-stats-mini">
-          <span>HP <b>90</b></span>
+          <span>HP <b>95</b></span>
           <span>ATK <b>16</b></span>
           <span>SPD <b>110</b></span>
         </div>
@@ -699,7 +698,7 @@ Roguelike{% endblock %} {% block extra_css %}
         <div class="major-name">Accountancy</div>
         <div class="major-role">Precision Auditor</div>
         <div class="major-stats-mini">
-          <span>HP <b>100</b></span>
+          <span>HP <b>105</b></span>
           <span>ATK <b>14</b></span>
           <span>SPD <b>105</b></span>
         </div>
@@ -743,9 +742,20 @@ Roguelike{% endblock %} {% block extra_css %}
         <div class="major-name">Philosophy</div>
         <div class="major-role">Socratic Mindbender</div>
         <div class="major-stats-mini">
-          <span>HP <b>85</b></span>
+          <span>HP <b>95</b></span>
           <span>ATK <b>13</b></span>
           <span>SPD <b>115</b></span>
+        </div>
+      </div>
+      <div class="major-card" data-major="CHEM" data-combat-type="RANGED">
+        <span class="major-combat-badge badge-ranged">RANGED</span>
+        <div class="major-badge-icon">🧪</div>
+        <div class="major-name">Chemistry</div>
+        <div class="major-role">Reaction Catalyst</div>
+        <div class="major-stats-mini">
+          <span>HP <b>90</b></span>
+          <span>ATK <b>17</b></span>
+          <span>SPD <b>106</b></span>
         </div>
       </div>
 
@@ -821,7 +831,7 @@ Roguelike{% endblock %} {% block extra_css %}
         <div class="major-name">Dentistry</div>
         <div class="major-role">Precision Orthodontist</div>
         <div class="major-stats-mini">
-          <span>HP <b>90</b></span>
+          <span>HP <b>95</b></span>
           <span>ATK <b>18</b></span>
           <span>SPD <b>104</b></span>
         </div>
@@ -846,17 +856,6 @@ Roguelike{% endblock %} {% block extra_css %}
           <span>HP <b>110</b></span>
           <span>ATK <b>16</b></span>
           <span>SPD <b>96</b></span>
-        </div>
-      </div>
-      <div class="major-card" data-major="CHEM" data-combat-type="RANGED">
-        <span class="major-combat-badge badge-ranged">RANGED</span>
-        <div class="major-badge-icon">🧪</div>
-        <div class="major-name">Chemistry</div>
-        <div class="major-role">Reaction Catalyst</div>
-        <div class="major-stats-mini">
-          <span>HP <b>90</b></span>
-          <span>ATK <b>17</b></span>
-          <span>SPD <b>106</b></span>
         </div>
       </div>
     </div>
@@ -1179,7 +1178,7 @@ Roguelike{% endblock %} {% block extra_css %}
     },
     GEO: {
       title: "SYLLABUS DOSSIER: GEOLOGY",
-      desc: "Bedrock Striker. Physical rock hammer melee. Correct solves forge +3 Shield via Mineral Armor; Fast Solves shatter 50% of enemy shield and knock back enemy timeline by +15 AV.",
+      desc: "Bedrock Striker. Physical rock hammer melee. Correct solves forge +3 Shield via Mineral Armor; Fast Solves trigger Tectonic Tremor (+15 physical tremor damage and +15 AV delay).",
       hp: 110,
       atk: 16,
       spd: 96,

@@ -102,8 +102,8 @@ class CombatEngine {
     this.player.major = this.major;
     this.player.isMelee = false;
     if (majorKey === "CS") {
-      this.player.maxHp = 90;
-      this.player.hp = 90;
+      this.player.maxHp = 95;
+      this.player.hp = 95;
       this.player.atk = 16;
       this.player.spd = 110;
     } else if (majorKey === "ENG") {
@@ -112,8 +112,8 @@ class CombatEngine {
       this.player.atk = 17;
       this.player.spd = 90;
     } else if (majorKey === "ACCT") {
-      this.player.maxHp = 100;
-      this.player.hp = 100;
+      this.player.maxHp = 105;
+      this.player.hp = 105;
       this.player.atk = 14;
       this.player.spd = 105;
     } else if (majorKey === "PHYS") {
@@ -133,8 +133,8 @@ class CombatEngine {
       this.player.spd = 105;
       this.player.perspectiveStacks = 0;
     } else if (majorKey === "PHIL") {
-      this.player.maxHp = 85;
-      this.player.hp = 85;
+      this.player.maxHp = 95;
+      this.player.hp = 95;
       this.player.atk = 13;
       this.player.spd = 115;
     } else if (majorKey === "CIVIL") {
@@ -175,8 +175,8 @@ class CombatEngine {
       this.player.spd = 92;
       this.player.isMelee = true;
     } else if (majorKey === "DENT") {
-      this.player.maxHp = 90;
-      this.player.hp = 90;
+      this.player.maxHp = 95;
+      this.player.hp = 95;
       this.player.atk = 18;
       this.player.spd = 104;
       this.player.isMelee = true;
@@ -736,7 +736,7 @@ class CombatEngine {
         this.enemy.currentIntent.type.includes("ATTACK")
       ) {
         const crimInterception = this.hasPerk("crim_miranda_verdict")
-          ? 2.5
+          ? 2.0
           : 1.25;
         finalDamage = Math.round(finalDamage * crimInterception);
         this.log(
@@ -759,10 +759,11 @@ class CombatEngine {
         this.player.kineticMomentumStacks >= 5 &&
         this.hasPerk("kines_grand_slam_strike")
       ) {
-        finalDamage = Math.round(finalDamage * 3.0);
+        finalDamage = Math.round(finalDamage * 2.2);
+        this.applyActionDelay(this.enemy, 35);
         this.player.kineticMomentumStacks = 0;
         this.log(
-          "Grand Slam Strike: Max Momentum unleashed a 3.0x catastrophic blow!",
+          "Grand Slam Strike: Max Momentum unleashed a 2.2x catastrophic blow and delayed enemy +35 AV!",
         );
       }
     }
@@ -798,20 +799,25 @@ class CombatEngine {
     }
 
     if (this.player.major === "FINE_ARTS") {
-      if (this.hasPerk("finearts_diamond_chisel") && this.enemy) {
+      if (this.enemy) {
         this.applyStatus(this.enemy, {
           type: "VULNERABLE",
-          value: 0.1,
-          duration: 3,
+          value: 0.15,
+          duration: 2,
         });
+        this.log("Aesthetic Critique: Chiseled target flaw, inflicting Vulnerable (+15% damage taken)!");
       }
     }
 
     if (this.player.major === "AGRI") {
-      this.player.maxHp += 2;
-      this.player.hp = Math.min(this.player.maxHp, this.player.hp + 2);
       this.player.shield = (this.player.shield || 0) + 2;
-      this.log("Reap and Sow: Heavy timber strike reinforced +2 Max HP and +2 Shield.");
+      this.healPlayer(3);
+      this.log("Reap and Sow: Heavy timber strike reinforced +2 Shield and healed 3 HP.");
+    }
+
+    if (this.player.major === "ACCT") {
+      this.player.shield = (this.player.shield || 0) + 4;
+      this.log("Liquid Assets: Audit ledger generated +4 temporary Shield.");
     }
 
     if (this.player.major === "GEO") {
@@ -822,6 +828,10 @@ class CombatEngine {
     if (this.player.major === "CHEM") {
       this.applyStatus(this.enemy, { type: "BURN", value: 8, duration: 2 });
       this.log(`Exothermic Catalysis: Volatile reagent ignited ${this.enemy.name} with Corrosive Burn!`);
+      if (this.hasPerk("chem_supercritical_fluid") && this.enemy && (this.enemy.statuses || []).some(s => s.type === "BURN")) {
+        finalDamage = Math.round(finalDamage * 1.8);
+        this.log("Supercritical Fluid: Exothermic detonation dealt 1.8x bonus damage against burning target!");
+      }
     }
 
     if (this.player.major === "CIVIL") {
@@ -883,7 +893,7 @@ class CombatEngine {
       this.player.fastSolvesCount += 1;
       this.player.agi = Math.min(5, this.player.agi + 1);
 
-      let advancePct = evalResult.actionAdvancePercent;
+      let advancePct = evalResult.actionAdvancePercent || 0;
       if (this.player.major === "PHYS") {
         advancePct += 25;
         this.log(
@@ -945,18 +955,14 @@ class CombatEngine {
         }
       }
       if (this.player.major === "FINE_ARTS") {
-        if (this.enemy && this.enemy.shield > 0) {
-          this.enemy.shield = 0;
-          this.log(
-            "Masterpiece Fracture: Chisel strike completely shattered 100% of enemy shield!",
-          );
-        }
-        finalDamage = Math.round(finalDamage * 1.15);
+        finalDamage = Math.round(finalDamage * 1.3);
+        this.player.shield = (this.player.shield || 0) + 5;
+        this.log("Magnum Opus: Masterwork strike dealt +30% bonus damage and forged +5 Shield!");
         if (this.hasPerk("finearts_magnum_opus")) {
           finalDamage += 45;
           this.player.shield = (this.player.shield || 0) + 25;
           this.log(
-            "Magnum Opus: Monumental statuary dealt 45 true damage and forged +25 Shield!",
+            "Monumental Sculpture: Statuary dealt 45 true damage and forged +25 Shield!",
           );
         }
       }
@@ -975,20 +981,34 @@ class CombatEngine {
       if (this.player.major === "AGRI") {
         finalDamage = Math.round(finalDamage * 1.3);
         this.applyStatus(this.enemy, { type: "BLEED", value: 8, duration: 2 });
+        const currentGrowth = this.player.agriBonusMaxHp || 0;
+        if (currentGrowth < 30) {
+          this.player.agriBonusMaxHp = currentGrowth + 1;
+          this.player.maxHp += 1;
+          this.player.hp += 1;
+          this.log("Timber Cleave: Cultivated +1 permanent Max HP (growth cap: 30) and inflicted Bleed!");
+        } else {
+          this.log("Timber Cleave: Felled target with heavy cleave and inflicted Bleed!");
+        }
         if (this.hasPerk("agri_bumper_harvest")) {
           finalDamage += 40;
           this.applyActionDelay(this.enemy, 20);
         }
-        this.log("Timber Cleave: Felled target for heavy cleave and inflicted Bleed!");
+      }
+      if (this.player.major === "ACCT") {
+        this.applyActionDelay(this.enemy, 10);
+        this.applyActionAdvance(this.player, 10);
+        this.log("Forensic Audit: Seized 10 Action Value from enemy timeline!");
       }
       if (this.player.major === "GEO") {
-        if (this.enemy && this.enemy.shield > 0) {
-          const shattered = Math.round(this.enemy.shield * 0.5);
-          this.enemy.shield -= shattered;
-          this.log(`Seismic Fracture: Shattered ${shattered} of enemy shield!`);
-        }
+        finalDamage += 15;
         this.applyActionDelay(this.enemy, 15);
-        this.log("Seismic Fracture: Tectonic tremor knocked enemy back +15 AV!");
+        this.log("Tectonic Tremor: Seismic shockwave dealt +15 tremor damage and knocked enemy back +15 AV!");
+        if (this.hasPerk("geo_tectonic_faultline")) {
+          finalDamage += 30;
+          this.applyActionDelay(this.enemy, 20);
+          this.log("Tectonic Faultline: Monumental earthquake ruptured the ground for +30 true damage and +20 AV delay!");
+        }
       }
       if (this.player.major === "CHEM") {
         finalDamage = Math.round(finalDamage * 1.25);
@@ -1005,7 +1025,7 @@ class CombatEngine {
         }
       });
 
-      this.applyActionAdvance(this.player, advancePct);
+      if (advancePct > 0) this.applyActionAdvance(this.player, advancePct);
 
       if (this.hasPerk("scholar_spectacles")) {
         this.player.shield += 14;
@@ -1019,8 +1039,12 @@ class CombatEngine {
         this.player.shield += 10;
       }
       if (this.hasPerk("legendary_turing")) {
-        this.player.spd += 2;
-        this.log("Turing's Oracle: +2 permanent SPD.");
+        const turingGain = this.player.turingBonusSpd || 0;
+        if (turingGain < 30) {
+          this.player.turingBonusSpd = turingGain + 2;
+          this.player.spd += 2;
+          this.log("Turing's Oracle: +2 permanent SPD (cap: +30 SPD).");
+        }
       }
       if (this.hasPerk("astronomer_slingshot")) {
         this.applyActionAdvance(this.player, 25);
@@ -1228,7 +1252,7 @@ class CombatEngine {
       );
     }
 
-    const isLateSolve = rem < totalTime * 0.4;
+    const isLateSolve = !evalResult.isFastSolve && this.remainingTurnSeconds > 0 && rem < totalTime * 0.4;
     if (isLateSolve) {
       const fraction = Math.max(0, rem / (totalTime * 0.4));
       const dudMultiplier = 0.1 + 0.9 * Math.pow(fraction, 1.8);
@@ -1255,7 +1279,7 @@ class CombatEngine {
         : 0;
     const effectiveLifesteal = Math.min(1.0, totalLifestealRate);
     if (effectiveLifesteal > 0 && finalDamage > 0) {
-      const rawHeal = Math.max(1, Math.round(finalDamage * effectiveLifesteal));
+      const rawHeal = Math.min(25, Math.max(1, Math.round(finalDamage * effectiveLifesteal)));
       const missingHp = this.player.maxHp - this.player.hp;
       this.healPlayer(rawHeal);
       this.log(
@@ -2196,8 +2220,47 @@ class CombatEngine {
       return;
     }
 
+    if (intent.type === "SIPHON_HP") {
+      let dmg = intent.value || this.enemy.atk;
+      if (spell.isBlunder) dmg = Math.max(1, Math.round(dmg * 0.4));
+      if (this.enemy.atkBuffNext) {
+        dmg = Math.round(dmg * (1 + this.enemy.atkBuffNext));
+        this.enemy.atkBuffNext = 0;
+      }
+      this.applyDamageTo(this.player, dmg);
+      const siphoned = Math.max(1, Math.round(dmg * 0.5));
+      const enemyMaxHp = this.enemy.maxHp || this.enemy.hp || 100;
+      this.enemy.hp = Math.min(enemyMaxHp, this.enemy.hp + siphoned);
+      this.log(`${this.enemy.name} used ${intent.label}: Dealt ${dmg} damage and siphoned ${siphoned} health!`);
+      this.onDamageText(dmg, false, "player");
+      this.onDamageText(`+${siphoned} HP`, false, "enemy");
+      return;
+    }
+
+    if (intent.type === "BUFF_ATK") {
+      this.enemy.atkBuffNext = intent.value || 0.25;
+      this.log(`${this.enemy.name} used ${intent.label}: Power surged by +${Math.round((intent.value || 0.25) * 100)}% for next turn!`);
+      this.onDamageText("+ATK CHARGE", false, "enemy");
+      return;
+    }
+
+    if (intent.type === "DEBUFF_WEAK") {
+      const dur = spell.isBlunder ? 1 : intent.duration || 2;
+      this.applyStatus(this.player, {
+        type: "WEAK",
+        value: intent.value || 0.2,
+        duration: dur,
+      });
+      this.log(`${this.enemy.name} used ${intent.label}: Inflicted Weak (-20% damage) on player!`);
+      return;
+    }
+
     let baseValue = intent.value || this.enemy.atk;
     let rawDamage = Math.max(1, Math.round(baseValue * spell.damageMod));
+    if (this.enemy.atkBuffNext) {
+      rawDamage = Math.round(rawDamage * (1 + this.enemy.atkBuffNext));
+      this.enemy.atkBuffNext = 0;
+    }
     if (isEnemyCrit) {
       rawDamage = Math.round(rawDamage * 1.4);
     }
@@ -2292,6 +2355,9 @@ class CombatEngine {
   }
 
   applyDamageTo(target, amount) {
+    if (target === this.player && this.player.major === "FINE_ARTS" && this.player.shield > 0) {
+      amount = Math.max(1, amount - 4);
+    }
     if (target === this.player && this.player.reinforcedConcreteBuff) {
       this.player.reinforcedConcreteBuff = false;
       const convertedShield = Math.round(amount * 0.5);
@@ -2804,7 +2870,7 @@ class CombatEngine {
           if (!this.player.relics.includes(relicId)) {
             this.player.relics.push(relicId);
             relicToAward = relicCatalog[relicId];
-            this.log(`Historical Boss Relic Acquired: ${relicToAward.name}!`);
+            this.log(`Academic Titan Relic Acquired: ${relicToAward.name}!`);
           }
         }
       }

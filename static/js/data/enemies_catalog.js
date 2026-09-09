@@ -103,11 +103,11 @@ const ENEMIES_CATALOG = {
     assetKey: "textbook_scalper",
     intents: [
       {
-        type: "ATTACK",
-        value: 13,
-        label: "Hardcover Smash",
-        desc: "Charges across to slam the player with an oversized textbook for 13 damage",
-        attackStyle: "MELEE",
+        type: "SIPHON_HP",
+        value: 12,
+        label: "Tuition Price Gouge",
+        desc: "Siphons student savings, dealing 12 damage and recovering 6 health",
+        attackStyle: "RANGED",
       },
       {
         type: "SHIELD",
@@ -311,12 +311,11 @@ const ENEMIES_CATALOG = {
     assetKey: "bell_curve_saboteur",
     intents: [
       {
-        type: "ATTACK_DEBUFF",
-        value: 17,
-        debuff: "SLOW",
-        debuffVal: 16,
-        label: "Downscale Normalization",
-        desc: "Deals 17 damage and delays player by 16 AV",
+        type: "DEBUFF_WEAK",
+        value: 0.2,
+        duration: 2,
+        label: "Grade Deflation",
+        desc: "Deflates student morale, inflicting Weak (-20% damage) for 2 turns",
       },
       {
         type: "SHIELD",
@@ -486,12 +485,10 @@ const ENEMIES_CATALOG = {
     assetKey: "tenured_lecturer",
     intents: [
       {
-        type: "ATTACK_DEBUFF",
-        value: 22,
-        debuff: "SLOW",
-        debuffVal: 30,
-        label: "Monotone Monologue",
-        desc: "Puts player into trance for 22 damage and 30 AV delay",
+        type: "BUFF_ATK",
+        value: 0.25,
+        label: "Pop Quiz Warning",
+        desc: "Prepares a devastating pop quiz, boosting next attack power by +25%",
       },
       {
         type: "SHIELD",
@@ -1036,10 +1033,10 @@ const ENEMIES_CATALOG = {
     assetKey: "stack_overflow_lurker",
     intents: [
       {
-        type: "ATTACK",
-        value: 12,
-        label: "Marked as Duplicate",
-        desc: "Deals 12 dismissive damage",
+        type: "BUFF_ATK",
+        value: 0.25,
+        label: "Thread Allocation",
+        desc: "Spools background threads, boosting next attack power by +25%",
       },
       {
         type: "ATTACK",
@@ -1066,10 +1063,11 @@ const ENEMIES_CATALOG = {
     assetKey: "memory_leak_spectre",
     intents: [
       {
-        type: "ATTACK",
-        value: 13,
-        label: "Dangling Pointer",
-        desc: "Deals 13 corrupted address damage",
+        type: "SIPHON_HP",
+        value: 12,
+        label: "RAM Leak Drain",
+        desc: "Consumes player memory, dealing 12 damage and recovering 6 health",
+        attackStyle: "RANGED",
       },
       {
         type: "DEBUFF_POISON",
@@ -1406,16 +1404,17 @@ const ENEMIES_CATALOG = {
     name: "Entropy Devourer",
     realm: "NETHERCORE",
     tier: "NIGHTMARE",
-    hp: 490,
-    atk: 44,
-    spd: 129,
+    hp: 380,
+    atk: 36,
+    spd: 125,
     assetKey: "entropy_devourer",
     intents: [
       {
-        type: "ATTACK",
-        value: 46,
-        label: "Thermal Noise Blast",
-        desc: "Deals 46 thermodynamic chaos damage",
+        type: "SIPHON_HP",
+        value: 28,
+        label: "Thermal Energy Siphon",
+        desc: "Absorbs ambient student energy, dealing 28 damage and recovering 14 health",
+        attackStyle: "RANGED",
       },
       {
         type: "ATTACK_DEBUFF",

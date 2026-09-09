@@ -439,8 +439,8 @@ const PERKS_CATALOG = {
     assetKey: "common_atk",
     type: "FLAT_STAT",
     stat: "atk",
-    value: 6,
-    desc: "+6 Base ATK and reduces Spike difficulty penalty by 20%",
+    value: 10,
+    desc: "+10 Base ATK and reduces Spike difficulty penalty by 20%",
   },
   rare_pep_talk: {
     id: "rare_pep_talk",
@@ -472,7 +472,7 @@ const PERKS_CATALOG = {
     assetKey: "epic_lifesteal",
     type: "EXCESS_LIFESTEAL_CONVERSION",
     ratio: 1.0,
-    desc: "Uncapped Lifesteal past 100% converts into Action Speed: +1 SPD for every 1% excess lifesteal",
+    desc: "Uncapped Lifesteal past 100% converts into Action Speed: +1 SPD for every 1% excess lifesteal (capped at +35 SPD)",
   },
   epic_quantum_eraser: {
     id: "epic_quantum_eraser",
@@ -573,7 +573,7 @@ const PERKS_CATALOG = {
     type: "STACKING_STAT",
     stat: "spd",
     valPerFastSolve: 2,
-    desc: "Fast Solves permanently grant +2 SPD for the rest of the entire run",
+    desc: "Fast Solves permanently grant +2 SPD for the run (capped at +30 SPD)",
   },
   legendary_newton_apple: {
     id: "legendary_newton_apple",
@@ -968,7 +968,7 @@ const PERKS_CATALOG = {
     set: "CIVIL",
     assetKey: "epic_damage",
     type: "CONDITIONAL",
-    desc: "Heavy hammer strikes shatter 100% of enemy shield on hit",
+    desc: "Heavy hammer strikes deal +40% bonus damage against shields and grant +10 Shield",
   },
   civil_seismic_pile_driver: {
     id: "civil_seismic_pile_driver",
@@ -1005,7 +1005,7 @@ const PERKS_CATALOG = {
     set: "CRIM",
     assetKey: "legendary_turing",
     type: "BUILD_DEFINING",
-    desc: "Interception strikes deal 2.5x critical damage to enemies charging attacks",
+    desc: "Interception strikes deal 2.0x critical damage to enemies charging attacks and detain for 20 AV",
   },
 
   kines_grip_tape_bat: {
@@ -1033,7 +1033,7 @@ const PERKS_CATALOG = {
     set: "KINES",
     assetKey: "legendary_overclock",
     type: "BUILD_DEFINING",
-    desc: "At 5 Momentum stacks, next attack deals 3.0x damage",
+    desc: "At 5 Momentum stacks, next attack deals 2.2x damage and inflicts 35 AV knockback",
   },
 
   chef_seasoned_skillet: {
@@ -1209,7 +1209,7 @@ const PERKS_CATALOG = {
     set: "GEO",
     assetKey: "legendary_geo_faultline",
     type: "PASSIVE",
-    desc: "Crits cause Tectonic Shatter, completely destroying enemy shield",
+    desc: "Crits trigger an earthquake dealing +30 true damage and delaying all enemy actions by +20 AV",
   },
   chem_erlenmeyer_flask: {
     id: "chem_erlenmeyer_flask",
@@ -1236,7 +1236,7 @@ const PERKS_CATALOG = {
     set: "CHEM",
     assetKey: "legendary_chem_fluid",
     type: "PASSIVE",
-    desc: "Exothermic detonations deal 2.5x damage against burning enemies",
+    desc: "Exothermic detonations deal 1.8x damage against burning enemies and refresh Burn duration",
   },
 };
 

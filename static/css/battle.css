@@ -4741,6 +4741,12 @@ body.shake-reduced .violent-screen-rumble {
   color: #facc15;
 }
 
+.relic-award-modal.hidden,
+.graduate-modal.hidden,
+.hidden {
+  display: none !important;
+}
+
 .relic-award-modal,
 .graduate-modal {
   position: fixed;
