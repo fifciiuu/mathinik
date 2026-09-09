@@ -298,7 +298,7 @@ endblock %} {% block extra_css %}
       data-action="open-settings"
       style="font-size: 11px; padding: 6px 14px; letter-spacing: 0.5px"
     >
-      ⚙️ SETTINGS
+      SETTINGS
     </button>
     <a
       href="/"
@@ -313,15 +313,13 @@ endblock %} {% block extra_css %}
         gap: 6px;
       "
     >
-      ◀ HOME ARENA
+      &lt; HOME ARENA
     </a>
   </div>
 
   <div class="profile-hero-card">
-    <div class="profile-avatar-box" id="profileAvatar">
-      {% set m = stats.player.major if stats.player else 'CRAMMER' %} {% if m ==
-      'CS' %}💻 {% elif m == 'ENG' %}⚙️ {% elif m == 'ACCT' %}📊 {% elif m ==
-      'PHYS' %}⚛️ {% elif m == 'MED' %}🧬 {% elif m == 'CIVIL' %}🏗️ {% elif m == 'ARCH' %}📐 {% elif m == 'PHIL' %}📜 {% else %}📖 {% endif %}
+    <div class="profile-avatar-box" id="profileAvatar" style="font-size: 15px; font-weight: 900; color: var(--accent-cyan); text-align: center; letter-spacing: 0.5px;">
+      {{ stats.player.major if stats.player else 'CRAMMER' }}
     </div>
 
     <div class="profile-info">
@@ -335,7 +333,7 @@ endblock %} {% block extra_css %}
           id="btnEditName"
           style="font-size: 10px; padding: 3px 8px"
         >
-          ✏️ EDIT
+          EDIT
         </button>
         <div class="profile-edit-form" id="nameEditForm">
           <input

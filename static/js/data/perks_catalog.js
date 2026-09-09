@@ -73,7 +73,7 @@ const PERKS_CATALOG = {
     id: "crammer_instant_coffee",
     name: "3-in-1 Instant Coffee",
     tier: "COMMON",
-    set: "CRAMMER",
+    set: null,
     assetKey: "common_spd",
     type: "FLAT_STAT_DUAL",
     stat1: "spd",
@@ -86,7 +86,7 @@ const PERKS_CATALOG = {
     id: "crammer_eraser",
     name: "Correction Tape",
     tier: "RARE",
-    set: "CRAMMER",
+    set: null,
     assetKey: "rare_dodge_heal",
     type: "CONDITIONAL",
     trigger: "ON_DODGE",
@@ -98,7 +98,7 @@ const PERKS_CATALOG = {
     id: "crammer_panic_button",
     name: "Emergency Cheat Sheet",
     tier: "EPIC",
-    set: "CRAMMER",
+    set: null,
     assetKey: "epic_reroll",
     type: "NEW_VERB",
     verb: "AUTO_SOLVE",
@@ -727,6 +727,454 @@ const PERKS_CATALOG = {
     type: "CONDITIONAL",
     desc: "Consecutive solves advance player action by +8 AV per streak count (up to 32 AV)",
   },
+
+  crammer_caffeine_surge: {
+    id: "crammer_caffeine_surge",
+    name: "Caffeine Surge",
+    tier: "RARE",
+    set: "CRAMMER",
+    assetKey: "rare_speed",
+    type: "CONDITIONAL",
+    desc: "While below 50% HP, gain +16 SPD and +15% dodge chance",
+  },
+  crammer_panic_outline: {
+    id: "crammer_panic_outline",
+    name: "Panic Outline",
+    tier: "EPIC",
+    set: "CRAMMER",
+    assetKey: "epic_damage",
+    type: "CONDITIONAL",
+    desc: "Solving questions in the danger zone (last 25% time) deals +40% bonus damage",
+  },
+  crammer_all_nighter_ascendance: {
+    id: "crammer_all_nighter_ascendance",
+    name: "All-Nighter Ascendance",
+    tier: "LEGENDARY",
+    set: "CRAMMER",
+    assetKey: "legendary_turing",
+    type: "BUILD_DEFINING",
+    desc: "Survive lethal damage once per battle with 1 HP and gain instant 100% Action Advance",
+  },
+
+  cs_cache_pipeline: {
+    id: "cs_cache_pipeline",
+    name: "Cache Pipeline",
+    tier: "RARE",
+    set: "CS",
+    assetKey: "rare_crit_boost",
+    type: "CONDITIONAL",
+    desc: "Fast Solves grant +12 temporary Shield",
+  },
+  cs_overclock_core: {
+    id: "cs_overclock_core",
+    name: "Instruction Overclock",
+    tier: "EPIC",
+    set: "CS",
+    assetKey: "legendary_overclock",
+    type: "BUILD_DEFINING",
+    desc: "Fast Solves grant an additional +25% Action Advance",
+  },
+  cs_zero_day_exploit: {
+    id: "cs_zero_day_exploit",
+    name: "Zero-Day Exploit",
+    tier: "LEGENDARY",
+    set: "CS",
+    assetKey: "legendary_turing",
+    type: "BUILD_DEFINING",
+    desc: "First solve each round deals 2.0x critical damage and ignores all enemy shields",
+  },
+
+  eng_rivet_armor: {
+    id: "eng_rivet_armor",
+    name: "Reinforced Rivet Plate",
+    tier: "RARE",
+    set: "ENG",
+    assetKey: "rare_shield",
+    type: "FLAT_STAT",
+    desc: "Gain +15 Shield at the start of every combat encounter",
+  },
+  eng_piston_drive: {
+    id: "eng_piston_drive",
+    name: "Pneumatic Piston",
+    tier: "EPIC",
+    set: "ENG",
+    assetKey: "epic_damage",
+    type: "CONDITIONAL",
+    desc: "Attacks deal +30% bonus damage against targets with active Shield",
+  },
+  eng_titan_hydraulic: {
+    id: "eng_titan_hydraulic",
+    name: "Titan Hydraulic Press",
+    tier: "LEGENDARY",
+    set: "ENG",
+    assetKey: "legendary_overclock",
+    type: "BUILD_DEFINING",
+    desc: "Every 3rd solve unleashes a 30 damage shockwave directly to enemy shields",
+  },
+
+  acct_compounding_ledger: {
+    id: "acct_compounding_ledger",
+    name: "Compounding Ledger",
+    tier: "RARE",
+    set: "ACCT",
+    assetKey: "rare_crit_boost",
+    type: "CONDITIONAL",
+    desc: "Combo streak adds +4% compounding damage per streak level",
+  },
+  acct_audit_disallowance: {
+    id: "acct_audit_disallowance",
+    name: "Audit Disallowance",
+    tier: "EPIC",
+    set: "ACCT",
+    assetKey: "epic_chronometer",
+    type: "CONDITIONAL",
+    desc: "Critical hits delay enemy by +15 AV and apply +20% Vulnerability for 2 turns",
+  },
+  acct_forensic_ledger: {
+    id: "acct_forensic_ledger",
+    name: "Forensic Balance Sheet",
+    tier: "LEGENDARY",
+    set: "ACCT",
+    assetKey: "legendary_turing",
+    type: "BUILD_DEFINING",
+    desc: "Reaching 5x combo permanently doubles your active combo damage multiplier",
+  },
+
+  phys_planck_resonator: {
+    id: "phys_planck_resonator",
+    name: "Planck Constant Resonator",
+    tier: "RARE",
+    set: "PHYS",
+    assetKey: "rare_crit_boost",
+    type: "CONDITIONAL",
+    desc: "Fast Solves deal +25% additional Critical Strike Damage",
+  },
+  phys_singularity_drag: {
+    id: "phys_singularity_drag",
+    name: "Gravitational Singularity",
+    tier: "EPIC",
+    set: "PHYS",
+    assetKey: "epic_chronometer",
+    type: "CONDITIONAL",
+    desc: "Critical strikes delay enemy Action Value by +20 AV",
+  },
+  phys_event_horizon: {
+    id: "phys_event_horizon",
+    name: "Event Horizon Paradox",
+    tier: "LEGENDARY",
+    set: "PHYS",
+    assetKey: "legendary_overclock",
+    type: "BUILD_DEFINING",
+    desc: "Fast Solves have a 25% chance to grant an immediate extra player turn",
+  },
+
+  med_saline_drip: {
+    id: "med_saline_drip",
+    name: "Saline Infusion Pack",
+    tier: "RARE",
+    set: "MED",
+    assetKey: "rare_shield",
+    type: "CONDITIONAL",
+    desc: "All player HP restoration effects are amplified by +50%",
+  },
+  med_defibrillator: {
+    id: "med_defibrillator",
+    name: "Defibrillator Shock",
+    tier: "EPIC",
+    set: "MED",
+    assetKey: "epic_damage",
+    type: "CONDITIONAL",
+    desc: "Fast Solves deal 20 secondary shock damage and purge 1 negative status",
+  },
+  med_mitotic_matrix: {
+    id: "med_mitotic_matrix",
+    name: "Cellular Regeneration Matrix",
+    tier: "LEGENDARY",
+    set: "MED",
+    assetKey: "legendary_turing",
+    type: "BUILD_DEFINING",
+    desc: "Regenerate 8 HP every time any combatant takes an action",
+  },
+
+  arch_drafting_compass: {
+    id: "arch_drafting_compass",
+    name: "Precision Drafting Compass",
+    tier: "RARE",
+    set: "ARCH",
+    assetKey: "rare_crit_boost",
+    type: "CONDITIONAL",
+    desc: "Gain +1 additional Perspective stack on every correct solve",
+  },
+  arch_golden_ratio: {
+    id: "arch_golden_ratio",
+    name: "Golden Ratio Protractor",
+    tier: "EPIC",
+    set: "ARCH",
+    assetKey: "rare_speed",
+    type: "CONDITIONAL",
+    desc: "Fast Solves refund 20 Action Value via harmonic symmetry",
+  },
+  arch_monolithic_pillar: {
+    id: "arch_monolithic_pillar",
+    name: "Monolithic Foundation Pillar",
+    tier: "LEGENDARY",
+    set: "ARCH",
+    assetKey: "legendary_overclock",
+    type: "BUILD_DEFINING",
+    desc: "Blueprint Collapse deals +35 true damage and stuns target for 1 turn",
+  },
+
+  phil_socratic_scroll: {
+    id: "phil_socratic_scroll",
+    name: "Socratic Dialogue Scroll",
+    tier: "RARE",
+    set: "PHIL",
+    assetKey: "rare_crit_boost",
+    type: "CONDITIONAL",
+    desc: "Player solves build +15% more enemy blunder pressure",
+  },
+  phil_dialectic_thesis: {
+    id: "phil_dialectic_thesis",
+    name: "Dialectic Antinomy",
+    tier: "EPIC",
+    set: "PHIL",
+    assetKey: "epic_damage",
+    type: "CONDITIONAL",
+    desc: "Enemy blunders suffer 100% self-damage backfire",
+  },
+  phil_aporia_epiphany: {
+    id: "phil_aporia_epiphany",
+    name: "Aporia Epiphany",
+    tier: "LEGENDARY",
+    set: "PHIL",
+    assetKey: "legendary_turing",
+    type: "BUILD_DEFINING",
+    desc: "Fast Solves delay enemy by +25 AV and freeze skill charge for 1 turn",
+  },
+
+  civil_rebar_reinforcement: {
+    id: "civil_rebar_reinforcement",
+    name: "High-Tensile Rebar",
+    tier: "RARE",
+    set: "CIVIL",
+    assetKey: "rare_shield",
+    type: "CONDITIONAL",
+    desc: "Structural Integrity grants +6 Shield per solve instead of +3",
+  },
+  civil_concrete_vibrator: {
+    id: "civil_concrete_vibrator",
+    name: "Heavy Concrete Vibrator",
+    tier: "EPIC",
+    set: "CIVIL",
+    assetKey: "epic_damage",
+    type: "CONDITIONAL",
+    desc: "Heavy hammer strikes shatter 100% of enemy shield on hit",
+  },
+  civil_seismic_pile_driver: {
+    id: "civil_seismic_pile_driver",
+    name: "Seismic Pile Driver",
+    tier: "LEGENDARY",
+    set: "CIVIL",
+    assetKey: "legendary_overclock",
+    type: "BUILD_DEFINING",
+    desc: "Fast Solves trigger a seismic earthquake dealing 35 true damage",
+  },
+
+  crim_tactical_flashlight: {
+    id: "crim_tactical_flashlight",
+    name: "High-Lumen Tactical Light",
+    tier: "RARE",
+    set: "CRIM",
+    assetKey: "rare_crit_boost",
+    type: "CONDITIONAL",
+    desc: "Fast Solves blind target, reducing enemy attack accuracy by 25%",
+  },
+  crim_kevlar_patrol_vest: {
+    id: "crim_kevlar_patrol_vest",
+    name: "Kevlar Patrol Vest",
+    tier: "EPIC",
+    set: "CRIM",
+    assetKey: "rare_shield",
+    type: "CONDITIONAL",
+    desc: "Incoming damage reduced by flat 6; counters with 12 damage when hit",
+  },
+  crim_miranda_verdict: {
+    id: "crim_miranda_verdict",
+    name: "Miranda Verdict",
+    tier: "LEGENDARY",
+    set: "CRIM",
+    assetKey: "legendary_turing",
+    type: "BUILD_DEFINING",
+    desc: "Interception strikes deal 2.5x critical damage to enemies charging attacks",
+  },
+
+  kines_grip_tape_bat: {
+    id: "kines_grip_tape_bat",
+    name: "Vulcanized Grip Bat",
+    tier: "RARE",
+    set: "KINES",
+    assetKey: "rare_crit_boost",
+    type: "CONDITIONAL",
+    desc: "Kinetic Momentum stacks grant +4 ATK each instead of +2",
+  },
+  kines_composite_slugger: {
+    id: "kines_composite_slugger",
+    name: "Composite Slugger Bat",
+    tier: "EPIC",
+    set: "KINES",
+    assetKey: "epic_damage",
+    type: "CONDITIONAL",
+    desc: "Home-run smash delays enemy Action Value by +30 AV",
+  },
+  kines_grand_slam_strike: {
+    id: "kines_grand_slam_strike",
+    name: "Grand Slam Strike",
+    tier: "LEGENDARY",
+    set: "KINES",
+    assetKey: "legendary_overclock",
+    type: "BUILD_DEFINING",
+    desc: "At 5 Momentum stacks, next attack deals 3.0x damage",
+  },
+
+  chef_seasoned_skillet: {
+    id: "chef_seasoned_skillet",
+    name: "Seasoned Skillet",
+    tier: "RARE",
+    set: "CHEF",
+    assetKey: "rare_shield",
+    type: "CONDITIONAL",
+    desc: "Tenderize strips 8 enemy shield per physical strike",
+  },
+  chef_whetstone_cleaver: {
+    id: "chef_whetstone_cleaver",
+    name: "Whetstone Meat Cleaver",
+    tier: "EPIC",
+    set: "CHEF",
+    assetKey: "epic_damage",
+    type: "CONDITIONAL",
+    desc: "Strikes against burning targets deal +40% bonus damage",
+  },
+  chef_inferno_flambe: {
+    id: "chef_inferno_flambe",
+    name: "Inferno Flambé",
+    tier: "LEGENDARY",
+    set: "CHEF",
+    assetKey: "legendary_turing",
+    type: "BUILD_DEFINING",
+    desc: "Flambé Burn lasts 4 turns and detonates for 40 fire burst damage",
+  },
+
+  archae_expedition_fedora: {
+    id: "archae_expedition_fedora",
+    name: "Expedition Fedora",
+    tier: "RARE",
+    set: "ARCHAE",
+    assetKey: "rare_speed",
+    type: "CONDITIONAL",
+    desc: "Gain +20% dodge chance against elite and boss attacks",
+  },
+  archae_carbon_excavator: {
+    id: "archae_carbon_excavator",
+    name: "Carbon Excavator Pick",
+    tier: "EPIC",
+    set: "ARCHAE",
+    assetKey: "epic_damage",
+    type: "CONDITIONAL",
+    desc: "Strikes deal +35% damage against bosses and ignore 50% shield",
+  },
+  archae_ancient_relic_vault: {
+    id: "archae_ancient_relic_vault",
+    name: "Ancient Relic Vault",
+    tier: "LEGENDARY",
+    set: "ARCHAE",
+    assetKey: "legendary_overclock",
+    type: "BUILD_DEFINING",
+    desc: "Fast Solves guarantee combat relic unearth: +16 Shield and +20 AV",
+  },
+
+  finearts_diamond_chisel: {
+    id: "finearts_diamond_chisel",
+    name: "Diamond Tipped Chisel",
+    tier: "RARE",
+    set: "FINE_ARTS",
+    assetKey: "rare_crit_boost",
+    type: "CONDITIONAL",
+    desc: "Chisel strikes permanently reduce enemy defense by 10%",
+  },
+  finearts_granite_smock: {
+    id: "finearts_granite_smock",
+    name: "Granite Dust Smock",
+    tier: "EPIC",
+    set: "FINE_ARTS",
+    assetKey: "rare_shield",
+    type: "CONDITIONAL",
+    desc: "While Shield is active, reflect 30% of incoming damage back",
+  },
+  finearts_magnum_opus: {
+    id: "finearts_magnum_opus",
+    name: "Magnum Opus Statuary",
+    tier: "LEGENDARY",
+    set: "FINE_ARTS",
+    assetKey: "legendary_turing",
+    type: "BUILD_DEFINING",
+    desc: "Masterpiece fracture deals 45 true damage and grants +25 Shield",
+  },
+
+  dent_novocaine_mist: {
+    id: "dent_novocaine_mist",
+    name: "Aerosolized Novocaine",
+    tier: "RARE",
+    set: "DENT",
+    assetKey: "rare_speed",
+    type: "CONDITIONAL",
+    desc: "Nerve Extraction speed debuff increased to -25 SPD",
+  },
+  dent_pneumatic_burr: {
+    id: "dent_pneumatic_burr",
+    name: "High-Torque Diamond Burr",
+    tier: "EPIC",
+    set: "DENT",
+    assetKey: "epic_damage",
+    type: "CONDITIONAL",
+    desc: "Drill strikes deal 3 rapid multi-hits of true damage",
+  },
+  dent_maxillofacial_surgery: {
+    id: "dent_maxillofacial_surgery",
+    name: "Maxillofacial Reconstruction",
+    tier: "LEGENDARY",
+    set: "DENT",
+    assetKey: "legendary_overclock",
+    type: "BUILD_DEFINING",
+    desc: "Critical strikes heal player for 50% of damage dealt and pierce shields",
+  },
+
+  agri_hickory_axe: {
+    id: "agri_hickory_axe",
+    name: "Hickory Timber Axe",
+    tier: "RARE",
+    set: "AGRI",
+    assetKey: "rare_crit_boost",
+    type: "CONDITIONAL",
+    desc: "+15% Melee damage, and axe strikes inflict Bleed for 2 turns",
+  },
+  agri_compost_fertilizer: {
+    id: "agri_compost_fertilizer",
+    name: "Enriched Compost Fertilizer",
+    tier: "EPIC",
+    set: "AGRI",
+    assetKey: "rare_shield",
+    type: "CONDITIONAL",
+    desc: "Correct solves restore 8 HP and grant 6 Shield",
+  },
+  agri_bumper_harvest: {
+    id: "agri_bumper_harvest",
+    name: "Bumper Crop Scythe",
+    tier: "LEGENDARY",
+    set: "AGRI",
+    assetKey: "legendary_turing",
+    type: "BUILD_DEFINING",
+    desc: "Fast Solves cleave for 40 damage and delay enemy by 20 AV",
+  },
   chrono_paradox_loop: {
     id: "chrono_paradox_loop",
     name: "Paradox Stasis Loop",
@@ -756,13 +1204,6 @@ const PERK_SETS = {
       extraAdvance: 15,
       instantFirstTurn: true,
     },
-  },
-  CRAMMER: {
-    name: "Crammer Set",
-    theme: "Midnight Study Guild",
-    threePieceDesc:
-      "Adrenaline Cramming: While below 50% HP, deal +45% bonus damage and gain +15% dodge",
-    threePiece: { type: "CRAMMER_SYNERGY", crisisDmg: 0.45, dodgeBoost: 0.15 },
   },
   HEMATOLOGIST: {
     name: "Hematologist Set",
@@ -947,19 +1388,77 @@ const PERK_SETS = {
       shieldPurge: true,
     },
   },
-  CIVIL: {
-    name: "Structural Engineer Set",
-    theme: "Heavy Construction & Load-Bearing",
+
+  CRAMMER: {
+    name: "Midnight Study Guild",
+    major: "CRAMMER",
+    theme: "Crisis Management & Panic Reserves",
     threePieceDesc:
-      "Reinforced Girders: Shield cap increased by +50%, and physical melee attacks break 100% of enemy shield on hit",
+      "Adrenaline Cramming: While below 50% HP, deal +45% bonus damage and gain +15% dodge chance",
+    threePiece: { type: "CRAMMER_SYNERGY", crisisDmg: 0.45, dodgeBoost: 0.15 },
+  },
+  CS: {
+    name: "Overclocker Set",
+    major: "CS",
+    theme: "Instruction Pipelines & Buffer Tuning",
+    threePieceDesc:
+      "Hyper-Threading: First turn in battle starts at 0 AV, and Fast Solves reduce AV by another 15%",
     threePiece: {
-      type: "CIVIL_SYNERGY",
-      shieldCapBoost: 0.5,
-      shatterShield: true,
+      type: "CS_SYNERGY",
+      extraAdvance: 15,
+      instantFirstTurn: true,
+    },
+  },
+  ENG: {
+    name: "Mechanist Set",
+    major: "ENG",
+    theme: "Heavy Hydraulics & Metal Fatigue",
+    threePieceDesc:
+      "Heavy Machinery: Shield generation increased by +50%, and all attacks ignore 50% of enemy defense",
+    threePiece: {
+      type: "ENG_SYNERGY",
+      shieldSynthesis: 0.5,
+      armorPenetration: 0.5,
+    },
+  },
+  ACCT: {
+    name: "Auditor Set",
+    major: "ACCT",
+    theme: "Forensic Accounting & Double-Entry Ledger",
+    threePieceDesc:
+      "Compounding Balance: Unbroken answer streaks multiply all final damage by 1.5x",
+    threePiece: {
+      type: "ACCT_SYNERGY",
+      streakMultiplier: 1.5,
+    },
+  },
+  PHYS: {
+    name: "Quantum Core Set",
+    major: "PHYS",
+    theme: "Relativistic Spacetime & Singularities",
+    threePieceDesc:
+      "Relativistic Superposition: Fast Solves grant +30% Quantum burst damage and 25% Action Value warp",
+    threePiece: {
+      type: "PHYS_SYNERGY",
+      burstDmg: 0.3,
+      avWarp: 25,
+    },
+  },
+  MED: {
+    name: "Bio-Catalyst Set",
+    major: "MED",
+    theme: "Cellular Homeostasis & Tissue Repair",
+    threePieceDesc:
+      "Homeostatic Equilibrium: Overhealing converts directly into permanent Shield up to 30; status effect durations on player are halved",
+    threePiece: {
+      type: "MED_SYNERGY",
+      overhealShield: 30,
+      halveDebuffDur: true,
     },
   },
   ARCH: {
     name: "Master Architect Set",
+    major: "ARCH",
     theme: "Geometric Drafting & Proportions",
     threePieceDesc:
       "Golden Section: Blueprint Collapse triggers an immediate secondary harmonic shockwave for 20 true damage",
@@ -970,6 +1469,7 @@ const PERK_SETS = {
   },
   PHIL: {
     name: "Dialectician Set",
+    major: "PHIL",
     theme: "Classical Epistemology & Logic",
     threePieceDesc:
       "Aporia: Doubt delay increased to +25 AV, and enemy blunders freeze skill charge for 1 turn",
@@ -977,6 +1477,101 @@ const PERK_SETS = {
       type: "PHIL_SYNERGY",
       doubtBonusAv: 10,
       freezeSkillOnBlunder: true,
+    },
+  },
+  CIVIL: {
+    name: "Structural Engineer Set",
+    major: "CIVIL",
+    theme: "Heavy Construction & Load-Bearing",
+    threePieceDesc:
+      "Reinforced Girders: Shield cap increased by +50%, and physical melee attacks break 100% of enemy shield on hit",
+    threePiece: {
+      type: "CIVIL_SYNERGY",
+      shieldCapBoost: 0.5,
+      shatterShield: true,
+    },
+  },
+  CRIM: {
+    name: "Subjugator Set",
+    major: "CRIM",
+    theme: "Forensic Apprehension & Detention",
+    threePieceDesc:
+      "Subjugation Protocol: Target is permanently handcuffed, suffering -20 Speed and -25% attack damage",
+    threePiece: {
+      type: "CRIM_SYNERGY",
+      enemySpdDebuff: 20,
+      enemyAtkDebuff: 0.25,
+    },
+  },
+  KINES: {
+    name: "Slugger Set",
+    major: "KINES",
+    theme: "Kinetic Force & Athletic Conditioning",
+    threePieceDesc:
+      "Peak Conditioning: Blunders do not reset Kinetic Momentum stacks, and player base Speed is increased by +25",
+    threePiece: {
+      type: "KINES_SYNERGY",
+      preserveMomentum: true,
+      bonusSpd: 25,
+    },
+  },
+  CHEF: {
+    name: "Line Cook Set",
+    major: "CHEF",
+    theme: "Culinary Pyrotechnics & Skillet Mastery",
+    threePieceDesc:
+      "Master Chef Line: Every physical strike restores 6 HP to player and ignites target for 14 Burn damage",
+    threePiece: {
+      type: "CHEF_SYNERGY",
+      healOnHit: 6,
+      burnOnHit: 14,
+    },
+  },
+  ARCHAE: {
+    name: "Excavator Set",
+    major: "ARCHAE",
+    theme: "Paleontological Ruin Discovery",
+    threePieceDesc:
+      "Excavation Mastery: Deals +50% bonus damage against bosses and permanently reveals upcoming enemy intents",
+    threePiece: {
+      type: "ARCHAE_SYNERGY",
+      bossDmgBoost: 0.5,
+      revealIntents: true,
+    },
+  },
+  FINE_ARTS: {
+    name: "Sculptor Set",
+    major: "FINE_ARTS",
+    theme: "Stone Fracture & Monumental Masonry",
+    threePieceDesc:
+      "Living Sculpture: Incoming damage is capped at a maximum of 20 per hit, and attacks shatter enemy shields",
+    threePiece: {
+      type: "FINE_ARTS_SYNERGY",
+      damageCap: 20,
+      shatterShield: true,
+    },
+  },
+  DENT: {
+    name: "Orthodontist Set",
+    major: "DENT",
+    theme: "Surgical Extraction & High-Torque Tools",
+    threePieceDesc:
+      "Root Canal Agony: All player physical attacks completely bypass shields, dealing direct true damage to HP",
+    threePiece: {
+      type: "DENT_SYNERGY",
+      alwaysTrueDamage: true,
+    },
+  },
+  AGRI: {
+    name: "Harvester Set",
+    major: "AGRI",
+    theme: "Agronomy & Timber Felling",
+    threePieceDesc:
+      "Reap and Sow: Heavy hits or enemy defeats permanently grant the player +2 Attack and +15 Maximum HP",
+    threePiece: {
+      type: "AGRI_SYNERGY",
+      statGrowthAtk: 2,
+      statGrowthHp: 15,
     },
   },
 };
@@ -1051,11 +1646,19 @@ class PerkDraftingManager {
     floorNumber = 1,
     isBoss = false,
     isEndless = false,
+    playerMajor = null,
   ) {
     const ownedSetCounts = this.getSetCounts(ownedPerkIds);
     let allPerks = Object.values(PERKS_CATALOG).filter(
       (p) => !ownedPerkIds.includes(p.id),
     );
+
+    if (playerMajor) {
+      allPerks = allPerks.filter((p) => {
+        if (!p.set) return true;
+        return p.set === playerMajor;
+      });
+    }
 
     if (isEndless || floorNumber > 20) {
       allPerks = allPerks.filter((p) => {
@@ -1170,6 +1773,7 @@ class PerkDraftingManager {
     ownedPerkIds = [],
     seenPerkIds = [],
     isEndless = false,
+    playerMajor = null,
   ) {
     const ownedSetCounts = this.getSetCounts(ownedPerkIds);
     const seenSet = new Set(seenPerkIds || []);
@@ -1183,6 +1787,12 @@ class PerkDraftingManager {
     let pool = Object.values(PERKS_CATALOG).filter(
       (p) => !ownedPerkIds.includes(p.id),
     );
+    if (playerMajor) {
+      pool = pool.filter((p) => {
+        if (!p.set) return true;
+        return p.set === playerMajor;
+      });
+    }
     if (isEndless) {
       pool = pool.filter((p) => {
         if (!p.set) return true;

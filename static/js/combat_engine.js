@@ -55,7 +55,8 @@ class CombatEngine {
     this.onPlayerBlunder = options.onPlayerBlunder || (() => {});
     this.onEnemyReaction = options.onEnemyReaction || (() => {});
     this.onEnemyDefeatAnimation = options.onEnemyDefeatAnimation || (() => {});
-    this.onPlayerDefeatAnimation = options.onPlayerDefeatAnimation || (() => {});
+    this.onPlayerDefeatAnimation =
+      options.onPlayerDefeatAnimation || (() => {});
     this.onRoundTransition = options.onRoundTransition || ((cb) => cb());
     this.onRelicAcquired = options.onRelicAcquired || ((relic, done) => done());
     this.onGraduatePrompt =
@@ -99,6 +100,7 @@ class CombatEngine {
   initPlayerMajor(majorKey) {
     this.major = majorKey || "CRAMMER";
     this.player.major = this.major;
+    this.player.isMelee = false;
     if (majorKey === "CS") {
       this.player.maxHp = 90;
       this.player.hp = 90;
@@ -124,12 +126,6 @@ class CombatEngine {
       this.player.hp = 110;
       this.player.atk = 14;
       this.player.spd = 96;
-    } else if (majorKey === "CIVIL") {
-      this.player.maxHp = 120;
-      this.player.hp = 120;
-      this.player.atk = 14;
-      this.player.spd = 90;
-      this.player.isMelee = true;
     } else if (majorKey === "ARCH") {
       this.player.maxHp = 95;
       this.player.hp = 95;
@@ -141,6 +137,55 @@ class CombatEngine {
       this.player.hp = 85;
       this.player.atk = 13;
       this.player.spd = 115;
+    } else if (majorKey === "CIVIL") {
+      this.player.maxHp = 120;
+      this.player.hp = 120;
+      this.player.atk = 14;
+      this.player.spd = 90;
+      this.player.isMelee = true;
+    } else if (majorKey === "CRIM") {
+      this.player.maxHp = 105;
+      this.player.hp = 105;
+      this.player.atk = 15;
+      this.player.spd = 100;
+      this.player.isMelee = true;
+    } else if (majorKey === "KINES") {
+      this.player.maxHp = 100;
+      this.player.hp = 100;
+      this.player.atk = 16;
+      this.player.spd = 108;
+      this.player.isMelee = true;
+      this.player.kineticMomentumStacks = 0;
+    } else if (majorKey === "CHEF") {
+      this.player.maxHp = 115;
+      this.player.hp = 115;
+      this.player.atk = 14;
+      this.player.spd = 95;
+      this.player.isMelee = true;
+    } else if (majorKey === "ARCHAE") {
+      this.player.maxHp = 95;
+      this.player.hp = 95;
+      this.player.atk = 17;
+      this.player.spd = 102;
+      this.player.isMelee = true;
+    } else if (majorKey === "FINE_ARTS") {
+      this.player.maxHp = 110;
+      this.player.hp = 110;
+      this.player.atk = 15;
+      this.player.spd = 92;
+      this.player.isMelee = true;
+    } else if (majorKey === "DENT") {
+      this.player.maxHp = 90;
+      this.player.hp = 90;
+      this.player.atk = 18;
+      this.player.spd = 104;
+      this.player.isMelee = true;
+    } else if (majorKey === "AGRI") {
+      this.player.maxHp = 115;
+      this.player.hp = 115;
+      this.player.atk = 15;
+      this.player.spd = 94;
+      this.player.isMelee = true;
     } else {
       this.player.maxHp = 100;
       this.player.hp = 100;
@@ -430,21 +475,23 @@ class CombatEngine {
 
     if (this.enemy) {
       let baseRate = 0.05;
-      let baseCap = 0.30;
-      let maxCap = 0.50;
+      let baseCap = 0.3;
+      let maxCap = 0.5;
       if (this.enemy.isBoss) {
         baseRate = 0.01;
         baseCap = 0.15;
-        maxCap = 0.30;
+        maxCap = 0.3;
       } else if (this.enemy.isMiniBoss) {
         baseRate = 0.02;
         baseCap = 0.25;
-        maxCap = 0.40;
+        maxCap = 0.4;
       }
       let capBonus = 0;
       setBonuses.forEach((b) => {
-        if (b.bonus.type === "INTIMIDATION_2PC") capBonus += b.bonus.capBonus || 0.1;
-        if (b.bonus.type === "INTIMIDATION_3PC") capBonus += b.bonus.capBonus || 0.2;
+        if (b.bonus.type === "INTIMIDATION_2PC")
+          capBonus += b.bonus.capBonus || 0.1;
+        if (b.bonus.type === "INTIMIDATION_3PC")
+          capBonus += b.bonus.capBonus || 0.2;
       });
       const effectiveCap = Math.min(maxCap, baseCap + capBonus);
       const maxPressure = Math.max(0, effectiveCap - baseRate);
@@ -458,9 +505,14 @@ class CombatEngine {
         pressureMult = 2.0;
       }
 
-      if (isSpike && setBonuses.some((b) => b.bonus.type === "INTIMIDATION_3PC")) {
+      if (
+        isSpike &&
+        setBonuses.some((b) => b.bonus.type === "INTIMIDATION_3PC")
+      ) {
         this.enemy.blunderPressure = maxPressure;
-        this.log("Total Intimidation: Red solve instantly maximized enemy blunder pressure!");
+        this.log(
+          "Total Intimidation: Red solve instantly maximized enemy blunder pressure!",
+        );
       } else {
         this.enemy.blunderPressure = Math.min(
           maxPressure,
@@ -532,14 +584,15 @@ class CombatEngine {
     }
 
     const isEnemySleeping =
-      this.enemy &&
-      (this.enemy.statuses || []).some((s) => s.type === "SLEEP");
+      this.enemy && (this.enemy.statuses || []).some((s) => s.type === "SLEEP");
     if (
       isEnemySleeping &&
       setBonuses.some((b) => b.bonus.type === "ANESTHESIOLOGIST_3PC")
     ) {
       finalDamage = Math.round(finalDamage * 2.0);
-      this.log("Deep REM Hypnosis: Waking strike dealt a 2.0x Critical Strike!");
+      this.log(
+        "Deep REM Hypnosis: Waking strike dealt a 2.0x Critical Strike!",
+      );
     }
 
     if (
@@ -575,7 +628,9 @@ class CombatEngine {
       this.healPlayer(8);
       this.applyActionAdvance(this.player, 5);
       this.applyActionDelay(this.enemy, 5);
-      this.log("Sedative Feedback: Restored 8 HP and stole 5 AV from Weakened target!");
+      this.log(
+        "Sedative Feedback: Restored 8 HP and stole 5 AV from Weakened target!",
+      );
     }
 
     const totalTime =
@@ -662,6 +717,60 @@ class CombatEngine {
       }
     }
 
+    if (this.player.major === "CRIM") {
+      if (this.enemy && this.enemy.currentIntent && this.enemy.currentIntent.type && this.enemy.currentIntent.type.includes("ATTACK")) {
+        const crimInterception = this.hasPerk("crim_miranda_verdict") ? 2.5 : 1.25;
+        finalDamage = Math.round(finalDamage * crimInterception);
+        this.log(`Caught Red-Handed: Intercepted enemy attack charge with ${crimInterception}x damage!`);
+      }
+    }
+
+    if (this.player.major === "KINES") {
+      this.player.kineticMomentumStacks = Math.min(5, (this.player.kineticMomentumStacks || 0) + 1);
+      const atkPerStack = this.hasPerk("kines_grip_tape_bat") ? 4 : 2;
+      finalDamage += this.player.kineticMomentumStacks * atkPerStack;
+      this.log(`Kinetic Momentum: Stack ${this.player.kineticMomentumStacks}/5 (+${this.player.kineticMomentumStacks * atkPerStack} DMG, +${this.player.kineticMomentumStacks * 3} SPD).`);
+      if (this.player.kineticMomentumStacks >= 5 && this.hasPerk("kines_grand_slam_strike")) {
+        finalDamage = Math.round(finalDamage * 3.0);
+        this.player.kineticMomentumStacks = 0;
+        this.log("Grand Slam Strike: Max Momentum unleashed a 3.0x catastrophic blow!");
+      }
+    }
+
+    if (this.player.major === "CHEF") {
+      const shredAmount = this.hasPerk("chef_seasoned_skillet") ? 8 : 4;
+      if (this.enemy && this.enemy.shield > 0) {
+        const shredded = Math.min(this.enemy.shield, shredAmount);
+        this.enemy.shield -= shredded;
+        this.log(`Tenderize: Skillet smash stripped ${shredded} enemy shield!`);
+      }
+      if (this.enemy && this.enemy.statuses && this.enemy.statuses.some(s => s.type === "BURN") && this.hasPerk("chef_whetstone_cleaver")) {
+        finalDamage = Math.round(finalDamage * 1.4);
+        this.log("Whetstone Cleaver: Searing strike dealt +40% bonus damage against burning target!");
+      }
+    }
+
+    if (this.player.major === "ARCHAE") {
+      if (this.enemy && (this.enemy.isBoss || this.enemy.isMiniBoss)) {
+        const bossBonus = this.hasPerk("archae_carbon_excavator") ? 0.35 : 0.20;
+        finalDamage = Math.round(finalDamage * (1 + bossBonus));
+        this.log(`Carbon Dating: Heavy excavation strike dealt +${Math.round(bossBonus * 100)}% bonus damage against boss!`);
+      }
+    }
+
+    if (this.player.major === "FINE_ARTS") {
+      if (this.hasPerk("finearts_diamond_chisel") && this.enemy) {
+        this.applyStatus(this.enemy, { type: "VULNERABLE", value: 0.1, duration: 3 });
+      }
+    }
+
+    if (this.player.major === "AGRI") {
+      this.player.maxHp += 2;
+      this.player.hp = Math.min(this.player.maxHp, this.player.hp + 2);
+      this.player.shield = (this.player.shield || 0) + 2;
+      this.log("Reap and Sow: Heavy timber strike reinforced +2 Max HP and +2 Shield.");
+    }
+
     if (this.player.major === "CIVIL") {
       let shieldGain = 3;
       if (this.hasRelic("relic_babbage_difference_engine")) shieldGain += 3;
@@ -669,7 +778,9 @@ class CombatEngine {
       this.log(`Structural Integrity: Reinforced +${shieldGain} Shield.`);
     } else if (this.hasRelic("relic_babbage_difference_engine")) {
       this.player.shield = (this.player.shield || 0) + 3;
-      this.log("Babbage's Difference Engine: Clockwork calculation reinforced +3 Shield.");
+      this.log(
+        "Babbage's Difference Engine: Clockwork calculation reinforced +3 Shield.",
+      );
     }
 
     let isBlueprintCollapse = false;
@@ -678,20 +789,26 @@ class CombatEngine {
       if (this.player.perspectiveStacks >= 3) {
         isBlueprintCollapse = true;
         this.player.perspectiveStacks = 0;
-        this.log("Blueprint Collapse: Perspective fulfilled! Attack will strike as true damage.");
+        this.log(
+          "Blueprint Collapse: Perspective fulfilled! Attack will strike as true damage.",
+        );
       }
     }
 
     if (this.hasRelic("relic_newton_gravitational_core")) {
       this.applyActionDelay(this.enemy, 12);
-      this.log("Newton's Gravitational Core: Universal drag delayed enemy by +12 AV.");
+      this.log(
+        "Newton's Gravitational Core: Universal drag delayed enemy by +12 AV.",
+      );
     }
 
     if (this.hasRelic("relic_tesla_resonant_coil")) {
       this.player.teslaSolveCount = (this.player.teslaSolveCount || 0) + 1;
       if (this.player.teslaSolveCount % 2 === 0) {
         this.enemy.hp = Math.max(0, this.enemy.hp - 16);
-        this.log("Tesla's Resonant Coil: High-frequency induction discharged 16 true damage!");
+        this.log(
+          "Tesla's Resonant Coil: High-frequency induction discharged 16 true damage!",
+        );
         this.onDamageText(16, true, "enemy");
       }
     }
@@ -722,7 +839,9 @@ class CombatEngine {
       }
       if (this.player.major === "CIVIL") {
         this.player.reinforcedConcreteBuff = true;
-        this.log("Reinforced Concrete: 50% of incoming damage on next hit will convert to Shield.");
+        this.log(
+          "Reinforced Concrete: 50% of incoming damage on next hit will convert to Shield.",
+        );
       }
       if (this.player.major === "ARCH") {
         this.applyActionAdvance(this.player, 15);
@@ -731,6 +850,57 @@ class CombatEngine {
       if (this.player.major === "PHIL") {
         this.applyActionDelay(this.enemy, 15);
         this.log("Socratic Doubt: Cognitive dilemma delayed enemy by +15 AV.");
+      }
+      if (this.player.major === "CRIM") {
+        this.applyActionDelay(this.enemy, 10);
+        this.applyStatus(this.enemy, { type: "WEAK", value: 0.25, duration: 2 });
+        this.log("Subdue and Detain: Target handcuffed! Delayed by +10 AV and weakened by -25% attack damage.");
+      }
+      if (this.player.major === "KINES") {
+        const avKnockback = this.hasPerk("kines_composite_slugger") ? 30 : 20;
+        this.applyActionDelay(this.enemy, avKnockback);
+        this.log(`Out of the Park: Home-run swing knocked enemy back +${avKnockback} AV!`);
+      }
+      if (this.player.major === "CHEF") {
+        this.applyStatus(this.enemy, { type: "BURN", value: 8, duration: 2 });
+        this.healPlayer(6);
+        this.log("Flambe Sizzle: Cleaver ignited target with Burn and restored 6 HP!");
+      }
+      if (this.player.major === "ARCHAE") {
+        const unearthChance = this.hasPerk("archae_ancient_relic_vault") ? 1.0 : 0.40;
+        if (Math.random() < unearthChance) {
+          const relicShield = this.hasPerk("archae_ancient_relic_vault") ? 16 : 12;
+          this.player.shield = (this.player.shield || 0) + relicShield;
+          this.applyActionAdvance(this.player, 15);
+          this.log(`Relic Unearth: Unearthed an ancient artifact granting +${relicShield} Shield and 15 AV advance!`);
+        }
+      }
+      if (this.player.major === "FINE_ARTS") {
+        if (this.enemy && this.enemy.shield > 0) {
+          this.enemy.shield = 0;
+          this.log("Masterpiece Fracture: Chisel strike completely shattered 100% of enemy shield!");
+        }
+        finalDamage = Math.round(finalDamage * 1.15);
+        if (this.hasPerk("finearts_magnum_opus")) {
+          finalDamage += 45;
+          this.player.shield = (this.player.shield || 0) + 25;
+          this.log("Magnum Opus: Monumental statuary dealt 45 true damage and forged +25 Shield!");
+        }
+      }
+      if (this.player.major === "DENT") {
+        isBlueprintCollapse = true;
+        const slowVal = this.hasPerk("dent_novocaine_mist") ? 25 : 15;
+        this.applyStatus(this.enemy, { type: "SLOW", value: slowVal, duration: 2 });
+        this.log(`Root Canal: Point-blank extraction dealt direct HP damage and numbed enemy (-${slowVal} Speed for 2 turns)!`);
+      }
+      if (this.player.major === "AGRI") {
+        finalDamage = Math.round(finalDamage * 1.3);
+        this.applyStatus(this.enemy, { type: "BLEED", value: 8, duration: 2 });
+        if (this.hasPerk("agri_bumper_harvest")) {
+          finalDamage += 40;
+          this.applyActionDelay(this.enemy, 20);
+        }
+        this.log("Timber Cleave: Felled target for heavy cleave and inflicted Bleed!");
       }
 
       if (this.hasPerk("overclock_core")) {
@@ -810,12 +980,14 @@ class CombatEngine {
         this.log(`Corrosive Residue: Inflicted Poison on ${this.enemy.name}!`);
       }
 
-      const phlebo2pc = setBonuses.some((b) => b.bonus.type === "PHLEBOTOMIST_2PC");
+      const phlebo2pc = setBonuses.some(
+        (b) => b.bonus.type === "PHLEBOTOMIST_2PC",
+      );
       const phleboArterial = this.hasPerk("phlebotomy_arterial");
       const phleboTourniquet = this.hasPerk("phlebotomy_tourniquet");
       const shouldBleed =
         (evalResult.isFastSolve && phlebo2pc) ||
-        (phleboArterial && Math.random() < 0.20) ||
+        (phleboArterial && Math.random() < 0.2) ||
         (evalResult.isFastSolve && phleboTourniquet && Math.random() < 0.15);
 
       if (shouldBleed) {
@@ -833,15 +1005,19 @@ class CombatEngine {
           if (st.type === "BLEED") st.duration = 3;
         });
         this.player.shield += 8;
-        this.log("Arterial Clamp: Refreshed Bleed durations and restored 8 Shield!");
+        this.log(
+          "Arterial Clamp: Refreshed Bleed durations and restored 8 Shield!",
+        );
       }
 
-      const thermo2pc = setBonuses.some((b) => b.bonus.type === "THERMODYNAMICIST_2PC");
+      const thermo2pc = setBonuses.some(
+        (b) => b.bonus.type === "THERMODYNAMICIST_2PC",
+      );
       const thermoPlasma = this.hasPerk("thermo_plasma");
       const thermoConvection = this.hasPerk("thermo_convection");
       const shouldBurn =
         (this.player.combo >= 2 && thermo2pc) ||
-        (thermoPlasma && Math.random() < 0.20) ||
+        (thermoPlasma && Math.random() < 0.2) ||
         (evalResult.isFastSolve && thermoConvection && Math.random() < 0.15);
 
       if (shouldBurn) {
@@ -850,7 +1026,8 @@ class CombatEngine {
         );
         if (
           hadBurn &&
-          (thermoPlasma || setBonuses.some((b) => b.bonus.type === "THERMODYNAMICIST_3PC"))
+          (thermoPlasma ||
+            setBonuses.some((b) => b.bonus.type === "THERMODYNAMICIST_3PC"))
         ) {
           this.triggerBurnDetonation(this.enemy);
         }
@@ -884,12 +1061,14 @@ class CombatEngine {
           );
         }
 
-        if (this.hasPerk("anesthesia_general") && Math.random() < 0.20) {
+        if (this.hasPerk("anesthesia_general") && Math.random() < 0.2) {
           this.applyStatus(this.enemy, {
             type: "SLEEP",
             duration: 1,
           });
-          this.log(`General Anesthesia: Inflicted Sleep on ${this.enemy.name}!`);
+          this.log(
+            `General Anesthesia: Inflicted Sleep on ${this.enemy.name}!`,
+          );
         }
       }
 
@@ -1015,18 +1194,33 @@ class CombatEngine {
 
     if (isBlueprintCollapse) {
       this.enemy.hp = Math.max(0, this.enemy.hp - finalDamage);
-      this.log(`Blueprint Collapse: Pierced through shield dealing ${finalDamage} direct true damage!`);
-      const archSynergy = setBonuses.find((b) => b.bonus.type === "ARCH_SYNERGY");
+      this.log(
+        `Blueprint Collapse: Pierced through shield dealing ${finalDamage} direct true damage!`,
+      );
+      const archSynergy = setBonuses.find(
+        (b) => b.bonus.type === "ARCH_SYNERGY",
+      );
       if (archSynergy) {
         this.enemy.hp = Math.max(0, this.enemy.hp - 20);
-        this.log("Golden Section: Harmonic shockwave dealt 20 secondary true damage!");
+        this.log(
+          "Golden Section: Harmonic shockwave dealt 20 secondary true damage!",
+        );
         this.onDamageText(20, true, "enemy");
       }
     } else {
-      const civilSynergy = setBonuses.find((b) => b.bonus.type === "CIVIL_SYNERGY");
-      if (civilSynergy && civilSynergy.bonus.shatterShield && this.player.isMelee && this.enemy.shield > 0) {
+      const civilSynergy = setBonuses.find(
+        (b) => b.bonus.type === "CIVIL_SYNERGY",
+      );
+      if (
+        civilSynergy &&
+        civilSynergy.bonus.shatterShield &&
+        this.player.isMelee &&
+        this.enemy.shield > 0
+      ) {
         this.enemy.shield = 0;
-        this.log("Reinforced Girders: Heavy hammer smash shattered 100% of enemy shield!");
+        this.log(
+          "Reinforced Girders: Heavy hammer smash shattered 100% of enemy shield!",
+        );
       }
       this.applyDamageTo(this.enemy, finalDamage);
     }
@@ -1073,23 +1267,32 @@ class CombatEngine {
     const isDangerZone = rem <= totalTime * 0.25;
     let selfDamage = 0;
 
-    if (this.hasRelic("relic_turing_halting_oracle") && !this.player.turingNegatedThisRound) {
+    if (
+      this.hasRelic("relic_turing_halting_oracle") &&
+      !this.player.turingNegatedThisRound
+    ) {
       this.player.turingNegatedThisRound = true;
-      this.log("Turing's Halting Oracle: Decidability safeguard triggered! Blunder negated with 0 damage.");
+      this.log(
+        "Turing's Halting Oracle: Decidability safeguard triggered! Blunder negated with 0 damage.",
+      );
       this.onDamageText("NEGATED", false, "player");
       this.onPlayerBlunder({
         reason: "WRONG",
         isDangerZone: false,
         selfDamage: 0,
-        correctAnswer: this.currentProblem ? this.currentProblem.correctAnswer : null,
-        prompt: (this.currentProblem && this.currentProblem.prompt) || "question",
+        correctAnswer: this.currentProblem
+          ? this.currentProblem.correctAnswer
+          : null,
+        prompt:
+          (this.currentProblem && this.currentProblem.prompt) || "question",
         rawInput: evalResult ? evalResult.rawInput : null,
       });
       const baseInterval = this.calculateBaseAv(this.player.spd);
       this.player.currentAv += baseInterval;
       this.playerActionCount++;
       const pacing = this.animationPacing || "full";
-      const postTurnDelay = pacing === "off" ? 0 : pacing === "reduced" ? 200 : 500;
+      const postTurnDelay =
+        pacing === "off" ? 0 : pacing === "reduced" ? 200 : 500;
       if (this.isSync || postTurnDelay === 0) {
         this.finishPlayerTurn();
       } else {
@@ -1132,6 +1335,12 @@ class CombatEngine {
 
     this.player.combo = 0;
     this.player.agi = 0;
+    if (this.player.major === "KINES") {
+      const kinesSynergy = (typeof PerkDraftingManager !== "undefined" ? PerkDraftingManager.getActiveSetBonuses(this.player.ownedPerks) : []).some(b => b.bonus.type === "KINES_SYNERGY");
+      if (!kinesSynergy) {
+        this.player.kineticMomentumStacks = 0;
+      }
+    }
 
     if (this.hasPerk("legendary_euler") && !this.eulerUsed) {
       this.eulerUsed = true;
@@ -1174,22 +1383,31 @@ class CombatEngine {
     }
 
     let selfDamage = 10;
-    if (this.hasRelic("relic_turing_halting_oracle") && !this.player.turingNegatedThisRound) {
+    if (
+      this.hasRelic("relic_turing_halting_oracle") &&
+      !this.player.turingNegatedThisRound
+    ) {
       this.player.turingNegatedThisRound = true;
-      this.log("Turing's Halting Oracle: Decidability safeguard triggered! Timeout negated with 0 damage.");
+      this.log(
+        "Turing's Halting Oracle: Decidability safeguard triggered! Timeout negated with 0 damage.",
+      );
       this.onDamageText("NEGATED", false, "player");
       this.onPlayerBlunder({
         reason: "TIMEOUT",
         isDangerZone: false,
         selfDamage: 0,
-        correctAnswer: this.currentProblem ? this.currentProblem.correctAnswer : null,
-        prompt: (this.currentProblem && this.currentProblem.prompt) || "question",
+        correctAnswer: this.currentProblem
+          ? this.currentProblem.correctAnswer
+          : null,
+        prompt:
+          (this.currentProblem && this.currentProblem.prompt) || "question",
       });
       const baseInterval = this.calculateBaseAv(this.player.spd);
       this.player.currentAv += baseInterval;
       this.playerActionCount++;
       const pacing = this.animationPacing || "full";
-      const postTurnDelay = pacing === "off" ? 0 : pacing === "reduced" ? 200 : 500;
+      const postTurnDelay =
+        pacing === "off" ? 0 : pacing === "reduced" ? 200 : 500;
       if (this.isSync || postTurnDelay === 0) {
         this.finishPlayerTurn();
       } else {
@@ -1225,6 +1443,12 @@ class CombatEngine {
 
     this.player.combo = 0;
     this.player.agi = 0;
+    if (this.player.major === "KINES") {
+      const kinesSynergy = (typeof PerkDraftingManager !== "undefined" ? PerkDraftingManager.getActiveSetBonuses(this.player.ownedPerks) : []).some(b => b.bonus.type === "KINES_SYNERGY");
+      if (!kinesSynergy) {
+        this.player.kineticMomentumStacks = 0;
+      }
+    }
 
     const baseInterval = this.calculateBaseAv(this.player.spd);
     this.player.currentAv += baseInterval;
@@ -1289,9 +1513,7 @@ class CombatEngine {
       return;
     }
 
-    const bleedSt = (this.enemy.statuses || []).find(
-      (s) => s.type === "BLEED",
-    );
+    const bleedSt = (this.enemy.statuses || []).find((s) => s.type === "BLEED");
     if (bleedSt && bleedSt.ruptureVal) {
       this.applyDamageTo(this.enemy, bleedSt.ruptureVal);
       this.log(
@@ -1432,20 +1654,20 @@ class CombatEngine {
 
   generateEnemyEquationSpell() {
     let baseRate = 0.05;
-    let baseCap = 0.30;
-    let maxCap = 0.50;
+    let baseCap = 0.3;
+    let maxCap = 0.5;
 
     if (this.enemy.isBoss) {
       baseRate = 0.01;
       baseCap = 0.15;
-      maxCap = 0.30;
+      maxCap = 0.3;
       if (this.hasPerk("intimidation_prestige")) {
         baseRate += 0.08;
       }
     } else if (this.enemy.isMiniBoss) {
       baseRate = 0.02;
       baseCap = 0.25;
-      maxCap = 0.40;
+      maxCap = 0.4;
       if (this.hasPerk("intimidation_presence")) {
         baseRate += 0.1;
       }
@@ -1632,10 +1854,7 @@ class CombatEngine {
       equationStr = isBlunder
         ? blunders[Math.floor(Math.random() * blunders.length)]
         : solves[Math.floor(Math.random() * solves.length)];
-    } else if (
-      enemyId === "boss_pythagoras" ||
-      enemyId === "pop_quiz_terror"
-    ) {
+    } else if (enemyId === "boss_pythagoras" || enemyId === "pop_quiz_terror") {
       const solves = [
         "3² + 4² = 5² ⇒ 9 + 16 = 25! Triangle harmonic resolved!",
         "a² + b² = c² ⇒ 5² + 12² = 13²! Pythagorean perfection!",
@@ -1890,7 +2109,9 @@ class CombatEngine {
       this.hasPerk("thermo_convection")
     ) {
       rawDamage = Math.max(1, Math.round(rawDamage * 0.8));
-      this.log(`${this.enemy.name}'s attack power is dampened by -20% from Adiabatic Expansion!`);
+      this.log(
+        `${this.enemy.name}'s attack power is dampened by -20% from Adiabatic Expansion!`,
+      );
     }
 
     let dodgeRate = this.player.agi * 0.06;
@@ -1974,9 +2195,14 @@ class CombatEngine {
       this.player.reinforcedConcreteBuff = false;
       const convertedShield = Math.round(amount * 0.5);
       this.player.shield = (this.player.shield || 0) + convertedShield;
-      this.log(`Reinforced Concrete: Converted 50% incoming damage (${convertedShield}) into temporary Shield!`);
+      this.log(
+        `Reinforced Concrete: Converted 50% incoming damage (${convertedShield}) into temporary Shield!`,
+      );
     }
-    if (target === this.player && this.hasRelic("relic_lovelace_analytical_loom")) {
+    if (
+      target === this.player &&
+      this.hasRelic("relic_lovelace_analytical_loom")
+    ) {
       this.player.shield = (this.player.shield || 0) + 4;
       this.log("Lovelace's Analytical Loom: Wove +4 Shield upon impact.");
     }
@@ -2107,7 +2333,9 @@ class CombatEngine {
         return;
       }
     } else if (statusObj.type === "POISON") {
-      const poisonCount = target.statuses.filter((s) => s.type === "POISON").length;
+      const poisonCount = target.statuses.filter(
+        (s) => s.type === "POISON",
+      ).length;
       if (poisonCount >= 5) {
         return;
       }
@@ -2120,7 +2348,11 @@ class CombatEngine {
     const dmg = Math.min(40, 35);
     this.applyDamageTo(target, dmg);
     this.applyActionDelay(target, 20);
-    this.log("Thermal Runaway: Burn detonated for " + dmg + " damage and delayed target by +20 AV!");
+    this.log(
+      "Thermal Runaway: Burn detonated for " +
+        dmg +
+        " damage and delayed target by +20 AV!",
+    );
     this.onDamageText(dmg, true, target === this.player ? "player" : "enemy");
   }
 
@@ -2128,7 +2360,9 @@ class CombatEngine {
     if (!target || !target.statuses) return;
     const isTargetEnemy = target === this.enemy;
     const setBonuses =
-      typeof PerkDraftingManager !== "undefined" && this.player && this.player.ownedPerks
+      typeof PerkDraftingManager !== "undefined" &&
+      this.player &&
+      this.player.ownedPerks
         ? PerkDraftingManager.getActiveSetBonuses(this.player.ownedPerks)
         : [];
     const remaining = [];
@@ -2147,7 +2381,9 @@ class CombatEngine {
           if (this.hasPerk("phlebotomy_arterial")) {
             dmg = Math.round(dmg * 1.4);
           }
-          const phlebo3pc = setBonuses.find((b) => b.bonus.type === "PHLEBOTOMIST_3PC");
+          const phlebo3pc = setBonuses.find(
+            (b) => b.bonus.type === "PHLEBOTOMIST_3PC",
+          );
           if (phlebo3pc) {
             const scaling = 1 + (this.player.combo || 0) * 0.15;
             dmg = Math.round(dmg * scaling);
@@ -2166,7 +2402,9 @@ class CombatEngine {
         if (st.shieldMelt && target.shield > 0) {
           const melted = Math.min(target.shield, st.shieldMelt);
           target.shield -= melted;
-          this.log(`Thermal Convection: Melted ${melted} of ${targetName}'s shield!`);
+          this.log(
+            `Thermal Convection: Melted ${melted} of ${targetName}'s shield!`,
+          );
         }
         this.log(`${targetName} took ${dmg} Burn damage.`);
         st.duration -= 1;
@@ -2423,6 +2661,7 @@ class CombatEngine {
               this.round,
               this.enemy.isBoss,
               isEndless,
+              this.player.major,
             )
           : [];
 
@@ -2474,11 +2713,15 @@ class CombatEngine {
           this.onGraduatePrompt({ round: 20 }, (choice) => {
             if (choice === "GRADUATE") {
               this.state = "GRADUATED";
-              this.log("Degree Conferred: Graduated with highest academic honors!");
+              this.log(
+                "Degree Conferred: Graduated with highest academic honors!",
+              );
               this.notifyState();
             } else {
               this.isEndlessMode = true;
-              this.log("Academic Convocation: Commencing Graduate Studies gauntlet!");
+              this.log(
+                "Academic Convocation: Commencing Graduate Studies gauntlet!",
+              );
               proceedToDraft();
             }
           });
@@ -2603,7 +2846,12 @@ class CombatEngine {
           ? require("./data/enemy_dialogue_catalog.js")
           : null;
 
-    if (catalog && catalog.player && catalog.player.defeat && catalog.player.defeat.length > 0) {
+    if (
+      catalog &&
+      catalog.player &&
+      catalog.player.defeat &&
+      catalog.player.defeat.length > 0
+    ) {
       const pool = catalog.player.defeat;
       defeatQuote = pool[Math.floor(Math.random() * pool.length)];
     }
@@ -2622,7 +2870,11 @@ class CombatEngine {
       ) {
         const vPool = catalog.bosses[enemyId].victory;
         enemyVictoryQuote = vPool[Math.floor(Math.random() * vPool.length)];
-      } else if (catalog.generic && catalog.generic.victory && catalog.generic.victory.length > 0) {
+      } else if (
+        catalog.generic &&
+        catalog.generic.victory &&
+        catalog.generic.victory.length > 0
+      ) {
         const vPool = catalog.generic.victory;
         enemyVictoryQuote = vPool[Math.floor(Math.random() * vPool.length)];
       }

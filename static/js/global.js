@@ -221,6 +221,13 @@ document.addEventListener("DOMContentLoaded", () => {
     else if (config.major === "CIVIL") heroKey = "student_civil";
     else if (config.major === "ARCH") heroKey = "student_arch";
     else if (config.major === "PHIL") heroKey = "student_phil";
+    else if (config.major === "CRIM") heroKey = "student_crim";
+    else if (config.major === "KINES") heroKey = "student_kines";
+    else if (config.major === "CHEF") heroKey = "student_chef";
+    else if (config.major === "ARCHAE") heroKey = "student_archae";
+    else if (config.major === "FINE_ARTS") heroKey = "student_finearts";
+    else if (config.major === "DENT") heroKey = "student_dent";
+    else if (config.major === "AGRI") heroKey = "student_agri";
 
     dom.playerAvatarSlot.innerHTML = assetResolver.render("hero", heroKey, 72);
   }
@@ -904,11 +911,15 @@ document.addEventListener("DOMContentLoaded", () => {
         );
         triggerScreenAura(evalResult.isFastSolve ? "glow-gold" : "glow-green");
         if (dom.answerRevealBanner) {
-          dom.answerRevealBanner.className = "answer-reveal-banner reveal-correct";
+          dom.answerRevealBanner.className =
+            "answer-reveal-banner reveal-correct";
           dom.answerRevealBanner.innerHTML = `<span class="reveal-badge badge-correct">[ CORRECT! ]</span>`;
           dom.answerRevealBanner.classList.remove("hidden");
           setTimeout(() => {
-            if (dom.answerRevealBanner && dom.answerRevealBanner.classList.contains("reveal-correct")) {
+            if (
+              dom.answerRevealBanner &&
+              dom.answerRevealBanner.classList.contains("reveal-correct")
+            ) {
               dom.answerRevealBanner.classList.add("hidden");
               dom.answerRevealBanner.innerHTML = "";
             }
@@ -941,6 +952,13 @@ document.addEventListener("DOMContentLoaded", () => {
       CIVIL: ["#f97316", "#facc15", "#ea580c", "#ffffff"],
       ARCH: ["#06b6d4", "#38bdf8", "#f59e0b", "#ffffff"],
       PHIL: ["#c084fc", "#a855f7", "#e2e8f0", "#ffffff"],
+      CRIM: ["#2563eb", "#3b82f6", "#60a5fa", "#ffffff"],
+      KINES: ["#dc2626", "#ef4444", "#f87171", "#ffffff"],
+      CHEF: ["#ea580c", "#f97316", "#fbbf24", "#ffffff"],
+      ARCHAE: ["#d97706", "#b45309", "#f59e0b", "#ffffff"],
+      FINE_ARTS: ["#c026d3", "#d946ef", "#f0abfc", "#ffffff"],
+      DENT: ["#0d9488", "#14b8a6", "#2dd4bf", "#ffffff"],
+      AGRI: ["#16a34a", "#22c55e", "#86efac", "#ffffff"],
       CRAMMER: ["#facc15", "#f59e0b", "#fbbf24", "#ffffff"],
       DARK: ["#ef4444", "#7f1d1d", "#dc2626", "#ffffff"],
     };
@@ -1011,11 +1029,20 @@ document.addEventListener("DOMContentLoaded", () => {
     if (dom.playerBubble) {
       dom.playerBubble.classList.remove("hidden");
       dom.playerBubble.classList.add("visible");
-      dom.playerBubble.textContent = spellData.isLateSolve
-        ? "Chipped!"
-        : isMelee
-          ? "Smash!"
-          : "Cast!";
+      let shout = "Cast!";
+      if (spellData.isLateSolve) {
+        shout = "Chipped!";
+      } else if (isMelee) {
+        if (spellData.major === "CRIM") shout = "Detained!";
+        else if (spellData.major === "KINES") shout = "Batter up!";
+        else if (spellData.major === "CHEF") shout = "Order up!";
+        else if (spellData.major === "ARCHAE") shout = "Excavated!";
+        else if (spellData.major === "FINE_ARTS") shout = "Sculpted!";
+        else if (spellData.major === "DENT") shout = "Open wide!";
+        else if (spellData.major === "AGRI") shout = "Harvested!";
+        else shout = "Smash!";
+      }
+      dom.playerBubble.textContent = shout;
     }
 
     const pacing = combatEngine.animationPacing || "full";
@@ -1752,6 +1779,41 @@ document.addEventListener("DOMContentLoaded", () => {
       majorDesc =
         "Socratic Mindbender: 85 HP, 13 ATK, 115 SPD. Inflicts +10% enemy blunder pressure and amplifies Red Equation backfire; Fast Solves inflict Doubt (+15 AV enemy delay).";
       critWindowPct = 20;
+    } else if (major === "CRIM") {
+      majorLabel = "Criminology";
+      majorDesc =
+        "Tactical Subjugator: 105 HP, 15 ATK, 100 SPD. Physical baton melee. Deals +25% bonus interception damage vs enemy attack charges; Fast Solves delay enemy by +10 AV and weaken next attack by -25%.";
+      critWindowPct = 20;
+    } else if (major === "KINES") {
+      majorLabel = "Sports Science";
+      majorDesc =
+        "Kinetic Slugger: 100 HP, 16 ATK, 108 SPD. Physical bat melee. Correct solves stack Kinetic Momentum (+3 SPD, +2 ATK, max 5); Fast Solves knock back enemy timeline by +20 AV.";
+      critWindowPct = 20;
+    } else if (major === "CHEF") {
+      majorLabel = "Culinary Arts";
+      majorDesc =
+        "Iron Line Cook: 115 HP, 14 ATK, 95 SPD. Physical skillet melee. Smashes permanently strip 4 enemy shield; Fast Solves ignite target with Burn and restore +6 HP.";
+      critWindowPct = 20;
+    } else if (major === "ARCHAE") {
+      majorLabel = "Archaeology";
+      majorDesc =
+        "Ruin Excavator: 95 HP, 17 ATK, 102 SPD. Physical pickaxe melee. Deals +20% bonus damage vs bosses; Fast Solves have 40% chance to unearth temporary combat relics.";
+      critWindowPct = 20;
+    } else if (major === "FINE_ARTS") {
+      majorLabel = "Fine Arts";
+      majorDesc =
+        "Granite Sculptor: 110 HP, 15 ATK, 92 SPD. Physical chisel melee. Flat 4 damage reduction while Shield is active; Fast Solves shatter 100% of enemy shield.";
+      critWindowPct = 20;
+    } else if (major === "DENT") {
+      majorLabel = "Dentistry";
+      majorDesc =
+        "Precision Orthodontist: 90 HP, 18 ATK, 104 SPD. Physical surgical drill melee. Critical hits bypass enemy shields entirely; Fast Solves reduce enemy Speed by -15 SPD.";
+      critWindowPct = 20;
+    } else if (major === "AGRI") {
+      majorLabel = "Agriculture";
+      majorDesc =
+        "Field Harvester: 115 HP, 15 ATK, 94 SPD. Physical timber axe melee. Hits permanently reinforce +2 Max HP and +2 Shield; Fast Solves cleave for +30% damage and inflict Bleed.";
+      critWindowPct = 20;
     }
 
     if (dom.pausePlayerStatsGrid) {
@@ -1948,7 +2010,7 @@ document.addEventListener("DOMContentLoaded", () => {
               synergyRow.className = "intel-perk-item tier-LEGENDARY";
               synergyRow.innerHTML = `
                 <div class="intel-perk-top">
-                  <span class="intel-perk-title" style="color: var(--accent-gold)">⚡ Synergy: ${escapeHtml(sb.setName)}</span>
+                  <span class="intel-perk-title" style="color: var(--accent-gold)">[SET] Synergy: ${escapeHtml(sb.setName)}</span>
                   <span class="intel-perk-tier" style="background: rgba(250, 204, 21, 0.25); color: #facc15">${sb.threshold}/3</span>
                 </div>
                 <div class="intel-perk-desc">${escapeHtml(sb.desc || "")}</div>
@@ -2269,13 +2331,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
   let draftShuffleClickHandler = null;
 
-    function updateRelicsShelf() {
+  function updateRelicsShelf() {
     const ownedRelics =
       combatEngine && combatEngine.player && combatEngine.player.relics
         ? combatEngine.player.relics
         : [];
-    const catalog =
-      typeof RELICS_CATALOG !== "undefined" ? RELICS_CATALOG : {};
+    const catalog = typeof RELICS_CATALOG !== "undefined" ? RELICS_CATALOG : {};
 
     const renderShelf = (container) => {
       if (!container) return;
@@ -2306,7 +2367,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     if (dom.relicAwardTitle) dom.relicAwardTitle.textContent = relicData.name;
     if (dom.relicAwardDesc) dom.relicAwardDesc.textContent = relicData.desc;
-    if (dom.relicAwardLore) dom.relicAwardLore.textContent = relicData.lore || "";
+    if (dom.relicAwardLore)
+      dom.relicAwardLore.textContent = relicData.lore || "";
     if (dom.relicAwardIconBox && typeof GeometryFactory !== "undefined") {
       dom.relicAwardIconBox.innerHTML = GeometryFactory.getEmblemSvg(
         relicData.icon || "STAR",
@@ -2353,7 +2415,8 @@ document.addEventListener("DOMContentLoaded", () => {
           dom.defeatModalTitle.style.color = "var(--accent-gold)";
         }
         if (dom.defeatModalSubtitle) {
-          dom.defeatModalSubtitle.textContent = "Conferred Summa Cum Laude across all 20 historical halls.";
+          dom.defeatModalSubtitle.textContent =
+            "Conferred Summa Cum Laude across all 20 historical halls.";
         }
         dom.defeatModal.classList.add("visible");
       }
@@ -2482,6 +2545,8 @@ document.addEventListener("DOMContentLoaded", () => {
             currentDraft,
             ownedPerks,
             Array.from(seenDraftPerkIds),
+            combatEngine ? combatEngine.isEndlessMode : false,
+            combatEngine ? combatEngine.player.major : null,
           );
           currentDraft.forEach((p) => {
             if (p && p.id) seenDraftPerkIds.add(p.id);

@@ -22,7 +22,7 @@ def home():
 def battle():
     major = request.args.get('major', 'CRAMMER').upper()
     realm = request.args.get('realm', 'OVERWORLD').upper()
-    valid_majors = ['CRAMMER', 'CS', 'ENG', 'ACCT', 'PHYS', 'MED', 'CIVIL', 'ARCH', 'PHIL']
+    valid_majors = ['CRAMMER', 'CS', 'ENG', 'ACCT', 'PHYS', 'MED', 'ARCH', 'PHIL', 'CIVIL', 'CRIM', 'KINES', 'CHEF', 'ARCHAE', 'FINE_ARTS', 'DENT', 'AGRI']
     valid_realms = ['OVERWORLD', 'NETHERCORE']
 
     if major not in valid_majors:
@@ -95,7 +95,7 @@ def update_profile():
     data = request.get_json() or {}
     name = data.get('name')
     major = data.get('major')
-    valid_majors = ['CRAMMER', 'CS', 'ENG', 'ACCT', 'PHYS', 'MED', 'CIVIL', 'ARCH', 'PHIL']
+    valid_majors = ['CRAMMER', 'CS', 'ENG', 'ACCT', 'PHYS', 'MED', 'ARCH', 'PHIL', 'CIVIL', 'CRIM', 'KINES', 'CHEF', 'ARCHAE', 'FINE_ARTS', 'DENT', 'AGRI']
     if major and str(major).upper() in valid_majors:
         major = str(major).upper()
     else:

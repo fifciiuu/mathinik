@@ -221,6 +221,62 @@ class GeometryFactory {
       wandShaftColor = "#9333ea";
       headAccessory = `<path d="M 32 20 Q 48 12 64 20 Q 56 16 48 16 Q 40 16 32 20 Z" fill="#e2e8f0" /><circle cx="48" cy="18" r="4" stroke="#a855f7" stroke-width="1.2" fill="none" />`;
       faceDetails += `<path d="M 45 35 Q 48 37 51 35" stroke="#c084fc" stroke-width="1.2" fill="none" />`;
+    } else if (characterKey === "student_crim") {
+      hairColor = "#0f172a";
+      outfitColor = "#1e293b";
+      outfitAccent = "#2563eb";
+      wandTipColor = "#3b82f6";
+      wandShaftColor = "#1e293b";
+      headAccessory = `<rect x="32" y="21" width="32" height="5" rx="1.5" fill="#1e293b" /><polygon points="34,22 62,22 58,16 38,16" fill="#0f172a" /><circle cx="48" cy="19" r="1.5" fill="#facc15" />`;
+      faceDetails += `<path d="M 45 35 Q 48 37 51 35" stroke="#0f172a" stroke-width="1.2" fill="none" />`;
+    } else if (characterKey === "student_kines") {
+      hairColor = "#1e293b";
+      outfitColor = "#991b1b";
+      outfitAccent = "#f8fafc";
+      wandTipColor = "#ef4444";
+      wandShaftColor = "#94a3b8";
+      headAccessory = `<rect x="34" y="22" width="28" height="4" fill="#dc2626" /><line x1="34" y1="24" x2="62" y2="24" stroke="#ffffff" stroke-width="1" />`;
+      faceDetails += `<path d="M 44 34 Q 48 37 52 34" stroke="#0f172a" stroke-width="1.2" fill="none" />`;
+    } else if (characterKey === "student_chef") {
+      hairColor = "#334155";
+      outfitColor = "#f8fafc";
+      outfitAccent = "#0f172a";
+      wandTipColor = "#f59e0b";
+      wandShaftColor = "#1e293b";
+      headAccessory = `<path d="M 36 24 C 34 12 42 10 48 10 C 54 10 62 12 60 24 Z" fill="#ffffff" stroke="#e2e8f0" stroke-width="1" /><rect x="36" y="22" width="24" height="4" fill="#e2e8f0" />`;
+      faceDetails += `<path d="M 45 35 Q 48 37 51 35" stroke="#0f172a" stroke-width="1.2" fill="none" />`;
+    } else if (characterKey === "student_archae") {
+      hairColor = "#451a03";
+      outfitColor = "#78350f";
+      outfitAccent = "#d97706";
+      wandTipColor = "#f59e0b";
+      wandShaftColor = "#78350f";
+      headAccessory = `<path d="M 28 24 Q 48 16 68 24 L 64 20 Q 48 12 32 20 Z" fill="#78350f" stroke="#451a03" stroke-width="1.2" /><rect x="36" y="16" width="24" height="6" fill="#92400e" /><line x1="36" y1="20" x2="60" y2="20" stroke="#451a03" stroke-width="1" />`;
+      faceDetails += `<path d="M 44 35 Q 48 37 52 35" stroke="#451a03" stroke-width="1.2" fill="none" />`;
+    } else if (characterKey === "student_finearts") {
+      hairColor = "#475569";
+      outfitColor = "#475569";
+      outfitAccent = "#ea580c";
+      wandTipColor = "#ea580c";
+      wandShaftColor = "#64748b";
+      headAccessory = `<path d="M 33 24 C 32 14 54 12 63 20 C 60 23 48 24 33 24 Z" fill="#b45309" stroke="#78350f" stroke-width="1" /><circle cx="48" cy="14" r="1.5" fill="#78350f" />`;
+      faceDetails += `<path d="M 45 35 Q 48 37 51 35" stroke="#0f172a" stroke-width="1.2" fill="none" />`;
+    } else if (characterKey === "student_dent") {
+      hairColor = "#334155";
+      outfitColor = "#f8fafc";
+      outfitAccent = "#0d9488";
+      wandTipColor = "#14b8a6";
+      wandShaftColor = "#cbd5e1";
+      headAccessory = `<rect x="40" y="31" width="16" height="7" rx="1.5" fill="#2dd4bf" opacity="0.9" /><line x1="40" y1="33" x2="36" y2="31" stroke="#0d9488" stroke-width="0.8" /><line x1="56" y1="33" x2="60" y2="31" stroke="#0d9488" stroke-width="0.8" />`;
+      faceDetails += `<circle cx="43" cy="27" r="1.5" fill="#0f172a" /><circle cx="53" cy="27" r="1.5" fill="#0f172a" />`;
+    } else if (characterKey === "student_agri") {
+      hairColor = "#78350f";
+      outfitColor = "#1e3a8a";
+      outfitAccent = "#b91c1c";
+      wandTipColor = "#16a34a";
+      wandShaftColor = "#78350f";
+      headAccessory = `<path d="M 26 24 Q 48 16 70 24 L 64 20 Q 48 14 32 20 Z" fill="#fde047" stroke="#ca8a04" stroke-width="1.2" /><rect x="36" y="16" width="24" height="6" fill="#facc15" />`;
+      faceDetails += `<path d="M 45 35 Q 48 37 51 35" stroke="#0f172a" stroke-width="1.2" fill="none" />`;
     } else if (characterKey.includes("jock") || characterKey.includes("gym")) {
       hairColor = "#1e293b";
       outfitColor = "#991b1b";
@@ -571,6 +627,48 @@ class GeometryFactory {
         <line x1="91" y1="50" x2="101" y2="50" stroke="#b45309" stroke-width="1" />
         <line x1="91" y1="55" x2="101" y2="55" stroke="#b45309" stroke-width="1" />
         <line x1="74" y1="70" x2="88" y2="48" stroke="#ffffff" stroke-width="2" stroke-linecap="round" />
+      `;
+    } else if (characterKey === "student_crim") {
+      weaponSvg = `
+        <line x1="70" y1="74" x2="98" y2="46" stroke="#0f172a" stroke-width="5" stroke-linecap="round" />
+        <line x1="72" y1="72" x2="78" y2="66" stroke="#334155" stroke-width="6" stroke-linecap="round" />
+        <circle cx="88" cy="62" r="3.5" stroke="#cbd5e1" stroke-width="1.5" fill="none" />
+        <circle cx="94" cy="66" r="3.5" stroke="#cbd5e1" stroke-width="1.5" fill="none" />
+      `;
+    } else if (characterKey === "student_kines") {
+      weaponSvg = `
+        <line x1="70" y1="75" x2="102" y2="43" stroke="#cbd5e1" stroke-width="5" stroke-linecap="round" />
+        <line x1="70" y1="75" x2="78" y2="67" stroke="#dc2626" stroke-width="5.5" stroke-linecap="round" />
+        <circle cx="102" cy="43" r="3" fill="#94a3b8" />
+      `;
+    } else if (characterKey === "student_chef") {
+      weaponSvg = `
+        <line x1="70" y1="74" x2="88" y2="56" stroke="#0f172a" stroke-width="4.5" stroke-linecap="round" />
+        <ellipse cx="96" cy="48" rx="10" ry="10" fill="#1e293b" stroke="#0f172a" stroke-width="2" />
+        <rect x="74" y="60" width="10" height="7" rx="1" fill="#cbd5e1" stroke="#475569" stroke-width="0.8" />
+      `;
+    } else if (characterKey === "student_archae") {
+      weaponSvg = `
+        <line x1="70" y1="75" x2="96" y2="49" stroke="#78350f" stroke-width="4" stroke-linecap="round" />
+        <path d="M 88 41 Q 96 49 104 57" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round" fill="none" />
+        <path d="M 96 49 L 98 47" stroke="#94a3b8" stroke-width="4" />
+      `;
+    } else if (characterKey === "student_finearts") {
+      weaponSvg = `
+        <line x1="70" y1="74" x2="98" y2="46" stroke="#64748b" stroke-width="3.5" stroke-linecap="round" />
+        <rect x="94" y="39" width="12" height="9" rx="1.5" fill="#334155" stroke="#0f172a" stroke-width="1.2" />
+        <line x1="74" y1="68" x2="84" y2="58" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round" />
+      `;
+    } else if (characterKey === "student_dent") {
+      weaponSvg = `
+        <line x1="70" y1="74" x2="94" y2="50" stroke="#cbd5e1" stroke-width="3.5" stroke-linecap="round" />
+        <path d="M 93 48 Q 97 42 101 46 M 93 52 Q 97 58 101 54" stroke="#e2e8f0" stroke-width="2" fill="none" stroke-linecap="round" />
+        <circle cx="94" cy="50" r="1.5" fill="#0d9488" />
+      `;
+    } else if (characterKey === "student_agri") {
+      weaponSvg = `
+        <line x1="68" y1="76" x2="98" y2="46" stroke="#78350f" stroke-width="4.5" stroke-linecap="round" />
+        <path d="M 94 38 Q 106 46 94 54 L 98 46 Z" fill="#94a3b8" stroke="#475569" stroke-width="1.2" />
       `;
     }
 
