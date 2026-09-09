@@ -74,8 +74,9 @@ const ENEMIES_CATALOG = {
       {
         type: "ATTACK",
         value: 16,
-        label: "Last-Minute Scramble",
-        desc: "Panicked wand strike dealing 16 damage",
+        label: "Panic Slam",
+        desc: "Rushes forward in a blind panic slam dealing 16 damage",
+        attackStyle: "MELEE",
       },
       {
         type: "DEBUFF_SLOW",
@@ -104,8 +105,9 @@ const ENEMIES_CATALOG = {
       {
         type: "ATTACK",
         value: 18,
-        label: "Price Gouge",
-        desc: "Blasts player with inflated invoices for 18 damage",
+        label: "Hardcover Smash",
+        desc: "Charges across to slam the player with an oversized textbook for 18 damage",
+        attackStyle: "MELEE",
       },
       {
         type: "SHIELD",
@@ -210,6 +212,7 @@ const ENEMIES_CATALOG = {
         value: 30,
         label: "Hypotenuse Cleave",
         desc: "Strikes with a rigid 90-degree right triangle derivation for 30 damage",
+        attackStyle: "MELEE",
       },
       {
         type: "SHIELD",
@@ -249,6 +252,7 @@ const ENEMIES_CATALOG = {
         value: 30,
         label: "Hypotenuse Cleave",
         desc: "Strikes with a rigid 90-degree right triangle derivation for 30 damage",
+        attackStyle: "MELEE",
       },
       {
         type: "SHIELD",
@@ -323,8 +327,9 @@ const ENEMIES_CATALOG = {
       {
         type: "ATTACK",
         value: 25,
-        label: "Standard Deviation Spike",
-        desc: "Statistical burst dealing 25 damage",
+        label: "Sabotage Tackle",
+        desc: "Charges in a disruptive physical tackle dealing 25 damage",
+        attackStyle: "MELEE",
       },
     ],
   },
@@ -446,8 +451,9 @@ const ENEMIES_CATALOG = {
       {
         type: "ATTACK",
         value: 38,
-        label: "Gravitational Impact",
-        desc: "Deals 38 crushing damage",
+        label: "Principia Impact",
+        desc: "Charges forward delivering a heavy Principia physical impact for 38 damage",
+        attackStyle: "MELEE",
       },
       {
         type: "DEBUFF_SLOW",
@@ -496,8 +502,9 @@ const ENEMIES_CATALOG = {
       {
         type: "ATTACK",
         value: 28,
-        label: "Pop Socratic Question",
-        desc: "Sudden inquiry for 28 damage",
+        label: "Meterstick Strike",
+        desc: "Rushes in with an authoritative wooden meterstick strike for 28 damage",
+        attackStyle: "MELEE",
       },
     ],
   },
@@ -929,8 +936,9 @@ const ENEMIES_CATALOG = {
       {
         type: "ATTACK",
         value: 22,
-        label: "Difference Engine",
-        desc: "Deals 22 mechanical computation damage",
+        label: "Cogwheel Cleave",
+        desc: "Charges forward swinging heavy mechanical bronze gears for 22 damage",
+        attackStyle: "MELEE",
       },
       {
         type: "SHIELD",
@@ -967,8 +975,9 @@ const ENEMIES_CATALOG = {
       {
         type: "ATTACK",
         value: 12,
-        label: "Hello World",
-        desc: "Deals 12 basic syntax damage",
+        label: "Silicon Bodycheck",
+        desc: "Charges with a physical silicon bodycheck for 12 damage",
+        attackStyle: "MELEE",
       },
       {
         type: "ATTACK",
@@ -1090,8 +1099,9 @@ const ENEMIES_CATALOG = {
       {
         type: "ATTACK",
         value: 22,
-        label: "Bitwise XOR Shift",
-        desc: "Deals 22 register flip damage",
+        label: "Bitwise Cleave",
+        desc: "Charges with a sharp logic blade cleave for 22 damage",
+        attackStyle: "MELEE",
       },
       {
         type: "ATTACK_DEBUFF",

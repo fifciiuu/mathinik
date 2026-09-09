@@ -454,6 +454,15 @@ const PERKS_CATALOG = {
     shieldVal: 25,
     desc: "Falling below 35% HP instantly grants +25 temporary Shield (once per battle)",
   },
+  rare_add_drop_petition: {
+    id: "rare_add_drop_petition",
+    name: "Add/Drop Petition",
+    tier: "RARE",
+    set: null,
+    assetKey: "common_focus",
+    type: "UTILITY",
+    desc: "+1 Perk Draft Shuffle per battle (increases maximum shuffles from 2 to 3)",
+  },
 
   epic_hypervolemia: {
     id: "epic_hypervolemia",
@@ -1104,6 +1113,115 @@ class PerkDraftingManager {
     }
 
     return draft;
+  }
+
+  static rerollDraftPool(
+    currentDraft = [],
+    ownedPerkIds = [],
+    seenPerkIds = [],
+  ) {
+    const ownedSetCounts = this.getSetCounts(ownedPerkIds);
+    const seenSet = new Set(seenPerkIds || []);
+    currentDraft.forEach((p) => {
+      if (p && p.id) seenSet.add(p.id);
+    });
+
+    const currentLifesteal = this.calculateTotalLifesteal(ownedPerkIds);
+    const hasHypervolemia = ownedPerkIds.includes("epic_hypervolemia");
+
+    const newDraft = [];
+    const chosenIds = new Set();
+    const targetTiers = currentDraft.map((p) => (p && p.tier ? p.tier : "COMMON"));
+
+    for (let i = 0; i < targetTiers.length; i++) {
+      const targetTier = targetTiers[i];
+      let candidates = Object.values(PERKS_CATALOG).filter(
+        (p) =>
+          p.tier === targetTier &&
+          !ownedPerkIds.includes(p.id) &&
+          !chosenIds.has(p.id) &&
+          !seenSet.has(p.id),
+      );
+
+      if (candidates.length === 0) {
+        candidates = Object.values(PERKS_CATALOG).filter(
+          (p) =>
+            p.tier === targetTier &&
+            !ownedPerkIds.includes(p.id) &&
+            !chosenIds.has(p.id),
+        );
+      }
+
+      if (candidates.length === 0) {
+        candidates = Object.values(PERKS_CATALOG).filter(
+          (p) =>
+            !ownedPerkIds.includes(p.id) &&
+            !chosenIds.has(p.id) &&
+            !seenSet.has(p.id),
+        );
+      }
+
+      if (candidates.length === 0) {
+        candidates = Object.values(PERKS_CATALOG).filter(
+          (p) => !ownedPerkIds.includes(p.id) && !chosenIds.has(p.id),
+        );
+      }
+
+      if (candidates.length === 0) {
+        break;
+      }
+
+      const weighted = [];
+      candidates.forEach((cand) => {
+        let weight = 1;
+        if (
+          cand.set &&
+          (ownedSetCounts[cand.set] === 1 || ownedSetCounts[cand.set] === 2)
+        ) {
+          weight = 3;
+        }
+        for (let w = 0; w < weight; w++) {
+          weighted.push(cand);
+        }
+      });
+
+      const selected = weighted[Math.floor(Math.random() * weighted.length)];
+      chosenIds.add(selected.id);
+      seenSet.add(selected.id);
+
+      const clone = Object.assign({}, selected);
+      const isLifestealPerk =
+        clone.type === "LIFESTEAL" ||
+        clone.type === "LIFESTEAL_DUAL" ||
+        Boolean(clone.lifesteal);
+      const isBlunderPerk =
+        clone.type === "BLUNDER_BOOST" ||
+        (clone.effect && clone.effect.includes("INTIMIDATION"));
+
+      if (isLifestealPerk) {
+        if (currentLifesteal >= 1.0 && !hasHypervolemia) {
+          clone.capNote = "[DRAIN CAPPED: 100%]";
+        }
+      }
+
+      if (isBlunderPerk) {
+        let blunderPerkCount = ownedPerkIds.filter((id) => {
+          const p = PERKS_CATALOG[id];
+          return (
+            p &&
+            (p.type === "BLUNDER_BOOST" ||
+              (p.effect && p.effect.includes("INTIMIDATION")))
+          );
+        }).length;
+        if (blunderPerkCount >= 3) {
+          clone.capNote = "[BLUNDER NEAR CAP]";
+        }
+      }
+
+      newDraft.push(clone);
+    }
+
+    return newDraft;
   }
 }
 

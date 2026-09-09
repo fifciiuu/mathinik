@@ -17,15 +17,6 @@
       >
     </div>
 
-    <div class="perk-sets-bar" id="perkSetsBar">
-      <span class="perk-sets-title">SETS:</span>
-      <span id="noSetsText" style="color: var(--text-dim)">None</span>
-      <div
-        id="activeSetsList"
-        style="display: flex; gap: 4px; flex-wrap: wrap"
-      ></div>
-    </div>
-
     <div style="display: flex; gap: 8px; align-items: center">
       <button
         type="button"
@@ -310,6 +301,15 @@
       Pass with honors. Choose 1 syllabus upgrade to augment your build.
     </p>
     <div class="perk-cards-grid" id="draftChoicesGrid"></div>
+    <div style="display: flex; justify-content: center; margin-top: 18px">
+      <button
+        type="button"
+        class="btn-secondary btn-draft-shuffle"
+        id="btnDraftShuffle"
+      >
+        SHUFFLE (<span id="draftShuffleCount">2</span>)
+      </button>
+    </div>
   </div>
 </div>
 

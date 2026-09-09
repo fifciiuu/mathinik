@@ -134,6 +134,8 @@ document.addEventListener("DOMContentLoaded", () => {
     combatLogContainer: document.getElementById("combatLogContainer"),
     draftModal: document.getElementById("draftModal"),
     draftChoicesGrid: document.getElementById("draftChoicesGrid"),
+    btnDraftShuffle: document.getElementById("btnDraftShuffle"),
+    draftShuffleCount: document.getElementById("draftShuffleCount"),
     defeatModal: document.getElementById("defeatModal"),
     defeatRoundReached: document.getElementById("defeatRoundReached") || document.getElementById("defeatFloorReached"),
     defeatFloorReached: document.getElementById("defeatRoundReached") || document.getElementById("defeatFloorReached"),
@@ -696,16 +698,46 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     if (dom.enemyBubble) {
       let cls = "speech-bubble bubble-enemy visible";
-      if (payload.isBlunder) cls += " bubble-blunder";
-      if (payload.isRedEquation) cls += " bubble-red-equation";
+      let pillText = "ENEMY CALCULATION";
+      let pillCls = "pill-normal";
+
+      const isCrit = payload.isCrit || payload.isRedEquation;
+      const isBlunder = payload.isBlunder;
+      const isBackfire =
+        payload.blunderType === "BACKFIRE" ||
+        (payload.outcomeType && payload.outcomeType.includes("self_damage"));
+
+      if (isBackfire) {
+        cls += " bubble-backfire";
+        pillText = "CATASTROPHIC BACKFIRE";
+        pillCls = "pill-backfire";
+      } else if (isBlunder) {
+        cls += " bubble-blunder";
+        pillText = "FORMULA BLUNDER";
+        pillCls = "pill-blunder";
+      } else if (isCrit) {
+        cls += " bubble-enemy-crit bubble-red-equation";
+        pillText = "CRITICAL THREAT";
+        pillCls = "pill-crit";
+      } else {
+        cls += " bubble-enemy-normal";
+        pillText = "ENEMY CALCULATION";
+        pillCls = "pill-normal";
+      }
+
       dom.enemyBubble.className = cls;
+      const pillHtml = `<div class="bubble-pill ${pillCls}">${pillText}</div>`;
       if (payload.quote) {
         dom.enemyBubble.innerHTML = `
+          ${pillHtml}
           <div class="bubble-equation">${escapeHtml(payload.equation)}</div>
           <div class="bubble-quote quote-${escapeHtml(payload.outcomeType || "solve")}">"${escapeHtml(payload.quote)}"</div>
         `;
       } else {
-        dom.enemyBubble.textContent = payload.equation;
+        dom.enemyBubble.innerHTML = `
+          ${pillHtml}
+          <div class="bubble-equation">${escapeHtml(payload.equation)}</div>
+        `;
       }
     }
   }
@@ -989,9 +1021,10 @@ document.addEventListener("DOMContentLoaded", () => {
         if (spellData.isLateSolve) {
           const dudBurst = document.createElement("div");
           dudBurst.className = "dud-impact-burst";
-          const burstTarget = dom.enemyAvatarSlot || dom.enemyFighterPod;
-          if (burstTarget) {
-            burstTarget.appendChild(dudBurst);
+          dudBurst.style.left = "82%";
+          const burstContainer = dom.spellLane || dom.enemyAvatarSlot || dom.enemyFighterPod;
+          if (burstContainer) {
+            burstContainer.appendChild(dudBurst);
             setTimeout(() => dudBurst.remove(), 340);
           }
         }
@@ -1162,9 +1195,12 @@ document.addEventListener("DOMContentLoaded", () => {
             proj.remove();
             const dudBurst = document.createElement("div");
             dudBurst.className = "dud-impact-burst";
-            const burstTarget = dom.playerAvatarSlot || dom.playerFighterPod;
-            if (burstTarget) {
-              burstTarget.appendChild(dudBurst);
+            dudBurst.style.left = "auto";
+            dudBurst.style.right = "82%";
+            const burstContainer =
+              dom.spellLane || dom.playerAvatarSlot || dom.playerFighterPod;
+            if (burstContainer) {
+              burstContainer.appendChild(dudBurst);
               setTimeout(() => dudBurst.remove(), 340);
             }
             if (dom.playerAvatarSlot) {
@@ -1188,19 +1224,34 @@ document.addEventListener("DOMContentLoaded", () => {
         (spellData.label &&
           (spellData.label.toLowerCase().includes("tackle") ||
             spellData.label.toLowerCase().includes("slam") ||
-            spellData.label.toLowerCase().includes("pass")));
+            spellData.label.toLowerCase().includes("smash") ||
+            spellData.label.toLowerCase().includes("cleave") ||
+            spellData.label.toLowerCase().includes("strike") ||
+            spellData.label.toLowerCase().includes("bodycheck")));
 
-      const isPhysicalRush = isJock && isMeleeAttack;
+      const isPhysicalRush = isMeleeAttack;
+      if (isPhysicalRush && dom.enemyAvatarSlot && dom.playerAvatarSlot) {
+        const eRect = dom.enemyAvatarSlot.getBoundingClientRect();
+        const pRect = dom.playerAvatarSlot.getBoundingClientRect();
+        const rushDist = Math.max(
+          200,
+          Math.round(
+            eRect.left + eRect.width / 2 - (pRect.left + pRect.width / 2) - 70,
+          ),
+        );
+        dom.enemyAvatarSlot.style.setProperty("--rush-dist", `-${rushDist}px`);
+      }
       const animClass = isPhysicalRush
-        ? "enemy-punch-dash"
+        ? "enemy-melee-rush"
         : "enemy-wand-swing";
-      const animDuration = isPhysicalRush ? 500 : 420;
+      const animDuration = isPhysicalRush ? 720 : 420;
 
       if (dom.enemyAvatarSlot) {
         dom.enemyAvatarSlot.classList.add(animClass);
         setTimeout(() => {
           if (dom.enemyAvatarSlot) {
             dom.enemyAvatarSlot.classList.remove(animClass);
+            dom.enemyAvatarSlot.style.removeProperty("--rush-dist");
           }
         }, animDuration);
       }
@@ -1305,16 +1356,17 @@ document.addEventListener("DOMContentLoaded", () => {
       typeof PERK_SETS === "undefined"
     )
       return;
+    if (!dom.activeSetsList) return;
     const counts = PerkDraftingManager.getSetCounts(ownedPerks);
     const setKeys = Object.keys(counts);
 
     if (setKeys.length === 0) {
-      dom.noSetsText.style.display = "inline";
+      if (dom.noSetsText) dom.noSetsText.style.display = "inline";
       dom.activeSetsList.innerHTML = "";
       return;
     }
 
-    dom.noSetsText.style.display = "none";
+    if (dom.noSetsText) dom.noSetsText.style.display = "none";
     dom.activeSetsList.innerHTML = "";
 
     setKeys.forEach((setName) => {
@@ -2072,13 +2124,14 @@ document.addEventListener("DOMContentLoaded", () => {
     }, 300);
   }
 
-  function handleDraftPrompt(draftChoices, callback) {
-    if (!draftChoices || draftChoices.length === 0) {
+  let draftShuffleClickHandler = null;
+
+  function handleDraftPrompt(initialDraftChoices, callback) {
+    if (!initialDraftChoices || initialDraftChoices.length === 0) {
       if (callback) callback(null);
       return;
     }
     currentDraftCallback = callback;
-    dom.draftChoicesGrid.innerHTML = "";
 
     const ownedPerks =
       combatEngine && combatEngine.player && combatEngine.player.ownedPerks
@@ -2090,43 +2143,111 @@ document.addEventListener("DOMContentLoaded", () => {
         ? PerkDraftingManager.getSetCounts(ownedPerks)
         : {};
 
-    draftChoices.forEach((perk) => {
-      const card = document.createElement("div");
-      card.className = `perk-draft-card tier-${perk.tier}`;
+    const maxShuffles =
+      combatEngine &&
+      typeof combatEngine.hasPerk === "function" &&
+      combatEngine.hasPerk("rare_add_drop_petition")
+        ? 3
+        : 2;
+    let remainingShuffles = maxShuffles;
 
-      const emblemSvg = assetResolver.render(
-        "perks",
-        perk.assetKey || "common_atk",
-        56,
-      );
-      const count = perk.set && setCounts[perk.set] ? setCounts[perk.set] : 0;
-      const setTag = perk.set
-        ? `<div class="perk-card-set">${perk.set} (${count}/3)</div>`
-        : "";
-      const capTag = perk.capNote
-        ? `<div style="font-size:10px; font-weight:800; color:#f87171; margin-top:2px;">${escapeHtml(perk.capNote)}</div>`
-        : "";
-
-      card.innerHTML = `
-        <div>${emblemSvg}</div>
-        <div class="perk-card-title">${perk.name}</div>
-        ${setTag}
-        ${capTag}
-        <div class="perk-card-desc">${perk.desc}</div>
-      `;
-
-      card.addEventListener("click", () => {
-        sfx.playDraftSelect();
-        closeModal(dom.draftModal);
-        if (currentDraftCallback) {
-          currentDraftCallback(perk.id);
-          currentDraftCallback = null;
-        }
-      });
-
-      dom.draftChoicesGrid.appendChild(card);
+    let currentDraft = [...initialDraftChoices];
+    const seenDraftPerkIds = new Set();
+    currentDraft.forEach((p) => {
+      if (p && p.id) seenDraftPerkIds.add(p.id);
     });
 
+    function updateShuffleBtn() {
+      if (dom.draftShuffleCount) {
+        dom.draftShuffleCount.textContent = remainingShuffles;
+      }
+      if (dom.btnDraftShuffle) {
+        dom.btnDraftShuffle.disabled = remainingShuffles <= 0;
+      }
+    }
+
+    function renderDraftCards(choices) {
+      dom.draftChoicesGrid.innerHTML = "";
+      choices.forEach((perk) => {
+        const card = document.createElement("div");
+        card.className = `perk-draft-card tier-${perk.tier}`;
+
+        const emblemSvg = assetResolver.render(
+          "perks",
+          perk.assetKey || "common_atk",
+          56,
+        );
+        const count = perk.set && setCounts[perk.set] ? setCounts[perk.set] : 0;
+        const setTag = perk.set
+          ? `<div class="perk-card-set">${perk.set} (${count}/3)</div>`
+          : "";
+        const capTag = perk.capNote
+          ? `<div style="font-size:10px; font-weight:800; color:#f87171; margin-top:2px;">${escapeHtml(perk.capNote)}</div>`
+          : "";
+
+        card.innerHTML = `
+          <div>${emblemSvg}</div>
+          <div class="perk-card-title">${perk.name}</div>
+          ${setTag}
+          ${capTag}
+          <div class="perk-card-desc">${perk.desc}</div>
+        `;
+
+        card.addEventListener("click", () => {
+          sfx.playDraftSelect();
+          closeModal(dom.draftModal);
+          if (dom.btnDraftShuffle && draftShuffleClickHandler) {
+            dom.btnDraftShuffle.removeEventListener(
+              "click",
+              draftShuffleClickHandler,
+            );
+            draftShuffleClickHandler = null;
+          }
+          if (currentDraftCallback) {
+            currentDraftCallback(perk.id);
+            currentDraftCallback = null;
+          }
+        });
+
+        dom.draftChoicesGrid.appendChild(card);
+      });
+      updateShuffleBtn();
+    }
+
+    if (dom.btnDraftShuffle) {
+      if (draftShuffleClickHandler) {
+        dom.btnDraftShuffle.removeEventListener(
+          "click",
+          draftShuffleClickHandler,
+        );
+      }
+      draftShuffleClickHandler = () => {
+        if (remainingShuffles <= 0) return;
+        remainingShuffles -= 1;
+        if (sfx && typeof sfx.playReroll === "function") {
+          sfx.playReroll();
+        } else if (sfx && typeof sfx.playDraftSelect === "function") {
+          sfx.playDraftSelect();
+        }
+        if (
+          typeof PerkDraftingManager !== "undefined" &&
+          typeof PerkDraftingManager.rerollDraftPool === "function"
+        ) {
+          currentDraft = PerkDraftingManager.rerollDraftPool(
+            currentDraft,
+            ownedPerks,
+            Array.from(seenDraftPerkIds),
+          );
+          currentDraft.forEach((p) => {
+            if (p && p.id) seenDraftPerkIds.add(p.id);
+          });
+        }
+        renderDraftCards(currentDraft);
+      };
+      dom.btnDraftShuffle.addEventListener("click", draftShuffleClickHandler);
+    }
+
+    renderDraftCards(currentDraft);
     openModal(dom.draftModal);
   }
 
