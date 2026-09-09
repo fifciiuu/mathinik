@@ -45,6 +45,7 @@ document.addEventListener("DOMContentLoaded", () => {
     onRoundTransition: handleRoundTransition,
     onRelicAcquired: handleRelicAcquired,
     onGraduatePrompt: handleGraduatePrompt,
+    onAutoSolve: handleAutoSolveEvent,
   });
 
   const dom = {
@@ -120,6 +121,7 @@ document.addEventListener("DOMContentLoaded", () => {
     enemyHpText: document.getElementById("enemyHpText"),
     enemyAtk: document.getElementById("enemyAtk"),
     enemySpd: document.getElementById("enemySpd"),
+    enemyBlunder: document.getElementById("enemyBlunder"),
     enemyStatusList: document.getElementById("enemyStatusList"),
     critShockwaveRing: document.getElementById("critShockwaveRing"),
     stageImpactFlash: document.getElementById("stageImpactFlash"),
@@ -193,6 +195,9 @@ document.addEventListener("DOMContentLoaded", () => {
     ),
     intelPlayerPerksList: document.getElementById("intelPlayerPerksList"),
   };
+
+  combatEngine.getCurrentInput = () =>
+    dom.answerInput ? dom.answerInput.value.trim() : "";
 
   let currentDraftCallback = null;
   let typewriterTimer = null;
@@ -339,6 +344,18 @@ document.addEventListener("DOMContentLoaded", () => {
           : `${enemy.hp} / ${enemy.maxHp}`;
       dom.enemyAtk.textContent = enemy.atk;
       dom.enemySpd.textContent = enemy.spd;
+      if (dom.enemyBlunder) {
+        const blunderPct = Math.round(
+          (combatEngine.getEnemyBlunderChance
+            ? combatEngine.getEnemyBlunderChance()
+            : Math.min(
+                0.5,
+                (enemy.baseBlunderRate || 0.08) +
+                  (enemy.blunderPressure || 0),
+              )) * 100,
+        );
+        dom.enemyBlunder.textContent = `${blunderPct}%`;
+      }
 
       dom.enemyAvatarSlot.innerHTML = assetResolver.render(
         "enemies",
@@ -902,34 +919,143 @@ document.addEventListener("DOMContentLoaded", () => {
     }, 600);
   }
 
+  function handleAutoSolveEvent(data) {
+    if (dom.answerInput) {
+      dom.answerInput.value = String(data.correctAnswer);
+      dom.answerInput.classList.add("input-correct");
+      setTimeout(() => {
+        if (dom.answerInput) {
+          dom.answerInput.classList.remove("input-correct");
+          dom.answerInput.value = "";
+        }
+      }, 900);
+    }
+    if (dom.answerRevealBanner) {
+      const isDud = data.isTimeout;
+      const badgeText = isDud ? "[ CHEAT SHEET: DUD ]" : "[ CHEAT SHEET ]";
+      const badgeCls = isDud ? "badge-dud" : "badge-cheat";
+      dom.answerRevealBanner.className = `answer-reveal-banner ${isDud ? "reveal-dud" : "reveal-correct"}`;
+      dom.answerRevealBanner.innerHTML = `
+        <span class="reveal-badge ${badgeCls}">${badgeText}</span>
+        <span class="reveal-label">Answer:</span>
+        <span class="reveal-val">${escapeHtml(String(data.correctAnswer))}</span>
+      `;
+      dom.answerRevealBanner.classList.remove("hidden");
+      setTimeout(() => {
+        if (dom.answerRevealBanner) {
+          dom.answerRevealBanner.classList.add("hidden");
+          dom.answerRevealBanner.innerHTML = "";
+        }
+      }, 1200);
+    }
+    if (sfx) sfx.playCorrect();
+  }
+
+  function isInvalidSubmission(val) {
+    const realm =
+      combatEngine && combatEngine.realm ? combatEngine.realm : "OVERWORLD";
+    if (realm === "NETHERCORE") return false;
+    const problem = combatEngine && combatEngine.currentProblem;
+    const allowed = new Set([
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "-",
+      ".",
+      "/",
+    ]);
+    if (problem && Array.isArray(problem.acceptedAnswers)) {
+      problem.acceptedAnswers.forEach((ans) => {
+        const str = String(ans).toLowerCase();
+        for (let i = 0; i < str.length; i++) {
+          allowed.add(str[i]);
+        }
+      });
+    }
+    const clean = val.replace(/\s+/g, "").toLowerCase();
+    if (clean.length === 0) return true;
+    for (let i = 0; i < clean.length; i++) {
+      if (!allowed.has(clean[i])) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   function submitCurrentInput() {
     const val = dom.answerInput.value.trim();
     if (val === "") return;
+
+    if (isInvalidSubmission(val)) {
+      dom.answerInput.value = "";
+      dom.answerInput.classList.add("input-shake");
+      if (sfx) sfx.playFizzle();
+      if (dom.answerRevealBanner) {
+        dom.answerRevealBanner.className =
+          "answer-reveal-banner reveal-invalid";
+        dom.answerRevealBanner.innerHTML = `<span class="reveal-badge badge-invalid">[ INVALID ANSWER ]</span>`;
+        dom.answerRevealBanner.classList.remove("hidden");
+        setTimeout(() => {
+          if (
+            dom.answerRevealBanner &&
+            dom.answerRevealBanner.classList.contains("reveal-invalid")
+          ) {
+            dom.answerRevealBanner.classList.add("hidden");
+            dom.answerRevealBanner.innerHTML = "";
+          }
+        }, 900);
+      }
+      setTimeout(() => {
+        if (dom.answerInput) {
+          dom.answerInput.classList.remove("input-shake");
+        }
+      }, 400);
+      return;
+    }
+
     const evalResult = combatEngine.submitAnswer(val);
     if (evalResult) {
       if (evalResult.correct) {
-        dom.answerInput.classList.add(
-          evalResult.isFastSolve ? "input-crit" : "input-correct",
-        );
-        triggerScreenAura(evalResult.isFastSolve ? "glow-gold" : "glow-green");
-        if (dom.answerRevealBanner) {
-          dom.answerRevealBanner.className =
-            "answer-reveal-banner reveal-correct";
-          dom.answerRevealBanner.innerHTML = `<span class="reveal-badge badge-correct">[ CORRECT! ]</span>`;
-          dom.answerRevealBanner.classList.remove("hidden");
-          setTimeout(() => {
-            if (
-              dom.answerRevealBanner &&
-              dom.answerRevealBanner.classList.contains("reveal-correct")
-            ) {
-              dom.answerRevealBanner.classList.add("hidden");
-              dom.answerRevealBanner.innerHTML = "";
+        if (!evalResult.isAutoSolve) {
+          dom.answerInput.classList.add(
+            evalResult.isFastSolve ? "input-crit" : "input-correct",
+          );
+          triggerScreenAura(
+            evalResult.isFastSolve ? "glow-gold" : "glow-green",
+          );
+          if (dom.answerRevealBanner) {
+            if (evalResult.isDud) {
+              dom.answerRevealBanner.className =
+                "answer-reveal-banner reveal-dud";
+              dom.answerRevealBanner.innerHTML = `<span class="reveal-badge badge-dud">[ DUD ]</span>`;
+            } else {
+              dom.answerRevealBanner.className =
+                "answer-reveal-banner reveal-correct";
+              dom.answerRevealBanner.innerHTML = `<span class="reveal-badge badge-correct">[ CORRECT! ]</span>`;
             }
-          }, 800);
+            dom.answerRevealBanner.classList.remove("hidden");
+            setTimeout(() => {
+              if (
+                dom.answerRevealBanner &&
+                (dom.answerRevealBanner.classList.contains("reveal-correct") ||
+                  dom.answerRevealBanner.classList.contains("reveal-dud"))
+              ) {
+                dom.answerRevealBanner.classList.add("hidden");
+                dom.answerRevealBanner.innerHTML = "";
+              }
+            }, 800);
+          }
+          setTimeout(() => {
+            dom.answerInput.classList.remove("input-correct", "input-crit");
+          }, 500);
         }
-        setTimeout(() => {
-          dom.answerInput.classList.remove("input-correct", "input-crit");
-        }, 500);
       } else {
         dom.answerInput.classList.add("input-miss");
         triggerScreenAura("glow-light-red");
@@ -2354,22 +2480,39 @@ document.addEventListener("DOMContentLoaded", () => {
         : [];
     const catalog = typeof RELICS_CATALOG !== "undefined" ? RELICS_CATALOG : {};
 
-    const renderShelf = (container) => {
-      if (!container) return;
-      container.innerHTML = "";
-      ownedRelics.forEach((relicId) => {
-        const relic = catalog[relicId];
-        if (!relic) return;
-        const chip = document.createElement("div");
-        chip.className = "relic-chip";
-        chip.title = `${relic.name}: ${relic.desc}`;
-        chip.innerHTML = `<span class="relic-chip-icon">◈</span><span>${relic.name}</span>`;
-        container.appendChild(chip);
-      });
-    };
-
-    renderShelf(dom.playerRelicsShelf);
-    renderShelf(dom.pausePlayerRelicsList);
+    if (dom.pausePlayerRelicsList) {
+      dom.pausePlayerRelicsList.innerHTML = "";
+      if (ownedRelics.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "pause-relics-empty";
+        empty.textContent =
+          "No Academic Titan relics claimed yet. Defeat round 5, 10, 15, and 20 bosses to claim their relics.";
+        dom.pausePlayerRelicsList.appendChild(empty);
+      } else {
+        ownedRelics.forEach((relicId) => {
+          const relic = catalog[relicId];
+          if (!relic) return;
+          const card = document.createElement("div");
+          card.className = "pause-relic-card";
+          const iconSvg =
+            typeof getRelicIconSvg !== "undefined"
+              ? getRelicIconSvg(relic.id, 24, "#facc15")
+              : `<span class="relic-chip-icon">◈</span>`;
+          card.innerHTML = `
+            <div class="pause-relic-header">
+              <div class="pause-relic-icon-wrap">${iconSvg}</div>
+              <div class="pause-relic-titles">
+                <div class="pause-relic-name">${escapeHtml(relic.name)}</div>
+                <div class="pause-relic-realm">${escapeHtml(relic.realm)} • Round ${relic.round} Academic Titan</div>
+              </div>
+            </div>
+            <div class="pause-relic-desc">${escapeHtml(relic.desc)}</div>
+            ${relic.lore ? `<div class="pause-relic-lore">${escapeHtml(relic.lore)}</div>` : ""}
+          `;
+          dom.pausePlayerRelicsList.appendChild(card);
+        });
+      }
+    }
   }
 
   let activeRelicDoneCallback = null;
@@ -2385,12 +2528,20 @@ document.addEventListener("DOMContentLoaded", () => {
     if (dom.relicAwardDesc) dom.relicAwardDesc.textContent = relicData.desc;
     if (dom.relicAwardLore)
       dom.relicAwardLore.textContent = relicData.lore || "";
-    if (dom.relicAwardIconBox && typeof GeometryFactory !== "undefined") {
-      dom.relicAwardIconBox.innerHTML = GeometryFactory.getEmblemSvg(
-        relicData.icon || "STAR",
-        44,
-        "#facc15",
-      );
+    if (dom.relicAwardIconBox) {
+      if (typeof getRelicIconSvg !== "undefined") {
+        dom.relicAwardIconBox.innerHTML = getRelicIconSvg(
+          relicData.id,
+          44,
+          "#facc15",
+        );
+      } else if (typeof GeometryFactory !== "undefined") {
+        dom.relicAwardIconBox.innerHTML = GeometryFactory.getEmblemSvg(
+          relicData.icon || "STAR",
+          44,
+          "#facc15",
+        );
+      }
     }
     dom.relicAwardModal.classList.remove("hidden");
   }

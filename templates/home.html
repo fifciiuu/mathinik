@@ -556,7 +556,6 @@ Roguelike{% endblock %} {% block extra_css %}
     box-shadow: 0 0 42px rgba(56, 189, 248, 0.75);
   }
 
-
   .briefing-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -618,7 +617,12 @@ Roguelike{% endblock %} {% block extra_css %}
         >{{ stats.player.major if stats.player else 'CRAMMER' }}</span
       >
     </div>
-    <a href="/profile" class="nav-action-btn" id="btnHomeProfile" title="Profile">
+    <a
+      href="/profile"
+      class="nav-action-btn"
+      id="btnHomeProfile"
+      title="Profile"
+    >
       <span>👤</span>
     </a>
   </div>
@@ -654,12 +658,22 @@ Roguelike{% endblock %} {% block extra_css %}
       >
     </div>
     <div class="major-filter-tabs" id="majorFilterTabs">
-      <button type="button" class="filter-tab active" data-filter="ALL">ALL MAJORS (18)</button>
-      <button type="button" class="filter-tab" data-filter="MELEE">MELEE BRAWLERS (9)</button>
-      <button type="button" class="filter-tab" data-filter="RANGED">RANGED CASTERS (9)</button>
+      <button type="button" class="filter-tab active" data-filter="ALL">
+        ALL MAJORS (18)
+      </button>
+      <button type="button" class="filter-tab" data-filter="MELEE">
+        MELEE BRAWLERS (9)
+      </button>
+      <button type="button" class="filter-tab" data-filter="RANGED">
+        RANGED CASTERS (9)
+      </button>
     </div>
     <div class="major-selection-grid" id="majorGrid">
-      <div class="major-card selected" data-major="CRAMMER" data-combat-type="RANGED">
+      <div
+        class="major-card selected"
+        data-major="CRAMMER"
+        data-combat-type="RANGED"
+      >
         <span class="major-combat-badge badge-ranged">RANGED</span>
         <div class="major-badge-icon">📚</div>
         <div class="major-name">Cramming Student</div>

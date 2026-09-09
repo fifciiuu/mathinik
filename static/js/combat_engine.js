@@ -61,6 +61,7 @@ class CombatEngine {
     this.onRelicAcquired = options.onRelicAcquired || ((relic, done) => done());
     this.onGraduatePrompt =
       options.onGraduatePrompt || ((data, done) => done("GRADUATE"));
+    this.onAutoSolve = options.onAutoSolve || (() => {});
     this.isEndlessMode = false;
     this.animationPacing = options.animationPacing || "full";
     this.timelineTurnCount = options.timelineTurnCount || 8;
@@ -95,6 +96,31 @@ class CombatEngine {
   calculateBaseAv(spd) {
     const safeSpd = Math.max(10, spd);
     return 10000 / safeSpd;
+  }
+
+  getEnemyBlunderChance() {
+    if (!this.enemy) return 0;
+    const baseRate =
+      this.enemy.baseBlunderRate ||
+      (this.enemy.isBoss ? 0.03 : this.enemy.isMiniBoss ? 0.05 : 0.08);
+    const pressure = this.enemy.blunderPressure || 0;
+    const baseCap = this.enemy.isBoss ? 0.35 : 0.45;
+    const maxCap = 0.55;
+    let capBonus = 0;
+    const setBonuses =
+      typeof PerkDraftingManager !== "undefined"
+        ? PerkDraftingManager.getActiveSetBonuses(this.player.ownedPerks)
+        : [];
+    setBonuses.forEach((b) => {
+      if (b.bonus.type === "INTIMIDATION_2PC") {
+        capBonus += b.bonus.capBonus || 0.1;
+      }
+      if (b.bonus.type === "INTIMIDATION_3PC") {
+        capBonus += b.bonus.capBonus || 0.2;
+      }
+    });
+    const effectiveCap = Math.min(maxCap, baseCap + capBonus);
+    return Math.min(effectiveCap, baseRate + pressure);
   }
 
   initPlayerMajor(majorKey) {
@@ -207,7 +233,11 @@ class CombatEngine {
 
   startBattle(enemyTemplateKey) {
     const catalog =
-      typeof ENEMIES_CATALOG !== "undefined" ? ENEMIES_CATALOG : {};
+      typeof ENEMIES_CATALOG !== "undefined"
+        ? ENEMIES_CATALOG
+        : typeof require !== "undefined"
+          ? (require("./data/enemies_catalog.js").ENEMIES_CATALOG || require("./data/enemies_catalog.js"))
+          : {};
     let template = catalog[enemyTemplateKey];
 
     if (!template) {
@@ -440,13 +470,16 @@ class CombatEngine {
     }
   }
 
-  submitAnswer(rawInput) {
+  submitAnswer(rawInput, options = {}) {
     if (this.state !== "PLAYER_TURN" || !this.currentProblem) {
       return null;
     }
     this.clearTurnCountdown();
 
-    const elapsedSeconds = (Date.now() - this.problemStartTime) / 1000;
+    const elapsedSeconds =
+      options && options.forcedElapsed !== undefined
+        ? options.forcedElapsed
+        : (Date.now() - this.problemStartTime) / 1000;
     let windowMod = 0;
     if (this.player.major === "CS") {
       windowMod += 0.03;
@@ -460,6 +493,9 @@ class CombatEngine {
       elapsedSeconds: elapsedSeconds,
       fastSolveWindowModifier: windowMod,
     });
+    if (options && options.isAutoSolve) {
+      evaluation.isAutoSolve = true;
+    }
 
     if (evaluation.correct) {
       this.handleCorrectAnswer(evaluation);
@@ -805,14 +841,18 @@ class CombatEngine {
           value: 0.15,
           duration: 2,
         });
-        this.log("Aesthetic Critique: Chiseled target flaw, inflicting Vulnerable (+15% damage taken)!");
+        this.log(
+          "Aesthetic Critique: Chiseled target flaw, inflicting Vulnerable (+15% damage taken)!",
+        );
       }
     }
 
     if (this.player.major === "AGRI") {
       this.player.shield = (this.player.shield || 0) + 2;
       this.healPlayer(3);
-      this.log("Reap and Sow: Heavy timber strike reinforced +2 Shield and healed 3 HP.");
+      this.log(
+        "Reap and Sow: Heavy timber strike reinforced +2 Shield and healed 3 HP.",
+      );
     }
 
     if (this.player.major === "ACCT") {
@@ -822,15 +862,25 @@ class CombatEngine {
 
     if (this.player.major === "GEO") {
       this.player.shield = (this.player.shield || 0) + 3;
-      this.log("Mineral Armor: Correct solve forged +3 Shield from bedrock deposits.");
+      this.log(
+        "Mineral Armor: Correct solve forged +3 Shield from bedrock deposits.",
+      );
     }
 
     if (this.player.major === "CHEM") {
       this.applyStatus(this.enemy, { type: "BURN", value: 8, duration: 2 });
-      this.log(`Exothermic Catalysis: Volatile reagent ignited ${this.enemy.name} with Corrosive Burn!`);
-      if (this.hasPerk("chem_supercritical_fluid") && this.enemy && (this.enemy.statuses || []).some(s => s.type === "BURN")) {
+      this.log(
+        `Exothermic Catalysis: Volatile reagent ignited ${this.enemy.name} with Corrosive Burn!`,
+      );
+      if (
+        this.hasPerk("chem_supercritical_fluid") &&
+        this.enemy &&
+        (this.enemy.statuses || []).some((s) => s.type === "BURN")
+      ) {
         finalDamage = Math.round(finalDamage * 1.8);
-        this.log("Supercritical Fluid: Exothermic detonation dealt 1.8x bonus damage against burning target!");
+        this.log(
+          "Supercritical Fluid: Exothermic detonation dealt 1.8x bonus damage against burning target!",
+        );
       }
     }
 
@@ -957,7 +1007,9 @@ class CombatEngine {
       if (this.player.major === "FINE_ARTS") {
         finalDamage = Math.round(finalDamage * 1.3);
         this.player.shield = (this.player.shield || 0) + 5;
-        this.log("Magnum Opus: Masterwork strike dealt +30% bonus damage and forged +5 Shield!");
+        this.log(
+          "Magnum Opus: Masterwork strike dealt +30% bonus damage and forged +5 Shield!",
+        );
         if (this.hasPerk("finearts_magnum_opus")) {
           finalDamage += 45;
           this.player.shield = (this.player.shield || 0) + 25;
@@ -986,9 +1038,13 @@ class CombatEngine {
           this.player.agriBonusMaxHp = currentGrowth + 1;
           this.player.maxHp += 1;
           this.player.hp += 1;
-          this.log("Timber Cleave: Cultivated +1 permanent Max HP (growth cap: 30) and inflicted Bleed!");
+          this.log(
+            "Timber Cleave: Cultivated +1 permanent Max HP (growth cap: 30) and inflicted Bleed!",
+          );
         } else {
-          this.log("Timber Cleave: Felled target with heavy cleave and inflicted Bleed!");
+          this.log(
+            "Timber Cleave: Felled target with heavy cleave and inflicted Bleed!",
+          );
         }
         if (this.hasPerk("agri_bumper_harvest")) {
           finalDamage += 40;
@@ -1003,17 +1059,23 @@ class CombatEngine {
       if (this.player.major === "GEO") {
         finalDamage += 15;
         this.applyActionDelay(this.enemy, 15);
-        this.log("Tectonic Tremor: Seismic shockwave dealt +15 tremor damage and knocked enemy back +15 AV!");
+        this.log(
+          "Tectonic Tremor: Seismic shockwave dealt +15 tremor damage and knocked enemy back +15 AV!",
+        );
         if (this.hasPerk("geo_tectonic_faultline")) {
           finalDamage += 30;
           this.applyActionDelay(this.enemy, 20);
-          this.log("Tectonic Faultline: Monumental earthquake ruptured the ground for +30 true damage and +20 AV delay!");
+          this.log(
+            "Tectonic Faultline: Monumental earthquake ruptured the ground for +30 true damage and +20 AV delay!",
+          );
         }
       }
       if (this.player.major === "CHEM") {
         finalDamage = Math.round(finalDamage * 1.25);
         this.applyStatus(this.enemy, { type: "WEAK", value: 0.2, duration: 2 });
-        this.log("Catalytic Burst: Explosive reaction dealt +25% bonus damage and weakened enemy by -20%!");
+        this.log(
+          "Catalytic Burst: Explosive reaction dealt +25% bonus damage and weakened enemy by -20%!",
+        );
       }
 
       if (this.hasPerk("overclock_core")) {
@@ -1252,7 +1314,10 @@ class CombatEngine {
       );
     }
 
-    const isLateSolve = !evalResult.isFastSolve && this.remainingTurnSeconds > 0 && rem < totalTime * 0.4;
+    const isLateSolve =
+      !evalResult.isFastSolve &&
+      this.remainingTurnSeconds > 0 &&
+      rem < totalTime * 0.4;
     if (isLateSolve) {
       const fraction = Math.max(0, rem / (totalTime * 0.4));
       const dudMultiplier = 0.1 + 0.9 * Math.pow(fraction, 1.8);
@@ -1279,7 +1344,10 @@ class CombatEngine {
         : 0;
     const effectiveLifesteal = Math.min(1.0, totalLifestealRate);
     if (effectiveLifesteal > 0 && finalDamage > 0) {
-      const rawHeal = Math.min(25, Math.max(1, Math.round(finalDamage * effectiveLifesteal)));
+      const rawHeal = Math.min(
+        25,
+        Math.max(1, Math.round(finalDamage * effectiveLifesteal)),
+      );
       const missingHp = this.player.maxHp - this.player.hp;
       this.healPlayer(rawHeal);
       this.log(
@@ -1491,6 +1559,33 @@ class CombatEngine {
 
   handleTurnTimeout() {
     if (this.state !== "PLAYER_TURN") return;
+
+    const currentInput = this.getCurrentInput ? this.getCurrentInput() : "";
+    if (
+      (!currentInput || currentInput.trim() === "") &&
+      this.player.activeVerbs &&
+      this.player.activeVerbs.autoSolveCharges > 0 &&
+      this.currentProblem
+    ) {
+      this.player.activeVerbs.autoSolveCharges -= 1;
+      const ans = this.currentProblem.correctAnswer;
+      const limit = this.currentProblem.timeLimit || 30;
+      if (this.onAutoSolve) {
+        this.onAutoSolve({
+          correctAnswer: ans,
+          isTimeout: true,
+        });
+      }
+      this.log(
+        `Emergency Cheat Sheet: Auto-saved on timeout! Solved equation (${ans}) at dud damage.`,
+      );
+      this.submitAnswer(ans, {
+        isAutoSolve: true,
+        forcedElapsed: limit * 0.98,
+      });
+      return;
+    }
+
     if (this.sfx) this.sfx.playWrong();
 
     if (this.enemy) {
@@ -2231,7 +2326,9 @@ class CombatEngine {
       const siphoned = Math.max(1, Math.round(dmg * 0.5));
       const enemyMaxHp = this.enemy.maxHp || this.enemy.hp || 100;
       this.enemy.hp = Math.min(enemyMaxHp, this.enemy.hp + siphoned);
-      this.log(`${this.enemy.name} used ${intent.label}: Dealt ${dmg} damage and siphoned ${siphoned} health!`);
+      this.log(
+        `${this.enemy.name} used ${intent.label}: Dealt ${dmg} damage and siphoned ${siphoned} health!`,
+      );
       this.onDamageText(dmg, false, "player");
       this.onDamageText(`+${siphoned} HP`, false, "enemy");
       return;
@@ -2239,7 +2336,9 @@ class CombatEngine {
 
     if (intent.type === "BUFF_ATK") {
       this.enemy.atkBuffNext = intent.value || 0.25;
-      this.log(`${this.enemy.name} used ${intent.label}: Power surged by +${Math.round((intent.value || 0.25) * 100)}% for next turn!`);
+      this.log(
+        `${this.enemy.name} used ${intent.label}: Power surged by +${Math.round((intent.value || 0.25) * 100)}% for next turn!`,
+      );
       this.onDamageText("+ATK CHARGE", false, "enemy");
       return;
     }
@@ -2251,7 +2350,9 @@ class CombatEngine {
         value: intent.value || 0.2,
         duration: dur,
       });
-      this.log(`${this.enemy.name} used ${intent.label}: Inflicted Weak (-20% damage) on player!`);
+      this.log(
+        `${this.enemy.name} used ${intent.label}: Inflicted Weak (-20% damage) on player!`,
+      );
       return;
     }
 
@@ -2355,7 +2456,11 @@ class CombatEngine {
   }
 
   applyDamageTo(target, amount) {
-    if (target === this.player && this.player.major === "FINE_ARTS" && this.player.shield > 0) {
+    if (
+      target === this.player &&
+      this.player.major === "FINE_ARTS" &&
+      this.player.shield > 0
+    ) {
       amount = Math.max(1, amount - 4);
     }
     if (target === this.player && this.player.reinforcedConcreteBuff) {
@@ -2643,8 +2748,15 @@ class CombatEngine {
       return false;
     }
     this.player.activeVerbs.autoSolveCharges -= 1;
-    this.submitAnswer(this.currentProblem.correctAnswer);
-    this.log("Emergency Cheat Sheet: Problem auto-solved.");
+    const ans = this.currentProblem.correctAnswer;
+    if (this.onAutoSolve) {
+      this.onAutoSolve({
+        correctAnswer: ans,
+        isTimeout: false,
+      });
+    }
+    this.submitAnswer(ans, { isAutoSolve: true });
+    this.log(`Emergency Cheat Sheet: Problem auto-solved (${ans}).`);
     return true;
   }
 

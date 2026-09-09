@@ -23,9 +23,9 @@
         class="btn-secondary pause-header-btn"
         id="btnPauseGame"
         title="Pause (ESC)"
-        style="font-size: 11px; padding: 4px 10px"
       >
-        <span class="pause-icon" id="pauseBtnIcon">❚❚</span><span id="pauseBtnText"></span>
+        <span class="pause-icon" id="pauseBtnIcon">❚❚</span
+        ><span id="pauseBtnText"></span>
       </button>
     </div>
   </header>
@@ -120,7 +120,6 @@
             id="playerStatusList"
             style="display: flex; gap: 3px; margin-top: 2px"
           ></div>
-          <div class="relics-shelf" id="playerRelicsShelf"></div>
         </div>
 
         <div class="player-intel-tooltip" id="playerIntelTooltip">
@@ -231,6 +230,7 @@
           <div class="stats-row">
             <span>ATK: <b id="enemyAtk">0</b></span>
             <span>SPD: <b id="enemySpd">0</b></span>
+            <span>BLUNDER: <b id="enemyBlunder" class="blunder-stat-chip" title="Dynamic Blunder Chance">8%</b></span>
           </div>
           <div
             id="enemyStatusList"
@@ -338,8 +338,8 @@
     <div class="graduate-header">COMMENCEMENT EXERCISES</div>
     <div class="graduate-title">DEGREE CONFERRED</div>
     <div class="graduate-subtitle">
-      You have conquered all Academic Titans across the academic corridors.
-      Your thesis is fully defended.
+      You have conquered all Academic Titans across the academic corridors. Your
+      thesis is fully defended.
     </div>
     <div class="graduate-actions-grid">
       <div class="graduate-choice-card graduate-choice-honors">
@@ -642,7 +642,7 @@
           <div class="pause-section-title" style="margin-top: 6px">
             4. ACADEMIC TITAN RELICS
           </div>
-          <div class="relics-shelf" id="pausePlayerRelicsList"></div>
+          <div class="pause-relics-list" id="pausePlayerRelicsList"></div>
         </div>
 
         <div class="pause-intel-column enemy-column">

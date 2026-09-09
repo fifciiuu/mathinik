@@ -816,10 +816,13 @@ class MathEngine {
     );
     const fastSolveCutoff = timeLimit * effectiveFastRatio;
     const isFastSolve = boundedElapsed <= fastSolveCutoff;
+    const isDudSolve = timeRatio >= 0.85;
 
     let scoreMultiplier = 1.0;
     if (isFastSolve) {
       scoreMultiplier = 1.5;
+    } else if (isDudSolve) {
+      scoreMultiplier = 0.5;
     } else {
       const remainingRatio = Math.max(0, 1.0 - timeRatio);
       scoreMultiplier = 1.0 + 0.25 * remainingRatio;
@@ -832,6 +835,7 @@ class MathEngine {
     return {
       correct: true,
       isFastSolve: isFastSolve,
+      isDud: isDudSolve,
       timeRatio: Number(timeRatio.toFixed(3)),
       elapsedSeconds: Number(boundedElapsed.toFixed(2)),
       scoreMultiplier: Number(scoreMultiplier.toFixed(2)),
