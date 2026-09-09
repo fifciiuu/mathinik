@@ -228,6 +228,8 @@ document.addEventListener("DOMContentLoaded", () => {
     else if (config.major === "FINE_ARTS") heroKey = "student_finearts";
     else if (config.major === "DENT") heroKey = "student_dent";
     else if (config.major === "AGRI") heroKey = "student_agri";
+    else if (config.major === "GEO") heroKey = "student_geo";
+    else if (config.major === "CHEM") heroKey = "student_chem";
 
     dom.playerAvatarSlot.innerHTML = assetResolver.render("hero", heroKey, 72);
   }
@@ -959,6 +961,8 @@ document.addEventListener("DOMContentLoaded", () => {
       FINE_ARTS: ["#c026d3", "#d946ef", "#f0abfc", "#ffffff"],
       DENT: ["#0d9488", "#14b8a6", "#2dd4bf", "#ffffff"],
       AGRI: ["#16a34a", "#22c55e", "#86efac", "#ffffff"],
+      GEO: ["#d97706", "#78350f", "#fbbf24", "#ffffff"],
+      CHEM: ["#34d399", "#065f46", "#6ee7b7", "#ffffff"],
       CRAMMER: ["#facc15", "#f59e0b", "#fbbf24", "#ffffff"],
       DARK: ["#ef4444", "#7f1d1d", "#dc2626", "#ffffff"],
     };
@@ -1029,7 +1033,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (dom.playerBubble) {
       dom.playerBubble.classList.remove("hidden");
       dom.playerBubble.classList.add("visible");
-      let shout = "Cast!";
+      let shout = spellData.major === "CHEM" ? "Formula!" : "Cast!";
       if (spellData.isLateSolve) {
         shout = "Chipped!";
       } else if (isMelee) {
@@ -1040,6 +1044,8 @@ document.addEventListener("DOMContentLoaded", () => {
         else if (spellData.major === "FINE_ARTS") shout = "Sculpted!";
         else if (spellData.major === "DENT") shout = "Open wide!";
         else if (spellData.major === "AGRI") shout = "Harvested!";
+        else if (spellData.major === "GEO") shout = "Bedrock!";
+        else if (spellData.major === "CHEM") shout = "Formula!";
         else shout = "Smash!";
       }
       dom.playerBubble.textContent = shout;
@@ -1813,6 +1819,16 @@ document.addEventListener("DOMContentLoaded", () => {
       majorLabel = "Agriculture";
       majorDesc =
         "Field Harvester: 115 HP, 15 ATK, 94 SPD. Physical timber axe melee. Hits permanently reinforce +2 Max HP and +2 Shield; Fast Solves cleave for +30% damage and inflict Bleed.";
+      critWindowPct = 20;
+    } else if (major === "GEO") {
+      majorLabel = "Geology";
+      majorDesc =
+        "Bedrock Striker: 110 HP, 16 ATK, 96 SPD. Physical rock hammer melee. Correct solves forge +3 Shield via Mineral Armor; Fast Solves shatter 50% of enemy shield and knock back enemy timeline by +15 AV.";
+      critWindowPct = 20;
+    } else if (major === "CHEM") {
+      majorLabel = "Chemistry";
+      majorDesc =
+        "Reaction Catalyst: 90 HP, 17 ATK, 106 SPD. Ranged volatile flask spellcaster. Correct answers ignite enemy with Corrosive Acid; Fast Solves deal +25% explosive bonus damage and inflict Weak (-20% enemy damage).";
       critWindowPct = 20;
     }
 

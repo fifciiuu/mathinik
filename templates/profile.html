@@ -318,7 +318,17 @@ endblock %} {% block extra_css %}
   </div>
 
   <div class="profile-hero-card">
-    <div class="profile-avatar-box" id="profileAvatar" style="font-size: 15px; font-weight: 900; color: var(--accent-cyan); text-align: center; letter-spacing: 0.5px;">
+    <div
+      class="profile-avatar-box"
+      id="profileAvatar"
+      style="
+        font-size: 15px;
+        font-weight: 900;
+        color: var(--accent-cyan);
+        text-align: center;
+        letter-spacing: 0.5px;
+      "
+    >
       {{ stats.player.major if stats.player else 'CRAMMER' }}
     </div>
 

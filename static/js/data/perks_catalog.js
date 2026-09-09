@@ -1184,6 +1184,60 @@ const PERKS_CATALOG = {
     type: "BUILD_DEFINING",
     desc: "Every 4th correct player solve inflicts Stun for 1 turn (cancels enemy action) and purges all enemy shield",
   },
+  geo_hardness_gauge: {
+    id: "geo_hardness_gauge",
+    name: "Hardness Scale Gauge",
+    tier: "RARE",
+    set: "GEO",
+    assetKey: "rare_geo_gauge",
+    type: "PASSIVE",
+    desc: "+15 Max HP and +4 Shield on correct solve",
+  },
+  geo_seismic_geode: {
+    id: "geo_seismic_geode",
+    name: "Seismic Geode Breaker",
+    tier: "EPIC",
+    set: "GEO",
+    assetKey: "epic_geo_geode",
+    type: "PASSIVE",
+    desc: "Fast solve adds +25 bonus damage and +15 AV delay",
+  },
+  geo_tectonic_faultline: {
+    id: "geo_tectonic_faultline",
+    name: "Tectonic Faultline",
+    tier: "LEGENDARY",
+    set: "GEO",
+    assetKey: "legendary_geo_faultline",
+    type: "PASSIVE",
+    desc: "Crits cause Tectonic Shatter, completely destroying enemy shield",
+  },
+  chem_erlenmeyer_flask: {
+    id: "chem_erlenmeyer_flask",
+    name: "Erlenmeyer Flask",
+    tier: "RARE",
+    set: "CHEM",
+    assetKey: "rare_chem_flask",
+    type: "PASSIVE",
+    desc: "+12% score multiplier and applies Burn on correct solve",
+  },
+  chem_catalytic_converter: {
+    id: "chem_catalytic_converter",
+    name: "Catalytic Converter",
+    tier: "EPIC",
+    set: "CHEM",
+    assetKey: "epic_chem_catalyst",
+    type: "PASSIVE",
+    desc: "Fast solves advance player Action Value by +20%",
+  },
+  chem_supercritical_fluid: {
+    id: "chem_supercritical_fluid",
+    name: "Supercritical Fluid",
+    tier: "LEGENDARY",
+    set: "CHEM",
+    assetKey: "legendary_chem_fluid",
+    type: "PASSIVE",
+    desc: "Exothermic detonations deal 2.5x damage against burning enemies",
+  },
 };
 
 const PERK_SETS = {
@@ -1574,6 +1628,28 @@ const PERK_SETS = {
       statGrowthHp: 15,
     },
   },
+  GEO: {
+    major: "GEO",
+    name: "Lapidary Miner Set",
+    theme: "Mineral Hardness & Seismic Impact",
+    threePieceDesc: "Mineral Hardness: +20 Shield and +30% melee strike damage.",
+    threePiece: {
+      type: "GEO_SYNERGY",
+      shieldBonus: 20,
+      meleeDmgBonus: 0.3,
+    },
+  },
+  CHEM: {
+    major: "CHEM",
+    name: "Synthesizer Set",
+    theme: "Exothermic Reactions & Catalytic Chemistry",
+    threePieceDesc: "Exothermic Reaction: Double catalytic burst and +15% AV refund.",
+    threePiece: {
+      type: "CHEM_SYNERGY",
+      doubleBurst: true,
+      avRefund: 0.15,
+    },
+  },
 };
 
 class PerkDraftingManager {
@@ -1664,8 +1740,7 @@ class PerkDraftingManager {
       allPerks = allPerks.filter((p) => {
         if (!p.set) return true;
         return (
-          (ownedSetCounts[p.set] || 0) >= 1 &&
-          (ownedSetCounts[p.set] || 0) < 3
+          (ownedSetCounts[p.set] || 0) >= 1 && (ownedSetCounts[p.set] || 0) < 3
         );
       });
       if (allPerks.length === 0) {
@@ -1797,8 +1872,7 @@ class PerkDraftingManager {
       pool = pool.filter((p) => {
         if (!p.set) return true;
         return (
-          (ownedSetCounts[p.set] || 0) >= 1 &&
-          (ownedSetCounts[p.set] || 0) < 3
+          (ownedSetCounts[p.set] || 0) >= 1 && (ownedSetCounts[p.set] || 0) < 3
         );
       });
     }
@@ -1813,9 +1887,7 @@ class PerkDraftingManager {
       const targetTier = targetTiers[i];
       let candidates = pool.filter(
         (p) =>
-          p.tier === targetTier &&
-          !chosenIds.has(p.id) &&
-          !seenSet.has(p.id),
+          p.tier === targetTier && !chosenIds.has(p.id) && !seenSet.has(p.id),
       );
 
       if (candidates.length === 0) {

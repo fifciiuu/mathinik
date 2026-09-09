@@ -186,6 +186,17 @@ class CombatEngine {
       this.player.atk = 15;
       this.player.spd = 94;
       this.player.isMelee = true;
+    } else if (majorKey === "GEO") {
+      this.player.maxHp = 110;
+      this.player.hp = 110;
+      this.player.atk = 16;
+      this.player.spd = 96;
+      this.player.isMelee = true;
+    } else if (majorKey === "CHEM") {
+      this.player.maxHp = 90;
+      this.player.hp = 90;
+      this.player.atk = 17;
+      this.player.spd = 106;
     } else {
       this.player.maxHp = 100;
       this.player.hp = 100;
@@ -718,22 +729,41 @@ class CombatEngine {
     }
 
     if (this.player.major === "CRIM") {
-      if (this.enemy && this.enemy.currentIntent && this.enemy.currentIntent.type && this.enemy.currentIntent.type.includes("ATTACK")) {
-        const crimInterception = this.hasPerk("crim_miranda_verdict") ? 2.5 : 1.25;
+      if (
+        this.enemy &&
+        this.enemy.currentIntent &&
+        this.enemy.currentIntent.type &&
+        this.enemy.currentIntent.type.includes("ATTACK")
+      ) {
+        const crimInterception = this.hasPerk("crim_miranda_verdict")
+          ? 2.5
+          : 1.25;
         finalDamage = Math.round(finalDamage * crimInterception);
-        this.log(`Caught Red-Handed: Intercepted enemy attack charge with ${crimInterception}x damage!`);
+        this.log(
+          `Caught Red-Handed: Intercepted enemy attack charge with ${crimInterception}x damage!`,
+        );
       }
     }
 
     if (this.player.major === "KINES") {
-      this.player.kineticMomentumStacks = Math.min(5, (this.player.kineticMomentumStacks || 0) + 1);
+      this.player.kineticMomentumStacks = Math.min(
+        5,
+        (this.player.kineticMomentumStacks || 0) + 1,
+      );
       const atkPerStack = this.hasPerk("kines_grip_tape_bat") ? 4 : 2;
       finalDamage += this.player.kineticMomentumStacks * atkPerStack;
-      this.log(`Kinetic Momentum: Stack ${this.player.kineticMomentumStacks}/5 (+${this.player.kineticMomentumStacks * atkPerStack} DMG, +${this.player.kineticMomentumStacks * 3} SPD).`);
-      if (this.player.kineticMomentumStacks >= 5 && this.hasPerk("kines_grand_slam_strike")) {
+      this.log(
+        `Kinetic Momentum: Stack ${this.player.kineticMomentumStacks}/5 (+${this.player.kineticMomentumStacks * atkPerStack} DMG, +${this.player.kineticMomentumStacks * 3} SPD).`,
+      );
+      if (
+        this.player.kineticMomentumStacks >= 5 &&
+        this.hasPerk("kines_grand_slam_strike")
+      ) {
         finalDamage = Math.round(finalDamage * 3.0);
         this.player.kineticMomentumStacks = 0;
-        this.log("Grand Slam Strike: Max Momentum unleashed a 3.0x catastrophic blow!");
+        this.log(
+          "Grand Slam Strike: Max Momentum unleashed a 3.0x catastrophic blow!",
+        );
       }
     }
 
@@ -744,23 +774,36 @@ class CombatEngine {
         this.enemy.shield -= shredded;
         this.log(`Tenderize: Skillet smash stripped ${shredded} enemy shield!`);
       }
-      if (this.enemy && this.enemy.statuses && this.enemy.statuses.some(s => s.type === "BURN") && this.hasPerk("chef_whetstone_cleaver")) {
+      if (
+        this.enemy &&
+        this.enemy.statuses &&
+        this.enemy.statuses.some((s) => s.type === "BURN") &&
+        this.hasPerk("chef_whetstone_cleaver")
+      ) {
         finalDamage = Math.round(finalDamage * 1.4);
-        this.log("Whetstone Cleaver: Searing strike dealt +40% bonus damage against burning target!");
+        this.log(
+          "Whetstone Cleaver: Searing strike dealt +40% bonus damage against burning target!",
+        );
       }
     }
 
     if (this.player.major === "ARCHAE") {
       if (this.enemy && (this.enemy.isBoss || this.enemy.isMiniBoss)) {
-        const bossBonus = this.hasPerk("archae_carbon_excavator") ? 0.35 : 0.20;
+        const bossBonus = this.hasPerk("archae_carbon_excavator") ? 0.35 : 0.2;
         finalDamage = Math.round(finalDamage * (1 + bossBonus));
-        this.log(`Carbon Dating: Heavy excavation strike dealt +${Math.round(bossBonus * 100)}% bonus damage against boss!`);
+        this.log(
+          `Carbon Dating: Heavy excavation strike dealt +${Math.round(bossBonus * 100)}% bonus damage against boss!`,
+        );
       }
     }
 
     if (this.player.major === "FINE_ARTS") {
       if (this.hasPerk("finearts_diamond_chisel") && this.enemy) {
-        this.applyStatus(this.enemy, { type: "VULNERABLE", value: 0.1, duration: 3 });
+        this.applyStatus(this.enemy, {
+          type: "VULNERABLE",
+          value: 0.1,
+          duration: 3,
+        });
       }
     }
 
@@ -769,6 +812,16 @@ class CombatEngine {
       this.player.hp = Math.min(this.player.maxHp, this.player.hp + 2);
       this.player.shield = (this.player.shield || 0) + 2;
       this.log("Reap and Sow: Heavy timber strike reinforced +2 Max HP and +2 Shield.");
+    }
+
+    if (this.player.major === "GEO") {
+      this.player.shield = (this.player.shield || 0) + 3;
+      this.log("Mineral Armor: Correct solve forged +3 Shield from bedrock deposits.");
+    }
+
+    if (this.player.major === "CHEM") {
+      this.applyStatus(this.enemy, { type: "BURN", value: 8, duration: 2 });
+      this.log(`Exothermic Catalysis: Volatile reagent ignited ${this.enemy.name} with Corrosive Burn!`);
     }
 
     if (this.player.major === "CIVIL") {
@@ -853,45 +906,71 @@ class CombatEngine {
       }
       if (this.player.major === "CRIM") {
         this.applyActionDelay(this.enemy, 10);
-        this.applyStatus(this.enemy, { type: "WEAK", value: 0.25, duration: 2 });
-        this.log("Subdue and Detain: Target handcuffed! Delayed by +10 AV and weakened by -25% attack damage.");
+        this.applyStatus(this.enemy, {
+          type: "WEAK",
+          value: 0.25,
+          duration: 2,
+        });
+        this.log(
+          "Subdue and Detain: Target handcuffed! Delayed by +10 AV and weakened by -25% attack damage.",
+        );
       }
       if (this.player.major === "KINES") {
         const avKnockback = this.hasPerk("kines_composite_slugger") ? 30 : 20;
         this.applyActionDelay(this.enemy, avKnockback);
-        this.log(`Out of the Park: Home-run swing knocked enemy back +${avKnockback} AV!`);
+        this.log(
+          `Out of the Park: Home-run swing knocked enemy back +${avKnockback} AV!`,
+        );
       }
       if (this.player.major === "CHEF") {
         this.applyStatus(this.enemy, { type: "BURN", value: 8, duration: 2 });
         this.healPlayer(6);
-        this.log("Flambe Sizzle: Cleaver ignited target with Burn and restored 6 HP!");
+        this.log(
+          "Flambe Sizzle: Cleaver ignited target with Burn and restored 6 HP!",
+        );
       }
       if (this.player.major === "ARCHAE") {
-        const unearthChance = this.hasPerk("archae_ancient_relic_vault") ? 1.0 : 0.40;
+        const unearthChance = this.hasPerk("archae_ancient_relic_vault")
+          ? 1.0
+          : 0.4;
         if (Math.random() < unearthChance) {
-          const relicShield = this.hasPerk("archae_ancient_relic_vault") ? 16 : 12;
+          const relicShield = this.hasPerk("archae_ancient_relic_vault")
+            ? 16
+            : 12;
           this.player.shield = (this.player.shield || 0) + relicShield;
           this.applyActionAdvance(this.player, 15);
-          this.log(`Relic Unearth: Unearthed an ancient artifact granting +${relicShield} Shield and 15 AV advance!`);
+          this.log(
+            `Relic Unearth: Unearthed an ancient artifact granting +${relicShield} Shield and 15 AV advance!`,
+          );
         }
       }
       if (this.player.major === "FINE_ARTS") {
         if (this.enemy && this.enemy.shield > 0) {
           this.enemy.shield = 0;
-          this.log("Masterpiece Fracture: Chisel strike completely shattered 100% of enemy shield!");
+          this.log(
+            "Masterpiece Fracture: Chisel strike completely shattered 100% of enemy shield!",
+          );
         }
         finalDamage = Math.round(finalDamage * 1.15);
         if (this.hasPerk("finearts_magnum_opus")) {
           finalDamage += 45;
           this.player.shield = (this.player.shield || 0) + 25;
-          this.log("Magnum Opus: Monumental statuary dealt 45 true damage and forged +25 Shield!");
+          this.log(
+            "Magnum Opus: Monumental statuary dealt 45 true damage and forged +25 Shield!",
+          );
         }
       }
       if (this.player.major === "DENT") {
         isBlueprintCollapse = true;
         const slowVal = this.hasPerk("dent_novocaine_mist") ? 25 : 15;
-        this.applyStatus(this.enemy, { type: "SLOW", value: slowVal, duration: 2 });
-        this.log(`Root Canal: Point-blank extraction dealt direct HP damage and numbed enemy (-${slowVal} Speed for 2 turns)!`);
+        this.applyStatus(this.enemy, {
+          type: "SLOW",
+          value: slowVal,
+          duration: 2,
+        });
+        this.log(
+          `Root Canal: Point-blank extraction dealt direct HP damage and numbed enemy (-${slowVal} Speed for 2 turns)!`,
+        );
       }
       if (this.player.major === "AGRI") {
         finalDamage = Math.round(finalDamage * 1.3);
@@ -901,6 +980,20 @@ class CombatEngine {
           this.applyActionDelay(this.enemy, 20);
         }
         this.log("Timber Cleave: Felled target for heavy cleave and inflicted Bleed!");
+      }
+      if (this.player.major === "GEO") {
+        if (this.enemy && this.enemy.shield > 0) {
+          const shattered = Math.round(this.enemy.shield * 0.5);
+          this.enemy.shield -= shattered;
+          this.log(`Seismic Fracture: Shattered ${shattered} of enemy shield!`);
+        }
+        this.applyActionDelay(this.enemy, 15);
+        this.log("Seismic Fracture: Tectonic tremor knocked enemy back +15 AV!");
+      }
+      if (this.player.major === "CHEM") {
+        finalDamage = Math.round(finalDamage * 1.25);
+        this.applyStatus(this.enemy, { type: "WEAK", value: 0.2, duration: 2 });
+        this.log("Catalytic Burst: Explosive reaction dealt +25% bonus damage and weakened enemy by -20%!");
       }
 
       if (this.hasPerk("overclock_core")) {
@@ -1336,7 +1429,11 @@ class CombatEngine {
     this.player.combo = 0;
     this.player.agi = 0;
     if (this.player.major === "KINES") {
-      const kinesSynergy = (typeof PerkDraftingManager !== "undefined" ? PerkDraftingManager.getActiveSetBonuses(this.player.ownedPerks) : []).some(b => b.bonus.type === "KINES_SYNERGY");
+      const kinesSynergy = (
+        typeof PerkDraftingManager !== "undefined"
+          ? PerkDraftingManager.getActiveSetBonuses(this.player.ownedPerks)
+          : []
+      ).some((b) => b.bonus.type === "KINES_SYNERGY");
       if (!kinesSynergy) {
         this.player.kineticMomentumStacks = 0;
       }
@@ -1444,7 +1541,11 @@ class CombatEngine {
     this.player.combo = 0;
     this.player.agi = 0;
     if (this.player.major === "KINES") {
-      const kinesSynergy = (typeof PerkDraftingManager !== "undefined" ? PerkDraftingManager.getActiveSetBonuses(this.player.ownedPerks) : []).some(b => b.bonus.type === "KINES_SYNERGY");
+      const kinesSynergy = (
+        typeof PerkDraftingManager !== "undefined"
+          ? PerkDraftingManager.getActiveSetBonuses(this.player.ownedPerks)
+          : []
+      ).some((b) => b.bonus.type === "KINES_SYNERGY");
       if (!kinesSynergy) {
         this.player.kineticMomentumStacks = 0;
       }
