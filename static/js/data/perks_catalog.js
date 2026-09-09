@@ -947,6 +947,38 @@ const PERK_SETS = {
       shieldPurge: true,
     },
   },
+  CIVIL: {
+    name: "Structural Engineer Set",
+    theme: "Heavy Construction & Load-Bearing",
+    threePieceDesc:
+      "Reinforced Girders: Shield cap increased by +50%, and physical melee attacks break 100% of enemy shield on hit",
+    threePiece: {
+      type: "CIVIL_SYNERGY",
+      shieldCapBoost: 0.5,
+      shatterShield: true,
+    },
+  },
+  ARCH: {
+    name: "Master Architect Set",
+    theme: "Geometric Drafting & Proportions",
+    threePieceDesc:
+      "Golden Section: Blueprint Collapse triggers an immediate secondary harmonic shockwave for 20 true damage",
+    threePiece: {
+      type: "ARCH_SYNERGY",
+      secondaryTrueDamage: 20,
+    },
+  },
+  PHIL: {
+    name: "Dialectician Set",
+    theme: "Classical Epistemology & Logic",
+    threePieceDesc:
+      "Aporia: Doubt delay increased to +25 AV, and enemy blunders freeze skill charge for 1 turn",
+    threePiece: {
+      type: "PHIL_SYNERGY",
+      doubtBonusAv: 10,
+      freezeSkillOnBlunder: true,
+    },
+  },
 };
 
 class PerkDraftingManager {
@@ -1014,11 +1046,29 @@ class PerkDraftingManager {
     return rate;
   }
 
-  static generateDraftPool(ownedPerkIds = [], floorNumber = 1, isBoss = false) {
+  static generateDraftPool(
+    ownedPerkIds = [],
+    floorNumber = 1,
+    isBoss = false,
+    isEndless = false,
+  ) {
     const ownedSetCounts = this.getSetCounts(ownedPerkIds);
-    const allPerks = Object.values(PERKS_CATALOG).filter(
+    let allPerks = Object.values(PERKS_CATALOG).filter(
       (p) => !ownedPerkIds.includes(p.id),
     );
+
+    if (isEndless || floorNumber > 20) {
+      allPerks = allPerks.filter((p) => {
+        if (!p.set) return true;
+        return (
+          (ownedSetCounts[p.set] || 0) >= 1 &&
+          (ownedSetCounts[p.set] || 0) < 3
+        );
+      });
+      if (allPerks.length === 0) {
+        return [];
+      }
+    }
 
     let commonWeight = 0.55;
     let rareWeight = 0.32;
@@ -1119,6 +1169,7 @@ class PerkDraftingManager {
     currentDraft = [],
     ownedPerkIds = [],
     seenPerkIds = [],
+    isEndless = false,
   ) {
     const ownedSetCounts = this.getSetCounts(ownedPerkIds);
     const seenSet = new Set(seenPerkIds || []);
@@ -1129,6 +1180,19 @@ class PerkDraftingManager {
     const currentLifesteal = this.calculateTotalLifesteal(ownedPerkIds);
     const hasHypervolemia = ownedPerkIds.includes("epic_hypervolemia");
 
+    let pool = Object.values(PERKS_CATALOG).filter(
+      (p) => !ownedPerkIds.includes(p.id),
+    );
+    if (isEndless) {
+      pool = pool.filter((p) => {
+        if (!p.set) return true;
+        return (
+          (ownedSetCounts[p.set] || 0) >= 1 &&
+          (ownedSetCounts[p.set] || 0) < 3
+        );
+      });
+    }
+
     const newDraft = [];
     const chosenIds = new Set();
     const targetTiers = currentDraft.map((p) =>
@@ -1137,36 +1201,27 @@ class PerkDraftingManager {
 
     for (let i = 0; i < targetTiers.length; i++) {
       const targetTier = targetTiers[i];
-      let candidates = Object.values(PERKS_CATALOG).filter(
+      let candidates = pool.filter(
         (p) =>
           p.tier === targetTier &&
-          !ownedPerkIds.includes(p.id) &&
           !chosenIds.has(p.id) &&
           !seenSet.has(p.id),
       );
 
       if (candidates.length === 0) {
-        candidates = Object.values(PERKS_CATALOG).filter(
-          (p) =>
-            p.tier === targetTier &&
-            !ownedPerkIds.includes(p.id) &&
-            !chosenIds.has(p.id),
+        candidates = pool.filter(
+          (p) => p.tier === targetTier && !chosenIds.has(p.id),
         );
       }
 
       if (candidates.length === 0) {
-        candidates = Object.values(PERKS_CATALOG).filter(
-          (p) =>
-            !ownedPerkIds.includes(p.id) &&
-            !chosenIds.has(p.id) &&
-            !seenSet.has(p.id),
+        candidates = pool.filter(
+          (p) => !chosenIds.has(p.id) && !seenSet.has(p.id),
         );
       }
 
       if (candidates.length === 0) {
-        candidates = Object.values(PERKS_CATALOG).filter(
-          (p) => !ownedPerkIds.includes(p.id) && !chosenIds.has(p.id),
-        );
+        candidates = pool.filter((p) => !chosenIds.has(p.id));
       }
 
       if (candidates.length === 0) {

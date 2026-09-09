@@ -43,6 +43,8 @@ document.addEventListener("DOMContentLoaded", () => {
     onPlayerDefeatAnimation: handlePlayerDefeatAnimation,
     onProblemReady: handleProblemReady,
     onRoundTransition: handleRoundTransition,
+    onRelicAcquired: handleRelicAcquired,
+    onGraduatePrompt: handleGraduatePrompt,
   });
 
   const dom = {
@@ -127,6 +129,17 @@ document.addEventListener("DOMContentLoaded", () => {
     problemDisplay: document.getElementById("problemDisplay"),
     answerRevealBanner: document.getElementById("answerRevealBanner"),
     problemHint: document.getElementById("problemHint"),
+    playerRelicsShelf: document.getElementById("playerRelicsShelf"),
+    pausePlayerRelicsList: document.getElementById("pausePlayerRelicsList"),
+    relicAwardModal: document.getElementById("relicAwardModal"),
+    relicAwardTitle: document.getElementById("relicAwardTitle"),
+    relicAwardIconBox: document.getElementById("relicAwardIconBox"),
+    relicAwardDesc: document.getElementById("relicAwardDesc"),
+    relicAwardLore: document.getElementById("relicAwardLore"),
+    btnClaimRelic: document.getElementById("btnClaimRelic"),
+    graduateModal: document.getElementById("graduateModal"),
+    btnGraduateHonors: document.getElementById("btnGraduateHonors"),
+    btnGraduateStudies: document.getElementById("btnGraduateStudies"),
     answerForm: document.getElementById("answerForm"),
     answerInput: document.getElementById("answerInput"),
     btnSubmit: document.getElementById("btnSubmit"),
@@ -203,6 +216,11 @@ document.addEventListener("DOMContentLoaded", () => {
     if (config.major === "CS") heroKey = "student_cs";
     else if (config.major === "ENG") heroKey = "student_eng";
     else if (config.major === "ACCT") heroKey = "student_acct";
+    else if (config.major === "PHYS") heroKey = "student_phys";
+    else if (config.major === "MED") heroKey = "student_med";
+    else if (config.major === "CIVIL") heroKey = "student_civil";
+    else if (config.major === "ARCH") heroKey = "student_arch";
+    else if (config.major === "PHIL") heroKey = "student_phil";
 
     dom.playerAvatarSlot.innerHTML = assetResolver.render("hero", heroKey, 72);
   }
@@ -885,6 +903,17 @@ document.addEventListener("DOMContentLoaded", () => {
           evalResult.isFastSolve ? "input-crit" : "input-correct",
         );
         triggerScreenAura(evalResult.isFastSolve ? "glow-gold" : "glow-green");
+        if (dom.answerRevealBanner) {
+          dom.answerRevealBanner.className = "answer-reveal-banner reveal-correct";
+          dom.answerRevealBanner.innerHTML = `<span class="reveal-badge badge-correct">[ CORRECT! ]</span>`;
+          dom.answerRevealBanner.classList.remove("hidden");
+          setTimeout(() => {
+            if (dom.answerRevealBanner && dom.answerRevealBanner.classList.contains("reveal-correct")) {
+              dom.answerRevealBanner.classList.add("hidden");
+              dom.answerRevealBanner.innerHTML = "";
+            }
+          }, 800);
+        }
         setTimeout(() => {
           dom.answerInput.classList.remove("input-correct", "input-crit");
         }, 500);
@@ -909,6 +938,9 @@ document.addEventListener("DOMContentLoaded", () => {
       CS: ["#38bdf8", "#818cf8", "#67e8f9", "#ffffff"],
       ENG: ["#f97316", "#eab308", "#facc15", "#ffffff"],
       ACCT: ["#34d399", "#fbbf24", "#6ee7b7", "#ffffff"],
+      CIVIL: ["#f97316", "#facc15", "#ea580c", "#ffffff"],
+      ARCH: ["#06b6d4", "#38bdf8", "#f59e0b", "#ffffff"],
+      PHIL: ["#c084fc", "#a855f7", "#e2e8f0", "#ffffff"],
       CRAMMER: ["#facc15", "#f59e0b", "#fbbf24", "#ffffff"],
       DARK: ["#ef4444", "#7f1d1d", "#dc2626", "#ffffff"],
     };
@@ -957,13 +989,23 @@ document.addEventListener("DOMContentLoaded", () => {
     if (sfx) {
       sfx.playSpellCast(spellData.major, spellData.isCrit);
     }
+    const isMelee = Boolean(spellData.isMelee);
     if (dom.playerAvatarSlot) {
-      dom.playerAvatarSlot.classList.add("player-wand-swing");
-      setTimeout(() => {
-        if (dom.playerAvatarSlot) {
-          dom.playerAvatarSlot.classList.remove("player-wand-swing");
-        }
-      }, 420);
+      if (isMelee) {
+        dom.playerAvatarSlot.classList.add("player-melee-rush");
+        setTimeout(() => {
+          if (dom.playerAvatarSlot) {
+            dom.playerAvatarSlot.classList.remove("player-melee-rush");
+          }
+        }, 720);
+      } else {
+        dom.playerAvatarSlot.classList.add("player-wand-swing");
+        setTimeout(() => {
+          if (dom.playerAvatarSlot) {
+            dom.playerAvatarSlot.classList.remove("player-wand-swing");
+          }
+        }, 420);
+      }
     }
 
     if (dom.playerBubble) {
@@ -971,7 +1013,9 @@ document.addEventListener("DOMContentLoaded", () => {
       dom.playerBubble.classList.add("visible");
       dom.playerBubble.textContent = spellData.isLateSolve
         ? "Chipped!"
-        : "Cast!";
+        : isMelee
+          ? "Smash!"
+          : "Cast!";
     }
 
     const pacing = combatEngine.animationPacing || "full";
@@ -1024,7 +1068,24 @@ document.addEventListener("DOMContentLoaded", () => {
       );
     };
 
-    if (pacing !== "off" && dom.spellLane) {
+    if (isMelee) {
+      setTimeout(() => {
+        triggerImpactEffects();
+        const enemySlot =
+          dom.enemyAvatarSlot ||
+          (dom.enemyFighterPod
+            ? dom.enemyFighterPod.querySelector(".fighter-avatar-wrapper")
+            : null);
+        if (enemySlot) {
+          enemySlot.classList.remove("character-flinch-enemy");
+          void enemySlot.offsetWidth;
+          enemySlot.classList.add("character-flinch-enemy");
+          setTimeout(() => {
+            if (enemySlot) enemySlot.classList.remove("character-flinch-enemy");
+          }, 350);
+        }
+      }, 450);
+    } else if (pacing !== "off" && dom.spellLane) {
       const proj = document.createElement("div");
       if (spellData.isLateSolve) {
         proj.className = "spell-projectile spell-player-blunder";
@@ -1035,6 +1096,8 @@ document.addEventListener("DOMContentLoaded", () => {
         else if (spellData.major === "ACCT") courseClass = "spell-acct";
         else if (spellData.major === "PHYS") courseClass = "spell-phys";
         else if (spellData.major === "MED") courseClass = "spell-med";
+        else if (spellData.major === "ARCH") courseClass = "spell-arch";
+        else if (spellData.major === "PHIL") courseClass = "spell-phil";
 
         proj.className = `spell-projectile ${courseClass} ${spellData.isCrit ? "crit" : ""}`;
       }
@@ -1674,6 +1737,21 @@ document.addEventListener("DOMContentLoaded", () => {
       majorDesc =
         "Cellular Mitosis: Resilient survivalist with 110 HP, 14 ATK, 96 SPD. Regains +6 HP on every correct answer (+12 HP and immediate debuff cleanse on Fast Solves).";
       critWindowPct = 20;
+    } else if (major === "CIVIL") {
+      majorLabel = "Civil Engineering";
+      majorDesc =
+        "Structural Brawler: 120 HP, 14 ATK, 90 SPD. Wields physical sledgehammer melee attacks. +3 permanent Shield per solve; Fast Solves grant Reinforced Concrete converting 50% incoming damage to barrier.";
+      critWindowPct = 20;
+    } else if (major === "ARCH") {
+      majorLabel = "Architecture";
+      majorDesc =
+        "Spatial Tactician: 95 HP, 16 ATK, 105 SPD. Solves stack Perspective; every 3rd solve unleashes Blueprint Collapse true damage bypassing shields; Fast Solves refund 15 Action Value.";
+      critWindowPct = 20;
+    } else if (major === "PHIL") {
+      majorLabel = "Philosophy";
+      majorDesc =
+        "Socratic Mindbender: 85 HP, 13 ATK, 115 SPD. Inflicts +10% enemy blunder pressure and amplifies Red Equation backfire; Fast Solves inflict Doubt (+15 AV enemy delay).";
+      critWindowPct = 20;
     }
 
     if (dom.pausePlayerStatsGrid) {
@@ -2190,6 +2268,108 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   let draftShuffleClickHandler = null;
+
+    function updateRelicsShelf() {
+    const ownedRelics =
+      combatEngine && combatEngine.player && combatEngine.player.relics
+        ? combatEngine.player.relics
+        : [];
+    const catalog =
+      typeof RELICS_CATALOG !== "undefined" ? RELICS_CATALOG : {};
+
+    const renderShelf = (container) => {
+      if (!container) return;
+      container.innerHTML = "";
+      ownedRelics.forEach((relicId) => {
+        const relic = catalog[relicId];
+        if (!relic) return;
+        const chip = document.createElement("div");
+        chip.className = "relic-chip";
+        chip.title = `${relic.name}: ${relic.desc}`;
+        chip.innerHTML = `<span class="relic-chip-icon">◈</span><span>${relic.name}</span>`;
+        container.appendChild(chip);
+      });
+    };
+
+    renderShelf(dom.playerRelicsShelf);
+    renderShelf(dom.pausePlayerRelicsList);
+  }
+
+  let activeRelicDoneCallback = null;
+
+  function handleRelicAcquired(relicData, done) {
+    activeRelicDoneCallback = done;
+    updateRelicsShelf();
+    if (!dom.relicAwardModal) {
+      if (done) done();
+      return;
+    }
+    if (dom.relicAwardTitle) dom.relicAwardTitle.textContent = relicData.name;
+    if (dom.relicAwardDesc) dom.relicAwardDesc.textContent = relicData.desc;
+    if (dom.relicAwardLore) dom.relicAwardLore.textContent = relicData.lore || "";
+    if (dom.relicAwardIconBox && typeof GeometryFactory !== "undefined") {
+      dom.relicAwardIconBox.innerHTML = GeometryFactory.getEmblemSvg(
+        relicData.icon || "STAR",
+        44,
+        "#facc15",
+      );
+    }
+    dom.relicAwardModal.classList.remove("hidden");
+  }
+
+  if (dom.btnClaimRelic) {
+    dom.btnClaimRelic.addEventListener("click", () => {
+      if (dom.relicAwardModal) dom.relicAwardModal.classList.add("hidden");
+      if (activeRelicDoneCallback) {
+        const cb = activeRelicDoneCallback;
+        activeRelicDoneCallback = null;
+        cb();
+      }
+    });
+  }
+
+  let activeGraduateDoneCallback = null;
+
+  function handleGraduatePrompt(data, done) {
+    activeGraduateDoneCallback = done;
+    if (!dom.graduateModal) {
+      if (done) done("GRADUATE");
+      return;
+    }
+    dom.graduateModal.classList.remove("hidden");
+  }
+
+  if (dom.btnGraduateHonors) {
+    dom.btnGraduateHonors.addEventListener("click", () => {
+      if (dom.graduateModal) dom.graduateModal.classList.add("hidden");
+      if (activeGraduateDoneCallback) {
+        const cb = activeGraduateDoneCallback;
+        activeGraduateDoneCallback = null;
+        cb("GRADUATE");
+      }
+      if (dom.defeatModal) {
+        if (dom.defeatModalTitle) {
+          dom.defeatModalTitle.textContent = "VALEDICTORIAN GRADUATION";
+          dom.defeatModalTitle.style.color = "var(--accent-gold)";
+        }
+        if (dom.defeatModalSubtitle) {
+          dom.defeatModalSubtitle.textContent = "Conferred Summa Cum Laude across all 20 historical halls.";
+        }
+        dom.defeatModal.classList.add("visible");
+      }
+    });
+  }
+
+  if (dom.btnGraduateStudies) {
+    dom.btnGraduateStudies.addEventListener("click", () => {
+      if (dom.graduateModal) dom.graduateModal.classList.add("hidden");
+      if (activeGraduateDoneCallback) {
+        const cb = activeGraduateDoneCallback;
+        activeGraduateDoneCallback = null;
+        cb("CONTINUE");
+      }
+    });
+  }
 
   function handleDraftPrompt(initialDraftChoices, callback) {
     if (!initialDraftChoices || initialDraftChoices.length === 0) {

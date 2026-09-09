@@ -31,6 +31,7 @@ class CombatEngine {
         rerollCharges: 0,
         autoSolveCharges: 0,
       },
+      relics: [],
     };
 
     this.enemy = null;
@@ -56,12 +57,24 @@ class CombatEngine {
     this.onEnemyDefeatAnimation = options.onEnemyDefeatAnimation || (() => {});
     this.onPlayerDefeatAnimation = options.onPlayerDefeatAnimation || (() => {});
     this.onRoundTransition = options.onRoundTransition || ((cb) => cb());
+    this.onRelicAcquired = options.onRelicAcquired || ((relic, done) => done());
+    this.onGraduatePrompt =
+      options.onGraduatePrompt || ((data, done) => done("GRADUATE"));
+    this.isEndlessMode = false;
     this.animationPacing = options.animationPacing || "full";
     this.timelineTurnCount = options.timelineTurnCount || 8;
     this.playerActionCount = 0;
     this.enemyActionCount = 0;
     this.isPauseQueued = false;
     this.initPlayerMajor(this.player.major);
+  }
+
+  hasRelic(relicId) {
+    return (
+      this.player &&
+      Array.isArray(this.player.relics) &&
+      this.player.relics.includes(relicId)
+    );
   }
 
   get floor() {
@@ -111,6 +124,23 @@ class CombatEngine {
       this.player.hp = 110;
       this.player.atk = 14;
       this.player.spd = 96;
+    } else if (majorKey === "CIVIL") {
+      this.player.maxHp = 120;
+      this.player.hp = 120;
+      this.player.atk = 14;
+      this.player.spd = 90;
+      this.player.isMelee = true;
+    } else if (majorKey === "ARCH") {
+      this.player.maxHp = 95;
+      this.player.hp = 95;
+      this.player.atk = 16;
+      this.player.spd = 105;
+      this.player.perspectiveStacks = 0;
+    } else if (majorKey === "PHIL") {
+      this.player.maxHp = 85;
+      this.player.hp = 85;
+      this.player.atk = 13;
+      this.player.spd = 115;
     } else {
       this.player.maxHp = 100;
       this.player.hp = 100;
@@ -155,6 +185,26 @@ class CombatEngine {
     this.enemyActionCount = 0;
     this.player.pepTalkUsed = false;
     this.player.eventHorizonUsed = false;
+    this.player.turingNegatedThisRound = false;
+
+    if (this.round > 20) {
+      const cycle = Math.floor((this.round - 1) / 20);
+      if (cycle >= 1) {
+        if (this.enemy.isBoss || this.enemy.isMiniBoss) {
+          this.enemy.name = "Ascended " + this.enemy.name;
+          this.enemy.isAscended = true;
+        }
+        const hpMult = 1 + cycle * 0.25 + ((this.round - 1) % 20) * 0.02;
+        const atkMult = 1 + cycle * 0.18 + ((this.round - 1) % 20) * 0.015;
+        const spdMult = 1 + cycle * 0.06;
+        this.enemy.maxHp = Math.round(this.enemy.maxHp * hpMult);
+        this.enemy.hp = this.enemy.maxHp;
+        this.enemy.atk = Math.round(this.enemy.atk * atkMult);
+        this.enemy.spd = Math.round(this.enemy.spd * spdMult);
+        this.enemy.baseAv = this.calculateBaseAv(this.enemy.spd);
+        this.enemy.currentAv = this.enemy.baseAv + 12;
+      }
+    }
 
     const setBonuses =
       typeof PerkDraftingManager !== "undefined"
@@ -460,9 +510,11 @@ class CombatEngine {
 
     let baseDamage = this.player.atk;
     const comboMultiplier = 1.0 + Math.min(10, this.player.combo - 1) * 0.1;
-    let finalDamage = Math.round(
-      baseDamage * comboMultiplier * evalResult.scoreMultiplier,
-    );
+    const scoreMult =
+      evalResult && evalResult.scoreMultiplier !== undefined
+        ? evalResult.scoreMultiplier
+        : 1.0;
+    let finalDamage = Math.round(baseDamage * comboMultiplier * scoreMult);
 
     if (this.hasPerk("legendary_all_nighter")) {
       finalDamage = Math.round(finalDamage * 1.5);
@@ -610,9 +662,48 @@ class CombatEngine {
       }
     }
 
+    if (this.player.major === "CIVIL") {
+      let shieldGain = 3;
+      if (this.hasRelic("relic_babbage_difference_engine")) shieldGain += 3;
+      this.player.shield = (this.player.shield || 0) + shieldGain;
+      this.log(`Structural Integrity: Reinforced +${shieldGain} Shield.`);
+    } else if (this.hasRelic("relic_babbage_difference_engine")) {
+      this.player.shield = (this.player.shield || 0) + 3;
+      this.log("Babbage's Difference Engine: Clockwork calculation reinforced +3 Shield.");
+    }
+
+    let isBlueprintCollapse = false;
+    if (this.player.major === "ARCH") {
+      this.player.perspectiveStacks = (this.player.perspectiveStacks || 0) + 1;
+      if (this.player.perspectiveStacks >= 3) {
+        isBlueprintCollapse = true;
+        this.player.perspectiveStacks = 0;
+        this.log("Blueprint Collapse: Perspective fulfilled! Attack will strike as true damage.");
+      }
+    }
+
+    if (this.hasRelic("relic_newton_gravitational_core")) {
+      this.applyActionDelay(this.enemy, 12);
+      this.log("Newton's Gravitational Core: Universal drag delayed enemy by +12 AV.");
+    }
+
+    if (this.hasRelic("relic_tesla_resonant_coil")) {
+      this.player.teslaSolveCount = (this.player.teslaSolveCount || 0) + 1;
+      if (this.player.teslaSolveCount % 2 === 0) {
+        this.enemy.hp = Math.max(0, this.enemy.hp - 16);
+        this.log("Tesla's Resonant Coil: High-frequency induction discharged 16 true damage!");
+        this.onDamageText(16, true, "enemy");
+      }
+    }
+
+    if (this.hasRelic("relic_gauss_bell_compass")) {
+      finalDamage = Math.round(finalDamage * 1.25);
+    }
+
     if (evalResult.isFastSolve) {
       let critMult = 1.0;
       if (this.player.major === "PHYS") critMult += 0.25;
+      if (this.hasRelic("relic_pythagoras_tetractys")) critMult += 0.35;
       if (this.hasPerk("logician_truth_table")) critMult += 0.15;
       if (this.hasPerk("rare_highlighter_trio")) critMult += 0.25;
       if (critMult > 1.0) {
@@ -629,6 +720,19 @@ class CombatEngine {
           "Quantum Superposition: Relativistic +25% burst and 25% AV warp!",
         );
       }
+      if (this.player.major === "CIVIL") {
+        this.player.reinforcedConcreteBuff = true;
+        this.log("Reinforced Concrete: 50% of incoming damage on next hit will convert to Shield.");
+      }
+      if (this.player.major === "ARCH") {
+        this.applyActionAdvance(this.player, 15);
+        this.log("Golden Ratio: Spatial symmetry refunded 15 Action Value.");
+      }
+      if (this.player.major === "PHIL") {
+        this.applyActionDelay(this.enemy, 15);
+        this.log("Socratic Doubt: Cognitive dilemma delayed enemy by +15 AV.");
+      }
+
       if (this.hasPerk("overclock_core")) {
         advancePct += 20;
       }
@@ -906,9 +1010,26 @@ class CombatEngine {
       damage: finalDamage,
       major: this.major,
       isLateSolve: isLateSolve,
+      isMelee: !!this.player.isMelee,
     });
 
-    this.applyDamageTo(this.enemy, finalDamage);
+    if (isBlueprintCollapse) {
+      this.enemy.hp = Math.max(0, this.enemy.hp - finalDamage);
+      this.log(`Blueprint Collapse: Pierced through shield dealing ${finalDamage} direct true damage!`);
+      const archSynergy = setBonuses.find((b) => b.bonus.type === "ARCH_SYNERGY");
+      if (archSynergy) {
+        this.enemy.hp = Math.max(0, this.enemy.hp - 20);
+        this.log("Golden Section: Harmonic shockwave dealt 20 secondary true damage!");
+        this.onDamageText(20, true, "enemy");
+      }
+    } else {
+      const civilSynergy = setBonuses.find((b) => b.bonus.type === "CIVIL_SYNERGY");
+      if (civilSynergy && civilSynergy.bonus.shatterShield && this.player.isMelee && this.enemy.shield > 0) {
+        this.enemy.shield = 0;
+        this.log("Reinforced Girders: Heavy hammer smash shattered 100% of enemy shield!");
+      }
+      this.applyDamageTo(this.enemy, finalDamage);
+    }
 
     const baseInterval = this.calculateBaseAv(this.player.spd);
     this.player.currentAv += baseInterval;
@@ -951,6 +1072,33 @@ class CombatEngine {
         : totalTime;
     const isDangerZone = rem <= totalTime * 0.25;
     let selfDamage = 0;
+
+    if (this.hasRelic("relic_turing_halting_oracle") && !this.player.turingNegatedThisRound) {
+      this.player.turingNegatedThisRound = true;
+      this.log("Turing's Halting Oracle: Decidability safeguard triggered! Blunder negated with 0 damage.");
+      this.onDamageText("NEGATED", false, "player");
+      this.onPlayerBlunder({
+        reason: "WRONG",
+        isDangerZone: false,
+        selfDamage: 0,
+        correctAnswer: this.currentProblem ? this.currentProblem.correctAnswer : null,
+        prompt: (this.currentProblem && this.currentProblem.prompt) || "question",
+        rawInput: evalResult ? evalResult.rawInput : null,
+      });
+      const baseInterval = this.calculateBaseAv(this.player.spd);
+      this.player.currentAv += baseInterval;
+      this.playerActionCount++;
+      const pacing = this.animationPacing || "full";
+      const postTurnDelay = pacing === "off" ? 0 : pacing === "reduced" ? 200 : 500;
+      if (this.isSync || postTurnDelay === 0) {
+        this.finishPlayerTurn();
+      } else {
+        setTimeout(() => {
+          this.finishPlayerTurn();
+        }, postTurnDelay);
+      }
+      return;
+    }
 
     const promptText =
       (this.currentProblem && this.currentProblem.prompt) || "question";
@@ -1025,7 +1173,32 @@ class CombatEngine {
       );
     }
 
-    const selfDamage = 10;
+    let selfDamage = 10;
+    if (this.hasRelic("relic_turing_halting_oracle") && !this.player.turingNegatedThisRound) {
+      this.player.turingNegatedThisRound = true;
+      this.log("Turing's Halting Oracle: Decidability safeguard triggered! Timeout negated with 0 damage.");
+      this.onDamageText("NEGATED", false, "player");
+      this.onPlayerBlunder({
+        reason: "TIMEOUT",
+        isDangerZone: false,
+        selfDamage: 0,
+        correctAnswer: this.currentProblem ? this.currentProblem.correctAnswer : null,
+        prompt: (this.currentProblem && this.currentProblem.prompt) || "question",
+      });
+      const baseInterval = this.calculateBaseAv(this.player.spd);
+      this.player.currentAv += baseInterval;
+      this.playerActionCount++;
+      const pacing = this.animationPacing || "full";
+      const postTurnDelay = pacing === "off" ? 0 : pacing === "reduced" ? 200 : 500;
+      if (this.isSync || postTurnDelay === 0) {
+        this.finishPlayerTurn();
+      } else {
+        setTimeout(() => {
+          this.finishPlayerTurn();
+        }, postTurnDelay);
+      }
+      return;
+    }
     const promptText =
       this.currentProblem && this.currentProblem.prompt
         ? this.currentProblem.prompt
@@ -1293,6 +1466,10 @@ class CombatEngine {
     if (this.hasPerk("stat_loaded_die")) {
       baseRate += 0.1;
       baseCap += 0.05;
+    }
+
+    if (this.player && this.player.major === "PHIL") {
+      baseRate += 0.1;
     }
     if (this.hasPerk("epic_socratic_paradox")) {
       baseRate += 0.1;
@@ -1589,12 +1766,23 @@ class CombatEngine {
         backfireSelfDamage = isStatSynergy
           ? Math.max(5, Math.round(this.enemy.atk * 1.0))
           : Math.max(3, Math.round(this.enemy.atk * 0.5));
+        if (this.player && this.player.major === "PHIL") {
+          backfireSelfDamage = Math.round(backfireSelfDamage * 1.4);
+        }
         this.applyDamageTo(this.enemy, backfireSelfDamage);
         this.log(
           `${this.enemy.name} suffered a catastrophic blunder! The spell backfired for ${backfireSelfDamage} self-damage and caused a stumble (+${avPenalty} AV delay)!`,
         );
         this.onDamageText(`+${avPenalty} AV`, false, "enemy");
         this.onDamageText(backfireSelfDamage, false, "enemy");
+
+        const philSynergy = setBonuses.find(
+          (b) => b.bonus.type === "PHIL_SYNERGY",
+        );
+        if (philSynergy && philSynergy.bonus.freezeSkillOnBlunder) {
+          this.enemy.currentIntent = null;
+          this.log("Aporia: Enemy skill charge frozen for 1 turn!");
+        }
 
         if (isStatSynergy) {
           this.applyActionAdvance(this.player, 100);
@@ -1782,6 +1970,16 @@ class CombatEngine {
   }
 
   applyDamageTo(target, amount) {
+    if (target === this.player && this.player.reinforcedConcreteBuff) {
+      this.player.reinforcedConcreteBuff = false;
+      const convertedShield = Math.round(amount * 0.5);
+      this.player.shield = (this.player.shield || 0) + convertedShield;
+      this.log(`Reinforced Concrete: Converted 50% incoming damage (${convertedShield}) into temporary Shield!`);
+    }
+    if (target === this.player && this.hasRelic("relic_lovelace_analytical_loom")) {
+      this.player.shield = (this.player.shield || 0) + 4;
+      this.log("Lovelace's Analytical Loom: Wove +4 Shield upon impact.");
+    }
     const prevShield = target.shield;
     let unblocked = amount;
     if (target.shield > 0) {
@@ -2217,14 +2415,22 @@ class CombatEngine {
         this.onDamageText("+FULL HP", false, "player");
       }
 
+      const isEndless = this.isEndlessMode || this.round > 20;
       const draftChoices =
         typeof PerkDraftingManager !== "undefined"
           ? PerkDraftingManager.generateDraftPool(
               this.player.ownedPerks,
               this.round,
               this.enemy.isBoss,
+              isEndless,
             )
           : [];
+
+      if (draftChoices.length === 0) {
+        this.log("All eligible perks mastered. Advancing to next round...");
+        this.advanceRound();
+        return;
+      }
 
       this.onDraftPrompt(draftChoices, (selectedPerkId) => {
         if (selectedPerkId) {
@@ -2236,11 +2442,65 @@ class CombatEngine {
       this.notifyState();
     };
 
+    const checkBossRelicAndProceed = () => {
+      let relicToAward = null;
+      if (this.enemy) {
+        const bossKey = this.enemy.id;
+        const relicCatalog =
+          typeof RELICS_CATALOG !== "undefined"
+            ? RELICS_CATALOG
+            : typeof require !== "undefined"
+              ? require("./data/relics_catalog.js").RELICS_CATALOG
+              : null;
+        const bossMap =
+          typeof BOSS_TO_RELIC_MAP !== "undefined"
+            ? BOSS_TO_RELIC_MAP
+            : typeof require !== "undefined"
+              ? require("./data/relics_catalog.js").BOSS_TO_RELIC_MAP
+              : null;
+
+        if (bossMap && bossMap[bossKey] && relicCatalog) {
+          const relicId = bossMap[bossKey];
+          if (!this.player.relics.includes(relicId)) {
+            this.player.relics.push(relicId);
+            relicToAward = relicCatalog[relicId];
+            this.log(`Historical Boss Relic Acquired: ${relicToAward.name}!`);
+          }
+        }
+      }
+
+      const afterRelicFlow = () => {
+        if (this.round === 20 && !this.isEndlessMode) {
+          this.onGraduatePrompt({ round: 20 }, (choice) => {
+            if (choice === "GRADUATE") {
+              this.state = "GRADUATED";
+              this.log("Degree Conferred: Graduated with highest academic honors!");
+              this.notifyState();
+            } else {
+              this.isEndlessMode = true;
+              this.log("Academic Convocation: Commencing Graduate Studies gauntlet!");
+              proceedToDraft();
+            }
+          });
+        } else {
+          proceedToDraft();
+        }
+      };
+
+      if (relicToAward) {
+        this.onRelicAcquired(relicToAward, () => {
+          afterRelicFlow();
+        });
+      } else {
+        afterRelicFlow();
+      }
+    };
+
     if (totalWait === 0) {
-      proceedToDraft();
+      checkBossRelicAndProceed();
     } else {
       setTimeout(() => {
-        proceedToDraft();
+        checkBossRelicAndProceed();
       }, totalWait);
     }
   }
@@ -2295,10 +2555,7 @@ class CombatEngine {
         "grand_provost_emeritus",
         "boss_einstein",
       ];
-      const index = Math.max(
-        0,
-        Math.min(overworldRoundRoster.length - 1, round - 1),
-      );
+      const index = (round - 1) % overworldRoundRoster.length;
       return overworldRoundRoster[index];
     }
 
@@ -2324,10 +2581,7 @@ class CombatEngine {
       "grand_compiler_archon",
       "boss_turing",
     ];
-    const netherIndex = Math.max(
-      0,
-      Math.min(nethercoreRoundRoster.length - 1, round - 1),
-    );
+    const netherIndex = (round - 1) % nethercoreRoundRoster.length;
     return nethercoreRoundRoster[netherIndex];
   }
 

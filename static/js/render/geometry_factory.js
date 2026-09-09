@@ -197,6 +197,30 @@ class GeometryFactory {
       wandShaftColor = "#059669";
       headAccessory = `<path d="M 42 22 Q 48 27 54 22" stroke="#f43f5e" stroke-width="1.5" fill="none" /><circle cx="48" cy="26" r="2.5" fill="#10b981" />`;
       faceDetails += `<path d="M 44 32 H 52" stroke="#10b981" stroke-width="1.2" />`;
+    } else if (characterKey === "student_civil") {
+      hairColor = "#1e293b";
+      outfitColor = "#1e293b";
+      outfitAccent = "#f97316";
+      wandTipColor = "#f97316";
+      wandShaftColor = "#475569";
+      headAccessory = `<path d="M 30 24 Q 48 10 66 24 L 69 28 L 27 28 Z" fill="#facc15" stroke="#ca8a04" stroke-width="1.2" /><rect x="45" y="16" width="6" height="5" rx="1.5" fill="#ffffff" stroke="#94a3b8" stroke-width="0.8" /><circle cx="48" cy="18.5" r="1.5" fill="#38bdf8" />`;
+      faceDetails += `<path d="M 45 35 Q 48 37 51 35" stroke="#0f172a" stroke-width="1.2" fill="none" />`;
+    } else if (characterKey === "student_arch") {
+      hairColor = "#475569";
+      outfitColor = "#0f172a";
+      outfitAccent = "#06b6d4";
+      wandTipColor = "#22d3ee";
+      wandShaftColor = "#d97706";
+      headAccessory = `<rect x="52" y="24" width="12" height="3" rx="1" fill="#f59e0b" /><path d="M 33 22 Q 48 14 63 22" stroke="#38bdf8" stroke-width="2" fill="none" />`;
+      faceDetails += `<path d="M 44 34 Q 48 36 52 34" stroke="#0f172a" stroke-width="1.2" fill="none" />`;
+    } else if (characterKey === "student_phil") {
+      hairColor = "#e2e8f0";
+      outfitColor = "#2e1065";
+      outfitAccent = "#c084fc";
+      wandTipColor = "#a855f7";
+      wandShaftColor = "#9333ea";
+      headAccessory = `<path d="M 32 20 Q 48 12 64 20 Q 56 16 48 16 Q 40 16 32 20 Z" fill="#e2e8f0" /><circle cx="48" cy="18" r="4" stroke="#a855f7" stroke-width="1.2" fill="none" />`;
+      faceDetails += `<path d="M 45 35 Q 48 37 51 35" stroke="#c084fc" stroke-width="1.2" fill="none" />`;
     } else if (characterKey.includes("jock") || characterKey.includes("gym")) {
       hairColor = "#1e293b";
       outfitColor = "#991b1b";
@@ -521,6 +545,35 @@ class GeometryFactory {
       wandTipColor = "#c084fc";
     }
 
+    let weaponSvg = `
+      <line x1="72" y1="73" x2="96" y2="54" stroke="${wandShaftColor}" stroke-width="3" stroke-linecap="round" />
+      <line x1="74" y1="71" x2="77" y2="69" stroke="#facc15" stroke-width="3.5" />
+      <circle class="char-wand-crystal" cx="96" cy="54" r="8" fill="url(#${wandGlowId})" opacity="0.8" />
+      <polygon points="96,48 100,54 96,60 92,54" fill="${wandTipColor}" />
+      <circle cx="96" cy="54" r="2.5" fill="#ffffff" />
+    `;
+
+    if (characterKey === "student_civil") {
+      weaponSvg = `
+        <line x1="70" y1="75" x2="98" y2="48" stroke="#475569" stroke-width="4.5" stroke-linecap="round" />
+        <rect x="91" y="38" width="16" height="14" rx="2" fill="#64748b" stroke="#334155" stroke-width="1.2" />
+        <rect x="96" y="38" width="6" height="14" fill="#f97316" />
+      `;
+    } else if (characterKey === "student_arch") {
+      weaponSvg = `
+        <line x1="70" y1="74" x2="98" y2="48" stroke="#d97706" stroke-width="3" stroke-linecap="round" />
+        <line x1="91" y1="40" x2="105" y2="56" stroke="#f59e0b" stroke-width="4" stroke-linecap="round" />
+        <circle cx="98" cy="48" r="2.5" fill="#ffffff" />
+      `;
+    } else if (characterKey === "student_phil") {
+      weaponSvg = `
+        <rect x="88" y="44" width="16" height="20" rx="3" fill="#fef3c7" stroke="#d97706" stroke-width="1.2" />
+        <line x1="91" y1="50" x2="101" y2="50" stroke="#b45309" stroke-width="1" />
+        <line x1="91" y1="55" x2="101" y2="55" stroke="#b45309" stroke-width="1" />
+        <line x1="74" y1="70" x2="88" y2="48" stroke="#ffffff" stroke-width="2" stroke-linecap="round" />
+      `;
+    }
+
     const flipGroup = isPlayer
       ? ""
       : `<g transform="translate(100, 0) scale(-1, 1)">`;
@@ -559,10 +612,12 @@ class GeometryFactory {
             <ellipse cx="48" cy="130" rx="24" ry="4" fill="rgba(0,0,0,0.3)" />
           </g>
 
-          <g class="char-limb char-legs">
+          <g class="char-limb char-leg char-leg-left">
             <rect x="39" y="85" width="8" height="38" rx="3" fill="url(#${bodyGradId})" />
-            <rect x="49" y="85" width="8" height="38" rx="3" fill="url(#${bodyGradId})" />
             <rect x="36" y="120" width="13" height="7" rx="3" fill="#0b101d" />
+          </g>
+          <g class="char-limb char-leg char-leg-right">
+            <rect x="49" y="85" width="8" height="38" rx="3" fill="url(#${bodyGradId})" />
             <rect x="47" y="120" width="13" height="7" rx="3" fill="#0b101d" />
           </g>
 
@@ -586,13 +641,7 @@ class GeometryFactory {
           <g class="char-limb char-wand-arm character-wand-arm">
             <path d="M 60 52 Q 72 58 78 64" stroke="${outfitColor}" stroke-width="7" stroke-linecap="round" fill="none" />
             <circle cx="79" cy="65" r="4" fill="url(#${skinGradId})" />
-
-            <line x1="72" y1="73" x2="96" y2="54" stroke="${wandShaftColor}" stroke-width="3" stroke-linecap="round" />
-            <line x1="74" y1="71" x2="77" y2="69" stroke="#facc15" stroke-width="3.5" />
-
-            <circle class="char-wand-crystal" cx="96" cy="54" r="8" fill="url(#${wandGlowId})" opacity="0.8" />
-            <polygon points="96,48 100,54 96,60 92,54" fill="${wandTipColor}" />
-            <circle cx="96" cy="54" r="2.5" fill="#ffffff" />
+            ${weaponSvg}
           </g>
         ${flipClose}
       </svg>
