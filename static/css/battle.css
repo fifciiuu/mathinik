@@ -1758,6 +1758,8 @@ body:has(#battleContainer) {
 }
 
 .speech-bubble.bubble-enemy {
+  position: relative;
+  left: -22px;
   border-color: #818cf8;
   max-width: 220px;
   width: max-content;
@@ -1788,7 +1790,9 @@ body:has(#battleContainer) {
 .speech-bubble.bubble-red-equation {
   border-color: #ef4444;
   background: linear-gradient(180deg, #1c0909 0%, #0f0505 100%);
-  box-shadow: 0 0 18px rgba(239, 68, 68, 0.7), inset 0 0 10px rgba(239, 68, 68, 0.25);
+  box-shadow:
+    0 0 18px rgba(239, 68, 68, 0.7),
+    inset 0 0 10px rgba(239, 68, 68, 0.25);
   animation: redEquationPulse 1.1s ease-in-out infinite alternate;
 }
 
@@ -1849,7 +1853,9 @@ body:has(#battleContainer) {
     box-shadow: 0 0 10px rgba(239, 68, 68, 0.4);
   }
   100% {
-    box-shadow: 0 0 22px rgba(239, 68, 68, 0.8), inset 0 0 12px rgba(239, 68, 68, 0.3);
+    box-shadow:
+      0 0 22px rgba(239, 68, 68, 0.8),
+      inset 0 0 12px rgba(239, 68, 68, 0.3);
   }
 }
 
@@ -1875,7 +1881,9 @@ body:has(#battleContainer) {
 .fighter-defeat-collapse .wand-crystal,
 .fighter-defeat-collapse circle[fill*="#"],
 .fighter-defeat-collapse path[filter*="glow"] {
-  transition: opacity 0.8s ease, filter 0.8s ease;
+  transition:
+    opacity 0.8s ease,
+    filter 0.8s ease;
   opacity: 0.2 !important;
   filter: grayscale(100%) !important;
 }
@@ -2007,6 +2015,70 @@ body.vfx-off .fighter-defeat-collapse g[class*="wand"] {
   box-shadow:
     0 0 18px rgba(244, 63, 94, 0.35),
     inset 0 2px 8px rgba(0, 0, 0, 0.6);
+}
+
+.answer-reveal-banner {
+  margin-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px;
+  border-radius: 6px;
+  font-family: var(--font-mono, monospace);
+  font-size: 11.5px;
+  letter-spacing: 0.5px;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(248, 113, 113, 0.4);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+  animation: revealFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.answer-reveal-banner.reveal-timeout {
+  border-color: rgba(245, 158, 11, 0.45);
+}
+
+.answer-reveal-banner .reveal-badge {
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 4px;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+
+.answer-reveal-banner .badge-wrong {
+  background: rgba(239, 68, 68, 0.25);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.5);
+}
+
+.answer-reveal-banner .badge-timeout {
+  background: rgba(245, 158, 11, 0.25);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.5);
+}
+
+.answer-reveal-banner .reveal-label {
+  color: #94a3b8;
+  font-weight: 500;
+}
+
+.answer-reveal-banner .reveal-val {
+  color: #facc15;
+  font-weight: 800;
+  font-size: 13px;
+  text-shadow: 0 0 8px rgba(250, 204, 21, 0.5);
+}
+
+@keyframes revealFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .problem-hint {

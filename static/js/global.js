@@ -47,8 +47,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const dom = {
     container: document.getElementById("battleContainer"),
-    roundBadge: document.getElementById("roundBadge") || document.getElementById("floorBadge"),
-    floorBadge: document.getElementById("roundBadge") || document.getElementById("floorBadge"),
+    roundBadge:
+      document.getElementById("roundBadge") ||
+      document.getElementById("floorBadge"),
+    floorBadge:
+      document.getElementById("roundBadge") ||
+      document.getElementById("floorBadge"),
     realmBadge: document.getElementById("realmBadge"),
     tierBadge: document.getElementById("tierBadge"),
     spikeBadge: document.getElementById("spikeBadge"),
@@ -121,6 +125,7 @@ document.addEventListener("DOMContentLoaded", () => {
     turnTimerBar: document.getElementById("turnTimerBar"),
     problemPromptBox: document.getElementById("problemPromptBox"),
     problemDisplay: document.getElementById("problemDisplay"),
+    answerRevealBanner: document.getElementById("answerRevealBanner"),
     problemHint: document.getElementById("problemHint"),
     answerForm: document.getElementById("answerForm"),
     answerInput: document.getElementById("answerInput"),
@@ -137,8 +142,12 @@ document.addEventListener("DOMContentLoaded", () => {
     btnDraftShuffle: document.getElementById("btnDraftShuffle"),
     draftShuffleCount: document.getElementById("draftShuffleCount"),
     defeatModal: document.getElementById("defeatModal"),
-    defeatRoundReached: document.getElementById("defeatRoundReached") || document.getElementById("defeatFloorReached"),
-    defeatFloorReached: document.getElementById("defeatRoundReached") || document.getElementById("defeatFloorReached"),
+    defeatRoundReached:
+      document.getElementById("defeatRoundReached") ||
+      document.getElementById("defeatFloorReached"),
+    defeatFloorReached:
+      document.getElementById("defeatRoundReached") ||
+      document.getElementById("defeatFloorReached"),
     defeatMaxCombo: document.getElementById("defeatMaxCombo"),
     defeatFastSolves: document.getElementById("defeatFastSolves"),
     defeatModalTitle: document.getElementById("defeatModalTitle"),
@@ -223,7 +232,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function handleEngineStateChange(data) {
     const activeBadge = dom.roundBadge || dom.floorBadge;
-    if (activeBadge) activeBadge.textContent = `Round ${data.round || data.floor}`;
+    if (activeBadge)
+      activeBadge.textContent = `Round ${data.round || data.floor}`;
     dom.realmBadge.textContent = data.realm;
     dom.tierBadge.textContent = data.tier;
 
@@ -640,6 +650,10 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function handleProblemReady(payload) {
+    if (dom.answerRevealBanner) {
+      dom.answerRevealBanner.classList.add("hidden");
+      dom.answerRevealBanner.innerHTML = "";
+    }
     const text = payload.problem.prompt;
     const duration = payload.typewriterMs ?? 700;
     if (typewriterTimer) {
@@ -762,12 +776,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function handleEnemyDefeatAnimation(payload) {
     if (dom.enemyBubble) {
-      dom.enemyBubble.className = "speech-bubble bubble-enemy bubble-blunder visible";
+      dom.enemyBubble.className =
+        "speech-bubble bubble-enemy bubble-blunder visible";
       dom.enemyBubble.innerHTML = `
         <div class="bubble-quote quote-dud">"${escapeHtml(payload.quote || "")}"</div>
       `;
     }
-    const enemySlot = dom.enemyAvatarSlot || (dom.enemyFighterPod ? dom.enemyFighterPod.querySelector(".fighter-avatar-wrapper") : null);
+    const enemySlot =
+      dom.enemyAvatarSlot ||
+      (dom.enemyFighterPod
+        ? dom.enemyFighterPod.querySelector(".fighter-avatar-wrapper")
+        : null);
     if (enemySlot) {
       enemySlot.classList.add("fighter-defeat-collapse");
     }
@@ -780,7 +799,18 @@ document.addEventListener("DOMContentLoaded", () => {
         <div class="bubble-quote quote-dud">"${escapeHtml(payload.quote || "")}"</div>
       `;
     }
-    const playerSlot = dom.playerAvatarSlot || (dom.playerFighterPod ? dom.playerFighterPod.querySelector(".fighter-avatar-wrapper") : null);
+    if (dom.enemyBubble && payload.enemyQuote) {
+      dom.enemyBubble.className =
+        "speech-bubble bubble-enemy bubble-enemy-normal visible";
+      dom.enemyBubble.innerHTML = `
+        <div class="bubble-quote quote-solve">"${escapeHtml(payload.enemyQuote)}"</div>
+      `;
+    }
+    const playerSlot =
+      dom.playerAvatarSlot ||
+      (dom.playerFighterPod
+        ? dom.playerFighterPod.querySelector(".fighter-avatar-wrapper")
+        : null);
     if (playerSlot) {
       playerSlot.classList.add("fighter-defeat-collapse");
     }
@@ -1022,7 +1052,8 @@ document.addEventListener("DOMContentLoaded", () => {
           const dudBurst = document.createElement("div");
           dudBurst.className = "dud-impact-burst";
           dudBurst.style.left = "82%";
-          const burstContainer = dom.spellLane || dom.enemyAvatarSlot || dom.enemyFighterPod;
+          const burstContainer =
+            dom.spellLane || dom.enemyAvatarSlot || dom.enemyFighterPod;
           if (burstContainer) {
             burstContainer.appendChild(dudBurst);
             setTimeout(() => dudBurst.remove(), 340);
@@ -1073,7 +1104,33 @@ document.addEventListener("DOMContentLoaded", () => {
       if (sfx) sfx.playFizzle();
     }
 
-    if (dom.playerBubble) {
+    if (
+      data &&
+      data.correctAnswer !== null &&
+      data.correctAnswer !== undefined
+    ) {
+      const isTimeout = data.reason === "TIMEOUT";
+      if (dom.answerRevealBanner) {
+        dom.answerRevealBanner.className = isTimeout
+          ? "answer-reveal-banner reveal-timeout"
+          : "answer-reveal-banner reveal-wrong";
+        const badgeCls = isTimeout ? "badge-timeout" : "badge-wrong";
+        const badgeText = isTimeout ? "[ TIME'S UP ]" : "[ INCORRECT ]";
+        dom.answerRevealBanner.innerHTML = `
+          <span class="reveal-badge ${badgeCls}">${badgeText}</span>
+          <span class="reveal-label">Correct Answer:</span>
+          <span class="reveal-val">${escapeHtml(String(data.correctAnswer))}</span>
+        `;
+        dom.answerRevealBanner.classList.remove("hidden");
+      }
+      if (dom.playerBubble) {
+        dom.playerBubble.classList.remove("hidden");
+        dom.playerBubble.classList.add("visible");
+        dom.playerBubble.textContent = isTimeout
+          ? `Out of time! The answer was ${data.correctAnswer}!`
+          : `Miscalculated! The answer was ${data.correctAnswer}!`;
+      }
+    } else if (dom.playerBubble) {
       dom.playerBubble.classList.remove("hidden");
       dom.playerBubble.classList.add("visible");
       dom.playerBubble.textContent =
@@ -2050,11 +2107,19 @@ document.addEventListener("DOMContentLoaded", () => {
       dom.enemyBubble.classList.remove("visible");
       dom.enemyBubble.classList.add("hidden");
     }
-    const enemySlot = dom.enemyAvatarSlot || (dom.enemyFighterPod ? dom.enemyFighterPod.querySelector(".fighter-avatar-wrapper") : null);
+    const enemySlot =
+      dom.enemyAvatarSlot ||
+      (dom.enemyFighterPod
+        ? dom.enemyFighterPod.querySelector(".fighter-avatar-wrapper")
+        : null);
     if (enemySlot) {
       enemySlot.classList.remove("fighter-defeat-collapse");
     }
-    const playerSlot = dom.playerAvatarSlot || (dom.playerFighterPod ? dom.playerFighterPod.querySelector(".fighter-avatar-wrapper") : null);
+    const playerSlot =
+      dom.playerAvatarSlot ||
+      (dom.playerFighterPod
+        ? dom.playerFighterPod.querySelector(".fighter-avatar-wrapper")
+        : null);
     if (playerSlot) {
       playerSlot.classList.remove("fighter-defeat-collapse");
     }
@@ -2253,7 +2318,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function showRunEndSummary(stats, outcome) {
     const roundVal =
-      stats.round || stats.floor || (combatEngine ? (combatEngine.round || combatEngine.floor) : 1);
+      stats.round ||
+      stats.floor ||
+      (combatEngine ? combatEngine.round || combatEngine.floor : 1);
     const maxCombo =
       stats.maxCombo !== undefined
         ? stats.maxCombo
@@ -2477,7 +2544,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         showRunEndSummary(
           {
-            round: combatEngine ? (combatEngine.round || combatEngine.floor) : 1,
+            round: combatEngine ? combatEngine.round || combatEngine.floor : 1,
             maxCombo:
               combatEngine && combatEngine.player
                 ? combatEngine.player.maxCombo

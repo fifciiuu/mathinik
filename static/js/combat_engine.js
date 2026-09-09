@@ -954,17 +954,21 @@ class CombatEngine {
 
     const promptText =
       (this.currentProblem && this.currentProblem.prompt) || "question";
+    const correctAnswer =
+      this.currentProblem && this.currentProblem.correctAnswer !== undefined
+        ? this.currentProblem.correctAnswer
+        : null;
 
     if (isDangerZone) {
       selfDamage = 10;
       this.applyDamageTo(this.player, selfDamage);
       this.onDamageText(selfDamage, false, "player");
       this.log(
-        `Panic mistake in the danger zone on ${promptText}! Wand backfired for ${selfDamage} damage.`,
+        `Panic mistake in the danger zone on ${promptText}! Correct answer: ${correctAnswer}. Wand backfired for ${selfDamage} damage.`,
       );
     } else {
       this.log(
-        `Mistake on ${promptText}. Action lost. Combo and Agility reset.`,
+        `Mistake on ${promptText}. Correct answer: ${correctAnswer}. Action lost. Combo and Agility reset.`,
       );
     }
 
@@ -973,6 +977,9 @@ class CombatEngine {
       reason: "WRONG",
       isDangerZone: isDangerZone,
       selfDamage: selfDamage,
+      correctAnswer: correctAnswer,
+      prompt: promptText,
+      rawInput: evalResult ? evalResult.rawInput : null,
     });
 
     this.player.combo = 0;
@@ -1019,6 +1026,15 @@ class CombatEngine {
     }
 
     const selfDamage = 10;
+    const promptText =
+      this.currentProblem && this.currentProblem.prompt
+        ? this.currentProblem.prompt
+        : "question";
+    const correctAnswer =
+      this.currentProblem && this.currentProblem.correctAnswer !== undefined
+        ? this.currentProblem.correctAnswer
+        : null;
+
     this.applyDamageTo(this.player, selfDamage);
     this.onDamageText(selfDamage, false, "player");
     this.onDamageText("TIMEOUT", false, "player");
@@ -1026,10 +1042,12 @@ class CombatEngine {
       reason: "TIMEOUT",
       isDangerZone: true,
       selfDamage: selfDamage,
+      correctAnswer: correctAnswer,
+      prompt: promptText,
     });
 
     this.log(
-      `Time expired on ${this.currentProblem ? this.currentProblem.prompt : "question"}. Overloaded spell backfired for ${selfDamage} damage!`,
+      `Time expired on ${promptText}. Correct answer: ${correctAnswer}. Overloaded spell backfired for ${selfDamage} damage!`,
     );
 
     this.player.combo = 0;
@@ -2229,11 +2247,11 @@ class CombatEngine {
 
   advanceRound() {
     this.round += 1;
-    if (this.round >= 8) {
+    if (this.round >= 15) {
       this.tier = "NIGHTMARE";
-    } else if (this.round >= 5) {
+    } else if (this.round >= 10) {
       this.tier = "HARD";
-    } else if (this.round >= 3) {
+    } else if (this.round >= 5) {
       this.tier = "MEDIUM";
     } else {
       this.tier = "EASY";
@@ -2339,6 +2357,26 @@ class CombatEngine {
       defeatQuote = "My calculation... was incomplete... *collapses*";
     }
 
+    const enemyId = (this.enemy && this.enemy.id) || "";
+    let enemyVictoryQuote = "";
+    if (catalog) {
+      if (
+        catalog.bosses &&
+        catalog.bosses[enemyId] &&
+        catalog.bosses[enemyId].victory &&
+        catalog.bosses[enemyId].victory.length > 0
+      ) {
+        const vPool = catalog.bosses[enemyId].victory;
+        enemyVictoryQuote = vPool[Math.floor(Math.random() * vPool.length)];
+      } else if (catalog.generic && catalog.generic.victory && catalog.generic.victory.length > 0) {
+        const vPool = catalog.generic.victory;
+        enemyVictoryQuote = vPool[Math.floor(Math.random() * vPool.length)];
+      }
+    }
+    if (!enemyVictoryQuote) {
+      enemyVictoryQuote = "Class dismissed! Better luck next semester!";
+    }
+
     const pacing = this.animationPacing || "full";
     let animMs = 1200;
     let pauseMs = 1000;
@@ -2353,7 +2391,9 @@ class CombatEngine {
     if (this.onPlayerDefeatAnimation) {
       this.onPlayerDefeatAnimation({
         quote: defeatQuote,
+        enemyQuote: enemyVictoryQuote,
         duration: animMs,
+        pauseMs: pauseMs,
       });
     }
 

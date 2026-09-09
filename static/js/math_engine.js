@@ -99,8 +99,10 @@ class MathEngine {
       };
     }
 
+    const effectiveSpikeChance =
+      requestedTier === this.TIERS.EASY ? 0.08 : this.spikeChance;
     const roll = Math.random();
-    if (roll > this.spikeChance) {
+    if (roll > effectiveSpikeChance) {
       return {
         isSpike: false,
         effectiveTier: requestedTier,
@@ -181,8 +183,8 @@ class MathEngine {
         a = this.randomInt(1, 20);
         b = this.randomInt(1, 20);
       } else if (tier === this.TIERS.MEDIUM) {
-        a = this.randomInt(10, 99);
-        b = this.randomInt(10, 99);
+        a = this.randomInt(10, 45);
+        b = this.randomInt(5, 35);
       } else {
         a = this.randomInt(50, 350);
         b = this.randomInt(50, 350);
@@ -208,8 +210,8 @@ class MathEngine {
         b = this.randomInt(1, 20);
         a = b + this.randomInt(1, 20);
       } else if (tier === this.TIERS.MEDIUM) {
-        b = this.randomInt(10, 89);
-        a = b + this.randomInt(1, 60);
+        b = this.randomInt(5, 35);
+        a = b + this.randomInt(5, 25);
       } else {
         b = this.randomInt(50, 300);
         a = b + this.randomInt(10, 250);
@@ -234,8 +236,13 @@ class MathEngine {
         a = this.randomInt(2, 9);
         b = this.randomInt(2, 9);
       } else if (tier === this.TIERS.MEDIUM) {
-        a = this.randomInt(3, 12);
-        b = this.randomInt(3, 12);
+        if (Math.random() < 0.65) {
+          a = this.randomInt(2, 10);
+          b = this.randomInt(2, 9);
+        } else {
+          a = this.randomInt(11, 12);
+          b = this.randomInt(2, 5);
+        }
       } else if (tier === this.TIERS.HARD) {
         a = this.randomInt(12, 25);
         b = this.randomInt(4, 9);
@@ -264,8 +271,8 @@ class MathEngine {
         divisor = this.randomInt(2, 8);
         quotient = this.randomInt(2, 8);
       } else if (tier === this.TIERS.MEDIUM) {
-        divisor = this.randomInt(3, 12);
-        quotient = this.randomInt(3, 12);
+        divisor = this.randomInt(2, 9);
+        quotient = this.randomInt(2, 9);
       } else if (tier === this.TIERS.HARD) {
         divisor = this.randomInt(4, 15);
         quotient = this.randomInt(6, 20);
@@ -289,7 +296,7 @@ class MathEngine {
     if (topic === "CHAIN") {
       const a = this.randomInt(3, 9);
       const b = this.randomInt(2, 8);
-      const c = this.randomInt(2, 15);
+      const c = this.randomInt(2, 10);
       const op = Math.random() > 0.5 ? "+" : "-";
       let ans = 0;
       let prompt = "";
@@ -357,7 +364,7 @@ class MathEngine {
     if (tier === this.TIERS.EASY) {
       availableTopics.push("BIN2DEC_4", "DEC2BIN_4");
     } else if (tier === this.TIERS.MEDIUM) {
-      availableTopics.push("BIN2DEC_6", "HEX2DEC_1", "BIT_AND_4", "BIT_OR_4");
+      availableTopics.push("BIN2DEC_5", "HEX2DEC_1", "BIT_AND_4", "BIT_OR_4");
     } else if (tier === this.TIERS.HARD) {
       availableTopics.push(
         "BIN2DEC_8",
@@ -430,6 +437,26 @@ class MathEngine {
         inputType: "binary",
         scratchpadHelper: { type: "NIBBLE_RULER", weights: [8, 4, 2, 1] },
         hint: "4-bit output (e.g. 1010)",
+      };
+    }
+
+    if (topic === "BIN2DEC_5") {
+      const val = this.randomInt(1, 31);
+      const binStr = this.padBinary(val, 5);
+      const formatted = this.formatBinaryDisplay(binStr);
+      return {
+        topic: "BIN2DEC",
+        signature: `NETH:B2D5:${binStr}`,
+        prompt: `Convert BIN ${formatted} to DEC`,
+        displayHtml: `<span class="code-label">BIN</span> <span class="code-term">${formatted}</span> <span class="code-op">→</span> <span class="code-label">DEC</span>`,
+        correctAnswer: val,
+        acceptedAnswers: [String(val)],
+        inputType: "number",
+        scratchpadHelper: {
+          type: "NIBBLE_RULER",
+          weights: [16, 8, 4, 2, 1],
+        },
+        hint: "Weights: 16 8 4 2 1",
       };
     }
 

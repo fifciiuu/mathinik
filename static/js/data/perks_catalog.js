@@ -1131,7 +1131,9 @@ class PerkDraftingManager {
 
     const newDraft = [];
     const chosenIds = new Set();
-    const targetTiers = currentDraft.map((p) => (p && p.tier ? p.tier : "COMMON"));
+    const targetTiers = currentDraft.map((p) =>
+      p && p.tier ? p.tier : "COMMON",
+    );
 
     for (let i = 0; i < targetTiers.length; i++) {
       const targetTier = targetTiers[i];
