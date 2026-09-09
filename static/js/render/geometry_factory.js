@@ -748,7 +748,7 @@ class GeometryFactory {
             ${headAccessory}
           </g>
 
-          <g class="char-limb char-wand-arm character-wand-arm">
+          <g class="char-limb char-right-arm char-wand-arm character-right-arm character-wand-arm">
             <path d="M 60 52 Q 72 58 78 64" stroke="${outfitColor}" stroke-width="7" stroke-linecap="round" fill="none" />
             <circle cx="79" cy="65" r="4" fill="url(#${skinGradId})" />
             ${weaponSvg}

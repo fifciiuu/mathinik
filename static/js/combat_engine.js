@@ -236,13 +236,30 @@ class CombatEngine {
       typeof ENEMIES_CATALOG !== "undefined"
         ? ENEMIES_CATALOG
         : typeof require !== "undefined"
-          ? (require("./data/enemies_catalog.js").ENEMIES_CATALOG || require("./data/enemies_catalog.js"))
+          ? require("./data/enemies_catalog.js").ENEMIES_CATALOG ||
+            require("./data/enemies_catalog.js")
           : {};
     let template = catalog[enemyTemplateKey];
 
     if (!template) {
       const keys = Object.keys(catalog);
       template = catalog[keys[0]];
+    }
+
+    if (typeof localStorage !== "undefined") {
+      try {
+        const storedMajors = JSON.parse(
+          localStorage.getItem("mathinik_used_majors") || "[]",
+        );
+        const currentMajor = this.player.major || "CRAMMER";
+        if (!storedMajors.includes(currentMajor)) {
+          storedMajors.push(currentMajor);
+          localStorage.setItem(
+            "mathinik_used_majors",
+            JSON.stringify(storedMajors),
+          );
+        }
+      } catch (e) {}
     }
 
     this.enemy = {
@@ -1316,12 +1333,30 @@ class CombatEngine {
 
     const isLateSolve =
       !evalResult.isFastSolve &&
-      this.remainingTurnSeconds > 0 &&
-      rem < totalTime * 0.4;
-    if (isLateSolve) {
-      const fraction = Math.max(0, rem / (totalTime * 0.4));
-      const dudMultiplier = 0.1 + 0.9 * Math.pow(fraction, 1.8);
-      finalDamage = Math.max(1, Math.round(finalDamage * dudMultiplier));
+      Boolean(
+        evalResult.isDud ||
+          (this.remainingTurnSeconds > 0 && rem <= totalTime * 0.4) ||
+          (evalResult.isAutoSolve && evalResult.isTimeout),
+      );
+    finalDamage = Math.max(1, finalDamage);
+
+    let impactDelay = 420;
+    if (this.player.isMelee) {
+      if (evalResult.isFastSolve) {
+        impactDelay = 320;
+      } else if (isLateSolve) {
+        impactDelay = 620;
+      } else {
+        impactDelay = 450;
+      }
+    } else if (isLateSolve) {
+      impactDelay = 750;
+    }
+    const pacing = this.animationPacing || "full";
+    if (pacing === "reduced") {
+      impactDelay = Math.round(impactDelay * 0.5);
+    } else if (pacing === "off" || this.isSync) {
+      impactDelay = 0;
     }
 
     if (evalResult.isFastSolve) {
@@ -1329,13 +1364,13 @@ class CombatEngine {
       this.log(
         `Fast Solve: Critical Hit deals ${finalDamage} damage! Combo: x${this.player.combo}!`,
       );
-      this.onDamageText(finalDamage, true, "enemy");
+      this.onDamageText(finalDamage, true, "enemy", null, impactDelay);
     } else {
       if (this.sfx) this.sfx.playCorrect(this.player.combo);
       this.log(
         `Correct Answer: Dealt ${finalDamage} damage. Combo: x${this.player.combo}.`,
       );
-      this.onDamageText(finalDamage, false, "enemy");
+      this.onDamageText(finalDamage, false, "enemy", null, impactDelay);
     }
 
     const totalLifestealRate =
@@ -1414,7 +1449,6 @@ class CombatEngine {
     this.player.currentAv += baseInterval;
     this.playerActionCount++;
 
-    const pacing = this.animationPacing || "full";
     let postTurnDelay = 950;
     if (isLateSolve) postTurnDelay = 1250;
     if (evalResult.isFastSolve) postTurnDelay += 100;
@@ -1707,6 +1741,7 @@ class CombatEngine {
 
     this.processStatuses(this.enemy, this.enemy.name);
     if (this.enemy.hp <= 0) {
+      this.enemy.currentIntent = null;
       this.handleVictory();
       return;
     }
@@ -1741,6 +1776,7 @@ class CombatEngine {
       );
       this.onDamageText(bleedSt.ruptureVal, false, "enemy");
       if (this.enemy.hp <= 0) {
+        this.enemy.currentIntent = null;
         this.handleVictory();
         return;
       }
@@ -2432,11 +2468,38 @@ class CombatEngine {
       );
     }
 
+    let enemyImpactDelay = 450;
+    const isMeleeIntent =
+      intent.attackStyle === "MELEE" ||
+      (intent.label &&
+        (intent.label.toLowerCase().includes("tackle") ||
+          intent.label.toLowerCase().includes("slam") ||
+          intent.label.toLowerCase().includes("smash") ||
+          intent.label.toLowerCase().includes("cleave") ||
+          intent.label.toLowerCase().includes("strike")));
+    if (spell.isBlunder) {
+      enemyImpactDelay = isMeleeIntent ? 620 : 750;
+    } else {
+      enemyImpactDelay = isMeleeIntent ? 450 : 450;
+    }
+    const pacingVal = this.animationPacing || "full";
+    if (pacingVal === "reduced") {
+      enemyImpactDelay = Math.round(enemyImpactDelay * 0.5);
+    } else if (pacingVal === "off" || this.isSync) {
+      enemyImpactDelay = 0;
+    }
+
     if (this.sfx) {
       this.sfx.playEnemyAttack();
-      this.sfx.playPlayerHurt();
+      if (enemyImpactDelay === 0) {
+        this.sfx.playPlayerHurt();
+      } else {
+        setTimeout(() => {
+          if (this.sfx) this.sfx.playPlayerHurt();
+        }, enemyImpactDelay);
+      }
     }
-    this.onDamageText(rawDamage, isEnemyCrit, "player");
+    this.onDamageText(rawDamage, isEnemyCrit, "player", null, enemyImpactDelay);
 
     this.applyDamageTo(this.player, rawDamage);
 
@@ -2873,6 +2936,20 @@ class CombatEngine {
     this.log(`Victory in Round ${this.round}! ${this.enemy.name} defeated.`);
 
     const enemyId = (this.enemy && this.enemy.id) || "";
+    if (typeof localStorage !== "undefined" && enemyId) {
+      try {
+        const beaten = JSON.parse(
+          localStorage.getItem("mathinik_beaten_enemies") || "[]",
+        );
+        if (!beaten.includes(enemyId)) {
+          beaten.push(enemyId);
+          localStorage.setItem(
+            "mathinik_beaten_enemies",
+            JSON.stringify(beaten),
+          );
+        }
+      } catch (e) {}
+    }
     let defeatQuote = "";
     const catalog =
       typeof ENEMY_DIALOGUE_CATALOG !== "undefined"

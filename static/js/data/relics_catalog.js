@@ -148,7 +148,11 @@ function getRelicIconSvg(relicKeyOrId, size = 44, color = "#facc15") {
   const key = String(relicKeyOrId || "").toLowerCase();
   let inner = "";
 
-  if (key.includes("pythagoras") || key.includes("tetractys") || key === "triangle") {
+  if (
+    key.includes("pythagoras") ||
+    key.includes("tetractys") ||
+    key === "triangle"
+  ) {
     inner = `
       <polygon points="22,6 38,36 6,36" stroke="${color}" stroke-width="2" fill="none" stroke-linejoin="round" />
       <line x1="22" y1="11" x2="22" y2="32" stroke="${color}" stroke-width="0.8" stroke-dasharray="1 2" opacity="0.6" />
@@ -163,7 +167,11 @@ function getRelicIconSvg(relicKeyOrId, size = 44, color = "#facc15") {
       <circle cx="26.5" cy="32" r="2" fill="${color}" />
       <circle cx="35.5" cy="32" r="2" fill="${color}" />
     `;
-  } else if (key.includes("babbage") || key.includes("difference_engine") || key === "gear") {
+  } else if (
+    key.includes("babbage") ||
+    key.includes("difference_engine") ||
+    key === "gear"
+  ) {
     inner = `
       <path d="M 20 5 h 4 l 1 4 a 13 13 0 0 1 3.2 1.3 l 3.2 -2.5 l 2.8 2.8 l -2.5 3.2 a 13 13 0 0 1 1.3 3.2 l 4 1 v 4 l -4 1 a 13 13 0 0 1 -1.3 3.2 l 2.5 3.2 l -2.8 2.8 l -3.2 -2.5 a 13 13 0 0 1 -3.2 1.3 l -1 4 h -4 l -1 -4 a 13 13 0 0 1 -3.2 -1.3 l -3.2 2.5 l -2.8 -2.8 l 2.5 -3.2 a 13 13 0 0 1 -1.3 -3.2 l -4 -1 v -4 l 4 -1 a 13 13 0 0 1 1.3 -3.2 l -2.5 -3.2 l 2.8 -2.8 l 3.2 2.5 a 13 13 0 0 1 3.2 -1.3 Z" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" />
       <circle cx="22" cy="22" r="6" stroke="${color}" stroke-width="1.8" fill="none" />
@@ -171,7 +179,11 @@ function getRelicIconSvg(relicKeyOrId, size = 44, color = "#facc15") {
       <line x1="22" y1="9" x2="22" y2="35" stroke="${color}" stroke-width="1.5" />
       <line x1="9" y1="22" x2="35" y2="22" stroke="${color}" stroke-width="1.5" />
     `;
-  } else if (key.includes("newton") || key.includes("gravitational") || key === "apple") {
+  } else if (
+    key.includes("newton") ||
+    key.includes("gravitational") ||
+    key === "apple"
+  ) {
     inner = `
       <path d="M 22 17 C 19 13 13 13 11 18 C 8 25 12 34 22 36 C 32 34 36 25 33 18 C 31 13 25 13 22 17 Z" fill="none" stroke="${color}" stroke-width="2" />
       <path d="M 22 16 Q 24 10 27 9" stroke="${color}" stroke-width="2" stroke-linecap="round" fill="none" />
@@ -179,7 +191,11 @@ function getRelicIconSvg(relicKeyOrId, size = 44, color = "#facc15") {
       <ellipse cx="22" cy="24" rx="17" ry="6" transform="rotate(-25 22 24)" stroke="${color}" stroke-width="1.5" stroke-dasharray="3 2" fill="none" opacity="0.85" />
       <circle cx="34" cy="18" r="2.2" fill="${color}" />
     `;
-  } else if (key.includes("tesla") || key.includes("resonant") || key === "lightning") {
+  } else if (
+    key.includes("tesla") ||
+    key.includes("resonant") ||
+    key === "lightning"
+  ) {
     inner = `
       <rect x="15" y="32" width="14" height="4" rx="1.5" fill="none" stroke="${color}" stroke-width="1.8" />
       <line x1="17" y1="28" x2="27" y2="28" stroke="${color}" stroke-width="1.5" />
@@ -190,7 +206,11 @@ function getRelicIconSvg(relicKeyOrId, size = 44, color = "#facc15") {
       <path d="M 17 13 L 11 7 L 15 9 L 8 4" stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" />
       <circle cx="22" cy="14" r="2" fill="${color}" />
     `;
-  } else if (key.includes("gauss") || key.includes("bell_compass") || key === "compass") {
+  } else if (
+    key.includes("gauss") ||
+    key.includes("bell_compass") ||
+    key === "compass"
+  ) {
     inner = `
       <path d="M 5 33 C 13 33 16 14 22 14 C 28 14 31 33 39 33" stroke="${color}" stroke-width="2" fill="none" stroke-linecap="round" />
       <circle cx="22" cy="8" r="2" fill="${color}" />
@@ -198,7 +218,11 @@ function getRelicIconSvg(relicKeyOrId, size = 44, color = "#facc15") {
       <line x1="22" y1="9" x2="31" y2="35" stroke="${color}" stroke-width="2" stroke-linecap="round" />
       <path d="M 16 26 A 12 12 0 0 1 28 26" stroke="${color}" stroke-width="1.2" stroke-dasharray="2 1.5" fill="none" />
     `;
-  } else if (key.includes("lovelace") || key.includes("loom") || key === "key") {
+  } else if (
+    key.includes("lovelace") ||
+    key.includes("loom") ||
+    key === "key"
+  ) {
     inner = `
       <rect x="8" y="9" width="28" height="26" rx="2.5" fill="none" stroke="${color}" stroke-width="2" />
       <circle cx="14" cy="15" r="1.5" fill="${color}" /><circle cx="20" cy="15" r="1.5" fill="${color}" /><circle cx="26" cy="15" r="1.5" fill="none" stroke="${color}" stroke-width="1" /><circle cx="30" cy="15" r="1.5" fill="${color}" />
@@ -207,7 +231,11 @@ function getRelicIconSvg(relicKeyOrId, size = 44, color = "#facc15") {
       <line x1="4" y1="22" x2="40" y2="22" stroke="${color}" stroke-width="1.8" stroke-dasharray="3 2" />
       <polygon points="36,19 41,22 36,25" fill="${color}" />
     `;
-  } else if (key.includes("einstein") || key.includes("spacetime") || key === "atom") {
+  } else if (
+    key.includes("einstein") ||
+    key.includes("spacetime") ||
+    key === "atom"
+  ) {
     inner = `
       <circle cx="22" cy="22" r="3.5" fill="${color}" />
       <ellipse cx="22" cy="22" rx="16" ry="6" transform="rotate(30 22 22)" stroke="${color}" stroke-width="1.8" fill="none" />
@@ -216,7 +244,11 @@ function getRelicIconSvg(relicKeyOrId, size = 44, color = "#facc15") {
       <circle cx="33" cy="15" r="1.8" fill="${color}" />
       <circle cx="11" cy="29" r="1.8" fill="${color}" />
     `;
-  } else if (key.includes("turing") || key.includes("halting") || key === "terminal") {
+  } else if (
+    key.includes("turing") ||
+    key.includes("halting") ||
+    key === "terminal"
+  ) {
     inner = `
       <rect x="6" y="16" width="32" height="15" rx="2" fill="none" stroke="${color}" stroke-width="2" />
       <line x1="14" y1="16" x2="14" y2="31" stroke="${color}" stroke-width="1.5" />
@@ -238,4 +270,3 @@ function getRelicIconSvg(relicKeyOrId, size = 44, color = "#facc15") {
 
   return `<svg width="${size}" height="${size}" viewBox="0 0 44 44" class="relic-vector-svg" fill="none" xmlns="http://www.w3.org/2000/svg">${inner.trim()}</svg>`;
 }
-

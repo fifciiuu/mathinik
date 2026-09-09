@@ -809,36 +809,42 @@ class MathEngine {
       };
     }
 
-    const baseFastRatio = 0.25;
-    const effectiveFastRatio = Math.max(
-      0.05,
-      Math.min(0.5, baseFastRatio + fastSolveWindowModifier),
+    const remainingRatio = Math.max(0, 1.0 - timeRatio);
+    const baseFastThreshold = 0.81;
+    const effectiveFastThreshold = Math.max(
+      0.5,
+      Math.min(0.95, baseFastThreshold - fastSolveWindowModifier),
     );
-    const fastSolveCutoff = timeLimit * effectiveFastRatio;
-    const isFastSolve = boundedElapsed <= fastSolveCutoff;
-    const isDudSolve = timeRatio >= 0.85;
+    const isFastSolve = remainingRatio >= effectiveFastThreshold;
+    const isDudSolve = !isFastSolve && remainingRatio <= 0.4;
 
     let scoreMultiplier = 1.0;
     if (isFastSolve) {
       scoreMultiplier = 1.5;
     } else if (isDudSolve) {
-      scoreMultiplier = 0.5;
+      const dudProgress = Math.max(0, Math.min(1.0, remainingRatio / 0.4));
+      scoreMultiplier = Number((0.1 + 0.7 * dudProgress).toFixed(3));
     } else {
-      const remainingRatio = Math.max(0, 1.0 - timeRatio);
-      scoreMultiplier = 1.0 + 0.25 * remainingRatio;
+      const normalProgress = Math.max(
+        0,
+        Math.min(1.0, (remainingRatio - 0.41) / 0.39),
+      );
+      scoreMultiplier = Number((1.0 + 0.25 * normalProgress).toFixed(3));
     }
 
     scoreMultiplier *= problem.damageMultiplier || 1.0;
 
     const actionAdvancePercent = isFastSolve ? 20 : 0;
+    const fastSolveCutoff = timeLimit * (1.0 - effectiveFastThreshold);
 
     return {
       correct: true,
       isFastSolve: isFastSolve,
       isDud: isDudSolve,
       timeRatio: Number(timeRatio.toFixed(3)),
+      remainingRatio: Number(remainingRatio.toFixed(3)),
       elapsedSeconds: Number(boundedElapsed.toFixed(2)),
-      scoreMultiplier: Number(scoreMultiplier.toFixed(2)),
+      scoreMultiplier: Number(scoreMultiplier.toFixed(3)),
       actionAdvancePercent: actionAdvancePercent,
       fastSolveCutoff: Number(fastSolveCutoff.toFixed(2)),
       reason: "CORRECT",

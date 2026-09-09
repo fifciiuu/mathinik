@@ -70,6 +70,7 @@ document.addEventListener("DOMContentLoaded", () => {
     pauseTabIntel: document.getElementById("pauseTabIntel"),
     pauseTabSettings: document.getElementById("pauseTabSettings"),
     pausePlayerName: document.getElementById("pausePlayerName"),
+    pausePlayerMajorBadge: document.getElementById("pausePlayerMajorBadge"),
     pausePlayerAbilitiesList: document.getElementById(
       "pausePlayerAbilitiesList",
     ),
@@ -237,6 +238,12 @@ document.addEventListener("DOMContentLoaded", () => {
     else if (config.major === "CHEM") heroKey = "student_chem";
 
     dom.playerAvatarSlot.innerHTML = assetResolver.render("hero", heroKey, 72);
+    dom.playerAvatarSlot.classList.remove("major-melee", "major-ranged");
+    dom.playerAvatarSlot.classList.add(
+      combatEngine.player && combatEngine.player.isMelee
+        ? "major-melee"
+        : "major-ranged",
+    );
   }
 
   function buildAgiPips() {
@@ -350,8 +357,7 @@ document.addEventListener("DOMContentLoaded", () => {
             ? combatEngine.getEnemyBlunderChance()
             : Math.min(
                 0.5,
-                (enemy.baseBlunderRate || 0.08) +
-                  (enemy.blunderPressure || 0),
+                (enemy.baseBlunderRate || 0.08) + (enemy.blunderPressure || 0),
               )) * 100,
         );
         dom.enemyBlunder.textContent = `${blunderPct}%`;
@@ -932,7 +938,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     if (dom.answerRevealBanner) {
       const isDud = data.isTimeout;
-      const badgeText = isDud ? "[ CHEAT SHEET: DUD ]" : "[ CHEAT SHEET ]";
+      const badgeText = "[ CHEAT SHEET AUTO-SOLVE ]";
       const badgeCls = isDud ? "badge-dud" : "badge-cheat";
       dom.answerRevealBanner.className = `answer-reveal-banner ${isDud ? "reveal-dud" : "reveal-correct"}`;
       dom.answerRevealBanner.innerHTML = `
@@ -1140,12 +1146,31 @@ document.addEventListener("DOMContentLoaded", () => {
     const isMelee = Boolean(spellData.isMelee);
     if (dom.playerAvatarSlot) {
       if (isMelee) {
-        dom.playerAvatarSlot.classList.add("player-melee-rush");
-        setTimeout(() => {
-          if (dom.playerAvatarSlot) {
-            dom.playerAvatarSlot.classList.remove("player-melee-rush");
-          }
-        }, 720);
+        if (spellData.isLateSolve) {
+          dom.playerAvatarSlot.classList.add("player-melee-stumble");
+          setTimeout(() => {
+            if (dom.playerAvatarSlot) {
+              dom.playerAvatarSlot.classList.remove("player-melee-stumble");
+            }
+          }, 850);
+        } else if (spellData.isCrit) {
+          dom.playerAvatarSlot.classList.add("player-melee-rush", "crit-rush");
+          setTimeout(() => {
+            if (dom.playerAvatarSlot) {
+              dom.playerAvatarSlot.classList.remove(
+                "player-melee-rush",
+                "crit-rush",
+              );
+            }
+          }, 620);
+        } else {
+          dom.playerAvatarSlot.classList.add("player-melee-rush");
+          setTimeout(() => {
+            if (dom.playerAvatarSlot) {
+              dom.playerAvatarSlot.classList.remove("player-melee-rush");
+            }
+          }, 720);
+        }
       } else {
         dom.playerAvatarSlot.classList.add("player-wand-swing");
         setTimeout(() => {
@@ -1228,6 +1253,11 @@ document.addEventListener("DOMContentLoaded", () => {
     };
 
     if (isMelee) {
+      const meleeDelay = spellData.isCrit
+        ? 320
+        : spellData.isLateSolve
+          ? 620
+          : 420;
       setTimeout(() => {
         triggerImpactEffects();
         const enemySlot =
@@ -1236,38 +1266,49 @@ document.addEventListener("DOMContentLoaded", () => {
             ? dom.enemyFighterPod.querySelector(".fighter-avatar-wrapper")
             : null);
         if (enemySlot) {
-          enemySlot.classList.remove("character-flinch-enemy");
+          const strikeClass = `strike-${(spellData.major || "civil").toLowerCase()}`;
+          const strikeEl = document.createElement("div");
+          strikeEl.className = `melee-strike-fx ${strikeClass}${spellData.isCrit ? " strike-crit" : ""}`;
+          enemySlot.appendChild(strikeEl);
+          setTimeout(() => strikeEl.remove(), 400);
+
+          const flinchClass = spellData.isLateSolve
+            ? "character-flinch-enemy-light"
+            : "character-flinch-enemy";
+          enemySlot.classList.remove(
+            "character-flinch-enemy",
+            "character-flinch-enemy-light",
+          );
           void enemySlot.offsetWidth;
-          enemySlot.classList.add("character-flinch-enemy");
-          setTimeout(() => {
-            if (enemySlot) enemySlot.classList.remove("character-flinch-enemy");
-          }, 350);
+          enemySlot.classList.add(flinchClass);
+          setTimeout(
+            () => {
+              if (enemySlot) enemySlot.classList.remove(flinchClass);
+            },
+            spellData.isLateSolve ? 260 : 350,
+          );
         }
-      }, 450);
+      }, meleeDelay);
     } else if (pacing !== "off" && dom.spellLane) {
       const proj = document.createElement("div");
       if (spellData.isLateSolve) {
         proj.className = "spell-projectile spell-player-blunder";
       } else {
-        let courseClass = "spell-crammer";
-        if (spellData.major === "CS") courseClass = "spell-cs";
-        else if (spellData.major === "ENG") courseClass = "spell-eng";
-        else if (spellData.major === "ACCT") courseClass = "spell-acct";
-        else if (spellData.major === "PHYS") courseClass = "spell-phys";
-        else if (spellData.major === "MED") courseClass = "spell-med";
-        else if (spellData.major === "ARCH") courseClass = "spell-arch";
-        else if (spellData.major === "PHIL") courseClass = "spell-phil";
-
-        proj.className = `spell-projectile ${courseClass} ${spellData.isCrit ? "crit" : ""}`;
+        const courseClass = `spell-${(spellData.major || "crammer").toLowerCase()}`;
+        proj.className = `spell-projectile ${courseClass}${spellData.isCrit ? " crit" : ""}`;
       }
       dom.spellLane.appendChild(proj);
       const flightDuration = spellData.isLateSolve
         ? pacing === "reduced"
           ? 320
           : 750
-        : pacing === "reduced"
-          ? 200
-          : 420;
+        : spellData.isCrit
+          ? pacing === "reduced"
+            ? 180
+            : 320
+          : pacing === "reduced"
+            ? 200
+            : 420;
       setTimeout(() => {
         proj.remove();
         if (spellData.isLateSolve) {
@@ -1363,13 +1404,23 @@ document.addEventListener("DOMContentLoaded", () => {
             : "Miscalculated! *cough*";
     }
 
+    const isMelee = combatEngine.player && combatEngine.player.isMelee;
     if (dom.playerAvatarSlot) {
-      dom.playerAvatarSlot.classList.add("player-blunder-fumble");
-      setTimeout(() => {
-        if (dom.playerAvatarSlot) {
-          dom.playerAvatarSlot.classList.remove("player-blunder-fumble");
-        }
-      }, 750);
+      if (isMelee && !isCatastrophic) {
+        dom.playerAvatarSlot.classList.add("player-melee-whiff");
+        setTimeout(() => {
+          if (dom.playerAvatarSlot) {
+            dom.playerAvatarSlot.classList.remove("player-melee-whiff");
+          }
+        }, 580);
+      } else {
+        dom.playerAvatarSlot.classList.add("player-blunder-fumble");
+        setTimeout(() => {
+          if (dom.playerAvatarSlot) {
+            dom.playerAvatarSlot.classList.remove("player-blunder-fumble");
+          }
+        }, 750);
+      }
     }
 
     if (
@@ -1384,7 +1435,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const pacing = combatEngine.animationPacing || "full";
-    if (!isCatastrophic && pacing !== "off" && dom.spellLane) {
+    if (!isMelee && !isCatastrophic && pacing !== "off" && dom.spellLane) {
       const proj = document.createElement("div");
       proj.className = "spell-projectile spell-player-fizzle";
       dom.spellLane.appendChild(proj);
@@ -1445,7 +1496,26 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       } else {
         if (sfx) sfx.playFizzle();
-        if (isJock) {
+        const isMeleeEnemy =
+          spellData.attackStyle === "MELEE" ||
+          (spellData.label &&
+            (spellData.label.toLowerCase().includes("tackle") ||
+              spellData.label.toLowerCase().includes("slam") ||
+              spellData.label.toLowerCase().includes("smash") ||
+              spellData.label.toLowerCase().includes("cleave") ||
+              spellData.label.toLowerCase().includes("strike") ||
+              spellData.label.toLowerCase().includes("bodycheck")));
+
+        if (isMeleeEnemy) {
+          if (dom.enemyAvatarSlot) {
+            dom.enemyAvatarSlot.classList.add("enemy-melee-stumble");
+            setTimeout(() => {
+              if (dom.enemyAvatarSlot) {
+                dom.enemyAvatarSlot.classList.remove("enemy-melee-stumble");
+              }
+            }, 750);
+          }
+        } else if (isJock) {
           if (dom.enemyAvatarSlot) {
             dom.enemyAvatarSlot.classList.add("jock-slip-fumble");
             setTimeout(() => {
@@ -1465,7 +1535,7 @@ document.addEventListener("DOMContentLoaded", () => {
           }
         }
 
-        if (pacing !== "off" && dom.spellLane) {
+        if (!isMeleeEnemy && pacing !== "off" && dom.spellLane) {
           const proj = document.createElement("div");
           proj.className = "spell-projectile spell-enemy-blunder";
           dom.spellLane.appendChild(proj);
@@ -1864,6 +1934,10 @@ document.addEventListener("DOMContentLoaded", () => {
         player.name ||
         (dom.playerName ? dom.playerName.textContent : "Student");
     }
+    if (dom.pausePlayerMajorBadge) {
+      dom.pausePlayerMajorBadge.textContent = `[${player.major || "CRAMMER"}]`;
+    }
+    updateRelicsShelf();
 
     const major = player.major || "CRAMMER";
     let majorLabel = "General Crammer";
@@ -2317,7 +2391,13 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  function spawnDamageNumber(val, isCrit, targetSide, type) {
+  function spawnDamageNumber(val, isCrit, targetSide, type, delay = 0) {
+    if (delay && delay > 0) {
+      setTimeout(() => {
+        spawnDamageNumber(val, isCrit, targetSide, type, 0);
+      }, delay);
+      return;
+    }
     const card = targetSide === "enemy" ? dom.enemyCard : dom.playerCard;
     const floatEl = document.createElement("div");
     floatEl.className = "floating-dmg-text";
