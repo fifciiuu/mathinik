@@ -154,7 +154,8 @@ class GeometryFactory {
     let wandTipColor = "#38bdf8";
     let wandShaftColor = "#92400e";
     let headAccessory = "";
-    let faceDetails = `<circle cx="43" cy="30" r="1.5" fill="#0f172a" /><circle cx="53" cy="30" r="1.5" fill="#0f172a" />`;
+    let faceDetails = ``;
+    const eyeColor = "#0f172a";
 
     if (characterKey === "student_crammer") {
       hairColor = "#78350f";
@@ -743,6 +744,22 @@ class GeometryFactory {
 
           <g class="char-limb char-head">
             <circle cx="48" cy="30" r="14" fill="url(#${skinGradId})" />
+            <g class="char-eyes">
+              <g class="char-eyes-normal">
+                <circle cx="43" cy="30" r="1.5" fill="${eyeColor}" />
+                <circle cx="53" cy="30" r="1.5" fill="${eyeColor}" />
+              </g>
+              <g class="char-eyes-sleep" style="display:none">
+                <path d="M 41 30 Q 43 32.5 45 30" stroke="${eyeColor}" stroke-width="1.6" fill="none" stroke-linecap="round" />
+                <path d="M 51 30 Q 53 32.5 55 30" stroke="${eyeColor}" stroke-width="1.6" fill="none" stroke-linecap="round" />
+              </g>
+              <g class="char-eyes-stun" style="display:none">
+                <line x1="41.5" y1="28.5" x2="44.5" y2="31.5" stroke="${eyeColor}" stroke-width="1.5" stroke-linecap="round" />
+                <line x1="44.5" y1="28.5" x2="41.5" y2="31.5" stroke="${eyeColor}" stroke-width="1.5" stroke-linecap="round" />
+                <line x1="51.5" y1="28.5" x2="54.5" y2="31.5" stroke="${eyeColor}" stroke-width="1.5" stroke-linecap="round" />
+                <line x1="54.5" y1="28.5" x2="51.5" y2="31.5" stroke="${eyeColor}" stroke-width="1.5" stroke-linecap="round" />
+              </g>
+            </g>
             ${faceDetails}
             <path d="M 33 26 Q 48 14 63 26 C 60 18 55 16 48 16 C 41 16 36 18 33 26 Z" fill="url(#${hairGradId})" />
             ${headAccessory}
@@ -756,6 +773,256 @@ class GeometryFactory {
         ${flipClose}
       </svg>
     `.trim();
+  }
+
+  static renderStatusSvg(type, size = 24) {
+    const s = size;
+    const h = s / 2;
+    const statusSvgs = {
+      BURN: `<svg width="${s}" height="${s}" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <g>
+          <path d="M 12 2 Q 14 7 10 10 Q 8 12 10 15 Q 11 18 12 20 Q 13 18 14 15 Q 16 12 14 10 Q 10 7 12 2 Z" fill="#fb923c" opacity="0.9">
+            <animate attributeName="d" dur="0.8s" repeatCount="indefinite" values="M 12 2 Q 14 7 10 10 Q 8 12 10 15 Q 11 18 12 20 Q 13 18 14 15 Q 16 12 14 10 Q 10 7 12 2 Z;M 12 3 Q 15 7 11 11 Q 9 13 11 16 Q 11.5 18.5 12 21 Q 12.5 18.5 13 16 Q 15 13 13 11 Q 9 7 12 3 Z;M 12 2 Q 14 7 10 10 Q 8 12 10 15 Q 11 18 12 20 Q 13 18 14 15 Q 16 12 14 10 Q 10 7 12 2 Z" />
+          </path>
+          <path d="M 12 6 Q 13.5 9 11.5 11 Q 10.5 12.5 11.5 14 Q 12 16 12 17 Q 12.5 15 13 14 Q 14 12.5 13 11 Q 11 9 12 6 Z" fill="#fde68a" opacity="0.85">
+            <animate attributeName="opacity" dur="0.6s" repeatCount="indefinite" values="0.85;0.5;0.85" />
+          </path>
+          <circle cx="9" cy="6" r="1" fill="#fb923c" opacity="0.7">
+            <animate attributeName="cy" dur="1.2s" repeatCount="indefinite" values="8;3;8" />
+            <animate attributeName="opacity" dur="1.2s" repeatCount="indefinite" values="0.7;0;0.7" />
+          </circle>
+          <circle cx="15" cy="5" r="0.8" fill="#fbbf24" opacity="0.6">
+            <animate attributeName="cy" dur="1s" repeatCount="indefinite" values="7;2;7" />
+            <animate attributeName="opacity" dur="1s" repeatCount="indefinite" values="0.6;0;0.6" />
+          </circle>
+        </g>
+      </svg>`,
+      BLEED: `<svg width="${s}" height="${s}" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <g>
+          <path d="M 5 8 L 14 3 L 15 5 L 7 14 Z" fill="#94a3b8" />
+          <path d="M 14 3 L 19 5 L 15 5 Z" fill="#cbd5e1" />
+          <path d="M 7 14 L 9 16 L 5 20 L 3 18 Z" fill="#78350f" />
+          <path d="M 12 14 Q 12.5 17 12 20" stroke="#f43f5e" stroke-width="1.5" fill="none" stroke-linecap="round">
+            <animate attributeName="d" dur="1.5s" repeatCount="indefinite" values="M 12 14 Q 12.5 17 12 20;M 12 14 Q 13 17 12.5 22;M 12 14 Q 12.5 17 12 20" />
+          </path>
+          <circle cx="12" cy="21" r="1.2" fill="#f43f5e" opacity="0.8">
+            <animate attributeName="cy" dur="1.5s" repeatCount="indefinite" values="19;23;19" />
+            <animate attributeName="opacity" dur="1.5s" repeatCount="indefinite" values="0.8;0;0.8" />
+          </circle>
+          <circle cx="15" cy="10" r="1" fill="#ef4444" opacity="0.6">
+            <animate attributeName="cy" dur="1.8s" repeatCount="indefinite" values="10;15;10" />
+            <animate attributeName="opacity" dur="1.8s" repeatCount="indefinite" values="0.6;0;0.6" />
+          </circle>
+        </g>
+      </svg>`,
+      POISON: `<svg width="${s}" height="${s}" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <g>
+          <path d="M 10 10 L 10 6 L 14 6 L 14 10 L 17 16 Q 17 21 12 21 Q 7 21 7 16 Z" fill="rgba(74, 222, 128, 0.35)" stroke="#4ade80" stroke-width="1" />
+          <rect x="9" y="4" width="6" height="3" rx="1" fill="#6b7280" />
+          <ellipse cx="12" cy="16" rx="4" ry="3" fill="rgba(163, 230, 53, 0.4)">
+            <animate attributeName="ry" dur="1.2s" repeatCount="indefinite" values="3;4;3" />
+          </ellipse>
+          <circle cx="10" cy="14" r="1" fill="#a3e635" opacity="0.7">
+            <animate attributeName="cy" dur="1s" repeatCount="indefinite" values="16;11;16" />
+            <animate attributeName="opacity" dur="1s" repeatCount="indefinite" values="0.7;0;0.7" />
+          </circle>
+          <circle cx="14" cy="13" r="0.8" fill="#86efac" opacity="0.6">
+            <animate attributeName="cy" dur="1.4s" repeatCount="indefinite" values="15;9;15" />
+            <animate attributeName="opacity" dur="1.4s" repeatCount="indefinite" values="0.6;0;0.6" />
+          </circle>
+        </g>
+      </svg>`,
+      SLOW: `<svg width="${s}" height="${s}" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <g>
+          <circle cx="12" cy="12" r="9.5" fill="none" stroke="#93c5fd" stroke-width="1.5" />
+          <circle cx="12" cy="12" r="7.5" fill="rgba(147, 197, 253, 0.15)" stroke="#bfdbfe" stroke-width="0.5" />
+          <line x1="12" y1="12" x2="12" y2="6" stroke="#60a5fa" stroke-width="1.5" stroke-linecap="round" />
+          <line x1="12" y1="12" x2="16" y2="12" stroke="#93c5fd" stroke-width="1.2" stroke-linecap="round">
+            <animateTransform attributeName="transform" type="rotate" from="0 12 12" to="-360 12 12" dur="6s" repeatCount="indefinite" />
+          </line>
+          <circle cx="12" cy="12" r="1.5" fill="#bfdbfe" />
+          <circle cx="12" cy="3" r="1" fill="#dbeafe" opacity="0.5" />
+          <circle cx="12" cy="21" r="1" fill="#dbeafe" opacity="0.5" />
+          <circle cx="3" cy="12" r="1" fill="#dbeafe" opacity="0.5" />
+          <circle cx="21" cy="12" r="1" fill="#dbeafe" opacity="0.5" />
+        </g>
+      </svg>`,
+      WEAK: `<svg width="${s}" height="${s}" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <g>
+          <path d="M 11 22 L 11 12 L 7 12 L 7 10 L 13 10 L 13 12" fill="#94a3b8" />
+          <path d="M 13 10 L 13 4 L 8 2 L 11 4 L 11 10" fill="#94a3b8" />
+          <path d="M 13 4 L 18 2 L 15 4 L 15 8" fill="#cbd5e1" />
+          <line x1="13" y1="8" x2="18" y2="5" stroke="#ef4444" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="2 1.5">
+            <animate attributeName="opacity" dur="1.5s" repeatCount="indefinite" values="1;0.3;1" />
+          </line>
+          <line x1="11.5" y1="7" x2="14.5" y2="10" stroke="#ef4444" stroke-width="1.2" stroke-linecap="round">
+            <animate attributeName="opacity" dur="2s" repeatCount="indefinite" values="0.8;0.2;0.8" />
+          </line>
+        </g>
+      </svg>`,
+      VULNERABLE: `<svg width="${s}" height="${s}" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <g>
+          <circle cx="12" cy="12" r="9" fill="none" stroke="#f43f5e" stroke-width="1.5" stroke-dasharray="4 2">
+            <animate attributeName="r" dur="2s" repeatCount="indefinite" values="9;10;9" />
+          </circle>
+          <circle cx="12" cy="12" r="5" fill="none" stroke="#fb7185" stroke-width="1" />
+          <circle cx="12" cy="12" r="1.5" fill="#f43f5e" />
+          <line x1="12" y1="2" x2="12" y2="7" stroke="#f43f5e" stroke-width="1" stroke-linecap="round" />
+          <line x1="12" y1="17" x2="12" y2="22" stroke="#f43f5e" stroke-width="1" stroke-linecap="round" />
+          <line x1="2" y1="12" x2="7" y2="12" stroke="#f43f5e" stroke-width="1" stroke-linecap="round" />
+          <line x1="17" y1="12" x2="22" y2="12" stroke="#f43f5e" stroke-width="1" stroke-linecap="round" />
+          <line x1="6" y1="6" x2="18" y2="18" stroke="#fda4af" stroke-width="0.8" opacity="0.5">
+            <animate attributeName="opacity" dur="1.8s" repeatCount="indefinite" values="0.5;0.15;0.5" />
+          </line>
+        </g>
+      </svg>`,
+      SLEEP: `<svg width="${s}" height="${s}" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <g>
+          <path d="M 4 18 Q 2 12 6 7 Q 3 10 4 18 Z" fill="#6366f1" opacity="0.7" />
+          <path d="M 3 16 Q 1 10 6 5 A 8 8 0 0 0 3 16 Z" fill="#818cf8" />
+          <circle cx="5" cy="12" r="0.8" fill="#c7d2fe" />
+          <text x="14" y="9" font-size="7" fill="#c7d2fe" font-weight="bold" font-family="sans-serif">Z
+            <animate attributeName="y" dur="2s" repeatCount="indefinite" values="9;5;9" />
+            <animate attributeName="opacity" dur="2s" repeatCount="indefinite" values="1;0.2;1" />
+          </text>
+          <text x="17" y="13" font-size="5.5" fill="#a5b4fc" font-family="sans-serif">z
+            <animate attributeName="y" dur="2.5s" repeatCount="indefinite" values="13;8;13" />
+            <animate attributeName="opacity" dur="2.5s" repeatCount="indefinite" values="0.8;0.1;0.8" />
+          </text>
+          <text x="20" y="16" font-size="4" fill="#818cf8" font-family="sans-serif">z
+            <animate attributeName="y" dur="3s" repeatCount="indefinite" values="16;11;16" />
+            <animate attributeName="opacity" dur="3s" repeatCount="indefinite" values="0.6;0;0.6" />
+          </text>
+        </g>
+      </svg>`,
+      STUN: `<svg width="${s}" height="${s}" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <g>
+          <circle cx="12" cy="12" r="8" fill="none" stroke="#fbbf24" stroke-width="0.8" stroke-dasharray="2 3" opacity="0.4">
+            <animateTransform attributeName="transform" type="rotate" from="0 12 12" to="360 12 12" dur="3s" repeatCount="indefinite" />
+          </circle>
+          <g>
+            <animateTransform attributeName="transform" type="rotate" from="0 12 12" to="360 12 12" dur="1.5s" repeatCount="indefinite" />
+            <polygon points="12,4 13,6.5 11,6.5" fill="#facc15" />
+            <polygon points="20,12 17.5,13 17.5,11" fill="#fbbf24" />
+            <polygon points="4,12 6.5,11 6.5,13" fill="#fde68a" />
+          </g>
+          <path d="M 12 9 Q 14 10 13 12 Q 12 14 10 13 Q 8 12 9 10 Q 10 8 12 9 Z" fill="none" stroke="#fbbf24" stroke-width="1" opacity="0.5">
+            <animateTransform attributeName="transform" type="rotate" from="0 12 12" to="-360 12 12" dur="2s" repeatCount="indefinite" />
+          </path>
+        </g>
+      </svg>`,
+      SHIELD: `<svg width="${s}" height="${s}" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <g>
+          <path d="M 12 2 L 20 6 L 20 13 Q 20 19 12 22 Q 4 19 4 13 L 4 6 Z" fill="rgba(34, 211, 238, 0.2)" stroke="#22d3ee" stroke-width="1.5" />
+          <path d="M 12 5 L 17 8 L 17 13 Q 17 17 12 19 Q 7 17 7 13 L 7 8 Z" fill="none" stroke="#67e8f9" stroke-width="0.8" opacity="0.6">
+            <animate attributeName="opacity" dur="2s" repeatCount="indefinite" values="0.6;0.2;0.6" />
+          </path>
+          <path d="M 12 8 L 15 10 L 15 13 Q 15 15.5 12 17 Q 9 15.5 9 13 L 9 10 Z" fill="none" stroke="#a5f3fc" stroke-width="0.5" opacity="0.4">
+            <animate attributeName="opacity" dur="2s" repeatCount="indefinite" values="0.4;0.1;0.4" />
+          </path>
+        </g>
+      </svg>`,
+      HASTE: `<svg width="${s}" height="${s}" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <g>
+          <path d="M 12 4 L 14 10 L 12 9 L 14 16" stroke="#facc15" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M 9 4 L 11 10 L 9 9 L 11 16" stroke="#fde68a" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.7" />
+          <line x1="3" y1="8" x2="7" y2="8" stroke="#34d399" stroke-width="1.5" stroke-linecap="round" opacity="0.6">
+            <animate attributeName="x1" dur="0.8s" repeatCount="indefinite" values="3;1;3" />
+            <animate attributeName="opacity" dur="0.8s" repeatCount="indefinite" values="0.6;0.2;0.6" />
+          </line>
+          <line x1="2" y1="12" x2="6" y2="12" stroke="#4ade80" stroke-width="1.2" stroke-linecap="round" opacity="0.5">
+            <animate attributeName="x1" dur="1s" repeatCount="indefinite" values="2;0;2" />
+            <animate attributeName="opacity" dur="1s" repeatCount="indefinite" values="0.5;0.15;0.5" />
+          </line>
+          <line x1="4" y1="16" x2="7" y2="16" stroke="#6ee7b7" stroke-width="1" stroke-linecap="round" opacity="0.4">
+            <animate attributeName="x1" dur="1.2s" repeatCount="indefinite" values="4;2;4" />
+            <animate attributeName="opacity" dur="1.2s" repeatCount="indefinite" values="0.4;0.1;0.4" />
+          </line>
+          <path d="M 16 18 Q 20 16 22 12 Q 20 14 18 14 Q 20 10 18 8" stroke="#34d399" stroke-width="1" fill="none" opacity="0.4" stroke-linecap="round">
+            <animate attributeName="opacity" dur="1.5s" repeatCount="indefinite" values="0.4;0.1;0.4" />
+          </path>
+        </g>
+      </svg>`,
+    };
+    return (
+      statusSvgs[type] ||
+      `<svg width="${s}" height="${s}" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="#64748b" /></svg>`
+    );
+  }
+
+  static renderDotBurstSvg(type, size = 120) {
+    const s = size;
+    const dotBursts = {
+      BURN: `<svg width="${s}" height="${s}" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" class="dot-burst-svg dot-burst-burn">
+        <g opacity="0.85">
+          <path d="M 60 20 Q 70 40 55 55 Q 45 65 55 80 Q 58 90 60 100 Q 62 90 65 80 Q 75 65 65 55 Q 50 40 60 20 Z" fill="#fb923c" opacity="0.8">
+            <animate attributeName="opacity" dur="0.6s" values="0;0.8;0" fill="freeze" />
+          </path>
+          <path d="M 60 35 Q 67 48 58 58 Q 52 65 58 75 Q 60 82 60 88 Q 62 80 64 75 Q 70 65 64 58 Q 55 48 60 35 Z" fill="#fde68a" opacity="0.7">
+            <animate attributeName="opacity" dur="0.6s" values="0;0.7;0" fill="freeze" />
+          </path>
+          <circle cx="45" cy="30" r="3" fill="#fb923c">
+            <animate attributeName="cy" dur="0.5s" values="50;20" fill="freeze" />
+            <animate attributeName="opacity" dur="0.5s" values="0.9;0" fill="freeze" />
+          </circle>
+          <circle cx="75" cy="35" r="2.5" fill="#fbbf24">
+            <animate attributeName="cy" dur="0.55s" values="50;25" fill="freeze" />
+            <animate attributeName="opacity" dur="0.55s" values="0.8;0" fill="freeze" />
+          </circle>
+          <circle cx="50" cy="25" r="2" fill="#fde68a">
+            <animate attributeName="cy" dur="0.45s" values="45;15" fill="freeze" />
+            <animate attributeName="opacity" dur="0.45s" values="0.7;0" fill="freeze" />
+          </circle>
+        </g>
+      </svg>`,
+      BLEED: `<svg width="${s}" height="${s}" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" class="dot-burst-svg dot-burst-bleed">
+        <g opacity="0.85">
+          <line x1="30" y1="30" x2="90" y2="90" stroke="#f43f5e" stroke-width="4" stroke-linecap="round" opacity="0">
+            <animate attributeName="opacity" dur="0.3s" values="0;0.9;0.5" fill="freeze" />
+          </line>
+          <line x1="90" y1="30" x2="30" y2="90" stroke="#fb7185" stroke-width="3" stroke-linecap="round" opacity="0">
+            <animate attributeName="opacity" dur="0.35s" values="0;0.8;0.4" fill="freeze" />
+          </line>
+          <circle cx="40" cy="80" r="3" fill="#f43f5e">
+            <animate attributeName="cy" dur="0.5s" values="70;95" fill="freeze" />
+            <animate attributeName="opacity" dur="0.5s" values="0.8;0" fill="freeze" />
+          </circle>
+          <circle cx="70" cy="85" r="2.5" fill="#fb7185">
+            <animate attributeName="cy" dur="0.55s" values="65;100" fill="freeze" />
+            <animate attributeName="opacity" dur="0.55s" values="0.7;0" fill="freeze" />
+          </circle>
+          <circle cx="55" cy="75" r="2" fill="#fda4af">
+            <animate attributeName="cy" dur="0.6s" values="60;90" fill="freeze" />
+            <animate attributeName="opacity" dur="0.6s" values="0.6;0" fill="freeze" />
+          </circle>
+        </g>
+      </svg>`,
+      POISON: `<svg width="${s}" height="${s}" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" class="dot-burst-svg dot-burst-poison">
+        <g opacity="0.8">
+          <circle cx="60" cy="60" r="5" fill="rgba(163, 230, 53, 0.6)">
+            <animate attributeName="r" dur="0.5s" values="5;35" fill="freeze" />
+            <animate attributeName="opacity" dur="0.5s" values="0.6;0" fill="freeze" />
+          </circle>
+          <circle cx="60" cy="60" r="3" fill="rgba(74, 222, 128, 0.5)">
+            <animate attributeName="r" dur="0.4s" values="3;25" fill="freeze" />
+            <animate attributeName="opacity" dur="0.4s" values="0.5;0" fill="freeze" />
+          </circle>
+          <circle cx="45" cy="45" r="3.5" fill="#86efac" opacity="0">
+            <animate attributeName="cy" dur="0.5s" values="55;30" fill="freeze" />
+            <animate attributeName="opacity" dur="0.5s" values="0.7;0" fill="freeze" />
+          </circle>
+          <circle cx="75" cy="50" r="3" fill="#a3e635" opacity="0">
+            <animate attributeName="cy" dur="0.55s" values="58;35" fill="freeze" />
+            <animate attributeName="opacity" dur="0.55s" values="0.6;0" fill="freeze" />
+          </circle>
+          <circle cx="55" cy="40" r="2.5" fill="#4ade80" opacity="0">
+            <animate attributeName="cy" dur="0.45s" values="50;25" fill="freeze" />
+            <animate attributeName="opacity" dur="0.45s" values="0.5;0" fill="freeze" />
+          </circle>
+        </g>
+      </svg>`,
+    };
+    return dotBursts[type] || "";
   }
 }
 

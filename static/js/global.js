@@ -46,6 +46,7 @@ document.addEventListener("DOMContentLoaded", () => {
     onRelicAcquired: handleRelicAcquired,
     onGraduatePrompt: handleGraduatePrompt,
     onAutoSolve: handleAutoSolveEvent,
+    onStatusTick: handleStatusTick,
   });
 
   const dom = {
@@ -374,6 +375,13 @@ document.addEventListener("DOMContentLoaded", () => {
         dom.enemyIntentTag.title = enemy.currentIntent.desc || "";
       }
       updateEnemyIntelTooltip(enemy);
+    }
+
+    renderStatusBadges(dom.playerStatusList, player.statuses);
+    syncStatusEyeStates(dom.playerAvatarSlot, player.statuses);
+    if (data.enemy) {
+      renderStatusBadges(dom.enemyStatusList, data.enemy.statuses);
+      syncStatusEyeStates(dom.enemyAvatarSlot, data.enemy.statuses);
     }
 
     if (dom.btnPauseGame) {
@@ -2450,6 +2458,156 @@ document.addEventListener("DOMContentLoaded", () => {
     setTimeout(() => {
       floatEl.remove();
     }, 800);
+  }
+
+  const STATUS_DESCRIPTIONS = {
+    BURN: "Deals fire damage each turn. Melts shields.",
+    BLEED: "Deals bleed damage each turn. Ruptures on action.",
+    POISON: "Deals toxic damage each turn.",
+    SLOW: "Reduces speed by 20%.",
+    WEAK: "Reduces attack damage.",
+    VULNERABLE: "Increases damage taken.",
+    SLEEP: "Skips action. Breaks on damage.",
+    STUN: "Skips action for 1 turn.",
+    SHIELD: "Absorbs incoming damage.",
+    HASTE: "Increases speed.",
+  };
+
+  function handleStatusTick(data) {
+    const targetSlot =
+      data.targetSide === "enemy" ? dom.enemyAvatarSlot : dom.playerAvatarSlot;
+    const targetCard =
+      data.targetSide === "enemy" ? dom.enemyCard : dom.playerCard;
+
+    if (
+      targetSlot &&
+      typeof GeometryFactory !== "undefined" &&
+      GeometryFactory.renderDotBurstSvg
+    ) {
+      const burstHtml = GeometryFactory.renderDotBurstSvg(data.type, 90);
+      if (burstHtml) {
+        const burstEl = document.createElement("div");
+        burstEl.className = "dot-burst-overlay";
+        burstEl.innerHTML = burstHtml;
+        targetSlot.style.position = "relative";
+        targetSlot.appendChild(burstEl);
+        setTimeout(() => burstEl.remove(), 650);
+      }
+    }
+
+    if (targetSlot) {
+      const flinchClass =
+        data.targetSide === "enemy"
+          ? "character-flinch-enemy-light"
+          : "character-flinch-player-light";
+      targetSlot.classList.remove(
+        "character-flinch-enemy-light",
+        "character-flinch-player-light",
+      );
+      void targetSlot.offsetWidth;
+      targetSlot.classList.add(flinchClass);
+      setTimeout(() => {
+        if (targetSlot) targetSlot.classList.remove(flinchClass);
+      }, 260);
+    }
+
+    const dotType = data.type;
+    const dotClass = `dot-${dotType.toLowerCase()}`;
+    const floatEl = document.createElement("div");
+    floatEl.className = `floating-dmg-text ${dotClass}`;
+    floatEl.textContent = `-${data.damage} ${dotType}`;
+
+    if (targetCard) {
+      const rect = targetCard.getBoundingClientRect();
+      floatEl.style.left = `${rect.left + rect.width * 0.4}px`;
+      floatEl.style.top = `${rect.top + rect.height * 0.3}px`;
+    }
+    document.body.appendChild(floatEl);
+    setTimeout(() => floatEl.remove(), 800);
+
+    const auraMap = {
+      BURN: "glow-gold",
+      BLEED: "glow-dark-red",
+      POISON: "glow-green",
+    };
+    const aura = auraMap[dotType];
+    if (aura) triggerScreenAura(aura);
+  }
+
+  function renderStatusBadges(containerEl, statuses) {
+    if (!containerEl) return;
+    containerEl.innerHTML = "";
+    if (!statuses || statuses.length === 0) return;
+
+    const grouped = {};
+    statuses.forEach((st) => {
+      if (!grouped[st.type]) {
+        grouped[st.type] = {
+          type: st.type,
+          duration: st.duration,
+          count: 1,
+          value: st.value || 0,
+        };
+      } else {
+        grouped[st.type].count += 1;
+        grouped[st.type].duration = Math.max(
+          grouped[st.type].duration,
+          st.duration,
+        );
+      }
+    });
+
+    Object.values(grouped).forEach((info) => {
+      const badge = document.createElement("div");
+      badge.className = `status-effect-badge st-${info.type.toLowerCase()}`;
+
+      const iconSlot = document.createElement("span");
+      iconSlot.className = "status-icon-slot";
+      if (
+        typeof GeometryFactory !== "undefined" &&
+        GeometryFactory.renderStatusSvg
+      ) {
+        iconSlot.innerHTML = GeometryFactory.renderStatusSvg(info.type, 16);
+      }
+      badge.appendChild(iconSlot);
+
+      const durSpan = document.createElement("span");
+      durSpan.className = "status-dur";
+      const label = info.count > 1 ? `x${info.count}` : `${info.duration}t`;
+      durSpan.textContent = label;
+      badge.appendChild(durSpan);
+
+      const tooltip = document.createElement("div");
+      tooltip.className = "status-mini-tooltip";
+      tooltip.style.display = "none";
+      const titleDiv = document.createElement("div");
+      titleDiv.className = "stt-title";
+      titleDiv.textContent = info.type;
+      tooltip.appendChild(titleDiv);
+      const descDiv = document.createElement("div");
+      descDiv.className = "stt-desc";
+      descDiv.textContent =
+        STATUS_DESCRIPTIONS[info.type] || "Active status effect.";
+      tooltip.appendChild(descDiv);
+      badge.appendChild(tooltip);
+
+      badge.addEventListener("mouseenter", () => {
+        tooltip.style.display = "block";
+      });
+      badge.addEventListener("mouseleave", () => {
+        tooltip.style.display = "none";
+      });
+
+      containerEl.appendChild(badge);
+    });
+  }
+
+  function syncStatusEyeStates(avatarSlot, statuses) {
+    if (!avatarSlot) return;
+    const hasSleep = (statuses || []).some((s) => s.type === "SLEEP");
+    const hasStun = (statuses || []).some((s) => s.type === "STUN");
+    avatarSlot.classList.toggle("status-sleep", hasSleep);
+    avatarSlot.classList.toggle("status-stun", hasStun && !hasSleep);
   }
 
   function handleRoundTransition(done) {

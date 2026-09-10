@@ -62,6 +62,7 @@ class CombatEngine {
     this.onGraduatePrompt =
       options.onGraduatePrompt || ((data, done) => done("GRADUATE"));
     this.onAutoSolve = options.onAutoSolve || (() => {});
+    this.onStatusTick = options.onStatusTick || (() => {});
     this.isEndlessMode = false;
     this.animationPacing = options.animationPacing || "full";
     this.timelineTurnCount = options.timelineTurnCount || 8;
@@ -410,56 +411,77 @@ class CombatEngine {
 
   startPlayerTurn() {
     this.state = "PLAYER_TURN";
-    this.processStatuses(this.player, "Player");
+    const dotTicks = this.processStatuses(this.player, "Player");
 
     if (this.player.hp <= 0) {
       this.handleDefeat();
       return;
     }
 
-    this.currentProblem = this.mathEngine.generateProblem(
-      this.tier,
-      this.realm,
-    );
+    const proceedToEquation = () => {
+      this.currentProblem = this.mathEngine.generateProblem(
+        this.tier,
+        this.realm,
+      );
 
-    if (this.currentProblem.isSpike) {
-      if (this.sfx) this.sfx.playSpikeWarning();
-      this.log("Spike Question alert: Bonus damage and heightened intensity!");
-    }
-
-    this.remainingTurnSeconds = this.currentProblem.timeLimit;
-    this.problemStartTime = Date.now();
-
-    this.notifyState();
-
-    if (this.isSync) {
-      this.startTurnCountdown();
-    } else {
-      const pacing = this.animationPacing || "full";
-      let twMs = 700;
-      if (pacing === "reduced") twMs = 200;
-      else if (pacing === "off") twMs = 0;
-
-      if (this.onProblemReady) {
-        this.onProblemReady({
-          problem: this.currentProblem,
-          typewriterMs: twMs,
-        });
+      if (this.currentProblem.isSpike) {
+        if (this.sfx) this.sfx.playSpikeWarning();
+        this.log(
+          "Spike Question alert: Bonus damage and heightened intensity!",
+        );
       }
 
-      if (twMs === 0) {
-        if (this.state === "PLAYER_TURN" && this.currentProblem) {
-          this.problemStartTime = Date.now();
-          this.startTurnCountdown();
-        }
+      this.remainingTurnSeconds = this.currentProblem.timeLimit;
+      this.problemStartTime = Date.now();
+
+      this.notifyState();
+
+      if (this.isSync) {
+        this.startTurnCountdown();
       } else {
-        setTimeout(() => {
+        const pacing = this.animationPacing || "full";
+        let twMs = 700;
+        if (pacing === "reduced") twMs = 200;
+        else if (pacing === "off") twMs = 0;
+
+        if (this.onProblemReady) {
+          this.onProblemReady({
+            problem: this.currentProblem,
+            typewriterMs: twMs,
+          });
+        }
+
+        if (twMs === 0) {
           if (this.state === "PLAYER_TURN" && this.currentProblem) {
             this.problemStartTime = Date.now();
             this.startTurnCountdown();
           }
-        }, twMs);
+        } else {
+          setTimeout(() => {
+            if (this.state === "PLAYER_TURN" && this.currentProblem) {
+              this.problemStartTime = Date.now();
+              this.startTurnCountdown();
+            }
+          }, twMs);
+        }
       }
+    };
+
+    if (dotTicks.length > 0 && !this.isSync && this.animationPacing !== "off") {
+      this.dispatchStaggeredDotTicks(dotTicks, () => {
+        this.notifyState();
+        if (this.player.hp <= 0) {
+          this.handleDefeat();
+          return;
+        }
+        proceedToEquation();
+      });
+    } else {
+      dotTicks.forEach((tick) => {
+        this.onStatusTick(tick);
+      });
+      this.notifyState();
+      proceedToEquation();
     }
   }
 
@@ -1335,8 +1357,8 @@ class CombatEngine {
       !evalResult.isFastSolve &&
       Boolean(
         evalResult.isDud ||
-          (this.remainingTurnSeconds > 0 && rem <= totalTime * 0.4) ||
-          (evalResult.isAutoSolve && evalResult.isTimeout),
+        (this.remainingTurnSeconds > 0 && rem <= totalTime * 0.4) ||
+        (evalResult.isAutoSolve && evalResult.isTimeout),
       );
     finalDamage = Math.max(1, finalDamage);
 
@@ -1739,114 +1761,132 @@ class CombatEngine {
       return;
     }
 
-    this.processStatuses(this.enemy, this.enemy.name);
-    if (this.enemy.hp <= 0) {
-      this.enemy.currentIntent = null;
-      this.handleVictory();
-      return;
-    }
+    const dotTicks = this.processStatuses(this.enemy, this.enemy.name);
 
-    const sleepIdx = (this.enemy.statuses || []).findIndex(
-      (s) => s.type === "SLEEP",
-    );
-    if (sleepIdx !== -1) {
-      this.log(
-        `${this.enemy.name} is incapacitated by Deep REM Sleep and skips their action!`,
-      );
-      this.finishEnemyTurn();
-      return;
-    }
-
-    const stunIdx = (this.enemy.statuses || []).findIndex(
-      (s) => s.type === "STUN",
-    );
-    if (stunIdx !== -1) {
-      this.log(
-        `${this.enemy.name} is in Temporal Stasis (STUNNED) and skips their action!`,
-      );
-      this.finishEnemyTurn();
-      return;
-    }
-
-    const bleedSt = (this.enemy.statuses || []).find((s) => s.type === "BLEED");
-    if (bleedSt && bleedSt.ruptureVal) {
-      this.applyDamageTo(this.enemy, bleedSt.ruptureVal);
-      this.log(
-        `Arterial Rupture: ${this.enemy.name} took ${bleedSt.ruptureVal} rupture damage upon acting!`,
-      );
-      this.onDamageText(bleedSt.ruptureVal, false, "enemy");
+    const proceedAfterDot = () => {
       if (this.enemy.hp <= 0) {
         this.enemy.currentIntent = null;
         this.handleVictory();
         return;
       }
-    }
 
-    const intent = this.enemy.currentIntent;
-    if (!intent) {
-      this.finishEnemyTurn();
-      return;
-    }
+      const sleepIdx = (this.enemy.statuses || []).findIndex(
+        (s) => s.type === "SLEEP",
+      );
+      if (sleepIdx !== -1) {
+        this.log(
+          `${this.enemy.name} is incapacitated by Deep REM Sleep and skips their action!`,
+        );
+        this.finishEnemyTurn();
+        return;
+      }
 
-    const spell = this.generateEnemyEquationSpell();
+      const stunIdx = (this.enemy.statuses || []).findIndex(
+        (s) => s.type === "STUN",
+      );
+      if (stunIdx !== -1) {
+        this.log(
+          `${this.enemy.name} is in Temporal Stasis (STUNNED) and skips their action!`,
+        );
+        this.finishEnemyTurn();
+        return;
+      }
 
-    const pacing = this.animationPacing || "full";
-    let enemySpeechMs = 1500;
-    let spellFlightMs = 450;
-    if (pacing === "reduced") {
-      enemySpeechMs = 500;
-      spellFlightMs = 200;
-    } else if (pacing === "off") {
-      enemySpeechMs = 0;
-      spellFlightMs = 0;
-    }
-
-    if (this.onEnemyEquationRevealed) {
-      this.onEnemyEquationRevealed({
-        enemyName: this.enemy.name,
-        assetKey: this.enemy.assetKey,
-        equation: spell.equation || spell.text,
-        quote: spell.quote || "",
-        outcomeType: spell.outcomeType || (spell.isBlunder ? "dud" : "solve"),
-        isBlunder: spell.isBlunder,
-        isCrit: spell.isCrit,
-        duration: enemySpeechMs,
-        intent: intent,
-      });
-    }
-
-    let attackDuration = 880;
-    const isPhysicalRush =
-      this.enemy.assetKey &&
-      (this.enemy.assetKey.includes("jock") ||
-        this.enemy.assetKey.includes("slacker")) &&
-      (intent.attackStyle === "MELEE" ||
-        (intent.label && intent.label.toLowerCase().includes("tackle")));
-
-    if (spell.isBlunder && spell.blunderType !== "BACKFIRE") {
-      attackDuration = 1180;
-    } else if (isPhysicalRush) {
-      attackDuration = 820;
-    }
-    if (pacing === "reduced") attackDuration = 400;
-    else if (pacing === "off") attackDuration = 0;
-
-    if (this.isSync || enemySpeechMs === 0) {
-      this.resolveEnemyIntent(intent, spell);
-      this.finishEnemyTurn();
-    } else {
-      setTimeout(() => {
-        if (this.enemy && this.enemy.hp > 0 && this.player.hp > 0) {
-          this.resolveEnemyIntent(intent, spell);
-          if (attackDuration === 0) {
-            this.finishEnemyTurn();
-          } else {
-            setTimeout(() => {
-              this.finishEnemyTurn();
-            }, attackDuration);
-          }
+      const bleedSt = (this.enemy.statuses || []).find(
+        (s) => s.type === "BLEED",
+      );
+      if (bleedSt && bleedSt.ruptureVal) {
+        this.applyDamageTo(this.enemy, bleedSt.ruptureVal);
+        this.log(
+          `Arterial Rupture: ${this.enemy.name} took ${bleedSt.ruptureVal} rupture damage upon acting!`,
+        );
+        this.onDamageText(bleedSt.ruptureVal, false, "enemy");
+        if (this.enemy.hp <= 0) {
+          this.enemy.currentIntent = null;
+          this.handleVictory();
+          return;
         }
-      }, enemySpeechMs);
+      }
+
+      const intent = this.enemy.currentIntent;
+      if (!intent) {
+        this.finishEnemyTurn();
+        return;
+      }
+
+      const spell = this.generateEnemyEquationSpell();
+
+      const pacing = this.animationPacing || "full";
+      let enemySpeechMs = 1500;
+      let spellFlightMs = 450;
+      if (pacing === "reduced") {
+        enemySpeechMs = 500;
+        spellFlightMs = 200;
+      } else if (pacing === "off") {
+        enemySpeechMs = 0;
+        spellFlightMs = 0;
+      }
+
+      if (this.onEnemyEquationRevealed) {
+        this.onEnemyEquationRevealed({
+          enemyName: this.enemy.name,
+          assetKey: this.enemy.assetKey,
+          equation: spell.equation || spell.text,
+          quote: spell.quote || "",
+          outcomeType: spell.outcomeType || (spell.isBlunder ? "dud" : "solve"),
+          isBlunder: spell.isBlunder,
+          isCrit: spell.isCrit,
+          duration: enemySpeechMs,
+          intent: intent,
+        });
+      }
+
+      let attackDuration = 880;
+      const isPhysicalRush =
+        this.enemy.assetKey &&
+        (this.enemy.assetKey.includes("jock") ||
+          this.enemy.assetKey.includes("slacker")) &&
+        (intent.attackStyle === "MELEE" ||
+          (intent.label && intent.label.toLowerCase().includes("tackle")));
+
+      if (spell.isBlunder && spell.blunderType !== "BACKFIRE") {
+        attackDuration = 1180;
+      } else if (isPhysicalRush) {
+        attackDuration = 820;
+      }
+      if (pacing === "reduced") attackDuration = 400;
+      else if (pacing === "off") attackDuration = 0;
+
+      if (this.isSync || enemySpeechMs === 0) {
+        this.resolveEnemyIntent(intent, spell);
+        this.finishEnemyTurn();
+      } else {
+        setTimeout(() => {
+          if (this.enemy && this.enemy.hp > 0 && this.player.hp > 0) {
+            this.resolveEnemyIntent(intent, spell);
+            if (attackDuration === 0) {
+              this.finishEnemyTurn();
+            } else {
+              setTimeout(() => {
+                this.finishEnemyTurn();
+              }, attackDuration);
+            }
+          }
+        }, enemySpeechMs);
+      }
+    };
+
+    if (dotTicks.length > 0 && !this.isSync && this.animationPacing !== "off") {
+      this.dispatchStaggeredDotTicks(dotTicks, () => {
+        this.notifyState();
+        proceedAfterDot();
+      });
+    } else {
+      dotTicks.forEach((tick) => {
+        this.onStatusTick(tick);
+      });
+      this.notifyState();
+      proceedAfterDot();
     }
   }
 
@@ -2692,8 +2732,9 @@ class CombatEngine {
   }
 
   processStatuses(target, targetName) {
-    if (!target || !target.statuses) return;
+    if (!target || !target.statuses) return [];
     const isTargetEnemy = target === this.enemy;
+    const targetSide = isTargetEnemy ? "enemy" : "player";
     const setBonuses =
       typeof PerkDraftingManager !== "undefined" &&
       this.player &&
@@ -2701,11 +2742,18 @@ class CombatEngine {
         ? PerkDraftingManager.getActiveSetBonuses(this.player.ownedPerks)
         : [];
     const remaining = [];
+    const dotTicks = [];
     target.statuses.forEach((st) => {
       if (st.type === "POISON") {
         const dmg = Math.min(25, st.value || 8);
         target.hp = Math.max(0, target.hp - dmg);
         this.log(`${targetName} took ${dmg} Poison damage.`);
+        dotTicks.push({
+          type: "POISON",
+          damage: dmg,
+          targetSide: targetSide,
+          remainingHp: target.hp,
+        });
         st.duration -= 1;
         if (st.duration > 0) {
           remaining.push(st);
@@ -2727,6 +2775,12 @@ class CombatEngine {
         dmg = Math.min(35, dmg);
         target.hp = Math.max(0, target.hp - dmg);
         this.log(`${targetName} took ${dmg} Bleed damage.`);
+        dotTicks.push({
+          type: "BLEED",
+          damage: dmg,
+          targetSide: targetSide,
+          remainingHp: target.hp,
+        });
         st.duration -= 1;
         if (st.duration > 0) {
           remaining.push(st);
@@ -2742,6 +2796,12 @@ class CombatEngine {
           );
         }
         this.log(`${targetName} took ${dmg} Burn damage.`);
+        dotTicks.push({
+          type: "BURN",
+          damage: dmg,
+          targetSide: targetSide,
+          remainingHp: target.hp,
+        });
         st.duration -= 1;
         if (st.duration > 0) {
           remaining.push(st);
@@ -2779,6 +2839,20 @@ class CombatEngine {
       }
     });
     target.statuses = remaining;
+    return dotTicks;
+  }
+
+  dispatchStaggeredDotTicks(ticks, onComplete) {
+    const staggerMs = 220;
+    ticks.forEach((tick, idx) => {
+      setTimeout(() => {
+        this.onStatusTick(tick);
+      }, idx * staggerMs);
+    });
+    const totalDelay = ticks.length * staggerMs + 180;
+    setTimeout(() => {
+      if (onComplete) onComplete();
+    }, totalDelay);
   }
 
   useVerbReroll() {
