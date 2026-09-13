@@ -618,7 +618,65 @@ class GeometryFactory {
       <circle cx="96" cy="54" r="2.5" fill="#ffffff" />
     `;
 
-    if (characterKey === "student_civil") {
+    if (
+      characterKey === "student_cs" ||
+      characterKey.includes("silicon") ||
+      characterKey.includes("overclocked") ||
+      characterKey.includes("stack_overflow") ||
+      characterKey.includes("bitwise")
+    ) {
+      weaponSvg = `
+        <line x1="72" y1="73" x2="86" y2="58" stroke="#06b6d4" stroke-width="2.5" stroke-linecap="round" />
+        <rect x="82" y="38" width="18" height="24" rx="2" fill="rgba(6, 182, 212, 0.22)" stroke="#22d3ee" stroke-width="1.2" transform="rotate(-15 91 50)" />
+        <line x1="86" y1="44" x2="96" y2="44" stroke="#67e8f9" stroke-width="1" stroke-linecap="round" transform="rotate(-15 91 50)" />
+        <line x1="86" y1="48" x2="94" y2="48" stroke="#38bdf8" stroke-width="1" stroke-linecap="round" transform="rotate(-15 91 50)" />
+        <line x1="86" y1="52" x2="98" y2="52" stroke="#a5f3fc" stroke-width="1" stroke-linecap="round" transform="rotate(-15 91 50)" />
+        <circle cx="86" cy="58" r="2" fill="#22d3ee" />
+      `;
+    } else if (characterKey === "student_eng") {
+      weaponSvg = `
+        <line x1="72" y1="74" x2="90" y2="44" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" />
+        <line x1="90" y1="44" x2="102" y2="58" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" />
+        <circle cx="90" cy="44" r="3.5" fill="#facc15" stroke="#78350f" stroke-width="1" />
+        <path d="M 82 52 A 12 12 0 0 1 96 58" stroke="#d97706" stroke-width="1.2" fill="none" />
+        <circle cx="102" cy="58" r="1.5" fill="#ffffff" />
+      `;
+    } else if (characterKey === "student_acct") {
+      weaponSvg = `
+        <line x1="72" y1="74" x2="88" y2="54" stroke="#78350f" stroke-width="3.5" stroke-linecap="round" />
+        <rect x="85" y="38" width="16" height="20" rx="2" fill="#1e293b" stroke="#facc15" stroke-width="1.5" />
+        <circle cx="93" cy="48" r="4.5" fill="#eab308" stroke="#ca8a04" stroke-width="1" />
+        <line x1="93" y1="38" x2="93" y2="58" stroke="#dc2626" stroke-width="1" />
+      `;
+    } else if (characterKey === "student_med") {
+      weaponSvg = `
+        <line x1="72" y1="74" x2="86" y2="56" stroke="#94a3b8" stroke-width="4.5" stroke-linecap="round" />
+        <rect x="82" y="44" width="16" height="8" rx="2" fill="rgba(244, 63, 94, 0.35)" stroke="#f43f5e" stroke-width="1.2" transform="rotate(-40 90 48)" />
+        <line x1="88" y1="42" x2="102" y2="30" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round" />
+        <circle cx="102" cy="30" r="2" fill="#fb7185" />
+      `;
+    } else if (characterKey === "student_phys") {
+      weaponSvg = `
+        <line x1="72" y1="74" x2="92" y2="50" stroke="#6366f1" stroke-width="2.5" stroke-linecap="round" />
+        <ellipse cx="96" cy="46" rx="9" ry="4.5" fill="none" stroke="#818cf8" stroke-width="1.2" transform="rotate(-25 96 46)" />
+        <ellipse cx="96" cy="46" rx="4.5" ry="9" fill="none" stroke="#c084fc" stroke-width="1.2" transform="rotate(-25 96 46)" />
+        <circle cx="96" cy="46" r="3.5" fill="#ffffff" stroke="#a855f7" stroke-width="1" />
+      `;
+    } else if (characterKey.includes("einstein")) {
+      weaponSvg = `
+        <line x1="70" y1="75" x2="92" y2="48" stroke="#ca8a04" stroke-width="3" stroke-linecap="round" />
+        <circle cx="96" cy="44" r="9" fill="none" stroke="#facc15" stroke-width="1.8" stroke-dasharray="3 1" />
+        <circle cx="96" cy="44" r="5" fill="#ffffff" stroke="#eab308" stroke-width="1.5" />
+        <line x1="84" y1="44" x2="108" y2="44" stroke="#fef08a" stroke-width="1" />
+      `;
+    } else if (characterKey.includes("turing")) {
+      weaponSvg = `
+        <rect x="74" y="60" width="22" height="14" rx="2" fill="#0f172a" stroke="#10b981" stroke-width="1.5" />
+        <line x1="76" y1="67" x2="94" y2="67" stroke="#34d399" stroke-width="1.5" stroke-dasharray="2 2" />
+        <path d="M 88 60 Q 98 48 104 38" stroke="#059669" stroke-width="2" fill="none" stroke-linecap="round" />
+        <circle cx="104" cy="38" r="2.5" fill="#6ee7b7" />
+      `;
+    } else if (characterKey === "student_civil") {
       weaponSvg = `
         <line x1="70" y1="75" x2="98" y2="48" stroke="#475569" stroke-width="4.5" stroke-linecap="round" />
         <rect x="91" y="38" width="16" height="14" rx="2" fill="#64748b" stroke="#334155" stroke-width="1.2" />
@@ -682,7 +740,12 @@ class GeometryFactory {
     } else if (characterKey === "student_geo") {
       weaponSvg = `<line x1="80" y1="62" x2="96" y2="40" stroke="#78350f" stroke-width="3" stroke-linecap="round" /><rect x="90" y="34" width="12" height="8" rx="2" fill="#9ca3af" transform="rotate(-35 96 38)" />`;
     } else if (characterKey === "student_chem") {
-      weaponSvg = `<line x1="80" y1="64" x2="90" y2="42" stroke="#78716c" stroke-width="2" stroke-linecap="round" /><path d="M 85 44 L 82 36 L 98 36 L 95 44 Z" fill="rgba(52, 211, 153, 0.4)" stroke="#34d399" stroke-width="1" /><circle cx="90" cy="38" r="2" fill="#6ee7b7" />`;
+      weaponSvg = `
+        <line x1="74" y1="72" x2="88" y2="54" stroke="#475569" stroke-width="3" stroke-linecap="round" />
+        <path d="M 86 52 L 94 40 L 98 40 L 98 46 L 104 54 A 7 7 0 1 1 86 52 Z" fill="rgba(16, 185, 129, 0.3)" stroke="#10b981" stroke-width="1.2" />
+        <circle cx="94" cy="52" r="3.5" fill="#34d399" opacity="0.8" />
+        <circle cx="96" cy="48" r="1.5" fill="#a7f3d0" />
+      `;
     }
 
     const flipGroup = isPlayer
@@ -765,10 +828,10 @@ class GeometryFactory {
             ${headAccessory}
           </g>
 
-          <g class="char-limb char-right-arm char-wand-arm character-right-arm character-wand-arm">
+          <g class="char-limb char-right-arm character-right-arm">
             <path d="M 60 52 Q 72 58 78 64" stroke="${outfitColor}" stroke-width="7" stroke-linecap="round" fill="none" />
             <circle cx="79" cy="65" r="4" fill="url(#${skinGradId})" />
-            <g class="weapon-container" style="transform-box: fill-box; transform-origin: center;">
+            <g class="weapon-container char-weapon-visual" style="transform-box: fill-box; transform-origin: center;">
               ${weaponSvg}
             </g>
           </g>

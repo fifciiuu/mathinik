@@ -1492,6 +1492,14 @@ class CombatEngine {
       isLateSolve: isLateSolve,
       isMelee: !!this.player.isMelee,
       combatClass: this.player.combatClass || "RANGED",
+      intentType: "ATTACK",
+      appliedStatuses:
+        this.enemy && this.enemy.statuses
+          ? this.enemy.statuses.map((s) => s.type || s.id)
+          : [],
+      hasDebuff: Boolean(
+        this.enemy && this.enemy.statuses && this.enemy.statuses.length > 0,
+      ),
     });
 
     if (playerDamageType === DAMAGE_TYPES.TRUE) {

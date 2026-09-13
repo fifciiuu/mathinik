@@ -399,6 +399,15 @@ document.addEventListener("DOMContentLoaded", () => {
         enemy.assetKey,
         72,
       );
+      const bossAuras = [
+        "boss-aura-einstein",
+        "boss-aura-turing",
+        "boss-aura-newton",
+        "boss-aura-tesla",
+        "boss-aura-gauss",
+        "boss-aura-lovelace",
+      ];
+      dom.enemyAvatarSlot.classList.remove(...bossAuras);
       if (
         enemy.isBoss ||
         enemy.tier === "BOSS" ||
@@ -406,6 +415,20 @@ document.addEventListener("DOMContentLoaded", () => {
         enemy.isMiniBoss
       ) {
         dom.enemyAvatarSlot.classList.add("is-boss");
+        const bossKey = String(enemy.id || enemy.assetKey || "").toLowerCase();
+        if (bossKey.includes("einstein")) {
+          dom.enemyAvatarSlot.classList.add("boss-aura-einstein");
+        } else if (bossKey.includes("turing")) {
+          dom.enemyAvatarSlot.classList.add("boss-aura-turing");
+        } else if (bossKey.includes("newton")) {
+          dom.enemyAvatarSlot.classList.add("boss-aura-newton");
+        } else if (bossKey.includes("tesla")) {
+          dom.enemyAvatarSlot.classList.add("boss-aura-tesla");
+        } else if (bossKey.includes("gauss")) {
+          dom.enemyAvatarSlot.classList.add("boss-aura-gauss");
+        } else if (bossKey.includes("lovelace")) {
+          dom.enemyAvatarSlot.classList.add("boss-aura-lovelace");
+        }
       } else {
         dom.enemyAvatarSlot.classList.remove("is-boss");
       }
@@ -960,6 +983,9 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function handleEnemyDefeatAnimation(payload) {
+    if (dom.spellLane) {
+      dom.spellLane.replaceChildren();
+    }
     if (sfx && typeof sfx.playDeath === "function") {
       sfx.playDeath();
     }
@@ -1588,7 +1614,25 @@ document.addEventListener("DOMContentLoaded", () => {
           : spellData.isLateSolve
             ? 490
             : 360;
+      let chargeTip = null;
+      if (
+        launchDelay > 0 &&
+        dom.playerAvatarSlot &&
+        !spellData.isLateSolve &&
+        !document.body.classList.contains("vfx-off")
+      ) {
+        chargeTip = document.createElement("div");
+        const majorKey = (spellData.major || "crammer").toLowerCase();
+        chargeTip.className = `projectile-charge-tip charge-${majorKey}${spellData.isCrit ? " charge-crit" : ""}`;
+        chargeTip.style.right = "-4px";
+        chargeTip.style.top = "calc(50% - 12px)";
+        dom.playerAvatarSlot.appendChild(chargeTip);
+      }
       const fireProjectile = () => {
+        if (chargeTip) {
+          chargeTip.remove();
+          chargeTip = null;
+        }
         const proj = document.createElement("div");
         if (spellData.isLateSolve) {
           proj.className = "spell-projectile spell-player-blunder";
@@ -1597,7 +1641,46 @@ document.addEventListener("DOMContentLoaded", () => {
           proj.className = `spell-projectile ${courseClass}${spellData.isCrit ? " crit" : ""}`;
         }
         dom.spellLane.appendChild(proj);
+
+        let trailInterval = null;
+        if (
+          !spellData.isLateSolve &&
+          !document.body.classList.contains("vfx-off") &&
+          !document.body.classList.contains("perf-low")
+        ) {
+          const isVfxReduced = document.body.classList.contains("vfx-reduced");
+          const trailDelayMs = isVfxReduced ? 90 : 50;
+          trailInterval = setInterval(() => {
+            if (!proj.parentNode || !dom.spellLane) {
+              clearInterval(trailInterval);
+              return;
+            }
+            const pRect = proj.getBoundingClientRect();
+            const lRect = dom.spellLane.getBoundingClientRect();
+            const trail = document.createElement("div");
+            trail.className = "projectile-trail-particle";
+            const courseKey = (spellData.major || "crammer").toLowerCase();
+            trail.style.background =
+              courseKey === "cs"
+                ? "#22d3ee"
+                : courseKey === "eng"
+                  ? "#f97316"
+                  : courseKey === "acct"
+                    ? "#facc15"
+                    : "#a855f7";
+            trail.style.boxShadow = `0 0 6px ${trail.style.background}`;
+            trail.style.left = `${Math.round(pRect.left - lRect.left + pRect.width * 0.2)}px`;
+            trail.style.top = `${Math.round(pRect.top - lRect.top + pRect.height * 0.3)}px`;
+            dom.spellLane.appendChild(trail);
+            setTimeout(() => trail.remove(), 350);
+          }, trailDelayMs);
+        }
+
         setTimeout(() => {
+          if (trailInterval) {
+            clearInterval(trailInterval);
+            trailInterval = null;
+          }
           proj.remove();
           if (spellData.isLateSolve) {
             const dudBurst = document.createElement("div");
@@ -1656,9 +1739,13 @@ document.addEventListener("DOMContentLoaded", () => {
       data && (data.isDangerZone || data.reason === "TIMEOUT" || data.isSpike);
 
     if (isCatastrophic) {
-      if (sfx) sfx.playBackfire();
+      if (sfx && typeof sfx.playBackfire === "function") {
+        sfx.playBackfire();
+      }
     } else {
-      if (sfx) sfx.playFizzle();
+      if (sfx && typeof sfx.playFizzle === "function") {
+        sfx.playFizzle();
+      }
     }
 
     if (
@@ -1701,6 +1788,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const isMelee = combatEngine.player && combatEngine.player.isMelee;
     const isSpikeBackfire =
       data && (data.isSpike || (data.selfDamage && data.selfDamage > 0));
+    const pacing = combatEngine.animationPacing || "normal";
+
     if (dom.playerAvatarSlot) {
       if (isSpikeBackfire) {
         dom.playerAvatarSlot.classList.add("player-spike-backfire");
@@ -1726,32 +1815,51 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
 
-    if (
-      isCatastrophic &&
-      dom.playerFighterPod &&
+    if (isCatastrophic) {
+      if (dom.playerAvatarSlot) {
+        dom.playerAvatarSlot.classList.add("character-flinch-player");
+        setTimeout(() => {
+          if (dom.playerAvatarSlot) {
+            dom.playerAvatarSlot.classList.remove("character-flinch-player");
+          }
+        }, 350);
+      }
+      if (
+        dom.container &&
+        pacing === "normal" &&
+        !document.body.classList.contains("vfx-off") &&
+        !document.body.classList.contains("shake-off")
+      ) {
+        dom.container.classList.add("shake-effect");
+        setTimeout(() => {
+          if (dom.container) {
+            dom.container.classList.remove("shake-effect");
+          }
+        }, 320);
+      }
+      if (
+        dom.playerFighterPod &&
+        !document.body.classList.contains("vfx-off")
+      ) {
+        const poof = document.createElement("div");
+        poof.className = "wand-backfire-poof";
+        dom.playerFighterPod.appendChild(poof);
+        setTimeout(() => poof.remove(), 600);
+      }
+    } else if (
+      !isMelee &&
+      pacing !== "off" &&
+      dom.playerAvatarSlot &&
       !document.body.classList.contains("vfx-off")
     ) {
       const poof = document.createElement("div");
       poof.className = "wand-backfire-poof";
-      dom.playerFighterPod.appendChild(poof);
-      setTimeout(() => poof.remove(), 600);
-    }
-
-    const pacing = combatEngine.animationPacing || "normal";
-    if (!isMelee && !isCatastrophic && pacing !== "off" && dom.spellLane) {
-      const proj = document.createElement("div");
-      proj.className = "spell-projectile spell-player-fizzle";
-      dom.spellLane.appendChild(proj);
-      const flightDuration = pacing === "reduced" ? 220 : 480;
-      setTimeout(() => {
-        proj.remove();
-        spawnSparkParticles(
-          dom.playerAvatarSlot || dom.playerFighterPod,
-          4,
-          "CRAMMER",
-          false,
-        );
-      }, flightDuration);
+      poof.style.position = "absolute";
+      poof.style.right = "-10px";
+      poof.style.top = "30%";
+      dom.playerAvatarSlot.appendChild(poof);
+      setTimeout(() => poof.remove(), 500);
+      spawnSparkParticles(dom.playerAvatarSlot, 4, "CRAMMER", false);
     }
   }
 
@@ -1767,7 +1875,9 @@ document.addEventListener("DOMContentLoaded", () => {
       const isBackfire = spellData.blunderType === "BACKFIRE";
 
       if (isBackfire) {
-        if (sfx) sfx.playBackfire();
+        if (sfx && typeof sfx.playBackfire === "function") {
+          sfx.playBackfire();
+        }
         if (isJock) {
           if (dom.enemyAvatarSlot) {
             dom.enemyAvatarSlot.classList.add("jock-slip-fumble");
@@ -1798,7 +1908,9 @@ document.addEventListener("DOMContentLoaded", () => {
           setTimeout(() => poof.remove(), 600);
         }
       } else {
-        if (sfx) sfx.playFizzle();
+        if (sfx && typeof sfx.playFizzle === "function") {
+          sfx.playFizzle();
+        }
         const isMeleeEnemy =
           spellData.attackStyle === "MELEE" ||
           (spellData.label &&
@@ -1871,6 +1983,15 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       }
     } else {
+      const isSelfBuff =
+        spellData.intentType === "SHIELD" ||
+        spellData.intentType === "BUFF_ATK" ||
+        spellData.intentType === "HEAL";
+      const isDebuff =
+        spellData.intentType === "DEBUFF_SLOW" ||
+        spellData.intentType === "DEBUFF_WEAK" ||
+        spellData.intentType === "DEBUFF_POISON";
+
       const isMeleeAttack =
         spellData.attackStyle === "MELEE" ||
         (spellData.label &&
@@ -1880,6 +2001,34 @@ document.addEventListener("DOMContentLoaded", () => {
             spellData.label.toLowerCase().includes("cleave") ||
             spellData.label.toLowerCase().includes("strike") ||
             spellData.label.toLowerCase().includes("bodycheck")));
+
+      if (isSelfBuff) {
+        const buffAnimClass = isMeleeAttack
+          ? "powerup-charge-pose"
+          : "aura-flare-upward";
+        if (dom.enemyAvatarSlot) {
+          dom.enemyAvatarSlot.classList.add(buffAnimClass);
+        }
+        const buffDuration =
+          pacing === "off" ? 0 : pacing === "reduced" ? 200 : 450;
+        const finishSelfBuff = () => {
+          if (dom.enemyAvatarSlot) {
+            dom.enemyAvatarSlot.classList.remove(buffAnimClass);
+          }
+          spawnSparkParticles(
+            dom.enemyAvatarSlot || dom.enemyFighterPod,
+            6,
+            "GOLD",
+            false,
+          );
+        };
+        if (buffDuration === 0) {
+          finishSelfBuff();
+        } else {
+          setTimeout(finishSelfBuff, buffDuration);
+        }
+        return;
+      }
 
       const isPhysicalRush = isMeleeAttack;
       if (isPhysicalRush && dom.enemyAvatarSlot && dom.playerAvatarSlot) {
@@ -2007,21 +2156,33 @@ document.addEventListener("DOMContentLoaded", () => {
           }
         }
 
-        const sparkCount = spellData.isCrit ? (isBossOrMini ? 14 : 8) : 6;
+        const sparkCount = spellData.isCrit
+          ? isBossOrMini
+            ? 14
+            : 8
+          : isDebuff
+            ? 4
+            : 6;
 
         spawnSparkParticles(
           dom.playerAvatarSlot || dom.playerFighterPod,
           sparkCount,
-          isPhysicalRush ? "GOLD" : "DARK",
+          isDebuff ? "PURPLE" : isPhysicalRush ? "GOLD" : "DARK",
           spellData.isCrit,
         );
         if (dom.playerAvatarSlot) {
-          dom.playerAvatarSlot.classList.add("character-flinch-player");
-          setTimeout(() => {
-            if (dom.playerAvatarSlot) {
-              dom.playerAvatarSlot.classList.remove("character-flinch-player");
-            }
-          }, 350);
+          const flinchClass = isDebuff
+            ? "character-flinch-player-light"
+            : "character-flinch-player";
+          dom.playerAvatarSlot.classList.add(flinchClass);
+          setTimeout(
+            () => {
+              if (dom.playerAvatarSlot) {
+                dom.playerAvatarSlot.classList.remove(flinchClass);
+              }
+            },
+            isDebuff ? 260 : 350,
+          );
         }
       };
 
@@ -2038,10 +2199,30 @@ document.addEventListener("DOMContentLoaded", () => {
       } else {
         if (pacing !== "off" && dom.spellLane) {
           const launchDelay = pacing === "reduced" ? 0 : 460;
-          const flightDuration = pacing === "reduced" ? 200 : 360;
+          const flightDuration =
+            pacing === "reduced" ? 200 : isDebuff ? 440 : 360;
           const fireEnemyProj = () => {
             const proj = document.createElement("div");
-            proj.className = `spell-projectile spell-enemy-dark ${spellData.isCrit ? "crit" : ""}`;
+            if (isDebuff) {
+              proj.className = "spell-projectile spell-curse-orb";
+            } else {
+              const bossKey = String(
+                spellData.assetKey ||
+                  (combatEngine.enemy && combatEngine.enemy.id) ||
+                  "",
+              ).toLowerCase();
+              let projType = "spell-enemy-dark";
+              if (bossKey.includes("einstein")) {
+                projType = "boss-einstein-solar-beam";
+              } else if (bossKey.includes("turing")) {
+                projType = "boss-turing-matrix-stream";
+              } else if (bossKey.includes("newton")) {
+                projType = "boss-newton-gravity-beam";
+              } else if (bossKey.includes("tesla")) {
+                projType = "boss-tesla-lightning-lance";
+              }
+              proj.className = `spell-projectile ${projType}${spellData.isCrit ? " crit" : ""}`;
+            }
             dom.spellLane.appendChild(proj);
             setTimeout(() => {
               proj.remove();
@@ -3478,6 +3659,9 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function handleRoundTransition(done) {
+    if (dom.spellLane) {
+      dom.spellLane.replaceChildren();
+    }
     const isAnimOff = document.body.classList.contains("anim-off");
     const isAnimReduced = document.body.classList.contains("anim-reduced");
 
