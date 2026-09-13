@@ -11,6 +11,7 @@ const ENEMIES_CATALOG = {
     intents: [
       {
         type: "ATTACK",
+        damageType: "PHYSICAL",
         value: 10,
         label: "Varsity Tackle",
         desc: "Charges forward in an aggressive physical tackle for 10 damage",
@@ -18,6 +19,7 @@ const ENEMIES_CATALOG = {
       },
       {
         type: "ATTACK",
+        damageType: "PHYSICAL",
         value: 13,
         label: "Homework Burner",
         desc: "Hurls a dark fireball projectile from his wand for 13 damage",
@@ -25,6 +27,7 @@ const ENEMIES_CATALOG = {
       },
       {
         type: "SHIELD",
+        damageType: "PHYSICAL",
         value: 8,
         label: "Defensive Block",
         desc: "Gains 8 shield",
@@ -43,18 +46,21 @@ const ENEMIES_CATALOG = {
     intents: [
       {
         type: "ATTACK",
+        damageType: "PHYSICAL",
         value: 12,
         label: "Caffeine Rush",
         desc: "Rapid strike for 12 damage",
       },
       {
         type: "DEBUFF_SLOW",
+        damageType: "PHYSICAL",
         value: 16,
         label: "Panic Spread",
         desc: "Delays player action by 16 AV",
       },
       {
         type: "ATTACK",
+        damageType: "PHYSICAL",
         value: 16,
         label: "All-Nighter Burst",
         desc: "Heavy burst for 16 damage",
@@ -73,6 +79,7 @@ const ENEMIES_CATALOG = {
     intents: [
       {
         type: "ATTACK",
+        damageType: "PHYSICAL",
         value: 11,
         label: "Panic Slam",
         desc: "Rushes forward in a blind panic slam dealing 11 damage",
@@ -80,12 +87,14 @@ const ENEMIES_CATALOG = {
       },
       {
         type: "DEBUFF_SLOW",
+        damageType: "PHYSICAL",
         value: 14,
         label: "Doomscroll Distraction",
         desc: "Flashes social feed, delaying player by 14 AV",
       },
       {
         type: "SHIELD",
+        damageType: "PHYSICAL",
         value: 10,
         label: "Extension Plea",
         desc: "Pleads for deadline extension, gaining 10 shield",
@@ -104,6 +113,7 @@ const ENEMIES_CATALOG = {
     intents: [
       {
         type: "SIPHON_HP",
+        damageType: "PHYSICAL",
         value: 12,
         label: "Tuition Price Gouge",
         desc: "Siphons student savings, dealing 12 damage and recovering 6 health",
@@ -111,12 +121,14 @@ const ENEMIES_CATALOG = {
       },
       {
         type: "SHIELD",
+        damageType: "PHYSICAL",
         value: 14,
         label: "Access Code Paywall",
         desc: "Erects proprietary barrier, gaining 14 shield",
       },
       {
         type: "ATTACK_DEBUFF",
+        damageType: "PHYSICAL",
         value: 10,
         debuff: "SLOW",
         debuffVal: 10,
@@ -137,18 +149,21 @@ const ENEMIES_CATALOG = {
     intents: [
       {
         type: "SHIELD",
+        damageType: "PHYSICAL",
         value: 18,
         label: "Latin Honors Ward",
         desc: "Grants 18 shield",
       },
       {
         type: "ATTACK",
+        damageType: "PHYSICAL",
         value: 14,
         label: "Red Pen Slog",
         desc: "Deals 14 damage",
       },
       {
         type: "ATTACK_DEBUFF",
+        damageType: "PHYSICAL",
         value: 11,
         debuff: "SLOW",
         debuffVal: 15,
@@ -169,12 +184,14 @@ const ENEMIES_CATALOG = {
     intents: [
       {
         type: "ATTACK",
+        damageType: "PHYSICAL",
         value: 20,
         label: "Syntax Checker",
         desc: "Deals 20 damage",
       },
       {
         type: "DEBUFF_POISON",
+        damageType: "PHYSICAL",
         value: 8,
         duration: 3,
         label: "Memory Leak",
@@ -182,6 +199,7 @@ const ENEMIES_CATALOG = {
       },
       {
         type: "ATTACK",
+        damageType: "PHYSICAL",
         value: 24,
         label: "Auto-Grader Strike",
         desc: "Deals 24 precision damage",
@@ -201,6 +219,7 @@ const ENEMIES_CATALOG = {
     intents: [
       {
         type: "ATTACK_DEBUFF",
+        damageType: "PHYSICAL",
         value: 15,
         debuff: "SLOW",
         debuffVal: 20,
@@ -209,6 +228,7 @@ const ENEMIES_CATALOG = {
       },
       {
         type: "ATTACK",
+        damageType: "PHYSICAL",
         value: 20,
         label: "Hypotenuse Cleave",
         desc: "Strikes with a rigid 90-degree right triangle derivation for 20 damage",
@@ -216,12 +236,14 @@ const ENEMIES_CATALOG = {
       },
       {
         type: "SHIELD",
+        damageType: "PHYSICAL",
         value: 22,
         label: "Harmonic Monochord",
         desc: "Harmonizes musical string ratios, granting 22 shield",
       },
       {
         type: "ATTACK",
+        damageType: "PHYSICAL",
         value: 22,
         label: "Irrational Shock",
         desc: "Unleashes an irrational square root shockwave dealing 22 damage",
@@ -241,6 +263,7 @@ const ENEMIES_CATALOG = {
     intents: [
       {
         type: "ATTACK_DEBUFF",
+        damageType: "PHYSICAL",
         value: 15,
         debuff: "SLOW",
         debuffVal: 20,
@@ -249,6 +272,7 @@ const ENEMIES_CATALOG = {
       },
       {
         type: "ATTACK",
+        damageType: "PHYSICAL",
         value: 20,
         label: "Hypotenuse Cleave",
         desc: "Strikes with a rigid 90-degree right triangle derivation for 20 damage",
@@ -256,12 +280,14 @@ const ENEMIES_CATALOG = {
       },
       {
         type: "SHIELD",
+        damageType: "PHYSICAL",
         value: 22,
         label: "Harmonic Monochord",
         desc: "Harmonizes musical string ratios, granting 22 shield",
       },
       {
         type: "ATTACK",
+        damageType: "PHYSICAL",
         value: 22,
         label: "Irrational Shock",
         desc: "Unleashes an irrational square root shockwave dealing 22 damage",
@@ -280,12 +306,14 @@ const ENEMIES_CATALOG = {
     intents: [
       {
         type: "ATTACK",
+        damageType: "PHYSICAL",
         value: 16,
         label: "Deduction Slash",
         desc: "Slashes working steps dealing 16 damage",
       },
       {
         type: "ATTACK_POISON",
+        damageType: "PHYSICAL",
         value: 12,
         debuffVal: 4,
         duration: 2,
@@ -294,6 +322,7 @@ const ENEMIES_CATALOG = {
       },
       {
         type: "SHIELD",
+        damageType: "PHYSICAL",
         value: 22,
         label: "Zero Tolerance Rubric",
         desc: "Grants 22 shield",
@@ -312,6 +341,7 @@ const ENEMIES_CATALOG = {
     intents: [
       {
         type: "DEBUFF_WEAK",
+        damageType: "PHYSICAL",
         value: 0.2,
         duration: 2,
         label: "Grade Deflation",
@@ -319,12 +349,14 @@ const ENEMIES_CATALOG = {
       },
       {
         type: "SHIELD",
+        damageType: "PHYSICAL",
         value: 24,
         label: "Cutoff Inflation",
         desc: "Raises exam cutoff score, gaining 24 shield",
       },
       {
         type: "ATTACK",
+        damageType: "PHYSICAL",
         value: 19,
         label: "Sabotage Tackle",
         desc: "Charges in a disruptive physical tackle dealing 19 damage",
@@ -344,12 +376,14 @@ const ENEMIES_CATALOG = {
     intents: [
       {
         type: "ATTACK",
+        damageType: "PHYSICAL",
         value: 19,
         label: "Significant Figures Error",
         desc: "Penalizes rounding precision for 19 damage",
       },
       {
         type: "ATTACK_DEBUFF",
+        damageType: "PHYSICAL",
         value: 15,
         debuff: "SLOW",
         debuffVal: 18,
@@ -358,6 +392,7 @@ const ENEMIES_CATALOG = {
       },
       {
         type: "SHIELD",
+        damageType: "PHYSICAL",
         value: 26,
         label: "Peer Review Fortress",
         desc: "Grants 26 rigorous shield",
@@ -377,24 +412,28 @@ const ENEMIES_CATALOG = {
     intents: [
       {
         type: "ATTACK",
+        damageType: "PHYSICAL",
         value: 28,
         label: "Curriculum Revocation",
         desc: "Deals 28 damage",
       },
       {
         type: "DEBUFF_SLOW",
+        damageType: "PHYSICAL",
         value: 40,
         label: "Bureaucratic Hold",
         desc: "Delays player by 40 AV",
       },
       {
         type: "SHIELD",
+        damageType: "PHYSICAL",
         value: 45,
         label: "Tenure Armor",
         desc: "Grants 45 shield",
       },
       {
         type: "ATTACK_POISON",
+        damageType: "PHYSICAL",
         value: 20,
         debuffVal: 10,
         duration: 2,
@@ -416,12 +455,14 @@ const ENEMIES_CATALOG = {
     intents: [
       {
         type: "ATTACK",
+        damageType: "PHYSICAL",
         value: 32,
         label: "Rebuttal Interrogation",
         desc: "Deals 32 heavy damage",
       },
       {
         type: "ATTACK_DEBUFF",
+        damageType: "PHYSICAL",
         value: 24,
         debuff: "SLOW",
         debuffVal: 30,
@@ -430,6 +471,7 @@ const ENEMIES_CATALOG = {
       },
       {
         type: "SHIELD",
+        damageType: "PHYSICAL",
         value: 50,
         label: "Statistical Defense",
         desc: "Grants 50 shield",
@@ -449,6 +491,7 @@ const ENEMIES_CATALOG = {
     intents: [
       {
         type: "ATTACK",
+        damageType: "PHYSICAL",
         value: 26,
         label: "Principia Impact",
         desc: "Charges forward delivering a heavy Principia physical impact for 26 damage",
@@ -456,18 +499,21 @@ const ENEMIES_CATALOG = {
       },
       {
         type: "DEBUFF_SLOW",
+        damageType: "PHYSICAL",
         value: 30,
         label: "Principia Inertia",
         desc: "Heavy gravitational drag delays player by 30 AV",
       },
       {
         type: "ATTACK",
+        damageType: "PHYSICAL",
         value: 32,
         label: "Fluxion Derivative",
         desc: "Massive calculus strike for 32 damage",
       },
       {
         type: "SHIELD",
+        damageType: "PHYSICAL",
         value: 38,
         label: "Universal Gravitation",
         desc: "Grants 38 shield",
@@ -486,18 +532,21 @@ const ENEMIES_CATALOG = {
     intents: [
       {
         type: "BUFF_ATK",
+        damageType: "PHYSICAL",
         value: 0.25,
         label: "Pop Quiz Warning",
         desc: "Prepares a devastating pop quiz, boosting next attack power by +25%",
       },
       {
         type: "SHIELD",
+        damageType: "PHYSICAL",
         value: 42,
         label: "Tenure Immunity",
         desc: "Grants 42 shield",
       },
       {
         type: "ATTACK",
+        damageType: "PHYSICAL",
         value: 28,
         label: "Meterstick Strike",
         desc: "Rushes in with an authoritative wooden meterstick strike for 28 damage",
@@ -517,12 +566,14 @@ const ENEMIES_CATALOG = {
     intents: [
       {
         type: "ATTACK",
+        damageType: "PHYSICAL",
         value: 30,
         label: "Parallel Line Sever",
         desc: "Planar razor beam for 30 damage",
       },
       {
         type: "ATTACK_DEBUFF",
+        damageType: "PHYSICAL",
         value: 24,
         debuff: "SLOW",
         debuffVal: 20,
@@ -531,6 +582,7 @@ const ENEMIES_CATALOG = {
       },
       {
         type: "SHIELD",
+        damageType: "PHYSICAL",
         value: 45,
         label: "Geometric Postulate",
         desc: "Grants 45 planar shield",
@@ -549,12 +601,14 @@ const ENEMIES_CATALOG = {
     intents: [
       {
         type: "ATTACK",
+        damageType: "PHYSICAL",
         value: 32,
         label: "Gambler's Fallacy",
         desc: "Stochastic strike dealing 32 damage",
       },
       {
         type: "DEBUFF_POISON",
+        damageType: "PHYSICAL",
         value: 12,
         duration: 3,
         label: "Markov Chain",
@@ -562,6 +616,7 @@ const ENEMIES_CATALOG = {
       },
       {
         type: "SHIELD",
+        damageType: "PHYSICAL",
         value: 48,
         label: "Null Hypothesis",
         desc: "Cancels player advantage, gaining 48 shield",
@@ -580,18 +635,21 @@ const ENEMIES_CATALOG = {
     intents: [
       {
         type: "ATTACK",
+        damageType: "PHYSICAL",
         value: 34,
         label: "Probation Sanction",
         desc: "Heavy disciplinary hammer dealing 34 damage",
       },
       {
         type: "DEBUFF_SLOW",
+        damageType: "PHYSICAL",
         value: 40,
         label: "GPA Disqualification",
         desc: "Institutional shock delaying player by 40 AV",
       },
       {
         type: "SHIELD",
+        damageType: "PHYSICAL",
         value: 55,
         label: "Prestige Barrier",
         desc: "Gilded institutional armor granting 55 shield",
@@ -611,12 +669,14 @@ const ENEMIES_CATALOG = {
     intents: [
       {
         type: "ATTACK",
+        damageType: "PHYSICAL",
         value: 26,
         label: "High Voltage Discharge",
         desc: "Deals 26 lightning damage",
       },
       {
         type: "ATTACK_DEBUFF",
+        damageType: "PHYSICAL",
         value: 20,
         debuff: "SLOW",
         debuffVal: 22,
@@ -625,6 +685,7 @@ const ENEMIES_CATALOG = {
       },
       {
         type: "DEBUFF_POISON",
+        damageType: "PHYSICAL",
         value: 8,
         duration: 3,
         label: "Ozone Saturation",
@@ -632,6 +693,7 @@ const ENEMIES_CATALOG = {
       },
       {
         type: "ATTACK",
+        damageType: "PHYSICAL",
         value: 32,
         label: "Wardenclyffe Surge",
         desc: "Terminal burst for 32 damage",
@@ -651,24 +713,28 @@ const ENEMIES_CATALOG = {
     intents: [
       {
         type: "ATTACK",
+        damageType: "PHYSICAL",
         value: 48,
         label: "Enigma Code Strike",
         desc: "Deals 48 encrypted damage",
       },
       {
         type: "SHIELD",
+        damageType: "PHYSICAL",
         value: 75,
         label: "Cipher Shield",
         desc: "Grants 75 cryptographic shield",
       },
       {
         type: "DEBUFF_SLOW",
+        damageType: "PHYSICAL",
         value: 45,
         label: "Halting Problem",
         desc: "Delays player by 45 AV",
       },
       {
         type: "ATTACK",
+        damageType: "PHYSICAL",
         value: 58,
         label: "Universal Machine",
         desc: "Catastrophic computation for 58 damage",
@@ -688,12 +754,14 @@ const ENEMIES_CATALOG = {
     intents: [
       {
         type: "ATTACK",
+        damageType: "PHYSICAL",
         value: 36,
         label: "Modular Congruence",
         desc: "Deals 36 cyclic mathematical damage",
       },
       {
         type: "ATTACK_DEBUFF",
+        damageType: "PHYSICAL",
         value: 42,
         debuff: "SLOW",
         debuffVal: 25,
@@ -702,12 +770,14 @@ const ENEMIES_CATALOG = {
       },
       {
         type: "ATTACK",
+        damageType: "PHYSICAL",
         value: 46,
         label: "Normal Distribution",
         desc: "Gaussian bell curve burst for 46 damage",
       },
       {
         type: "SHIELD",
+        damageType: "PHYSICAL",
         value: 65,
         label: "Fundamental Theorem",
         desc: "Grants 65 algebraic shield",
@@ -726,12 +796,14 @@ const ENEMIES_CATALOG = {
     intents: [
       {
         type: "ATTACK",
+        damageType: "PHYSICAL",
         value: 38,
         label: "Incompleteness Proof",
         desc: "Shatters logical certainty for 38 damage",
       },
       {
         type: "ATTACK_DEBUFF",
+        damageType: "PHYSICAL",
         value: 30,
         debuff: "SLOW",
         debuffVal: 35,
@@ -740,6 +812,7 @@ const ENEMIES_CATALOG = {
       },
       {
         type: "SHIELD",
+        damageType: "PHYSICAL",
         value: 58,
         label: "Tautology Ward",
         desc: "Circular reasoning barrier granting 58 shield",
@@ -758,18 +831,21 @@ const ENEMIES_CATALOG = {
     intents: [
       {
         type: "ATTACK",
+        damageType: "PHYSICAL",
         value: 40,
         label: "Mobius Inversion",
         desc: "Inverts coordinate geometry for 40 damage",
       },
       {
         type: "DEBUFF_SLOW",
+        damageType: "PHYSICAL",
         value: 45,
         label: "Homeomorphic Distortion",
         desc: "Distorts player timeline, delaying player by 45 AV",
       },
       {
         type: "SHIELD",
+        damageType: "PHYSICAL",
         value: 65,
         label: "Non-Orientable Shield",
         desc: "Bends attack trajectories, granting 65 shield",
@@ -788,12 +864,14 @@ const ENEMIES_CATALOG = {
     intents: [
       {
         type: "ATTACK",
+        damageType: "PHYSICAL",
         value: 44,
         label: "Indivisible Strike",
         desc: "Pure indivisible arithmetic beam for 44 damage",
       },
       {
         type: "ATTACK_POISON",
+        damageType: "PHYSICAL",
         value: 28,
         debuffVal: 14,
         duration: 2,
@@ -802,6 +880,7 @@ const ENEMIES_CATALOG = {
       },
       {
         type: "SHIELD",
+        damageType: "PHYSICAL",
         value: 70,
         label: "Riemann Barrier",
         desc: "Harmonic field granting 70 shield",
@@ -820,12 +899,14 @@ const ENEMIES_CATALOG = {
     intents: [
       {
         type: "ATTACK",
+        damageType: "PHYSICAL",
         value: 48,
         label: "Expulsion Edict",
         desc: "Absolute authority strike for 48 damage",
       },
       {
         type: "ATTACK_DEBUFF",
+        damageType: "PHYSICAL",
         value: 34,
         debuff: "SLOW",
         debuffVal: 45,
@@ -834,6 +915,7 @@ const ENEMIES_CATALOG = {
       },
       {
         type: "SHIELD",
+        damageType: "PHYSICAL",
         value: 80,
         label: "Institutional Endowment",
         desc: "Draws from infinite endowment for 80 shield",
@@ -853,18 +935,21 @@ const ENEMIES_CATALOG = {
     intents: [
       {
         type: "ATTACK",
+        damageType: "PHYSICAL",
         value: 58,
         label: "Mass-Energy Annihilation",
         desc: "Deals 58 nuclear conversion damage",
       },
       {
         type: "DEBUFF_SLOW",
+        damageType: "PHYSICAL",
         value: 60,
         label: "Relativistic Dilation",
         desc: "Warps space-time to delay player by 60 AV",
       },
       {
         type: "ATTACK_DEBUFF",
+        damageType: "PHYSICAL",
         value: 46,
         debuff: "SLOW",
         debuffVal: 35,
@@ -873,6 +958,7 @@ const ENEMIES_CATALOG = {
       },
       {
         type: "SHIELD",
+        damageType: "PHYSICAL",
         value: 95,
         label: "Cosmological Constant",
         desc: "Grants 95 curvature shield",
@@ -892,12 +978,14 @@ const ENEMIES_CATALOG = {
     intents: [
       {
         type: "ATTACK",
+        damageType: "PHYSICAL",
         value: 38,
         label: "Bernoulli Sequence",
         desc: "Deals 38 polynomial calculation damage",
       },
       {
         type: "ATTACK_DEBUFF",
+        damageType: "PHYSICAL",
         value: 34,
         debuff: "SLOW",
         debuffVal: 30,
@@ -906,6 +994,7 @@ const ENEMIES_CATALOG = {
       },
       {
         type: "DEBUFF_POISON",
+        damageType: "PHYSICAL",
         value: 15,
         duration: 3,
         label: "Recursive Loop",
@@ -913,6 +1002,7 @@ const ENEMIES_CATALOG = {
       },
       {
         type: "ATTACK",
+        damageType: "PHYSICAL",
         value: 48,
         label: "Subroutine Overwrite",
         desc: "Executes terminal compilation for 48 damage",
@@ -932,6 +1022,7 @@ const ENEMIES_CATALOG = {
     intents: [
       {
         type: "ATTACK",
+        damageType: "PHYSICAL",
         value: 16,
         label: "Cogwheel Cleave",
         desc: "Charges forward swinging heavy mechanical bronze gears for 16 damage",
@@ -939,12 +1030,14 @@ const ENEMIES_CATALOG = {
       },
       {
         type: "SHIELD",
+        damageType: "PHYSICAL",
         value: 24,
         label: "Steam Governor",
         desc: "Grants 24 steam pressure barrier",
       },
       {
         type: "ATTACK_DEBUFF",
+        damageType: "PHYSICAL",
         value: 13,
         debuff: "SLOW",
         debuffVal: 16,
@@ -953,6 +1046,7 @@ const ENEMIES_CATALOG = {
       },
       {
         type: "ATTACK",
+        damageType: "PHYSICAL",
         value: 20,
         label: "Steampunk Turbine",
         desc: "Full gear burst for 20 damage",
@@ -971,6 +1065,7 @@ const ENEMIES_CATALOG = {
     intents: [
       {
         type: "ATTACK",
+        damageType: "PHYSICAL",
         value: 9,
         label: "Silicon Bodycheck",
         desc: "Charges with a physical silicon bodycheck for 9 damage",
@@ -978,12 +1073,14 @@ const ENEMIES_CATALOG = {
       },
       {
         type: "ATTACK",
+        damageType: "PHYSICAL",
         value: 11,
         label: "Null Pointer Panic",
         desc: "Deals 11 dereference damage",
       },
       {
         type: "SHIELD",
+        damageType: "PHYSICAL",
         value: 10,
         label: "Stack Allocator",
         desc: "Grants 10 memory buffer",
@@ -1002,12 +1099,14 @@ const ENEMIES_CATALOG = {
     intents: [
       {
         type: "ATTACK",
+        damageType: "PHYSICAL",
         value: 11,
         label: "Thermal Throttling",
         desc: "Deals 11 scorching clock damage",
       },
       {
         type: "ATTACK_DEBUFF",
+        damageType: "PHYSICAL",
         value: 9,
         debuff: "SLOW",
         debuffVal: 12,
@@ -1016,6 +1115,7 @@ const ENEMIES_CATALOG = {
       },
       {
         type: "SHIELD",
+        damageType: "PHYSICAL",
         value: 14,
         label: "Copper Heat Sink",
         desc: "Grants 14 dissipation shield",
@@ -1034,18 +1134,21 @@ const ENEMIES_CATALOG = {
     intents: [
       {
         type: "BUFF_ATK",
+        damageType: "PHYSICAL",
         value: 0.25,
         label: "Thread Allocation",
         desc: "Spools background threads, boosting next attack power by +25%",
       },
       {
         type: "ATTACK",
+        damageType: "PHYSICAL",
         value: 10,
         label: "Downvote Barrage",
         desc: "Deals 10 critical feedback damage",
       },
       {
         type: "SHIELD",
+        damageType: "PHYSICAL",
         value: 15,
         label: "Accepted Answer",
         desc: "Grants 15 green-check reputation shield",
@@ -1064,6 +1167,7 @@ const ENEMIES_CATALOG = {
     intents: [
       {
         type: "SIPHON_HP",
+        damageType: "PHYSICAL",
         value: 12,
         label: "RAM Leak Drain",
         desc: "Consumes player memory, dealing 12 damage and recovering 6 health",
@@ -1071,6 +1175,7 @@ const ENEMIES_CATALOG = {
       },
       {
         type: "DEBUFF_POISON",
+        damageType: "PHYSICAL",
         value: 6,
         duration: 3,
         label: "Heap Bloat",
@@ -1078,6 +1183,7 @@ const ENEMIES_CATALOG = {
       },
       {
         type: "ATTACK",
+        damageType: "PHYSICAL",
         value: 15,
         label: "Out of Memory Panic",
         desc: "Sudden memory spike for 15 damage",
@@ -1096,6 +1202,7 @@ const ENEMIES_CATALOG = {
     intents: [
       {
         type: "ATTACK",
+        damageType: "PHYSICAL",
         value: 16,
         label: "Bitwise Cleave",
         desc: "Charges with a sharp logic blade cleave for 16 damage",
@@ -1103,6 +1210,7 @@ const ENEMIES_CATALOG = {
       },
       {
         type: "ATTACK_DEBUFF",
+        damageType: "PHYSICAL",
         value: 13,
         debuff: "SLOW",
         debuffVal: 15,
@@ -1111,6 +1219,7 @@ const ENEMIES_CATALOG = {
       },
       {
         type: "SHIELD",
+        damageType: "PHYSICAL",
         value: 20,
         label: "Bitmask Filter",
         desc: "Grants 20 parity shield",
@@ -1129,18 +1238,21 @@ const ENEMIES_CATALOG = {
     intents: [
       {
         type: "ATTACK",
+        damageType: "PHYSICAL",
         value: 17,
         label: "Binary Search Split",
         desc: "Halves search interval dealing 17 damage",
       },
       {
         type: "ATTACK",
+        damageType: "PHYSICAL",
         value: 15,
         label: "Quicksort Partition",
         desc: "Pivot strike dealing 15 damage",
       },
       {
         type: "SHIELD",
+        damageType: "PHYSICAL",
         value: 24,
         label: "Greedy Invariant",
         desc: "Grants 24 optimal substructure shield",
@@ -1159,12 +1271,14 @@ const ENEMIES_CATALOG = {
     intents: [
       {
         type: "ATTACK",
+        damageType: "PHYSICAL",
         value: 19,
         label: "Webcam Eye-Tracker",
         desc: "Deals 19 biometric surveillance damage",
       },
       {
         type: "ATTACK_DEBUFF",
+        damageType: "PHYSICAL",
         value: 15,
         debuff: "SLOW",
         debuffVal: 16,
@@ -1173,6 +1287,7 @@ const ENEMIES_CATALOG = {
       },
       {
         type: "ATTACK",
+        damageType: "PHYSICAL",
         value: 20,
         label: "Integrity Flag",
         desc: "Severe infraction strike for 20 damage",
@@ -1191,12 +1306,14 @@ const ENEMIES_CATALOG = {
     intents: [
       {
         type: "ATTACK",
+        damageType: "PHYSICAL",
         value: 20,
         label: "Base Case Omission",
         desc: "Deals 20 infinite branch damage",
       },
       {
         type: "DEBUFF_POISON",
+        damageType: "PHYSICAL",
         value: 8,
         duration: 3,
         label: "Call Stack Overflow",
@@ -1204,6 +1321,7 @@ const ENEMIES_CATALOG = {
       },
       {
         type: "SHIELD",
+        damageType: "PHYSICAL",
         value: 26,
         label: "Memoization Cache",
         desc: "Grants 26 cached result shield",
@@ -1222,12 +1340,14 @@ const ENEMIES_CATALOG = {
     intents: [
       {
         type: "ATTACK",
+        damageType: "PHYSICAL",
         value: 32,
         label: "Qubit Superposition",
         desc: "Deals 32 probabilistic wave damage",
       },
       {
         type: "ATTACK_DEBUFF",
+        damageType: "PHYSICAL",
         value: 26,
         debuff: "SLOW",
         debuffVal: 25,
@@ -1236,6 +1356,7 @@ const ENEMIES_CATALOG = {
       },
       {
         type: "SHIELD",
+        damageType: "PHYSICAL",
         value: 46,
         label: "Hadamard Gate",
         desc: "Transforms basis into 46 shield",
@@ -1254,12 +1375,14 @@ const ENEMIES_CATALOG = {
     intents: [
       {
         type: "ATTACK",
+        damageType: "PHYSICAL",
         value: 34,
         label: "A* Shortest Path",
         desc: "Direct optimal path strike for 34 damage",
       },
       {
         type: "DEBUFF_POISON",
+        damageType: "PHYSICAL",
         value: 14,
         duration: 3,
         label: "Gradient Descent",
@@ -1267,6 +1390,7 @@ const ENEMIES_CATALOG = {
       },
       {
         type: "SHIELD",
+        damageType: "PHYSICAL",
         value: 50,
         label: "Admissible Bound",
         desc: "Grants 50 guaranteed admissible shield",
@@ -1285,12 +1409,14 @@ const ENEMIES_CATALOG = {
     intents: [
       {
         type: "ATTACK",
+        damageType: "PHYSICAL",
         value: 36,
         label: "RSA Factorization",
         desc: "Prime factorization beam for 36 damage",
       },
       {
         type: "ATTACK_DEBUFF",
+        damageType: "PHYSICAL",
         value: 28,
         debuff: "SLOW",
         debuffVal: 30,
@@ -1299,6 +1425,7 @@ const ENEMIES_CATALOG = {
       },
       {
         type: "SHIELD",
+        damageType: "PHYSICAL",
         value: 56,
         label: "SHA-256 Hash Barrier",
         desc: "Grants 56 cryptographic integrity shield",
@@ -1317,12 +1444,14 @@ const ENEMIES_CATALOG = {
     intents: [
       {
         type: "ATTACK",
+        damageType: "PHYSICAL",
         value: 38,
         label: "Backpropagation",
         desc: "Calculates error gradients dealing 38 damage",
       },
       {
         type: "DEBUFF_POISON",
+        damageType: "PHYSICAL",
         value: 15,
         duration: 3,
         label: "Overfitting Decay",
@@ -1330,6 +1459,7 @@ const ENEMIES_CATALOG = {
       },
       {
         type: "SHIELD",
+        damageType: "PHYSICAL",
         value: 62,
         label: "ReLU Activation",
         desc: "Grants 62 rectified non-linear shield",
@@ -1348,12 +1478,14 @@ const ENEMIES_CATALOG = {
     intents: [
       {
         type: "ATTACK",
+        damageType: "PHYSICAL",
         value: 42,
         label: "Exponential Growth",
         desc: "Deals 42 O(2^N) exponential blast damage",
       },
       {
         type: "ATTACK_DEBUFF",
+        damageType: "PHYSICAL",
         value: 36,
         debuff: "SLOW",
         debuffVal: 35,
@@ -1362,6 +1494,7 @@ const ENEMIES_CATALOG = {
       },
       {
         type: "SHIELD",
+        damageType: "PHYSICAL",
         value: 66,
         label: "Tight Upper Bound",
         desc: "Grants 66 Big-O asymptotic shield",
@@ -1380,12 +1513,14 @@ const ENEMIES_CATALOG = {
     intents: [
       {
         type: "ATTACK",
+        damageType: "PHYSICAL",
         value: 44,
         label: "While-True Paradox",
         desc: "Deals 44 non-terminating loop damage",
       },
       {
         type: "DEBUFF_POISON",
+        damageType: "PHYSICAL",
         value: 18,
         duration: 3,
         label: "CPU Core Saturation",
@@ -1393,6 +1528,7 @@ const ENEMIES_CATALOG = {
       },
       {
         type: "SHIELD",
+        damageType: "PHYSICAL",
         value: 70,
         label: "Uninterruptible Thread",
         desc: "Grants 70 uninterruptible thread barrier",
@@ -1411,6 +1547,7 @@ const ENEMIES_CATALOG = {
     intents: [
       {
         type: "SIPHON_HP",
+        damageType: "PHYSICAL",
         value: 28,
         label: "Thermal Energy Siphon",
         desc: "Absorbs ambient student energy, dealing 28 damage and recovering 14 health",
@@ -1418,6 +1555,7 @@ const ENEMIES_CATALOG = {
       },
       {
         type: "ATTACK_DEBUFF",
+        damageType: "PHYSICAL",
         value: 38,
         debuff: "SLOW",
         debuffVal: 35,
@@ -1426,6 +1564,7 @@ const ENEMIES_CATALOG = {
       },
       {
         type: "ATTACK",
+        damageType: "PHYSICAL",
         value: 52,
         label: "Information Black Hole",
         desc: "Terminal singularity strike for 52 damage",
@@ -1444,12 +1583,14 @@ const ENEMIES_CATALOG = {
     intents: [
       {
         type: "ATTACK",
+        damageType: "PHYSICAL",
         value: 48,
         label: "Bytecode Optimization",
         desc: "Deals 48 optimized machine code damage",
       },
       {
         type: "ATTACK_DEBUFF",
+        damageType: "PHYSICAL",
         value: 42,
         debuff: "SLOW",
         debuffVal: 40,
@@ -1458,6 +1599,7 @@ const ENEMIES_CATALOG = {
       },
       {
         type: "SHIELD",
+        damageType: "PHYSICAL",
         value: 80,
         label: "Linker Monolith",
         desc: "Grants 80 monolithic binary shield",

@@ -116,7 +116,12 @@ document.addEventListener("DOMContentLoaded", () => {
     pauseEnemyStatsGrid: document.getElementById("pauseEnemyStatsGrid"),
     agiPipsContainer: document.getElementById("agiPipsContainer"),
     comboBadge: document.getElementById("comboBadge"),
-    playerStatusList: document.getElementById("playerStatusList"),
+    playerStatusTray:
+      document.getElementById("playerStatusTray") ||
+      document.getElementById("playerStatusList"),
+    playerStatusList:
+      document.getElementById("playerStatusTray") ||
+      document.getElementById("playerStatusList"),
     enemyCard: document.getElementById("enemyCard"),
     enemyAvatarSlot: document.getElementById("enemyAvatarSlot"),
     enemyName: document.getElementById("enemyName"),
@@ -128,7 +133,12 @@ document.addEventListener("DOMContentLoaded", () => {
     enemyAtk: document.getElementById("enemyAtk"),
     enemySpd: document.getElementById("enemySpd"),
     enemyBlunder: document.getElementById("enemyBlunder"),
-    enemyStatusList: document.getElementById("enemyStatusList"),
+    enemyStatusTray:
+      document.getElementById("enemyStatusTray") ||
+      document.getElementById("enemyStatusList"),
+    enemyStatusList:
+      document.getElementById("enemyStatusTray") ||
+      document.getElementById("enemyStatusList"),
     critShockwaveRing: document.getElementById("critShockwaveRing"),
     stageImpactFlash: document.getElementById("stageImpactFlash"),
     spellStage: document.getElementById("spellStage"),
@@ -2988,6 +2998,12 @@ document.addEventListener("DOMContentLoaded", () => {
         floatEl.classList.add("normal");
       }
     }
+    if (type) {
+      floatEl.setAttribute("data-damage-type", type);
+      if (type === "TRUE") {
+        floatEl.classList.add("dmg-true");
+      }
+    }
 
     const rect = card.getBoundingClientRect();
     floatEl.style.left = `${rect.left + rect.width * 0.4}px`;
@@ -3085,7 +3101,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function renderEntityStatuses(statuses, target) {
     const isEnemy = target === "enemy";
-    const containerEl = isEnemy ? dom.enemyStatusList : dom.playerStatusList;
+    const containerEl = isEnemy
+      ? dom.enemyStatusTray || dom.enemyStatusList
+      : dom.playerStatusTray || dom.playerStatusList;
     const avatarSlot = isEnemy ? dom.enemyAvatarSlot : dom.playerAvatarSlot;
 
     if (avatarSlot) {

@@ -921,6 +921,7 @@ const PERKS_CATALOG = {
     set: "ARCH",
     assetKey: "legendary_overclock",
     type: "BUILD_DEFINING",
+    damageType: "TRUE",
     desc: "Blueprint Collapse deals +35 true damage and stuns target for 1 turn",
   },
 
@@ -977,6 +978,7 @@ const PERKS_CATALOG = {
     set: "CIVIL",
     assetKey: "legendary_overclock",
     type: "BUILD_DEFINING",
+    damageType: "TRUE",
     desc: "Fast Solves trigger a seismic earthquake dealing 35 true damage",
   },
 
@@ -1117,6 +1119,7 @@ const PERKS_CATALOG = {
     set: "FINE_ARTS",
     assetKey: "legendary_turing",
     type: "BUILD_DEFINING",
+    damageType: "TRUE",
     desc: "Masterpiece fracture deals 45 true damage and grants +25 Shield",
   },
 
@@ -1136,6 +1139,7 @@ const PERKS_CATALOG = {
     set: "DENT",
     assetKey: "epic_damage",
     type: "CONDITIONAL",
+    damageType: "TRUE",
     desc: "Drill strikes deal 3 rapid multi-hits of true damage",
   },
   dent_maxillofacial_surgery: {
@@ -1209,6 +1213,7 @@ const PERKS_CATALOG = {
     set: "GEO",
     assetKey: "legendary_geo_faultline",
     type: "PASSIVE",
+    damageType: "TRUE",
     desc: "Crits trigger an earthquake dealing +30 true damage and delaying all enemy actions by +20 AV",
   },
   chem_erlenmeyer_flask: {
@@ -1519,6 +1524,7 @@ const PERK_SETS = {
     threePiece: {
       type: "ARCH_SYNERGY",
       secondaryTrueDamage: 20,
+      damageType: "TRUE",
     },
   },
   PHIL: {
@@ -1614,6 +1620,7 @@ const PERK_SETS = {
     threePiece: {
       type: "DENT_SYNERGY",
       alwaysTrueDamage: true,
+      damageType: "TRUE",
     },
   },
   AGRI: {

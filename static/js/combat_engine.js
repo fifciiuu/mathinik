@@ -1,3 +1,9 @@
+const DAMAGE_TYPES = Object.freeze({
+  PHYSICAL: "PHYSICAL",
+  MAGIC: "MAGIC",
+  TRUE: "TRUE",
+});
+
 class CombatEngine {
   constructor(options = {}) {
     this.mathEngine =
@@ -364,7 +370,11 @@ class CombatEngine {
       return;
     }
     const pool = this.enemy.intentsPool;
-    this.enemy.currentIntent = pool[Math.floor(Math.random() * pool.length)];
+    const picked = pool[Math.floor(Math.random() * pool.length)];
+    this.enemy.currentIntent = {
+      ...picked,
+      damageType: picked.damageType || DAMAGE_TYPES.PHYSICAL,
+    };
   }
 
   stepTimeline() {
@@ -948,11 +958,11 @@ class CombatEngine {
     if (this.hasRelic("relic_tesla_resonant_coil")) {
       this.player.teslaSolveCount = (this.player.teslaSolveCount || 0) + 1;
       if (this.player.teslaSolveCount % 2 === 0) {
-        this.enemy.hp = Math.max(0, this.enemy.hp - 16);
+        this.applyDamageTo(this.enemy, 16, DAMAGE_TYPES.TRUE);
         this.log(
           "Tesla's Resonant Coil: High-frequency induction discharged 16 true damage!",
         );
-        this.onDamageText(16, true, "enemy");
+        this.onDamageText(16, true, "enemy", DAMAGE_TYPES.TRUE);
       }
     }
 
@@ -1372,18 +1382,40 @@ class CombatEngine {
       impactDelay = 0;
     }
 
+    let playerDamageType = DAMAGE_TYPES.PHYSICAL;
+    if (
+      isBlueprintCollapse ||
+      setBonuses.some(
+        (b) => b.bonus.type === "DENT_SYNERGY" || b.bonus.alwaysTrueDamage,
+      )
+    ) {
+      playerDamageType = DAMAGE_TYPES.TRUE;
+    }
+
     if (evalResult.isFastSolve) {
       if (this.sfx) this.sfx.playFastSolve();
       this.log(
         `Fast Solve: Critical Hit deals ${finalDamage} damage! Combo: x${this.player.combo}!`,
       );
-      this.onDamageText(finalDamage, true, "enemy", null, impactDelay);
+      this.onDamageText(
+        finalDamage,
+        true,
+        "enemy",
+        playerDamageType,
+        impactDelay,
+      );
     } else {
       if (this.sfx) this.sfx.playCorrect(this.player.combo);
       this.log(
         `Correct Answer: Dealt ${finalDamage} damage. Combo: x${this.player.combo}.`,
       );
-      this.onDamageText(finalDamage, false, "enemy", null, impactDelay);
+      this.onDamageText(
+        finalDamage,
+        false,
+        "enemy",
+        playerDamageType,
+        impactDelay,
+      );
     }
 
     const totalLifestealRate =
@@ -1420,26 +1452,33 @@ class CombatEngine {
       equation: `${this.currentProblem.prompt} = ${this.currentProblem.correctAnswer}`,
       isCrit: evalResult.isFastSolve,
       damage: finalDamage,
+      damageType: playerDamageType,
       major: this.major,
       isLateSolve: isLateSolve,
       isMelee: !!this.player.isMelee,
       combatClass: this.player.combatClass || "RANGED",
     });
 
-    if (isBlueprintCollapse) {
-      this.enemy.hp = Math.max(0, this.enemy.hp - finalDamage);
-      this.log(
-        `Blueprint Collapse: Pierced through shield dealing ${finalDamage} direct true damage!`,
-      );
+    if (playerDamageType === DAMAGE_TYPES.TRUE) {
+      this.applyDamageTo(this.enemy, finalDamage, DAMAGE_TYPES.TRUE);
+      if (isBlueprintCollapse) {
+        this.log(
+          `Blueprint Collapse: Pierced through shield dealing ${finalDamage} direct true damage!`,
+        );
+      } else {
+        this.log(
+          `Root Canal Agony: Pierced through shield dealing ${finalDamage} direct true damage!`,
+        );
+      }
       const archSynergy = setBonuses.find(
         (b) => b.bonus.type === "ARCH_SYNERGY",
       );
       if (archSynergy) {
-        this.enemy.hp = Math.max(0, this.enemy.hp - 20);
+        this.applyDamageTo(this.enemy, 20, DAMAGE_TYPES.TRUE);
         this.log(
           "Golden Section: Harmonic shockwave dealt 20 secondary true damage!",
         );
-        this.onDamageText(20, true, "enemy");
+        this.onDamageText(20, true, "enemy", DAMAGE_TYPES.TRUE);
       }
     } else {
       const civilSynergy = setBonuses.find(
@@ -1456,7 +1495,7 @@ class CombatEngine {
           "Reinforced Girders: Heavy hammer smash shattered 100% of enemy shield!",
         );
       }
-      this.applyDamageTo(this.enemy, finalDamage);
+      this.applyDamageTo(this.enemy, finalDamage, playerDamageType);
     }
 
     const baseInterval = this.calculateBaseAv(this.player.spd);
@@ -1858,6 +1897,7 @@ class CombatEngine {
           isCrit: spell.isCrit,
           duration: enemySpeechMs,
           intent: intent,
+          damageType: intent.damageType || DAMAGE_TYPES.PHYSICAL,
         });
       }
 
@@ -2279,11 +2319,11 @@ class CombatEngine {
         setBonuses.some((b) => b.bonus.type === "PHLEBOTOMIST_3PC") &&
         (this.enemy.statuses || []).some((s) => s.type === "BLEED")
       ) {
-        this.applyDamageTo(this.enemy, 30);
+        this.applyDamageTo(this.enemy, 30, DAMAGE_TYPES.TRUE);
         this.log(
           `Hemorrhagic Shock: ${this.enemy.name} blundered while bleeding and suffered 30 rupture true damage!`,
         );
-        this.onDamageText(30, true, "enemy");
+        this.onDamageText(30, true, "enemy", DAMAGE_TYPES.TRUE);
       }
 
       isBackfire = spell.blunderType === "BACKFIRE";
@@ -2342,6 +2382,7 @@ class CombatEngine {
       isCrit: isEnemyCrit,
       label: intent.label,
       intentType: intent.type,
+      damageType: intent.damageType || DAMAGE_TYPES.PHYSICAL,
       attackStyle:
         intent.attackStyle ||
         (intent.label &&
@@ -2420,14 +2461,23 @@ class CombatEngine {
         dmg = Math.round(dmg * (1 + this.enemy.atkBuffNext));
         this.enemy.atkBuffNext = 0;
       }
-      this.applyDamageTo(this.player, dmg);
+      this.applyDamageTo(
+        this.player,
+        dmg,
+        intent.damageType || DAMAGE_TYPES.PHYSICAL,
+      );
       const siphoned = Math.max(1, Math.round(dmg * 0.5));
       const enemyMaxHp = this.enemy.maxHp || this.enemy.hp || 100;
       this.enemy.hp = Math.min(enemyMaxHp, this.enemy.hp + siphoned);
       this.log(
         `${this.enemy.name} used ${intent.label}: Dealt ${dmg} damage and siphoned ${siphoned} health!`,
       );
-      this.onDamageText(dmg, false, "player");
+      this.onDamageText(
+        dmg,
+        false,
+        "player",
+        intent.damageType || DAMAGE_TYPES.PHYSICAL,
+      );
       this.onDamageText(`+${siphoned} HP`, false, "enemy");
       return;
     }
@@ -2558,9 +2608,19 @@ class CombatEngine {
         }, enemyImpactDelay);
       }
     }
-    this.onDamageText(rawDamage, isEnemyCrit, "player", null, enemyImpactDelay);
+    this.onDamageText(
+      rawDamage,
+      isEnemyCrit,
+      "player",
+      intent.damageType || DAMAGE_TYPES.PHYSICAL,
+      enemyImpactDelay,
+    );
 
-    this.applyDamageTo(this.player, rawDamage);
+    this.applyDamageTo(
+      this.player,
+      rawDamage,
+      intent.damageType || DAMAGE_TYPES.PHYSICAL,
+    );
 
     if (intent.debuff === "SLOW") {
       this.applyActionDelay(this.player, intent.debuffVal || 20);
@@ -2577,15 +2637,20 @@ class CombatEngine {
     }
   }
 
-  applyDamageTo(target, amount) {
+  applyDamageTo(target, amount, damageType = DAMAGE_TYPES.PHYSICAL) {
     if (
+      damageType !== DAMAGE_TYPES.TRUE &&
       target === this.player &&
       this.player.major === "FINE_ARTS" &&
       this.player.shield > 0
     ) {
       amount = Math.max(1, amount - 4);
     }
-    if (target === this.player && this.player.reinforcedConcreteBuff) {
+    if (
+      damageType !== DAMAGE_TYPES.TRUE &&
+      target === this.player &&
+      this.player.reinforcedConcreteBuff
+    ) {
       this.player.reinforcedConcreteBuff = false;
       const convertedShield = Math.round(amount * 0.5);
       this.player.shield = (this.player.shield || 0) + convertedShield;
@@ -2594,15 +2659,16 @@ class CombatEngine {
       );
     }
     if (
+      damageType !== DAMAGE_TYPES.TRUE &&
       target === this.player &&
       this.hasRelic("relic_lovelace_analytical_loom")
     ) {
       this.player.shield = (this.player.shield || 0) + 4;
       this.log("Lovelace's Analytical Loom: Wove +4 Shield upon impact.");
     }
-    const prevShield = target.shield;
+    const prevShield = target.shield || 0;
     let unblocked = amount;
-    if (target.shield > 0) {
+    if (damageType !== DAMAGE_TYPES.TRUE && target.shield > 0) {
       if (target.shield >= unblocked) {
         target.shield -= unblocked;
         unblocked = 0;
@@ -2612,7 +2678,15 @@ class CombatEngine {
       }
     }
 
-    if (target === this.enemy && prevShield > 0 && target.shield === 0) {
+    if (
+      damageType !== DAMAGE_TYPES.TRUE &&
+      target === this.enemy &&
+      prevShield > 0 &&
+      target.shield === 0
+    ) {
+      if (this.sfx && typeof this.sfx.playShieldBreak === "function") {
+        this.sfx.playShieldBreak();
+      }
       const setBonuses = this.getActiveSetBonuses();
       if (
         this.hasPerk("anesthesia_general") ||
@@ -3624,6 +3698,8 @@ class CombatEngine {
     return timeline;
   }
 }
+
+CombatEngine.DAMAGE_TYPES = DAMAGE_TYPES;
 
 if (typeof module !== "undefined" && module.exports) {
   module.exports = CombatEngine;
