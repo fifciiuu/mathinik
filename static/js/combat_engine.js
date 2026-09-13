@@ -631,28 +631,7 @@ class CombatEngine {
           : "player_hit";
 
       const enemyId = this.enemy.id || "";
-      let reactionQuote = "";
-      const catalog =
-        typeof ENEMY_DIALOGUE_CATALOG !== "undefined"
-          ? ENEMY_DIALOGUE_CATALOG
-          : typeof require !== "undefined"
-            ? require("./data/enemy_dialogue_catalog.js")
-            : null;
-
-      if (catalog) {
-        if (
-          catalog.bosses &&
-          catalog.bosses[enemyId] &&
-          catalog.bosses[enemyId][reactionCat] &&
-          catalog.bosses[enemyId][reactionCat].length > 0
-        ) {
-          const pool = catalog.bosses[enemyId][reactionCat];
-          reactionQuote = pool[Math.floor(Math.random() * pool.length)];
-        } else if (catalog.generic && catalog.generic[reactionCat]) {
-          const pool = catalog.generic[reactionCat];
-          reactionQuote = pool[Math.floor(Math.random() * pool.length)];
-        }
-      }
+      const reactionQuote = this.getEnemyDialogueQuote(enemyId, reactionCat);
 
       if (reactionQuote && this.onEnemyReaction) {
         this.onEnemyReaction({
@@ -1593,6 +1572,22 @@ class CombatEngine {
       rawInput: evalResult ? evalResult.rawInput : null,
     });
 
+    const isSpike = !!(this.currentProblem && this.currentProblem.isSpike);
+    if (isSpike && this.player.hp > 0 && this.enemy) {
+      const reactionQuote = this.getEnemyDialogueQuote(
+        this.enemy.id || "",
+        "spike_failure",
+      );
+      if (reactionQuote && this.onEnemyReaction) {
+        this.onEnemyReaction({
+          enemyName: this.enemy.name,
+          enemyId: this.enemy.id || "",
+          quote: reactionQuote,
+          reactionType: "spike_failure",
+        });
+      }
+    }
+
     this.player.combo = 0;
     this.player.agi = 0;
     if (this.player.major === "KINES") {
@@ -1727,6 +1722,22 @@ class CombatEngine {
       correctAnswer: correctAnswer,
       prompt: promptText,
     });
+
+    const isSpike = !!(this.currentProblem && this.currentProblem.isSpike);
+    if (isSpike && this.player.hp > 0 && this.enemy) {
+      const reactionQuote = this.getEnemyDialogueQuote(
+        this.enemy.id || "",
+        "spike_failure",
+      );
+      if (reactionQuote && this.onEnemyReaction) {
+        this.onEnemyReaction({
+          enemyName: this.enemy.name,
+          enemyId: this.enemy.id || "",
+          quote: reactionQuote,
+          reactionType: "spike_failure",
+        });
+      }
+    }
 
     this.log(
       `Time expired on ${promptText}. Correct answer: ${correctAnswer}. Overloaded spell backfired for ${selfDamage} damage!`,
@@ -1967,6 +1978,34 @@ class CombatEngine {
     return isBlunder ? "1 + 1 = 3?!" : "1 + 1 = 2!";
   }
 
+  getEnemyDialogueQuote(enemyId, category) {
+    const catalog =
+      typeof ENEMY_DIALOGUE_CATALOG !== "undefined"
+        ? ENEMY_DIALOGUE_CATALOG
+        : typeof require !== "undefined"
+          ? require("./data/enemy_dialogue_catalog.js")
+          : null;
+    if (!catalog) return "";
+    if (
+      catalog.bosses &&
+      catalog.bosses[enemyId] &&
+      catalog.bosses[enemyId][category] &&
+      catalog.bosses[enemyId][category].length > 0
+    ) {
+      const pool = catalog.bosses[enemyId][category];
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+    if (
+      catalog.generic &&
+      catalog.generic[category] &&
+      catalog.generic[category].length > 0
+    ) {
+      const pool = catalog.generic[category];
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+    return "";
+  }
+
   generateEnemyEquationSpell() {
     let baseRate = 0.05;
     let baseCap = 0.3;
@@ -2191,28 +2230,7 @@ class CombatEngine {
       );
     }
 
-    let quoteStr = "";
-    const catalog =
-      typeof ENEMY_DIALOGUE_CATALOG !== "undefined"
-        ? ENEMY_DIALOGUE_CATALOG
-        : typeof require !== "undefined"
-          ? require("./data/enemy_dialogue_catalog.js")
-          : null;
-
-    if (catalog) {
-      if (
-        catalog.bosses &&
-        catalog.bosses[enemyId] &&
-        catalog.bosses[enemyId][outcomeType] &&
-        catalog.bosses[enemyId][outcomeType].length > 0
-      ) {
-        const pool = catalog.bosses[enemyId][outcomeType];
-        quoteStr = pool[Math.floor(Math.random() * pool.length)];
-      } else if (catalog.generic && catalog.generic[outcomeType]) {
-        const pool = catalog.generic[outcomeType];
-        quoteStr = pool[Math.floor(Math.random() * pool.length)];
-      }
-    }
+    let quoteStr = this.getEnemyDialogueQuote(enemyId, outcomeType);
 
     if (!quoteStr) {
       if (outcomeType === "self_damage") quoteStr = "Backfire! *boom*";
@@ -2768,16 +2786,26 @@ class CombatEngine {
         : [];
     const remaining = [];
     const dotTicks = [];
+    let enemyTickQuoteAttached = false;
     target.statuses.forEach((st) => {
       if (st.type === "POISON") {
         const dmg = Math.min(25, st.value || 8);
         target.hp = Math.max(0, target.hp - dmg);
         this.log(`${targetName} took ${dmg} Poison damage.`);
+        let tickQuote = "";
+        if (isTargetEnemy && target.hp > 0 && !enemyTickQuoteAttached) {
+          tickQuote = this.getEnemyDialogueQuote(
+            this.enemy ? this.enemy.id : "",
+            "tick_damage",
+          );
+          if (tickQuote) enemyTickQuoteAttached = true;
+        }
         dotTicks.push({
           type: "POISON",
           damage: dmg,
           targetSide: targetSide,
           remainingHp: target.hp,
+          quote: tickQuote,
         });
         st.duration -= 1;
         if (st.duration > 0) {
@@ -2800,11 +2828,20 @@ class CombatEngine {
         dmg = Math.min(35, dmg);
         target.hp = Math.max(0, target.hp - dmg);
         this.log(`${targetName} took ${dmg} Bleed damage.`);
+        let tickQuote = "";
+        if (isTargetEnemy && target.hp > 0 && !enemyTickQuoteAttached) {
+          tickQuote = this.getEnemyDialogueQuote(
+            this.enemy ? this.enemy.id : "",
+            "tick_damage",
+          );
+          if (tickQuote) enemyTickQuoteAttached = true;
+        }
         dotTicks.push({
           type: "BLEED",
           damage: dmg,
           targetSide: targetSide,
           remainingHp: target.hp,
+          quote: tickQuote,
         });
         st.duration -= 1;
         if (st.duration > 0) {
@@ -2821,11 +2858,20 @@ class CombatEngine {
           );
         }
         this.log(`${targetName} took ${dmg} Burn damage.`);
+        let tickQuote = "";
+        if (isTargetEnemy && target.hp > 0 && !enemyTickQuoteAttached) {
+          tickQuote = this.getEnemyDialogueQuote(
+            this.enemy ? this.enemy.id : "",
+            "tick_damage",
+          );
+          if (tickQuote) enemyTickQuoteAttached = true;
+        }
         dotTicks.push({
           type: "BURN",
           damage: dmg,
           targetSide: targetSide,
           remainingHp: target.hp,
+          quote: tickQuote,
         });
         st.duration -= 1;
         if (st.duration > 0) {
@@ -2872,6 +2918,21 @@ class CombatEngine {
     ticks.forEach((tick, idx) => {
       setTimeout(() => {
         this.onStatusTick(tick);
+        if (
+          tick.quote &&
+          tick.targetSide === "enemy" &&
+          this.enemy &&
+          this.enemy.hp > 0
+        ) {
+          if (this.onEnemyReaction) {
+            this.onEnemyReaction({
+              enemyName: this.enemy.name,
+              enemyId: this.enemy.id,
+              quote: tick.quote,
+              reactionType: "tick_damage",
+            });
+          }
+        }
       }, idx * staggerMs);
     });
     const totalDelay = Math.max(650, (ticks.length - 1) * staggerMs + 650);
@@ -3049,28 +3110,7 @@ class CombatEngine {
         }
       } catch (e) {}
     }
-    let defeatQuote = "";
-    const catalog =
-      typeof ENEMY_DIALOGUE_CATALOG !== "undefined"
-        ? ENEMY_DIALOGUE_CATALOG
-        : typeof require !== "undefined"
-          ? require("./data/enemy_dialogue_catalog.js")
-          : null;
-
-    if (catalog) {
-      if (
-        catalog.bosses &&
-        catalog.bosses[enemyId] &&
-        catalog.bosses[enemyId].defeat &&
-        catalog.bosses[enemyId].defeat.length > 0
-      ) {
-        const pool = catalog.bosses[enemyId].defeat;
-        defeatQuote = pool[Math.floor(Math.random() * pool.length)];
-      } else if (catalog.generic && catalog.generic.defeat) {
-        const pool = catalog.generic.defeat;
-        defeatQuote = pool[Math.floor(Math.random() * pool.length)];
-      }
-    }
+    let defeatQuote = this.getEnemyDialogueQuote(enemyId, "defeat");
     if (!defeatQuote) {
       defeatQuote = "My calculation... was flawed... *collapses*";
     }
@@ -3315,25 +3355,7 @@ class CombatEngine {
     }
 
     const enemyId = (this.enemy && this.enemy.id) || "";
-    let enemyVictoryQuote = "";
-    if (catalog) {
-      if (
-        catalog.bosses &&
-        catalog.bosses[enemyId] &&
-        catalog.bosses[enemyId].victory &&
-        catalog.bosses[enemyId].victory.length > 0
-      ) {
-        const vPool = catalog.bosses[enemyId].victory;
-        enemyVictoryQuote = vPool[Math.floor(Math.random() * vPool.length)];
-      } else if (
-        catalog.generic &&
-        catalog.generic.victory &&
-        catalog.generic.victory.length > 0
-      ) {
-        const vPool = catalog.generic.victory;
-        enemyVictoryQuote = vPool[Math.floor(Math.random() * vPool.length)];
-      }
-    }
+    let enemyVictoryQuote = this.getEnemyDialogueQuote(enemyId, "victory");
     if (!enemyVictoryQuote) {
       enemyVictoryQuote = "Class dismissed! Better luck next semester!";
     }
