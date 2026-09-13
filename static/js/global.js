@@ -1345,10 +1345,24 @@ document.addEventListener("DOMContentLoaded", () => {
       if (spellData.isCrit) {
         if (
           !isMeleeImpact &&
+          !isMelee &&
           dom.critShockwaveRing &&
           pacing !== "off" &&
           !document.body.classList.contains("vfx-off")
         ) {
+          const enemySlot =
+            dom.enemyAvatarSlot ||
+            (dom.enemyFighterPod
+              ? dom.enemyFighterPod.querySelector(".fighter-avatar-wrapper")
+              : null);
+          if (enemySlot && dom.hallwayDuelStage) {
+            const stageRect = dom.hallwayDuelStage.getBoundingClientRect();
+            const slotRect = enemySlot.getBoundingClientRect();
+            const cx = slotRect.left + slotRect.width / 2 - stageRect.left;
+            const cy = slotRect.top + slotRect.height * 0.48 - stageRect.top;
+            dom.critShockwaveRing.style.left = `${cx}px`;
+            dom.critShockwaveRing.style.top = `${cy}px`;
+          }
           dom.critShockwaveRing.style.setProperty("--shock-scale", "20");
           dom.critShockwaveRing.classList.remove("active");
           void dom.critShockwaveRing.offsetWidth;
@@ -1357,6 +1371,8 @@ document.addEventListener("DOMContentLoaded", () => {
             if (dom.critShockwaveRing) {
               dom.critShockwaveRing.classList.remove("active");
               dom.critShockwaveRing.style.removeProperty("--shock-scale");
+              dom.critShockwaveRing.style.removeProperty("left");
+              dom.critShockwaveRing.style.removeProperty("top");
             }
           }, 600);
         }
@@ -1779,12 +1795,31 @@ document.addEventListener("DOMContentLoaded", () => {
 
           if (isBossOrMini) {
             if (dom.critShockwaveRing) {
+              const playerSlot =
+                dom.playerAvatarSlot ||
+                (dom.playerFighterPod
+                  ? dom.playerFighterPod.querySelector(
+                      ".fighter-avatar-wrapper",
+                    )
+                  : null);
+              if (playerSlot && dom.hallwayDuelStage) {
+                const stageRect = dom.hallwayDuelStage.getBoundingClientRect();
+                const slotRect = playerSlot.getBoundingClientRect();
+                const cx = slotRect.left + slotRect.width / 2 - stageRect.left;
+                const cy =
+                  slotRect.top + slotRect.height * 0.48 - stageRect.top;
+                dom.critShockwaveRing.style.left = `${cx}px`;
+                dom.critShockwaveRing.style.top = `${cy}px`;
+              }
               dom.critShockwaveRing.classList.remove("active");
               void dom.critShockwaveRing.offsetWidth;
               dom.critShockwaveRing.classList.add("active");
               setTimeout(() => {
-                if (dom.critShockwaveRing)
+                if (dom.critShockwaveRing) {
                   dom.critShockwaveRing.classList.remove("active");
+                  dom.critShockwaveRing.style.removeProperty("left");
+                  dom.critShockwaveRing.style.removeProperty("top");
+                }
               }, 600);
             }
             if (dom.container && pacing === "full") {

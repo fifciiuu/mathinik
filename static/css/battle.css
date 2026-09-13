@@ -5809,6 +5809,8 @@ body.shake-reduced .violent-screen-rumble {
 
 .melee-strike-fx {
   position: absolute;
+  top: 50%;
+  left: 50%;
   pointer-events: none;
   z-index: 45;
   width: 100px;
