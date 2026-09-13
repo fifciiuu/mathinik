@@ -1374,7 +1374,7 @@ body:has(#battleContainer) {
 }
 
 .player-melee-rush {
-  animation: playerMeleeRushAnim 0.72s cubic-bezier(0.2, 0.9, 0.3, 1) forwards !important;
+  animation: playerMeleeRush 0.72s cubic-bezier(0.2, 0.85, 0.35, 1) forwards !important;
 }
 
 @keyframes playerMeleeRushAnim {
@@ -2385,11 +2385,19 @@ body:has(#battleContainer) {
   }
   20% {
     opacity: 0.95;
-    transform: translate(calc(var(--drift-x, 0px) * 0.25), calc(var(--rise-y, -50px) * 0.25)) scale(1.2);
+    transform: translate(
+        calc(var(--drift-x, 0px) * 0.25),
+        calc(var(--rise-y, -50px) * 0.25)
+      )
+      scale(1.2);
   }
   65% {
     opacity: 0.6;
-    transform: translate(calc(var(--drift-x, 0px) * 0.7), calc(var(--rise-y, -50px) * 0.7)) scale(0.9);
+    transform: translate(
+        calc(var(--drift-x, 0px) * 0.7),
+        calc(var(--rise-y, -50px) * 0.7)
+      )
+      scale(0.9);
   }
   100% {
     opacity: 0;
@@ -5664,14 +5672,18 @@ body.shake-reduced .violent-screen-rumble {
   }
 }
 
-.player-melee-rush {
-  animation: playerMeleeRush 0.72s cubic-bezier(0.2, 0.85, 0.35, 1) forwards;
+.player-melee-rush,
+.fighter-avatar-wrapper.player-melee-rush {
+  animation: playerMeleeRush 0.72s cubic-bezier(0.2, 0.85, 0.35, 1) forwards !important;
+  z-index: 60 !important;
 }
 
-.player-melee-rush.crit-rush {
-  animation: playerMeleeRushCrit 0.48s cubic-bezier(0.15, 0.9, 0.25, 1) forwards;
+.player-melee-rush.crit-rush,
+.fighter-avatar-wrapper.player-melee-rush.crit-rush {
+  animation: playerMeleeRushCrit 0.48s cubic-bezier(0.15, 0.9, 0.25, 1) forwards !important;
   filter: drop-shadow(0 0 16px var(--accent-gold))
-    drop-shadow(0 0 32px rgba(234, 179, 8, 0.4));
+    drop-shadow(0 0 32px rgba(234, 179, 8, 0.4)) !important;
+  z-index: 60 !important;
 }
 
 @keyframes playerMeleeRush {
@@ -5718,8 +5730,10 @@ body.shake-reduced .violent-screen-rumble {
   }
 }
 
-.player-melee-stumble {
-  animation: playerMeleeStumble 0.78s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+.player-melee-stumble,
+.fighter-avatar-wrapper.player-melee-stumble {
+  animation: playerMeleeStumble 0.78s cubic-bezier(0.2, 0.8, 0.3, 1) forwards !important;
+  z-index: 60 !important;
 }
 
 @keyframes playerMeleeStumble {
@@ -5743,8 +5757,10 @@ body.shake-reduced .violent-screen-rumble {
   }
 }
 
-.player-melee-whiff {
-  animation: playerMeleeWhiff 0.58s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+.player-melee-whiff,
+.fighter-avatar-wrapper.player-melee-whiff {
+  animation: playerMeleeWhiff 0.58s cubic-bezier(0.2, 0.8, 0.3, 1) forwards !important;
+  z-index: 60 !important;
 }
 
 @keyframes playerMeleeWhiff {
