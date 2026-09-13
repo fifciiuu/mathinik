@@ -1,39 +1,114 @@
 class SettingsManager {
   constructor() {
-    this.animPacing = localStorage.getItem("mathinik_anim_pacing") || "full";
-    this.vfxQuality = localStorage.getItem("mathinik_vfx") || "full";
-    this.vignette = localStorage.getItem("mathinik_vignette") || "on";
-    this.screenShake = localStorage.getItem("mathinik_shake") || "full";
+    let storedPacing = "normal";
+    try {
+      storedPacing =
+        localStorage.getItem("mathinik_pacing") ||
+        localStorage.getItem("mathinik_anim_pacing") ||
+        "normal";
+      if (storedPacing === "full") storedPacing = "normal";
+      localStorage.setItem("mathinik_pacing", storedPacing);
+      localStorage.setItem("mathinik_anim_pacing", storedPacing);
+    } catch (e) {}
+    this.animPacing = storedPacing;
 
-    this.masterMuted = localStorage.getItem("mathinik_master_muted") === "true";
-    this.masterVolume = parseInt(
-      localStorage.getItem("mathinik_master_volume") || "70",
-      10,
-    );
-    this.preMuteMaster = parseInt(
-      localStorage.getItem("mathinik_master_premute") || "70",
-      10,
-    );
+    let storedPreset = "medium";
+    try {
+      storedPreset =
+        localStorage.getItem("mathinik_graphics_preset") || "medium";
+    } catch (e) {}
+    this.graphicsPreset = storedPreset;
 
-    this.bgmMuted = localStorage.getItem("mathinik_bgm_muted") === "true";
-    this.bgmVolume = parseInt(
-      localStorage.getItem("mathinik_bgm_volume") || "60",
-      10,
-    );
-    this.preMuteBgm = parseInt(
-      localStorage.getItem("mathinik_bgm_premute") || "60",
-      10,
-    );
+    let storedParticles = "on";
+    try {
+      storedParticles = localStorage.getItem("mathinik_particles") || "on";
+    } catch (e) {}
+    this.particles = storedParticles;
 
-    this.sfxMuted = localStorage.getItem("mathinik_sfx_muted") === "true";
-    this.sfxVolume = parseInt(
-      localStorage.getItem("mathinik_sfx_volume") || "80",
-      10,
-    );
-    this.preMuteSfx = parseInt(
-      localStorage.getItem("mathinik_sfx_premute") || "80",
-      10,
-    );
+    let storedVfx = "full";
+    try {
+      storedVfx = localStorage.getItem("mathinik_vfx") || "full";
+    } catch (e) {}
+    this.vfxQuality = storedVfx;
+
+    let storedVignette = "on";
+    try {
+      storedVignette = localStorage.getItem("mathinik_vignette") || "on";
+    } catch (e) {}
+    this.vignette = storedVignette;
+
+    let storedShake = "full";
+    try {
+      storedShake = localStorage.getItem("mathinik_shake") || "full";
+    } catch (e) {}
+    this.screenShake = storedShake;
+
+    let storedTab = "graphics";
+    try {
+      storedTab = sessionStorage.getItem("mathinik_settings_tab") || "graphics";
+    } catch (e) {}
+    this.activeTab = storedTab;
+
+    this.masterMuted = false;
+    try {
+      this.masterMuted =
+        localStorage.getItem("mathinik_master_muted") === "true";
+    } catch (e) {}
+
+    let rawMaster = "70";
+    try {
+      rawMaster =
+        localStorage.getItem("mathinik_volume_master") ||
+        localStorage.getItem("mathinik_master_volume") ||
+        "70";
+    } catch (e) {}
+    this.masterVolume = parseInt(rawMaster, 10);
+
+    let rawPreMaster = "70";
+    try {
+      rawPreMaster = localStorage.getItem("mathinik_master_premute") || "70";
+    } catch (e) {}
+    this.preMuteMaster = parseInt(rawPreMaster, 10);
+
+    this.bgmMuted = false;
+    try {
+      this.bgmMuted = localStorage.getItem("mathinik_bgm_muted") === "true";
+    } catch (e) {}
+
+    let rawBgm = "60";
+    try {
+      rawBgm =
+        localStorage.getItem("mathinik_volume_bgm") ||
+        localStorage.getItem("mathinik_bgm_volume") ||
+        "60";
+    } catch (e) {}
+    this.bgmVolume = parseInt(rawBgm, 10);
+
+    let rawPreBgm = "60";
+    try {
+      rawPreBgm = localStorage.getItem("mathinik_bgm_premute") || "60";
+    } catch (e) {}
+    this.preMuteBgm = parseInt(rawPreBgm, 10);
+
+    this.sfxMuted = false;
+    try {
+      this.sfxMuted = localStorage.getItem("mathinik_sfx_muted") === "true";
+    } catch (e) {}
+
+    let rawSfx = "80";
+    try {
+      rawSfx =
+        localStorage.getItem("mathinik_volume_sfx") ||
+        localStorage.getItem("mathinik_sfx_volume") ||
+        "80";
+    } catch (e) {}
+    this.sfxVolume = parseInt(rawSfx, 10);
+
+    let rawPreSfx = "80";
+    try {
+      rawPreSfx = localStorage.getItem("mathinik_sfx_premute") || "80";
+    } catch (e) {}
+    this.preMuteSfx = parseInt(rawPreSfx, 10);
 
     if (
       isNaN(this.masterVolume) ||
@@ -89,14 +164,18 @@ class SettingsManager {
     this.sfxMuteBtns = [];
 
     this.vignetteBtns = [];
+    this.particleBtns = [];
     this.pacingCards = [];
     this.vfxCards = [];
     this.shakeCards = [];
+    this.presetCards = [];
   }
 
   getSettings() {
     return {
       animPacing: this.animPacing,
+      graphicsPreset: this.graphicsPreset,
+      particles: this.particles,
       vfxQuality: this.vfxQuality,
       vignette: this.vignette,
       screenShake: this.screenShake,
@@ -106,6 +185,7 @@ class SettingsManager {
       bgmVolume: this.bgmVolume,
       sfxMuted: this.sfxMuted,
       sfxVolume: this.sfxVolume,
+      activeTab: this.activeTab,
     };
   }
 
@@ -143,6 +223,13 @@ class SettingsManager {
       document.body.classList.add("anim-off");
     }
 
+    document.body.classList.remove("perf-low", "particles-off");
+    if (this.graphicsPreset === "low") {
+      document.body.classList.add("perf-low", "particles-off");
+    } else if (this.particles === "off") {
+      document.body.classList.add("particles-off");
+    }
+
     document.body.classList.remove("vfx-full", "vfx-reduced", "vfx-off");
     if (this.vfxQuality === "reduced") {
       document.body.classList.add("vfx-reduced");
@@ -166,6 +253,114 @@ class SettingsManager {
     } else {
       document.body.classList.remove("vignette-disabled");
     }
+  }
+
+  evaluateGraphicsPreset() {
+    if (
+      this.screenShake === "off" &&
+      this.vignette === "off" &&
+      this.particles === "off" &&
+      this.vfxQuality === "reduced"
+    ) {
+      this.graphicsPreset = "low";
+    } else if (
+      this.screenShake === "reduced" &&
+      this.vignette === "on" &&
+      this.particles === "on" &&
+      this.vfxQuality === "full"
+    ) {
+      this.graphicsPreset = "medium";
+    } else if (
+      this.screenShake === "full" &&
+      this.vignette === "on" &&
+      this.particles === "on" &&
+      this.vfxQuality === "full"
+    ) {
+      this.graphicsPreset = "high";
+    } else {
+      this.graphicsPreset = "custom";
+    }
+    try {
+      localStorage.setItem("mathinik_graphics_preset", this.graphicsPreset);
+    } catch (e) {}
+  }
+
+  setGraphicsPreset(preset) {
+    this.graphicsPreset = preset;
+    try {
+      localStorage.setItem("mathinik_graphics_preset", preset);
+    } catch (e) {}
+
+    if (preset === "low") {
+      this.screenShake = "off";
+      this.vignette = "off";
+      this.particles = "off";
+      this.vfxQuality = "reduced";
+    } else if (preset === "medium") {
+      this.screenShake = "reduced";
+      this.vignette = "on";
+      this.particles = "on";
+      this.vfxQuality = "full";
+    } else if (preset === "high") {
+      this.screenShake = "full";
+      this.vignette = "on";
+      this.particles = "on";
+      this.vfxQuality = "full";
+    }
+
+    try {
+      localStorage.setItem("mathinik_shake", this.screenShake);
+      localStorage.setItem("mathinik_vignette", this.vignette);
+      localStorage.setItem("mathinik_particles", this.particles);
+      localStorage.setItem("mathinik_vfx", this.vfxQuality);
+    } catch (e) {}
+
+    this.applyBodyClasses();
+    this.syncDom();
+    if (
+      this.sfx &&
+      !this.masterMuted &&
+      !this.sfxMuted &&
+      this.sfx.playKeyClick
+    ) {
+      this.sfx.playKeyClick();
+    }
+    this.emitChange();
+  }
+
+  setActiveTab(tabName) {
+    if (!["graphics", "audio", "gameplay"].includes(tabName)) {
+      tabName = "graphics";
+    }
+    this.activeTab = tabName;
+    try {
+      sessionStorage.setItem("mathinik_settings_tab", tabName);
+    } catch (e) {}
+    this.syncTabs();
+  }
+
+  syncTabs() {
+    const tabBtns = document.querySelectorAll(".settings-tab-btn");
+    tabBtns.forEach((btn) => {
+      const target = btn.getAttribute("data-tab");
+      if (target === this.activeTab) {
+        btn.classList.add("active");
+      } else {
+        btn.classList.remove("active");
+      }
+    });
+
+    const panes = document.querySelectorAll(".settings-tab-pane");
+    panes.forEach((pane) => {
+      const paneTab = pane.getAttribute("data-tab");
+      if (paneTab === this.activeTab) {
+        pane.classList.add("active");
+        pane.style.display = "";
+      } else {
+        pane.classList.remove("active");
+        pane.style.display = "none";
+      }
+    });
   }
 
   bindDom() {
@@ -223,10 +418,67 @@ class SettingsManager {
       document.getElementById("btnPauseSfxMute"),
     ].filter(Boolean);
 
+    document.querySelectorAll(".settings-tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const tab = btn.getAttribute("data-tab");
+        if (tab) {
+          this.setActiveTab(tab);
+          if (
+            this.sfx &&
+            !this.masterMuted &&
+            !this.sfxMuted &&
+            this.sfx.playKeyClick
+          ) {
+            this.sfx.playKeyClick();
+          }
+        }
+      });
+    });
+
+    this.presetCards = Array.from(
+      document.querySelectorAll(
+        "#presetOptions .setting-card, #pausePresetOptions .setting-card, [data-preset]",
+      ),
+    );
+    this.presetCards.forEach((card) => {
+      card.addEventListener("click", () => {
+        const preset = card.getAttribute("data-preset");
+        if (preset) {
+          this.setGraphicsPreset(preset);
+        }
+      });
+    });
+
     this.vignetteBtns = [
       document.getElementById("btnSettingsVignette"),
       document.getElementById("btnPauseVignette"),
     ].filter(Boolean);
+
+    this.particleBtns = [
+      document.getElementById("btnSettingsParticles"),
+      document.getElementById("btnPauseParticles"),
+    ].filter(Boolean);
+
+    this.particleBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        this.particles = this.particles === "on" ? "off" : "on";
+        try {
+          localStorage.setItem("mathinik_particles", this.particles);
+        } catch (err) {}
+        this.evaluateGraphicsPreset();
+        this.applyBodyClasses();
+        this.syncDom();
+        if (
+          this.sfx &&
+          !this.masterMuted &&
+          !this.sfxMuted &&
+          this.sfx.playKeyClick
+        ) {
+          this.sfx.playKeyClick();
+        }
+        this.emitChange();
+      });
+    });
 
     this.pacingCards = Array.from(
       document.querySelectorAll(
@@ -293,16 +545,23 @@ class SettingsManager {
       slider.addEventListener("input", (e) => {
         const val = parseInt(e.target.value, 10);
         this.masterVolume = val;
-        localStorage.setItem("mathinik_master_volume", val.toString());
+        try {
+          localStorage.setItem("mathinik_master_volume", val.toString());
+          localStorage.setItem("mathinik_volume_master", val.toString());
+        } catch (err) {}
 
         if (val > 0) {
           this.masterMuted = false;
           this.preMuteMaster = val;
-          localStorage.setItem("mathinik_master_muted", "false");
-          localStorage.setItem("mathinik_master_premute", val.toString());
+          try {
+            localStorage.setItem("mathinik_master_muted", "false");
+            localStorage.setItem("mathinik_master_premute", val.toString());
+          } catch (err) {}
         } else {
           this.masterMuted = true;
-          localStorage.setItem("mathinik_master_muted", "true");
+          try {
+            localStorage.setItem("mathinik_master_muted", "true");
+          } catch (err) {}
         }
 
         if (this.sfx) {
@@ -327,25 +586,35 @@ class SettingsManager {
     this.masterMuteBtns.forEach((btn) => {
       btn.addEventListener("click", () => {
         this.masterMuted = !this.masterMuted;
-        localStorage.setItem(
-          "mathinik_master_muted",
-          this.masterMuted.toString(),
-        );
+        try {
+          localStorage.setItem(
+            "mathinik_master_muted",
+            this.masterMuted.toString(),
+          );
+        } catch (err) {}
 
         if (this.masterMuted) {
           if (this.masterVolume > 0) {
             this.preMuteMaster = this.masterVolume;
-            localStorage.setItem(
-              "mathinik_master_premute",
-              this.preMuteMaster.toString(),
-            );
+            try {
+              localStorage.setItem(
+                "mathinik_master_premute",
+                this.preMuteMaster.toString(),
+              );
+            } catch (err) {}
           }
         } else {
           this.masterVolume = this.preMuteMaster > 0 ? this.preMuteMaster : 70;
-          localStorage.setItem(
-            "mathinik_master_volume",
-            this.masterVolume.toString(),
-          );
+          try {
+            localStorage.setItem(
+              "mathinik_master_volume",
+              this.masterVolume.toString(),
+            );
+            localStorage.setItem(
+              "mathinik_volume_master",
+              this.masterVolume.toString(),
+            );
+          } catch (err) {}
         }
 
         if (this.sfx) {
@@ -368,16 +637,23 @@ class SettingsManager {
       slider.addEventListener("input", (e) => {
         const val = parseInt(e.target.value, 10);
         this.bgmVolume = val;
-        localStorage.setItem("mathinik_bgm_volume", val.toString());
+        try {
+          localStorage.setItem("mathinik_bgm_volume", val.toString());
+          localStorage.setItem("mathinik_volume_bgm", val.toString());
+        } catch (err) {}
 
         if (val > 0) {
           this.bgmMuted = false;
           this.preMuteBgm = val;
-          localStorage.setItem("mathinik_bgm_muted", "false");
-          localStorage.setItem("mathinik_bgm_premute", val.toString());
+          try {
+            localStorage.setItem("mathinik_bgm_muted", "false");
+            localStorage.setItem("mathinik_bgm_premute", val.toString());
+          } catch (err) {}
         } else {
           this.bgmMuted = true;
-          localStorage.setItem("mathinik_bgm_muted", "true");
+          try {
+            localStorage.setItem("mathinik_bgm_muted", "true");
+          } catch (err) {}
         }
 
         if (this.sfx && typeof this.sfx.setBgmVolume === "function") {
@@ -392,22 +668,32 @@ class SettingsManager {
     this.bgmMuteBtns.forEach((btn) => {
       btn.addEventListener("click", () => {
         this.bgmMuted = !this.bgmMuted;
-        localStorage.setItem("mathinik_bgm_muted", this.bgmMuted.toString());
+        try {
+          localStorage.setItem("mathinik_bgm_muted", this.bgmMuted.toString());
+        } catch (err) {}
 
         if (this.bgmMuted) {
           if (this.bgmVolume > 0) {
             this.preMuteBgm = this.bgmVolume;
-            localStorage.setItem(
-              "mathinik_bgm_premute",
-              this.preMuteBgm.toString(),
-            );
+            try {
+              localStorage.setItem(
+                "mathinik_bgm_premute",
+                this.preMuteBgm.toString(),
+              );
+            } catch (err) {}
           }
         } else {
           this.bgmVolume = this.preMuteBgm > 0 ? this.preMuteBgm : 60;
-          localStorage.setItem(
-            "mathinik_bgm_volume",
-            this.bgmVolume.toString(),
-          );
+          try {
+            localStorage.setItem(
+              "mathinik_bgm_volume",
+              this.bgmVolume.toString(),
+            );
+            localStorage.setItem(
+              "mathinik_volume_bgm",
+              this.bgmVolume.toString(),
+            );
+          } catch (err) {}
         }
 
         if (this.sfx && typeof this.sfx.setBgmMuted === "function") {
@@ -424,16 +710,23 @@ class SettingsManager {
       slider.addEventListener("input", (e) => {
         const val = parseInt(e.target.value, 10);
         this.sfxVolume = val;
-        localStorage.setItem("mathinik_sfx_volume", val.toString());
+        try {
+          localStorage.setItem("mathinik_sfx_volume", val.toString());
+          localStorage.setItem("mathinik_volume_sfx", val.toString());
+        } catch (err) {}
 
         if (val > 0) {
           this.sfxMuted = false;
           this.preMuteSfx = val;
-          localStorage.setItem("mathinik_sfx_muted", "false");
-          localStorage.setItem("mathinik_sfx_premute", val.toString());
+          try {
+            localStorage.setItem("mathinik_sfx_muted", "false");
+            localStorage.setItem("mathinik_sfx_premute", val.toString());
+          } catch (err) {}
         } else {
           this.sfxMuted = true;
-          localStorage.setItem("mathinik_sfx_muted", "true");
+          try {
+            localStorage.setItem("mathinik_sfx_muted", "true");
+          } catch (err) {}
         }
 
         if (this.sfx && typeof this.sfx.setSfxVolume === "function") {
@@ -454,22 +747,32 @@ class SettingsManager {
     this.sfxMuteBtns.forEach((btn) => {
       btn.addEventListener("click", () => {
         this.sfxMuted = !this.sfxMuted;
-        localStorage.setItem("mathinik_sfx_muted", this.sfxMuted.toString());
+        try {
+          localStorage.setItem("mathinik_sfx_muted", this.sfxMuted.toString());
+        } catch (err) {}
 
         if (this.sfxMuted) {
           if (this.sfxVolume > 0) {
             this.preMuteSfx = this.sfxVolume;
-            localStorage.setItem(
-              "mathinik_sfx_premute",
-              this.preMuteSfx.toString(),
-            );
+            try {
+              localStorage.setItem(
+                "mathinik_sfx_premute",
+                this.preMuteSfx.toString(),
+              );
+            } catch (err) {}
           }
         } else {
           this.sfxVolume = this.preMuteSfx > 0 ? this.preMuteSfx : 80;
-          localStorage.setItem(
-            "mathinik_sfx_volume",
-            this.sfxVolume.toString(),
-          );
+          try {
+            localStorage.setItem(
+              "mathinik_sfx_volume",
+              this.sfxVolume.toString(),
+            );
+            localStorage.setItem(
+              "mathinik_volume_sfx",
+              this.sfxVolume.toString(),
+            );
+          } catch (err) {}
         }
 
         if (this.sfx && typeof this.sfx.setSfxMuted === "function") {
@@ -487,7 +790,10 @@ class SettingsManager {
     this.vignetteBtns.forEach((btn) => {
       btn.addEventListener("click", () => {
         this.vignette = this.vignette === "on" ? "off" : "on";
-        localStorage.setItem("mathinik_vignette", this.vignette);
+        try {
+          localStorage.setItem("mathinik_vignette", this.vignette);
+        } catch (err) {}
+        this.evaluateGraphicsPreset();
         this.applyBodyClasses();
         this.syncDom();
         if (
@@ -504,10 +810,14 @@ class SettingsManager {
 
     this.pacingCards.forEach((card) => {
       card.addEventListener("click", () => {
-        const chosen = card.getAttribute("data-value");
+        let chosen = card.getAttribute("data-value");
+        if (chosen === "full") chosen = "normal";
         if (chosen) {
           this.animPacing = chosen;
-          localStorage.setItem("mathinik_anim_pacing", chosen);
+          try {
+            localStorage.setItem("mathinik_pacing", chosen);
+            localStorage.setItem("mathinik_anim_pacing", chosen);
+          } catch (err) {}
           this.applyBodyClasses();
           this.syncDom();
           if (
@@ -528,7 +838,10 @@ class SettingsManager {
         const chosen = card.getAttribute("data-value");
         if (chosen) {
           this.vfxQuality = chosen;
-          localStorage.setItem("mathinik_vfx", chosen);
+          try {
+            localStorage.setItem("mathinik_vfx", chosen);
+          } catch (err) {}
+          this.evaluateGraphicsPreset();
           this.applyBodyClasses();
           this.syncDom();
           if (
@@ -549,7 +862,10 @@ class SettingsManager {
         const chosen = card.getAttribute("data-value");
         if (chosen) {
           this.screenShake = chosen;
-          localStorage.setItem("mathinik_shake", chosen);
+          try {
+            localStorage.setItem("mathinik_shake", chosen);
+          } catch (err) {}
+          this.evaluateGraphicsPreset();
           this.applyBodyClasses();
           this.syncDom();
           if (
@@ -567,6 +883,8 @@ class SettingsManager {
   }
 
   syncDom() {
+    this.syncTabs();
+
     this.masterSliders.forEach((slider) => {
       slider.value = (this.masterMuted ? 0 : this.masterVolume).toString();
     });
@@ -618,10 +936,37 @@ class SettingsManager {
     this.vignetteBtns.forEach((btn) => {
       btn.textContent =
         this.vignette === "on" ? "VIGNETTE: ON" : "VIGNETTE: OFF";
+      if (this.vignette === "on") {
+        btn.classList.add("active");
+      } else {
+        btn.classList.remove("active");
+      }
+    });
+
+    this.particleBtns.forEach((btn) => {
+      btn.textContent =
+        this.particles === "on" ? "PARTICLES: ON" : "PARTICLES: OFF";
+      if (this.particles === "on") {
+        btn.classList.add("active");
+      } else {
+        btn.classList.remove("active");
+      }
+    });
+
+    this.presetCards.forEach((card) => {
+      if (card.getAttribute("data-preset") === this.graphicsPreset) {
+        card.classList.add("active");
+      } else {
+        card.classList.remove("active");
+      }
     });
 
     this.pacingCards.forEach((card) => {
-      if (card.getAttribute("data-value") === this.animPacing) {
+      const val = card.getAttribute("data-value");
+      if (
+        val === this.animPacing ||
+        (val === "full" && this.animPacing === "normal")
+      ) {
         card.classList.add("active");
       } else {
         card.classList.remove("active");

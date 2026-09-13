@@ -72,7 +72,7 @@ class CombatEngine {
     this.onAutoSolve = options.onAutoSolve || (() => {});
     this.onStatusTick = options.onStatusTick || (() => {});
     this.isEndlessMode = false;
-    this.animationPacing = options.animationPacing || "full";
+    this.animationPacing = options.animationPacing || "normal";
     this.timelineTurnCount = options.timelineTurnCount || 8;
     this.playerActionCount = 0;
     this.enemyActionCount = 0;
@@ -97,7 +97,7 @@ class CombatEngine {
   }
 
   setAnimationPacing(pacing) {
-    if (["full", "reduced", "off"].includes(pacing)) {
+    if (["normal", "reduced", "off"].includes(pacing)) {
       this.animationPacing = pacing;
     }
   }
@@ -394,7 +394,7 @@ class CombatEngine {
 
     this.notifyState();
 
-    const pacing = this.animationPacing || "full";
+    const pacing = this.animationPacing || "normal";
     if (this.player.currentAv <= this.enemy.currentAv) {
       if (this.isSync || pacing === "off") {
         this.startPlayerTurn();
@@ -451,7 +451,7 @@ class CombatEngine {
       if (this.isSync) {
         this.startTurnCountdown();
       } else {
-        const pacing = this.animationPacing || "full";
+        const pacing = this.animationPacing || "normal";
         let twMs = 700;
         if (pacing === "reduced") twMs = 200;
         else if (pacing === "off") twMs = 0;
@@ -1365,7 +1365,7 @@ class CombatEngine {
     } else if (isLateSolve) {
       impactDelay = 750;
     }
-    const pacing = this.animationPacing || "full";
+    const pacing = this.animationPacing || "normal";
     if (pacing === "reduced") {
       impactDelay = Math.round(impactDelay * 0.5);
     } else if (pacing === "off" || this.isSync) {
@@ -1523,9 +1523,9 @@ class CombatEngine {
       const baseInterval = this.calculateBaseAv(this.player.spd);
       this.player.currentAv += baseInterval;
       this.playerActionCount++;
-      const pacing = this.animationPacing || "full";
+      const pacing = this.animationPacing || "normal";
       const postTurnDelay =
-        pacing === "off" ? 0 : pacing === "reduced" ? 200 : 500;
+        pacing === "off" ? 0 : pacing === "reduced" ? 250 : 500;
       if (this.isSync || postTurnDelay === 0) {
         this.finishPlayerTurn();
       } else {
@@ -1606,9 +1606,9 @@ class CombatEngine {
     this.player.currentAv += baseInterval;
     this.playerActionCount++;
 
-    const pacing = this.animationPacing || "full";
+    const pacing = this.animationPacing || "normal";
     const postTurnDelay =
-      pacing === "off" ? 0 : pacing === "reduced" ? 200 : 500;
+      pacing === "off" ? 0 : pacing === "reduced" ? 250 : 500;
 
     if (this.isSync || postTurnDelay === 0) {
       this.finishPlayerTurn();
@@ -1683,9 +1683,9 @@ class CombatEngine {
       const baseInterval = this.calculateBaseAv(this.player.spd);
       this.player.currentAv += baseInterval;
       this.playerActionCount++;
-      const pacing = this.animationPacing || "full";
+      const pacing = this.animationPacing || "normal";
       const postTurnDelay =
-        pacing === "off" ? 0 : pacing === "reduced" ? 200 : 500;
+        pacing === "off" ? 0 : pacing === "reduced" ? 250 : 500;
       if (this.isSync || postTurnDelay === 0) {
         this.finishPlayerTurn();
       } else {
@@ -1750,9 +1750,9 @@ class CombatEngine {
     this.player.currentAv += baseInterval;
     this.playerActionCount++;
 
-    const pacing = this.animationPacing || "full";
+    const pacing = this.animationPacing || "normal";
     const postTurnDelay =
-      pacing === "off" ? 0 : pacing === "reduced" ? 200 : 500;
+      pacing === "off" ? 0 : pacing === "reduced" ? 250 : 500;
 
     if (this.isSync || postTurnDelay === 0) {
       this.finishPlayerTurn();
@@ -1836,7 +1836,7 @@ class CombatEngine {
 
       const spell = this.generateEnemyEquationSpell();
 
-      const pacing = this.animationPacing || "full";
+      const pacing = this.animationPacing || "normal";
       let enemySpeechMs = 1500;
       let spellFlightMs = 450;
       if (pacing === "reduced") {
@@ -2541,7 +2541,7 @@ class CombatEngine {
     } else {
       enemyImpactDelay = isMeleeIntent ? 450 : 450;
     }
-    const pacingVal = this.animationPacing || "full";
+    const pacingVal = this.animationPacing || "normal";
     if (pacingVal === "reduced") {
       enemyImpactDelay = Math.round(enemyImpactDelay * 0.5);
     } else if (pacingVal === "off" || this.isSync) {
@@ -2685,6 +2685,26 @@ class CombatEngine {
     if (diff > 0) {
       this.onDamageText(`+${diff}`, false, "player", "HEAL");
     }
+  }
+
+  calculateRoundClearHeal() {
+    if (this.hasPerk("legendary_all_nighter")) return 0;
+    if (this.round === 30) {
+      return this.player.maxHp;
+    }
+    const missingHp = Math.max(0, this.player.maxHp - this.player.hp);
+    if (missingHp <= 0) return 0;
+    if (
+      this.round === 10 ||
+      this.round === 20 ||
+      (this.enemy && this.enemy.isBoss)
+    ) {
+      return Math.round(missingHp * 0.85);
+    }
+    if (this.enemy && this.enemy.isMiniBoss) {
+      return Math.round(missingHp * 0.6);
+    }
+    return Math.round(missingHp * 0.25);
   }
 
   applyActionAdvance(target, percent) {
@@ -3090,8 +3110,8 @@ class CombatEngine {
     });
 
     if (this.player.hasManualSetOverrides) {
-      this.player.activeSetFamilies = this.player.activeSetFamilies.filter((k) =>
-        eligibleSetKeys.includes(k),
+      this.player.activeSetFamilies = this.player.activeSetFamilies.filter(
+        (k) => eligibleSetKeys.includes(k),
       );
       if (
         changedSetKey &&
@@ -3244,7 +3264,7 @@ class CombatEngine {
       defeatQuote = "My calculation... was flawed... *collapses*";
     }
 
-    const pacing = this.animationPacing || "full";
+    const pacing = this.animationPacing || "normal";
     let animMs = 1200;
     let pauseMs = 1000;
     if (pacing === "reduced") {
@@ -3272,9 +3292,19 @@ class CombatEngine {
           "All-Nighter Marathon: Health persistence active (+50% DMG, +25 SPD).",
         );
       } else {
-        this.player.hp = this.player.maxHp;
-        this.log("Round cleared: Health fully restored to maximum!");
-        this.onDamageText("+FULL HP", false, "player");
+        const healAmt = this.calculateRoundClearHeal();
+        if (healAmt > 0) {
+          const prevHp = this.player.hp;
+          this.healPlayer(healAmt);
+          const restored = this.player.hp - prevHp;
+          if (restored > 0) {
+            this.log(`Round cleared: Restored ${restored} HP.`);
+          } else {
+            this.log("Round cleared: Health already at maximum.");
+          }
+        } else {
+          this.log("Round cleared: Health already at maximum.");
+        }
       }
 
       const isEndless = this.isEndlessMode || this.round > 20;
@@ -3384,10 +3414,6 @@ class CombatEngine {
       this.tier = "EASY";
     }
 
-    if (!this.hasPerk("legendary_all_nighter")) {
-      this.player.hp = this.player.maxHp;
-    }
-
     if (!this.player.hasManualSetOverrides) {
       this.syncSetFamilyActivations();
     }
@@ -3493,7 +3519,7 @@ class CombatEngine {
       enemyVictoryQuote = "Class dismissed! Better luck next semester!";
     }
 
-    const pacing = this.animationPacing || "full";
+    const pacing = this.animationPacing || "normal";
     let animMs = 1200;
     let pauseMs = 1000;
     if (pacing === "reduced") {

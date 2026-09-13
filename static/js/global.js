@@ -28,7 +28,7 @@ document.addEventListener("DOMContentLoaded", () => {
     isSync: false,
     animationPacing: window.settingsManager
       ? window.settingsManager.animPacing
-      : "full",
+      : "normal",
     onStateChange: handleEngineStateChange,
     onCombatLog: addCombatLogEntry,
     onDamageText: spawnDamageNumber,
@@ -872,7 +872,8 @@ document.addEventListener("DOMContentLoaded", () => {
     if (
       document.body.classList.contains("vfx-off") ||
       document.body.classList.contains("anim-off") ||
-      document.body.classList.contains("particles-off")
+      document.body.classList.contains("particles-off") ||
+      document.body.classList.contains("perf-low")
     ) {
       return;
     }
@@ -947,7 +948,7 @@ document.addEventListener("DOMContentLoaded", () => {
       );
       void enemySlot.offsetWidth;
       enemySlot.classList.add("fighter-defeat-collapse", "enemy-collapse");
-      const pacing = combatEngine.animationPacing || "full";
+      const pacing = combatEngine.animationPacing || "normal";
       if (
         pacing !== "off" &&
         !document.body.classList.contains("vfx-off") &&
@@ -994,7 +995,7 @@ document.addEventListener("DOMContentLoaded", () => {
       );
       void playerSlot.offsetWidth;
       playerSlot.classList.add("fighter-defeat-collapse", "player-collapse");
-      const pacing = combatEngine.animationPacing || "full";
+      const pacing = combatEngine.animationPacing || "normal";
       if (
         pacing !== "off" &&
         !document.body.classList.contains("vfx-off") &&
@@ -1223,8 +1224,15 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function spawnSparkParticles(parentEl, count, major, isCrit) {
-    if (!parentEl || document.body.classList.contains("vfx-off")) return;
-    const pacing = combatEngine.animationPacing || "full";
+    if (
+      !parentEl ||
+      document.body.classList.contains("vfx-off") ||
+      document.body.classList.contains("particles-off") ||
+      document.body.classList.contains("perf-low")
+    ) {
+      return;
+    }
+    const pacing = combatEngine.animationPacing || "normal";
     if (pacing === "off") return;
     const colors = {
       PHYS: ["#06b6d4", "#a855f7", "#ffffff", "#38bdf8"],
@@ -1380,7 +1388,7 @@ document.addEventListener("DOMContentLoaded", () => {
       dom.playerBubble.textContent = shout;
     }
 
-    const pacing = combatEngine.animationPacing || "full";
+    const pacing = combatEngine.animationPacing || "normal";
     const triggerImpactEffects = (isMeleeImpact = false) => {
       if (spellData.isCrit) {
         if (
@@ -1437,7 +1445,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         if (
           dom.container &&
-          pacing === "full" &&
+          pacing === "normal" &&
           !document.body.classList.contains("vfx-off")
         ) {
           dom.container.classList.add("violent-screen-rumble");
@@ -1638,7 +1646,7 @@ document.addEventListener("DOMContentLoaded", () => {
       setTimeout(() => poof.remove(), 600);
     }
 
-    const pacing = combatEngine.animationPacing || "full";
+    const pacing = combatEngine.animationPacing || "normal";
     if (!isMelee && !isCatastrophic && pacing !== "off" && dom.spellLane) {
       const proj = document.createElement("div");
       proj.className = "spell-projectile spell-player-fizzle";
@@ -1662,7 +1670,7 @@ document.addEventListener("DOMContentLoaded", () => {
       (spellData.assetKey.includes("jock") ||
         spellData.assetKey.includes("slacker"));
 
-    const pacing = combatEngine.animationPacing || "full";
+    const pacing = combatEngine.animationPacing || "normal";
 
     if (spellData.isBlunder) {
       const isBackfire = spellData.blunderType === "BACKFIRE";
@@ -1862,7 +1870,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
               }, 600);
             }
-            if (dom.container && pacing === "full") {
+            if (dom.container && pacing === "normal") {
               dom.container.classList.add("violent-screen-rumble");
               setTimeout(() => {
                 if (dom.container) {
@@ -1871,7 +1879,7 @@ document.addEventListener("DOMContentLoaded", () => {
               }, 400);
             }
           } else {
-            if (dom.container && pacing === "full") {
+            if (dom.container && pacing === "normal") {
               dom.container.classList.add("shake-effect");
               setTimeout(() => {
                 if (dom.container) {
@@ -2611,8 +2619,7 @@ document.addEventListener("DOMContentLoaded", () => {
           : {};
       const activeFamilies = player.activeSetFamilies || [];
       const maxActive =
-        combatEngine &&
-        (combatEngine.isEndlessMode || combatEngine.round > 20)
+        combatEngine && (combatEngine.isEndlessMode || combatEngine.round > 20)
           ? 6
           : 4;
 
@@ -2642,12 +2649,8 @@ document.addEventListener("DOMContentLoaded", () => {
           const aActive = activeFamilies.includes(a);
           const bActive = activeFamilies.includes(b);
           if (aActive !== bActive) return bActive ? 1 : -1;
-          const aWeight = combatEngine
-            ? combatEngine.getSetRarityWeight(a)
-            : 0;
-          const bWeight = combatEngine
-            ? combatEngine.getSetRarityWeight(b)
-            : 0;
+          const aWeight = combatEngine ? combatEngine.getSetRarityWeight(a) : 0;
+          const bWeight = combatEngine ? combatEngine.getSetRarityWeight(b) : 0;
           if (bWeight !== aWeight) return bWeight - aWeight;
           return a.localeCompare(b);
         });
@@ -2913,6 +2916,44 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  function triggerPlayerHealBurst() {
+    if (
+      document.body.classList.contains("vfx-off") ||
+      document.body.classList.contains("perf-low")
+    ) {
+      return;
+    }
+    const slot =
+      dom.playerAvatarSlot ||
+      (dom.playerFighterPod
+        ? dom.playerFighterPod.querySelector(".fighter-avatar-wrapper")
+        : null);
+    if (!slot) return;
+
+    const overlay = document.createElement("div");
+    overlay.className = "heal-burst-overlay";
+    overlay.innerHTML = `
+      <svg class="heal-burst-svg" viewBox="0 0 100 100" fill="none">
+        <path d="M42 15 H58 V42 H85 V58 H58 V85 H42 V58 H15 V42 H42 Z" fill="#10b981" fill-opacity="0.85"/>
+        <circle cx="25" cy="25" r="4" fill="#6ee7b7"/>
+        <circle cx="75" cy="25" r="3" fill="#6ee7b7"/>
+        <circle cx="20" cy="75" r="3" fill="#a7f3d0"/>
+        <circle cx="80" cy="75" r="4" fill="#a7f3d0"/>
+        <path d="M50 5 L52 20 L50 35 L48 20 Z" fill="#34d399"/>
+        <path d="M95 50 L80 52 L65 50 L80 48 Z" fill="#34d399"/>
+        <path d="M50 95 L48 80 L50 65 L52 80 Z" fill="#34d399"/>
+        <path d="M5 50 L20 48 L35 50 L20 52 Z" fill="#34d399"/>
+      </svg>
+    `;
+    slot.appendChild(overlay);
+
+    const pacing = (combatEngine && combatEngine.animationPacing) || "normal";
+    const duration = pacing === "reduced" ? 300 : 550;
+    setTimeout(() => {
+      overlay.remove();
+    }, duration);
+  }
+
   function spawnDamageNumber(val, isCrit, targetSide, type, delay = 0) {
     if (delay && delay > 0) {
       setTimeout(() => {
@@ -2929,6 +2970,9 @@ document.addEventListener("DOMContentLoaded", () => {
       floatEl.classList.add("heal");
       floatEl.textContent = String(val).startsWith("+") ? val : `+${val}`;
       triggerScreenAura("glow-green");
+      if (targetSide === "player") {
+        triggerPlayerHealBurst();
+      }
     } else if (val === "MISS" || val === "TIMEOUT") {
       floatEl.classList.add("miss");
       floatEl.textContent = val;
