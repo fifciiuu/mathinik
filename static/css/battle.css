@@ -349,12 +349,13 @@ body:has(#battleContainer) {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  max-width: 105px;
+  min-width: 0;
+  max-width: clamp(120px, 14vw, 160px);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   cursor: help;
-  animation: statusBadgePop 0.2s 1 forwards;
+  animation: statusBadgePop 0.2s cubic-bezier(0.16, 1, 0.3, 1) 1 forwards !important;
 }
 
 .hp-bar-outer {
@@ -732,14 +733,18 @@ body:has(#battleContainer) {
   font-weight: 600;
 }
 
-.combat-log-container {
+.combat-log-container,
+.combat-feed-container,
+#combatFeed {
   padding: 4px 12px;
-  height: clamp(90px, 14vh, 115px);
+  height: 58px;
+  max-height: 58px;
+  line-height: 24px;
   overflow-y: auto;
   display: flex;
   flex-direction: column-reverse;
-  gap: 3px;
-  font-size: 12.5px;
+  gap: 2px;
+  font-size: 11.5px;
   font-family: var(--font-mono);
 }
 
@@ -747,7 +752,12 @@ body:has(#battleContainer) {
   display: flex;
   align-items: baseline;
   gap: 8px;
-  line-height: 1.6;
+  height: 24px;
+  max-height: 24px;
+  line-height: 24px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   color: var(--text-muted);
   transition: all 0.15s ease;
 }
@@ -859,8 +869,20 @@ body:has(#battleContainer) {
   text-shadow: 0 0 10px rgba(250, 204, 21, 0.8);
 }
 
-.floating-dmg-text.normal {
-  color: #ffffff;
+.floating-dmg-text.normal,
+.floating-dmg-text.dmg-physical {
+  color: var(--dmg-physical);
+  text-shadow: 0 0 6px rgba(148, 163, 184, 0.4);
+}
+
+.floating-dmg-text.dmg-magic {
+  color: var(--dmg-magic);
+  text-shadow: 0 0 10px rgba(56, 189, 248, 0.7);
+}
+
+.floating-dmg-text.dmg-true {
+  color: var(--dmg-true);
+  text-shadow: 0 0 12px rgba(232, 121, 249, 0.85);
 }
 
 .floating-dmg-text.miss {
@@ -871,26 +893,30 @@ body:has(#battleContainer) {
   color: var(--accent-cyan);
 }
 
-.floating-dmg-text.heal {
-  color: #10b981;
+.floating-dmg-text.heal,
+.floating-dmg-text.dmg-heal {
+  color: var(--dmg-heal);
   font-size: 26px;
-  text-shadow: 0 0 12px rgba(16, 185, 129, 0.85);
+  text-shadow: 0 0 12px rgba(52, 211, 153, 0.85);
 }
 
-.floating-dmg-text.dot-burn {
-  color: #fb923c;
+.floating-dmg-text.dot-burn,
+.floating-dmg-text.dmg-burn {
+  color: var(--dmg-dot-burn);
   font-size: 18px;
   text-shadow: 0 0 10px rgba(251, 146, 60, 0.85);
 }
 
-.floating-dmg-text.dot-bleed {
-  color: #f43f5e;
+.floating-dmg-text.dot-bleed,
+.floating-dmg-text.dmg-bleed {
+  color: var(--dmg-dot-bleed);
   font-size: 18px;
   text-shadow: 0 0 10px rgba(244, 63, 94, 0.85);
 }
 
-.floating-dmg-text.dot-poison {
-  color: #a3e635;
+.floating-dmg-text.dot-poison,
+.floating-dmg-text.dmg-poison {
+  color: var(--dmg-dot-poison);
   font-size: 18px;
   text-shadow: 0 0 10px rgba(163, 230, 53, 0.85);
 }
@@ -905,7 +931,8 @@ body:has(#battleContainer) {
   border: 1px solid rgba(148, 163, 184, 0.25);
   cursor: default;
   position: relative;
-  animation: statusBadgePop 0.2s 1 forwards;
+  animation: statusBadgePop 0.2s cubic-bezier(0.16, 1, 0.3, 1) 1 forwards !important;
+  transform: scale(1) !important;
 }
 
 .status-effect-badge .status-icon-slot {
@@ -1172,8 +1199,8 @@ body:has(#battleContainer) {
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
-  min-height: clamp(340px, 45vh, 400px);
-  height: clamp(340px, 45vh, 400px);
+  min-height: clamp(395px, 51vh, 460px);
+  height: clamp(395px, 51vh, 460px);
   position: relative;
   overflow: hidden;
   contain: paint;
@@ -5269,22 +5296,18 @@ body.vfx-off .screen-shake {
 
 @keyframes comboFireAura {
   0% {
-    transform: scale(1);
     filter: drop-shadow(0 0 4px #f59e0b);
   }
   100% {
-    transform: scale(1.14);
     filter: drop-shadow(0 0 14px #ef4444);
   }
 }
 
 @keyframes comboSuperFireAura {
   0% {
-    transform: scale(1.08) rotate(-2deg);
     filter: drop-shadow(0 0 8px #ef4444);
   }
   100% {
-    transform: scale(1.22) rotate(2deg);
     filter: drop-shadow(0 0 22px #facc15);
   }
 }
@@ -6488,4 +6511,379 @@ body.perf-low .stage-impact-flash {
 body.perf-low .crit-shockwave-ring {
   box-shadow: none !important;
   border-width: 1.5px !important;
+}
+
+.character-evade-duck {
+  animation: evadeDuck 0.4s cubic-bezier(0.18, 0.9, 0.32, 1) forwards !important;
+}
+
+@keyframes evadeDuck {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+  35% {
+    transform: translateY(14px) scale(0.96, 0.88);
+  }
+  70% {
+    transform: translateY(6px) scale(0.98, 0.94);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+.character-evade-sway {
+  animation: evadeSway 0.42s cubic-bezier(0.18, 0.9, 0.32, 1) forwards !important;
+}
+
+@keyframes evadeSway {
+  0% {
+    transform: translateX(0) rotate(0deg);
+  }
+  35% {
+    transform: translateX(-16px) rotate(-6deg);
+  }
+  70% {
+    transform: translateX(-6px) rotate(-2deg);
+  }
+  100% {
+    transform: translateX(0) rotate(0deg);
+  }
+}
+
+.character-evade-hop {
+  animation: evadeHop 0.4s cubic-bezier(0.18, 0.9, 0.32, 1) forwards !important;
+}
+
+@keyframes evadeHop {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+  40% {
+    transform: translateY(-18px) scale(1.04, 0.94);
+  }
+  75% {
+    transform: translateY(-4px) scale(0.98, 1.02);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+.player-spike-backfire {
+  animation: spikeBackfireKnockback 0.65s cubic-bezier(0.2, 0.85, 0.3, 1) forwards !important;
+}
+
+@keyframes spikeBackfireKnockback {
+  0% {
+    transform: translateX(0) rotate(0deg) scale(1);
+  }
+  15% {
+    transform: translateX(-28px) rotate(-8deg) scale(0.92);
+  }
+  45% {
+    transform: translateX(-16px) rotate(-4deg) scale(0.96);
+  }
+  75% {
+    transform: translateX(-4px) rotate(-1deg) scale(0.99);
+  }
+  100% {
+    transform: translateX(0) rotate(0deg) scale(1);
+  }
+}
+
+.weapon-swapping {
+  animation: handTossCatch 0.22s ease-in-out forwards;
+}
+
+.weapon-swapping .weapon-container {
+  animation: weaponFlip25D 0.22s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes handTossCatch {
+  0% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+@keyframes weaponFlip25D {
+  0% {
+    transform: rotateY(0deg) scale(1);
+  }
+  50% {
+    transform: rotateY(180deg) scale(1.18);
+  }
+  100% {
+    transform: rotateY(360deg) scale(1);
+  }
+}
+
+.fighter-avatar-wrapper.is-boss {
+  transform: scale(1.3);
+  transform-origin: bottom center;
+}
+
+.fighter-avatar-wrapper.is-boss .strike-impact-flash,
+.fighter-avatar-wrapper.is-boss .melee-strike-fx {
+  transform: scale(0.85);
+}
+
+.spike-impact-frame-flash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 85;
+  background: #ffffff;
+  opacity: 0;
+}
+
+.spike-impact-frame-flash.active {
+  animation: impactFrameFlash 0.12s steps(2, start) forwards;
+}
+
+@keyframes impactFrameFlash {
+  0% {
+    opacity: 0.85;
+    filter: invert(1);
+  }
+  50% {
+    opacity: 0.4;
+    filter: invert(0);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.boss-encounter-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 95;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s ease, visibility 0.25s ease;
+}
+
+.boss-encounter-overlay.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.boss-encounter-bar {
+  width: 100%;
+  height: 0;
+  background: #020617;
+  transition: height 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.boss-encounter-overlay.active .boss-encounter-bar {
+  height: 38px;
+}
+
+.boss-encounter-strip {
+  margin: auto 0;
+  width: 100%;
+  padding: 14px 20px;
+  background: linear-gradient(
+    90deg,
+    rgba(2, 6, 23, 0) 0%,
+    rgba(2, 6, 23, 0.94) 15%,
+    rgba(2, 6, 23, 0.94) 85%,
+    rgba(2, 6, 23, 0) 100%
+  );
+  border-top: 1px solid rgba(239, 68, 68, 0.4);
+  border-bottom: 1px solid rgba(239, 68, 68, 0.4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  position: relative;
+  overflow: hidden;
+}
+
+.boss-encounter-strip::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(255, 255, 255, 0.03) 0px,
+    rgba(255, 255, 255, 0.03) 1px,
+    transparent 1px,
+    transparent 2px
+  );
+  pointer-events: none;
+}
+
+.encounter-stamp-badge {
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 4px;
+  padding: 3px 12px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  border: 2px solid #ef4444;
+  color: #f87171;
+  background: rgba(239, 68, 68, 0.15);
+  box-shadow: 0 0 12px rgba(239, 68, 68, 0.4);
+  transform: scale(1);
+}
+
+.boss-encounter-overlay.active .encounter-stamp-badge {
+  animation: stampSlam 0.32s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+}
+
+@keyframes stampSlam {
+  0% {
+    transform: scale(2.2);
+    opacity: 0;
+    filter: blur(4px);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+.encounter-stamp-badge.tier-mini {
+  border-color: #f59e0b;
+  color: #fbbf24;
+  background: rgba(245, 158, 11, 0.15);
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.4);
+}
+
+.encounter-stamp-badge.tier-boss {
+  border-color: #ef4444;
+  color: #f87171;
+  background: rgba(239, 68, 68, 0.15);
+  box-shadow: 0 0 16px rgba(239, 68, 68, 0.6);
+}
+
+.encounter-stamp-badge.tier-pinnacle {
+  border-color: #c084fc;
+  color: #e879f9;
+  background: rgba(192, 132, 252, 0.2);
+  box-shadow: 0 0 20px rgba(192, 132, 252, 0.8);
+}
+
+.encounter-boss-name {
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  color: #ffffff;
+  text-shadow: 0 0 12px rgba(255, 255, 255, 0.6);
+  text-transform: uppercase;
+}
+
+.encounter-boss-moniker {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.intent-timer-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(239, 68, 68, 0.25);
+  border: 1px solid rgba(239, 68, 68, 0.6);
+  color: #fca5a5;
+  font-size: 8.5px;
+  font-weight: 800;
+  border-radius: 3px;
+  padding: 0.5px 3.5px;
+  margin-left: 3px;
+}
+
+.combatant-intent.intent-buff,
+.intel-intent-pill.intent-buff {
+  background: #064e3b;
+  border-color: #10b981;
+  color: #a7f3d0;
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.35);
+}
+
+.combatant-intent.intent-standard,
+.intel-intent-pill.intent-standard {
+  background: #1e293b;
+  border-color: var(--accent-cyan);
+  color: #e0f2fe;
+}
+
+.combatant-intent.intent-special,
+.intel-intent-pill.intent-special {
+  background: #3b0764;
+  border-color: #a855f7;
+  color: #f3e8ff;
+  box-shadow: 0 0 10px rgba(168, 85, 247, 0.45);
+}
+
+.combatant-intent.intent-ultimate,
+.intel-intent-pill.intent-ultimate {
+  background: #450a0a;
+  border-color: #ef4444;
+  color: #fee2e2;
+  box-shadow: 0 0 14px rgba(239, 68, 68, 0.7);
+  animation: ultimateIntentPulse 1.2s infinite ease-in-out;
+}
+
+@keyframes ultimateIntentPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 8px rgba(239, 68, 68, 0.5);
+    border-color: #ef4444;
+  }
+  50% {
+    box-shadow: 0 0 18px rgba(239, 68, 68, 0.95);
+    border-color: #fca5a5;
+  }
+}
+
+body.anim-off .character-evade-duck,
+body.anim-off .character-evade-sway,
+body.anim-off .character-evade-hop,
+body.anim-off .player-spike-backfire,
+body.anim-off .weapon-swapping,
+body.anim-off .weapon-swapping .weapon-container,
+body.anim-off .boss-encounter-overlay.active .encounter-stamp-badge,
+body.anim-off .spike-impact-frame-flash.active {
+  animation: none !important;
+}
+
+body.anim-reduced .character-evade-duck,
+body.anim-reduced .character-evade-sway,
+body.anim-reduced .character-evade-hop {
+  animation-duration: 0.2s !important;
+}
+
+body.anim-reduced .player-spike-backfire {
+  animation-duration: 0.3s !important;
+}
+
+body.anim-reduced .boss-encounter-overlay.active .encounter-stamp-badge {
+  animation-duration: 0.15s !important;
+}
+
+body.vfx-off .spike-impact-frame-flash,
+body.perf-low .spike-impact-frame-flash {
+  display: none !important;
+}
+
+body.shake-off .boss-encounter-strip,
+body.shake-off .boss-encounter-overlay {
+  filter: none !important;
 }

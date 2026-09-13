@@ -1,0 +1,33 @@
+import re
+import sys
+
+files = [
+    "static/js/render/geometry_factory.js",
+    "static/js/audio/sfx_synth.js",
+    "static/js/data/enemy_dialogue_catalog.js",
+    "templates/battle.html",
+    "static/css/global.css",
+    "static/css/battle.css",
+    "static/js/combat_engine.js",
+    "static/js/global.js",
+]
+
+total_comments = 0
+for f in files:
+    content = open(f, encoding="utf-8").read()
+    if f.endswith(".html"):
+        comments = re.findall(r"<!--[\s\S]*?-->|//.*|/\*[\s\S]*?\*/", content)
+    else:
+        comments = re.findall(r"//.*|/\*[\s\S]*?\*/", content)
+    total_comments += len(comments)
+    print(f"{f}: {len(comments)} comments")
+    if len(comments) > 0:
+        for c in comments[:5]:
+            print(f"  Found comment: {c[:80]}")
+
+if total_comments == 0:
+    print("\nSUCCESS: All files strictly contain 0 comments.")
+    sys.exit(0)
+else:
+    print(f"\nFAILURE: Found {total_comments} comments.")
+    sys.exit(1)

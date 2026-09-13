@@ -814,6 +814,33 @@ class SfxSynth {
     });
   }
 
+  playShieldBreak() {
+    if (this.masterMuted || this.sfxMuted) return;
+    this.ensureReady();
+    if (!this.ctx) return;
+
+    const t = this.ctx.currentTime;
+    const freqs = [1400, 1050, 720, 310];
+    freqs.forEach((freq, idx) => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      const noteTime = t + idx * 0.025;
+
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(freq, noteTime);
+      osc.frequency.exponentialRampToValueAtTime(freq * 0.4, noteTime + 0.15);
+
+      gain.gain.setValueAtTime(0.18, noteTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, noteTime + 0.15);
+
+      osc.connect(gain);
+      gain.connect(this.sfxGain);
+
+      osc.start(noteTime);
+      osc.stop(noteTime + 0.15);
+    });
+  }
+
   playButtonHover() {
     if (this.masterMuted || this.sfxMuted) return;
     this.ensureReady();
@@ -834,6 +861,52 @@ class SfxSynth {
 
     osc.start(t);
     osc.stop(t + 0.012);
+  }
+
+  playEncounterStinger() {
+    if (this.masterMuted || this.sfxMuted) return;
+    this.ensureReady();
+    if (!this.ctx) return;
+
+    const t = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(90, t);
+    osc.frequency.exponentialRampToValueAtTime(35, t + 0.8);
+
+    gain.gain.setValueAtTime(0.35, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.8);
+
+    osc.connect(gain);
+    gain.connect(this.sfxGain);
+
+    osc.start(t);
+    osc.stop(t + 0.8);
+  }
+
+  playTrickClick() {
+    if (this.masterMuted || this.sfxMuted) return;
+    this.ensureReady();
+    if (!this.ctx) return;
+
+    const t = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(1800, t);
+    osc.frequency.exponentialRampToValueAtTime(800, t + 0.035);
+
+    gain.gain.setValueAtTime(0.12, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.035);
+
+    osc.connect(gain);
+    gain.connect(this.sfxGain);
+
+    osc.start(t);
+    osc.stop(t + 0.035);
   }
 
   scheduleCalmBgmStep(step, targetTime) {

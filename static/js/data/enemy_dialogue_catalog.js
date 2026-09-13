@@ -1,5 +1,12 @@
 const ENEMY_DIALOGUE_CATALOG = {
   generic: {
+    intro: [
+      "A rogue mathematical construct emerges from the mist!",
+      "Sharpen your pencil. A duel of formulas begins!",
+      "Prepare your proofs! Combatant engaging!",
+      "A challenger appears to test your arithmetic mettle!",
+      "Equation locked. State your theorem and fight!"
+    ],
     solve: [
         "Calculated to perfection!",
         "The math checks out!",
@@ -143,6 +150,11 @@ const ENEMY_DIALOGUE_CATALOG = {
   },
   bosses: {
     boss_pythagoras: {
+      intro: [
+        "Welcome to Croton, seeker. All is Number, and your numbers are lacking.",
+        "Draw your hypotenuse if you dare! The sacred Tetractys shall judge you!",
+        "Harmony or discord—let us see if your geometry withstands my sacred proof!"
+      ],
       solve: [
           "By the sacred Tetractys! The theorem stands inviolate!",
           "3² + 4² = 5²! Perfect triangular harmony!",
@@ -200,6 +212,11 @@ const ENEMY_DIALOGUE_CATALOG = {
         ]
     },
     boss_newton: {
+      intro: [
+        "You step into the gravity well of Principia. Prepare for an equal and opposite reaction!",
+        "Fluxions in motion! Can your mortal calculus track the celestial mechanics?",
+        "An apple falls, an empire crumbles. Let us test your resistance to gravitational inevitability!"
+      ],
       solve: [
           "To every action there is equal and opposite reaction! Gravity rules!",
           "Fluxions resolved! The derivative cannot be escaped!",
@@ -257,6 +274,11 @@ const ENEMY_DIALOGUE_CATALOG = {
         ]
     },
     boss_gauss: {
+      intro: [
+        "Few, but ripe. I do not waste derivations on the unworthy.",
+        "The Prince of Mathematics stands before you. Can you survive the normal distribution?",
+        "From modular congruence to non-Euclidean curvature—your thesis ends here!"
+      ],
       solve: [
           "Few, but ripe! The prince of mathematics never miscalculates!",
           "The sum from 1 to 100 resolved in a single heartbeat!",
@@ -314,6 +336,11 @@ const ENEMY_DIALOGUE_CATALOG = {
         ]
     },
     boss_einstein: {
+      intro: [
+        "Spacetime curves under the density of this duel. Time is an illusion, but your defeat will be real.",
+        "Mass, energy, momentum—all relative, except the certainty of my field equations!",
+        "Gott würfelt nicht! Let us see how you navigate the event horizon!"
+      ],
       solve: [
           "Mass-energy equivalence holds! E equals mc squared!",
           "Time is merely a persistent illusion... your defeat is certain!",
@@ -371,6 +398,11 @@ const ENEMY_DIALOGUE_CATALOG = {
         ]
     },
     boss_babbage: {
+      intro: [
+        "The Difference Engine whirs to life! Punchcards calibrated for total calculation!",
+        "Steam, brass, and relentless logic! Step forward and face mechanical precision!",
+        "Crank the gears! The Analytical Engine shall grind your flawed theorems to dust!"
+      ],
       solve: [
           "The gears turn! Mechanical computation executed flawlessly!",
           "Punched card stream processed! Output verified on the printing cylinder!",
@@ -428,6 +460,11 @@ const ENEMY_DIALOGUE_CATALOG = {
         ]
     },
     boss_tesla: {
+      intro: [
+        "Resonance frequencies aligned! Three, six, nine—the universe unlocks its voltage!",
+        "Alternating current surges through the arena! Can your circuits endure thirty thousand volts?",
+        "Wardenclyffe Tower awakens! Feel the electrical pulse of the cosmos!"
+      ],
       solve: [
           "The radiant energy pulses! 300,000 Hertz of harmonic power!",
           "Alternating current courses through the air! Direct induction!",
@@ -485,6 +522,11 @@ const ENEMY_DIALOGUE_CATALOG = {
         ]
     },
     boss_lovelace: {
+      intro: [
+        "The engine weaves algebraic patterns just as the Jacquard loom weaves flowers.",
+        "Bernoulli numbers loaded in subroutine zero! Let the poetic science commence!",
+        "You stand before the first programmer! Execute your algorithms if you possess the courage!"
+      ],
       solve: [
           "The Analytical Engine weaves algebraic patterns like Jacquard looms!",
           "Bernoulli sequence iteration complete! The subroutine never fails!",
@@ -542,6 +584,11 @@ const ENEMY_DIALOGUE_CATALOG = {
         ]
     },
     boss_turing: {
+      intro: [
+        "Tape head positioned at cell zero. Beginning Universal Turing Machine routine.",
+        "Can a machine think? More importantly, can you compute fast enough to survive?",
+        "The Enigma rotor turns. Your decision problem has only one outcome: Halting."
+      ],
       solve: [
           "Machine state confirmed: q_halt reached with optimal tape output!",
           "Enigma broken! The substitution matrix yields to my deduction!",

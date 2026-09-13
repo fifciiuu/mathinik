@@ -47,6 +47,8 @@ document.addEventListener("DOMContentLoaded", () => {
     onGraduatePrompt: handleGraduatePrompt,
     onAutoSolve: handleAutoSolveEvent,
     onStatusTick: handleStatusTick,
+    onBossEncounter: handleBossEncounter,
+    onShieldBreak: handleShieldBreak,
   });
 
   const dom = {
@@ -141,6 +143,11 @@ document.addEventListener("DOMContentLoaded", () => {
       document.getElementById("enemyStatusList"),
     critShockwaveRing: document.getElementById("critShockwaveRing"),
     stageImpactFlash: document.getElementById("stageImpactFlash"),
+    spikeImpactFlash: document.getElementById("spikeImpactFlash"),
+    bossEncounterOverlay: document.getElementById("bossEncounterOverlay"),
+    encounterStampBadge: document.getElementById("encounterStampBadge"),
+    encounterBossName: document.getElementById("encounterBossName"),
+    encounterBossMoniker: document.getElementById("encounterBossMoniker"),
     spellStage: document.getElementById("spellStage"),
     turnTimerBar: document.getElementById("turnTimerBar"),
     problemPromptBox: document.getElementById("problemPromptBox"),
@@ -224,6 +231,9 @@ document.addEventListener("DOMContentLoaded", () => {
   let currentDraftCallback = null;
   let typewriterTimer = null;
   let isTypewriting = false;
+  let lastEvadeIndex = 0;
+  let lastPlayerAttackStyle = null;
+  let bossEncounterTimer = null;
 
   combatEngine.initPlayerMajor(config.major);
   initPlayerAvatar();
@@ -389,9 +399,26 @@ document.addEventListener("DOMContentLoaded", () => {
         enemy.assetKey,
         72,
       );
+      if (
+        enemy.isBoss ||
+        enemy.tier === "BOSS" ||
+        enemy.tier === "MINIBOSS" ||
+        enemy.isMiniBoss
+      ) {
+        dom.enemyAvatarSlot.classList.add("is-boss");
+      } else {
+        dom.enemyAvatarSlot.classList.remove("is-boss");
+      }
 
       if (enemy.currentIntent) {
-        dom.enemyIntentTag.textContent = `[!] ${enemy.currentIntent.label}`;
+        const intentMeta = getIntentVisualMeta(enemy.currentIntent);
+        dom.enemyIntentTag.className = `combatant-intent intent-${intentMeta.tier}`;
+        const turnsBadge =
+          enemy.currentIntent.turnsRemaining &&
+          enemy.currentIntent.turnsRemaining > 1
+            ? `<span class="intent-timer-badge">⏳ ${enemy.currentIntent.turnsRemaining}T</span>`
+            : "";
+        dom.enemyIntentTag.innerHTML = `<span>[!] ${escapeHtml(enemy.currentIntent.label)}</span>${turnsBadge}`;
         dom.enemyIntentTag.title = enemy.currentIntent.desc || "";
       }
       updateEnemyIntelTooltip(enemy);
@@ -1311,6 +1338,31 @@ document.addEventListener("DOMContentLoaded", () => {
       sfx.playSpellCast(spellData.major, spellData.isCrit);
     }
     const isMelee = Boolean(spellData.isMelee);
+    const currentAttackStyle = isMelee ? "MELEE" : "RANGED";
+    if (lastPlayerAttackStyle && lastPlayerAttackStyle !== currentAttackStyle) {
+      if (dom.playerAvatarSlot) {
+        dom.playerAvatarSlot.classList.add("weapon-swapping");
+        if (sfx && typeof sfx.playTrickClick === "function") {
+          sfx.playTrickClick();
+        }
+        setTimeout(() => {
+          if (dom.playerAvatarSlot) {
+            dom.playerAvatarSlot.classList.remove("weapon-swapping");
+          }
+        }, 220);
+      }
+    }
+    lastPlayerAttackStyle = currentAttackStyle;
+
+    if (spellData.isCrit && spellData.isSpike && dom.spikeImpactFlash) {
+      dom.spikeImpactFlash.classList.add("active");
+      setTimeout(() => {
+        if (dom.spikeImpactFlash) {
+          dom.spikeImpactFlash.classList.remove("active");
+        }
+      }, 120);
+    }
+
     if (dom.playerAvatarSlot) {
       if (isMelee) {
         if (dom.enemyAvatarSlot) {
@@ -1319,10 +1371,7 @@ document.addEventListener("DOMContentLoaded", () => {
           const reachDist = Math.max(
             180,
             Math.round(
-              eRect.left +
-                eRect.width / 2 -
-                (pRect.left + pRect.width / 2) -
-                70,
+              eRect.left - pRect.left - eRect.width * 0.5 + 25,
             ),
           );
           dom.playerAvatarSlot.style.setProperty(
@@ -1413,11 +1462,14 @@ document.addEventListener("DOMContentLoaded", () => {
             (dom.enemyFighterPod
               ? dom.enemyFighterPod.querySelector(".fighter-avatar-wrapper")
               : null);
+          const isBoss =
+            combatEngine && combatEngine.enemy && combatEngine.enemy.isBoss;
+          const vBias = isBoss ? 0.38 : 0.48;
           if (enemySlot && dom.hallwayDuelStage) {
             const stageRect = dom.hallwayDuelStage.getBoundingClientRect();
             const slotRect = enemySlot.getBoundingClientRect();
             const cx = slotRect.left + slotRect.width / 2 - stageRect.left;
-            const cy = slotRect.top + slotRect.height * 0.48 - stageRect.top;
+            const cy = slotRect.top + slotRect.height * vBias - stageRect.top;
             dom.critShockwaveRing.style.left = `${cx}px`;
             dom.critShockwaveRing.style.top = `${cy}px`;
           }
@@ -1581,7 +1633,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function handlePlayerBlunder(data) {
     const isCatastrophic =
-      data && (data.isDangerZone || data.reason === "TIMEOUT");
+      data && (data.isDangerZone || data.reason === "TIMEOUT" || data.isSpike);
 
     if (isCatastrophic) {
       if (sfx) sfx.playBackfire();
@@ -1627,8 +1679,17 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const isMelee = combatEngine.player && combatEngine.player.isMelee;
+    const isSpikeBackfire =
+      data && (data.isSpike || (data.selfDamage && data.selfDamage > 0));
     if (dom.playerAvatarSlot) {
-      if (isMelee && !isCatastrophic) {
+      if (isSpikeBackfire) {
+        dom.playerAvatarSlot.classList.add("player-spike-backfire");
+        setTimeout(() => {
+          if (dom.playerAvatarSlot) {
+            dom.playerAvatarSlot.classList.remove("player-spike-backfire");
+          }
+        }, 650);
+      } else if (isMelee && !isCatastrophic) {
         dom.playerAvatarSlot.classList.add("player-melee-whiff");
         setTimeout(() => {
           if (dom.playerAvatarSlot) {
@@ -1828,6 +1889,25 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       const triggerEnemyImpact = () => {
+        if (spellData.isDodged) {
+          const evadeAnims = [
+            "character-evade-duck",
+            "character-evade-sway",
+            "character-evade-hop",
+          ];
+          const evadeClass = evadeAnims[lastEvadeIndex % evadeAnims.length];
+          lastEvadeIndex++;
+          if (dom.playerAvatarSlot) {
+            dom.playerAvatarSlot.classList.add(evadeClass);
+            setTimeout(() => {
+              if (dom.playerAvatarSlot) {
+                dom.playerAvatarSlot.classList.remove(evadeClass);
+              }
+            }, 420);
+          }
+          return;
+        }
+
         const isBossOrMini =
           spellData.tier === "BOSS" ||
           spellData.tier === "MINIBOSS" ||
@@ -1981,6 +2061,157 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  const LEGIT_AFFLICTIONS = new Set([
+    "BURN",
+    "BLEED",
+    "POISON",
+    "SLOW",
+    "WEAK",
+    "VULNERABLE",
+    "SLEEP",
+    "STUN",
+    "SHIELD",
+    "HASTE",
+  ]);
+
+  function getIntentVisualMeta(intent) {
+    if (!intent) {
+      return { tier: "standard", color: "var(--accent-cyan)" };
+    }
+    const type = intent.type || "";
+    const isBuff =
+      type === "SHIELD" ||
+      type === "BUFF_ATK" ||
+      type === "HEAL" ||
+      type.startsWith("BUFF") ||
+      Boolean(intent.isBuff);
+    if (isBuff) {
+      return { tier: "buff", color: "var(--accent-emerald)" };
+    }
+
+    const isUltimate =
+      Boolean(intent.isUltimate) ||
+      intent.tier === "ULTIMATE" ||
+      (intent.turnsRemaining && intent.turnsRemaining > 1) ||
+      (intent.chargeTurns && intent.chargeTurns > 1) ||
+      Boolean(intent.isEnrage) ||
+      (typeof intent.value === "number" && intent.value >= 35);
+    if (isUltimate) {
+      return { tier: "ultimate", color: "var(--accent-crimson)" };
+    }
+
+    const isSpecial =
+      type === "ATTACK_DEBUFF" ||
+      type === "ATTACK_POISON" ||
+      type === "SIPHON_HP" ||
+      type.startsWith("DEBUFF") ||
+      Boolean(intent.isSpecial) ||
+      intent.tier === "SPECIAL" ||
+      (typeof intent.value === "number" && intent.value >= 22);
+    if (isSpecial) {
+      return { tier: "special", color: "var(--accent-amber)" };
+    }
+
+    return { tier: "standard", color: "var(--accent-cyan)" };
+  }
+
+  function handleBossEncounter(encounterData) {
+    if (!dom.bossEncounterOverlay || !encounterData) return;
+    if (document.body.classList.contains("anim-off")) return;
+
+    if (bossEncounterTimer) {
+      clearTimeout(bossEncounterTimer);
+      bossEncounterTimer = null;
+    }
+
+    const tierClass =
+      encounterData.tierCategory === "pinnacle"
+        ? "tier-pinnacle"
+        : encounterData.tierCategory === "boss"
+          ? "tier-boss"
+          : "tier-mini";
+
+    const stampText =
+      encounterData.tierCategory === "pinnacle"
+        ? "APEX TITAN DETECTED"
+        : encounterData.tierCategory === "boss"
+          ? "TITAN ENCOUNTER"
+          : "ELITE ADVERSARY";
+
+    if (dom.encounterStampBadge) {
+      dom.encounterStampBadge.className = `encounter-stamp-badge ${tierClass}`;
+      dom.encounterStampBadge.textContent = stampText;
+    }
+    if (dom.encounterBossName) {
+      dom.encounterBossName.textContent = encounterData.name || "TITAN";
+    }
+    if (dom.encounterBossMoniker) {
+      dom.encounterBossMoniker.textContent =
+        encounterData.moniker || "ACADEMIC TITAN";
+    }
+
+    dom.bossEncounterOverlay.classList.add("active");
+
+    if (sfx && typeof sfx.playEncounterStinger === "function") {
+      sfx.playEncounterStinger();
+    }
+
+    if (
+      !document.body.classList.contains("shake-off") &&
+      dom.container
+    ) {
+      dom.container.classList.add("violent-screen-rumble");
+      setTimeout(() => {
+        if (dom.container) {
+          dom.container.classList.remove("violent-screen-rumble");
+        }
+      }, 450);
+    }
+
+    const dismissOverlay = () => {
+      if (bossEncounterTimer) {
+        clearTimeout(bossEncounterTimer);
+        bossEncounterTimer = null;
+      }
+      if (dom.bossEncounterOverlay) {
+        dom.bossEncounterOverlay.classList.remove("active");
+      }
+      window.removeEventListener("keydown", dismissOverlay);
+      if (dom.bossEncounterOverlay) {
+        dom.bossEncounterOverlay.removeEventListener(
+          "pointerdown",
+          dismissOverlay,
+        );
+      }
+    };
+
+    const duration = document.body.classList.contains("anim-reduced")
+      ? 1200
+      : 2600;
+
+    bossEncounterTimer = setTimeout(dismissOverlay, duration);
+
+    window.addEventListener("keydown", dismissOverlay, { once: true });
+    dom.bossEncounterOverlay.addEventListener("pointerdown", dismissOverlay, {
+      once: true,
+    });
+  }
+
+  function handleShieldBreak(targetSide) {
+    if (sfx && typeof sfx.playShieldBreak === "function") {
+      sfx.playShieldBreak();
+    }
+    const isPlayer = String(targetSide).toLowerCase() === "player";
+    const pod = isPlayer ? dom.playerFighterPod : dom.enemyFighterPod;
+    if (pod) {
+      pod.classList.add("hit-flash");
+      setTimeout(() => {
+        if (pod) pod.classList.remove("hit-flash");
+      }, 350);
+      spawnSparkParticles(pod, 16, "CS", true);
+    }
+  }
+
   function updateEnemyIntelTooltip(enemy) {
     if (!dom.enemyIntelTooltip || !enemy) return;
 
@@ -1999,7 +2230,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     if (enemy.currentIntent) {
+      const intentMeta = getIntentVisualMeta(enemy.currentIntent);
       if (dom.intelIntentPill) {
+        dom.intelIntentPill.className = `intel-intent-pill intent-${intentMeta.tier}`;
         dom.intelIntentPill.textContent = enemy.currentIntent.type || "ATTACK";
       }
       if (dom.intelIntentName) {
@@ -2345,7 +2578,9 @@ document.addEventListener("DOMContentLoaded", () => {
       itemEl.appendChild(labelEl);
 
       if (row.isAffliction) {
-        const statuses = entity.statuses || [];
+        const statuses = (entity.statuses || []).filter((st) =>
+          LEGIT_AFFLICTIONS.has(st.type),
+        );
         if (statuses.length === 0) {
           const valEl = document.createElement("span");
           valEl.className = "combat-stat-val";
@@ -2771,9 +3006,12 @@ document.addEventListener("DOMContentLoaded", () => {
         dom.pauseEnemyTierBadge.textContent = enemy.tier || "EASY";
 
       if (enemy.currentIntent) {
-        if (dom.pauseIntentPill)
+        const intentMeta = getIntentVisualMeta(enemy.currentIntent);
+        if (dom.pauseIntentPill) {
+          dom.pauseIntentPill.className = `intel-intent-pill intent-${intentMeta.tier}`;
           dom.pauseIntentPill.textContent =
             enemy.currentIntent.type || "ATTACK";
+        }
         if (dom.pauseIntentName)
           dom.pauseIntentName.textContent =
             enemy.currentIntent.label || "Action";
@@ -2914,6 +3152,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (dom.combatLogContainer) {
       dom.combatLogContainer.prepend(entry);
+      dom.combatLogContainer.scrollTop = 0;
       if (dom.combatLogContainer.children) {
         while (dom.combatLogContainer.children.length > 30) {
           if (dom.combatLogContainer.lastElementChild) {
@@ -3002,12 +3241,33 @@ document.addEventListener("DOMContentLoaded", () => {
       floatEl.setAttribute("data-damage-type", type);
       if (type === "TRUE") {
         floatEl.classList.add("dmg-true");
+      } else if (type === "PHYSICAL") {
+        floatEl.classList.add("dmg-physical");
+      } else if (type === "MAGIC") {
+        floatEl.classList.add("dmg-magic");
+      } else if (type === "HEAL") {
+        floatEl.classList.add("dmg-heal");
+      } else if (type === "BURN") {
+        floatEl.classList.add("dmg-burn");
+      } else if (type === "BLEED") {
+        floatEl.classList.add("dmg-bleed");
+      } else if (type === "POISON") {
+        floatEl.classList.add("dmg-poison");
       }
     }
 
+    const isBoss =
+      targetSide === "enemy" &&
+      combatEngine &&
+      combatEngine.enemy &&
+      (combatEngine.enemy.isBoss ||
+        combatEngine.enemy.tier === "BOSS" ||
+        combatEngine.enemy.isMiniBoss);
+    const vBias = isBoss ? 0.22 : 0.3;
+
     const rect = card.getBoundingClientRect();
     floatEl.style.left = `${rect.left + rect.width * 0.4}px`;
-    floatEl.style.top = `${rect.top + rect.height * 0.3}px`;
+    floatEl.style.top = `${rect.top + rect.height * vBias}px`;
 
     document.body.appendChild(floatEl);
 
@@ -3115,10 +3375,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (!containerEl) return;
     containerEl.innerHTML = "";
-    if (!statuses || statuses.length === 0) return;
+    const validStatuses = (statuses || []).filter((st) =>
+      LEGIT_AFFLICTIONS.has(st.type),
+    );
+    if (validStatuses.length === 0) return;
 
     const grouped = {};
-    statuses.forEach((st) => {
+    validStatuses.forEach((st) => {
       if (!grouped[st.type]) {
         grouped[st.type] = {
           type: st.type,

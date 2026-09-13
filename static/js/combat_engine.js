@@ -77,6 +77,8 @@ class CombatEngine {
       options.onGraduatePrompt || ((data, done) => done("GRADUATE"));
     this.onAutoSolve = options.onAutoSolve || (() => {});
     this.onStatusTick = options.onStatusTick || (() => {});
+    this.onBossEncounter = options.onBossEncounter || (() => {});
+    this.onShieldBreak = options.onShieldBreak || (() => {});
     this.isEndlessMode = false;
     this.animationPacing = options.animationPacing || "normal";
     this.timelineTurnCount = options.timelineTurnCount || 8;
@@ -357,6 +359,37 @@ class CombatEngine {
     this.rollEnemyIntent();
     this.state = "IN_COMBAT";
     this.log(`Battle started against ${this.enemy.name}!`);
+
+    const isBossEncounter = !!(
+      this.enemy.isBoss ||
+      this.enemy.tier === "BOSS" ||
+      this.enemy.tier === "MINIBOSS" ||
+      this.enemy.isMiniBoss ||
+      this.round % 10 === 0
+    );
+    if (isBossEncounter && this.onBossEncounter) {
+      let tierCategory = "mini";
+      if (
+        this.round === 30 ||
+        (this.enemy.tier === "BOSS" && this.round >= 20)
+      ) {
+        tierCategory = "pinnacle";
+      } else if (
+        this.enemy.isBoss ||
+        this.enemy.tier === "BOSS" ||
+        this.round % 10 === 0
+      ) {
+        tierCategory = "boss";
+      }
+      this.onBossEncounter({
+        enemy: this.enemy,
+        round: this.round,
+        tierCategory: tierCategory,
+        name: this.enemy.name,
+        moniker: this.enemy.moniker || this.enemy.realm || "ACADEMIC TITAN",
+      });
+    }
+
     this.notifyState();
     this.stepTimeline();
   }
@@ -374,6 +407,7 @@ class CombatEngine {
     this.enemy.currentIntent = {
       ...picked,
       damageType: picked.damageType || DAMAGE_TYPES.PHYSICAL,
+      turnsRemaining: picked.turnsRemaining || picked.chargeTurns || 1,
     };
   }
 
@@ -1548,9 +1582,11 @@ class CombatEngine {
         "Turing's Halting Oracle: Decidability safeguard triggered! Blunder negated with 0 damage.",
       );
       this.onDamageText("NEGATED", false, "player");
+      const isSpike = !!(this.currentProblem && this.currentProblem.isSpike);
       this.onPlayerBlunder({
         reason: "WRONG",
         isDangerZone: false,
+        isSpike: isSpike,
         selfDamage: 0,
         correctAnswer: this.currentProblem
           ? this.currentProblem.correctAnswer
@@ -1596,16 +1632,16 @@ class CombatEngine {
     }
 
     this.onDamageText("MISS", false, "enemy");
+    const isSpike = !!(this.currentProblem && this.currentProblem.isSpike);
     this.onPlayerBlunder({
       reason: "WRONG",
       isDangerZone: isDangerZone,
+      isSpike: isSpike,
       selfDamage: selfDamage,
       correctAnswer: correctAnswer,
       prompt: promptText,
       rawInput: evalResult ? evalResult.rawInput : null,
     });
-
-    const isSpike = !!(this.currentProblem && this.currentProblem.isSpike);
     if (isSpike && this.player.hp > 0 && this.enemy) {
       const reactionQuote = this.getEnemyDialogueQuote(
         this.enemy.id || "",
@@ -1709,9 +1745,11 @@ class CombatEngine {
         "Turing's Halting Oracle: Decidability safeguard triggered! Timeout negated with 0 damage.",
       );
       this.onDamageText("NEGATED", false, "player");
+      const isSpike = !!(this.currentProblem && this.currentProblem.isSpike);
       this.onPlayerBlunder({
         reason: "TIMEOUT",
         isDangerZone: false,
+        isSpike: isSpike,
         selfDamage: 0,
         correctAnswer: this.currentProblem
           ? this.currentProblem.correctAnswer
@@ -1746,15 +1784,15 @@ class CombatEngine {
     this.applyDamageTo(this.player, selfDamage);
     this.onDamageText(selfDamage, false, "player");
     this.onDamageText("TIMEOUT", false, "player");
+    const isSpike = !!(this.currentProblem && this.currentProblem.isSpike);
     this.onPlayerBlunder({
       reason: "TIMEOUT",
       isDangerZone: true,
+      isSpike: isSpike,
       selfDamage: selfDamage,
       correctAnswer: correctAnswer,
       prompt: promptText,
     });
-
-    const isSpike = !!(this.currentProblem && this.currentProblem.isSpike);
     if (isSpike && this.player.hp > 0 && this.enemy) {
       const reactionQuote = this.getEnemyDialogueQuote(
         this.enemy.id || "",
@@ -1873,6 +1911,16 @@ class CombatEngine {
         return;
       }
 
+      if (intent.turnsRemaining && intent.turnsRemaining > 1) {
+        intent.turnsRemaining--;
+        this.log(
+          `${this.enemy.name} is focusing power for ${intent.label} (${intent.turnsRemaining}T remaining)...`,
+        );
+        this.notifyState();
+        this.finishEnemyTurn();
+        return;
+      }
+
       const spell = this.generateEnemyEquationSpell();
 
       const pacing = this.animationPacing || "normal";
@@ -1980,7 +2028,13 @@ class CombatEngine {
     this.enemy.currentAv += baseInterval;
     this.enemyActionCount++;
 
-    this.rollEnemyIntent();
+    if (
+      !this.enemy.currentIntent ||
+      !this.enemy.currentIntent.turnsRemaining ||
+      this.enemy.currentIntent.turnsRemaining <= 1
+    ) {
+      this.rollEnemyIntent();
+    }
     this.notifyState();
 
     if (this.player.hp <= 0) {
@@ -2362,6 +2416,26 @@ class CombatEngine {
       }
     }
 
+    const isFallThroughDodgeable =
+      (intent.type === "ATTACK" || intent.type === "ATTACK_POISON") &&
+      !isBackfire;
+
+    let dodgeRate = this.player.agi * 0.06;
+    if (this.hasPerk("rare_anti_glare_screen")) {
+      dodgeRate += 0.08;
+    }
+    const setBonusesForDodge = this.getActiveSetBonuses();
+    setBonusesForDodge.forEach((b) => {
+      if (
+        b.bonus.type === "CRAMMER_SYNERGY" &&
+        this.player.hp / this.player.maxHp <= 0.5
+      ) {
+        dodgeRate += b.bonus.dodgeBoost || 0.15;
+      }
+    });
+    dodgeRate = Math.min(0.55, dodgeRate);
+    const isDodged = isFallThroughDodgeable && Math.random() < dodgeRate;
+
     this.onEnemySpellCast({
       enemyName: this.enemy.name,
       assetKey: this.enemy.assetKey,
@@ -2380,6 +2454,7 @@ class CombatEngine {
       blunderType: spell.isBlunder ? (isBackfire ? "BACKFIRE" : "DUD") : null,
       isBackfire: isBackfire,
       isCrit: isEnemyCrit,
+      isDodged: isDodged,
       label: intent.label,
       intentType: intent.type,
       damageType: intent.damageType || DAMAGE_TYPES.PHYSICAL,
@@ -2527,24 +2602,7 @@ class CombatEngine {
       );
     }
 
-    let dodgeRate = this.player.agi * 0.06;
-    if (this.hasPerk("rare_anti_glare_screen")) {
-      dodgeRate += 0.08;
-    }
-    const setBonuses = this.getActiveSetBonuses();
-
-    setBonuses.forEach((b) => {
-      if (
-        b.bonus.type === "CRAMMER_SYNERGY" &&
-        this.player.hp / this.player.maxHp <= 0.5
-      ) {
-        dodgeRate += b.bonus.dodgeBoost || 0.15;
-      }
-    });
-
-    dodgeRate = Math.min(0.55, dodgeRate);
-
-    if (Math.random() < dodgeRate) {
+    if (isDodged) {
       if (this.sfx) this.sfx.playDodge();
       this.log(`Dodged: ${this.enemy.name}'s ${intent.label} missed cleanly!`);
       this.onDamageText("DODGE!", true, "player");
@@ -2680,22 +2738,26 @@ class CombatEngine {
 
     if (
       damageType !== DAMAGE_TYPES.TRUE &&
-      target === this.enemy &&
       prevShield > 0 &&
       target.shield === 0
     ) {
       if (this.sfx && typeof this.sfx.playShieldBreak === "function") {
         this.sfx.playShieldBreak();
       }
-      const setBonuses = this.getActiveSetBonuses();
-      if (
-        this.hasPerk("anesthesia_general") ||
-        setBonuses.some((b) => b.bonus.type === "ANESTHESIOLOGIST_3PC")
-      ) {
-        this.applyStatus(this.enemy, { type: "SLEEP", duration: 2 });
-        this.log(
-          `Clinical Anesthesia: Shield shattered! ${this.enemy.name} fell into a deep coma (SLEEP for 2 turns)!`,
-        );
+      if (this.onShieldBreak) {
+        this.onShieldBreak(target === this.player ? "player" : "enemy");
+      }
+      if (target === this.enemy) {
+        const setBonuses = this.getActiveSetBonuses();
+        if (
+          this.hasPerk("anesthesia_general") ||
+          setBonuses.some((b) => b.bonus.type === "ANESTHESIOLOGIST_3PC")
+        ) {
+          this.applyStatus(this.enemy, { type: "SLEEP", duration: 2 });
+          this.log(
+            `Clinical Anesthesia: Shield shattered! ${this.enemy.name} fell into a deep coma (SLEEP for 2 turns)!`,
+          );
+        }
       }
     }
 
