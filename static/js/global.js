@@ -377,11 +377,9 @@ document.addEventListener("DOMContentLoaded", () => {
       updateEnemyIntelTooltip(enemy);
     }
 
-    renderStatusBadges(dom.playerStatusList, player.statuses);
-    syncStatusEyeStates(dom.playerAvatarSlot, player.statuses);
+    renderEntityStatuses(player.statuses, "player");
     if (data.enemy) {
-      renderStatusBadges(dom.enemyStatusList, data.enemy.statuses);
-      syncStatusEyeStates(dom.enemyAvatarSlot, data.enemy.statuses);
+      renderEntityStatuses(data.enemy.statuses, "enemy");
     }
 
     if (dom.btnPauseGame) {
@@ -453,7 +451,11 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
 
-    if (data.state === "PLAYER_TURN") {
+    if (
+      data.state === "PLAYER_TURN" &&
+      data.currentProblem &&
+      !data.isProcessingDoT
+    ) {
       dom.answerInput.disabled = false;
       dom.btnSubmit.disabled = false;
       dom.answerInput.focus();
@@ -469,6 +471,9 @@ document.addEventListener("DOMContentLoaded", () => {
     } else {
       dom.answerInput.disabled = true;
       dom.btnSubmit.disabled = true;
+      if (document.activeElement === dom.answerInput) {
+        dom.answerInput.blur();
+      }
 
       if (dom.playerBubble) {
         dom.playerBubble.classList.remove("visible");
@@ -1004,6 +1009,9 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function submitCurrentInput() {
+    if (dom.answerInput.disabled || combatEngine.isProcessingDoT) {
+      return;
+    }
     const val = dom.answerInput.value.trim();
     if (val === "") return;
 
@@ -1160,10 +1168,16 @@ document.addEventListener("DOMContentLoaded", () => {
           const reachDist = Math.max(
             180,
             Math.round(
-              eRect.left + eRect.width / 2 - (pRect.left + pRect.width / 2) - 70,
+              eRect.left +
+                eRect.width / 2 -
+                (pRect.left + pRect.width / 2) -
+                70,
             ),
           );
-          dom.playerAvatarSlot.style.setProperty("--rush-dist", `${reachDist}px`);
+          dom.playerAvatarSlot.style.setProperty(
+            "--rush-dist",
+            `${reachDist}px`,
+          );
         }
 
         let cleanupTimer = null;
@@ -2507,10 +2521,12 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   function handleStatusTick(data) {
+    const targetSide =
+      data.targetSide || (data.target === "enemy" ? "enemy" : "player");
     const targetSlot =
-      data.targetSide === "enemy" ? dom.enemyAvatarSlot : dom.playerAvatarSlot;
+      targetSide === "enemy" ? dom.enemyAvatarSlot : dom.playerAvatarSlot;
     const targetCard =
-      data.targetSide === "enemy" ? dom.enemyCard : dom.playerCard;
+      targetSide === "enemy" ? dom.enemyCard : dom.playerCard;
 
     if (
       targetSlot &&
@@ -2530,7 +2546,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (targetSlot) {
       const flinchClass =
-        data.targetSide === "enemy"
+        targetSide === "enemy"
           ? "character-flinch-enemy-light"
           : "character-flinch-player-light";
       targetSlot.classList.remove(
@@ -2567,7 +2583,18 @@ document.addEventListener("DOMContentLoaded", () => {
     if (aura) triggerScreenAura(aura);
   }
 
-  function renderStatusBadges(containerEl, statuses) {
+  function renderEntityStatuses(statuses, target) {
+    const isEnemy = target === "enemy";
+    const containerEl = isEnemy ? dom.enemyStatusList : dom.playerStatusList;
+    const avatarSlot = isEnemy ? dom.enemyAvatarSlot : dom.playerAvatarSlot;
+
+    if (avatarSlot) {
+      const hasSleep = (statuses || []).some((s) => s.type === "SLEEP");
+      const hasStun = (statuses || []).some((s) => s.type === "STUN");
+      avatarSlot.classList.toggle("status-sleep", hasSleep);
+      avatarSlot.classList.toggle("status-stun", hasStun && !hasSleep);
+    }
+
     if (!containerEl) return;
     containerEl.innerHTML = "";
     if (!statuses || statuses.length === 0) return;
@@ -2633,14 +2660,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
       containerEl.appendChild(badge);
     });
-  }
-
-  function syncStatusEyeStates(avatarSlot, statuses) {
-    if (!avatarSlot) return;
-    const hasSleep = (statuses || []).some((s) => s.type === "SLEEP");
-    const hasStun = (statuses || []).some((s) => s.type === "STUN");
-    avatarSlot.classList.toggle("status-sleep", hasSleep);
-    avatarSlot.classList.toggle("status-stun", hasStun && !hasSleep);
   }
 
   function handleRoundTransition(done) {

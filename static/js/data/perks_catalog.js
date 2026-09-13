@@ -180,8 +180,8 @@ const PERKS_CATALOG = {
     set: "ALCHEMIST",
     assetKey: "common_atk",
     type: "STATUS_APPLY",
-    status: "ACID_BURN",
-    desc: "Attacks inflict Acid Burn dealing 15% of ATK at enemy turn start for 2 turns",
+    status: "POISON",
+    desc: "Attacks inflict Poison dealing 15% of ATK at enemy turn start for 2 turns",
   },
   alchemist_centrifuge: {
     id: "alchemist_centrifuge",

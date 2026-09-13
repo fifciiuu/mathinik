@@ -433,6 +433,7 @@ class CombatEngine {
     }
 
     const proceedToEquation = () => {
+      this.isProcessingDoT = false;
       this.currentProblem = this.mathEngine.generateProblem(
         this.tier,
         this.realm,
@@ -482,6 +483,8 @@ class CombatEngine {
     };
 
     if (dotTicks.length > 0 && !this.isSync && this.animationPacing !== "off") {
+      this.isProcessingDoT = true;
+      this.notifyState();
       this.dispatchStaggeredDotTicks(dotTicks, () => {
         this.notifyState();
         if (this.player.hp <= 0) {
@@ -491,6 +494,7 @@ class CombatEngine {
         proceedToEquation();
       });
     } else {
+      this.isProcessingDoT = false;
       dotTicks.forEach((tick) => {
         this.onStatusTick(tick);
       });
@@ -1354,7 +1358,7 @@ class CombatEngine {
 
     if (this.hasPerk("alchemist_flask")) {
       this.applyStatus(this.enemy, {
-        type: "ACID_BURN",
+        type: "POISON",
         value: Math.max(3, Math.round(this.player.atk * 0.15)),
         duration: 2,
       });
@@ -2870,7 +2874,7 @@ class CombatEngine {
         this.onStatusTick(tick);
       }, idx * staggerMs);
     });
-    const totalDelay = ticks.length * staggerMs + 180;
+    const totalDelay = Math.max(650, (ticks.length - 1) * staggerMs + 650);
     setTimeout(() => {
       if (onComplete) onComplete();
     }, totalDelay);
@@ -3393,6 +3397,7 @@ class CombatEngine {
       remainingTurnSeconds: this.remainingTurnSeconds,
       avTimeline: this.getAvTimelineData(this.timelineTurnCount),
       isPauseQueued: this.isPauseQueued,
+      isProcessingDoT: Boolean(this.isProcessingDoT),
     });
   }
 
