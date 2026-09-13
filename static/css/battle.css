@@ -2122,15 +2122,56 @@ body:has(#battleContainer) {
 }
 
 .fighter-defeat-collapse {
-  animation: characterDefeatCollapse 1.2s cubic-bezier(0.25, 1, 0.5, 1) forwards !important;
+  animation: enemyDefeatCollapse 1.25s cubic-bezier(0.25, 1, 0.5, 1) forwards !important;
+  transform-origin: 50% 90% !important;
   pointer-events: none !important;
 }
 
+.fighter-defeat-collapse.enemy-collapse {
+  animation-name: enemyDefeatCollapse !important;
+}
+
+.fighter-defeat-collapse.player-collapse {
+  animation-name: playerDefeatCollapse !important;
+}
+
+.fighter-defeat-collapse .char-left-arm {
+  animation: limbBreakLeftArm 1.1s cubic-bezier(0.3, 0, 0.2, 1) forwards !important;
+  transform-box: view-box !important;
+  transform-origin: 34px 52px !important;
+}
+
+.fighter-defeat-collapse .char-right-arm,
 .fighter-defeat-collapse .char-wand-arm,
-.fighter-defeat-collapse .wand-arm,
+.fighter-defeat-collapse .character-right-arm,
 .fighter-defeat-collapse g[class*="wand"] {
-  animation: wandDropToFloor 1.1s cubic-bezier(0.4, 0, 0.2, 1) forwards !important;
-  transform-origin: 50% 60% !important;
+  animation: limbBreakRightArm 1.1s cubic-bezier(0.3, 0, 0.2, 1) forwards !important;
+  transform-box: view-box !important;
+  transform-origin: 60px 52px !important;
+}
+
+.fighter-defeat-collapse .char-leg-left {
+  animation: limbBreakLeftLeg 1.1s cubic-bezier(0.3, 0, 0.2, 1) forwards !important;
+  transform-box: view-box !important;
+  transform-origin: 43px 85px !important;
+}
+
+.fighter-defeat-collapse .char-leg-right {
+  animation: limbBreakRightLeg 1.1s cubic-bezier(0.3, 0, 0.2, 1) forwards !important;
+  transform-box: view-box !important;
+  transform-origin: 53px 85px !important;
+}
+
+.fighter-defeat-collapse .char-head {
+  animation: limbSlumpHead 1.1s cubic-bezier(0.3, 0, 0.2, 1) forwards !important;
+  transform-box: view-box !important;
+  transform-origin: 48px 44px !important;
+}
+
+.fighter-defeat-collapse .char-shadow {
+  animation: shadowFadeOut 1.1s ease-out forwards !important;
+  transform-box: view-box !important;
+  transform-origin: 48px 130px !important;
 }
 
 .fighter-defeat-collapse .char-wand-crystal,
@@ -2144,59 +2185,254 @@ body:has(#battleContainer) {
   filter: grayscale(100%) !important;
 }
 
-@keyframes characterDefeatCollapse {
+@keyframes enemyDefeatCollapse {
   0% {
     transform: translateY(0) rotate(0deg);
     opacity: 1;
+    filter: none;
   }
-  35% {
-    transform: translateY(6px) rotate(4deg);
+  30% {
+    transform: translateY(14px) rotate(35deg);
+    opacity: 1;
   }
-  70% {
-    transform: translateY(18px) rotate(10deg);
+  50% {
+    transform: translateY(28px) rotate(78deg);
+    opacity: 1;
+  }
+  55% {
+    transform: translateY(32px) rotate(75deg);
+    opacity: 1;
+  }
+  65% {
+    transform: translateY(32px) rotate(75deg);
+    opacity: 1;
+    filter: none;
+  }
+  85% {
+    transform: translateY(32px) rotate(75deg);
+    opacity: 0.5;
+    filter: grayscale(60%) brightness(1.3);
   }
   100% {
-    transform: translateY(24px) rotate(14deg) scale(0.96);
-    opacity: 0.65;
+    transform: translateY(32px) rotate(75deg);
+    opacity: 0;
+    filter: grayscale(100%) brightness(1.6);
   }
 }
 
-@keyframes wandDropToFloor {
+@keyframes playerDefeatCollapse {
   0% {
     transform: translateY(0) rotate(0deg);
+    opacity: 1;
+    filter: none;
   }
-  40% {
-    transform: translateY(20px) rotate(45deg);
+  30% {
+    transform: translateY(14px) rotate(-35deg);
+    opacity: 1;
   }
-  75% {
-    transform: translateY(44px) rotate(80deg);
+  50% {
+    transform: translateY(28px) rotate(-78deg);
+    opacity: 1;
   }
-  90% {
-    transform: translateY(48px) rotate(88deg);
+  55% {
+    transform: translateY(32px) rotate(-75deg);
+    opacity: 1;
+  }
+  65% {
+    transform: translateY(32px) rotate(-75deg);
+    opacity: 1;
+    filter: none;
+  }
+  85% {
+    transform: translateY(32px) rotate(-75deg);
+    opacity: 0.5;
+    filter: grayscale(60%) brightness(1.3);
   }
   100% {
-    transform: translateY(46px) rotate(85deg);
+    transform: translateY(32px) rotate(-75deg);
+    opacity: 0;
+    filter: grayscale(100%) brightness(1.6);
   }
 }
 
-body.vfx-reduced .fighter-defeat-collapse {
-  animation-duration: 0.5s !important;
+@keyframes limbBreakLeftArm {
+  0% {
+    transform: rotate(0deg) translate(0, 0);
+  }
+  35% {
+    transform: rotate(-35deg) translate(-4px, 4px);
+  }
+  55% {
+    transform: rotate(-75deg) translate(-10px, 18px);
+  }
+  65% {
+    transform: rotate(-70deg) translate(-9px, 16px);
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(-70deg) translate(-9px, 16px);
+    opacity: 0;
+  }
 }
+
+@keyframes limbBreakRightArm {
+  0% {
+    transform: rotate(0deg) translate(0, 0);
+  }
+  35% {
+    transform: rotate(40deg) translate(6px, 8px);
+  }
+  55% {
+    transform: rotate(85deg) translate(14px, 24px);
+  }
+  65% {
+    transform: rotate(80deg) translate(13px, 22px);
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(80deg) translate(13px, 22px);
+    opacity: 0;
+  }
+}
+
+@keyframes limbBreakLeftLeg {
+  0% {
+    transform: rotate(0deg) translate(0, 0);
+  }
+  35% {
+    transform: rotate(-25deg) translate(-4px, -2px);
+  }
+  55% {
+    transform: rotate(-55deg) translate(-10px, -6px);
+  }
+  65% {
+    transform: rotate(-50deg) translate(-9px, -5px);
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(-50deg) translate(-9px, -5px);
+    opacity: 0;
+  }
+}
+
+@keyframes limbBreakRightLeg {
+  0% {
+    transform: rotate(0deg) translate(0, 0);
+  }
+  35% {
+    transform: rotate(30deg) translate(6px, -2px);
+  }
+  55% {
+    transform: rotate(65deg) translate(12px, -6px);
+  }
+  65% {
+    transform: rotate(60deg) translate(11px, -5px);
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(60deg) translate(11px, -5px);
+    opacity: 0;
+  }
+}
+
+@keyframes limbSlumpHead {
+  0% {
+    transform: rotate(0deg) translateY(0);
+  }
+  45% {
+    transform: rotate(20deg) translateY(6px);
+  }
+  65% {
+    transform: rotate(16deg) translateY(4px);
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(16deg) translateY(4px);
+    opacity: 0;
+  }
+}
+
+@keyframes shadowFadeOut {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  55% {
+    transform: scale(1.1);
+    opacity: 0.6;
+  }
+  65% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+}
+
+.death-dust-particle {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 50%;
+  z-index: 55;
+  animation: deathDustFloatFade 1.1s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+}
+
+@keyframes deathDustFloatFade {
+  0% {
+    transform: translate(0, 0) scale(0.4);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.95;
+    transform: translate(calc(var(--drift-x, 0px) * 0.25), calc(var(--rise-y, -50px) * 0.25)) scale(1.2);
+  }
+  65% {
+    opacity: 0.6;
+    transform: translate(calc(var(--drift-x, 0px) * 0.7), calc(var(--rise-y, -50px) * 0.7)) scale(0.9);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--drift-x, 0px), var(--rise-y, -50px)) scale(0.2);
+  }
+}
+
+body.vfx-reduced .fighter-defeat-collapse,
+body.anim-reduced .fighter-defeat-collapse {
+  animation: characterDefeatCollapseQuick 0.5s ease-out forwards !important;
+}
+
+body.vfx-reduced .fighter-defeat-collapse .char-left-arm,
+body.vfx-reduced .fighter-defeat-collapse .char-right-arm,
 body.vfx-reduced .fighter-defeat-collapse .char-wand-arm,
-body.vfx-reduced .fighter-defeat-collapse .wand-arm,
-body.vfx-reduced .fighter-defeat-collapse g[class*="wand"] {
+body.vfx-reduced .fighter-defeat-collapse .char-leg-left,
+body.vfx-reduced .fighter-defeat-collapse .char-leg-right,
+body.vfx-reduced .fighter-defeat-collapse .char-head {
   animation-duration: 0.45s !important;
 }
-body.vfx-off .fighter-defeat-collapse {
+
+body.vfx-off .fighter-defeat-collapse,
+body.anim-off .fighter-defeat-collapse {
   animation: none !important;
-  transform: translateY(24px) rotate(14deg) scale(0.96) !important;
-  opacity: 0.65 !important;
+  opacity: 0 !important;
+  transform: translateY(32px) rotate(75deg) !important;
 }
-body.vfx-off .fighter-defeat-collapse .char-wand-arm,
-body.vfx-off .fighter-defeat-collapse .wand-arm,
-body.vfx-off .fighter-defeat-collapse g[class*="wand"] {
-  animation: none !important;
-  transform: translateY(46px) rotate(85deg) !important;
+
+body.vfx-off .death-dust-particle,
+body.anim-off .death-dust-particle,
+body.particles-off .death-dust-particle {
+  display: none !important;
+}
+
+@keyframes characterDefeatCollapseQuick {
+  0% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(20px);
+  }
 }
 
 .speech-bubble.bubble-blunder {

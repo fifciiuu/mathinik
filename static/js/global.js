@@ -837,6 +837,60 @@ document.addEventListener("DOMContentLoaded", () => {
     }, 2500);
   }
 
+  function spawnDeathDustParticles(slot, count = 22) {
+    if (!slot) return;
+    if (
+      document.body.classList.contains("vfx-off") ||
+      document.body.classList.contains("anim-off") ||
+      document.body.classList.contains("particles-off")
+    ) {
+      return;
+    }
+    const host = dom.hallwayDuelStage || document.body;
+    const slotRect = slot.getBoundingClientRect();
+    const stageRect = host.getBoundingClientRect();
+    const cx = slotRect.left + slotRect.width / 2 - stageRect.left;
+    const cy = slotRect.top + slotRect.height * 0.75 - stageRect.top;
+
+    const palette = [
+      "#94a3b8",
+      "#cbd5e1",
+      "#f8fafc",
+      "#e2e8f0",
+      "#fbbf24",
+      "#64748b",
+    ];
+    const isReduced =
+      document.body.classList.contains("vfx-reduced") ||
+      document.body.classList.contains("anim-reduced");
+    const actualCount = isReduced ? Math.floor(count / 2) : count;
+
+    for (let i = 0; i < actualCount; i++) {
+      const p = document.createElement("div");
+      p.className = "death-dust-particle";
+      const size = Math.floor(Math.random() * 5 + 3);
+      p.style.width = `${size}px`;
+      p.style.height = `${size}px`;
+      const ox = (Math.random() - 0.5) * slotRect.width * 0.7;
+      const oy = (Math.random() - 0.5) * 16;
+      p.style.left = `${cx + ox}px`;
+      p.style.top = `${cy + oy}px`;
+      const color = palette[Math.floor(Math.random() * palette.length)];
+      p.style.background = color;
+      p.style.boxShadow = `0 0 ${size * 2}px ${color}`;
+
+      const driftX = (Math.random() - 0.5) * 60;
+      const riseY = -(Math.random() * 50 + 35);
+      p.style.setProperty("--drift-x", `${driftX}px`);
+      p.style.setProperty("--rise-y", `${riseY}px`);
+      const dur = (Math.random() * 0.4 + 0.9).toFixed(2);
+      p.style.animationDuration = `${dur}s`;
+
+      host.appendChild(p);
+      setTimeout(() => p.remove(), parseFloat(dur) * 1000 + 100);
+    }
+  }
+
   function handleEnemyDefeatAnimation(payload) {
     if (dom.enemyBubble) {
       dom.enemyBubble.className =
@@ -851,7 +905,26 @@ document.addEventListener("DOMContentLoaded", () => {
         ? dom.enemyFighterPod.querySelector(".fighter-avatar-wrapper")
         : null);
     if (enemySlot) {
-      enemySlot.classList.add("fighter-defeat-collapse");
+      enemySlot.classList.remove(
+        "character-flinch-enemy",
+        "character-flinch-enemy-light",
+        "enemy-melee-stumble",
+        "enemy-blunder-fumble",
+        "jock-slip-fumble",
+      );
+      void enemySlot.offsetWidth;
+      enemySlot.classList.add("fighter-defeat-collapse", "enemy-collapse");
+      const pacing = combatEngine.animationPacing || "full";
+      if (
+        pacing !== "off" &&
+        !document.body.classList.contains("vfx-off") &&
+        !document.body.classList.contains("anim-off")
+      ) {
+        const dustDelay = pacing === "reduced" ? 250 : 650;
+        setTimeout(() => {
+          spawnDeathDustParticles(enemySlot, pacing === "reduced" ? 10 : 22);
+        }, dustDelay);
+      }
     }
   }
 
@@ -875,7 +948,27 @@ document.addEventListener("DOMContentLoaded", () => {
         ? dom.playerFighterPod.querySelector(".fighter-avatar-wrapper")
         : null);
     if (playerSlot) {
-      playerSlot.classList.add("fighter-defeat-collapse");
+      playerSlot.classList.remove(
+        "character-flinch-player",
+        "character-flinch-player-light",
+        "player-melee-stumble",
+        "player-melee-rush",
+        "crit-rush",
+        "player-wand-swing",
+      );
+      void playerSlot.offsetWidth;
+      playerSlot.classList.add("fighter-defeat-collapse", "player-collapse");
+      const pacing = combatEngine.animationPacing || "full";
+      if (
+        pacing !== "off" &&
+        !document.body.classList.contains("vfx-off") &&
+        !document.body.classList.contains("anim-off")
+      ) {
+        const dustDelay = pacing === "reduced" ? 250 : 650;
+        setTimeout(() => {
+          spawnDeathDustParticles(playerSlot, pacing === "reduced" ? 10 : 22);
+        }, dustDelay);
+      }
     }
   }
 
@@ -2525,8 +2618,7 @@ document.addEventListener("DOMContentLoaded", () => {
       data.targetSide || (data.target === "enemy" ? "enemy" : "player");
     const targetSlot =
       targetSide === "enemy" ? dom.enemyAvatarSlot : dom.playerAvatarSlot;
-    const targetCard =
-      targetSide === "enemy" ? dom.enemyCard : dom.playerCard;
+    const targetCard = targetSide === "enemy" ? dom.enemyCard : dom.playerCard;
 
     if (
       targetSlot &&
@@ -2679,13 +2771,21 @@ document.addEventListener("DOMContentLoaded", () => {
       dom.enemyBubble.classList.remove("visible");
       dom.enemyBubble.classList.add("hidden");
     }
+    document
+      .querySelectorAll(".death-dust-particle")
+      .forEach((p) => p.remove());
+
     const enemySlot =
       dom.enemyAvatarSlot ||
       (dom.enemyFighterPod
         ? dom.enemyFighterPod.querySelector(".fighter-avatar-wrapper")
         : null);
     if (enemySlot) {
-      enemySlot.classList.remove("fighter-defeat-collapse");
+      enemySlot.classList.remove(
+        "fighter-defeat-collapse",
+        "enemy-collapse",
+        "player-collapse",
+      );
     }
     const playerSlot =
       dom.playerAvatarSlot ||
@@ -2693,7 +2793,11 @@ document.addEventListener("DOMContentLoaded", () => {
         ? dom.playerFighterPod.querySelector(".fighter-avatar-wrapper")
         : null);
     if (playerSlot) {
-      playerSlot.classList.remove("fighter-defeat-collapse");
+      playerSlot.classList.remove(
+        "fighter-defeat-collapse",
+        "enemy-collapse",
+        "player-collapse",
+      );
     }
 
     if (isAnimReduced) {
