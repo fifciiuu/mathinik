@@ -14,6 +14,10 @@ class CombatEngine {
     this.player = {
       name: "Player",
       major: options.major || "CRAMMER",
+      combatClass: "RANGED",
+      get isMelee() {
+        return this.combatClass === "MELEE";
+      },
       maxHp: 100,
       hp: 100,
       atk: 15,
@@ -47,7 +51,8 @@ class CombatEngine {
     this.onDraftPrompt = options.onDraftPrompt || (() => {});
     this.onVictory = options.onVictory || (() => {});
     this.onDefeat = options.onDefeat || (() => {});
-    this.onPlayerSpellCast = options.onPlayerSpellCast || (() => {});
+    this.onPlayerAttackCast =
+      options.onPlayerAttackCast || options.onPlayerSpellCast || (() => {});
     this.onEnemySpellCast = options.onEnemySpellCast || (() => {});
     this.onEnemyEquationRevealed =
       options.onEnemyEquationRevealed || (() => {});
@@ -127,7 +132,16 @@ class CombatEngine {
   initPlayerMajor(majorKey) {
     this.major = majorKey || "CRAMMER";
     this.player.major = this.major;
-    this.player.isMelee = false;
+    this.player.combatClass = "RANGED";
+    if (!Object.getOwnPropertyDescriptor(this.player, "isMelee")) {
+      Object.defineProperty(this.player, "isMelee", {
+        get() {
+          return this.combatClass === "MELEE";
+        },
+        configurable: true,
+        enumerable: true,
+      });
+    }
     if (majorKey === "CS") {
       this.player.maxHp = 95;
       this.player.hp = 95;
@@ -169,56 +183,56 @@ class CombatEngine {
       this.player.hp = 120;
       this.player.atk = 14;
       this.player.spd = 90;
-      this.player.isMelee = true;
+      this.player.combatClass = "MELEE";
     } else if (majorKey === "CRIM") {
       this.player.maxHp = 105;
       this.player.hp = 105;
       this.player.atk = 15;
       this.player.spd = 100;
-      this.player.isMelee = true;
+      this.player.combatClass = "MELEE";
     } else if (majorKey === "KINES") {
       this.player.maxHp = 100;
       this.player.hp = 100;
       this.player.atk = 16;
       this.player.spd = 108;
-      this.player.isMelee = true;
+      this.player.combatClass = "MELEE";
       this.player.kineticMomentumStacks = 0;
     } else if (majorKey === "CHEF") {
       this.player.maxHp = 115;
       this.player.hp = 115;
       this.player.atk = 14;
       this.player.spd = 95;
-      this.player.isMelee = true;
+      this.player.combatClass = "MELEE";
     } else if (majorKey === "ARCHAE") {
       this.player.maxHp = 95;
       this.player.hp = 95;
       this.player.atk = 17;
       this.player.spd = 102;
-      this.player.isMelee = true;
+      this.player.combatClass = "MELEE";
     } else if (majorKey === "FINE_ARTS") {
       this.player.maxHp = 110;
       this.player.hp = 110;
       this.player.atk = 15;
       this.player.spd = 92;
-      this.player.isMelee = true;
+      this.player.combatClass = "MELEE";
     } else if (majorKey === "DENT") {
       this.player.maxHp = 95;
       this.player.hp = 95;
       this.player.atk = 18;
       this.player.spd = 104;
-      this.player.isMelee = true;
+      this.player.combatClass = "MELEE";
     } else if (majorKey === "AGRI") {
       this.player.maxHp = 115;
       this.player.hp = 115;
       this.player.atk = 15;
       this.player.spd = 94;
-      this.player.isMelee = true;
+      this.player.combatClass = "MELEE";
     } else if (majorKey === "GEO") {
       this.player.maxHp = 110;
       this.player.hp = 110;
       this.player.atk = 16;
       this.player.spd = 96;
-      this.player.isMelee = true;
+      this.player.combatClass = "MELEE";
     } else if (majorKey === "CHEM") {
       this.player.maxHp = 90;
       this.player.hp = 90;
@@ -1425,13 +1439,14 @@ class CombatEngine {
       }
     }
 
-    this.onPlayerSpellCast({
+    this.onPlayerAttackCast({
       equation: `${this.currentProblem.prompt} = ${this.currentProblem.correctAnswer}`,
       isCrit: evalResult.isFastSolve,
       damage: finalDamage,
       major: this.major,
       isLateSolve: isLateSolve,
       isMelee: !!this.player.isMelee,
+      combatClass: this.player.combatClass || "RANGED",
     });
 
     if (isBlueprintCollapse) {
@@ -2328,7 +2343,13 @@ class CombatEngine {
       intentType: intent.type,
       attackStyle:
         intent.attackStyle ||
-        (intent.label && intent.label.toLowerCase().includes("tackle")
+        (intent.label &&
+        (intent.label.toLowerCase().includes("tackle") ||
+          intent.label.toLowerCase().includes("slam") ||
+          intent.label.toLowerCase().includes("smash") ||
+          intent.label.toLowerCase().includes("cleave") ||
+          intent.label.toLowerCase().includes("strike") ||
+          intent.label.toLowerCase().includes("bodycheck"))
           ? "MELEE"
           : "RANGED"),
       selfDamage: backfireSelfDamage,

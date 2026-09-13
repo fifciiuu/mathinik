@@ -34,7 +34,7 @@ document.addEventListener("DOMContentLoaded", () => {
     onDamageText: spawnDamageNumber,
     onDraftPrompt: handleDraftPrompt,
     onDefeat: handleDefeatEvent,
-    onPlayerSpellCast: handlePlayerSpellCast,
+    onPlayerAttackCast: handlePlayerAttackCast,
     onPlayerBlunder: handlePlayerBlunder,
     onEnemySpellCast: handleEnemySpellCast,
     onEnemyEquationRevealed: handleEnemyEquationRevealed,
@@ -1147,37 +1147,60 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  function handlePlayerSpellCast(spellData) {
+  function handlePlayerAttackCast(spellData) {
     if (sfx) {
       sfx.playSpellCast(spellData.major, spellData.isCrit);
     }
     const isMelee = Boolean(spellData.isMelee);
     if (dom.playerAvatarSlot) {
       if (isMelee) {
+        if (dom.enemyAvatarSlot) {
+          const pRect = dom.playerAvatarSlot.getBoundingClientRect();
+          const eRect = dom.enemyAvatarSlot.getBoundingClientRect();
+          const reachDist = Math.max(
+            180,
+            Math.round(
+              eRect.left + eRect.width / 2 - (pRect.left + pRect.width / 2) - 70,
+            ),
+          );
+          dom.playerAvatarSlot.style.setProperty("--rush-dist", `${reachDist}px`);
+        }
+
+        let cleanupTimer = null;
+        const cleanupMeleeLunge = () => {
+          if (cleanupTimer) {
+            clearTimeout(cleanupTimer);
+            cleanupTimer = null;
+          }
+          if (dom.playerAvatarSlot) {
+            dom.playerAvatarSlot.removeEventListener(
+              "animationend",
+              cleanupMeleeLunge,
+            );
+            dom.playerAvatarSlot.classList.remove(
+              "player-melee-stumble",
+              "player-melee-rush",
+              "crit-rush",
+            );
+            dom.playerAvatarSlot.style.removeProperty("--rush-dist");
+          }
+        };
+
+        dom.playerAvatarSlot.addEventListener(
+          "animationend",
+          cleanupMeleeLunge,
+          { once: true },
+        );
+
         if (spellData.isLateSolve) {
           dom.playerAvatarSlot.classList.add("player-melee-stumble");
-          setTimeout(() => {
-            if (dom.playerAvatarSlot) {
-              dom.playerAvatarSlot.classList.remove("player-melee-stumble");
-            }
-          }, 850);
+          cleanupTimer = setTimeout(cleanupMeleeLunge, 850);
         } else if (spellData.isCrit) {
           dom.playerAvatarSlot.classList.add("player-melee-rush", "crit-rush");
-          setTimeout(() => {
-            if (dom.playerAvatarSlot) {
-              dom.playerAvatarSlot.classList.remove(
-                "player-melee-rush",
-                "crit-rush",
-              );
-            }
-          }, 620);
+          cleanupTimer = setTimeout(cleanupMeleeLunge, 620);
         } else {
           dom.playerAvatarSlot.classList.add("player-melee-rush");
-          setTimeout(() => {
-            if (dom.playerAvatarSlot) {
-              dom.playerAvatarSlot.classList.remove("player-melee-rush");
-            }
-          }, 720);
+          cleanupTimer = setTimeout(cleanupMeleeLunge, 720);
         }
       } else {
         dom.playerAvatarSlot.classList.add("player-wand-swing");
@@ -1211,19 +1234,23 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const pacing = combatEngine.animationPacing || "full";
-    const triggerImpactEffects = () => {
+    const triggerImpactEffects = (isMeleeImpact = false) => {
       if (spellData.isCrit) {
         if (
+          !isMeleeImpact &&
           dom.critShockwaveRing &&
           pacing !== "off" &&
           !document.body.classList.contains("vfx-off")
         ) {
+          dom.critShockwaveRing.style.setProperty("--shock-scale", "20");
           dom.critShockwaveRing.classList.remove("active");
           void dom.critShockwaveRing.offsetWidth;
           dom.critShockwaveRing.classList.add("active");
           setTimeout(() => {
-            if (dom.critShockwaveRing)
+            if (dom.critShockwaveRing) {
               dom.critShockwaveRing.classList.remove("active");
+              dom.critShockwaveRing.style.removeProperty("--shock-scale");
+            }
           }, 600);
         }
         if (
@@ -1231,12 +1258,18 @@ document.addEventListener("DOMContentLoaded", () => {
           pacing !== "off" &&
           !document.body.classList.contains("vfx-off")
         ) {
+          if (isMeleeImpact) {
+            dom.stageImpactFlash.classList.add("melee-flash");
+          } else {
+            dom.stageImpactFlash.classList.remove("melee-flash");
+          }
           dom.stageImpactFlash.classList.remove("active");
           void dom.stageImpactFlash.offsetWidth;
           dom.stageImpactFlash.classList.add("active");
           setTimeout(() => {
-            if (dom.stageImpactFlash)
-              dom.stageImpactFlash.classList.remove("active");
+            if (dom.stageImpactFlash) {
+              dom.stageImpactFlash.classList.remove("active", "melee-flash");
+            }
           }, 400);
         }
         if (
@@ -1267,7 +1300,7 @@ document.addEventListener("DOMContentLoaded", () => {
           ? 620
           : 420;
       setTimeout(() => {
-        triggerImpactEffects();
+        triggerImpactEffects(true);
         const enemySlot =
           dom.enemyAvatarSlot ||
           (dom.enemyFighterPod
@@ -1330,7 +1363,7 @@ document.addEventListener("DOMContentLoaded", () => {
             setTimeout(() => dudBurst.remove(), 340);
           }
         }
-        triggerImpactEffects();
+        triggerImpactEffects(false);
         if (dom.enemyAvatarSlot) {
           const flinchClass = spellData.isLateSolve
             ? "character-flinch-enemy-light"
@@ -1347,7 +1380,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       }, flightDuration);
     } else {
-      triggerImpactEffects();
+      triggerImpactEffects(false);
       if (dom.enemyAvatarSlot) {
         const flinchClass = spellData.isLateSolve
           ? "character-flinch-enemy-light"

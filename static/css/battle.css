@@ -4577,7 +4577,7 @@ body.vfx-off .screen-shake {
 .crit-shockwave-ring {
   position: absolute;
   top: 50%;
-  left: 50%;
+  left: 75%;
   width: 40px;
   height: 40px;
   margin-left: -20px;
@@ -4606,7 +4606,7 @@ body.vfx-off .screen-shake {
     opacity: 0.8;
   }
   100% {
-    transform: scale(18);
+    transform: scale(var(--shock-scale, 18));
     opacity: 0;
     border-width: 1px;
   }
@@ -4617,13 +4617,18 @@ body.vfx-off .screen-shake {
   inset: 0;
   background: radial-gradient(
     circle at 75% 50%,
-    rgba(255, 255, 255, 0.35) 0%,
-    rgba(56, 189, 248, 0.2) 50%,
+    rgba(255, 255, 255, 0.55) 0%,
+    rgba(56, 189, 248, 0.32) 50%,
     transparent 80%
   );
   pointer-events: none;
   opacity: 0;
   z-index: 40;
+}
+
+.stage-impact-flash.melee-flash {
+  transform: scale(1.15);
+  transform-origin: 75% 50%;
 }
 
 .stage-impact-flash.active {
