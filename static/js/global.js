@@ -399,7 +399,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     if (data.state === "PAUSED") {
-      if (sfx) sfx.stopBgm();
+      if (sfx && typeof sfx.setMuffled === "function") {
+        sfx.setMuffled(true);
+      }
       openModal(dom.pauseModal);
       updatePauseMenuIntel(data.player, data.enemy);
       if (window.settingsManager) {
@@ -447,14 +449,32 @@ document.addEventListener("DOMContentLoaded", () => {
     } else {
       dom.turnTimerBar.classList.remove("fast-solve-active");
       if (data.state === "VICTORY") {
-        if (sfx) sfx.stopBgm();
+        const roundNum = data.round || (combatEngine ? combatEngine.round : 1);
+        const isRunComplete =
+          (combatEngine && combatEngine.isEndlessMode && roundNum >= 30) ||
+          (combatEngine && !combatEngine.isEndlessMode && roundNum >= 20) ||
+          (combatEngine && combatEngine.state === "GRADUATED");
+        if (sfx) {
+          sfx.startBgm(isRunComplete ? "victory" : "calm");
+        }
         dom.problemDisplay.textContent = "ROUND CLEARED";
         dom.turnTimerBar.style.width = "100%";
         dom.turnTimerBar.classList.remove("urgent");
       } else if (data.state === "DEFEAT") {
-        if (sfx) sfx.stopBgm();
+        if (sfx) sfx.startBgm("defeat");
         dom.problemDisplay.textContent = "EXAM FAILED";
+      } else if (data.state === "GRADUATED") {
+        if (sfx) sfx.startBgm("victory");
       }
+    }
+
+    if (
+      (data.state === "PLAYER_TURN" || data.state === "IN_COMBAT") &&
+      sfx &&
+      sfx.bgmMode !== "battle"
+    ) {
+      if (typeof sfx.setMuffled === "function") sfx.setMuffled(false);
+      sfx.startBgm("battle");
     }
 
     if (
@@ -898,6 +918,9 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function handleEnemyDefeatAnimation(payload) {
+    if (sfx && typeof sfx.playDeath === "function") {
+      sfx.playDeath();
+    }
     if (dom.enemyBubble) {
       dom.enemyBubble.className =
         "speech-bubble bubble-enemy bubble-blunder visible";
@@ -935,6 +958,9 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function handlePlayerDefeatAnimation(payload) {
+    if (sfx && typeof sfx.playDeath === "function") {
+      sfx.playDeath();
+    }
     if (dom.playerBubble) {
       dom.playerBubble.className = "speech-bubble visible";
       dom.playerBubble.innerHTML = `
@@ -1066,7 +1092,11 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       }, 1200);
     }
-    if (sfx) sfx.playCorrect();
+    if (sfx) {
+      sfx.playCorrect(
+        combatEngine && combatEngine.player ? combatEngine.player.combo : 1,
+      );
+    }
   }
 
   function isInvalidSubmission(val) {
@@ -2780,6 +2810,9 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function handleStatusTick(data) {
+    if (sfx && typeof sfx.playTick === "function") {
+      sfx.playTick();
+    }
     const targetSide =
       data.targetSide || (data.target === "enemy" ? "enemy" : "player");
     const targetSlot =
@@ -3493,6 +3526,9 @@ document.addEventListener("DOMContentLoaded", () => {
             dom.countdownNumber.classList.remove("countdown-go");
           }
           if (sfx) {
+            if (typeof sfx.setMuffled === "function") {
+              sfx.setMuffled(false);
+            }
             sfx.startBgm("battle");
           }
           combatEngine.resumeCombat();
@@ -3532,6 +3568,12 @@ document.addEventListener("DOMContentLoaded", () => {
       dom.btnPauseForfeit.addEventListener("click", (e) => {
         e.preventDefault();
         sfx.playKeyClick();
+        if (sfx) {
+          if (typeof sfx.setMuffled === "function") {
+            sfx.setMuffled(false);
+          }
+          sfx.stopBgm();
+        }
         if (dom.pauseModal) {
           closeModal(dom.pauseModal);
         }

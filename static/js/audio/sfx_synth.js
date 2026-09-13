@@ -21,6 +21,9 @@ class SfxSynth {
     this.bgmInterval = null;
     this.bgmStep = 0;
     this.nextNoteTime = 0;
+    this.bgmFilter = null;
+    this.isMuffled = false;
+    this.bgmMode = "battle";
   }
 
   init() {
@@ -39,8 +42,13 @@ class SfxSynth {
     this.masterGain = this.ctx.createGain();
     this.masterGain.connect(this.ctx.destination);
 
+    this.bgmFilter = this.ctx.createBiquadFilter();
+    this.bgmFilter.type = "lowpass";
+    this.bgmFilter.frequency.setValueAtTime(20000, this.ctx.currentTime);
+
     this.bgmGain = this.ctx.createGain();
-    this.bgmGain.connect(this.masterGain);
+    this.bgmGain.connect(this.bgmFilter);
+    this.bgmFilter.connect(this.masterGain);
 
     this.sfxGain = this.ctx.createGain();
     this.sfxGain.connect(this.masterGain);
@@ -63,11 +71,46 @@ class SfxSynth {
     const mGain = this.masterMuted ? 0 : this.masterVolume;
     this.masterGain.gain.setValueAtTime(mGain, t);
 
-    const bGain = this.bgmMuted ? 0 : this.bgmVolume * 0.45;
+    const muffleFactor = this.isMuffled ? 0.7079 : 1.0;
+    const bGain = (this.bgmMuted ? 0 : this.bgmVolume * 0.45) * muffleFactor;
     this.bgmGain.gain.setValueAtTime(bGain, t);
 
     const sGain = this.sfxMuted ? 0 : this.sfxVolume * 0.65;
     this.sfxGain.gain.setValueAtTime(sGain, t);
+
+    if (this.bgmFilter) {
+      const targetFreq = this.isMuffled ? 450 : 20000;
+      this.bgmFilter.frequency.setValueAtTime(targetFreq, t);
+    }
+  }
+
+  setMuffled(isMuffled) {
+    this.isMuffled = !!isMuffled;
+    this.ensureReady();
+    if (!this.ctx || !this.bgmFilter || !this.bgmGain) return;
+
+    const t = this.ctx.currentTime;
+    if (this.isMuffled) {
+      this.bgmFilter.frequency.cancelScheduledValues(t);
+      const curFreq = Math.max(20, this.bgmFilter.frequency.value || 20000);
+      this.bgmFilter.frequency.setValueAtTime(curFreq, t);
+      this.bgmFilter.frequency.exponentialRampToValueAtTime(450, t + 0.1);
+
+      const targetGain = (this.bgmMuted ? 0 : this.bgmVolume * 0.45) * 0.7079;
+      this.bgmGain.gain.cancelScheduledValues(t);
+      this.bgmGain.gain.setValueAtTime(Math.max(0, this.bgmGain.gain.value), t);
+      this.bgmGain.gain.linearRampToValueAtTime(targetGain, t + 0.1);
+    } else {
+      this.bgmFilter.frequency.cancelScheduledValues(t);
+      const curFreq = Math.max(20, this.bgmFilter.frequency.value || 450);
+      this.bgmFilter.frequency.setValueAtTime(curFreq, t);
+      this.bgmFilter.frequency.exponentialRampToValueAtTime(20000, t + 0.15);
+
+      const targetGain = this.bgmMuted ? 0 : this.bgmVolume * 0.45;
+      this.bgmGain.gain.cancelScheduledValues(t);
+      this.bgmGain.gain.setValueAtTime(Math.max(0, this.bgmGain.gain.value), t);
+      this.bgmGain.gain.linearRampToValueAtTime(targetGain, t + 0.15);
+    }
   }
 
   setMasterVolume(val, updateSaved = true) {
@@ -206,7 +249,8 @@ class SfxSynth {
 
     const t = this.ctx.currentTime;
     const baseFreq = 440;
-    const semitones = Math.min(24, Math.max(0, combo - 1));
+    const rawSteps = Math.max(0, combo - 1);
+    const semitones = rawSteps < 24 ? rawSteps : 12 + ((rawSteps - 24) % 12);
     const targetFreq = baseFreq * Math.pow(2, semitones / 12);
 
     const osc = this.ctx.createOscillator();
@@ -222,8 +266,107 @@ class SfxSynth {
     osc.connect(gain);
     gain.connect(this.sfxGain);
 
+    osc.onended = () => {
+      gain.disconnect();
+    };
+
     osc.start(t);
     osc.stop(t + 0.16);
+
+    if (rawSteps >= 24) {
+      const harmOsc = this.ctx.createOscillator();
+      const harmGain = this.ctx.createGain();
+
+      harmOsc.type = "triangle";
+      harmOsc.frequency.setValueAtTime(targetFreq * 2, t);
+      harmOsc.frequency.exponentialRampToValueAtTime(targetFreq * 3, t + 0.12);
+
+      harmGain.gain.setValueAtTime(0.08, t);
+      harmGain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+
+      harmOsc.connect(harmGain);
+      harmGain.connect(this.sfxGain);
+
+      harmOsc.onended = () => {
+        harmGain.disconnect();
+      };
+
+      harmOsc.start(t);
+      harmOsc.stop(t + 0.16);
+    }
+  }
+
+  playTick() {
+    if (this.masterMuted || this.sfxMuted) return;
+    this.ensureReady();
+    if (!this.ctx) return;
+
+    const t = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(650, t);
+    osc.frequency.exponentialRampToValueAtTime(320, t + 0.05);
+
+    gain.gain.setValueAtTime(0.12, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+
+    osc.connect(gain);
+    gain.connect(this.sfxGain);
+
+    osc.onended = () => {
+      gain.disconnect();
+    };
+
+    osc.start(t);
+    osc.stop(t + 0.06);
+  }
+
+  playDeath() {
+    if (this.masterMuted || this.sfxMuted) return;
+    this.ensureReady();
+    if (!this.ctx) return;
+
+    const t = this.ctx.currentTime;
+
+    const sawOsc = this.ctx.createOscillator();
+    const sawGain = this.ctx.createGain();
+    sawOsc.type = "sawtooth";
+    sawOsc.frequency.setValueAtTime(180, t);
+    sawOsc.frequency.exponentialRampToValueAtTime(36, t + 0.55);
+
+    sawGain.gain.setValueAtTime(0.24, t);
+    sawGain.gain.exponentialRampToValueAtTime(0.001, t + 0.6);
+
+    sawOsc.connect(sawGain);
+    sawGain.connect(this.sfxGain);
+
+    sawOsc.onended = () => {
+      sawGain.disconnect();
+    };
+
+    sawOsc.start(t);
+    sawOsc.stop(t + 0.6);
+
+    const subOsc = this.ctx.createOscillator();
+    const subGain = this.ctx.createGain();
+    subOsc.type = "triangle";
+    subOsc.frequency.setValueAtTime(90, t);
+    subOsc.frequency.exponentialRampToValueAtTime(25, t + 0.58);
+
+    subGain.gain.setValueAtTime(0.28, t);
+    subGain.gain.exponentialRampToValueAtTime(0.001, t + 0.6);
+
+    subOsc.connect(subGain);
+    subGain.connect(this.sfxGain);
+
+    subOsc.onended = () => {
+      subGain.disconnect();
+    };
+
+    subOsc.start(t);
+    subOsc.stop(t + 0.6);
   }
 
   playFastSolve() {
@@ -829,9 +972,169 @@ class SfxSynth {
     }
   }
 
+  scheduleDefeatBgmStep(step, targetTime) {
+    if (!this.ctx || !this.bgmGain) return;
+
+    const bassNotes = [
+      110.0, 110.0, 98.0, 98.0, 87.31, 87.31, 82.41, 73.42, 65.41, 65.41,
+      73.42, 82.41, 87.31, 87.31, 98.0, 110.0,
+    ];
+
+    const leadNotes = [
+      440.0, 392.0, 349.23, 329.63, 293.66, 261.63, 246.94, 220.0, 261.63,
+      246.94, 220.0, 196.0, 220.0, 246.94, 261.63, 220.0,
+    ];
+
+    const idx = step % 16;
+    const noteDuration = 0.2;
+
+    const bFreq = bassNotes[idx];
+    if (bFreq > 0) {
+      const bOsc = this.ctx.createOscillator();
+      const bGain = this.ctx.createGain();
+      bOsc.type = "sine";
+      bOsc.frequency.setValueAtTime(bFreq, targetTime);
+      bGain.gain.setValueAtTime(0.24, targetTime);
+      bGain.gain.exponentialRampToValueAtTime(0.001, targetTime + noteDuration);
+      bOsc.connect(bGain);
+      bGain.connect(this.bgmGain);
+      bOsc.onended = () => {
+        bGain.disconnect();
+      };
+      bOsc.start(targetTime);
+      bOsc.stop(targetTime + noteDuration);
+    }
+
+    const lFreq = leadNotes[idx];
+    if (lFreq > 0) {
+      const lOsc = this.ctx.createOscillator();
+      const lGain = this.ctx.createGain();
+      lOsc.type = "triangle";
+      lOsc.frequency.setValueAtTime(lFreq, targetTime);
+      lGain.gain.setValueAtTime(0.12, targetTime);
+      lGain.gain.exponentialRampToValueAtTime(
+        0.001,
+        targetTime + noteDuration * 0.9,
+      );
+      lOsc.connect(lGain);
+      lGain.connect(this.bgmGain);
+      lOsc.onended = () => {
+        lGain.disconnect();
+      };
+      lOsc.start(targetTime);
+      lOsc.stop(targetTime + noteDuration * 0.9);
+    }
+
+    if (idx % 8 === 0) {
+      const dOsc = this.ctx.createOscillator();
+      const dGain = this.ctx.createGain();
+      dOsc.type = "triangle";
+      dOsc.frequency.setValueAtTime(55, targetTime);
+      dGain.gain.setValueAtTime(0.1, targetTime);
+      dGain.gain.exponentialRampToValueAtTime(0.001, targetTime + 0.3);
+      dOsc.connect(dGain);
+      dGain.connect(this.bgmGain);
+      dOsc.onended = () => {
+        dGain.disconnect();
+      };
+      dOsc.start(targetTime);
+      dOsc.stop(targetTime + 0.3);
+    }
+  }
+
+  scheduleVictoryBgmStep(step, targetTime) {
+    if (!this.ctx || !this.bgmGain) return;
+
+    const bassNotes = [
+      130.81, 130.81, 164.81, 196.0, 261.63, 196.0, 261.63, 329.63, 174.61,
+      174.61, 220.0, 261.63, 196.0, 246.94, 293.66, 392.0,
+    ];
+
+    const leadNotes = [
+      523.25, 659.25, 783.99, 1046.5, 783.99, 880.0, 987.77, 1046.5, 698.46,
+      880.0, 1046.5, 1318.5, 783.99, 987.77, 1174.66, 1567.98,
+    ];
+
+    const idx = step % 16;
+    const noteDuration = 0.11;
+
+    const bFreq = bassNotes[idx];
+    if (bFreq > 0) {
+      const bOsc = this.ctx.createOscillator();
+      const bGain = this.ctx.createGain();
+      bOsc.type = "triangle";
+      bOsc.frequency.setValueAtTime(bFreq, targetTime);
+      bGain.gain.setValueAtTime(0.26, targetTime);
+      bGain.gain.exponentialRampToValueAtTime(0.001, targetTime + noteDuration);
+      bOsc.connect(bGain);
+      bGain.connect(this.bgmGain);
+      bOsc.onended = () => {
+        bGain.disconnect();
+      };
+      bOsc.start(targetTime);
+      bOsc.stop(targetTime + noteDuration);
+    }
+
+    const lFreq = leadNotes[idx];
+    if (lFreq > 0) {
+      const lOsc = this.ctx.createOscillator();
+      const lGain = this.ctx.createGain();
+      lOsc.type = "square";
+      lOsc.frequency.setValueAtTime(lFreq, targetTime);
+      lGain.gain.setValueAtTime(0.12, targetTime);
+      lGain.gain.exponentialRampToValueAtTime(
+        0.001,
+        targetTime + noteDuration * 0.9,
+      );
+      lOsc.connect(lGain);
+      lGain.connect(this.bgmGain);
+      lOsc.onended = () => {
+        lGain.disconnect();
+      };
+      lOsc.start(targetTime);
+      lOsc.stop(targetTime + noteDuration * 0.9);
+    }
+
+    if (idx % 4 === 0) {
+      const kOsc = this.ctx.createOscillator();
+      const kGain = this.ctx.createGain();
+      kOsc.type = "sine";
+      kOsc.frequency.setValueAtTime(150, targetTime);
+      kOsc.frequency.exponentialRampToValueAtTime(40, targetTime + 0.04);
+      kGain.gain.setValueAtTime(0.2, targetTime);
+      kGain.gain.exponentialRampToValueAtTime(0.001, targetTime + 0.045);
+      kOsc.connect(kGain);
+      kGain.connect(this.bgmGain);
+      kOsc.onended = () => {
+        kGain.disconnect();
+      };
+      kOsc.start(targetTime);
+      kOsc.stop(targetTime + 0.045);
+    } else if (idx % 4 === 2) {
+      const sOsc = this.ctx.createOscillator();
+      const sGain = this.ctx.createGain();
+      sOsc.type = "triangle";
+      sOsc.frequency.setValueAtTime(800, targetTime);
+      sOsc.frequency.exponentialRampToValueAtTime(120, targetTime + 0.03);
+      sGain.gain.setValueAtTime(0.1, targetTime);
+      sGain.gain.exponentialRampToValueAtTime(0.001, targetTime + 0.035);
+      sOsc.connect(sGain);
+      sGain.connect(this.bgmGain);
+      sOsc.onended = () => {
+        sGain.disconnect();
+      };
+      sOsc.start(targetTime);
+      sOsc.stop(targetTime + 0.035);
+    }
+  }
+
   scheduleBgmStep(step, targetTime) {
     if (this.bgmMode === "calm") {
       this.scheduleCalmBgmStep(step, targetTime);
+    } else if (this.bgmMode === "defeat") {
+      this.scheduleDefeatBgmStep(step, targetTime);
+    } else if (this.bgmMode === "victory") {
+      this.scheduleVictoryBgmStep(step, targetTime);
     } else {
       this.scheduleBattleBgmStep(step, targetTime);
     }
@@ -840,7 +1143,14 @@ class SfxSynth {
   scheduleNextNotes() {
     if (!this.isBgmPlaying || !this.ctx || !this.bgmGain) return;
     const horizon = this.ctx.currentTime + 0.15;
-    const stepDuration = this.bgmMode === "calm" ? 0.185 : 0.125;
+    let stepDuration = 0.125;
+    if (this.bgmMode === "calm") {
+      stepDuration = 0.185;
+    } else if (this.bgmMode === "defeat") {
+      stepDuration = 0.22;
+    } else if (this.bgmMode === "victory") {
+      stepDuration = 0.115;
+    }
 
     while (this.nextNoteTime < horizon) {
       this.scheduleBgmStep(this.bgmStep, this.nextNoteTime);
