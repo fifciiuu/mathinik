@@ -172,6 +172,12 @@ document.addEventListener("DOMContentLoaded", () => {
     defeatAccuracyRate: document.getElementById("defeatAccuracyRate"),
     defeatTotalSolvesCount: document.getElementById("defeatTotalSolvesCount"),
     defeatPerksContainer: document.getElementById("defeatPerksContainer"),
+    combatStatsOverview: document.getElementById("combatStatsOverview"),
+    overviewPlayerGrid: document.getElementById("overviewPlayerGrid"),
+    overviewEnemyGrid: document.getElementById("overviewEnemyGrid"),
+    overviewPlayerName: document.getElementById("overviewPlayerName"),
+    overviewEnemyName: document.getElementById("overviewEnemyName"),
+    overviewEnemyBadge: document.getElementById("overviewEnemyBadge"),
     btnRestartRun: document.getElementById("btnRestartRun"),
     scratchpadModal: document.getElementById("scratchpadModal"),
     scratchpadCanvas: document.getElementById("scratchpadCanvas"),
@@ -2108,6 +2114,242 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  const STATUS_DESCRIPTIONS = {
+    BURN: "Deals fire damage each turn. Melts shields.",
+    BLEED: "Deals bleed damage each turn. Ruptures on action.",
+    POISON: "Deals toxic damage each turn.",
+    SLOW: "Reduces speed by 20%.",
+    WEAK: "Reduces attack damage.",
+    VULNERABLE: "Increases damage taken.",
+    SLEEP: "Skips action. Breaks on damage.",
+    STUN: "Skips action for 1 turn.",
+    SHIELD: "Absorbs incoming damage.",
+    HASTE: "Increases speed.",
+  };
+
+  const STAT_ROW_DEFINITIONS = [
+    {
+      id: "hp",
+      label: "Health (HP)",
+      tooltipTitle: "Health (HP)",
+      tooltipDesc: "Current and maximum hit points. Reaching 0 HP results in defeat.",
+      isTop: true,
+      valClass: "stat-emerald",
+      getValue: (entity) => `${Math.round(entity.hp || 0)} / ${Math.round(entity.maxHp || 0)}`,
+    },
+    {
+      id: "shield",
+      label: "Shield",
+      tooltipTitle: "Shield",
+      tooltipDesc: "Barrier absorbing incoming damage before health is depleted.",
+      isTop: true,
+      valClass: "stat-cyan",
+      getValue: (entity) => `${Math.round(entity.shield || 0)}`,
+    },
+    {
+      id: "atk",
+      label: "Attack (ATK)",
+      tooltipTitle: "Attack (ATK)",
+      tooltipDesc: "Base spell damage potency applied on correct equation solutions or enemy abilities.",
+      valClass: "stat-rose",
+      getValue: (entity) => `${Math.round(entity.atk || 0)}`,
+    },
+    {
+      id: "spd",
+      label: "Speed (SPD)",
+      tooltipTitle: "Speed (SPD)",
+      tooltipDesc: "Determines action frequency on the AV timeline. Higher speed reduces intervals between turns.",
+      valClass: "stat-highlight",
+      getValue: (entity, isPlayer) => {
+        let spd = Math.round(entity.spd || 0);
+        if (isPlayer && entity.hypervolemiaSpeed && entity.hypervolemiaSpeed > 0) {
+          return `${spd} (+${Math.round(entity.hypervolemiaSpeed)})`;
+        }
+        return `${spd}`;
+      },
+    },
+    {
+      id: "av",
+      label: "Action Value",
+      tooltipTitle: "Action Value",
+      tooltipDesc: "Action Value countdown remaining until this combatant acts on the timeline.",
+      valClass: "",
+      getValue: (entity) => `${Math.round(entity.currentAv || 0)} AV`,
+    },
+    {
+      id: "afflictions",
+      label: "Afflictions",
+      tooltipTitle: "Afflictions",
+      tooltipDesc: "Active status effects altering combat efficiency (DoTs, debuffs, crowd controls).",
+      isAffliction: true,
+    },
+    {
+      id: "special_rng",
+      getLabel: (isPlayer) => isPlayer ? "Dodge Evasion" : "Blunder Vulnerability",
+      getTooltipTitle: (isPlayer) => isPlayer ? "Dodge Evasion" : "Blunder Vulnerability",
+      getTooltipDesc: (isPlayer) => isPlayer
+        ? "Chance to completely evade an incoming attack. Scaled by Agility (AGI) and evasion perks."
+        : "Probability the enemy fumbles an equation and inflicts blunder self-damage.",
+      valClass: "stat-highlight",
+      getValue: (entity, isPlayer) => {
+        if (isPlayer) {
+          const hasAntiGlare = entity.ownedPerks && entity.ownedPerks.includes("rare_anti_glare_screen");
+          const dodgeRate = Math.min(55, Math.round((entity.agi || 0) * 6 + (hasAntiGlare ? 8 : 0)));
+          return `${dodgeRate}%`;
+        } else {
+          const blunderRate = Math.round((entity.currentBlunderRate || 0.25) * 100);
+          return `${blunderRate}%`;
+        }
+      },
+    },
+    {
+      id: "special_trait",
+      getLabel: (isPlayer) => isPlayer ? "Lifesteal / Drain" : "Active Intent",
+      getTooltipTitle: (isPlayer) => isPlayer ? "Lifesteal / Drain" : "Active Intent",
+      getTooltipDesc: (isPlayer) => isPlayer
+        ? "Percentage of damage dealt restored as HP on correct equation solutions."
+        : "The forecasted tactical move currently queued by the opponent.",
+      getValClass: (isPlayer) => isPlayer ? "stat-emerald" : "",
+      getValue: (entity, isPlayer) => {
+        if (isPlayer) {
+          const uncappedDrain = Math.round((entity.lifesteal || 0) * 100);
+          if (uncappedDrain > 100) {
+            const excess = uncappedDrain - 100;
+            if (entity.ownedPerks && entity.ownedPerks.includes("epic_hypervolemia")) {
+              return `100% (+${excess}%) ➔ +${excess} SPD`;
+            }
+            return `100% (+${excess}%)`;
+          }
+          return `${uncappedDrain}%`;
+        } else {
+          return entity.currentIntent ? escapeHtml(entity.currentIntent.label) : "Evaluating";
+        }
+      },
+    },
+  ];
+
+  function renderEntityStatItems(entity, isPlayer, gridEl) {
+    if (!gridEl) return;
+    gridEl.innerHTML = "";
+    if (!entity) {
+      const emptyDiv = document.createElement("div");
+      emptyDiv.className = "combat-stat-item";
+      emptyDiv.innerHTML = '<span class="combat-stat-label">Status</span><span class="combat-stat-val" style="color: var(--text-dim)">None</span>';
+      gridEl.appendChild(emptyDiv);
+      return;
+    }
+
+    STAT_ROW_DEFINITIONS.forEach((row) => {
+      const itemEl = document.createElement("div");
+      itemEl.className = `combat-stat-item${row.isTop ? " row-top" : ""}`;
+
+      const label = row.label || (row.getLabel ? row.getLabel(isPlayer) : "");
+      const tooltipTitle = row.tooltipTitle || (row.getTooltipTitle ? row.getTooltipTitle(isPlayer) : label);
+      const tooltipDesc = row.tooltipDesc || (row.getTooltipDesc ? row.getTooltipDesc(isPlayer) : "");
+      const valClass = row.valClass !== undefined ? row.valClass : (row.getValClass ? row.getValClass(isPlayer) : "");
+
+      const labelEl = document.createElement("span");
+      labelEl.className = "combat-stat-label";
+      labelEl.textContent = label;
+      itemEl.appendChild(labelEl);
+
+      if (row.isAffliction) {
+        const statuses = entity.statuses || [];
+        if (statuses.length === 0) {
+          const valEl = document.createElement("span");
+          valEl.className = "combat-stat-val";
+          valEl.style.color = "var(--text-dim)";
+          valEl.textContent = "None";
+          itemEl.appendChild(valEl);
+        } else {
+          const listEl = document.createElement("div");
+          listEl.className = "combat-afflictions-list";
+          const grouped = {};
+          statuses.forEach((st) => {
+            if (!grouped[st.type]) {
+              grouped[st.type] = {
+                type: st.type,
+                duration: st.duration,
+                count: 1,
+                value: st.value || 0,
+              };
+            } else {
+              grouped[st.type].count += 1;
+              grouped[st.type].duration = Math.max(grouped[st.type].duration, st.duration);
+            }
+          });
+          Object.values(grouped).forEach((info) => {
+            const badge = document.createElement("div");
+            badge.className = `status-effect-badge st-${info.type.toLowerCase()}`;
+
+            const iconSlot = document.createElement("span");
+            iconSlot.className = "status-icon-slot";
+            if (typeof GeometryFactory !== "undefined" && GeometryFactory.renderStatusSvg) {
+              iconSlot.innerHTML = GeometryFactory.renderStatusSvg(info.type, 14);
+            }
+            badge.appendChild(iconSlot);
+
+            const durSpan = document.createElement("span");
+            durSpan.className = "status-dur";
+            durSpan.textContent = info.count > 1 ? `x${info.count}` : `${info.duration}t`;
+            badge.appendChild(durSpan);
+
+            const sttTip = document.createElement("div");
+            sttTip.className = "status-mini-tooltip";
+            sttTip.style.display = "none";
+            const sttTitle = document.createElement("div");
+            sttTitle.className = "stt-title";
+            sttTitle.textContent = info.type;
+            sttTip.appendChild(sttTitle);
+            const sttDesc = document.createElement("div");
+            sttDesc.className = "stt-desc";
+            sttDesc.textContent = (typeof STATUS_DESCRIPTIONS !== "undefined" && STATUS_DESCRIPTIONS[info.type]) || "Active status effect.";
+            sttTip.appendChild(sttDesc);
+            badge.appendChild(sttTip);
+
+            badge.addEventListener("mouseenter", () => {
+              sttTip.style.display = "block";
+            });
+            badge.addEventListener("mouseleave", () => {
+              sttTip.style.display = "none";
+            });
+
+            listEl.appendChild(badge);
+          });
+          itemEl.appendChild(listEl);
+        }
+      } else {
+        const valEl = document.createElement("span");
+        valEl.className = `combat-stat-val ${valClass}`.trim();
+        valEl.textContent = row.getValue ? row.getValue(entity, isPlayer) : "";
+        itemEl.appendChild(valEl);
+      }
+
+      const tooltipEl = document.createElement("div");
+      tooltipEl.className = "stat-hover-tooltip";
+      const ttTitle = document.createElement("div");
+      ttTitle.className = "stt-title";
+      ttTitle.textContent = tooltipTitle;
+      tooltipEl.appendChild(ttTitle);
+      const ttDesc = document.createElement("div");
+      ttDesc.className = "stt-desc";
+      ttDesc.textContent = tooltipDesc;
+      tooltipEl.appendChild(ttDesc);
+      itemEl.appendChild(tooltipEl);
+
+      gridEl.appendChild(itemEl);
+    });
+  }
+
+  function renderCombatStatsOverview(player, enemy, playerGridEl, enemyGridEl) {
+    if (playerGridEl) {
+      renderEntityStatItems(player, true, playerGridEl);
+    }
+    if (enemyGridEl) {
+      renderEntityStatItems(enemy, false, enemyGridEl);
+    }
+  }
+
   function updatePauseMenuIntel(player, enemy) {
     if (!player) return;
 
@@ -2215,111 +2457,13 @@ document.addEventListener("DOMContentLoaded", () => {
       critWindowPct = 20;
     }
 
-    if (dom.pausePlayerStatsGrid) {
-      const hasAntiGlare =
-        player.ownedPerks &&
-        player.ownedPerks.includes("rare_anti_glare_screen");
-      const dodgeRate = Math.min(
-        55,
-        Math.round((player.agi || 0) * 6 + (hasAntiGlare ? 8 : 0)),
+    if (dom.pausePlayerStatsGrid && dom.pauseEnemyStatsGrid) {
+      renderCombatStatsOverview(
+        player,
+        enemy,
+        dom.pausePlayerStatsGrid,
+        dom.pauseEnemyStatsGrid,
       );
-
-      const uncappedDrain = Math.round((player.lifesteal || 0) * 100);
-      let drainStr = `${uncappedDrain}%`;
-      if (uncappedDrain > 100) {
-        const excess = uncappedDrain - 100;
-        if (
-          player.ownedPerks &&
-          player.ownedPerks.includes("epic_hypervolemia")
-        ) {
-          drainStr = `100% (+${excess}%) ➔ +${excess} SPD`;
-        } else {
-          drainStr = `100% (+${excess}%)`;
-        }
-      }
-
-      let spdDesc = `${player.spd}`;
-      if (player.hypervolemiaSpeed && player.hypervolemiaSpeed > 0) {
-        spdDesc += ` (+${player.hypervolemiaSpeed} from Drain)`;
-      }
-
-      dom.pausePlayerStatsGrid.innerHTML = `
-        <div class="pause-stat-item">
-          <span class="pause-stat-label">Health</span>
-          <span class="pause-stat-val stat-emerald">${player.hp} / ${player.maxHp}</span>
-        </div>
-        <div class="pause-stat-item">
-          <span class="pause-stat-label">Shield</span>
-          <span class="pause-stat-val stat-cyan">${player.shield || 0}</span>
-        </div>
-        <div class="pause-stat-item">
-          <span class="pause-stat-label">Attack (ATK)</span>
-          <span class="pause-stat-val stat-rose">${player.atk}</span>
-        </div>
-        <div class="pause-stat-item">
-          <span class="pause-stat-label">Speed (SPD)</span>
-          <span class="pause-stat-val stat-highlight">${spdDesc}</span>
-        </div>
-        <div class="pause-stat-item">
-          <span class="pause-stat-label">Action Value</span>
-          <span class="pause-stat-val">${Math.round(player.currentAv || 0)} AV</span>
-        </div>
-        <div class="pause-stat-item">
-          <span class="pause-stat-label">Fast Solve</span>
-          <span class="pause-stat-val stat-highlight">${critWindowPct}% Timer</span>
-        </div>
-        <div class="pause-stat-item">
-          <span class="pause-stat-label">Dodge Evasion</span>
-          <span class="pause-stat-val">${dodgeRate}%</span>
-        </div>
-        <div class="pause-stat-item">
-          <span class="pause-stat-label">Lifesteal / Drain</span>
-          <span class="pause-stat-val stat-emerald">${drainStr}</span>
-        </div>
-      `;
-    }
-
-    if (dom.pauseEnemyStatsGrid && enemy) {
-      const blunderRate = Math.round((enemy.currentBlunderRate || 0.25) * 100);
-      const statusStr =
-        enemy.statuses && enemy.statuses.length > 0
-          ? enemy.statuses.map((s) => s.type).join(", ")
-          : "None";
-
-      dom.pauseEnemyStatsGrid.innerHTML = `
-        <div class="pause-stat-item">
-          <span class="pause-stat-label">Health</span>
-          <span class="pause-stat-val stat-emerald">${enemy.hp} / ${enemy.maxHp}</span>
-        </div>
-        <div class="pause-stat-item">
-          <span class="pause-stat-label">Shield</span>
-          <span class="pause-stat-val stat-cyan">${enemy.shield || 0}</span>
-        </div>
-        <div class="pause-stat-item">
-          <span class="pause-stat-label">Attack (ATK)</span>
-          <span class="pause-stat-val stat-rose">${enemy.atk}</span>
-        </div>
-        <div class="pause-stat-item">
-          <span class="pause-stat-label">Speed (SPD)</span>
-          <span class="pause-stat-val stat-highlight">${enemy.spd}</span>
-        </div>
-        <div class="pause-stat-item">
-          <span class="pause-stat-label">Action Value</span>
-          <span class="pause-stat-val">${Math.round(enemy.currentAv || 0)} AV</span>
-        </div>
-        <div class="pause-stat-item">
-          <span class="pause-stat-label">Blunder Vulnerability</span>
-          <span class="pause-stat-val stat-highlight">${blunderRate}%</span>
-        </div>
-        <div class="pause-stat-item">
-          <span class="pause-stat-label">Active Intent</span>
-          <span class="pause-stat-val">${enemy.currentIntent ? escapeHtml(enemy.currentIntent.label) : "Evaluating"}</span>
-        </div>
-        <div class="pause-stat-item">
-          <span class="pause-stat-label">Afflictions</span>
-          <span class="pause-stat-val">${escapeHtml(statusStr)}</span>
-        </div>
-      `;
     }
 
     if (dom.pausePlayerAbilitiesList) {
@@ -2634,19 +2778,6 @@ document.addEventListener("DOMContentLoaded", () => {
       floatEl.remove();
     }, 800);
   }
-
-  const STATUS_DESCRIPTIONS = {
-    BURN: "Deals fire damage each turn. Melts shields.",
-    BLEED: "Deals bleed damage each turn. Ruptures on action.",
-    POISON: "Deals toxic damage each turn.",
-    SLOW: "Reduces speed by 20%.",
-    WEAK: "Reduces attack damage.",
-    VULNERABLE: "Increases damage taken.",
-    SLEEP: "Skips action. Breaks on damage.",
-    STUN: "Skips action for 1 turn.",
-    SHIELD: "Absorbs incoming damage.",
-    HASTE: "Increases speed.",
-  };
 
   function handleStatusTick(data) {
     const targetSide =
@@ -3213,6 +3344,31 @@ document.addEventListener("DOMContentLoaded", () => {
         dom.defeatModalSubtitle.textContent =
           "You ran out of stamina before clearing the finals. Review syllabus and attempt examination again.";
       }
+    }
+
+    if (dom.combatStatsOverview) {
+      if (dom.overviewPlayerName) {
+        dom.overviewPlayerName.textContent =
+          (window.BATTLE_CONFIG && window.BATTLE_CONFIG.player_name) ||
+          (combatEngine && combatEngine.player && combatEngine.player.name) ||
+          (dom.playerName ? dom.playerName.textContent : "Student");
+      }
+      if (dom.overviewEnemyName) {
+        dom.overviewEnemyName.textContent =
+          (combatEngine && combatEngine.enemy && combatEngine.enemy.name) ||
+          (dom.enemyName ? dom.enemyName.textContent : "Opponent");
+      }
+      if (dom.overviewEnemyBadge) {
+        dom.overviewEnemyBadge.textContent =
+          (combatEngine && combatEngine.enemy && combatEngine.enemy.tier) ||
+          "OPPONENT";
+      }
+      renderCombatStatsOverview(
+        combatEngine ? combatEngine.player : null,
+        combatEngine ? combatEngine.enemy : null,
+        dom.overviewPlayerGrid,
+        dom.overviewEnemyGrid,
+      );
     }
 
     if (dom.defeatPerksContainer) {
