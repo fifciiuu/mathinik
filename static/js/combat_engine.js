@@ -31,6 +31,9 @@ class CombatEngine {
       totalSolvesCount: 0,
       statuses: [],
       ownedPerks: [],
+      activeSetFamilies: [],
+      hasManualSetOverrides: false,
+      setMilestones: {},
       activeVerbs: {
         rerollCharges: 0,
         autoSolveCharges: 0,
@@ -113,10 +116,7 @@ class CombatEngine {
     const baseCap = this.enemy.isBoss ? 0.35 : 0.45;
     const maxCap = 0.55;
     let capBonus = 0;
-    const setBonuses =
-      typeof PerkDraftingManager !== "undefined"
-        ? PerkDraftingManager.getActiveSetBonuses(this.player.ownedPerks)
-        : [];
+    const setBonuses = this.getActiveSetBonuses();
     setBonuses.forEach((b) => {
       if (b.bonus.type === "INTIMIDATION_2PC") {
         capBonus += b.bonus.capBonus || 0.1;
@@ -324,10 +324,7 @@ class CombatEngine {
       }
     }
 
-    const setBonuses =
-      typeof PerkDraftingManager !== "undefined"
-        ? PerkDraftingManager.getActiveSetBonuses(this.player.ownedPerks)
-        : [];
+    const setBonuses = this.getActiveSetBonuses();
 
     setBonuses.forEach((b) => {
       if (b.bonus.type === "SCHOLAR_SYNERGY" && b.bonus.shield) {
@@ -570,10 +567,7 @@ class CombatEngine {
     }
     this.player.totalSolvesCount += 1;
 
-    const setBonuses =
-      typeof PerkDraftingManager !== "undefined"
-        ? PerkDraftingManager.getActiveSetBonuses(this.player.ownedPerks)
-        : [];
+    const setBonuses = this.getActiveSetBonuses();
 
     const isSpike = !!(this.currentProblem && this.currentProblem.isSpike);
 
@@ -1591,11 +1585,9 @@ class CombatEngine {
     this.player.combo = 0;
     this.player.agi = 0;
     if (this.player.major === "KINES") {
-      const kinesSynergy = (
-        typeof PerkDraftingManager !== "undefined"
-          ? PerkDraftingManager.getActiveSetBonuses(this.player.ownedPerks)
-          : []
-      ).some((b) => b.bonus.type === "KINES_SYNERGY");
+      const kinesSynergy = this.getActiveSetBonuses().some(
+        (b) => b.bonus.type === "KINES_SYNERGY",
+      );
       if (!kinesSynergy) {
         this.player.kineticMomentumStacks = 0;
       }
@@ -1746,11 +1738,9 @@ class CombatEngine {
     this.player.combo = 0;
     this.player.agi = 0;
     if (this.player.major === "KINES") {
-      const kinesSynergy = (
-        typeof PerkDraftingManager !== "undefined"
-          ? PerkDraftingManager.getActiveSetBonuses(this.player.ownedPerks)
-          : []
-      ).some((b) => b.bonus.type === "KINES_SYNERGY");
+      const kinesSynergy = this.getActiveSetBonuses().some(
+        (b) => b.bonus.type === "KINES_SYNERGY",
+      );
       if (!kinesSynergy) {
         this.player.kineticMomentumStacks = 0;
       }
@@ -1923,12 +1913,7 @@ class CombatEngine {
   finishEnemyTurn() {
     if (!this.enemy) return;
     let effectiveSpd = this.enemy.spd;
-    const setBonuses =
-      typeof PerkDraftingManager !== "undefined" &&
-      this.player &&
-      this.player.ownedPerks
-        ? PerkDraftingManager.getActiveSetBonuses(this.player.ownedPerks)
-        : [];
+    const setBonuses = this.getActiveSetBonuses();
     if ((this.enemy.statuses || []).some((s) => s.type === "SLOW")) {
       effectiveSpd = Math.max(10, Math.round(effectiveSpd * 0.8));
     }
@@ -2052,10 +2037,7 @@ class CombatEngine {
       baseCap += 0.05;
     }
 
-    const setBonuses =
-      typeof PerkDraftingManager !== "undefined"
-        ? PerkDraftingManager.getActiveSetBonuses(this.player.ownedPerks)
-        : [];
+    const setBonuses = this.getActiveSetBonuses();
 
     let capBonus = 0;
     setBonuses.forEach((b) => {
@@ -2270,10 +2252,7 @@ class CombatEngine {
         );
       }
 
-      const setBonuses =
-        typeof PerkDraftingManager !== "undefined"
-          ? PerkDraftingManager.getActiveSetBonuses(this.player.ownedPerks)
-          : [];
+      const setBonuses = this.getActiveSetBonuses();
 
       if (setBonuses.some((b) => b.bonus.type === "DISCIPLINE_SYNERGY")) {
         this.applyActionDelay(this.enemy, 25);
@@ -2502,10 +2481,7 @@ class CombatEngine {
     if (this.hasPerk("rare_anti_glare_screen")) {
       dodgeRate += 0.08;
     }
-    const setBonuses =
-      typeof PerkDraftingManager !== "undefined"
-        ? PerkDraftingManager.getActiveSetBonuses(this.player.ownedPerks)
-        : [];
+    const setBonuses = this.getActiveSetBonuses();
 
     setBonuses.forEach((b) => {
       if (
@@ -2637,12 +2613,7 @@ class CombatEngine {
     }
 
     if (target === this.enemy && prevShield > 0 && target.shield === 0) {
-      const setBonuses =
-        typeof PerkDraftingManager !== "undefined" &&
-        this.player &&
-        this.player.ownedPerks
-          ? PerkDraftingManager.getActiveSetBonuses(this.player.ownedPerks)
-          : [];
+      const setBonuses = this.getActiveSetBonuses();
       if (
         this.hasPerk("anesthesia_general") ||
         setBonuses.some((b) => b.bonus.type === "ANESTHESIOLOGIST_3PC")
@@ -2778,12 +2749,7 @@ class CombatEngine {
     if (!target || !target.statuses) return [];
     const isTargetEnemy = target === this.enemy;
     const targetSide = isTargetEnemy ? "enemy" : "player";
-    const setBonuses =
-      typeof PerkDraftingManager !== "undefined" &&
-      this.player &&
-      this.player.ownedPerks
-        ? PerkDraftingManager.getActiveSetBonuses(this.player.ownedPerks)
-        : [];
+    const setBonuses = this.getActiveSetBonuses();
     const remaining = [];
     const dotTicks = [];
     let enemyTickQuoteAttached = false;
@@ -3066,15 +3032,178 @@ class CombatEngine {
       this.player.spd += 25;
     }
 
-    this.updateLifestealAndSpeed();
     this.log(`Acquired ${perk.name}! ${perk.desc}`);
+    if (perk.set) {
+      this.syncSetFamilyActivations(perk.set);
+    } else {
+      this.updateLifestealAndSpeed();
+    }
+    this.notifyState();
+  }
+
+  getActiveSetBonuses() {
+    if (typeof PerkDraftingManager === "undefined") return [];
+    return PerkDraftingManager.getActiveSetBonuses(
+      this.player.ownedPerks,
+      this.player.activeSetFamilies,
+    );
+  }
+
+  getSetRarityWeight(setName) {
+    const tierWeights = { COMMON: 1, RARE: 2, EPIC: 3, LEGENDARY: 4 };
+    let total = 0;
+    const catalog = typeof PERKS_CATALOG !== "undefined" ? PERKS_CATALOG : {};
+    (this.player.ownedPerks || []).forEach((id) => {
+      const p = catalog[id];
+      if (p && p.set === setName) {
+        total += tierWeights[p.tier] || 1;
+      }
+    });
+    return total;
+  }
+
+  syncSetFamilyActivations(changedSetKey = null) {
+    const counts =
+      typeof PerkDraftingManager !== "undefined"
+        ? PerkDraftingManager.getSetCounts(this.player.ownedPerks)
+        : {};
+    const perkSets = typeof PERK_SETS !== "undefined" ? PERK_SETS : {};
+    const maxActive = this.isEndlessMode || this.round > 20 ? 6 : 4;
+
+    if (changedSetKey && perkSets[changedSetKey]) {
+      const cnt = counts[changedSetKey] || 0;
+      const setDef = perkSets[changedSetKey];
+      if (cnt === 2 && setDef.twoPiece) {
+        this.log(`[SET] Set ${setDef.name} (2/3) milestone reached!`);
+        this.player.setMilestones[changedSetKey] = ++this.playerActionCount;
+      } else if (cnt === 3) {
+        this.log(`[SET] Set ${setDef.name} (3/3) completed!`);
+        this.player.setMilestones[changedSetKey] = ++this.playerActionCount;
+      }
+    }
+
+    const eligibleSetKeys = Object.keys(counts).filter((key) => {
+      const def = perkSets[key];
+      if (!def) return false;
+      const cnt = counts[key] || 0;
+      return (cnt >= 2 && def.twoPiece) || cnt >= 3;
+    });
+
+    if (this.player.hasManualSetOverrides) {
+      this.player.activeSetFamilies = this.player.activeSetFamilies.filter((k) =>
+        eligibleSetKeys.includes(k),
+      );
+      if (
+        changedSetKey &&
+        eligibleSetKeys.includes(changedSetKey) &&
+        !this.player.activeSetFamilies.includes(changedSetKey)
+      ) {
+        const name = perkSets[changedSetKey]?.name || changedSetKey;
+        if (this.player.activeSetFamilies.length < maxActive) {
+          this.player.activeSetFamilies.push(changedSetKey);
+          this.log(
+            `[SET] SET ACTIVATED: ${name} (${this.player.activeSetFamilies.length}/${maxActive})`,
+          );
+        } else {
+          this.log(
+            `[SET] SET NOT ACTIVATED! ${name} exceeds active set cap (${maxActive}/${maxActive}).`,
+          );
+        }
+      }
+    } else {
+      eligibleSetKeys.sort((a, b) => {
+        const weightA = this.getSetRarityWeight(a);
+        const weightB = this.getSetRarityWeight(b);
+        if (weightB !== weightA) return weightB - weightA;
+        const recA = this.player.setMilestones[a] || 0;
+        const recB = this.player.setMilestones[b] || 0;
+        if (recB !== recA) return recB - recA;
+        return a.localeCompare(b);
+      });
+
+      const prevActive = new Set(this.player.activeSetFamilies);
+      const newActive = eligibleSetKeys.slice(0, maxActive);
+      this.player.activeSetFamilies = newActive;
+
+      if (changedSetKey) {
+        const name = perkSets[changedSetKey]?.name || changedSetKey;
+        if (
+          newActive.includes(changedSetKey) &&
+          !prevActive.has(changedSetKey)
+        ) {
+          this.log(
+            `[SET] SET ACTIVATED: ${name} (${newActive.length}/${maxActive})`,
+          );
+        } else if (
+          !newActive.includes(changedSetKey) &&
+          eligibleSetKeys.includes(changedSetKey)
+        ) {
+          this.log(
+            `[SET] SET NOT ACTIVATED! ${name} exceeds active set cap (${maxActive}/${maxActive}).`,
+          );
+        }
+      }
+    }
+
+    this.updateLifestealAndSpeed();
+  }
+
+  toggleSetFamilyActivation(setName) {
+    const perkSets = typeof PERK_SETS !== "undefined" ? PERK_SETS : {};
+    const setDef = perkSets[setName];
+    if (!setDef) return false;
+
+    const counts =
+      typeof PerkDraftingManager !== "undefined"
+        ? PerkDraftingManager.getSetCounts(this.player.ownedPerks)
+        : {};
+    const cnt = counts[setName] || 0;
+    const isEligible = (cnt >= 2 && setDef.twoPiece) || cnt >= 3;
+    if (!isEligible) return false;
+
+    this.player.hasManualSetOverrides = true;
+    const maxActive = this.isEndlessMode || this.round > 20 ? 6 : 4;
+    const idx = this.player.activeSetFamilies.indexOf(setName);
+
+    if (idx !== -1) {
+      this.player.activeSetFamilies.splice(idx, 1);
+      this.log(`[SET] ${setDef.name} deactivated.`);
+      this.updateLifestealAndSpeed();
+      this.notifyState();
+      return true;
+    } else {
+      if (this.player.activeSetFamilies.length >= maxActive) {
+        this.log(
+          `[SET] SET NOT ACTIVATED! Exceeds active set cap (${maxActive}/${maxActive}). Deactivate another set first.`,
+        );
+        this.updateLifestealAndSpeed();
+        this.notifyState();
+        return false;
+      }
+      this.player.activeSetFamilies.push(setName);
+      this.log(
+        `[SET] SET ACTIVATED: ${setDef.name} (${this.player.activeSetFamilies.length}/${maxActive})`,
+      );
+      this.updateLifestealAndSpeed();
+      this.notifyState();
+      return true;
+    }
+  }
+
+  resetSetFamiliesToAuto() {
+    this.player.hasManualSetOverrides = false;
+    this.syncSetFamilyActivations();
+    this.updateLifestealAndSpeed();
     this.notifyState();
   }
 
   updateLifestealAndSpeed() {
     this.player.lifesteal =
       typeof PerkDraftingManager !== "undefined"
-        ? PerkDraftingManager.calculateTotalLifesteal(this.player.ownedPerks)
+        ? PerkDraftingManager.calculateTotalLifesteal(
+            this.player.ownedPerks,
+            this.player.activeSetFamilies,
+          )
         : 0;
 
     if (this.hasPerk("epic_hypervolemia")) {
@@ -3257,6 +3386,10 @@ class CombatEngine {
 
     if (!this.hasPerk("legendary_all_nighter")) {
       this.player.hp = this.player.maxHp;
+    }
+
+    if (!this.player.hasManualSetOverrides) {
+      this.syncSetFamilyActivations();
     }
 
     const nextEnemyKey = this.selectEnemyForRound(this.round, this.realm);

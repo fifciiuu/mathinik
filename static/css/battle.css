@@ -825,6 +825,18 @@ body:has(#battleContainer) {
   border: 1px solid rgba(100, 116, 139, 0.3);
 }
 
+.log-pill.pill-set {
+  background: rgba(168, 85, 247, 0.22);
+  color: #c084fc;
+  border: 1px solid rgba(168, 85, 247, 0.55);
+  font-weight: 900;
+  box-shadow: 0 0 8px rgba(168, 85, 247, 0.3);
+}
+
+.log-entry.log-entry-set {
+  border-left: 3px solid #c084fc;
+}
+
 .log-text {
   flex-grow: 1;
   word-break: break-word;
@@ -4168,6 +4180,20 @@ body.particles-off .death-dust-particle {
   border-radius: 3px;
 }
 
+.perk-milestone-badge {
+  font-size: 9px;
+  font-weight: 800;
+  color: var(--accent-gold, #facc15);
+  background: rgba(250, 204, 21, 0.15);
+  border: 1px solid rgba(250, 204, 21, 0.35);
+  padding: 1px 4px;
+  border-radius: 3px;
+  margin-left: 4px;
+  letter-spacing: 0.3px;
+  display: inline-block;
+  vertical-align: middle;
+}
+
 .btn-draft-shuffle {
   font-family: inherit;
   font-size: 12px;
@@ -4529,6 +4555,172 @@ body.vignette-disabled .screen-vignette {
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+.pause-perk-sets-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pause-set-card {
+  background: rgba(15, 23, 42, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  padding: 7px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  transition: all 0.2s ease;
+}
+
+.pause-set-card.set-active {
+  border-color: rgba(192, 132, 252, 0.45);
+  background: rgba(168, 85, 247, 0.08);
+  box-shadow: 0 0 10px rgba(168, 85, 247, 0.1);
+}
+
+.pause-set-card.set-inactive {
+  opacity: 0.65;
+  border-color: rgba(255, 255, 255, 0.05);
+}
+
+.pause-set-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.pause-set-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.pause-set-name {
+  font-size: 11px;
+  font-weight: 700;
+  color: #f1f5f9;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pause-set-weight-badge {
+  font-size: 9px;
+  font-weight: 700;
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: rgba(148, 163, 184, 0.15);
+  color: #cbd5e1;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  flex-shrink: 0;
+}
+
+.pause-set-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.pause-set-pips {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.pause-set-pip {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  position: relative;
+  transition: all 0.2s ease;
+}
+
+.pause-set-pip.pip-filled {
+  background: var(--accent-gold, #facc15);
+  border-color: #fef08a;
+  box-shadow: 0 0 5px rgba(250, 204, 21, 0.5);
+}
+
+.pause-set-pip.pip-notch {
+  border-bottom: 2px solid var(--accent-cyan, #38bdf8);
+}
+
+.pause-set-pip.pip-notch.pip-filled {
+  border-bottom: 2px solid #ffffff;
+}
+
+.btn-toggle-set {
+  font-family: inherit;
+  font-size: 9px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  padding: 2px 7px;
+  border-radius: 3px;
+  cursor: pointer;
+  background: rgba(148, 163, 184, 0.15);
+  color: #94a3b8;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  transition: all 0.15s ease;
+}
+
+.btn-toggle-set:hover {
+  background: rgba(148, 163, 184, 0.25);
+  color: #f1f5f9;
+}
+
+.btn-toggle-set.btn-set-active {
+  background: rgba(168, 85, 247, 0.25);
+  color: #d8b4fe;
+  border-color: rgba(168, 85, 247, 0.55);
+}
+
+.btn-toggle-set.btn-set-active:hover {
+  background: rgba(239, 68, 68, 0.25);
+  color: #fca5a5;
+  border-color: rgba(239, 68, 68, 0.55);
+}
+
+.pause-set-desc {
+  font-size: 9.5px;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.pause-set-desc .synergy-active {
+  color: #c084fc;
+  font-weight: 600;
+}
+
+.pause-set-desc .synergy-inactive {
+  color: #64748b;
+}
+
+.btn-reset-auto {
+  font-family: inherit;
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  padding: 1px 6px;
+  border-radius: 3px;
+  cursor: pointer;
+  background: rgba(234, 179, 8, 0.15);
+  color: #fde047;
+  border: 1px solid rgba(234, 179, 8, 0.35);
+  transition: all 0.15s ease;
+}
+
+.btn-reset-auto:hover {
+  background: rgba(234, 179, 8, 0.28);
+  border-color: rgba(234, 179, 8, 0.6);
 }
 
 .pause-intel-column .intel-ability-item,

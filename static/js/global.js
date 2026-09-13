@@ -76,6 +76,10 @@ document.addEventListener("DOMContentLoaded", () => {
       "pausePlayerAbilitiesList",
     ),
     pausePlayerPerksList: document.getElementById("pausePlayerPerksList"),
+    pausePerkSetsList: document.getElementById("pausePerkSetsList"),
+    pauseActiveSetsCount: document.getElementById("pauseActiveSetsCount"),
+    pauseMaxSetsCap: document.getElementById("pauseMaxSetsCap"),
+    btnResetSetAuto: document.getElementById("btnResetSetAuto"),
     pauseEnemyTierBadge: document.getElementById("pauseEnemyTierBadge"),
     pauseEnemyName: document.getElementById("pauseEnemyName"),
     pauseActiveIntentBox: document.getElementById("pauseActiveIntentBox"),
@@ -2162,16 +2166,19 @@ document.addEventListener("DOMContentLoaded", () => {
       id: "hp",
       label: "Health (HP)",
       tooltipTitle: "Health (HP)",
-      tooltipDesc: "Current and maximum hit points. Reaching 0 HP results in defeat.",
+      tooltipDesc:
+        "Current and maximum hit points. Reaching 0 HP results in defeat.",
       isTop: true,
       valClass: "stat-emerald",
-      getValue: (entity) => `${Math.round(entity.hp || 0)} / ${Math.round(entity.maxHp || 0)}`,
+      getValue: (entity) =>
+        `${Math.round(entity.hp || 0)} / ${Math.round(entity.maxHp || 0)}`,
     },
     {
       id: "shield",
       label: "Shield",
       tooltipTitle: "Shield",
-      tooltipDesc: "Barrier absorbing incoming damage before health is depleted.",
+      tooltipDesc:
+        "Barrier absorbing incoming damage before health is depleted.",
       isTop: true,
       valClass: "stat-cyan",
       getValue: (entity) => `${Math.round(entity.shield || 0)}`,
@@ -2180,7 +2187,8 @@ document.addEventListener("DOMContentLoaded", () => {
       id: "atk",
       label: "Attack (ATK)",
       tooltipTitle: "Attack (ATK)",
-      tooltipDesc: "Base spell damage potency applied on correct equation solutions or enemy abilities.",
+      tooltipDesc:
+        "Base spell damage potency applied on correct equation solutions or enemy abilities.",
       valClass: "stat-rose",
       getValue: (entity) => `${Math.round(entity.atk || 0)}`,
     },
@@ -2188,11 +2196,16 @@ document.addEventListener("DOMContentLoaded", () => {
       id: "spd",
       label: "Speed (SPD)",
       tooltipTitle: "Speed (SPD)",
-      tooltipDesc: "Determines action frequency on the AV timeline. Higher speed reduces intervals between turns.",
+      tooltipDesc:
+        "Determines action frequency on the AV timeline. Higher speed reduces intervals between turns.",
       valClass: "stat-highlight",
       getValue: (entity, isPlayer) => {
         let spd = Math.round(entity.spd || 0);
-        if (isPlayer && entity.hypervolemiaSpeed && entity.hypervolemiaSpeed > 0) {
+        if (
+          isPlayer &&
+          entity.hypervolemiaSpeed &&
+          entity.hypervolemiaSpeed > 0
+        ) {
           return `${spd} (+${Math.round(entity.hypervolemiaSpeed)})`;
         }
         return `${spd}`;
@@ -2202,7 +2215,8 @@ document.addEventListener("DOMContentLoaded", () => {
       id: "av",
       label: "Action Value",
       tooltipTitle: "Action Value",
-      tooltipDesc: "Action Value countdown remaining until this combatant acts on the timeline.",
+      tooltipDesc:
+        "Action Value countdown remaining until this combatant acts on the timeline.",
       valClass: "",
       getValue: (entity) => `${Math.round(entity.currentAv || 0)} AV`,
     },
@@ -2210,49 +2224,68 @@ document.addEventListener("DOMContentLoaded", () => {
       id: "afflictions",
       label: "Afflictions",
       tooltipTitle: "Afflictions",
-      tooltipDesc: "Active status effects altering combat efficiency (DoTs, debuffs, crowd controls).",
+      tooltipDesc:
+        "Active status effects altering combat efficiency (DoTs, debuffs, crowd controls).",
       isAffliction: true,
     },
     {
       id: "special_rng",
-      getLabel: (isPlayer) => isPlayer ? "Dodge Evasion" : "Blunder Vulnerability",
-      getTooltipTitle: (isPlayer) => isPlayer ? "Dodge Evasion" : "Blunder Vulnerability",
-      getTooltipDesc: (isPlayer) => isPlayer
-        ? "Chance to completely evade an incoming attack. Scaled by Agility (AGI) and evasion perks."
-        : "Probability the enemy fumbles an equation and inflicts blunder self-damage.",
+      getLabel: (isPlayer) =>
+        isPlayer ? "Dodge Evasion" : "Blunder Vulnerability",
+      getTooltipTitle: (isPlayer) =>
+        isPlayer ? "Dodge Evasion" : "Blunder Vulnerability",
+      getTooltipDesc: (isPlayer) =>
+        isPlayer
+          ? "Chance to completely evade an incoming attack. Scaled by Agility (AGI) and evasion perks."
+          : "Probability the enemy fumbles an equation and inflicts blunder self-damage.",
       valClass: "stat-highlight",
       getValue: (entity, isPlayer) => {
         if (isPlayer) {
-          const hasAntiGlare = entity.ownedPerks && entity.ownedPerks.includes("rare_anti_glare_screen");
-          const dodgeRate = Math.min(55, Math.round((entity.agi || 0) * 6 + (hasAntiGlare ? 8 : 0)));
+          const hasAntiGlare =
+            entity.ownedPerks &&
+            entity.ownedPerks.includes("rare_anti_glare_screen");
+          const dodgeRate = Math.min(
+            55,
+            Math.round((entity.agi || 0) * 6 + (hasAntiGlare ? 8 : 0)),
+          );
           return `${dodgeRate}%`;
         } else {
-          const blunderRate = Math.round((entity.currentBlunderRate || 0.25) * 100);
+          const blunderRate = Math.round(
+            (entity.currentBlunderRate || 0.25) * 100,
+          );
           return `${blunderRate}%`;
         }
       },
     },
     {
       id: "special_trait",
-      getLabel: (isPlayer) => isPlayer ? "Lifesteal / Drain" : "Active Intent",
-      getTooltipTitle: (isPlayer) => isPlayer ? "Lifesteal / Drain" : "Active Intent",
-      getTooltipDesc: (isPlayer) => isPlayer
-        ? "Percentage of damage dealt restored as HP on correct equation solutions."
-        : "The forecasted tactical move currently queued by the opponent.",
-      getValClass: (isPlayer) => isPlayer ? "stat-emerald" : "",
+      getLabel: (isPlayer) =>
+        isPlayer ? "Lifesteal / Drain" : "Active Intent",
+      getTooltipTitle: (isPlayer) =>
+        isPlayer ? "Lifesteal / Drain" : "Active Intent",
+      getTooltipDesc: (isPlayer) =>
+        isPlayer
+          ? "Percentage of damage dealt restored as HP on correct equation solutions."
+          : "The forecasted tactical move currently queued by the opponent.",
+      getValClass: (isPlayer) => (isPlayer ? "stat-emerald" : ""),
       getValue: (entity, isPlayer) => {
         if (isPlayer) {
           const uncappedDrain = Math.round((entity.lifesteal || 0) * 100);
           if (uncappedDrain > 100) {
             const excess = uncappedDrain - 100;
-            if (entity.ownedPerks && entity.ownedPerks.includes("epic_hypervolemia")) {
+            if (
+              entity.ownedPerks &&
+              entity.ownedPerks.includes("epic_hypervolemia")
+            ) {
               return `100% (+${excess}%) ➔ +${excess} SPD`;
             }
             return `100% (+${excess}%)`;
           }
           return `${uncappedDrain}%`;
         } else {
-          return entity.currentIntent ? escapeHtml(entity.currentIntent.label) : "Evaluating";
+          return entity.currentIntent
+            ? escapeHtml(entity.currentIntent.label)
+            : "Evaluating";
         }
       },
     },
@@ -2264,7 +2297,8 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!entity) {
       const emptyDiv = document.createElement("div");
       emptyDiv.className = "combat-stat-item";
-      emptyDiv.innerHTML = '<span class="combat-stat-label">Status</span><span class="combat-stat-val" style="color: var(--text-dim)">None</span>';
+      emptyDiv.innerHTML =
+        '<span class="combat-stat-label">Status</span><span class="combat-stat-val" style="color: var(--text-dim)">None</span>';
       gridEl.appendChild(emptyDiv);
       return;
     }
@@ -2274,9 +2308,18 @@ document.addEventListener("DOMContentLoaded", () => {
       itemEl.className = `combat-stat-item${row.isTop ? " row-top" : ""}`;
 
       const label = row.label || (row.getLabel ? row.getLabel(isPlayer) : "");
-      const tooltipTitle = row.tooltipTitle || (row.getTooltipTitle ? row.getTooltipTitle(isPlayer) : label);
-      const tooltipDesc = row.tooltipDesc || (row.getTooltipDesc ? row.getTooltipDesc(isPlayer) : "");
-      const valClass = row.valClass !== undefined ? row.valClass : (row.getValClass ? row.getValClass(isPlayer) : "");
+      const tooltipTitle =
+        row.tooltipTitle ||
+        (row.getTooltipTitle ? row.getTooltipTitle(isPlayer) : label);
+      const tooltipDesc =
+        row.tooltipDesc ||
+        (row.getTooltipDesc ? row.getTooltipDesc(isPlayer) : "");
+      const valClass =
+        row.valClass !== undefined
+          ? row.valClass
+          : row.getValClass
+            ? row.getValClass(isPlayer)
+            : "";
 
       const labelEl = document.createElement("span");
       labelEl.className = "combat-stat-label";
@@ -2305,7 +2348,10 @@ document.addEventListener("DOMContentLoaded", () => {
               };
             } else {
               grouped[st.type].count += 1;
-              grouped[st.type].duration = Math.max(grouped[st.type].duration, st.duration);
+              grouped[st.type].duration = Math.max(
+                grouped[st.type].duration,
+                st.duration,
+              );
             }
           });
           Object.values(grouped).forEach((info) => {
@@ -2314,14 +2360,21 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const iconSlot = document.createElement("span");
             iconSlot.className = "status-icon-slot";
-            if (typeof GeometryFactory !== "undefined" && GeometryFactory.renderStatusSvg) {
-              iconSlot.innerHTML = GeometryFactory.renderStatusSvg(info.type, 14);
+            if (
+              typeof GeometryFactory !== "undefined" &&
+              GeometryFactory.renderStatusSvg
+            ) {
+              iconSlot.innerHTML = GeometryFactory.renderStatusSvg(
+                info.type,
+                14,
+              );
             }
             badge.appendChild(iconSlot);
 
             const durSpan = document.createElement("span");
             durSpan.className = "status-dur";
-            durSpan.textContent = info.count > 1 ? `x${info.count}` : `${info.duration}t`;
+            durSpan.textContent =
+              info.count > 1 ? `x${info.count}` : `${info.duration}t`;
             badge.appendChild(durSpan);
 
             const sttTip = document.createElement("div");
@@ -2333,7 +2386,10 @@ document.addEventListener("DOMContentLoaded", () => {
             sttTip.appendChild(sttTitle);
             const sttDesc = document.createElement("div");
             sttDesc.className = "stt-desc";
-            sttDesc.textContent = (typeof STATUS_DESCRIPTIONS !== "undefined" && STATUS_DESCRIPTIONS[info.type]) || "Active status effect.";
+            sttDesc.textContent =
+              (typeof STATUS_DESCRIPTIONS !== "undefined" &&
+                STATUS_DESCRIPTIONS[info.type]) ||
+              "Active status effect.";
             sttTip.appendChild(sttDesc);
             badge.appendChild(sttTip);
 
@@ -2545,6 +2601,125 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     }
 
+    if (dom.pausePerkSetsList) {
+      dom.pausePerkSetsList.innerHTML = "";
+      const owned = player.ownedPerks || [];
+      const perkSets = typeof PERK_SETS !== "undefined" ? PERK_SETS : {};
+      const counts =
+        typeof PerkDraftingManager !== "undefined"
+          ? PerkDraftingManager.getSetCounts(owned)
+          : {};
+      const activeFamilies = player.activeSetFamilies || [];
+      const maxActive =
+        combatEngine &&
+        (combatEngine.isEndlessMode || combatEngine.round > 20)
+          ? 6
+          : 4;
+
+      if (dom.pauseActiveSetsCount) {
+        dom.pauseActiveSetsCount.textContent = activeFamilies.length;
+      }
+      if (dom.pauseMaxSetsCap) {
+        dom.pauseMaxSetsCap.textContent = maxActive;
+      }
+      if (dom.btnResetSetAuto) {
+        dom.btnResetSetAuto.style.display = player.hasManualSetOverrides
+          ? "inline-block"
+          : "none";
+      }
+
+      const ownedSetNames = Object.keys(counts).filter(
+        (setName) => counts[setName] > 0,
+      );
+
+      if (ownedSetNames.length === 0) {
+        const emptyEl = document.createElement("div");
+        emptyEl.className = "intel-perks-empty";
+        emptyEl.textContent = "No set perks acquired yet.";
+        dom.pausePerkSetsList.appendChild(emptyEl);
+      } else {
+        ownedSetNames.sort((a, b) => {
+          const aActive = activeFamilies.includes(a);
+          const bActive = activeFamilies.includes(b);
+          if (aActive !== bActive) return bActive ? 1 : -1;
+          const aWeight = combatEngine
+            ? combatEngine.getSetRarityWeight(a)
+            : 0;
+          const bWeight = combatEngine
+            ? combatEngine.getSetRarityWeight(b)
+            : 0;
+          if (bWeight !== aWeight) return bWeight - aWeight;
+          return a.localeCompare(b);
+        });
+
+        ownedSetNames.forEach((setName) => {
+          const setDef = perkSets[setName];
+          if (!setDef) return;
+
+          const count = counts[setName] || 0;
+          const totalPieces =
+            (Array.isArray(setDef.pieces) && setDef.pieces.length) || 3;
+          const isEligible = (count >= 2 && setDef.twoPiece) || count >= 3;
+          const isActive = activeFamilies.includes(setName);
+          const weight = combatEngine
+            ? combatEngine.getSetRarityWeight(setName)
+            : 0;
+
+          const card = document.createElement("div");
+          card.className = `pause-set-card ${isActive ? "set-active" : "set-inactive"}`;
+
+          let pipsHtml = '<div class="pause-set-pips">';
+          for (let i = 1; i <= totalPieces; i++) {
+            const isFilled = i <= count;
+            const isNotch = i === 2 && Boolean(setDef.twoPiece);
+            const pipClasses = [
+              "pause-set-pip",
+              isFilled ? "pip-filled" : "",
+              isNotch ? "pip-notch" : "",
+            ]
+              .filter(Boolean)
+              .join(" ");
+            pipsHtml += `<span class="${pipClasses}"></span>`;
+          }
+          pipsHtml += "</div>";
+
+          let toggleBtnHtml = "";
+          if (isEligible) {
+            toggleBtnHtml = `<button type="button" class="btn-toggle-set ${isActive ? "btn-set-active" : ""}" data-set="${escapeHtml(setName)}">${isActive ? "ACTIVE" : "INACTIVE"}</button>`;
+          } else {
+            toggleBtnHtml = `<button type="button" class="btn-toggle-set" disabled style="opacity: 0.4; cursor: not-allowed;">INCOMPLETE</button>`;
+          }
+
+          let descHtml = '<div class="pause-set-desc">';
+          if (setDef.twoPiece) {
+            const isTwoActive = isActive && count >= 2;
+            descHtml += `<div class="${isTwoActive ? "synergy-active" : "synergy-inactive"}">2pc: ${escapeHtml(setDef.twoPiece.desc || "")}</div>`;
+          }
+          if (setDef.threePiece) {
+            const isThreeActive = isActive && count >= 3;
+            descHtml += `<div class="${isThreeActive ? "synergy-active" : "synergy-inactive"}">3pc: ${escapeHtml(setDef.threePiece.desc || "")}</div>`;
+          }
+          descHtml += "</div>";
+
+          card.innerHTML = `
+            <div class="pause-set-header">
+              <div class="pause-set-title-wrap">
+                <span class="pause-set-name">${escapeHtml(setDef.name)}</span>
+                <span class="pause-set-weight-badge">★ ${weight}</span>
+              </div>
+              <div class="pause-set-controls">
+                ${pipsHtml}
+                ${toggleBtnHtml}
+              </div>
+            </div>
+            ${descHtml}
+          `;
+
+          dom.pausePerkSetsList.appendChild(card);
+        });
+      }
+    }
+
     if (dom.pausePlayerPerksList) {
       dom.pausePlayerPerksList.innerHTML = "";
       const catalog = typeof PERKS_CATALOG !== "undefined" ? PERKS_CATALOG : {};
@@ -2574,24 +2749,6 @@ document.addEventListener("DOMContentLoaded", () => {
           `;
           dom.pausePlayerPerksList.appendChild(perkRow);
         });
-
-        if (typeof PerkDraftingManager !== "undefined") {
-          const activeSets = PerkDraftingManager.getActiveSetBonuses(owned);
-          if (activeSets.length > 0) {
-            activeSets.forEach((sb) => {
-              const synergyRow = document.createElement("div");
-              synergyRow.className = "intel-perk-item tier-LEGENDARY";
-              synergyRow.innerHTML = `
-                <div class="intel-perk-top">
-                  <span class="intel-perk-title" style="color: var(--accent-gold)">[SET] Synergy: ${escapeHtml(sb.setName)}</span>
-                  <span class="intel-perk-tier" style="background: rgba(250, 204, 21, 0.25); color: #facc15">${sb.threshold}/3</span>
-                </div>
-                <div class="intel-perk-desc">${escapeHtml(sb.desc || "")}</div>
-              `;
-              dom.pausePlayerPerksList.appendChild(synergyRow);
-            });
-          }
-        }
       }
     }
 
@@ -2680,7 +2837,15 @@ document.addEventListener("DOMContentLoaded", () => {
     let pillClass = "pill-system";
     let pillText = "INFO";
 
-    if (msg.includes("Fast Solve") || msg.includes("Critical")) {
+    if (
+      msg.includes("[SET]") ||
+      msg.includes("SET ACTIVATED") ||
+      msg.includes("SET NOT ACTIVATED")
+    ) {
+      pillClass = "pill-set";
+      pillText = "SET";
+      entry.classList.add("log-entry-set");
+    } else if (msg.includes("Fast Solve") || msg.includes("Critical")) {
       pillClass = "pill-crit";
       pillText = "CRIT";
       entry.classList.add("log-entry-crit");
@@ -3246,8 +3411,17 @@ document.addEventListener("DOMContentLoaded", () => {
           56,
         );
         const count = perk.set && setCounts[perk.set] ? setCounts[perk.set] : 0;
+        const setDef =
+          perk.set && typeof PERK_SETS !== "undefined"
+            ? PERK_SETS[perk.set]
+            : null;
+        const milestoneBadge = setDef
+          ? `<span class="perk-milestone-badge">${setDef.twoPiece ? "[2pc • 3pc]" : "[3pc Only]"}</span>`
+          : "";
+        const setPiecesCount =
+          (setDef && Array.isArray(setDef.pieces) && setDef.pieces.length) || 3;
         const setTag = perk.set
-          ? `<div class="perk-card-set">${perk.set} (${count}/3)</div>`
+          ? `<div class="perk-card-set">${setDef ? setDef.name : perk.set} (${count}/${setPiecesCount})${milestoneBadge}</div>`
           : "";
         const capTag = perk.capNote
           ? `<div style="font-size:10px; font-weight:800; color:#f87171; margin-top:2px;">${escapeHtml(perk.capNote)}</div>`
@@ -3561,6 +3735,29 @@ document.addEventListener("DOMContentLoaded", () => {
       dom.btnPauseResume.addEventListener("click", () => {
         sfx.playKeyClick();
         startResumeCountdown();
+      });
+    }
+
+    if (dom.btnResetSetAuto) {
+      dom.btnResetSetAuto.addEventListener("click", () => {
+        sfx.playKeyClick();
+        if (combatEngine) {
+          combatEngine.resetSetFamiliesToAuto();
+          updatePauseMenuIntel(combatEngine.player, combatEngine.enemy);
+        }
+      });
+    }
+
+    if (dom.pausePerkSetsList) {
+      dom.pausePerkSetsList.addEventListener("click", (e) => {
+        const btn = e.target.closest(".btn-toggle-set");
+        if (!btn || btn.disabled) return;
+        const setName = btn.dataset.set;
+        if (setName && combatEngine) {
+          sfx.playKeyClick();
+          combatEngine.toggleSetFamilyActivation(setName);
+          updatePauseMenuIntel(combatEngine.player, combatEngine.enemy);
+        }
       });
     }
 

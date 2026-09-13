@@ -1664,17 +1664,21 @@ class PerkDraftingManager {
     return counts;
   }
 
-  static getActiveSetBonuses(ownedPerkIds = []) {
+  static getActiveSetBonuses(ownedPerkIds = [], activeSetKeys = null) {
     const counts = this.getSetCounts(ownedPerkIds);
     const activeBonuses = [];
 
     Object.keys(counts).forEach((setName) => {
+      if (Array.isArray(activeSetKeys) && !activeSetKeys.includes(setName)) {
+        return;
+      }
       const setDef = PERK_SETS[setName];
       const count = counts[setName];
       if (!setDef) return;
 
       if (count >= 2 && setDef.twoPiece) {
         activeBonuses.push({
+          setKey: setName,
           setName: setDef.name,
           theme: setDef.theme,
           threshold: 2,
@@ -1685,6 +1689,7 @@ class PerkDraftingManager {
 
       if (count >= 3 && setDef.threePiece) {
         activeBonuses.push({
+          setKey: setName,
           setName: setDef.name,
           theme: setDef.theme,
           threshold: 3,
@@ -1697,7 +1702,7 @@ class PerkDraftingManager {
     return activeBonuses;
   }
 
-  static calculateTotalLifesteal(ownedPerkIds = []) {
+  static calculateTotalLifesteal(ownedPerkIds = [], activeSetKeys = null) {
     let rate = 0;
     ownedPerkIds.forEach((id) => {
       const p = PERKS_CATALOG[id];
@@ -1707,7 +1712,7 @@ class PerkDraftingManager {
         rate += p.value || 0;
     });
 
-    const setBonuses = this.getActiveSetBonuses(ownedPerkIds);
+    const setBonuses = this.getActiveSetBonuses(ownedPerkIds, activeSetKeys);
     setBonuses.forEach((b) => {
       if (b.bonus.type === "HEMATOLOGIST_SYNERGY" && b.bonus.lifesteal) {
         rate += b.bonus.lifesteal;
@@ -1725,28 +1730,18 @@ class PerkDraftingManager {
     playerMajor = null,
   ) {
     const ownedSetCounts = this.getSetCounts(ownedPerkIds);
-    let allPerks = Object.values(PERKS_CATALOG).filter(
-      (p) => !ownedPerkIds.includes(p.id),
-    );
-
-    if (playerMajor) {
-      allPerks = allPerks.filter((p) => {
-        if (!p.set) return true;
-        return p.set === playerMajor;
-      });
-    }
-
-    if (isEndless || floorNumber > 20) {
-      allPerks = allPerks.filter((p) => {
-        if (!p.set) return true;
-        return (
-          (ownedSetCounts[p.set] || 0) >= 1 && (ownedSetCounts[p.set] || 0) < 3
-        );
-      });
-      if (allPerks.length === 0) {
-        return [];
+    let allPerks = Object.values(PERKS_CATALOG).filter((p) => {
+      if (ownedPerkIds.includes(p.id)) return false;
+      const setPieceCap =
+        (PERK_SETS[p.set] &&
+          Array.isArray(PERK_SETS[p.set].pieces) &&
+          PERK_SETS[p.set].pieces.length) ||
+        3;
+      if (p.set && (ownedSetCounts[p.set] || 0) >= setPieceCap) {
+        return false;
       }
-    }
+      return true;
+    });
 
     let commonWeight = 0.55;
     let rareWeight = 0.32;
@@ -1859,23 +1854,18 @@ class PerkDraftingManager {
     const currentLifesteal = this.calculateTotalLifesteal(ownedPerkIds);
     const hasHypervolemia = ownedPerkIds.includes("epic_hypervolemia");
 
-    let pool = Object.values(PERKS_CATALOG).filter(
-      (p) => !ownedPerkIds.includes(p.id),
-    );
-    if (playerMajor) {
-      pool = pool.filter((p) => {
-        if (!p.set) return true;
-        return p.set === playerMajor;
-      });
-    }
-    if (isEndless) {
-      pool = pool.filter((p) => {
-        if (!p.set) return true;
-        return (
-          (ownedSetCounts[p.set] || 0) >= 1 && (ownedSetCounts[p.set] || 0) < 3
-        );
-      });
-    }
+    let pool = Object.values(PERKS_CATALOG).filter((p) => {
+      if (ownedPerkIds.includes(p.id)) return false;
+      const setPieceCap =
+        (PERK_SETS[p.set] &&
+          Array.isArray(PERK_SETS[p.set].pieces) &&
+          PERK_SETS[p.set].pieces.length) ||
+        3;
+      if (p.set && (ownedSetCounts[p.set] || 0) >= setPieceCap) {
+        return false;
+      }
+      return true;
+    });
 
     const newDraft = [];
     const chosenIds = new Set();
@@ -1885,15 +1875,21 @@ class PerkDraftingManager {
 
     for (let i = 0; i < targetTiers.length; i++) {
       const targetTier = targetTiers[i];
+      const currentCard = currentDraft[i];
+
       let candidates = pool.filter(
         (p) =>
           p.tier === targetTier && !chosenIds.has(p.id) && !seenSet.has(p.id),
       );
 
       if (candidates.length === 0) {
-        candidates = pool.filter(
+        let sameTierSeen = pool.filter(
           (p) => p.tier === targetTier && !chosenIds.has(p.id),
         );
+        if (sameTierSeen.length > 1 && currentCard && currentCard.id) {
+          sameTierSeen = sameTierSeen.filter((p) => p.id !== currentCard.id);
+        }
+        candidates = sameTierSeen;
       }
 
       if (candidates.length === 0) {
@@ -1903,7 +1899,13 @@ class PerkDraftingManager {
       }
 
       if (candidates.length === 0) {
-        candidates = pool.filter((p) => !chosenIds.has(p.id));
+        let anyTierFallback = pool.filter((p) => !chosenIds.has(p.id));
+        if (anyTierFallback.length > 1 && currentCard && currentCard.id) {
+          anyTierFallback = anyTierFallback.filter(
+            (p) => p.id !== currentCard.id,
+          );
+        }
+        candidates = anyTierFallback;
       }
 
       if (candidates.length === 0) {
