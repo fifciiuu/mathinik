@@ -1337,6 +1337,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (sfx) {
       sfx.playSpellCast(spellData.major, spellData.isCrit);
     }
+    const pacing = combatEngine.animationPacing || "normal";
     const isMelee = Boolean(spellData.isMelee);
     const currentAttackStyle = isMelee ? "MELEE" : "RANGED";
     if (lastPlayerAttackStyle && lastPlayerAttackStyle !== currentAttackStyle) {
@@ -1370,9 +1371,7 @@ document.addEventListener("DOMContentLoaded", () => {
           const eRect = dom.enemyAvatarSlot.getBoundingClientRect();
           const reachDist = Math.max(
             180,
-            Math.round(
-              eRect.left - pRect.left - eRect.width * 0.5 + 25,
-            ),
+            Math.round(eRect.left - pRect.left - eRect.width * 0.5 + 25),
           );
           dom.playerAvatarSlot.style.setProperty(
             "--rush-dist",
@@ -1406,23 +1405,26 @@ document.addEventListener("DOMContentLoaded", () => {
           { once: true },
         );
 
+        const meleeCleanTime =
+          pacing === "reduced" ? 450 : spellData.isLateSolve ? 1850 : 1800;
         if (spellData.isLateSolve) {
           dom.playerAvatarSlot.classList.add("player-melee-stumble");
-          cleanupTimer = setTimeout(cleanupMeleeLunge, 850);
+          cleanupTimer = setTimeout(cleanupMeleeLunge, meleeCleanTime);
         } else if (spellData.isCrit) {
           dom.playerAvatarSlot.classList.add("player-melee-rush", "crit-rush");
-          cleanupTimer = setTimeout(cleanupMeleeLunge, 620);
+          cleanupTimer = setTimeout(cleanupMeleeLunge, meleeCleanTime);
         } else {
           dom.playerAvatarSlot.classList.add("player-melee-rush");
-          cleanupTimer = setTimeout(cleanupMeleeLunge, 720);
+          cleanupTimer = setTimeout(cleanupMeleeLunge, meleeCleanTime);
         }
       } else {
         dom.playerAvatarSlot.classList.add("player-wand-swing");
+        const wandCleanTime = pacing === "reduced" ? 200 : 1650;
         setTimeout(() => {
           if (dom.playerAvatarSlot) {
             dom.playerAvatarSlot.classList.remove("player-wand-swing");
           }
-        }, 420);
+        }, wandCleanTime);
       }
     }
 
@@ -1447,7 +1449,6 @@ document.addEventListener("DOMContentLoaded", () => {
       dom.playerBubble.textContent = shout;
     }
 
-    const pacing = combatEngine.animationPacing || "normal";
     const triggerImpactEffects = (isMeleeImpact = false) => {
       if (spellData.isCrit) {
         if (
@@ -1527,12 +1528,21 @@ document.addEventListener("DOMContentLoaded", () => {
     };
 
     if (isMelee) {
-      const meleeDelay = spellData.isCrit
-        ? 320
-        : spellData.isLateSolve
-          ? 620
-          : 420;
-      setTimeout(() => {
+      const meleeDelay =
+        pacing === "off"
+          ? 0
+          : pacing === "reduced"
+            ? spellData.isCrit
+              ? 180
+              : spellData.isLateSolve
+                ? 260
+                : 220
+            : spellData.isCrit
+              ? 680
+              : spellData.isLateSolve
+                ? 850
+                : 740;
+      const applyMeleeHit = () => {
         triggerImpactEffects(true);
         const enemySlot =
           dom.enemyAvatarSlot ||
@@ -1562,56 +1572,66 @@ document.addEventListener("DOMContentLoaded", () => {
             spellData.isLateSolve ? 260 : 350,
           );
         }
-      }, meleeDelay);
-    } else if (pacing !== "off" && dom.spellLane) {
-      const proj = document.createElement("div");
-      if (spellData.isLateSolve) {
-        proj.className = "spell-projectile spell-player-blunder";
+      };
+      if (meleeDelay === 0) {
+        applyMeleeHit();
       } else {
-        const courseClass = `spell-${(spellData.major || "crammer").toLowerCase()}`;
-        proj.className = `spell-projectile ${courseClass}${spellData.isCrit ? " crit" : ""}`;
+        setTimeout(applyMeleeHit, meleeDelay);
       }
-      dom.spellLane.appendChild(proj);
-      const flightDuration = spellData.isLateSolve
-        ? pacing === "reduced"
-          ? 320
-          : 750
-        : spellData.isCrit
-          ? pacing === "reduced"
-            ? 180
-            : 320
-          : pacing === "reduced"
-            ? 200
-            : 420;
-      setTimeout(() => {
-        proj.remove();
+    } else if (pacing !== "off" && dom.spellLane) {
+      const launchDelay = pacing === "reduced" ? 0 : 460;
+      const flightDuration =
+        pacing === "reduced"
+          ? spellData.isLateSolve
+            ? 250
+            : 200
+          : spellData.isLateSolve
+            ? 490
+            : 360;
+      const fireProjectile = () => {
+        const proj = document.createElement("div");
         if (spellData.isLateSolve) {
-          const dudBurst = document.createElement("div");
-          dudBurst.className = "dud-impact-burst";
-          dudBurst.style.left = "82%";
-          const burstContainer =
-            dom.spellLane || dom.enemyAvatarSlot || dom.enemyFighterPod;
-          if (burstContainer) {
-            burstContainer.appendChild(dudBurst);
-            setTimeout(() => dudBurst.remove(), 340);
+          proj.className = "spell-projectile spell-player-blunder";
+        } else {
+          const courseClass = `spell-${(spellData.major || "crammer").toLowerCase()}`;
+          proj.className = `spell-projectile ${courseClass}${spellData.isCrit ? " crit" : ""}`;
+        }
+        dom.spellLane.appendChild(proj);
+        setTimeout(() => {
+          proj.remove();
+          if (spellData.isLateSolve) {
+            const dudBurst = document.createElement("div");
+            dudBurst.className = "dud-impact-burst";
+            dudBurst.style.left = "82%";
+            const burstContainer =
+              dom.spellLane || dom.enemyAvatarSlot || dom.enemyFighterPod;
+            if (burstContainer) {
+              burstContainer.appendChild(dudBurst);
+              setTimeout(() => dudBurst.remove(), 340);
+            }
           }
-        }
-        triggerImpactEffects(false);
-        if (dom.enemyAvatarSlot) {
-          const flinchClass = spellData.isLateSolve
-            ? "character-flinch-enemy-light"
-            : "character-flinch-enemy";
-          dom.enemyAvatarSlot.classList.add(flinchClass);
-          setTimeout(
-            () => {
-              if (dom.enemyAvatarSlot) {
-                dom.enemyAvatarSlot.classList.remove(flinchClass);
-              }
-            },
-            spellData.isLateSolve ? 260 : 350,
-          );
-        }
-      }, flightDuration);
+          triggerImpactEffects(false);
+          if (dom.enemyAvatarSlot) {
+            const flinchClass = spellData.isLateSolve
+              ? "character-flinch-enemy-light"
+              : "character-flinch-enemy";
+            dom.enemyAvatarSlot.classList.add(flinchClass);
+            setTimeout(
+              () => {
+                if (dom.enemyAvatarSlot) {
+                  dom.enemyAvatarSlot.classList.remove(flinchClass);
+                }
+              },
+              spellData.isLateSolve ? 260 : 350,
+            );
+          }
+        }, flightDuration);
+      };
+      if (launchDelay === 0) {
+        fireProjectile();
+      } else {
+        setTimeout(fireProjectile, launchDelay);
+      }
     } else {
       triggerImpactEffects(false);
       if (dom.enemyAvatarSlot) {
@@ -1876,7 +1896,14 @@ document.addEventListener("DOMContentLoaded", () => {
       const animClass = isPhysicalRush
         ? "enemy-melee-rush"
         : "enemy-wand-swing";
-      const animDuration = isPhysicalRush ? 720 : 420;
+      const animDuration =
+        pacing === "reduced"
+          ? isPhysicalRush
+            ? 420
+            : 200
+          : isPhysicalRush
+            ? 1750
+            : 1650;
 
       if (dom.enemyAvatarSlot) {
         dom.enemyAvatarSlot.classList.add(animClass);
@@ -1999,20 +2026,33 @@ document.addEventListener("DOMContentLoaded", () => {
       };
 
       if (isPhysicalRush) {
-        const impactDelay = pacing === "reduced" ? 180 : 340;
-        setTimeout(() => {
+        const impactDelay =
+          pacing === "off" ? 0 : pacing === "reduced" ? 220 : 740;
+        if (impactDelay === 0) {
           triggerEnemyImpact();
-        }, impactDelay);
+        } else {
+          setTimeout(() => {
+            triggerEnemyImpact();
+          }, impactDelay);
+        }
       } else {
         if (pacing !== "off" && dom.spellLane) {
-          const proj = document.createElement("div");
-          proj.className = `spell-projectile spell-enemy-dark ${spellData.isCrit ? "crit" : ""}`;
-          dom.spellLane.appendChild(proj);
-          const flightDuration = pacing === "reduced" ? 200 : 450;
-          setTimeout(() => {
-            proj.remove();
-            triggerEnemyImpact();
-          }, flightDuration);
+          const launchDelay = pacing === "reduced" ? 0 : 460;
+          const flightDuration = pacing === "reduced" ? 200 : 360;
+          const fireEnemyProj = () => {
+            const proj = document.createElement("div");
+            proj.className = `spell-projectile spell-enemy-dark ${spellData.isCrit ? "crit" : ""}`;
+            dom.spellLane.appendChild(proj);
+            setTimeout(() => {
+              proj.remove();
+              triggerEnemyImpact();
+            }, flightDuration);
+          };
+          if (launchDelay === 0) {
+            fireEnemyProj();
+          } else {
+            setTimeout(fireEnemyProj, launchDelay);
+          }
         } else {
           triggerEnemyImpact();
         }
@@ -2156,10 +2196,7 @@ document.addEventListener("DOMContentLoaded", () => {
       sfx.playEncounterStinger();
     }
 
-    if (
-      !document.body.classList.contains("shake-off") &&
-      dom.container
-    ) {
+    if (!document.body.classList.contains("shake-off") && dom.container) {
       dom.container.classList.add("violent-screen-rumble");
       setTimeout(() => {
         if (dom.container) {
@@ -3151,17 +3188,14 @@ document.addEventListener("DOMContentLoaded", () => {
     `;
 
     if (dom.combatLogContainer) {
-      dom.combatLogContainer.prepend(entry);
-      dom.combatLogContainer.scrollTop = 0;
-      if (dom.combatLogContainer.children) {
-        while (dom.combatLogContainer.children.length > 30) {
-          if (dom.combatLogContainer.lastElementChild) {
-            dom.combatLogContainer.lastElementChild.remove();
-          } else {
-            break;
-          }
-        }
+      dom.combatLogContainer.appendChild(entry);
+      if (
+        dom.combatLogContainer.children &&
+        dom.combatLogContainer.children.length > 40
+      ) {
+        dom.combatLogContainer.firstElementChild.remove();
       }
+      dom.combatLogContainer.scrollTop = dom.combatLogContainer.scrollHeight;
     }
   }
 
@@ -4288,7 +4322,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.addEventListener("click", (e) => {
       const el = e.target.closest(
-        "button, a, .setting-card, .major-card, .virtual-key, .perk-draft-card",
+        "button, a, .setting-card, .preset-pill-btn, .major-card, .virtual-key, .perk-draft-card",
       );
       if (el && sfx) {
         sfx.playKeyClick();
@@ -4315,6 +4349,67 @@ document.addEventListener("DOMContentLoaded", () => {
           dom.answerInput.focus();
         }
       }
+    });
+
+    initPresetCaptionTracks();
+  }
+
+  function initPresetCaptionTracks() {
+    const PRESET_CAPTIONS = {
+      low: "Minimum juice, zero screen shake, maximum FPS for low-spec devices.",
+      medium: "Balanced animations, subtle screen shake, smooth performance.",
+      high: "Full cinematic weight, heavy impacts, dynamic lighting and screen shake.",
+      custom: "Personalized visual, audio, and kinetic preferences.",
+    };
+
+    const presetTracks = [
+      {
+        track: document.getElementById("presetOptions"),
+        caption: document.getElementById("presetCaption"),
+      },
+      {
+        track: document.getElementById("pausePresetOptions"),
+        caption: document.getElementById("pausePresetCaption"),
+      },
+    ];
+
+    const refreshTrackCaption = ({ track, caption }) => {
+      if (!track || !caption) return;
+      const activeBtn = track.querySelector("[data-preset].active");
+      const activeKey = activeBtn
+        ? activeBtn.getAttribute("data-preset")
+        : "medium";
+      caption.textContent =
+        PRESET_CAPTIONS[activeKey] || PRESET_CAPTIONS.medium;
+    };
+
+    presetTracks.forEach((entry) => {
+      const { track, caption } = entry;
+      if (!track || !caption) return;
+
+      track.querySelectorAll("[data-preset]").forEach((btn) => {
+        const presetKey = btn.getAttribute("data-preset");
+        btn.addEventListener("mouseenter", () => {
+          if (PRESET_CAPTIONS[presetKey]) {
+            caption.textContent = PRESET_CAPTIONS[presetKey];
+          }
+        });
+        btn.addEventListener("click", () => {
+          setTimeout(() => {
+            refreshTrackCaption(entry);
+          }, 30);
+        });
+      });
+
+      track.addEventListener("mouseleave", () => {
+        refreshTrackCaption(entry);
+      });
+
+      refreshTrackCaption(entry);
+    });
+
+    window.addEventListener("settingsChange", () => {
+      presetTracks.forEach(refreshTrackCaption);
     });
   }
 

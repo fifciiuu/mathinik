@@ -48,12 +48,22 @@
       <div class="crit-shockwave-ring" id="critShockwaveRing"></div>
       <div class="stage-impact-flash" id="stageImpactFlash"></div>
       <div class="spike-impact-frame-flash" id="spikeImpactFlash"></div>
-      <div class="boss-encounter-overlay" id="bossEncounterOverlay" aria-hidden="true">
+      <div
+        class="boss-encounter-overlay"
+        id="bossEncounterOverlay"
+        aria-hidden="true"
+      >
         <div class="boss-encounter-bar encounter-bar-top"></div>
         <div class="boss-encounter-strip">
-          <div class="encounter-stamp-badge" id="encounterStampBadge">ENCOUNTER</div>
-          <div class="encounter-boss-name" id="encounterBossName">BOSS DETECTED</div>
-          <div class="encounter-boss-moniker" id="encounterBossMoniker">PREPARE FOR BATTLE</div>
+          <div class="encounter-stamp-badge" id="encounterStampBadge">
+            ENCOUNTER
+          </div>
+          <div class="encounter-boss-name" id="encounterBossName">
+            BOSS DETECTED
+          </div>
+          <div class="encounter-boss-moniker" id="encounterBossMoniker">
+            PREPARE FOR BATTLE
+          </div>
         </div>
         <div class="boss-encounter-bar encounter-bar-bottom"></div>
       </div>
@@ -291,7 +301,10 @@
       </div>
       <div class="tactical-feed-hint">Live Diagnostics</div>
     </div>
-    <div class="combat-log-container combat-feed-container" id="combatLogContainer"></div>
+    <div
+      class="combat-log-container combat-feed-container"
+      id="combatLogContainer"
+    ></div>
   </div>
 </div>
 
@@ -776,39 +789,14 @@
             "
             >Master Graphics Preset</label
           >
-          <div class="settings-option-grid" id="pausePresetOptions">
-            <button type="button" class="setting-card" data-preset="low">
-              <div class="setting-title">LOW</div>
-              <div class="setting-desc">
-                Potato / Battery Saver. Minimalist visuals, particle bursts OFF,
-                rumbles OFF
-              </div>
-            </button>
-            <button
-              type="button"
-              class="setting-card active"
-              data-preset="medium"
-            >
-              <div class="setting-title">MEDIUM</div>
-              <div class="setting-desc">
-                Standard balanced visuals, particles ON, vignette ON, subtle
-                screen shake
-              </div>
-            </button>
-            <button type="button" class="setting-card" data-preset="high">
-              <div class="setting-title">HIGH</div>
-              <div class="setting-desc">
-                Full visual fidelity, max particle bursts, dynamic shadows, full
-                impact rumbles
-              </div>
-            </button>
-            <button type="button" class="setting-card" data-preset="custom">
-              <div class="setting-title">CUSTOM</div>
-              <div class="setting-desc">
-                Personalized graphics configuration adjusted via individual
-                sub-toggles below
-              </div>
-            </button>
+          <div class="preset-segmented-track" id="pausePresetOptions">
+            <button type="button" class="preset-pill-btn" data-preset="low">LOW</button>
+            <button type="button" class="preset-pill-btn active" data-preset="medium">MED</button>
+            <button type="button" class="preset-pill-btn" data-preset="high">HIGH</button>
+            <button type="button" class="preset-pill-btn" data-preset="custom">CUSTOM</button>
+          </div>
+          <div class="preset-caption-bar" id="pausePresetCaption">
+            Balanced Protocol — Standard visuals, particles ON, subtle screen shake
           </div>
         </div>
 

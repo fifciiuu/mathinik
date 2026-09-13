@@ -1,17 +1,22 @@
 body:has(#battleContainer) {
-  overflow-y: auto;
+  overflow-y: hidden;
+  height: 100vh;
 }
 
 .battle-container {
   max-width: 1100px;
+  height: 100vh;
+  max-height: 100vh;
   margin: 0 auto;
-  padding: 4px 14px 8px 14px;
+  padding: 4px 14px 6px 14px;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  justify-content: space-between;
+  gap: 4px;
   position: relative;
   z-index: var(--z-content);
   box-sizing: border-box;
+  overflow: hidden;
 }
 
 .battle-header {
@@ -686,6 +691,8 @@ body:has(#battleContainer) {
     0 -2px 10px rgba(56, 189, 248, 0.15);
   backdrop-filter: blur(8px);
   margin-top: 2px;
+  flex-shrink: 0;
+  box-sizing: border-box;
 }
 
 .tactical-feed-header {
@@ -738,11 +745,14 @@ body:has(#battleContainer) {
 #combatFeed {
   padding: 4px 12px;
   height: 58px;
+  min-height: 58px;
   max-height: 58px;
   line-height: 24px;
+  box-sizing: border-box;
+  flex-shrink: 0;
   overflow-y: auto;
   display: flex;
-  flex-direction: column-reverse;
+  flex-direction: column;
   gap: 2px;
   font-size: 11.5px;
   font-family: var(--font-mono);
@@ -1199,8 +1209,9 @@ body:has(#battleContainer) {
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
-  min-height: clamp(395px, 51vh, 460px);
-  height: clamp(395px, 51vh, 460px);
+  min-height: clamp(360px, 48vh, 440px);
+  height: clamp(360px, 48vh, 440px);
+  flex-shrink: 1;
   position: relative;
   overflow: hidden;
   contain: paint;
@@ -2882,103 +2893,127 @@ body.particles-off .death-dust-particle {
 }
 
 .player-wand-swing {
-  animation: playerWandForeswingBackswing 0.42s cubic-bezier(0.25, 1, 0.5, 1) !important;
+  animation: playerWandForeswingBackswing 1.65s cubic-bezier(0.25, 1, 0.5, 1) !important;
 }
 
 .player-wand-swing .char-wand-arm {
   transform-origin: 60px 52px;
-  animation: wandArmSnap 0.42s cubic-bezier(0.25, 1, 0.5, 1) !important;
+  animation: wandArmSnap 1.65s cubic-bezier(0.25, 1, 0.5, 1) !important;
 }
 
 .player-wand-swing .char-torso {
   transform-origin: 48px 65px;
-  animation: torsoCastTwist 0.42s cubic-bezier(0.25, 1, 0.5, 1) !important;
+  animation: torsoCastTwist 1.65s cubic-bezier(0.25, 1, 0.5, 1) !important;
 }
 
 .player-wand-swing .char-head {
   transform-origin: 48px 38px;
-  animation: headCastFocus 0.42s cubic-bezier(0.25, 1, 0.5, 1) !important;
+  animation: headCastFocus 1.65s cubic-bezier(0.25, 1, 0.5, 1) !important;
 }
 
 .player-wand-swing .char-left-arm {
   transform-origin: 34px 52px;
-  animation: leftArmCastCounter 0.42s cubic-bezier(0.25, 1, 0.5, 1) !important;
+  animation: leftArmCastCounter 1.65s cubic-bezier(0.25, 1, 0.5, 1) !important;
 }
 
 .player-wand-swing .char-legs {
   transform-origin: 48px 85px;
-  animation: legsCastBrace 0.42s cubic-bezier(0.25, 1, 0.5, 1) !important;
+  animation: legsCastBrace 1.65s cubic-bezier(0.25, 1, 0.5, 1) !important;
 }
 
 @keyframes playerWandForeswingBackswing {
   0% {
-    transform: translateY(0) rotate(0deg);
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+  16% {
+    transform: translate3d(-20px, 8px, 0) rotate(-12deg) scale(0.95);
+    filter: brightness(1.4) drop-shadow(0 0 10px var(--accent-cyan));
   }
   28% {
-    transform: translateX(-12px) translateY(4px) rotate(-8deg);
-    filter: brightness(1.3) drop-shadow(0 0 10px var(--accent-cyan));
+    transform: translate3d(-26px, 10px, 0) rotate(-14deg) scale(0.93);
+    filter: brightness(2) drop-shadow(0 0 20px var(--accent-cyan));
   }
-  48% {
-    transform: translateX(24px) translateY(-6px) rotate(16deg) scale(1.08);
-    filter: brightness(2) drop-shadow(0 0 22px var(--accent-cyan));
+  38% {
+    transform: translate3d(28px, -8px, 0) rotate(18deg) scale(1.1);
+    filter: brightness(2.4) drop-shadow(0 0 28px var(--accent-cyan));
   }
-  72% {
-    transform: translateX(6px) translateY(1px) rotate(4deg);
+  54% {
+    transform: translate3d(22px, -2px, 0) rotate(12deg) scale(1.06);
+    filter: brightness(1.6) drop-shadow(0 0 14px var(--accent-cyan));
+  }
+  70% {
+    transform: translate3d(8px, 4px, 0) rotate(4deg) scale(1.01);
     filter: brightness(1.2);
   }
+  86% {
+    transform: translate3d(0, 3px, 0) rotate(-1deg) scale(0.99);
+    filter: none;
+  }
   100% {
-    transform: translateY(0) rotate(0deg);
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
     filter: none;
   }
 }
 
 .enemy-wand-swing {
-  animation: enemyWandForeswingBackswing 0.42s cubic-bezier(0.25, 1, 0.5, 1) !important;
+  animation: enemyWandForeswingBackswing 1.65s cubic-bezier(0.25, 1, 0.5, 1) !important;
 }
 
 .enemy-wand-swing .char-wand-arm {
   transform-origin: 60px 52px;
-  animation: wandArmSnap 0.42s cubic-bezier(0.25, 1, 0.5, 1) !important;
+  animation: wandArmSnap 1.65s cubic-bezier(0.25, 1, 0.5, 1) !important;
 }
 
 .enemy-wand-swing .char-torso {
   transform-origin: 48px 65px;
-  animation: enemyTorsoCastTwist 0.42s cubic-bezier(0.25, 1, 0.5, 1) !important;
+  animation: enemyTorsoCastTwist 1.65s cubic-bezier(0.25, 1, 0.5, 1) !important;
 }
 
 .enemy-wand-swing .char-head {
   transform-origin: 48px 38px;
-  animation: enemyHeadCastFocus 0.42s cubic-bezier(0.25, 1, 0.5, 1) !important;
+  animation: enemyHeadCastFocus 1.65s cubic-bezier(0.25, 1, 0.5, 1) !important;
 }
 
 .enemy-wand-swing .char-left-arm {
   transform-origin: 34px 52px;
-  animation: enemyLeftArmCastCounter 0.42s cubic-bezier(0.25, 1, 0.5, 1) !important;
+  animation: enemyLeftArmCastCounter 1.65s cubic-bezier(0.25, 1, 0.5, 1) !important;
 }
 
 .enemy-wand-swing .char-legs {
   transform-origin: 48px 85px;
-  animation: enemyLegsCastBrace 0.42s cubic-bezier(0.25, 1, 0.5, 1) !important;
+  animation: enemyLegsCastBrace 1.65s cubic-bezier(0.25, 1, 0.5, 1) !important;
 }
 
 @keyframes enemyWandForeswingBackswing {
   0% {
-    transform: translateY(0) rotate(0deg);
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+  16% {
+    transform: translate3d(20px, 8px, 0) rotate(12deg) scale(0.95);
+    filter: brightness(1.4) drop-shadow(0 0 10px var(--accent-rose));
   }
   28% {
-    transform: translateX(12px) translateY(4px) rotate(8deg);
-    filter: brightness(1.3) drop-shadow(0 0 10px var(--accent-rose));
+    transform: translate3d(26px, 10px, 0) rotate(14deg) scale(0.93);
+    filter: brightness(2) drop-shadow(0 0 20px var(--accent-rose));
   }
-  48% {
-    transform: translateX(-24px) translateY(-6px) rotate(-16deg) scale(1.08);
-    filter: brightness(2) drop-shadow(0 0 22px var(--accent-rose));
+  38% {
+    transform: translate3d(-28px, -8px, 0) rotate(-18deg) scale(1.1);
+    filter: brightness(2.4) drop-shadow(0 0 28px var(--accent-rose));
   }
-  72% {
-    transform: translateX(-6px) translateY(1px) rotate(-4deg);
+  54% {
+    transform: translate3d(-22px, -2px, 0) rotate(-12deg) scale(1.06);
+    filter: brightness(1.6) drop-shadow(0 0 14px var(--accent-rose));
+  }
+  70% {
+    transform: translate3d(-8px, 4px, 0) rotate(-4deg) scale(1.01);
     filter: brightness(1.2);
   }
+  86% {
+    transform: translate3d(0, 3px, 0) rotate(1deg) scale(0.99);
+    filter: none;
+  }
   100% {
-    transform: translateY(0) rotate(0deg);
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
     filter: none;
   }
 }
@@ -3489,46 +3524,64 @@ body.particles-off .death-dust-particle {
 }
 
 .enemy-melee-rush {
-  animation: enemyMeleeRushAnim 0.72s cubic-bezier(0.2, 0.9, 0.3, 1) forwards !important;
+  animation: enemyMeleeRushAnim 1.75s cubic-bezier(0.2, 0.85, 0.35, 1) forwards !important;
   z-index: 60 !important;
 }
 
 .enemy-melee-rush .char-wand-arm {
-  animation: punchArmStrike 0.72s cubic-bezier(0.2, 0.9, 0.3, 1) !important;
+  animation: punchArmStrike 1.75s cubic-bezier(0.2, 0.85, 0.35, 1) !important;
 }
 
 .enemy-melee-rush .char-torso {
-  animation: punchTorsoLunge 0.72s cubic-bezier(0.2, 0.9, 0.3, 1) !important;
+  animation: punchTorsoLunge 1.75s cubic-bezier(0.2, 0.85, 0.35, 1) !important;
 }
 
 .enemy-melee-rush .char-head {
-  animation: punchHeadThrust 0.72s cubic-bezier(0.2, 0.9, 0.3, 1) !important;
+  animation: punchHeadThrust 1.75s cubic-bezier(0.2, 0.85, 0.35, 1) !important;
 }
 
 .enemy-melee-rush .char-legs {
-  animation: punchLegsSprint 0.72s cubic-bezier(0.2, 0.9, 0.3, 1) !important;
+  animation: punchLegsSprint 1.75s cubic-bezier(0.2, 0.85, 0.35, 1) !important;
 }
 
 @keyframes enemyMeleeRushAnim {
   0% {
-    transform: translate(0, 0) scale(1);
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
   }
-  15% {
-    transform: translate(25px, -8px) scale(0.96);
+  14% {
+    transform: translate3d(36px, 10px, 0) scale(0.92) rotate(12deg);
   }
-  44% {
-    transform: translate(var(--rush-dist, -550px), 0) scale(1.18);
+  25% {
+    transform: translate3d(42px, 12px, 0) scale(0.89) rotate(15deg);
+  }
+  35% {
+    transform: translate3d(calc(var(--rush-dist, -550px) * 0.45), -20px, 0) scale(1.15) rotate(-14deg);
+  }
+  42.5% {
+    transform: translate3d(var(--rush-dist, -550px), -4px, 0) scale(1.14) rotate(-8deg);
     filter: drop-shadow(-12px 0 20px rgba(244, 63, 94, 0.95));
   }
-  50% {
-    transform: translate(calc(var(--rush-dist, -550px) - 12px), 4px) scale(1.22);
+  48% {
+    transform: translate3d(var(--rush-dist, -550px), 0, 0) scale(1.12) rotate(2deg);
     filter: brightness(1.7) drop-shadow(-20px 0 28px rgba(244, 63, 94, 1));
   }
-  65% {
-    transform: translate(var(--rush-dist, -550px), 0) scale(1.08);
+  56% {
+    transform: translate3d(calc(var(--rush-dist, -550px) * 0.65), -16px, 0) scale(1.06) rotate(-6deg);
+  }
+  64% {
+    transform: translate3d(calc(var(--rush-dist, -550px) * 0.40), 4px, 0) scale(0.98) rotate(-2deg);
+  }
+  74% {
+    transform: translate3d(calc(var(--rush-dist, -550px) * 0.16), -10px, 0) scale(1.02) rotate(-3deg);
+  }
+  84% {
+    transform: translate3d(0, 4px, 0) scale(0.98) rotate(1deg);
+  }
+  92% {
+    transform: translate3d(0, -2px, 0) scale(1.01) rotate(0deg);
   }
   100% {
-    transform: translate(0, 0) scale(1);
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
     filter: none;
   }
 }
@@ -4343,6 +4396,14 @@ body.anim-reduced .enemy-wand-swing {
   animation-duration: 0.2s !important;
 }
 
+body.anim-reduced .player-melee-rush,
+body.anim-reduced .player-melee-stumble,
+body.anim-reduced .player-melee-whiff,
+body.anim-reduced .enemy-melee-rush,
+body.anim-reduced .enemy-punch-dash {
+  animation-duration: 0.42s !important;
+}
+
 body.anim-reduced .spell-projectile {
   animation-duration: 0.2s !important;
 }
@@ -4365,6 +4426,9 @@ body.anim-off .spell-projectile {
 
 body.anim-off .player-wand-swing,
 body.anim-off .enemy-wand-swing,
+body.anim-off .player-melee-rush,
+body.anim-off .player-melee-stumble,
+body.anim-off .player-melee-whiff,
 body.anim-off .enemy-punch-dash,
 body.anim-off .enemy-melee-rush,
 body.anim-off .jock-slip-fumble,
@@ -6025,13 +6089,13 @@ body.shake-reduced .violent-screen-rumble {
 
 .player-melee-rush,
 .fighter-avatar-wrapper.player-melee-rush {
-  animation: playerMeleeRush 0.72s cubic-bezier(0.2, 0.85, 0.35, 1) forwards !important;
+  animation: playerMeleeRush 1.75s cubic-bezier(0.2, 0.85, 0.35, 1) forwards !important;
   z-index: 60 !important;
 }
 
 .player-melee-rush.crit-rush,
 .fighter-avatar-wrapper.player-melee-rush.crit-rush {
-  animation: playerMeleeRushCrit 0.48s cubic-bezier(0.15, 0.9, 0.25, 1) forwards !important;
+  animation: playerMeleeRushCrit 1.75s cubic-bezier(0.18, 0.88, 0.32, 1) forwards !important;
   filter: drop-shadow(0 0 16px var(--accent-gold))
     drop-shadow(0 0 32px rgba(234, 179, 8, 0.4)) !important;
   z-index: 60 !important;
@@ -6039,72 +6103,115 @@ body.shake-reduced .violent-screen-rumble {
 
 @keyframes playerMeleeRush {
   0% {
-    transform: translateX(0) scale(1) rotate(0deg);
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
   }
-  12% {
-    transform: translateX(-16px) scale(0.96) rotate(-6deg);
+  14% {
+    transform: translate3d(-36px, 10px, 0) scale(0.92) rotate(-12deg);
   }
-  45% {
-    transform: translateX(var(--rush-dist, 270px)) scale(1.06) rotate(10deg);
+  25% {
+    transform: translate3d(-42px, 12px, 0) scale(0.89) rotate(-15deg);
   }
-  58% {
-    transform: translateX(var(--rush-dist, 270px)) scale(1.08) rotate(-4deg);
+  35% {
+    transform: translate3d(calc(var(--rush-dist, 270px) * 0.45), -20px, 0) scale(1.15) rotate(14deg);
   }
-  75% {
-    transform: translateX(calc(var(--rush-dist, 270px) * 0.4)) scale(1)
-      rotate(2deg);
+  42.5% {
+    transform: translate3d(var(--rush-dist, 270px), -4px, 0) scale(1.14) rotate(8deg);
+  }
+  48% {
+    transform: translate3d(var(--rush-dist, 270px), 0, 0) scale(1.12) rotate(-2deg);
+  }
+  56% {
+    transform: translate3d(calc(var(--rush-dist, 270px) * 0.65), -16px, 0) scale(1.06) rotate(6deg);
+  }
+  64% {
+    transform: translate3d(calc(var(--rush-dist, 270px) * 0.40), 4px, 0) scale(0.98) rotate(2deg);
+  }
+  74% {
+    transform: translate3d(calc(var(--rush-dist, 270px) * 0.16), -10px, 0) scale(1.02) rotate(3deg);
+  }
+  84% {
+    transform: translate3d(0, 4px, 0) scale(0.98) rotate(-1deg);
+  }
+  92% {
+    transform: translate3d(0, -2px, 0) scale(1.01) rotate(0deg);
   }
   100% {
-    transform: translateX(0) scale(1) rotate(0deg);
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
   }
 }
 
 @keyframes playerMeleeRushCrit {
   0% {
-    transform: translateX(0) scale(1) rotate(0deg);
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
   }
-  10% {
-    transform: translateX(-22px) scale(0.94) rotate(-10deg);
+  14% {
+    transform: translate3d(-46px, 14px, 0) scale(0.88) rotate(-18deg);
   }
-  42% {
-    transform: translateX(var(--rush-dist, 270px)) scale(1.18) rotate(14deg);
+  25% {
+    transform: translate3d(-52px, 16px, 0) scale(0.86) rotate(-20deg);
+  }
+  35% {
+    transform: translate3d(calc(var(--rush-dist, 270px) * 0.5), -28px, 0) scale(1.22) rotate(18deg);
+  }
+  42.5% {
+    transform: translate3d(var(--rush-dist, 270px), -6px, 0) scale(1.2) rotate(10deg);
+  }
+  49% {
+    transform: translate3d(var(--rush-dist, 270px), 0, 0) scale(1.16) rotate(-4deg);
   }
   56% {
-    transform: translateX(var(--rush-dist, 270px)) scale(1.2) rotate(-6deg);
+    transform: translate3d(calc(var(--rush-dist, 270px) * 0.62), -18px, 0) scale(1.08) rotate(8deg);
   }
-  75% {
-    transform: translateX(calc(var(--rush-dist, 270px) * 0.35)) scale(1.04)
-      rotate(3deg);
+  64% {
+    transform: translate3d(calc(var(--rush-dist, 270px) * 0.36), 5px, 0) scale(0.97) rotate(3deg);
+  }
+  74% {
+    transform: translate3d(calc(var(--rush-dist, 270px) * 0.14), -12px, 0) scale(1.03) rotate(4deg);
+  }
+  84% {
+    transform: translate3d(0, 5px, 0) scale(0.97) rotate(-1deg);
+  }
+  92% {
+    transform: translate3d(0, -2px, 0) scale(1.01) rotate(0deg);
   }
   100% {
-    transform: translateX(0) scale(1) rotate(0deg);
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
   }
 }
 
 .player-melee-stumble,
 .fighter-avatar-wrapper.player-melee-stumble {
-  animation: playerMeleeStumble 0.78s cubic-bezier(0.2, 0.8, 0.3, 1) forwards !important;
+  animation: playerMeleeStumble 1.85s cubic-bezier(0.2, 0.8, 0.3, 1) forwards !important;
   z-index: 60 !important;
 }
 
 @keyframes playerMeleeStumble {
   0% {
-    transform: translateX(0) rotate(0deg);
+    transform: translate3d(0, 0, 0) rotate(0deg);
   }
-  18% {
-    transform: translateX(45px) rotate(8deg) translateY(4px);
+  15% {
+    transform: translate3d(-20px, 8px, 0) rotate(-8deg);
   }
-  42% {
-    transform: translateX(110px) rotate(-10deg) translateY(-2px);
+  26% {
+    transform: translate3d(-24px, 10px, 0) rotate(-10deg);
   }
-  62% {
-    transform: translateX(var(--rush-dist, 260px)) rotate(6deg) translateY(6px);
+  38% {
+    transform: translate3d(60px, -4px, 0) rotate(6deg);
   }
-  78% {
-    transform: translateX(calc(var(--rush-dist, 260px) * 0.4)) rotate(-4deg);
+  48% {
+    transform: translate3d(var(--rush-dist, 260px), 8px, 0) rotate(-8deg);
+  }
+  56% {
+    transform: translate3d(var(--rush-dist, 260px), 6px, 0) rotate(-4deg);
+  }
+  68% {
+    transform: translate3d(calc(var(--rush-dist, 260px) * 0.45), 2px, 0) rotate(-4deg);
+  }
+  84% {
+    transform: translate3d(0, 4px, 0) rotate(2deg);
   }
   100% {
-    transform: translateX(0) rotate(0deg);
+    transform: translate3d(0, 0, 0) rotate(0deg);
   }
 }
 
@@ -6571,7 +6678,8 @@ body.perf-low .crit-shockwave-ring {
 }
 
 .player-spike-backfire {
-  animation: spikeBackfireKnockback 0.65s cubic-bezier(0.2, 0.85, 0.3, 1) forwards !important;
+  animation: spikeBackfireKnockback 0.65s cubic-bezier(0.2, 0.85, 0.3, 1)
+    forwards !important;
 }
 
 @keyframes spikeBackfireKnockback {
@@ -6671,7 +6779,9 @@ body.perf-low .crit-shockwave-ring {
   justify-content: space-between;
   opacity: 0;
   visibility: hidden;
-  transition: opacity 0.25s ease, visibility 0.25s ease;
+  transition:
+    opacity 0.25s ease,
+    visibility 0.25s ease;
 }
 
 .boss-encounter-overlay.active {

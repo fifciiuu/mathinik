@@ -86,31 +86,14 @@
               "
               >Master Graphics Preset</label
             >
-            <div class="settings-option-grid" id="presetOptions">
-              <button type="button" class="setting-card" data-preset="low">
-                <div class="setting-title">LOW</div>
-                <div class="setting-desc">
-                  Potato / Battery Saver. Minimalist visuals, particle bursts OFF, rumbles OFF
-                </div>
-              </button>
-              <button type="button" class="setting-card active" data-preset="medium">
-                <div class="setting-title">MEDIUM</div>
-                <div class="setting-desc">
-                  Standard balanced visuals, particles ON, vignette ON, subtle screen shake
-                </div>
-              </button>
-              <button type="button" class="setting-card" data-preset="high">
-                <div class="setting-title">HIGH</div>
-                <div class="setting-desc">
-                  Full visual fidelity, max particle bursts, dynamic shadows, full impact rumbles
-                </div>
-              </button>
-              <button type="button" class="setting-card" data-preset="custom">
-                <div class="setting-title">CUSTOM</div>
-                <div class="setting-desc">
-                  Personalized graphics configuration adjusted via individual sub-toggles below
-                </div>
-              </button>
+            <div class="preset-segmented-track" id="presetOptions">
+              <button type="button" class="preset-pill-btn" data-preset="low">LOW</button>
+              <button type="button" class="preset-pill-btn active" data-preset="medium">MED</button>
+              <button type="button" class="preset-pill-btn" data-preset="high">HIGH</button>
+              <button type="button" class="preset-pill-btn" data-preset="custom">CUSTOM</button>
+            </div>
+            <div class="preset-caption-bar" id="presetCaption">
+              Balanced Protocol — Standard visuals, particles ON, subtle screen shake
             </div>
           </div>
 

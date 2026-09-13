@@ -573,6 +573,7 @@ class CombatEngine {
       return null;
     }
     this.clearTurnCountdown();
+    this.state = "RESOLVING_PLAYER_ACTION";
 
     const elapsedSeconds =
       options && options.forcedElapsed !== undefined
@@ -1397,21 +1398,21 @@ class CombatEngine {
       );
     finalDamage = Math.max(1, finalDamage);
 
-    let impactDelay = 420;
+    let impactDelay = 820;
     if (this.player.isMelee) {
       if (evalResult.isFastSolve) {
-        impactDelay = 320;
+        impactDelay = 680;
       } else if (isLateSolve) {
-        impactDelay = 620;
+        impactDelay = 850;
       } else {
-        impactDelay = 450;
+        impactDelay = 740;
       }
     } else if (isLateSolve) {
-      impactDelay = 750;
+      impactDelay = 950;
     }
     const pacing = this.animationPacing || "normal";
     if (pacing === "reduced") {
-      impactDelay = Math.round(impactDelay * 0.5);
+      impactDelay = this.player.isMelee ? 220 : 200;
     } else if (pacing === "off" || this.isSync) {
       impactDelay = 0;
     }
@@ -1536,9 +1537,8 @@ class CombatEngine {
     this.player.currentAv += baseInterval;
     this.playerActionCount++;
 
-    let postTurnDelay = 950;
-    if (isLateSolve) postTurnDelay = 1250;
-    if (evalResult.isFastSolve) postTurnDelay += 100;
+    let postTurnDelay = 1750;
+    if (isLateSolve) postTurnDelay = 1850;
     if (pacing === "reduced") postTurnDelay = 450;
     else if (pacing === "off") postTurnDelay = 0;
 
@@ -1949,7 +1949,7 @@ class CombatEngine {
         });
       }
 
-      let attackDuration = 880;
+      let attackDuration = 1750;
       const isPhysicalRush =
         this.enemy.assetKey &&
         (this.enemy.assetKey.includes("jock") ||
@@ -1958,11 +1958,11 @@ class CombatEngine {
           (intent.label && intent.label.toLowerCase().includes("tackle")));
 
       if (spell.isBlunder && spell.blunderType !== "BACKFIRE") {
-        attackDuration = 1180;
+        attackDuration = 1850;
       } else if (isPhysicalRush) {
-        attackDuration = 820;
+        attackDuration = 1750;
       }
-      if (pacing === "reduced") attackDuration = 400;
+      if (pacing === "reduced") attackDuration = 450;
       else if (pacing === "off") attackDuration = 0;
 
       if (this.isSync || enemySpeechMs === 0) {
@@ -2635,7 +2635,7 @@ class CombatEngine {
       );
     }
 
-    let enemyImpactDelay = 450;
+    let enemyImpactDelay = 820;
     const isMeleeIntent =
       intent.attackStyle === "MELEE" ||
       (intent.label &&
@@ -2643,15 +2643,16 @@ class CombatEngine {
           intent.label.toLowerCase().includes("slam") ||
           intent.label.toLowerCase().includes("smash") ||
           intent.label.toLowerCase().includes("cleave") ||
-          intent.label.toLowerCase().includes("strike")));
-    if (spell.isBlunder) {
-      enemyImpactDelay = isMeleeIntent ? 620 : 750;
+          intent.label.toLowerCase().includes("strike") ||
+          intent.label.toLowerCase().includes("bodycheck")));
+    if (isMeleeIntent) {
+      enemyImpactDelay = spell.isBlunder ? 850 : 740;
     } else {
-      enemyImpactDelay = isMeleeIntent ? 450 : 450;
+      enemyImpactDelay = spell.isBlunder ? 950 : 820;
     }
     const pacingVal = this.animationPacing || "normal";
     if (pacingVal === "reduced") {
-      enemyImpactDelay = Math.round(enemyImpactDelay * 0.5);
+      enemyImpactDelay = isMeleeIntent ? 220 : 200;
     } else if (pacingVal === "off" || this.isSync) {
       enemyImpactDelay = 0;
     }

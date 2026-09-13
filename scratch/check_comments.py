@@ -31,3 +31,4 @@ if total_comments == 0:
 else:
     print(f"\nFAILURE: Found {total_comments} comments.")
     sys.exit(1)
+
