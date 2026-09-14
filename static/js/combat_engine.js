@@ -58,6 +58,7 @@ class CombatEngine {
     this.turnTimerId = null;
     this.remainingTurnSeconds = 0;
     this.state = "IDLE";
+    this.pinnacleCleared = false;
 
     this.onStateChange = options.onStateChange || (() => {});
     this.onCombatLog = options.onCombatLog || (() => {});
@@ -3855,6 +3856,11 @@ class CombatEngine {
 
       const isEndless =
         this.isEndlessMode || this.round > STANDARD_RUN_LENGTH;
+      const isDoubleDraft =
+        (this.enemy && (this.enemy.isBoss || this.enemy.isMiniBoss)) ||
+        (this.round % 5 === 0 && this.round < STANDARD_RUN_LENGTH);
+      const draftCount = isDoubleDraft ? 4 : 3;
+      const quota = isDoubleDraft ? 2 : 1;
       const draftChoices =
         typeof PerkDraftingManager !== "undefined"
           ? PerkDraftingManager.generateDraftPool(
@@ -3863,6 +3869,7 @@ class CombatEngine {
               this.enemy.isBoss,
               isEndless,
               this.player.major,
+              draftCount,
             )
           : [];
 
@@ -3872,10 +3879,15 @@ class CombatEngine {
         return;
       }
 
-      this.onDraftPrompt(draftChoices, (selectedPerkId) => {
-        if (selectedPerkId) {
-          this.addPerk(selectedPerkId);
-        }
+      this.onDraftPrompt(draftChoices, quota, (selectedPerkIds) => {
+        const ids = Array.isArray(selectedPerkIds)
+          ? selectedPerkIds
+          : [selectedPerkIds];
+        ids.forEach((id) => {
+          if (id) {
+            this.addPerk(id);
+          }
+        });
         this.advanceRound();
       });
 
@@ -3911,6 +3923,10 @@ class CombatEngine {
 
       const afterRelicFlow = () => {
         if (this.round === STANDARD_RUN_LENGTH && !this.isEndlessMode) {
+          this.pinnacleCleared = true;
+          if (this.sfx && typeof this.sfx.startBgm === "function") {
+            this.sfx.startBgm("victory");
+          }
           this.onGraduatePrompt({ round: STANDARD_RUN_LENGTH }, (choice) => {
             if (choice === "GRADUATE") {
               this.state = "GRADUATED";

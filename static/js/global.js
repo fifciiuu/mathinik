@@ -203,9 +203,14 @@ document.addEventListener("DOMContentLoaded", () => {
     skipCount: document.getElementById("skipCount"),
     combatLogContainer: document.getElementById("combatLogContainer"),
     draftModal: document.getElementById("draftModal"),
+    draftModalTitle: document.getElementById("draftModalTitle"),
+    draftModalSubtitle: document.getElementById("draftModalSubtitle"),
     draftChoicesGrid: document.getElementById("draftChoicesGrid"),
     btnDraftShuffle: document.getElementById("btnDraftShuffle"),
     draftShuffleCount: document.getElementById("draftShuffleCount"),
+    btnDraftConfirm: document.getElementById("btnDraftConfirm"),
+    draftBasketCount: document.getElementById("draftBasketCount"),
+    draftBasketQuota: document.getElementById("draftBasketQuota"),
     defeatModal: document.getElementById("defeatModal"),
     defeatRoundReached:
       document.getElementById("defeatRoundReached") ||
@@ -4254,9 +4259,27 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  function handleDraftPrompt(initialDraftChoices, callback) {
+  let draftShuffleClickHandler = null;
+  let draftConfirmClickHandler = null;
+  let currentDraftCallback = null;
+
+  function handleDraftPrompt(
+    initialDraftChoices,
+    quotaOrCallback,
+    maybeCallback,
+  ) {
+    let quota = 1;
+    let callback = null;
+    if (typeof quotaOrCallback === "function") {
+      quota = 1;
+      callback = quotaOrCallback;
+    } else {
+      quota = typeof quotaOrCallback === "number" ? quotaOrCallback : 1;
+      callback = maybeCallback;
+    }
+
     if (!initialDraftChoices || initialDraftChoices.length === 0) {
-      if (callback) callback(null);
+      if (callback) callback([]);
       return;
     }
     currentDraftCallback = callback;
@@ -4285,6 +4308,36 @@ document.addEventListener("DOMContentLoaded", () => {
       if (p && p.id) seenDraftPerkIds.add(p.id);
     });
 
+    let selectedBasket = [];
+
+    const effectiveQuota = () => Math.min(quota, currentDraft.length);
+
+    if (dom.draftModalTitle) {
+      dom.draftModalTitle.textContent =
+        quota > 1
+          ? "HONOR SELECTION: DRAFT TWO PERKS"
+          : "COURSE SELECTION: DRAFT A PERK";
+    }
+    if (dom.draftModalSubtitle) {
+      dom.draftModalSubtitle.textContent =
+        quota > 1
+          ? "Honor Draft. Choose 2 syllabus upgrades to augment your build."
+          : "Pass with honors. Choose 1 syllabus upgrade to augment your build.";
+    }
+
+    function updateConfirmBtn() {
+      const activeQuota = effectiveQuota();
+      if (dom.draftBasketCount) {
+        dom.draftBasketCount.textContent = selectedBasket.length;
+      }
+      if (dom.draftBasketQuota) {
+        dom.draftBasketQuota.textContent = activeQuota;
+      }
+      if (dom.btnDraftConfirm) {
+        dom.btnDraftConfirm.disabled = selectedBasket.length < activeQuota;
+      }
+    }
+
     function updateShuffleBtn() {
       if (dom.draftShuffleCount) {
         dom.draftShuffleCount.textContent = remainingShuffles;
@@ -4294,11 +4347,36 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
 
+    function cleanupDraftListeners() {
+      if (dom.btnDraftShuffle && draftShuffleClickHandler) {
+        dom.btnDraftShuffle.removeEventListener(
+          "click",
+          draftShuffleClickHandler,
+        );
+        draftShuffleClickHandler = null;
+      }
+      if (dom.btnDraftConfirm && draftConfirmClickHandler) {
+        dom.btnDraftConfirm.removeEventListener(
+          "click",
+          draftConfirmClickHandler,
+        );
+        draftConfirmClickHandler = null;
+      }
+    }
+
     function renderDraftCards(choices) {
       dom.draftChoicesGrid.innerHTML = "";
+      if (choices.length >= 4) {
+        dom.draftChoicesGrid.classList.add("cards-4");
+      } else {
+        dom.draftChoicesGrid.classList.remove("cards-4");
+      }
+
       choices.forEach((perk) => {
         const card = document.createElement("div");
-        card.className = `perk-draft-card tier-${perk.tier}`;
+        const isSelected = selectedBasket.includes(perk.id);
+        card.className = `perk-draft-card tier-${perk.tier}${isSelected ? " selected" : ""}`;
+        card.dataset.perkId = perk.id;
 
         const emblemSvg = assetResolver.render(
           "perks",
@@ -4331,36 +4409,69 @@ document.addEventListener("DOMContentLoaded", () => {
         `;
 
         card.addEventListener("click", () => {
-          sfx.playDraftSelect();
-          closeModal(dom.draftModal);
-          if (dom.btnDraftShuffle && draftShuffleClickHandler) {
-            dom.btnDraftShuffle.removeEventListener(
-              "click",
-              draftShuffleClickHandler,
-            );
-            draftShuffleClickHandler = null;
+          const activeQuota = effectiveQuota();
+          const idx = selectedBasket.indexOf(perk.id);
+          if (idx !== -1) {
+            selectedBasket.splice(idx, 1);
+            card.classList.remove("selected");
+            if (sfx && typeof sfx.playDraftSelect === "function") {
+              sfx.playDraftSelect();
+            }
+          } else {
+            if (selectedBasket.length < activeQuota) {
+              selectedBasket.push(perk.id);
+              card.classList.add("selected");
+              if (sfx && typeof sfx.playDraftSelect === "function") {
+                sfx.playDraftSelect();
+              }
+            } else if (activeQuota === 1) {
+              selectedBasket = [perk.id];
+              const prev = dom.draftChoicesGrid.querySelectorAll(
+                ".perk-draft-card.selected",
+              );
+              prev.forEach((el) => el.classList.remove("selected"));
+              card.classList.add("selected");
+              if (sfx && typeof sfx.playDraftSelect === "function") {
+                sfx.playDraftSelect();
+              }
+            }
           }
-          if (currentDraftCallback) {
-            currentDraftCallback(perk.id);
-            currentDraftCallback = null;
-          }
+          updateConfirmBtn();
         });
 
         dom.draftChoicesGrid.appendChild(card);
       });
+
+      updateConfirmBtn();
       updateShuffleBtn();
     }
 
+    cleanupDraftListeners();
+
+    if (dom.btnDraftConfirm) {
+      draftConfirmClickHandler = () => {
+        const activeQuota = effectiveQuota();
+        if (selectedBasket.length < activeQuota) return;
+        if (sfx && typeof sfx.playDraftSelect === "function") {
+          sfx.playDraftSelect();
+        }
+        cleanupDraftListeners();
+        closeModal(dom.draftModal);
+        if (currentDraftCallback) {
+          const chosen = [...selectedBasket];
+          currentDraftCallback = null;
+          callback(chosen);
+        }
+      };
+      dom.btnDraftConfirm.addEventListener("click", draftConfirmClickHandler);
+    }
+
     if (dom.btnDraftShuffle) {
-      if (draftShuffleClickHandler) {
-        dom.btnDraftShuffle.removeEventListener(
-          "click",
-          draftShuffleClickHandler,
-        );
-      }
       draftShuffleClickHandler = () => {
         if (remainingShuffles <= 0) return;
         remainingShuffles -= 1;
+        selectedBasket = [];
+        updateConfirmBtn();
         if (sfx && typeof sfx.playReroll === "function") {
           sfx.playReroll();
         } else if (sfx && typeof sfx.playDraftSelect === "function") {
@@ -4386,6 +4497,8 @@ document.addEventListener("DOMContentLoaded", () => {
       dom.btnDraftShuffle.addEventListener("click", draftShuffleClickHandler);
     }
 
+    selectedBasket = [];
+    updateConfirmBtn();
     renderDraftCards(currentDraft);
     openModal(dom.draftModal);
   }
@@ -4428,7 +4541,16 @@ document.addEventListener("DOMContentLoaded", () => {
       dom.defeatTotalSolvesCount.textContent = `${totalSolves} problems solved`;
     }
 
-    if (outcome === "FORFEIT") {
+    if (outcome === "GRADUATE") {
+      if (dom.defeatModalTitle) {
+        dom.defeatModalTitle.textContent = "HONORARY RETIREMENT";
+        dom.defeatModalTitle.style.color = "var(--accent-gold)";
+      }
+      if (dom.defeatModalSubtitle) {
+        dom.defeatModalSubtitle.textContent =
+          "You have concluded your advanced graduate studies with emeritus distinction.";
+      }
+    } else if (outcome === "FORFEIT") {
       if (dom.defeatModalTitle) {
         dom.defeatModalTitle.textContent = "EXAM WITHDRAWAL";
         dom.defeatModalTitle.style.color = "var(--accent-gold)";
@@ -4659,18 +4781,30 @@ document.addEventListener("DOMContentLoaded", () => {
       dom.btnPauseForfeit.addEventListener("click", (e) => {
         e.preventDefault();
         sfx.playKeyClick();
+        const isEndlessRetire =
+          combatEngine &&
+          (combatEngine.isEndlessMode ||
+            combatEngine.pinnacleCleared ||
+            (typeof STANDARD_RUN_LENGTH !== "undefined" &&
+              combatEngine.round > STANDARD_RUN_LENGTH));
         if (sfx) {
           if (typeof sfx.setMuffled === "function") {
             sfx.setMuffled(false);
           }
-          sfx.stopBgm();
+          if (isEndlessRetire) {
+            if (typeof sfx.startBgm === "function") {
+              sfx.startBgm("victory");
+            }
+          } else {
+            sfx.stopBgm();
+          }
         }
         if (dom.pauseModal) {
           closeModal(dom.pauseModal);
         }
         if (combatEngine) {
           combatEngine.clearTurnCountdown();
-          combatEngine.state = "DEFEAT";
+          combatEngine.state = isEndlessRetire ? "GRADUATED" : "DEFEAT";
         }
         showRunEndSummary(
           {
@@ -4688,7 +4822,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 ? combatEngine.player.totalSolvesCount
                 : 0,
           },
-          "FORFEIT",
+          isEndlessRetire ? "GRADUATE" : "FORFEIT",
         );
       });
     }

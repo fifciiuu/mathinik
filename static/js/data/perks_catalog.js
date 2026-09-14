@@ -1735,6 +1735,7 @@ class PerkDraftingManager {
     isBoss = false,
     isEndless = false,
     playerMajor = null,
+    draftCount = 3,
   ) {
     const ownedSetCounts = this.getSetCounts(ownedPerkIds);
     let allPerks = Object.values(PERKS_CATALOG).filter((p) => {
@@ -1780,34 +1781,45 @@ class PerkDraftingManager {
 
     const draft = [];
     const chosenIds = new Set();
+    const targetCount = draftCount || 3;
 
-    while (draft.length < 3 && allPerks.length > draft.length) {
-      const targetTier = rollTier();
-      let candidates = allPerks.filter(
-        (p) => p.tier === targetTier && !chosenIds.has(p.id),
-      );
-      if (candidates.length === 0) {
-        candidates = allPerks.filter((p) => !chosenIds.has(p.id));
-      }
-      if (candidates.length === 0) {
-        break;
-      }
-
-      const weighted = [];
-      candidates.forEach((cand) => {
-        let weight = 1;
-        if (
-          cand.set &&
-          (ownedSetCounts[cand.set] === 1 || ownedSetCounts[cand.set] === 2)
-        ) {
-          weight = 3;
+    while (draft.length < targetCount && allPerks.length > draft.length) {
+      let selected = null;
+      if (draft.length === 2 && Math.random() < 0.75) {
+        const incompleteSets = Object.keys(ownedSetCounts).filter((setKey) => {
+          const count = ownedSetCounts[setKey] || 0;
+          const setDef = PERK_SETS[setKey];
+          const setCap =
+            (setDef && Array.isArray(setDef.pieces) && setDef.pieces.length) ||
+            3;
+          return count > 0 && count < setCap;
+        });
+        const synergyCandidates = allPerks.filter(
+          (p) => p.set && incompleteSets.includes(p.set) && !chosenIds.has(p.id),
+        );
+        if (synergyCandidates.length > 0) {
+          selected =
+            synergyCandidates[
+              Math.floor(Math.random() * synergyCandidates.length)
+            ];
         }
-        for (let i = 0; i < weight; i++) {
-          weighted.push(cand);
-        }
-      });
+      }
 
-      const selected = weighted[Math.floor(Math.random() * weighted.length)];
+      if (!selected) {
+        const targetTier = rollTier();
+        let candidates = allPerks.filter(
+          (p) => p.tier === targetTier && !chosenIds.has(p.id),
+        );
+        if (candidates.length === 0) {
+          candidates = allPerks.filter((p) => !chosenIds.has(p.id));
+        }
+        if (candidates.length === 0) {
+          break;
+        }
+        selected =
+          candidates[Math.floor(Math.random() * candidates.length)];
+      }
+
       chosenIds.add(selected.id);
 
       const clone = Object.assign({}, selected);
@@ -1883,57 +1895,80 @@ class PerkDraftingManager {
     for (let i = 0; i < targetTiers.length; i++) {
       const targetTier = targetTiers[i];
       const currentCard = currentDraft[i];
+      let selected = null;
 
-      let candidates = pool.filter(
-        (p) =>
-          p.tier === targetTier && !chosenIds.has(p.id) && !seenSet.has(p.id),
-      );
-
-      if (candidates.length === 0) {
-        let sameTierSeen = pool.filter(
-          (p) => p.tier === targetTier && !chosenIds.has(p.id),
+      if (i === 2 && Math.random() < 0.75) {
+        const incompleteSets = Object.keys(ownedSetCounts).filter((setKey) => {
+          const count = ownedSetCounts[setKey] || 0;
+          const setDef = PERK_SETS[setKey];
+          const setCap =
+            (setDef && Array.isArray(setDef.pieces) && setDef.pieces.length) ||
+            3;
+          return count > 0 && count < setCap;
+        });
+        let synergyCandidates = pool.filter(
+          (p) =>
+            p.set &&
+            incompleteSets.includes(p.set) &&
+            !chosenIds.has(p.id) &&
+            !seenSet.has(p.id),
         );
-        if (sameTierSeen.length > 1 && currentCard && currentCard.id) {
-          sameTierSeen = sameTierSeen.filter((p) => p.id !== currentCard.id);
-        }
-        candidates = sameTierSeen;
-      }
-
-      if (candidates.length === 0) {
-        candidates = pool.filter(
-          (p) => !chosenIds.has(p.id) && !seenSet.has(p.id),
-        );
-      }
-
-      if (candidates.length === 0) {
-        let anyTierFallback = pool.filter((p) => !chosenIds.has(p.id));
-        if (anyTierFallback.length > 1 && currentCard && currentCard.id) {
-          anyTierFallback = anyTierFallback.filter(
-            (p) => p.id !== currentCard.id,
+        if (synergyCandidates.length === 0) {
+          synergyCandidates = pool.filter(
+            (p) =>
+              p.set &&
+              incompleteSets.includes(p.set) &&
+              !chosenIds.has(p.id),
           );
         }
-        candidates = anyTierFallback;
+        if (synergyCandidates.length > 0) {
+          selected =
+            synergyCandidates[
+              Math.floor(Math.random() * synergyCandidates.length)
+            ];
+        }
       }
 
-      if (candidates.length === 0) {
-        break;
+      if (!selected) {
+        let candidates = pool.filter(
+          (p) =>
+            p.tier === targetTier && !chosenIds.has(p.id) && !seenSet.has(p.id),
+        );
+
+        if (candidates.length === 0) {
+          let sameTierSeen = pool.filter(
+            (p) => p.tier === targetTier && !chosenIds.has(p.id),
+          );
+          if (sameTierSeen.length > 1 && currentCard && currentCard.id) {
+            sameTierSeen = sameTierSeen.filter((p) => p.id !== currentCard.id);
+          }
+          candidates = sameTierSeen;
+        }
+
+        if (candidates.length === 0) {
+          candidates = pool.filter(
+            (p) => !chosenIds.has(p.id) && !seenSet.has(p.id),
+          );
+        }
+
+        if (candidates.length === 0) {
+          let anyTierFallback = pool.filter((p) => !chosenIds.has(p.id));
+          if (anyTierFallback.length > 1 && currentCard && currentCard.id) {
+            anyTierFallback = anyTierFallback.filter(
+              (p) => p.id !== currentCard.id,
+            );
+          }
+          candidates = anyTierFallback;
+        }
+
+        if (candidates.length === 0) {
+          break;
+        }
+
+        selected =
+          candidates[Math.floor(Math.random() * candidates.length)];
       }
 
-      const weighted = [];
-      candidates.forEach((cand) => {
-        let weight = 1;
-        if (
-          cand.set &&
-          (ownedSetCounts[cand.set] === 1 || ownedSetCounts[cand.set] === 2)
-        ) {
-          weight = 3;
-        }
-        for (let w = 0; w < weight; w++) {
-          weighted.push(cand);
-        }
-      });
-
-      const selected = weighted[Math.floor(Math.random() * weighted.length)];
       chosenIds.add(selected.id);
       seenSet.add(selected.id);
 

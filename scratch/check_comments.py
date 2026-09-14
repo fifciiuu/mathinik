@@ -14,6 +14,7 @@ files = [
     "static/css/battle.css",
     "static/js/combat_engine.js",
     "static/js/global.js",
+    "static/js/data/perks_catalog.js",
 ]
 
 total_comments = 0
