@@ -67,8 +67,10 @@ def record_run():
         return jsonify({'error': 'total_solves out of allowed bounds'}), 400
 
     outcome = str(data.get('outcome', 'DEFEAT')).upper()
-    if outcome not in ['DEFEAT', 'FORFEIT', 'VICTORY']:
+    if outcome not in ['DEFEAT', 'FORFEIT', 'VICTORY', 'GRADUATE', 'CONTINUE']:
         outcome = 'DEFEAT'
+
+    pinnacle_cleared = bool(data.get('pinnacle_cleared', False)) or (round_reached >= 30 and outcome in ['GRADUATE', 'CONTINUE', 'VICTORY'])
 
     run_id = f"run_{uuid.uuid4().hex[:12]}"
     db_helper.save_run_record(
@@ -79,10 +81,11 @@ def record_run():
         max_combo=max_combo,
         fast_solves=fast_solves,
         total_solves=total_solves,
-        outcome=outcome
+        outcome=outcome,
+        pinnacle_cleared=pinnacle_cleared
     )
 
-    return jsonify({'success': True, 'run_id': run_id})
+    return jsonify({'success': True, 'run_id': run_id, 'pinnacle_cleared': pinnacle_cleared})
 
 @app.route('/profile')
 def profile():
@@ -116,4 +119,3 @@ def update_profile():
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000, debug=True)
-

@@ -24,6 +24,9 @@ def init_db():
             cursor.execute("ALTER TABLE players ADD COLUMN highest_round INTEGER DEFAULT 1")
             cursor.execute("UPDATE players SET highest_round = highest_floor")
             conn.commit()
+        if 'pinnacle_clears' not in player_cols:
+            cursor.execute("ALTER TABLE players ADD COLUMN pinnacle_clears INTEGER DEFAULT 0")
+            conn.commit()
 
         cursor.execute("PRAGMA table_info(run_history)")
         run_cols = [row[1] for row in cursor.fetchall()]
@@ -75,7 +78,43 @@ def get_or_create_player(player_id, name='Student', major='CRAMMER'):
     finally:
         conn.close()
 
-def save_run_record(run_id, player_id, realm, round_reached, max_combo, fast_solves, total_solves, outcome='DEFEAT'):
+def get_player_recent_runs(player_id, limit=10):
+    conn = get_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute(
+            "SELECT * FROM run_history WHERE player_id = ? ORDER BY ended_at DESC LIMIT ?",
+            (player_id, limit)
+        )
+        runs = []
+        for r in cursor.fetchall():
+            run_d = dict(r)
+            if not run_d.get('outcome'):
+                run_d['outcome'] = 'DEFEAT'
+            runs.append(run_d)
+        return runs
+    finally:
+        conn.close()
+
+def get_player_personal_bests(player_id, limit=5):
+    conn = get_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute(
+            "SELECT * FROM run_history WHERE player_id = ? ORDER BY round_reached DESC, total_solves DESC, ended_at DESC LIMIT ?",
+            (player_id, limit)
+        )
+        bests = []
+        for r in cursor.fetchall():
+            run_d = dict(r)
+            if not run_d.get('outcome'):
+                run_d['outcome'] = 'DEFEAT'
+            bests.append(run_d)
+        return bests
+    finally:
+        conn.close()
+
+def save_run_record(run_id, player_id, realm, round_reached, max_combo, fast_solves, total_solves, outcome='DEFEAT', pinnacle_cleared=False):
     conn = get_connection()
     try:
         cursor = conn.cursor()
@@ -102,29 +141,40 @@ def save_run_record(run_id, player_id, realm, round_reached, max_combo, fast_sol
             """DELETE FROM run_history 
                WHERE player_id = ? 
                AND id NOT IN (
-                   SELECT id FROM run_history 
-                   WHERE player_id = ? 
-                   ORDER BY ended_at DESC 
-                   LIMIT 10
+                   SELECT id FROM (
+                       SELECT id FROM run_history 
+                       WHERE player_id = ? 
+                       ORDER BY ended_at DESC 
+                       LIMIT 10
+                   )
+               )
+               AND id NOT IN (
+                   SELECT id FROM (
+                       SELECT id FROM run_history 
+                       WHERE player_id = ? 
+                       ORDER BY round_reached DESC, total_solves DESC, ended_at DESC 
+                       LIMIT 5
+                   )
                )""",
-            (player_id, player_id)
+            (player_id, player_id, player_id)
         )
 
         cursor.execute("PRAGMA table_info(players)")
         pcols = [r[1] for r in cursor.fetchall()]
+        pinnacle_inc = ", pinnacle_clears = pinnacle_clears + 1" if pinnacle_cleared and 'pinnacle_clears' in pcols else ""
         if 'highest_round' in pcols and 'highest_floor' in pcols:
             cursor.execute(
-                "UPDATE players SET total_runs = total_runs + 1, highest_round = MAX(highest_round, ?), highest_floor = MAX(highest_floor, ?) WHERE id = ?",
+                f"UPDATE players SET total_runs = total_runs + 1, highest_round = MAX(highest_round, ?), highest_floor = MAX(highest_floor, ?){pinnacle_inc} WHERE id = ?",
                 (round_reached, round_reached, player_id)
             )
         elif 'highest_round' in pcols:
             cursor.execute(
-                "UPDATE players SET total_runs = total_runs + 1, highest_round = MAX(highest_round, ?) WHERE id = ?",
+                f"UPDATE players SET total_runs = total_runs + 1, highest_round = MAX(highest_round, ?){pinnacle_inc} WHERE id = ?",
                 (round_reached, player_id)
             )
         else:
             cursor.execute(
-                "UPDATE players SET total_runs = total_runs + 1, highest_floor = MAX(highest_floor, ?) WHERE id = ?",
+                f"UPDATE players SET total_runs = total_runs + 1, highest_floor = MAX(highest_floor, ?){pinnacle_inc} WHERE id = ?",
                 (round_reached, player_id)
             )
         conn.commit()
@@ -161,13 +211,8 @@ def get_player_stats(player_id):
         cursor = conn.cursor()
         cursor.execute("SELECT * FROM players WHERE id = ?", (player_id,))
         player = cursor.fetchone()
-        cursor.execute("SELECT * FROM run_history WHERE player_id = ? ORDER BY ended_at DESC LIMIT 10", (player_id,))
-        runs = []
-        for r in cursor.fetchall():
-            run_d = dict(r)
-            if not run_d.get('outcome'):
-                run_d['outcome'] = 'DEFEAT'
-            runs.append(run_d)
+        runs = get_player_recent_runs(player_id, 10)
+        bests = get_player_personal_bests(player_id, 5)
         p_dict = dict(player) if player else None
         if p_dict:
             if 'highest_round' in p_dict:
@@ -181,7 +226,7 @@ def get_player_stats(player_id):
                 COALESCE(SUM(total_solves), 0) as total_solves,
                 COALESCE(SUM(fast_solves), 0) as total_fast_solves,
                 COALESCE(MAX(max_combo), 0) as career_highest_combo,
-                COALESCE(SUM(CASE WHEN outcome = 'VICTORY' THEN 1 ELSE 0 END), 0) as victory_count,
+                COALESCE(SUM(CASE WHEN outcome = 'VICTORY' OR outcome = 'GRADUATE' THEN 1 ELSE 0 END), 0) as victory_count,
                 COALESCE(SUM(CASE WHEN outcome = 'FORFEIT' THEN 1 ELSE 0 END), 0) as forfeit_count,
                 COALESCE(SUM(CASE WHEN outcome = 'DEFEAT' OR outcome IS NULL THEN 1 ELSE 0 END), 0) as defeat_count
             FROM run_history
@@ -196,6 +241,7 @@ def get_player_stats(player_id):
         return {
             'player': p_dict,
             'recent_runs': runs,
+            'personal_bests': bests,
             'career': career
         }
     finally:

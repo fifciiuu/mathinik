@@ -6,6 +6,97 @@ const DAMAGE_TYPES = Object.freeze({
   TRUE: "TRUE",
 });
 
+class EffectRegistry {
+  constructor(engine) {
+    this.engine = engine;
+    this.handlers = {
+      ON_CORRECT_SOLVE: [],
+      ON_TURN_START: [],
+      ON_BEFORE_DAMAGE: [],
+      ON_DAMAGE_DEALT: [],
+    };
+    this.registerBuiltins();
+  }
+
+  register(hookName, handler) {
+    if (!this.handlers[hookName]) {
+      this.handlers[hookName] = [];
+    }
+    this.handlers[hookName].push(handler);
+  }
+
+  triggerHook(hookName, context) {
+    const list = this.handlers[hookName] || [];
+    for (let i = 0; i < list.length; i++) {
+      list[i](this.engine, context);
+    }
+  }
+
+  registerBuiltins() {
+    this.register("ON_CORRECT_SOLVE", (engine, ctx) => {
+      if (engine.player.major === "ARCH") {
+        engine.player.perspectiveStacks =
+          (engine.player.perspectiveStacks || 0) + 1;
+        if (engine.player.perspectiveStacks >= 3) {
+          ctx.isBlueprintCollapse = true;
+          engine.player.perspectiveStacks = 0;
+          engine.log(
+            "Blueprint Collapse: Perspective fulfilled! Attack will strike as True Damage and shred enemy defenses.",
+          );
+          if (
+            engine.hasPerk("arch_monolithic_pillar") ||
+            engine.hasPerk("arch_axonometric")
+          ) {
+            ctx.finalDamage = (ctx.finalDamage || 0) + 35;
+          }
+        }
+      }
+    });
+
+    this.register("ON_CORRECT_SOLVE", (engine, ctx) => {
+      if (engine.player.major === "DENT" && ctx.isFastSolve) {
+        ctx.isDentFastSolve = true;
+        const slowVal = engine.hasPerk("dent_novocaine_mist") ? 25 : 15;
+        engine.applyStatus(engine.enemy, {
+          type: "SLOW",
+          value: slowVal,
+          duration: 2,
+        });
+        engine.log(
+          `Root Canal: Point-blank extraction dealt direct True Damage and numbed enemy (-${slowVal} Speed for 2 turns)!`,
+        );
+      }
+    });
+
+    this.register("ON_DAMAGE_DEALT", (engine, ctx) => {
+      if (
+        ctx.isBlueprintCollapse &&
+        ctx.playerDamageType === DAMAGE_TYPES.TRUE
+      ) {
+        engine.applyStatus(engine.enemy, {
+          type: "ARMOR_BREAK",
+          value: 15,
+          duration: 3,
+        });
+        if (
+          engine.hasPerk("arch_monolithic_pillar") ||
+          engine.hasPerk("arch_axonometric")
+        ) {
+          engine.enemy.def = Math.max(0, (engine.enemy.def || 0) - 10);
+          engine.enemy.res = Math.max(0, (engine.enemy.res || 0) - 10);
+          engine.log(
+            `Blueprint Collapse: Demolished structural defenses for ${ctx.finalDamage} True Damage (-15 DEF/RES debuff and permanently shredded -10 DEF/RES)!`,
+          );
+        } else {
+          engine.log(
+            `Blueprint Collapse: Demolished structural defenses for ${ctx.finalDamage} True Damage (-15 DEF & RES for 3 turns)!`,
+          );
+        }
+      }
+    });
+  }
+}
+
 class CombatEngine {
   constructor(options = {}) {
     this.mathEngine =
@@ -94,6 +185,7 @@ class CombatEngine {
     this.playerActionCount = 0;
     this.enemyActionCount = 0;
     this.isPauseQueued = false;
+    this.effectRegistry = new EffectRegistry(this);
     this.initPlayerMajor(this.player.major);
   }
 
@@ -517,6 +609,9 @@ class CombatEngine {
 
   startPlayerTurn() {
     this.state = "PLAYER_TURN";
+    if (this.effectRegistry) {
+      this.effectRegistry.triggerHook("ON_TURN_START", { entity: this.player });
+    }
     if (
       this.hasRelic("relic_neumann_quantum_core") &&
       this.player.currentAv <= (this.enemy ? this.enemy.currentAv : Infinity)
@@ -1177,21 +1272,18 @@ class CombatEngine {
 
     let isBlueprintCollapse = false;
     let isDentFastSolve = false;
-    if (this.player.major === "ARCH") {
-      this.player.perspectiveStacks = (this.player.perspectiveStacks || 0) + 1;
-      if (this.player.perspectiveStacks >= 3) {
-        isBlueprintCollapse = true;
-        this.player.perspectiveStacks = 0;
-        this.log(
-          "Blueprint Collapse: Perspective fulfilled! Attack will strike as True Damage and shred enemy defenses.",
-        );
-        if (
-          this.hasPerk("arch_monolithic_pillar") ||
-          this.hasPerk("arch_axonometric")
-        ) {
-          finalDamage += 35;
-        }
-      }
+    const solveContext = {
+      isBlueprintCollapse: false,
+      isDentFastSolve: false,
+      isFastSolve: Boolean(evalResult && evalResult.isFastSolve),
+      finalDamage: finalDamage,
+      evalResult: evalResult,
+    };
+    if (this.effectRegistry) {
+      this.effectRegistry.triggerHook("ON_CORRECT_SOLVE", solveContext);
+      isBlueprintCollapse = solveContext.isBlueprintCollapse;
+      isDentFastSolve = solveContext.isDentFastSolve;
+      finalDamage = solveContext.finalDamage;
     }
 
     if (this.hasRelic("relic_newton_gravitational_core")) {
@@ -1304,18 +1396,6 @@ class CombatEngine {
             "Monumental Sculpture: Statuary dealt 45 true damage and forged +25 Shield!",
           );
         }
-      }
-      if (this.player.major === "DENT") {
-        isDentFastSolve = true;
-        const slowVal = this.hasPerk("dent_novocaine_mist") ? 25 : 15;
-        this.applyStatus(this.enemy, {
-          type: "SLOW",
-          value: slowVal,
-          duration: 2,
-        });
-        this.log(
-          `Root Canal: Point-blank extraction dealt direct True Damage and numbed enemy (-${slowVal} Speed for 2 turns)!`,
-        );
       }
       if (this.player.major === "AGRI") {
         finalDamage = Math.round(finalDamage * 1.3);
@@ -1724,27 +1804,18 @@ class CombatEngine {
         DAMAGE_TYPES.TRUE,
         this.player,
       );
-      if (isBlueprintCollapse) {
-        this.applyStatus(this.enemy, {
-          type: "ARMOR_BREAK",
-          value: 15,
-          duration: 3,
+      if (this.effectRegistry) {
+        this.effectRegistry.triggerHook("ON_DAMAGE_DEALT", {
+          target: this.enemy,
+          amount: finalDamage,
+          finalDamage: finalDamage,
+          type: DAMAGE_TYPES.TRUE,
+          playerDamageType: DAMAGE_TYPES.TRUE,
+          source: this.player,
+          isBlueprintCollapse: isBlueprintCollapse,
         });
-        if (
-          this.hasPerk("arch_monolithic_pillar") ||
-          this.hasPerk("arch_axonometric")
-        ) {
-          this.enemy.def = Math.max(0, (this.enemy.def || 0) - 10);
-          this.enemy.res = Math.max(0, (this.enemy.res || 0) - 10);
-          this.log(
-            `Blueprint Collapse: Demolished structural defenses for ${finalDamage} True Damage (-15 DEF/RES debuff and permanently shredded -10 DEF/RES)!`,
-          );
-        } else {
-          this.log(
-            `Blueprint Collapse: Demolished structural defenses for ${finalDamage} True Damage (-15 DEF & RES for 3 turns)!`,
-          );
-        }
-      } else {
+      }
+      if (!isBlueprintCollapse) {
         this.log(
           `Root Canal Agony: Surgical strike dealt ${finalDamage} True Damage skipping enemy DEF & RES!`,
         );
@@ -1886,21 +1957,37 @@ class CombatEngine {
         ? this.currentProblem.correctAnswer
         : null;
 
-    if (isDangerZone) {
+    const isSpike = !!(this.currentProblem && this.currentProblem.isSpike);
+    const isCatastrophic = Boolean(isDangerZone || isSpike);
+
+    if (isCatastrophic) {
       selfDamage = 10;
       this.applyDamageTo(this.player, selfDamage);
       this.onDamageText(selfDamage, false, "player");
-      this.log(
-        `Panic mistake in the danger zone on ${promptText}! Correct answer: ${correctAnswer}. Wand backfired for ${selfDamage} damage.`,
-      );
+      if (isDangerZone) {
+        this.log(
+          `Panic mistake in the danger zone on ${promptText}! Correct answer: ${correctAnswer}. Wand backfired for ${selfDamage} damage.`,
+        );
+      } else {
+        this.log(
+          `Spike calculation overload on ${promptText}! Correct answer: ${correctAnswer}. Wand backfired for ${selfDamage} damage.`,
+        );
+      }
+      this.player.combo = 0;
+      this.player.agi = 0;
+      this.player.kineticMomentumStacks = 0;
     } else {
+      selfDamage = 0;
       this.log(
-        `Mistake on ${promptText}. Correct answer: ${correctAnswer}. Action lost. Combo and Agility reset.`,
+        `Calculation misfire on ${promptText}. Correct answer: ${correctAnswer}. Spell fizzled with no recoil damage. Combo and momentum halved.`,
+      );
+      this.player.combo = Math.floor((this.player.combo || 0) / 2);
+      this.player.kineticMomentumStacks = Math.floor(
+        (this.player.kineticMomentumStacks || 0) / 2,
       );
     }
 
     this.onDamageText("MISS", false, "enemy");
-    const isSpike = !!(this.currentProblem && this.currentProblem.isSpike);
     this.onPlayerBlunder({
       reason: "WRONG",
       isDangerZone: isDangerZone,
@@ -1922,17 +2009,6 @@ class CombatEngine {
           quote: reactionQuote,
           reactionType: "spike_failure",
         });
-      }
-    }
-
-    this.player.combo = 0;
-    this.player.agi = 0;
-    if (this.player.major === "KINES") {
-      const kinesSynergy = this.getActiveSetBonuses().some(
-        (b) => b.bonus.type === "KINES_SYNERGY",
-      );
-      if (!kinesSynergy) {
-        this.player.kineticMomentumStacks = 0;
       }
     }
 
@@ -2082,14 +2158,7 @@ class CombatEngine {
 
     this.player.combo = 0;
     this.player.agi = 0;
-    if (this.player.major === "KINES") {
-      const kinesSynergy = this.getActiveSetBonuses().some(
-        (b) => b.bonus.type === "KINES_SYNERGY",
-      );
-      if (!kinesSynergy) {
-        this.player.kineticMomentumStacks = 0;
-      }
-    }
+    this.player.kineticMomentumStacks = 0;
 
     const baseInterval = this.calculateBaseAv(this.player.spd);
     this.player.currentAv += baseInterval;
@@ -2802,15 +2871,8 @@ class CombatEngine {
       damageType: intent.damageType || DAMAGE_TYPES.PHYSICAL,
       attackStyle:
         intent.attackStyle ||
-        (intent.label &&
-        (intent.label.toLowerCase().includes("tackle") ||
-          intent.label.toLowerCase().includes("slam") ||
-          intent.label.toLowerCase().includes("smash") ||
-          intent.label.toLowerCase().includes("cleave") ||
-          intent.label.toLowerCase().includes("strike") ||
-          intent.label.toLowerCase().includes("bodycheck"))
-          ? "MELEE"
-          : "RANGED"),
+        (this.enemy && this.enemy.combatClass) ||
+        "RANGED",
       selfDamage: backfireSelfDamage,
     });
 
@@ -3058,6 +3120,15 @@ class CombatEngine {
     const resolvedAttacker =
       attacker || (target === this.player ? this.enemy : this.player) || {};
 
+    if (this.effectRegistry) {
+      this.effectRegistry.triggerHook("ON_BEFORE_DAMAGE", {
+        target,
+        amount,
+        damageType,
+        attacker: resolvedAttacker,
+      });
+    }
+
     if (
       target === this.player &&
       this.enemy &&
@@ -3106,7 +3177,9 @@ class CombatEngine {
       if (damageType === DAMAGE_TYPES.PHYSICAL) {
         rawStat = Math.max(
           0,
-          (target.def || 0) + this.getStatusValue(target, "FORTIFY") - armorBreak,
+          (target.def || 0) +
+            this.getStatusValue(target, "FORTIFY") -
+            armorBreak,
         );
       } else if (damageType === DAMAGE_TYPES.MAGIC) {
         rawStat = Math.max(
@@ -3275,6 +3348,17 @@ class CombatEngine {
           );
         }
       }
+    }
+    if (this.effectRegistry) {
+      this.effectRegistry.triggerHook("ON_DAMAGE_DEALT", {
+        target,
+        amount,
+        mitigatedDamage,
+        damageType,
+        attacker: resolvedAttacker,
+        unblocked,
+        unblockedHpDamage,
+      });
     }
     return mitigatedDamage;
   }
@@ -4351,12 +4435,16 @@ class CombatEngine {
 
 CombatEngine.DAMAGE_TYPES = DAMAGE_TYPES;
 CombatEngine.STANDARD_RUN_LENGTH = STANDARD_RUN_LENGTH;
+CombatEngine.EffectRegistry = EffectRegistry;
 
 if (typeof module !== "undefined" && module.exports) {
   module.exports = CombatEngine;
   module.exports.CombatEngine = CombatEngine;
+  module.exports.EffectRegistry = EffectRegistry;
+  module.exports.DAMAGE_TYPES = DAMAGE_TYPES;
   module.exports.STANDARD_RUN_LENGTH = STANDARD_RUN_LENGTH;
 } else if (typeof window !== "undefined") {
   window.CombatEngine = CombatEngine;
+  window.EffectRegistry = EffectRegistry;
   window.STANDARD_RUN_LENGTH = STANDARD_RUN_LENGTH;
 }

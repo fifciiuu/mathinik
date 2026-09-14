@@ -402,6 +402,13 @@ endblock %} {% block extra_css %}
 
     <div class="analytics-grid">
       <div class="stat-card">
+        <div class="stat-card-val" style="color: var(--accent-gold)">
+          {{ (stats.player and stats.player.pinnacle_clears) or 0 }}
+        </div>
+        <div class="stat-card-lbl">Pinnacle Clears</div>
+      </div>
+
+      <div class="stat-card">
         <div class="stat-card-val" style="color: var(--accent-cyan)">
           {{ (stats.player and stats.player.highest_round) or 1 }}
         </div>
@@ -514,8 +521,67 @@ endblock %} {% block extra_css %}
   <div>
     <div class="section-header">
       <div class="section-title">
-        <span>Curriculum History</span>
+        <span>Top Honors (Personal Bests)</span>
       </div>
+      <span class="section-title-tag">Top 5 All-Time Records</span>
+    </div>
+    <div class="transcript-table-card">
+      {% if stats.personal_bests and stats.personal_bests|length > 0 %}
+      <div class="transcript-table-header">
+        <span>Realm</span>
+        <span>Round</span>
+        <span>Outcome</span>
+        <span>Max Combo</span>
+        <span>Fast Solves</span>
+        <span>Total Solves</span>
+        <span>Ended At</span>
+      </div>
+      <div class="transcript-rows">
+        {% for r in stats.personal_bests %}
+        <div class="transcript-row">
+          <span>
+            <span
+              class="badge badge-realm"
+              style="font-size: 10px; padding: 2px 8px"
+              >{{ r.realm }}</span
+            >
+          </span>
+          <span style="font-weight: 700; color: var(--accent-gold)">
+            Round {{ r.round_reached or 1 }}
+          </span>
+          <span>
+            <span
+              class="badge {{ 'badge-rose' if r.outcome == 'DEFEAT' else ('badge-gold' if r.outcome == 'FORFEIT' else 'badge-emerald') }}"
+              style="font-size: 10px; padding: 2px 8px"
+            >
+              {{ r.outcome or 'DEFEAT' }}
+            </span>
+          </span>
+          <span style="color: var(--accent-gold); font-weight: 600"
+            >x{{ r.max_combo }}</span
+          >
+          <span style="color: var(--accent-emerald)">{{ r.fast_solves }}</span>
+          <span style="color: var(--text-main)">{{ r.total_solves }}</span>
+          <span style="color: var(--text-muted); font-size: 11px"
+            >{{ r.ended_at }}</span
+          >
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="transcript-empty-state">
+        <span>No personal best records achieved yet.</span>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div>
+    <div class="section-header">
+      <div class="section-title">
+        <span>Recent Examinations</span>
+      </div>
+      <span class="section-title-tag">Last 10 Examination Transcripts</span>
     </div>
     <div class="transcript-table-card">
       {% if stats.recent_runs and stats.recent_runs|length > 0 %}

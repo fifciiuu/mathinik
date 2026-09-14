@@ -4,6 +4,7 @@ CREATE TABLE IF NOT EXISTS players (
     major TEXT NOT NULL DEFAULT 'CRAMMER',
     highest_round INTEGER DEFAULT 1,
     total_runs INTEGER DEFAULT 0,
+    pinnacle_clears INTEGER DEFAULT 0,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 

@@ -515,7 +515,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const isDesperation = Boolean(
           enemy.isDesperate ||
-            (enemy.maxHp > 0 && enemy.hp / enemy.maxHp <= 0.3),
+          (enemy.maxHp > 0 && enemy.hp / enemy.maxHp <= 0.3),
         );
         dom.bossGrandBar.classList.toggle("boss-desperation", isDesperation);
         if (dom.screenVignette) {
@@ -2112,14 +2112,11 @@ document.addEventListener("DOMContentLoaded", () => {
           sfx.playFizzle();
         }
         const isMeleeEnemy =
-          spellData.attackStyle === "MELEE" ||
-          (spellData.label &&
-            (spellData.label.toLowerCase().includes("tackle") ||
-              spellData.label.toLowerCase().includes("slam") ||
-              spellData.label.toLowerCase().includes("smash") ||
-              spellData.label.toLowerCase().includes("cleave") ||
-              spellData.label.toLowerCase().includes("strike") ||
-              spellData.label.toLowerCase().includes("bodycheck")));
+          (spellData.attackStyle ||
+            (combatEngine &&
+              combatEngine.enemy &&
+              combatEngine.enemy.combatClass) ||
+            "RANGED") === "MELEE";
 
         if (isMeleeEnemy) {
           if (dom.enemyAvatarSlot) {
@@ -2193,14 +2190,11 @@ document.addEventListener("DOMContentLoaded", () => {
         spellData.intentType === "DEBUFF_POISON";
 
       const isMeleeAttack =
-        spellData.attackStyle === "MELEE" ||
-        (spellData.label &&
-          (spellData.label.toLowerCase().includes("tackle") ||
-            spellData.label.toLowerCase().includes("slam") ||
-            spellData.label.toLowerCase().includes("smash") ||
-            spellData.label.toLowerCase().includes("cleave") ||
-            spellData.label.toLowerCase().includes("strike") ||
-            spellData.label.toLowerCase().includes("bodycheck")));
+        (spellData.attackStyle ||
+          (combatEngine &&
+            combatEngine.enemy &&
+            combatEngine.enemy.combatClass) ||
+          "RANGED") === "MELEE";
 
       if (isSelfBuff) {
         const buffAnimClass = isMeleeAttack
@@ -4693,6 +4687,7 @@ document.addEventListener("DOMContentLoaded", () => {
         fast_solves: fastSolves,
         total_solves: totalSolves,
         outcome: outcome || "DEFEAT",
+        pinnacle_cleared: Boolean(combatEngine && combatEngine.pinnacleCleared),
       }),
     }).catch(() => {});
   }

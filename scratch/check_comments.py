@@ -9,7 +9,10 @@ files = [
     "templates/battle.html",
     "templates/home.html",
     "templates/codex.html",
+    "templates/profile.html",
     "app.py",
+    "db_helper.py",
+    "schema.sql",
     "static/css/global.css",
     "static/css/battle.css",
     "static/js/combat_engine.js",
@@ -22,6 +25,10 @@ for f in files:
     content = open(f, encoding="utf-8").read()
     if f.endswith(".html"):
         comments = re.findall(r"<!--[\s\S]*?-->|//.*|/\*[\s\S]*?\*/", content)
+    elif f.endswith(".py"):
+        comments = re.findall(r"#.*|//.*|/\*[\s\S]*?\*/", content)
+    elif f.endswith(".sql"):
+        comments = re.findall(r"--.*|/\*[\s\S]*?\*/", content)
     else:
         comments = re.findall(r"//.*|/\*[\s\S]*?\*/", content)
     total_comments += len(comments)
@@ -36,4 +43,3 @@ if total_comments == 0:
 else:
     print(f"\nFAILURE: Found {total_comments} comments.")
     sys.exit(1)
-
