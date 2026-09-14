@@ -7447,3 +7447,492 @@ body.perf-low .projectile-trail-particle {
 body.shake-off [class*="boss-aura"]::before {
   filter: none !important;
 }
+
+#bossGrandBar {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(740px, 86%);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  background: rgba(10, 16, 30, 0.95);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 10px;
+  padding: 8px 16px;
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.8),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(8px);
+  animation: bossGrandBarEntrance 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  box-sizing: border-box;
+}
+
+#bossGrandBar.hidden {
+  display: none !important;
+}
+
+@keyframes bossGrandBarEntrance {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -24px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+#bossGrandBar.boss-desperation {
+  animation: bossDesperationPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes bossDesperationPulse {
+  0%, 100% {
+    box-shadow:
+      0 0 16px rgba(220, 38, 38, 0.3),
+      inset 0 0 12px rgba(220, 38, 38, 0.15);
+    border-color: rgba(220, 38, 38, 0.45);
+  }
+  50% {
+    box-shadow:
+      0 0 30px rgba(220, 38, 38, 0.75),
+      inset 0 0 20px rgba(220, 38, 38, 0.35);
+    border-color: rgba(248, 113, 113, 0.9);
+  }
+}
+
+.screen-vignette.boss-desperation-vignette {
+  opacity: 1 !important;
+  box-shadow:
+    inset 0 0 80px rgba(220, 38, 38, 0.45),
+    inset 0 0 160px rgba(153, 27, 27, 0.3) !important;
+  animation: bossVignetteCrimsonPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes bossVignetteCrimsonPulse {
+  0%, 100% {
+    opacity: 0.5;
+    box-shadow:
+      inset 0 0 60px rgba(220, 38, 38, 0.3),
+      inset 0 0 120px rgba(153, 27, 27, 0.15);
+  }
+  50% {
+    opacity: 0.9;
+    box-shadow:
+      inset 0 0 110px rgba(220, 38, 38, 0.65),
+      inset 0 0 220px rgba(185, 28, 28, 0.4);
+  }
+}
+
+.boss-grand-top-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.boss-grand-rule {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.4), transparent);
+}
+
+.boss-grand-title-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.boss-grand-name {
+  font-family: var(--font-heading, "Cinzel", "Cinzel Decorative", serif);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: #f8fafc;
+  text-transform: uppercase;
+  text-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+}
+
+.boss-grand-moniker {
+  font-family: var(--font-body, "Outfit", sans-serif);
+  font-size: 10.5px;
+  font-style: italic;
+  letter-spacing: 0.8px;
+  color: #94a3b8;
+}
+
+.boss-grand-hp-row {
+  width: 100%;
+}
+
+.boss-grand-hp-track {
+  position: relative;
+  width: 100%;
+  height: 16px;
+  background: rgba(15, 23, 42, 0.9);
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.boss-grand-hp-ghost {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  background: rgba(244, 63, 94, 0.4);
+  transition: width 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  border-radius: 3px;
+}
+
+.boss-grand-hp-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  background: linear-gradient(90deg, #dc2626 0%, #f43f5e 60%, #fb7185 100%);
+  transition: width 0.25s ease-out;
+  border-radius: 3px;
+}
+
+.boss-grand-shield-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  background: linear-gradient(90deg, rgba(6, 182, 212, 0.75), rgba(56, 189, 248, 0.9));
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
+  transition: width 0.25s ease-out;
+  border-radius: 3px;
+  z-index: 2;
+}
+
+.boss-grand-hp-readout {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  font-weight: 700;
+  color: #ffffff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+  z-index: 3;
+}
+
+.boss-grand-shield-pill {
+  background: rgba(6, 182, 212, 0.3);
+  border: 1px solid rgba(56, 189, 248, 0.6);
+  border-radius: 3px;
+  padding: 1px 5px;
+  font-size: 9px;
+  color: #67e8f9;
+}
+
+.boss-grand-shield-pill.hidden {
+  display: none !important;
+}
+
+.boss-grand-composure-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.boss-composure-track {
+  position: relative;
+  flex: 1;
+  height: 8px;
+  background: rgba(15, 23, 42, 0.9);
+  border-radius: 3px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.boss-composure-underlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 2px;
+}
+
+.boss-composure-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 100%;
+  border-radius: 2px;
+  transition: width 0.2s ease-out;
+  z-index: 2;
+}
+
+.boss-composure-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.boss-composure-badge {
+  background: rgba(250, 204, 21, 0.15);
+  border: 1px solid rgba(250, 204, 21, 0.45);
+  border-radius: 3px;
+  padding: 1px 5px;
+  font-family: var(--font-mono, monospace);
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #facc15;
+}
+
+.boss-composure-badge.hidden {
+  display: none !important;
+}
+
+.boss-composure-state {
+  font-family: var(--font-mono, monospace);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  color: #94a3b8;
+}
+
+.boss-composure-state.staggered {
+  color: #f59e0b;
+  text-shadow: 0 0 8px rgba(245, 158, 11, 0.6);
+}
+
+.comp-layer-violet {
+  background: linear-gradient(90deg, #7c3aed, #8b5cf6) !important;
+  box-shadow: 0 0 6px rgba(139, 92, 246, 0.5);
+}
+
+.comp-layer-blue {
+  background: linear-gradient(90deg, #0369a1, #0284c7) !important;
+  box-shadow: 0 0 6px rgba(2, 132, 199, 0.5);
+}
+
+.comp-layer-teal {
+  background: linear-gradient(90deg, #0f766e, #0d9488) !important;
+  box-shadow: 0 0 6px rgba(13, 148, 136, 0.5);
+}
+
+.comp-layer-gold {
+  background: linear-gradient(90deg, #b45309, #d97706) !important;
+  box-shadow: 0 0 6px rgba(217, 119, 6, 0.5);
+}
+
+.comp-layer-crimson {
+  background: linear-gradient(90deg, #b91c1c, #dc2626) !important;
+  box-shadow: 0 0 6px rgba(220, 38, 38, 0.5);
+}
+
+.comp-layer-empty {
+  background: rgba(0, 0, 0, 0.6) !important;
+  box-shadow: none !important;
+}
+
+.boss-composure-track.stagger-break-shatter {
+  animation: staggerBreakShatterAnim 0.45s ease-out;
+}
+
+@keyframes staggerBreakShatterAnim {
+  0% {
+    transform: scale(1);
+    filter: brightness(2) drop-shadow(0 0 12px #f59e0b);
+  }
+  20% {
+    transform: scale(1.08) rotate(-1deg);
+  }
+  40% {
+    transform: scale(0.95) rotate(1deg);
+  }
+  60% {
+    transform: scale(1.04) rotate(-0.5deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    filter: brightness(1);
+  }
+}
+
+.boss-composure-fill.composure-layer-refill {
+  animation: composureLayerRefill 0.35s ease-out;
+}
+
+@keyframes composureLayerRefill {
+  0% {
+    width: 0%;
+    filter: brightness(2) drop-shadow(0 0 8px currentColor);
+  }
+  85% {
+    width: 100%;
+    filter: brightness(1.4) drop-shadow(0 0 6px currentColor);
+  }
+  100% {
+    width: 100%;
+    filter: brightness(1);
+  }
+}
+
+.glass-fracture-shard {
+  position: absolute;
+  pointer-events: none;
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 0 6px rgba(250, 204, 21, 0.8);
+  clip-path: polygon(50% 0%, 100% 100%, 0% 80%);
+  z-index: 50;
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.45s ease-out;
+}
+
+#combatEquationBox {
+  position: relative;
+  top: 48%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  z-index: 25;
+}
+
+.enemy-card-composure-outer {
+  width: 100%;
+  margin-top: 2px;
+}
+
+.enemy-card-composure-track {
+  position: relative;
+  width: 100%;
+  height: 4px;
+  background: rgba(15, 23, 42, 0.8);
+  border-radius: 2px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.enemy-card-composure-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #dc2626, #f59e0b);
+  border-radius: 2px;
+  transition: width 0.2s ease-out;
+}
+
+.is-boss-active #enemyCard .hp-bar-outer,
+#enemyCard.is-boss-active .hp-bar-outer,
+.is-boss-active #enemyCard #enemyCardComposureOuter,
+#enemyCard.is-boss-active #enemyCardComposureOuter,
+.is-boss-active .enemy-card-composure-outer,
+body.is-boss-active #enemyCard .hp-bar-outer,
+body.is-boss-active #enemyCard #enemyCardComposureOuter {
+  display: none !important;
+}
+
+.is-boss-active #enemyCard,
+#enemyCard.is-boss-active {
+  min-height: 124px !important;
+  height: auto !important;
+  padding: 8px 10px;
+}
+
+.is-boss-active #enemyCard .combatant-name-row,
+#enemyCard.is-boss-active .combatant-name-row {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+}
+
+.is-boss-active #enemyCard .enemy-telegraph-box,
+#enemyCard.is-boss-active .enemy-telegraph-box {
+  min-height: 44px;
+  height: auto;
+  white-space: normal !important;
+  line-height: 1.35;
+  font-size: 11px;
+  padding: 6px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: left;
+  border-radius: 6px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.is-boss-active #enemyCard .stats-row,
+#enemyCard.is-boss-active .stats-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  font-size: 9.5px;
+  margin-top: 4px;
+}
+
+.is-boss-active #enemyCard .enemy-boss-status-row,
+#enemyCard.is-boss-active .enemy-boss-status-row {
+  display: flex;
+  gap: 3px;
+  flex-wrap: wrap;
+  margin-top: 3px;
+}
+
+.combatant-intent.intent-staggered {
+  border-color: #f59e0b !important;
+  background: rgba(245, 158, 11, 0.15) !important;
+  color: #fbbf24 !important;
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.3) !important;
+}
+
+body.anim-off #bossGrandBar {
+  animation: none !important;
+}
+
+body.anim-off #bossGrandBar.boss-desperation {
+  animation: none !important;
+  border-color: rgba(220, 38, 38, 0.6);
+  box-shadow: 0 0 16px rgba(220, 38, 38, 0.4);
+}
+
+body.anim-off .boss-composure-track.stagger-break-shatter {
+  animation: none !important;
+}
+
+body.anim-off .boss-composure-fill.composure-layer-refill {
+  animation: none !important;
+}
+
+body.anim-off .screen-vignette.boss-desperation-vignette {
+  animation: none !important;
+}
+
+body.anim-reduced #bossGrandBar {
+  animation-duration: 0.25s !important;
+}
+
+body.anim-reduced #bossGrandBar.boss-desperation {
+  animation-duration: 2.8s !important;
+}
+
+body.anim-reduced .boss-composure-fill.composure-layer-refill {
+  animation-duration: 0.2s !important;
+}
+
+body.vignette-disabled .screen-vignette.boss-desperation-vignette {
+  display: none !important;
+  opacity: 0 !important;
+}
+
+body.particles-off .glass-fracture-shard,
+body.perf-low .glass-fracture-shard,
+body.vfx-off .glass-fracture-shard {
+  display: none !important;
+}

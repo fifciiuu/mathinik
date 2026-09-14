@@ -61,9 +61,7 @@ assert(
   "combatLogContainer removes oldest element",
 );
 assert(
-  globalJsCode.includes(
-    "container.scrollTop = container.scrollHeight;",
-  ),
+  globalJsCode.includes("container.scrollTop = container.scrollHeight;"),
   "combatLogContainer auto-pins to scrollHeight",
 );
 

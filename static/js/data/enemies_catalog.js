@@ -34,7 +34,10 @@ const ENEMIES_CATALOG = {
       }
     ],
     "combatClass": "MELEE",
-    "attackStyle": "MELEE"
+    "attackStyle": "MELEE",
+    "composureStacks": 1,
+    "academicMoniker": "",
+    "moniker": ""
   },
   "stressed_crammer": {
     "id": "stressed_crammer",
@@ -71,7 +74,10 @@ const ENEMIES_CATALOG = {
       }
     ],
     "combatClass": "MELEE",
-    "attackStyle": "MELEE"
+    "attackStyle": "MELEE",
+    "composureStacks": 1,
+    "academicMoniker": "",
+    "moniker": ""
   },
   "procrastinating_freshman": {
     "id": "procrastinating_freshman",
@@ -107,7 +113,10 @@ const ENEMIES_CATALOG = {
       }
     ],
     "combatClass": "MELEE",
-    "attackStyle": "MELEE"
+    "attackStyle": "MELEE",
+    "composureStacks": 1,
+    "academicMoniker": "",
+    "moniker": ""
   },
   "textbook_scalper": {
     "id": "textbook_scalper",
@@ -146,7 +155,10 @@ const ENEMIES_CATALOG = {
       }
     ],
     "combatClass": "RANGED",
-    "attackStyle": "RANGED"
+    "attackStyle": "RANGED",
+    "composureStacks": 1,
+    "academicMoniker": "",
+    "moniker": ""
   },
   "honor_gatekeeper": {
     "id": "honor_gatekeeper",
@@ -185,7 +197,10 @@ const ENEMIES_CATALOG = {
       }
     ],
     "combatClass": "MELEE",
-    "attackStyle": "MELEE"
+    "attackStyle": "MELEE",
+    "composureStacks": 1,
+    "academicMoniker": "",
+    "moniker": ""
   },
   "robot_ta": {
     "id": "robot_ta",
@@ -223,7 +238,10 @@ const ENEMIES_CATALOG = {
       }
     ],
     "combatClass": "RANGED",
-    "attackStyle": "RANGED"
+    "attackStyle": "RANGED",
+    "composureStacks": 1,
+    "academicMoniker": "",
+    "moniker": ""
   },
   "boss_pythagoras": {
     "id": "boss_pythagoras",
@@ -271,7 +289,10 @@ const ENEMIES_CATALOG = {
       }
     ],
     "combatClass": "HYBRID",
-    "attackStyle": "HYBRID"
+    "attackStyle": "HYBRID",
+    "composureStacks": 3,
+    "academicMoniker": "The Patriarch of Harmonic Ratio",
+    "moniker": "The Patriarch of Harmonic Ratio"
   },
   "pop_quiz_terror": {
     "id": "boss_pythagoras",
@@ -319,7 +340,10 @@ const ENEMIES_CATALOG = {
       }
     ],
     "combatClass": "HYBRID",
-    "attackStyle": "HYBRID"
+    "attackStyle": "HYBRID",
+    "composureStacks": 3,
+    "academicMoniker": "The Terror of Surprise Evaluations",
+    "moniker": "The Terror of Surprise Evaluations"
   },
   "red_pen_perfectionist": {
     "id": "red_pen_perfectionist",
@@ -358,7 +382,10 @@ const ENEMIES_CATALOG = {
       }
     ],
     "combatClass": "MELEE",
-    "attackStyle": "MELEE"
+    "attackStyle": "MELEE",
+    "composureStacks": 1,
+    "academicMoniker": "",
+    "moniker": ""
   },
   "bell_curve_saboteur": {
     "id": "bell_curve_saboteur",
@@ -395,7 +422,10 @@ const ENEMIES_CATALOG = {
       }
     ],
     "combatClass": "MELEE",
-    "attackStyle": "MELEE"
+    "attackStyle": "MELEE",
+    "composureStacks": 1,
+    "academicMoniker": "",
+    "moniker": ""
   },
   "lab_report_grader": {
     "id": "lab_report_grader",
@@ -434,7 +464,10 @@ const ENEMIES_CATALOG = {
       }
     ],
     "combatClass": "RANGED",
-    "attackStyle": "RANGED"
+    "attackStyle": "RANGED",
+    "composureStacks": 1,
+    "academicMoniker": "",
+    "moniker": ""
   },
   "department_chair": {
     "id": "department_chair",
@@ -481,7 +514,10 @@ const ENEMIES_CATALOG = {
       }
     ],
     "combatClass": "HYBRID",
-    "attackStyle": "HYBRID"
+    "attackStyle": "HYBRID",
+    "composureStacks": 3,
+    "academicMoniker": "The Sovereign of Academic Tenure",
+    "moniker": "The Sovereign of Academic Tenure"
   },
   "thesis_panelist": {
     "id": "thesis_panelist",
@@ -521,7 +557,10 @@ const ENEMIES_CATALOG = {
       }
     ],
     "combatClass": "RANGED",
-    "attackStyle": "RANGED"
+    "attackStyle": "RANGED",
+    "composureStacks": 3,
+    "academicMoniker": "The Inquisitor of Peer Review",
+    "moniker": "The Inquisitor of Peer Review"
   },
   "boss_newton": {
     "id": "boss_newton",
@@ -566,7 +605,10 @@ const ENEMIES_CATALOG = {
       }
     ],
     "combatClass": "HYBRID",
-    "attackStyle": "HYBRID"
+    "attackStyle": "HYBRID",
+    "composureStacks": 6,
+    "academicMoniker": "The Architect of Universal Gravitation",
+    "moniker": "The Architect of Universal Gravitation"
   },
   "tenured_lecturer": {
     "id": "tenured_lecturer",
@@ -602,7 +644,10 @@ const ENEMIES_CATALOG = {
       }
     ],
     "combatClass": "MELEE",
-    "attackStyle": "MELEE"
+    "attackStyle": "MELEE",
+    "composureStacks": 1,
+    "academicMoniker": "",
+    "moniker": ""
   },
   "euclidean_purist": {
     "id": "euclidean_purist",
@@ -641,7 +686,10 @@ const ENEMIES_CATALOG = {
       }
     ],
     "combatClass": "MELEE",
-    "attackStyle": "MELEE"
+    "attackStyle": "MELEE",
+    "composureStacks": 1,
+    "academicMoniker": "",
+    "moniker": ""
   },
   "probability_manipulator": {
     "id": "probability_manipulator",
@@ -678,7 +726,10 @@ const ENEMIES_CATALOG = {
       }
     ],
     "combatClass": "RANGED",
-    "attackStyle": "RANGED"
+    "attackStyle": "RANGED",
+    "composureStacks": 1,
+    "academicMoniker": "",
+    "moniker": ""
   },
   "deans_list_enforcer": {
     "id": "deans_list_enforcer",
@@ -714,7 +765,10 @@ const ENEMIES_CATALOG = {
       }
     ],
     "combatClass": "MELEE",
-    "attackStyle": "MELEE"
+    "attackStyle": "MELEE",
+    "composureStacks": 1,
+    "academicMoniker": "",
+    "moniker": ""
   },
   "boss_tesla": {
     "id": "boss_tesla",
@@ -763,7 +817,10 @@ const ENEMIES_CATALOG = {
       }
     ],
     "combatClass": "RANGED",
-    "attackStyle": "RANGED"
+    "attackStyle": "RANGED",
+    "composureStacks": 7,
+    "academicMoniker": "The Master of High-Frequency Resonance",
+    "moniker": "The Master of High-Frequency Resonance"
   },
   "boss_turing": {
     "id": "boss_turing",
@@ -808,7 +865,10 @@ const ENEMIES_CATALOG = {
       }
     ],
     "combatClass": "RANGED",
-    "attackStyle": "RANGED"
+    "attackStyle": "RANGED",
+    "composureStacks": 8,
+    "academicMoniker": "The Father of Theoretical Computer Science",
+    "moniker": "The Father of Theoretical Computer Science"
   },
   "boss_gauss": {
     "id": "boss_gauss",
@@ -856,7 +916,10 @@ const ENEMIES_CATALOG = {
       }
     ],
     "combatClass": "RANGED",
-    "attackStyle": "RANGED"
+    "attackStyle": "RANGED",
+    "composureStacks": 3,
+    "academicMoniker": "The Prince of Mathematical Deduction",
+    "moniker": "The Prince of Mathematical Deduction"
   },
   "axiomatic_inquisitor": {
     "id": "axiomatic_inquisitor",
@@ -895,7 +958,10 @@ const ENEMIES_CATALOG = {
       }
     ],
     "combatClass": "MELEE",
-    "attackStyle": "MELEE"
+    "attackStyle": "MELEE",
+    "composureStacks": 1,
+    "academicMoniker": "",
+    "moniker": ""
   },
   "topology_knot_weaver": {
     "id": "topology_knot_weaver",
@@ -931,7 +997,10 @@ const ENEMIES_CATALOG = {
       }
     ],
     "combatClass": "RANGED",
-    "attackStyle": "RANGED"
+    "attackStyle": "RANGED",
+    "composureStacks": 1,
+    "academicMoniker": "",
+    "moniker": ""
   },
   "prime_archon": {
     "id": "prime_archon",
@@ -970,7 +1039,10 @@ const ENEMIES_CATALOG = {
       }
     ],
     "combatClass": "RANGED",
-    "attackStyle": "RANGED"
+    "attackStyle": "RANGED",
+    "composureStacks": 1,
+    "academicMoniker": "",
+    "moniker": ""
   },
   "grand_provost_emeritus": {
     "id": "grand_provost_emeritus",
@@ -1009,7 +1081,10 @@ const ENEMIES_CATALOG = {
       }
     ],
     "combatClass": "RANGED",
-    "attackStyle": "RANGED"
+    "attackStyle": "RANGED",
+    "composureStacks": 1,
+    "academicMoniker": "",
+    "moniker": ""
   },
   "boss_einstein": {
     "id": "boss_einstein",
@@ -1056,7 +1131,10 @@ const ENEMIES_CATALOG = {
       }
     ],
     "combatClass": "RANGED",
-    "attackStyle": "RANGED"
+    "attackStyle": "RANGED",
+    "composureStacks": 10,
+    "academicMoniker": "The Pioneer of Spacetime Curvature",
+    "moniker": "The Pioneer of Spacetime Curvature"
   },
   "boss_lovelace": {
     "id": "boss_lovelace",
@@ -1105,7 +1183,10 @@ const ENEMIES_CATALOG = {
       }
     ],
     "combatClass": "RANGED",
-    "attackStyle": "RANGED"
+    "attackStyle": "RANGED",
+    "composureStacks": 3,
+    "academicMoniker": "The Prophet of Algorithmic Computation",
+    "moniker": "The Prophet of Algorithmic Computation"
   },
   "boss_babbage": {
     "id": "boss_babbage",
@@ -1153,7 +1234,10 @@ const ENEMIES_CATALOG = {
       }
     ],
     "combatClass": "HYBRID",
-    "attackStyle": "HYBRID"
+    "attackStyle": "HYBRID",
+    "composureStacks": 3,
+    "academicMoniker": "The Grandmaster of Mechanical Computation",
+    "moniker": "The Grandmaster of Mechanical Computation"
   },
   "silicon_freshman": {
     "id": "silicon_freshman",
@@ -1190,7 +1274,10 @@ const ENEMIES_CATALOG = {
       }
     ],
     "combatClass": "MELEE",
-    "attackStyle": "MELEE"
+    "attackStyle": "MELEE",
+    "composureStacks": 1,
+    "academicMoniker": "",
+    "moniker": ""
   },
   "overclocked_ta": {
     "id": "overclocked_ta",
@@ -1229,7 +1316,10 @@ const ENEMIES_CATALOG = {
       }
     ],
     "combatClass": "MELEE",
-    "attackStyle": "MELEE"
+    "attackStyle": "MELEE",
+    "composureStacks": 1,
+    "academicMoniker": "",
+    "moniker": ""
   },
   "stack_overflow_lurker": {
     "id": "stack_overflow_lurker",
@@ -1265,7 +1355,10 @@ const ENEMIES_CATALOG = {
       }
     ],
     "combatClass": "RANGED",
-    "attackStyle": "RANGED"
+    "attackStyle": "RANGED",
+    "composureStacks": 1,
+    "academicMoniker": "",
+    "moniker": ""
   },
   "memory_leak_spectre": {
     "id": "memory_leak_spectre",
@@ -1303,7 +1396,10 @@ const ENEMIES_CATALOG = {
       }
     ],
     "combatClass": "RANGED",
-    "attackStyle": "RANGED"
+    "attackStyle": "RANGED",
+    "composureStacks": 1,
+    "academicMoniker": "",
+    "moniker": ""
   },
   "bitwise_zealot": {
     "id": "bitwise_zealot",
@@ -1342,7 +1438,10 @@ const ENEMIES_CATALOG = {
       }
     ],
     "combatClass": "MELEE",
-    "attackStyle": "MELEE"
+    "attackStyle": "MELEE",
+    "composureStacks": 1,
+    "academicMoniker": "",
+    "moniker": ""
   },
   "algorithmic_arbitrator": {
     "id": "algorithmic_arbitrator",
@@ -1379,7 +1478,10 @@ const ENEMIES_CATALOG = {
       }
     ],
     "combatClass": "MELEE",
-    "attackStyle": "MELEE"
+    "attackStyle": "MELEE",
+    "composureStacks": 1,
+    "academicMoniker": "",
+    "moniker": ""
   },
   "cybernetic_proctor": {
     "id": "cybernetic_proctor",
@@ -1419,7 +1521,10 @@ const ENEMIES_CATALOG = {
       }
     ],
     "combatClass": "RANGED",
-    "attackStyle": "RANGED"
+    "attackStyle": "RANGED",
+    "composureStacks": 1,
+    "academicMoniker": "",
+    "moniker": ""
   },
   "recursive_daemon": {
     "id": "recursive_daemon",
@@ -1456,7 +1561,10 @@ const ENEMIES_CATALOG = {
       }
     ],
     "combatClass": "MELEE",
-    "attackStyle": "MELEE"
+    "attackStyle": "MELEE",
+    "composureStacks": 1,
+    "academicMoniker": "",
+    "moniker": ""
   },
   "quantum_logic_warden": {
     "id": "quantum_logic_warden",
@@ -1495,7 +1603,10 @@ const ENEMIES_CATALOG = {
       }
     ],
     "combatClass": "RANGED",
-    "attackStyle": "RANGED"
+    "attackStyle": "RANGED",
+    "composureStacks": 1,
+    "academicMoniker": "",
+    "moniker": ""
   },
   "heuristic_inquisitor": {
     "id": "heuristic_inquisitor",
@@ -1532,7 +1643,10 @@ const ENEMIES_CATALOG = {
       }
     ],
     "combatClass": "RANGED",
-    "attackStyle": "RANGED"
+    "attackStyle": "RANGED",
+    "composureStacks": 1,
+    "academicMoniker": "",
+    "moniker": ""
   },
   "cipherkeeper": {
     "id": "cipherkeeper",
@@ -1571,7 +1685,10 @@ const ENEMIES_CATALOG = {
       }
     ],
     "combatClass": "MELEE",
-    "attackStyle": "MELEE"
+    "attackStyle": "MELEE",
+    "composureStacks": 1,
+    "academicMoniker": "",
+    "moniker": ""
   },
   "neural_net_overseer": {
     "id": "neural_net_overseer",
@@ -1608,7 +1725,10 @@ const ENEMIES_CATALOG = {
       }
     ],
     "combatClass": "RANGED",
-    "attackStyle": "RANGED"
+    "attackStyle": "RANGED",
+    "composureStacks": 1,
+    "academicMoniker": "",
+    "moniker": ""
   },
   "asymptotic_executioner": {
     "id": "asymptotic_executioner",
@@ -1647,7 +1767,10 @@ const ENEMIES_CATALOG = {
       }
     ],
     "combatClass": "MELEE",
-    "attackStyle": "MELEE"
+    "attackStyle": "MELEE",
+    "composureStacks": 1,
+    "academicMoniker": "",
+    "moniker": ""
   },
   "infinite_loop_harbinger": {
     "id": "infinite_loop_harbinger",
@@ -1684,7 +1807,10 @@ const ENEMIES_CATALOG = {
       }
     ],
     "combatClass": "RANGED",
-    "attackStyle": "RANGED"
+    "attackStyle": "RANGED",
+    "composureStacks": 1,
+    "academicMoniker": "",
+    "moniker": ""
   },
   "entropy_devourer": {
     "id": "entropy_devourer",
@@ -1724,7 +1850,10 @@ const ENEMIES_CATALOG = {
       }
     ],
     "combatClass": "MELEE",
-    "attackStyle": "MELEE"
+    "attackStyle": "MELEE",
+    "composureStacks": 1,
+    "academicMoniker": "",
+    "moniker": ""
   },
   "grand_compiler_archon": {
     "id": "grand_compiler_archon",
@@ -1763,7 +1892,10 @@ const ENEMIES_CATALOG = {
       }
     ],
     "combatClass": "RANGED",
-    "attackStyle": "RANGED"
+    "attackStyle": "RANGED",
+    "composureStacks": 1,
+    "academicMoniker": "",
+    "moniker": ""
   }
 };
 

@@ -82,6 +82,9 @@ class CombatEngine {
     this.onStatusTick = options.onStatusTick || (() => {});
     this.onBossEncounter = options.onBossEncounter || (() => {});
     this.onShieldBreak = options.onShieldBreak || (() => {});
+    this.onStaggerBreak = options.onStaggerBreak || (() => {});
+    this.onComposureRefill = options.onComposureRefill || (() => {});
+    this.onComposureLock = options.onComposureLock || (() => {});
     this.isEndlessMode = false;
     this.animationPacing = options.animationPacing || "normal";
     this.timelineTurnCount = options.timelineTurnCount || 8;
@@ -288,9 +291,21 @@ class CombatEngine {
       } catch (e) {}
     }
 
+    const compStacks =
+      template.composureStacks ||
+      (template.isPinnacleBoss || template.id === "boss_einstein"
+        ? 10
+        : template.isBoss
+          ? 6
+          : template.isMiniBoss
+            ? 3
+            : 1);
+
     this.enemy = {
       id: template.id,
       name: template.name,
+      academicMoniker: template.academicMoniker || template.moniker || "",
+      moniker: template.moniker || template.academicMoniker || "",
       realm: template.realm,
       tier: template.tier,
       isBoss: !!template.isBoss,
@@ -310,6 +325,15 @@ class CombatEngine {
       intentsPool: template.intents,
       currentIntent: null,
       statuses: [],
+      composure: {
+        maxStacks: compStacks,
+        currentStackIndex: compStacks,
+        maxStackValue: 100,
+        currentStackValue: 100,
+      },
+      isStaggered: false,
+      staggerTurns: 0,
+      isRecoveringComposure: false,
     };
 
     this.player.currentAv = this.calculateBaseAv(this.player.spd);
@@ -438,6 +462,13 @@ class CombatEngine {
       return;
     }
 
+    if (this.enemy.isStaggered && !this.enemy.isRecoveringComposure) {
+      if (this.enemy.staggerTurns <= 0) {
+        this.startComposureRecovery();
+        return;
+      }
+    }
+
     const minAv = Math.min(this.player.currentAv, this.enemy.currentAv);
     if (minAv > 0) {
       this.player.currentAv = Math.max(0, this.player.currentAv - minAv);
@@ -483,10 +514,33 @@ class CombatEngine {
 
     const proceedToEquation = () => {
       this.isProcessingDoT = false;
+      const isThreatTurn = Boolean(
+        this.enemy?.currentIntent?.isUltimate ||
+          this.enemy?.currentIntent?.undodgeable,
+      );
+      const origSpikeChance = this.mathEngine.spikeChance;
+      const origConsecutive = this.mathEngine.consecutiveSpikes;
+      if (isThreatTurn) {
+        this.mathEngine.spikeChance = 0.85;
+        this.mathEngine.consecutiveSpikes = 0;
+      }
       this.currentProblem = this.mathEngine.generateProblem(
         this.tier,
         this.realm,
       );
+      if (
+        isThreatTurn &&
+        !this.currentProblem.isSpike &&
+        Math.random() < 0.85
+      ) {
+        this.currentProblem.isSpike = true;
+        this.currentProblem.damageMultiplier = 1.5;
+        this.currentProblem.goldMultiplier = 1.5;
+      }
+      if (isThreatTurn) {
+        this.mathEngine.spikeChance = origSpikeChance;
+        this.mathEngine.consecutiveSpikes = origConsecutive;
+      }
 
       if (this.currentProblem.isSpike) {
         if (this.sfx) this.sfx.playSpikeWarning();
@@ -613,12 +667,128 @@ class CombatEngine {
     return evaluation;
   }
 
+  applyComposureDamage(evalResult) {
+    if (!this.enemy || !this.enemy.composure) return;
+    if (this.enemy.isStaggered || this.enemy.isRecoveringComposure) return;
+
+    const comp = this.enemy.composure;
+    const isCritOrFast = Boolean(evalResult.isFastSolve || evalResult.isCrit);
+    const isSpike = Boolean(this.currentProblem && this.currentProblem.isSpike);
+
+    let baseDamage = isCritOrFast ? 51 : 34;
+    let totalDmg = baseDamage;
+    if (isSpike) {
+      totalDmg += comp.maxStackValue;
+      this.log("Spike Payoff: Massive composure nuke (+100% stack value)!");
+    }
+
+    let remainingDmg = totalDmg;
+    while (remainingDmg > 0 && comp.currentStackIndex > 0) {
+      if (remainingDmg >= comp.currentStackValue) {
+        remainingDmg -= comp.currentStackValue;
+        comp.currentStackIndex -= 1;
+        if (comp.currentStackIndex > 0) {
+          comp.currentStackValue = comp.maxStackValue;
+          this.log(
+            `Composure layer broken! ${comp.currentStackIndex}x stacks remaining.`,
+          );
+        } else {
+          comp.currentStackValue = 0;
+          this.triggerStaggerBreak();
+          break;
+        }
+      } else {
+        comp.currentStackValue -= remainingDmg;
+        remainingDmg = 0;
+      }
+    }
+    this.notifyState();
+  }
+
+  triggerStaggerBreak() {
+    if (!this.enemy) return;
+    this.enemy.currentIntent = null;
+    this.enemy.isStaggered = true;
+    this.enemy.staggerTurns = 1;
+    this.applyStatus(this.enemy, { type: "STAGGER", duration: 1, value: 0 });
+
+    const oneTurnAv = this.calculateBaseAv
+      ? this.calculateBaseAv(this.enemy.spd)
+      : this.enemy.baseAv || 100;
+    this.applyActionDelay(this.enemy, oneTurnAv);
+
+    this.log(
+      `STAGGER BREAK! ${this.enemy.name}'s posture was shattered! Pending actions cancelled and delayed by 1 turn.`,
+    );
+
+    if (this.onStaggerBreak) {
+      this.onStaggerBreak({
+        enemy: this.enemy,
+        composure: this.enemy.composure,
+      });
+    }
+  }
+
+  startComposureRecovery() {
+    if (!this.enemy || !this.enemy.composure) return;
+    this.clearTurnCountdown();
+    this.enemy.isRecoveringComposure = true;
+
+    if (this.onComposureLock) {
+      this.onComposureLock(true);
+    }
+
+    const pacing = this.animationPacing || "normal";
+    let refillDurationMs = 2500;
+    if (this.isSync || pacing === "off") {
+      refillDurationMs = 0;
+    } else if (pacing === "reduced") {
+      refillDurationMs = 1000;
+    }
+
+    const completeRecovery = () => {
+      if (!this.enemy) return;
+      const comp = this.enemy.composure;
+      comp.currentStackIndex = comp.maxStacks;
+      comp.currentStackValue = comp.maxStackValue;
+      this.enemy.isStaggered = false;
+      this.enemy.isRecoveringComposure = false;
+      this.enemy.statuses = (this.enemy.statuses || []).filter(
+        (s) => s.type !== "STAGGER",
+      );
+
+      this.log(`${this.enemy.name}'s composure has fully recovered.`);
+
+      if (this.onComposureLock) {
+        this.onComposureLock(false);
+      }
+
+      this.notifyState();
+      this.stepTimeline();
+    };
+
+    if (this.onComposureRefill) {
+      this.onComposureRefill({
+        durationMs: refillDurationMs,
+        maxStacks: this.enemy.composure.maxStacks,
+      });
+    }
+
+    if (refillDurationMs === 0) {
+      completeRecovery();
+    } else {
+      setTimeout(completeRecovery, refillDurationMs);
+    }
+  }
+
   handleCorrectAnswer(evalResult) {
     this.player.combo += 1;
     if (this.player.combo > this.player.maxCombo) {
       this.player.maxCombo = this.player.combo;
     }
     this.player.totalSolvesCount += 1;
+
+    this.applyComposureDamage(evalResult);
 
     const setBonuses = this.getActiveSetBonuses();
 
@@ -1839,6 +2009,9 @@ class CombatEngine {
     this.currentProblem = null;
     this.clearTurnCountdown();
     this.state = "IN_COMBAT";
+    if (this.enemy && this.enemy.isStaggered) {
+      this.enemy.staggerTurns -= 1;
+    }
     this.notifyState();
 
     if (this.enemy.hp <= 0) {
@@ -1869,6 +2042,15 @@ class CombatEngine {
         this.log(
           `${this.enemy.name} is incapacitated by Deep REM Sleep and skips their action!`,
         );
+        this.finishEnemyTurn();
+        return;
+      }
+
+      const staggerIdx = (this.enemy.statuses || []).findIndex(
+        (s) => s.type === "STAGGER",
+      );
+      if (staggerIdx !== -1 || this.enemy.isStaggered) {
+        this.log(`${this.enemy.name} is STAGGERED and skips their action!`);
         this.finishEnemyTurn();
         return;
       }
@@ -1995,6 +2177,9 @@ class CombatEngine {
 
   finishEnemyTurn() {
     if (!this.enemy) return;
+    if (this.enemy.isStaggered) {
+      this.enemy.staggerTurns -= 1;
+    }
     let effectiveSpd = this.enemy.spd;
     const setBonuses = this.getActiveSetBonuses();
     if ((this.enemy.statuses || []).some((s) => s.type === "SLOW")) {
@@ -2752,6 +2937,9 @@ class CombatEngine {
         rawStat = (target.def || 0) + this.getStatusValue(target, "FORTIFY");
       } else if (damageType === DAMAGE_TYPES.MAGIC) {
         rawStat = (target.res || 0) + this.getStatusValue(target, "WARD");
+      }
+      if (target.isStaggered || this.getStatus(target, "STAGGER")) {
+        rawStat = 0;
       }
       const effectiveStat = Math.max(0, rawStat || 0);
       const stat_after_pen = effectiveStat * (K / (K + effectivePen));
@@ -3839,7 +4027,14 @@ class CombatEngine {
       realm: this.realm,
       tier: this.tier,
       player: { ...this.player },
-      enemy: this.enemy ? { ...this.enemy } : null,
+      enemy: this.enemy
+        ? {
+            ...this.enemy,
+            composure: this.enemy.composure
+              ? { ...this.enemy.composure }
+              : null,
+          }
+        : null,
       currentProblem: this.currentProblem,
       remainingTurnSeconds: this.remainingTurnSeconds,
       avTimeline: this.getAvTimelineData(this.timelineTurnCount),

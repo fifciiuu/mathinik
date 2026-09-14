@@ -49,6 +49,9 @@ document.addEventListener("DOMContentLoaded", () => {
     onStatusTick: handleStatusTick,
     onBossEncounter: handleBossEncounter,
     onShieldBreak: handleShieldBreak,
+    onStaggerBreak: handleStaggerBreak,
+    onComposureRefill: handleComposureRefill,
+    onComposureLock: handleComposureLock,
   });
 
   const dom = {
@@ -133,8 +136,14 @@ document.addEventListener("DOMContentLoaded", () => {
     enemyShieldBar: document.getElementById("enemyShieldBar"),
     enemyHpText: document.getElementById("enemyHpText"),
     enemyAtk: document.getElementById("enemyAtk"),
+    enemyDef: document.getElementById("enemyDef"),
+    enemyRes: document.getElementById("enemyRes"),
     enemySpd: document.getElementById("enemySpd"),
     enemyBlunder: document.getElementById("enemyBlunder"),
+    enemyBossStatusRow: document.getElementById("enemyBossStatusRow"),
+    enemyCardComposureOuter: document.getElementById("enemyCardComposureOuter"),
+    enemyCardComposureTrack: document.getElementById("enemyCardComposureTrack"),
+    enemyCardComposureFill: document.getElementById("enemyCardComposureFill"),
     enemyStatusTray:
       document.getElementById("enemyStatusTray") ||
       document.getElementById("enemyStatusList"),
@@ -148,6 +157,24 @@ document.addEventListener("DOMContentLoaded", () => {
     encounterStampBadge: document.getElementById("encounterStampBadge"),
     encounterBossName: document.getElementById("encounterBossName"),
     encounterBossMoniker: document.getElementById("encounterBossMoniker"),
+    bossGrandBar: document.getElementById("bossGrandBar"),
+    bossGrandName: document.getElementById("bossGrandName"),
+    bossGrandMoniker: document.getElementById("bossGrandMoniker"),
+    bossGrandHpFill: document.getElementById("bossGrandHpFill"),
+    bossGrandHpGhost: document.getElementById("bossGrandHpGhost"),
+    bossGrandShieldOverlay: document.getElementById("bossGrandShieldOverlay"),
+    bossGrandHpText: document.getElementById("bossGrandHpText"),
+    bossGrandShieldPill: document.getElementById("bossGrandShieldPill"),
+    bossComposureTrack: document.getElementById("bossComposureTrack"),
+    bossComposureFill: document.getElementById("bossComposureFill"),
+    bossComposureUnderlay: document.getElementById("bossComposureUnderlay"),
+    bossComposureBadge: document.getElementById("bossComposureBadge"),
+    bossComposureState: document.getElementById("bossComposureState"),
+    combatEquationBox: document.getElementById("combatEquationBox"),
+    stageTelegraphBanner: document.getElementById("stageTelegraphBanner"),
+    screenVignette:
+      document.querySelector(".screen-vignette") ||
+      document.getElementById("screenVignette"),
     spellStage: document.getElementById("spellStage"),
     turnTimerBar: document.getElementById("turnTimerBar"),
     problemPromptBox: document.getElementById("problemPromptBox"),
@@ -387,6 +414,8 @@ document.addEventListener("DOMContentLoaded", () => {
           ? `${enemy.hp} (+${enemy.shield}) / ${enemy.maxHp}`
           : `${enemy.hp} / ${enemy.maxHp}`;
       dom.enemyAtk.textContent = enemy.atk;
+      if (dom.enemyDef) dom.enemyDef.textContent = Math.round(enemy.def || 0);
+      if (dom.enemyRes) dom.enemyRes.textContent = Math.round(enemy.res || 0);
       dom.enemySpd.textContent = enemy.spd;
       if (dom.enemyBlunder) {
         const blunderPct = Math.round(
@@ -414,12 +443,19 @@ document.addEventListener("DOMContentLoaded", () => {
         "boss-aura-lovelace",
       ];
       dom.enemyAvatarSlot.classList.remove(...bossAuras);
-      if (
+      const isBossActive = !!(
         enemy.isBoss ||
         enemy.tier === "BOSS" ||
         enemy.tier === "MINIBOSS" ||
         enemy.isMiniBoss
-      ) {
+      );
+      document.body.classList.toggle("is-boss-active", isBossActive);
+      if (dom.enemyCard)
+        dom.enemyCard.classList.toggle("is-boss-active", isBossActive);
+      if (dom.hallwayDuelStage)
+        dom.hallwayDuelStage.classList.toggle("is-boss-active", isBossActive);
+
+      if (isBossActive) {
         dom.enemyAvatarSlot.classList.add("is-boss");
         const bossKey = String(enemy.id || enemy.assetKey || "").toLowerCase();
         if (bossKey.includes("einstein")) {
@@ -439,9 +475,121 @@ document.addEventListener("DOMContentLoaded", () => {
         dom.enemyAvatarSlot.classList.remove("is-boss");
       }
 
-      if (enemy.currentIntent) {
+      const comp = enemy.composure;
+
+      if (isBossActive && dom.bossGrandBar) {
+        dom.bossGrandBar.classList.remove("hidden");
+        if (dom.bossGrandName)
+          dom.bossGrandName.textContent = enemy.name || "TITAN";
+        if (dom.bossGrandMoniker) {
+          dom.bossGrandMoniker.textContent =
+            enemy.academicMoniker ||
+            enemy.moniker ||
+            (enemy.isBoss ? "Academic Titan" : "Elite Adversary");
+        }
+        if (dom.bossGrandHpFill)
+          dom.bossGrandHpFill.style.width = `${enemyHpPct}%`;
+        if (dom.bossGrandHpGhost)
+          dom.bossGrandHpGhost.style.width = `${enemyHpPct}%`;
+        if (dom.bossGrandShieldOverlay)
+          dom.bossGrandShieldOverlay.style.width = `${enemyShieldPct}%`;
+        if (dom.bossGrandHpText) {
+          dom.bossGrandHpText.textContent =
+            enemy.shield > 0
+              ? `${enemy.hp} (+${enemy.shield}) / ${enemy.maxHp}`
+              : `${enemy.hp} / ${enemy.maxHp}`;
+        }
+        if (dom.bossGrandShieldPill) {
+          if (enemy.shield > 0) {
+            dom.bossGrandShieldPill.classList.remove("hidden");
+            dom.bossGrandShieldPill.textContent = `+${enemy.shield} SHIELD`;
+          } else {
+            dom.bossGrandShieldPill.classList.add("hidden");
+          }
+        }
+
+        const isDesperation = enemy.hp / enemy.maxHp < 0.3;
+        dom.bossGrandBar.classList.toggle("boss-desperation", isDesperation);
+        if (dom.screenVignette) {
+          dom.screenVignette.classList.toggle(
+            "boss-desperation-vignette",
+            isDesperation,
+          );
+        }
+
+        if (comp) {
+          if (dom.bossComposureState) {
+            if (enemy.isStaggered) {
+              dom.bossComposureState.textContent = "[ STAGGERED ]";
+              dom.bossComposureState.classList.add("staggered");
+            } else {
+              dom.bossComposureState.textContent = "[ COMPOSURE ]";
+              dom.bossComposureState.classList.remove("staggered");
+            }
+          }
+          if (dom.bossComposureBadge) {
+            if (comp.maxStacks > 1) {
+              dom.bossComposureBadge.classList.remove("hidden");
+              dom.bossComposureBadge.textContent = `${comp.currentStackIndex}x`;
+            } else {
+              dom.bossComposureBadge.classList.add("hidden");
+            }
+          }
+          const palette = [
+            "comp-layer-crimson",
+            "comp-layer-gold",
+            "comp-layer-teal",
+            "comp-layer-blue",
+            "comp-layer-violet",
+          ];
+          const curIdx = Math.max(0, comp.currentStackIndex - 1) % 5;
+          const curClass = palette[curIdx];
+          const underIdx = comp.currentStackIndex - 2;
+          const underClass =
+            comp.currentStackIndex > 1
+              ? palette[((underIdx % 5) + 5) % 5]
+              : "comp-layer-empty";
+
+          if (dom.bossComposureFill) {
+            dom.bossComposureFill.className = `boss-composure-fill ${curClass}`;
+            const fillPct = Math.max(
+              0,
+              Math.min(
+                100,
+                (comp.currentStackValue / comp.maxStackValue) * 100,
+              ),
+            );
+            dom.bossComposureFill.style.width = `${fillPct}%`;
+          }
+          if (dom.bossComposureUnderlay) {
+            dom.bossComposureUnderlay.className = `boss-composure-underlay ${underClass}`;
+          }
+        }
+      } else {
+        if (dom.bossGrandBar) dom.bossGrandBar.classList.add("hidden");
+        if (dom.screenVignette)
+          dom.screenVignette.classList.remove("boss-desperation-vignette");
+        if (dom.enemyCardComposureFill && comp) {
+          const fillPct = Math.max(
+            0,
+            Math.min(
+              100,
+              (comp.currentStackValue / comp.maxStackValue) * 100,
+            ),
+          );
+          dom.enemyCardComposureFill.style.width = `${fillPct}%`;
+        }
+      }
+
+      if (enemy.isStaggered) {
+        dom.enemyIntentTag.className =
+          "combatant-intent enemy-telegraph-box intent-staggered";
+        dom.enemyIntentTag.innerHTML = "<span>🛡️⚡ STAGGERED</span>";
+        dom.enemyIntentTag.title =
+          "Staggered: Actions cancelled, DEF and RES reduced to 0 for 1 turn!";
+      } else if (enemy.currentIntent) {
         const intentMeta = getIntentVisualMeta(enemy.currentIntent);
-        dom.enemyIntentTag.className = `combatant-intent intent-${intentMeta.tier}`;
+        dom.enemyIntentTag.className = `combatant-intent enemy-telegraph-box intent-${intentMeta.tier}`;
         const turnsBadge =
           enemy.currentIntent.turnsRemaining &&
           enemy.currentIntent.turnsRemaining > 1
@@ -449,6 +597,10 @@ document.addEventListener("DOMContentLoaded", () => {
             : "";
         dom.enemyIntentTag.innerHTML = `<span>[!] ${escapeHtml(enemy.currentIntent.label)}</span>${turnsBadge}`;
         dom.enemyIntentTag.title = enemy.currentIntent.desc || "";
+      } else {
+        dom.enemyIntentTag.className = "combatant-intent enemy-telegraph-box";
+        dom.enemyIntentTag.innerHTML = "<span>[!] Evaluating...</span>";
+        dom.enemyIntentTag.title = "";
       }
       updateEnemyIntelTooltip(enemy);
     }
@@ -2445,6 +2597,118 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  function spawnGlassFractureParticles(parentEl) {
+    if (
+      !parentEl ||
+      document.body.classList.contains("vfx-off") ||
+      document.body.classList.contains("particles-off") ||
+      document.body.classList.contains("perf-low")
+    ) {
+      return;
+    }
+    const pacing = combatEngine ? combatEngine.animationPacing : "normal";
+    if (pacing === "off") return;
+
+    const host = dom.hallwayDuelStage || document.body;
+    const rect = parentEl.getBoundingClientRect();
+    const stageRect = host.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2 - stageRect.left;
+    const cy = rect.top + rect.height / 2 - stageRect.top;
+
+    const count = pacing === "reduced" ? 6 : 14;
+    for (let i = 0; i < count; i++) {
+      const shard = document.createElement("div");
+      shard.className = "glass-fracture-shard";
+      const w = 4 + Math.random() * 8;
+      const h = 8 + Math.random() * 12;
+      shard.style.width = `${w}px`;
+      shard.style.height = `${h}px`;
+      shard.style.left = `${cx}px`;
+      shard.style.top = `${cy}px`;
+
+      const angle = Math.random() * 2 * Math.PI;
+      const dist = 30 + Math.random() * 60;
+      const tx = Math.cos(angle) * dist;
+      const ty = Math.sin(angle) * dist + 15;
+      const rot = (Math.random() - 0.5) * 360;
+
+      host.appendChild(shard);
+
+      requestAnimationFrame(() => {
+        shard.style.transform = `translate(${tx}px, ${ty}px) rotate(${rot}deg) scale(0.6)`;
+        shard.style.opacity = "0";
+      });
+
+      setTimeout(() => {
+        shard.remove();
+      }, 500);
+    }
+  }
+
+  function handleStaggerBreak(data) {
+    if (sfx && typeof sfx.playStaggerBreak === "function") {
+      sfx.playStaggerBreak();
+    }
+    if (dom.bossComposureTrack) {
+      dom.bossComposureTrack.classList.remove("stagger-break-shatter");
+      void dom.bossComposureTrack.offsetWidth;
+      dom.bossComposureTrack.classList.add("stagger-break-shatter");
+    }
+    if (dom.enemyCardComposureTrack) {
+      dom.enemyCardComposureTrack.classList.remove("stagger-break-shatter");
+      void dom.enemyCardComposureTrack.offsetWidth;
+      dom.enemyCardComposureTrack.classList.add("stagger-break-shatter");
+    }
+    spawnGlassFractureParticles(
+      dom.bossComposureTrack && dom.bossComposureTrack.offsetParent
+        ? dom.bossComposureTrack
+        : dom.enemyCardComposureTrack,
+    );
+    if (dom.stageTelegraphBanner) {
+      dom.stageTelegraphBanner.innerHTML = "";
+    }
+    if (
+      !document.body.classList.contains("shake-off") &&
+      dom.container &&
+      (combatEngine.animationPacing || "normal") === "normal"
+    ) {
+      dom.container.classList.add("shake-effect");
+      setTimeout(() => {
+        if (dom.container) dom.container.classList.remove("shake-effect");
+      }, 320);
+    }
+  }
+
+  function handleComposureLock(isLocked) {
+    if (dom.answerInput) {
+      dom.answerInput.disabled = Boolean(isLocked);
+    }
+    if (dom.btnSubmit) {
+      dom.btnSubmit.disabled = Boolean(isLocked);
+    }
+  }
+
+  function handleComposureRefill(data) {
+    const duration = data.durationMs || 0;
+    if (duration === 0) return;
+    const stacks = data.maxStacks || 1;
+    const interval = duration / stacks;
+
+    if (dom.bossComposureFill) {
+      dom.bossComposureFill.classList.remove("composure-layer-refill");
+      void dom.bossComposureFill.offsetWidth;
+      dom.bossComposureFill.classList.add("composure-layer-refill");
+    }
+
+    for (let i = 1; i <= stacks; i++) {
+      setTimeout(() => {
+        if (sfx && typeof sfx.playLayerSnap === "function") {
+          sfx.playLayerSnap();
+        }
+      }, Math.round(interval * (i - 0.5)));
+    }
+  }
+
   function updateEnemyIntelTooltip(enemy) {
     if (!dom.enemyIntelTooltip || !enemy) return;
 
@@ -3739,6 +4003,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
       containerEl.appendChild(badge);
     });
+
+    if (isEnemy && dom.enemyBossStatusRow) {
+      dom.enemyBossStatusRow.innerHTML = containerEl.innerHTML;
+      dom.enemyBossStatusRow.classList.toggle("hidden", validStatuses.length === 0);
+    }
   }
 
   function handleRoundTransition(done) {
