@@ -286,6 +286,60 @@ class GeometryFactory {
       hairColor = "#065f46";
       outfitColor = "#064e3b";
       outfitAccent = "#34d399";
+    } else if (characterKey === "student_biochem") {
+      hairColor = "#064e3b";
+      outfitColor = "#022c22";
+      outfitAccent = "#10b981";
+      wandTipColor = "#34d399";
+      headAccessory = `<rect x="37" y="27" width="22" height="6" rx="2" fill="#047857" opacity="0.8" />`;
+    } else if (characterKey === "student_datasci") {
+      hairColor = "#0f172a";
+      outfitColor = "#082f49";
+      outfitAccent = "#06b6d4";
+      wandTipColor = "#22d3ee";
+      headAccessory = `<rect x="36" y="27" width="24" height="5" rx="1.5" fill="#06b6d4" opacity="0.9" />`;
+    } else if (characterKey === "student_robotics") {
+      hairColor = "#334155";
+      outfitColor = "#1e293b";
+      outfitAccent = "#f97316";
+      wandTipColor = "#fb923c";
+      headAccessory = `<line x1="48" y1="14" x2="48" y2="8" stroke="#f97316" stroke-width="2" /><circle cx="48" cy="7" r="2" fill="#fbbf24" />`;
+    } else if (characterKey === "student_astro") {
+      hairColor = "#1e1b4b";
+      outfitColor = "#0f172a";
+      outfitAccent = "#818cf8";
+      wandTipColor = "#c084fc";
+      headAccessory = `<ellipse cx="48" cy="18" rx="11" ry="3.5" fill="none" stroke="#818cf8" stroke-width="1.5" />`;
+    } else if (characterKey === "student_neuro") {
+      hairColor = "#3b0764";
+      outfitColor = "#2e1065";
+      outfitAccent = "#d946ef";
+      wandTipColor = "#e879f9";
+      headAccessory = `<path d="M 36 22 Q 48 14 60 22" stroke="#d946ef" stroke-width="1.8" fill="none" />`;
+    } else if (characterKey === "student_materials") {
+      hairColor = "#1c1917";
+      outfitColor = "#292524";
+      outfitAccent = "#f59e0b";
+      wandTipColor = "#fbbf24";
+      headAccessory = `<path d="M 30 24 Q 48 10 66 24 Z" fill="#d97706" />`;
+    } else if (characterKey === "student_cyber") {
+      hairColor = "#020617";
+      outfitColor = "#0f172a";
+      outfitAccent = "#22c55e";
+      wandTipColor = "#4ade80";
+      headAccessory = `<rect x="38" y="28" width="20" height="4.5" rx="1" fill="#22c55e" />`;
+    } else if (characterKey === "student_forensics") {
+      hairColor = "#334155";
+      outfitColor = "#1e293b";
+      outfitAccent = "#a855f7";
+      wandTipColor = "#c084fc";
+      headAccessory = `<circle cx="44" cy="30" r="4.5" fill="none" stroke="#a855f7" stroke-width="1.2" />`;
+    } else if (characterKey === "student_quant") {
+      hairColor = "#1e293b";
+      outfitColor = "#0f172a";
+      outfitAccent = "#eab308";
+      wandTipColor = "#facc15";
+      headAccessory = `<circle cx="43" cy="30" r="3" fill="none" stroke="#eab308" stroke-width="1" /><circle cx="53" cy="30" r="3" fill="none" stroke="#eab308" stroke-width="1" />`;
     } else if (characterKey.includes("jock") || characterKey.includes("gym")) {
       hairColor = "#1e293b";
       outfitColor = "#991b1b";
@@ -610,143 +664,11 @@ class GeometryFactory {
       wandTipColor = "#c084fc";
     }
 
-    let weaponSvg = `
-      <line x1="72" y1="73" x2="96" y2="54" stroke="${wandShaftColor}" stroke-width="3" stroke-linecap="round" />
-      <line x1="74" y1="71" x2="77" y2="69" stroke="#facc15" stroke-width="3.5" />
-      <circle class="char-wand-crystal" cx="96" cy="54" r="8" fill="url(#${wandGlowId})" opacity="0.8" />
-      <polygon points="96,48 100,54 96,60 92,54" fill="${wandTipColor}" />
-      <circle cx="96" cy="54" r="2.5" fill="#ffffff" />
-    `;
-
-    if (
-      characterKey === "student_cs" ||
-      characterKey.includes("silicon") ||
-      characterKey.includes("overclocked") ||
-      characterKey.includes("stack_overflow") ||
-      characterKey.includes("bitwise")
-    ) {
-      weaponSvg = `
-        <line x1="72" y1="73" x2="86" y2="58" stroke="#06b6d4" stroke-width="2.5" stroke-linecap="round" />
-        <rect x="82" y="38" width="18" height="24" rx="2" fill="rgba(6, 182, 212, 0.22)" stroke="#22d3ee" stroke-width="1.2" transform="rotate(-15 91 50)" />
-        <line x1="86" y1="44" x2="96" y2="44" stroke="#67e8f9" stroke-width="1" stroke-linecap="round" transform="rotate(-15 91 50)" />
-        <line x1="86" y1="48" x2="94" y2="48" stroke="#38bdf8" stroke-width="1" stroke-linecap="round" transform="rotate(-15 91 50)" />
-        <line x1="86" y1="52" x2="98" y2="52" stroke="#a5f3fc" stroke-width="1" stroke-linecap="round" transform="rotate(-15 91 50)" />
-        <circle cx="86" cy="58" r="2" fill="#22d3ee" />
-      `;
-    } else if (characterKey === "student_eng") {
-      weaponSvg = `
-        <line x1="72" y1="74" x2="90" y2="44" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" />
-        <line x1="90" y1="44" x2="102" y2="58" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" />
-        <circle cx="90" cy="44" r="3.5" fill="#facc15" stroke="#78350f" stroke-width="1" />
-        <path d="M 82 52 A 12 12 0 0 1 96 58" stroke="#d97706" stroke-width="1.2" fill="none" />
-        <circle cx="102" cy="58" r="1.5" fill="#ffffff" />
-      `;
-    } else if (characterKey === "student_acct") {
-      weaponSvg = `
-        <line x1="72" y1="74" x2="88" y2="54" stroke="#78350f" stroke-width="3.5" stroke-linecap="round" />
-        <rect x="85" y="38" width="16" height="20" rx="2" fill="#1e293b" stroke="#facc15" stroke-width="1.5" />
-        <circle cx="93" cy="48" r="4.5" fill="#eab308" stroke="#ca8a04" stroke-width="1" />
-        <line x1="93" y1="38" x2="93" y2="58" stroke="#dc2626" stroke-width="1" />
-      `;
-    } else if (characterKey === "student_med") {
-      weaponSvg = `
-        <line x1="72" y1="74" x2="86" y2="56" stroke="#94a3b8" stroke-width="4.5" stroke-linecap="round" />
-        <rect x="82" y="44" width="16" height="8" rx="2" fill="rgba(244, 63, 94, 0.35)" stroke="#f43f5e" stroke-width="1.2" transform="rotate(-40 90 48)" />
-        <line x1="88" y1="42" x2="102" y2="30" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round" />
-        <circle cx="102" cy="30" r="2" fill="#fb7185" />
-      `;
-    } else if (characterKey === "student_phys") {
-      weaponSvg = `
-        <line x1="72" y1="74" x2="92" y2="50" stroke="#6366f1" stroke-width="2.5" stroke-linecap="round" />
-        <ellipse cx="96" cy="46" rx="9" ry="4.5" fill="none" stroke="#818cf8" stroke-width="1.2" transform="rotate(-25 96 46)" />
-        <ellipse cx="96" cy="46" rx="4.5" ry="9" fill="none" stroke="#c084fc" stroke-width="1.2" transform="rotate(-25 96 46)" />
-        <circle cx="96" cy="46" r="3.5" fill="#ffffff" stroke="#a855f7" stroke-width="1" />
-      `;
-    } else if (characterKey.includes("einstein")) {
-      weaponSvg = `
-        <line x1="70" y1="75" x2="92" y2="48" stroke="#ca8a04" stroke-width="3" stroke-linecap="round" />
-        <circle cx="96" cy="44" r="9" fill="none" stroke="#facc15" stroke-width="1.8" stroke-dasharray="3 1" />
-        <circle cx="96" cy="44" r="5" fill="#ffffff" stroke="#eab308" stroke-width="1.5" />
-        <line x1="84" y1="44" x2="108" y2="44" stroke="#fef08a" stroke-width="1" />
-      `;
-    } else if (characterKey.includes("turing")) {
-      weaponSvg = `
-        <rect x="74" y="60" width="22" height="14" rx="2" fill="#0f172a" stroke="#10b981" stroke-width="1.5" />
-        <line x1="76" y1="67" x2="94" y2="67" stroke="#34d399" stroke-width="1.5" stroke-dasharray="2 2" />
-        <path d="M 88 60 Q 98 48 104 38" stroke="#059669" stroke-width="2" fill="none" stroke-linecap="round" />
-        <circle cx="104" cy="38" r="2.5" fill="#6ee7b7" />
-      `;
-    } else if (characterKey === "student_civil") {
-      weaponSvg = `
-        <line x1="70" y1="75" x2="98" y2="48" stroke="#475569" stroke-width="4.5" stroke-linecap="round" />
-        <rect x="91" y="38" width="16" height="14" rx="2" fill="#64748b" stroke="#334155" stroke-width="1.2" />
-        <rect x="96" y="38" width="6" height="14" fill="#f97316" />
-      `;
-    } else if (characterKey === "student_arch") {
-      weaponSvg = `
-        <line x1="70" y1="74" x2="98" y2="48" stroke="#d97706" stroke-width="3" stroke-linecap="round" />
-        <line x1="91" y1="40" x2="105" y2="56" stroke="#f59e0b" stroke-width="4" stroke-linecap="round" />
-        <circle cx="98" cy="48" r="2.5" fill="#ffffff" />
-      `;
-    } else if (characterKey === "student_phil") {
-      weaponSvg = `
-        <rect x="88" y="44" width="16" height="20" rx="3" fill="#fef3c7" stroke="#d97706" stroke-width="1.2" />
-        <line x1="91" y1="50" x2="101" y2="50" stroke="#b45309" stroke-width="1" />
-        <line x1="91" y1="55" x2="101" y2="55" stroke="#b45309" stroke-width="1" />
-        <line x1="74" y1="70" x2="88" y2="48" stroke="#ffffff" stroke-width="2" stroke-linecap="round" />
-      `;
-    } else if (characterKey === "student_crim") {
-      weaponSvg = `
-        <line x1="70" y1="74" x2="98" y2="46" stroke="#0f172a" stroke-width="5" stroke-linecap="round" />
-        <line x1="72" y1="72" x2="78" y2="66" stroke="#334155" stroke-width="6" stroke-linecap="round" />
-        <circle cx="88" cy="62" r="3.5" stroke="#cbd5e1" stroke-width="1.5" fill="none" />
-        <circle cx="94" cy="66" r="3.5" stroke="#cbd5e1" stroke-width="1.5" fill="none" />
-      `;
-    } else if (characterKey === "student_kines") {
-      weaponSvg = `
-        <line x1="70" y1="75" x2="102" y2="43" stroke="#cbd5e1" stroke-width="5" stroke-linecap="round" />
-        <line x1="70" y1="75" x2="78" y2="67" stroke="#dc2626" stroke-width="5.5" stroke-linecap="round" />
-        <circle cx="102" cy="43" r="3" fill="#94a3b8" />
-      `;
-    } else if (characterKey === "student_chef") {
-      weaponSvg = `
-        <line x1="70" y1="74" x2="88" y2="56" stroke="#0f172a" stroke-width="4.5" stroke-linecap="round" />
-        <ellipse cx="96" cy="48" rx="10" ry="10" fill="#1e293b" stroke="#0f172a" stroke-width="2" />
-        <rect x="74" y="60" width="10" height="7" rx="1" fill="#cbd5e1" stroke="#475569" stroke-width="0.8" />
-      `;
-    } else if (characterKey === "student_archae") {
-      weaponSvg = `
-        <line x1="70" y1="75" x2="96" y2="49" stroke="#78350f" stroke-width="4" stroke-linecap="round" />
-        <path d="M 88 41 Q 96 49 104 57" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round" fill="none" />
-        <path d="M 96 49 L 98 47" stroke="#94a3b8" stroke-width="4" />
-      `;
-    } else if (characterKey === "student_finearts") {
-      weaponSvg = `
-        <line x1="70" y1="74" x2="98" y2="46" stroke="#64748b" stroke-width="3.5" stroke-linecap="round" />
-        <rect x="94" y="39" width="12" height="9" rx="1.5" fill="#334155" stroke="#0f172a" stroke-width="1.2" />
-        <line x1="74" y1="68" x2="84" y2="58" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round" />
-      `;
-    } else if (characterKey === "student_dent") {
-      weaponSvg = `
-        <line x1="70" y1="74" x2="94" y2="50" stroke="#cbd5e1" stroke-width="3.5" stroke-linecap="round" />
-        <path d="M 93 48 Q 97 42 101 46 M 93 52 Q 97 58 101 54" stroke="#e2e8f0" stroke-width="2" fill="none" stroke-linecap="round" />
-        <circle cx="94" cy="50" r="1.5" fill="#0d9488" />
-      `;
-    } else if (characterKey === "student_agri") {
-      weaponSvg = `
-        <line x1="68" y1="76" x2="98" y2="46" stroke="#78350f" stroke-width="4.5" stroke-linecap="round" />
-        <path d="M 94 38 Q 106 46 94 54 L 98 46 Z" fill="#94a3b8" stroke="#475569" stroke-width="1.2" />
-      `;
-    } else if (characterKey === "student_geo") {
-      weaponSvg = `<line x1="80" y1="62" x2="96" y2="40" stroke="#78350f" stroke-width="3" stroke-linecap="round" /><rect x="90" y="34" width="12" height="8" rx="2" fill="#9ca3af" transform="rotate(-35 96 38)" />`;
-    } else if (characterKey === "student_chem") {
-      weaponSvg = `
-        <line x1="74" y1="72" x2="88" y2="54" stroke="#475569" stroke-width="3" stroke-linecap="round" />
-        <path d="M 86 52 L 94 40 L 98 40 L 98 46 L 104 54 A 7 7 0 1 1 86 52 Z" fill="rgba(16, 185, 129, 0.3)" stroke="#10b981" stroke-width="1.2" />
-        <circle cx="94" cy="52" r="3.5" fill="#34d399" opacity="0.8" />
-        <circle cx="96" cy="48" r="1.5" fill="#a7f3d0" />
-      `;
-    }
+    const weaponSvg = GeometryFactory.getWeaponSvg(characterKey, {
+      wandShaftColor,
+      wandGlowId,
+      wandTipColor,
+    });
 
     const flipGroup = isPlayer
       ? ""
@@ -838,6 +760,315 @@ class GeometryFactory {
         ${flipClose}
       </svg>
     `.trim();
+  }
+
+  static getWeaponSvg(weaponKey = "default", options = {}) {
+    const wandShaftColor = options.wandShaftColor || "#92400e";
+    const wandGlowId = options.wandGlowId || "wand_glow_default";
+    const wandTipColor = options.wandTipColor || "#38bdf8";
+
+    if (!weaponKey) {
+      weaponKey = "default";
+    }
+
+    if (weaponKey === "biochem_titration_wand" || weaponKey === "student_biochem") {
+      return `
+        <line x1="72" y1="74" x2="94" y2="48" stroke="#047857" stroke-width="3" stroke-linecap="round" />
+        <rect x="88" y="40" width="8" height="18" rx="2" fill="rgba(16, 185, 129, 0.4)" stroke="#10b981" stroke-width="1.2" transform="rotate(-30 92 49)" />
+        <circle cx="98" cy="42" r="3" fill="#34d399" />
+        <circle cx="102" cy="38" r="1.5" fill="#a7f3d0" />
+      `;
+    }
+    if (weaponKey === "biochem_scalpel") {
+      return `
+        <line x1="70" y1="75" x2="88" y2="56" stroke="#475569" stroke-width="3.5" stroke-linecap="round" />
+        <path d="M 88 56 L 102 42 Q 106 46 98 58 Z" fill="#cbd5e1" stroke="#94a3b8" stroke-width="1.2" />
+        <line x1="90" y1="54" x2="96" y2="48" stroke="#10b981" stroke-width="1.5" />
+      `;
+    }
+    if (weaponKey === "datasci_terminal_deck" || weaponKey === "student_datasci") {
+      return `
+        <rect x="76" y="44" width="22" height="16" rx="2" fill="#0f172a" stroke="#06b6d4" stroke-width="1.5" transform="rotate(-15 87 52)" />
+        <line x1="80" y1="49" x2="94" y2="49" stroke="#22d3ee" stroke-width="1" stroke-dasharray="2 1" transform="rotate(-15 87 52)" />
+        <line x1="80" y1="53" x2="92" y2="53" stroke="#67e8f9" stroke-width="1" stroke-dasharray="1.5 1.5" transform="rotate(-15 87 52)" />
+        <circle cx="94" cy="56" r="1.5" fill="#a5f3fc" transform="rotate(-15 87 52)" />
+      `;
+    }
+    if (weaponKey === "datasci_tensor_fist") {
+      return `
+        <circle cx="86" cy="60" r="7" fill="#0e7490" stroke="#06b6d4" stroke-width="1.5" />
+        <line x1="80" y1="60" x2="92" y2="60" stroke="#a5f3fc" stroke-width="1.5" />
+        <line x1="86" y1="54" x2="86" y2="66" stroke="#a5f3fc" stroke-width="1.5" />
+        <circle cx="86" cy="60" r="3" fill="#ffffff" />
+      `;
+    }
+    if (weaponKey === "robotics_emp_projector" || weaponKey === "student_robotics") {
+      return `
+        <line x1="72" y1="74" x2="94" y2="50" stroke="#334155" stroke-width="4.5" stroke-linecap="round" />
+        <circle cx="96" cy="46" r="6" fill="none" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="3 2" />
+        <circle cx="96" cy="46" r="3" fill="#fbbf24" />
+        <line x1="91" y1="41" x2="101" y2="51" stroke="#f59e0b" stroke-width="1.2" />
+      `;
+    }
+    if (weaponKey === "robotics_hydraulic_claw") {
+      return `
+        <line x1="72" y1="74" x2="88" y2="58" stroke="#475569" stroke-width="5" stroke-linecap="round" />
+        <path d="M 88 58 Q 96 46 102 46" stroke="#94a3b8" stroke-width="3" fill="none" stroke-linecap="round" />
+        <path d="M 88 58 Q 96 66 104 60" stroke="#94a3b8" stroke-width="3" fill="none" stroke-linecap="round" />
+        <circle cx="88" cy="58" r="3.5" fill="#f97316" />
+      `;
+    }
+    if (weaponKey === "astro_interferometer_lens" || weaponKey === "student_astro") {
+      return `
+        <line x1="72" y1="74" x2="90" y2="52" stroke="#4338ca" stroke-width="3" stroke-linecap="round" />
+        <circle cx="96" cy="46" r="9" fill="rgba(129, 140, 248, 0.2)" stroke="#818cf8" stroke-width="1.8" />
+        <circle cx="96" cy="46" r="5" fill="none" stroke="#c084fc" stroke-width="1.2" stroke-dasharray="2 1" />
+        <circle cx="96" cy="46" r="2" fill="#ffffff" />
+      `;
+    }
+    if (weaponKey === "astro_cosmic_sextant") {
+      return `
+        <line x1="70" y1="75" x2="88" y2="55" stroke="#b45309" stroke-width="3" stroke-linecap="round" />
+        <path d="M 88 55 L 102 42 A 16 16 0 0 1 106 60 Z" fill="rgba(245, 158, 11, 0.25)" stroke="#f59e0b" stroke-width="1.5" />
+        <circle cx="88" cy="55" r="2.5" fill="#facc15" />
+      `;
+    }
+    if (weaponKey === "neuro_eeg_transmitter" || weaponKey === "student_neuro") {
+      return `
+        <line x1="72" y1="74" x2="90" y2="52" stroke="#581c87" stroke-width="3" stroke-linecap="round" />
+        <path d="M 88 48 Q 94 40 100 48 T 108 44" stroke="#c084fc" stroke-width="2" fill="none" stroke-linecap="round" />
+        <circle cx="90" cy="52" r="3" fill="#a855f7" />
+        <circle cx="108" cy="44" r="2" fill="#e879f9" />
+      `;
+    }
+    if (weaponKey === "neuro_synapse_probe") {
+      return `
+        <line x1="72" y1="74" x2="96" y2="48" stroke="#64748b" stroke-width="2.5" stroke-linecap="round" />
+        <line x1="96" y1="48" x2="104" y2="40" stroke="#e879f9" stroke-width="1.8" stroke-linecap="round" />
+        <circle cx="96" cy="48" r="2" fill="#c084fc" />
+        <circle cx="104" cy="40" r="1.5" fill="#ffffff" />
+      `;
+    }
+    if (weaponKey === "materials_ballistic_accelerator" || weaponKey === "student_materials") {
+      return `
+        <line x1="70" y1="75" x2="100" y2="45" stroke="#334155" stroke-width="5" stroke-linecap="round" />
+        <line x1="78" y1="67" x2="94" y2="51" stroke="#f97316" stroke-width="6" stroke-linecap="round" />
+        <circle cx="100" cy="45" r="2.5" fill="#fb923c" />
+      `;
+    }
+    if (weaponKey === "materials_forge_maul") {
+      return `
+        <line x1="68" y1="76" x2="94" y2="48" stroke="#78350f" stroke-width="4.5" stroke-linecap="round" />
+        <rect x="88" y="38" width="16" height="14" rx="2" fill="#475569" stroke="#94a3b8" stroke-width="1.5" transform="rotate(-30 96 45)" />
+        <line x1="91" y1="42" x2="101" y2="48" stroke="#f97316" stroke-width="1.5" />
+      `;
+    }
+    if (weaponKey === "cyber_payload_injector" || weaponKey === "student_cyber") {
+      return `
+        <line x1="72" y1="74" x2="92" y2="52" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round" />
+        <rect x="88" y="44" width="10" height="14" rx="1.5" fill="#0284c7" stroke="#38bdf8" stroke-width="1" transform="rotate(-25 93 51)" />
+        <line x1="94" y1="46" x2="104" y2="36" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" />
+        <circle cx="104" cy="36" r="1.8" fill="#a5f3fc" />
+      `;
+    }
+    if (weaponKey === "cyber_zero_day_shank") {
+      return `
+        <line x1="72" y1="74" x2="88" y2="58" stroke="#0f172a" stroke-width="4" stroke-linecap="round" />
+        <polygon points="88,58 104,42 98,62" fill="#10b981" stroke="#34d399" stroke-width="1" />
+        <line x1="92" y1="56" x2="100" y2="48" stroke="#a7f3d0" stroke-width="1.2" />
+      `;
+    }
+    if (weaponKey === "forensics_spectroscopy_lamp" || weaponKey === "student_forensics") {
+      return `
+        <line x1="72" y1="74" x2="90" y2="54" stroke="#334155" stroke-width="3.5" stroke-linecap="round" />
+        <polygon points="90,54 104,44 104,64" fill="rgba(168, 85, 247, 0.3)" stroke="#a855f7" stroke-width="1.2" />
+        <circle cx="90" cy="54" r="3" fill="#c084fc" />
+      `;
+    }
+    if (weaponKey === "forensics_autopsy_blade") {
+      return `
+        <line x1="70" y1="75" x2="86" y2="57" stroke="#1e293b" stroke-width="4" stroke-linecap="round" />
+        <path d="M 86 57 L 102 45 Q 98 56 90 61 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1" />
+        <line x1="90" y1="55" x2="96" y2="50" stroke="#64748b" stroke-width="1" stroke-dasharray="1 1" />
+      `;
+    }
+    if (weaponKey === "quant_algorithmic_ticker" || weaponKey === "student_quant") {
+      return `
+        <line x1="72" y1="74" x2="94" y2="50" stroke="#854d0e" stroke-width="3" stroke-linecap="round" />
+        <circle cx="94" cy="50" r="6" fill="#fef08a" stroke="#eab308" stroke-width="1.5" />
+        <text x="91" y="53" font-size="7" font-weight="900" fill="#a16207" font-family="monospace">$</text>
+      `;
+    }
+    if (weaponKey === "quant_bullion_cestus") {
+      return `
+        <circle cx="86" cy="60" r="7.5" fill="#ca8a04" stroke="#facc15" stroke-width="2" />
+        <rect x="80" y="56" width="12" height="7" rx="1.5" fill="#eab308" stroke="#a16207" stroke-width="0.8" />
+      `;
+    }
+
+    if (
+      weaponKey === "student_cs" ||
+      weaponKey.includes("silicon") ||
+      weaponKey.includes("overclocked") ||
+      weaponKey.includes("stack_overflow") ||
+      weaponKey.includes("bitwise")
+    ) {
+      return `
+        <line x1="72" y1="73" x2="86" y2="58" stroke="#06b6d4" stroke-width="2.5" stroke-linecap="round" />
+        <rect x="82" y="38" width="18" height="24" rx="2" fill="rgba(6, 182, 212, 0.22)" stroke="#22d3ee" stroke-width="1.2" transform="rotate(-15 91 50)" />
+        <line x1="86" y1="44" x2="96" y2="44" stroke="#67e8f9" stroke-width="1" stroke-linecap="round" transform="rotate(-15 91 50)" />
+        <line x1="86" y1="48" x2="94" y2="48" stroke="#38bdf8" stroke-width="1" stroke-linecap="round" transform="rotate(-15 91 50)" />
+        <line x1="86" y1="52" x2="98" y2="52" stroke="#a5f3fc" stroke-width="1" stroke-linecap="round" transform="rotate(-15 91 50)" />
+        <circle cx="86" cy="58" r="2" fill="#22d3ee" />
+      `;
+    }
+    if (weaponKey === "student_eng") {
+      return `
+        <line x1="72" y1="74" x2="90" y2="44" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" />
+        <line x1="90" y1="44" x2="102" y2="58" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" />
+        <circle cx="90" cy="44" r="3.5" fill="#facc15" stroke="#78350f" stroke-width="1" />
+        <path d="M 82 52 A 12 12 0 0 1 96 58" stroke="#d97706" stroke-width="1.2" fill="none" />
+        <circle cx="102" cy="58" r="1.5" fill="#ffffff" />
+      `;
+    }
+    if (weaponKey === "student_acct") {
+      return `
+        <line x1="72" y1="74" x2="88" y2="54" stroke="#78350f" stroke-width="3.5" stroke-linecap="round" />
+        <rect x="85" y="38" width="16" height="20" rx="2" fill="#1e293b" stroke="#facc15" stroke-width="1.5" />
+        <circle cx="93" cy="48" r="4.5" fill="#eab308" stroke="#ca8a04" stroke-width="1" />
+        <line x1="93" y1="38" x2="93" y2="58" stroke="#dc2626" stroke-width="1" />
+      `;
+    }
+    if (weaponKey === "student_med") {
+      return `
+        <line x1="72" y1="74" x2="86" y2="56" stroke="#94a3b8" stroke-width="4.5" stroke-linecap="round" />
+        <rect x="82" y="44" width="16" height="8" rx="2" fill="rgba(244, 63, 94, 0.35)" stroke="#f43f5e" stroke-width="1.2" transform="rotate(-40 90 48)" />
+        <line x1="88" y1="42" x2="102" y2="30" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round" />
+        <circle cx="102" cy="30" r="2" fill="#fb7185" />
+      `;
+    }
+    if (weaponKey === "student_phys") {
+      return `
+        <line x1="72" y1="74" x2="92" y2="50" stroke="#6366f1" stroke-width="2.5" stroke-linecap="round" />
+        <ellipse cx="96" cy="46" rx="9" ry="4.5" fill="none" stroke="#818cf8" stroke-width="1.2" transform="rotate(-25 96 46)" />
+        <ellipse cx="96" cy="46" rx="4.5" ry="9" fill="none" stroke="#c084fc" stroke-width="1.2" transform="rotate(-25 96 46)" />
+        <circle cx="96" cy="46" r="3.5" fill="#ffffff" stroke="#a855f7" stroke-width="1" />
+      `;
+    }
+    if (weaponKey.includes("einstein")) {
+      return `
+        <line x1="70" y1="75" x2="92" y2="48" stroke="#ca8a04" stroke-width="3" stroke-linecap="round" />
+        <circle cx="96" cy="44" r="9" fill="none" stroke="#facc15" stroke-width="1.8" stroke-dasharray="3 1" />
+        <circle cx="96" cy="44" r="5" fill="#ffffff" stroke="#eab308" stroke-width="1.5" />
+        <line x1="84" y1="44" x2="108" y2="44" stroke="#fef08a" stroke-width="1" />
+      `;
+    }
+    if (weaponKey.includes("turing")) {
+      return `
+        <rect x="74" y="60" width="22" height="14" rx="2" fill="#0f172a" stroke="#10b981" stroke-width="1.5" />
+        <line x1="76" y1="67" x2="94" y2="67" stroke="#34d399" stroke-width="1.5" stroke-dasharray="2 2" />
+        <path d="M 88 60 Q 98 48 104 38" stroke="#059669" stroke-width="2" fill="none" stroke-linecap="round" />
+        <circle cx="104" cy="38" r="2.5" fill="#6ee7b7" />
+      `;
+    }
+    if (weaponKey === "student_civil") {
+      return `
+        <line x1="70" y1="75" x2="98" y2="48" stroke="#475569" stroke-width="4.5" stroke-linecap="round" />
+        <rect x="91" y="38" width="16" height="14" rx="2" fill="#64748b" stroke="#334155" stroke-width="1.2" />
+        <rect x="96" y="38" width="6" height="14" fill="#f97316" />
+      `;
+    }
+    if (weaponKey === "student_arch") {
+      return `
+        <line x1="70" y1="74" x2="98" y2="48" stroke="#d97706" stroke-width="3" stroke-linecap="round" />
+        <line x1="91" y1="40" x2="105" y2="56" stroke="#f59e0b" stroke-width="4" stroke-linecap="round" />
+        <circle cx="98" cy="48" r="2.5" fill="#ffffff" />
+      `;
+    }
+    if (weaponKey === "student_phil") {
+      return `
+        <rect x="88" y="44" width="16" height="20" rx="3" fill="#fef3c7" stroke="#d97706" stroke-width="1.2" />
+        <line x1="91" y1="50" x2="101" y2="50" stroke="#b45309" stroke-width="1" />
+        <line x1="91" y1="55" x2="101" y2="55" stroke="#b45309" stroke-width="1" />
+        <line x1="74" y1="70" x2="88" y2="48" stroke="#ffffff" stroke-width="2" stroke-linecap="round" />
+      `;
+    }
+    if (weaponKey === "student_crim") {
+      return `
+        <line x1="70" y1="74" x2="98" y2="46" stroke="#0f172a" stroke-width="5" stroke-linecap="round" />
+        <line x1="72" y1="72" x2="78" y2="66" stroke="#334155" stroke-width="6" stroke-linecap="round" />
+        <circle cx="88" cy="62" r="3.5" stroke="#cbd5e1" stroke-width="1.5" fill="none" />
+        <circle cx="94" cy="66" r="3.5" stroke="#cbd5e1" stroke-width="1.5" fill="none" />
+      `;
+    }
+    if (weaponKey === "student_kines") {
+      return `
+        <line x1="70" y1="75" x2="102" y2="43" stroke="#cbd5e1" stroke-width="5" stroke-linecap="round" />
+        <line x1="70" y1="75" x2="78" y2="67" stroke="#dc2626" stroke-width="5.5" stroke-linecap="round" />
+        <circle cx="102" cy="43" r="3" fill="#94a3b8" />
+      `;
+    }
+    if (weaponKey === "student_chef") {
+      return `
+        <line x1="70" y1="74" x2="88" y2="56" stroke="#0f172a" stroke-width="4.5" stroke-linecap="round" />
+        <ellipse cx="96" cy="48" rx="10" ry="10" fill="#1e293b" stroke="#0f172a" stroke-width="2" />
+        <rect x="74" y="60" width="10" height="7" rx="1" fill="#cbd5e1" stroke="#475569" stroke-width="0.8" />
+      `;
+    }
+    if (weaponKey === "student_archae") {
+      return `
+        <line x1="70" y1="75" x2="96" y2="49" stroke="#78350f" stroke-width="4" stroke-linecap="round" />
+        <path d="M 88 41 Q 96 49 104 57" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round" fill="none" />
+        <path d="M 96 49 L 98 47" stroke="#94a3b8" stroke-width="4" />
+      `;
+    }
+    if (weaponKey === "student_finearts") {
+      return `
+        <line x1="70" y1="74" x2="98" y2="46" stroke="#64748b" stroke-width="3.5" stroke-linecap="round" />
+        <rect x="94" y="39" width="12" height="9" rx="1.5" fill="#334155" stroke="#0f172a" stroke-width="1.2" />
+        <line x1="74" y1="68" x2="84" y2="58" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round" />
+      `;
+    }
+    if (weaponKey === "student_dent") {
+      return `
+        <line x1="70" y1="74" x2="94" y2="50" stroke="#cbd5e1" stroke-width="3.5" stroke-linecap="round" />
+        <path d="M 93 48 Q 97 42 101 46 M 93 52 Q 97 58 101 54" stroke="#e2e8f0" stroke-width="2" fill="none" stroke-linecap="round" />
+        <circle cx="94" cy="50" r="1.5" fill="#0d9488" />
+      `;
+    }
+    if (weaponKey === "student_agri") {
+      return `
+        <line x1="68" y1="76" x2="98" y2="46" stroke="#78350f" stroke-width="4.5" stroke-linecap="round" />
+        <path d="M 94 38 Q 106 46 94 54 L 98 46 Z" fill="#94a3b8" stroke="#475569" stroke-width="1.2" />
+      `;
+    }
+    if (weaponKey === "student_geo") {
+      return `<line x1="80" y1="62" x2="96" y2="40" stroke="#78350f" stroke-width="3" stroke-linecap="round" /><rect x="90" y="34" width="12" height="8" rx="2" fill="#9ca3af" transform="rotate(-35 96 38)" />`;
+    }
+    if (weaponKey === "student_chem") {
+      return `
+        <line x1="74" y1="72" x2="88" y2="54" stroke="#475569" stroke-width="3" stroke-linecap="round" />
+        <path d="M 86 52 L 94 40 L 98 40 L 98 46 L 104 54 A 7 7 0 1 1 86 52 Z" fill="rgba(16, 185, 129, 0.3)" stroke="#10b981" stroke-width="1.2" />
+        <circle cx="94" cy="52" r="3.5" fill="#34d399" opacity="0.8" />
+        <circle cx="96" cy="48" r="1.5" fill="#a7f3d0" />
+      `;
+    }
+
+    return `
+      <line x1="72" y1="73" x2="96" y2="54" stroke="${wandShaftColor}" stroke-width="3" stroke-linecap="round" />
+      <line x1="74" y1="71" x2="77" y2="69" stroke="#facc15" stroke-width="3.5" />
+      <circle class="char-wand-crystal" cx="96" cy="54" r="8" fill="url(#${wandGlowId})" opacity="0.8" />
+      <polygon points="96,48 100,54 96,60 92,54" fill="${wandTipColor}" />
+      <circle cx="96" cy="54" r="2.5" fill="#ffffff" />
+    `;
+  }
+
+  static updateCharacterWeapon(containerEl, weaponKey, options = {}) {
+    if (!containerEl) return;
+    const weaponGroup = containerEl.querySelector(".char-weapon-visual");
+    if (!weaponGroup) return;
+    const svg = GeometryFactory.getWeaponSvg(weaponKey, options);
+    weaponGroup.innerHTML = svg;
   }
 
   static renderStatusSvg(type, size = 24) {

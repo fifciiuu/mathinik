@@ -115,6 +115,9 @@ class CombatEngine {
       major: options.major || "CRAMMER",
       combatClass: "RANGED",
       get isMelee() {
+        if (this.combatClass === "HYBRID") {
+          return Boolean(this.weapons && this.currentWeapon === this.weapons[1]);
+        }
         return this.combatClass === "MELEE";
       },
       maxHp: 100,
@@ -242,15 +245,16 @@ class CombatEngine {
     this.major = majorKey || "CRAMMER";
     this.player.major = this.major;
     this.player.combatClass = "RANGED";
-    if (!Object.getOwnPropertyDescriptor(this.player, "isMelee")) {
-      Object.defineProperty(this.player, "isMelee", {
-        get() {
-          return this.combatClass === "MELEE";
-        },
-        configurable: true,
-        enumerable: true,
-      });
-    }
+    Object.defineProperty(this.player, "isMelee", {
+      get() {
+        if (this.combatClass === "HYBRID") {
+          return Boolean(this.weapons && this.currentWeapon === this.weapons[1]);
+        }
+        return this.combatClass === "MELEE";
+      },
+      configurable: true,
+      enumerable: true,
+    });
     if (majorKey === "CS") {
       this.player.maxHp = 95;
       this.player.hp = 95;
@@ -347,11 +351,107 @@ class CombatEngine {
       this.player.hp = 90;
       this.player.atk = 17;
       this.player.spd = 106;
+    } else if (majorKey === "BIOCHEM") {
+      this.player.maxHp = 105;
+      this.player.hp = 105;
+      this.player.atk = 16;
+      this.player.spd = 102;
+      this.player.def = 0;
+      this.player.res = 0;
+      this.player.pen = 0;
+      this.player.combatClass = "HYBRID";
+      this.player.weapons = ["biochem_titration_wand", "biochem_scalpel"];
+    } else if (majorKey === "DATA_SCI") {
+      this.player.maxHp = 95;
+      this.player.hp = 95;
+      this.player.atk = 17;
+      this.player.spd = 108;
+      this.player.def = 0;
+      this.player.res = 0;
+      this.player.pen = 0;
+      this.player.combatClass = "HYBRID";
+      this.player.weapons = ["datasci_terminal_deck", "datasci_tensor_fist"];
+    } else if (majorKey === "ROBOTICS") {
+      this.player.maxHp = 110;
+      this.player.hp = 110;
+      this.player.atk = 16;
+      this.player.spd = 96;
+      this.player.def = 5;
+      this.player.res = 0;
+      this.player.pen = 0;
+      this.player.combatClass = "HYBRID";
+      this.player.weapons = ["robotics_emp_projector", "robotics_hydraulic_claw"];
+    } else if (majorKey === "ASTRO") {
+      this.player.maxHp = 90;
+      this.player.hp = 90;
+      this.player.atk = 20;
+      this.player.spd = 108;
+      this.player.def = 0;
+      this.player.res = 5;
+      this.player.pen = 14;
+      this.player.combatClass = "HYBRID";
+      this.player.weapons = ["astro_interferometer_lens", "astro_cosmic_sextant"];
+    } else if (majorKey === "NEURO") {
+      this.player.maxHp = 95;
+      this.player.hp = 95;
+      this.player.atk = 19;
+      this.player.spd = 112;
+      this.player.def = 0;
+      this.player.res = 5;
+      this.player.pen = 12;
+      this.player.combatClass = "HYBRID";
+      this.player.weapons = ["neuro_eeg_transmitter", "neuro_synapse_probe"];
+    } else if (majorKey === "MATERIALS") {
+      this.player.maxHp = 120;
+      this.player.hp = 120;
+      this.player.atk = 18;
+      this.player.spd = 94;
+      this.player.def = 10;
+      this.player.res = 0;
+      this.player.pen = 12;
+      this.player.combatClass = "HYBRID";
+      this.player.weapons = ["materials_ballistic_accelerator", "materials_forge_maul"];
+    } else if (majorKey === "CYBER") {
+      this.player.maxHp = 95;
+      this.player.hp = 95;
+      this.player.atk = 17;
+      this.player.spd = 106;
+      this.player.def = 0;
+      this.player.res = 0;
+      this.player.pen = 5;
+      this.player.combatClass = "HYBRID";
+      this.player.weapons = ["cyber_payload_injector", "cyber_zero_day_shank"];
+    } else if (majorKey === "FORENSICS") {
+      this.player.maxHp = 105;
+      this.player.hp = 105;
+      this.player.atk = 17;
+      this.player.spd = 100;
+      this.player.def = 5;
+      this.player.res = 0;
+      this.player.pen = 5;
+      this.player.combatClass = "HYBRID";
+      this.player.weapons = ["forensics_spectroscopy_lamp", "forensics_autopsy_blade"];
+    } else if (majorKey === "QUANT") {
+      this.player.maxHp = 100;
+      this.player.hp = 100;
+      this.player.atk = 18;
+      this.player.spd = 104;
+      this.player.def = 0;
+      this.player.res = 0;
+      this.player.pen = 5;
+      this.player.combatClass = "HYBRID";
+      this.player.weapons = ["quant_algorithmic_ticker", "quant_bullion_cestus"];
     } else {
       this.player.maxHp = 100;
       this.player.hp = 100;
       this.player.atk = 15;
       this.player.spd = 100;
+    }
+
+    if (this.player.combatClass === "HYBRID" && this.player.weapons) {
+      this.player.weaponIndex = Math.random() < 0.5 ? 0 : 1;
+      this.player.currentWeapon = this.player.weapons[this.player.weaponIndex];
+      this.player.activeWeapon = this.player.currentWeapon;
     }
   }
 
@@ -485,6 +585,10 @@ class CombatEngine {
     if (this.hasPerk("rare_study_snack")) {
       this.healPlayer(15);
       this.log("Electrolyte Gummy Pack: Restored 15 HP at battle start.");
+    }
+    if (this.hasPerk("neutral_composite_exoskeleton")) {
+      this.player.shield = (this.player.shield || 0) + 15;
+      this.log("Composite Exoskeleton: Deployed +15 Shield at battle start.");
     }
 
     this.rollEnemyIntent();
@@ -802,12 +906,30 @@ class CombatEngine {
         `Kinetic Overdrive: Passive AoE acceleration cracked +${aoeComposure} posture damage!`,
       );
     }
+    if (
+      isCritOrFast &&
+      (this.hasPerk("thesis_mental_shortcut") ||
+        this.hasPerk("neutral_stagger_catalyst"))
+    ) {
+      totalDmg += comp.maxStackValue;
+      this.log("Posture Shatter: Crit crack chipped +1 full composure stack!");
+    }
+    if (evalResult.isFastSolve && this.hasPerk("neutral_diamond_tip_drill")) {
+      totalDmg += Math.round(comp.maxStackValue * 0.25);
+    }
 
     let remainingDmg = totalDmg;
     while (remainingDmg > 0 && comp.currentStackIndex > 0) {
       if (remainingDmg >= comp.currentStackValue) {
         remainingDmg -= comp.currentStackValue;
         comp.currentStackIndex -= 1;
+        if (this.hasPerk("thesis_chain_reaction")) {
+          this.remainingTurnSeconds = (this.remainingTurnSeconds || 0) + 3;
+          this.player.agi = (this.player.agi || 0) + 1;
+          this.log(
+            "Chain Reaction: Posture stack shattered! Refunded +3s and granted +1 Agi pip.",
+          );
+        }
         if (comp.currentStackIndex > 0) {
           comp.currentStackValue = comp.maxStackValue;
           this.log(
@@ -841,6 +963,38 @@ class CombatEngine {
     this.log(
       `STAGGER BREAK! ${this.enemy.name}'s posture was shattered! Pending actions cancelled and delayed by 1 turn.`,
     );
+
+    if (
+      this.hasPerk("thesis_singularity_bleed") &&
+      this.enemy &&
+      this.enemy.statuses
+    ) {
+      const dotTypes = ["BURN", "BLEED", "POISON"];
+      let totalDetonationDmg = 0;
+      const preservedStatuses = [];
+      for (const s of this.enemy.statuses) {
+        if (dotTypes.includes(s.type)) {
+          const tickVal = Number(s.value) || 0;
+          const dur = Number(s.duration) || 1;
+          totalDetonationDmg += tickVal * dur;
+        } else {
+          preservedStatuses.push(s);
+        }
+      }
+      if (totalDetonationDmg > 0) {
+        this.enemy.statuses = preservedStatuses;
+        this.applyDamageTo(
+          this.enemy,
+          totalDetonationDmg,
+          DAMAGE_TYPES.TRUE,
+          this.player,
+        );
+        this.log(
+          `Singularity Bleed: Detonated active DoTs for ${totalDetonationDmg} True Damage!`,
+        );
+        this.onDamageText(totalDetonationDmg, true, "enemy", DAMAGE_TYPES.TRUE);
+      }
+    }
 
     if (this.onStaggerBreak) {
       this.onStaggerBreak({
@@ -982,7 +1136,8 @@ class CombatEngine {
     }
 
     let baseDamage = this.player.atk;
-    const comboMultiplier = 1.0 + Math.min(10, this.player.combo - 1) * 0.1;
+    const comboCap = this.hasPerk("thesis_asymptotic_mastery") ? 15 : 10;
+    const comboMultiplier = 1.0 + Math.min(comboCap, this.player.combo - 1) * 0.1;
     const scoreMult =
       evalResult && evalResult.scoreMultiplier !== undefined
         ? evalResult.scoreMultiplier
@@ -1268,6 +1423,18 @@ class CombatEngine {
       this.log(
         "Babbage's Difference Engine: Clockwork calculation reinforced +3 Shield.",
       );
+    }
+
+    if (this.hasPerk("thesis_peer_review")) {
+      if (this.player.statuses && this.player.statuses.length > 0) {
+        const debuffIdx = this.player.statuses.findIndex((s) => !s.isBuff);
+        if (debuffIdx !== -1) {
+          const cleansed = this.player.statuses.splice(debuffIdx, 1)[0];
+          this.log(`Peer Review: Cleansed ${cleansed.type} debuff!`);
+        }
+      }
+      this.player.shield = (this.player.shield || 0) + 15;
+      this.log("Peer Review: Fortified +15 Shield!");
     }
 
     let isBlueprintCollapse = false;
@@ -1728,6 +1895,32 @@ class CombatEngine {
     }
 
     let playerDamageType = DAMAGE_TYPES.PHYSICAL;
+    if (this.player.combatClass === "HYBRID") {
+      if (this.player.major === "ASTRO" || this.player.major === "NEURO") {
+        playerDamageType = DAMAGE_TYPES.MAGIC;
+      } else if (this.player.major === "MATERIALS") {
+        playerDamageType = DAMAGE_TYPES.PHYSICAL;
+      } else if (this.player.major === "CYBER") {
+        playerDamageType = evalResult.isFastSolve
+          ? DAMAGE_TYPES.TRUE
+          : DAMAGE_TYPES.MAGIC;
+      } else if (
+        this.player.major === "FORENSICS" ||
+        this.player.major === "QUANT"
+      ) {
+        playerDamageType = evalResult.isFastSolve
+          ? DAMAGE_TYPES.TRUE
+          : DAMAGE_TYPES.PHYSICAL;
+      } else if (
+        this.player.major === "BIOCHEM" ||
+        this.player.major === "DATA_SCI" ||
+        this.player.major === "ROBOTICS"
+      ) {
+        playerDamageType = this.player.isMelee
+          ? DAMAGE_TYPES.PHYSICAL
+          : DAMAGE_TYPES.MAGIC;
+      }
+    }
     if (
       isBlueprintCollapse ||
       isDentFastSolve ||
@@ -1736,6 +1929,29 @@ class CombatEngine {
       )
     ) {
       playerDamageType = DAMAGE_TYPES.TRUE;
+    }
+    if (this.hasPerk("thesis_quantum_supremacy") && evalResult.isFastSolve) {
+      playerDamageType = DAMAGE_TYPES.TRUE;
+      finalDamage = Math.round(finalDamage * 1.25);
+      this.applyActionAdvance(this.player, 20);
+    }
+    if (
+      this.hasPerk("neutral_void_piercer") &&
+      this.enemy &&
+      ((this.enemy.def || 0) >= 25 || (this.enemy.res || 0) >= 25)
+    ) {
+      finalDamage = Math.round(finalDamage * 1.2);
+    }
+    if (
+      setBonuses.some((b) => b.bonus.type === "QUANT_SYNERGY") &&
+      evalResult.isFastSolve
+    ) {
+      finalDamage = Math.round(finalDamage * 1.3);
+      playerDamageType = DAMAGE_TYPES.TRUE;
+      this.applyActionAdvance(this.player, 25);
+      this.log(
+        "High-Frequency Arbitrage: Microsecond execution granted +30% True Damage and +25 AV advance!",
+      );
     }
 
     if (evalResult.isFastSolve) {
@@ -1787,6 +2003,9 @@ class CombatEngine {
       isLateSolve: isLateSolve,
       isMelee: !!this.player.isMelee,
       combatClass: this.player.combatClass || "RANGED",
+      currentWeapon: this.player.currentWeapon || null,
+      activeWeapon: this.player.currentWeapon || null,
+      weapons: this.player.weapons || null,
       intentType: "ATTACK",
       appliedStatuses:
         this.enemy && this.enemy.statuses
@@ -1870,6 +2089,103 @@ class CombatEngine {
         `Von Neumann's Replicating Core: Replicated ${bonusTrue} bonus true damage!`,
       );
       this.onDamageText(bonusTrue, true, "enemy", DAMAGE_TYPES.TRUE);
+    }
+
+    if (this.enemy && this.enemy.hp > 0) {
+      if (setBonuses.some((b) => b.bonus.type === "BIOCHEM_SYNERGY")) {
+        this.applyDamageTo(this.enemy, 20, DAMAGE_TYPES.MAGIC, this.player);
+        this.player.shield = (this.player.shield || 0) + 10;
+        this.log(
+          "Catalytic Overdrive: Weapon stance swap triggered enzymatic flash dealing 20 Magic Damage and granting +10 Shield!",
+        );
+        this.onDamageText(20, true, "enemy", DAMAGE_TYPES.MAGIC);
+      }
+      if (
+        setBonuses.some((b) => b.bonus.type === "DATA_SCI_SYNERGY") &&
+        this.player.totalSolvesCount > 0 &&
+        this.player.totalSolvesCount % 3 === 0
+      ) {
+        this.applyActionDelay(this.enemy, 30);
+        this.applyDamageTo(this.enemy, 25, DAMAGE_TYPES.MAGIC, this.player);
+        this.log(
+          "Global Convergence: 3rd solve reached! Delayed enemy +30 AV and dealt 25 bonus Magic Damage!",
+        );
+        this.onDamageText(25, true, "enemy", DAMAGE_TYPES.MAGIC);
+      }
+      if (setBonuses.some((b) => b.bonus.type === "ROBOTICS_SYNERGY")) {
+        if (this.player.isMelee) {
+          this.player.shield = (this.player.shield || 0) + 12;
+          this.log(
+            "Automated Assembly: Melee stance strike reinforced +12 Shield!",
+          );
+        } else {
+          this.applyStatus(this.enemy, {
+            type: "WEAK",
+            value: 0.2,
+            duration: 2,
+          });
+          this.log(
+            `Automated Assembly: Ranged EMP blast shredded 20% of ${this.enemy.name}'s attack power!`,
+          );
+        }
+      }
+      if (
+        evalResult.isFastSolve &&
+        setBonuses.some((b) => b.bonus.type === "ASTRO_SYNERGY")
+      ) {
+        this.applyStatus(this.enemy, {
+          type: "ARMOR_BREAK",
+          value: 15,
+          duration: 3,
+        });
+        this.applyDamageTo(this.enemy, 30, DAMAGE_TYPES.MAGIC, this.player);
+        this.log(
+          "Supernova Collapse: Critical strike shredded 15 RES and triggered 30 secondary Magic Damage!",
+        );
+        this.onDamageText(30, true, "enemy", DAMAGE_TYPES.MAGIC);
+      }
+      if (
+        evalResult.isFastSolve &&
+        setBonuses.some((b) => b.bonus.type === "CYBER_SYNERGY")
+      ) {
+        this.applyDamageTo(this.enemy, 35, DAMAGE_TYPES.TRUE, this.player);
+        this.applyActionDelay(this.enemy, 20);
+        this.log(
+          "Root Access Breached: Exploit solve dealt 35 True Damage and delayed target +20 AV!",
+        );
+        this.onDamageText(35, true, "enemy", DAMAGE_TYPES.TRUE);
+      }
+      if (
+        setBonuses.some((b) => b.bonus.type === "FORENSICS_SYNERGY") &&
+        ((this.enemy.statuses || []).some(
+          (s) =>
+            s.type === "BLEED" ||
+            s.type === "ARMOR_BREAK" ||
+            s.type === "STAGGER",
+        ) ||
+          this.enemy.isStaggered)
+      ) {
+        this.applyDamageTo(this.enemy, 30, DAMAGE_TYPES.TRUE, this.player);
+        this.applyStatus(this.enemy, {
+          type: "VULNERABLE",
+          value: 0.2,
+          duration: 2,
+        });
+        this.log(
+          "Incontrovertible Evidence: Pierced compromised enemy for 30 True Damage and inflicted Vulnerable (+20% damage taken)!",
+        );
+        this.onDamageText(30, true, "enemy", DAMAGE_TYPES.TRUE);
+      }
+    }
+
+    if (
+      this.player.combatClass === "HYBRID" &&
+      this.player.weapons &&
+      this.player.weapons.length === 2
+    ) {
+      this.player.weaponIndex = (this.player.weaponIndex + 1) % 2;
+      this.player.currentWeapon = this.player.weapons[this.player.weaponIndex];
+      this.player.activeWeapon = this.player.currentWeapon;
     }
 
     const baseInterval = this.calculateBaseAv(this.player.spd);
@@ -2935,6 +3251,9 @@ class CombatEngine {
 
     if (intent.type === "SIPHON_HP") {
       let dmg = intent.value || this.enemy.atk;
+      if (this.hasPerk("thesis_peer_review")) {
+        dmg = Math.round(dmg * 0.8);
+      }
       if (spell.isBlunder) dmg = Math.max(1, Math.round(dmg * 0.4));
       if (this.enemy.atkBuffNext) {
         dmg = Math.round(dmg * (1 + this.enemy.atkBuffNext));
@@ -2984,6 +3303,9 @@ class CombatEngine {
     }
 
     let baseValue = intent.value || this.enemy.atk;
+    if (this.hasPerk("thesis_peer_review")) {
+      baseValue = Math.round(baseValue * 0.8);
+    }
     let rawDamage = Math.max(1, Math.round(baseValue * spell.damageMod));
     if (this.enemy.atkBuffNext) {
       rawDamage = Math.round(rawDamage * (1 + this.enemy.atkBuffNext));
@@ -3190,6 +3512,13 @@ class CombatEngine {
       if (target.isStaggered || this.getStatus(target, "STAGGER")) {
         rawStat = 0;
       }
+      if (
+        resolvedAttacker === this.player &&
+        this.player.combo >= 10 &&
+        this.hasPerk("thesis_asymptotic_mastery")
+      ) {
+        rawStat = 0;
+      }
       const effectiveStat = Math.max(0, rawStat || 0);
       const stat_after_pen = effectiveStat * (K / (K + effectivePen));
       const denom = stat_after_pen + K;
@@ -3224,6 +3553,21 @@ class CombatEngine {
       }
       if (this.onShieldBreak) {
         this.onShieldBreak(target === this.player ? "player" : "enemy");
+      }
+      if (
+        target === this.player &&
+        this.getActiveSetBonuses().some(
+          (b) => b.bonus.type === "MATERIALS_SYNERGY",
+        )
+      ) {
+        this.applyStatus(this.player, {
+          type: "FORTIFY",
+          value: 20,
+          duration: 3,
+        });
+        this.log(
+          "Crystalline Work Hardening: Shield shatter forged +20 emergency DEF!",
+        );
       }
       if (target === this.enemy) {
         if (resolvedAttacker === this.player) {
@@ -3322,11 +3666,16 @@ class CombatEngine {
         !this.player.adrenalinePenUsed
       ) {
         this.player.adrenalinePenUsed = true;
-        this.player.hp = 1;
+        const reviveHp = this.hasPerk("legendary_epinephrine_surge")
+          ? Math.max(1, Math.round(this.player.maxHp * 0.4))
+          : 1;
+        this.player.hp = reviveHp;
         this.player.shield += 40;
         this.applyActionAdvance(this.player, 100);
         this.log(
-          "Epinephrine Auto-Injector: Lethal blow prevented! Survived at 1 HP with 40 Shield and immediate turn!",
+          this.hasPerk("legendary_epinephrine_surge")
+            ? `Epinephrine Surge: Lethal blow prevented! Survived at ${reviveHp} HP with 40 Shield and immediate turn!`
+            : "Epinephrine Auto-Injector: Lethal blow prevented! Survived at 1 HP with 40 Shield and immediate turn!",
         );
         this.onDamageText("REVIVED!", true, "player");
       }
@@ -3762,19 +4111,35 @@ class CombatEngine {
         this.player.hp += perk.value;
       }
       if (perk.stat === "spd") this.player.spd += perk.value;
+      if (perk.stat === "def") this.player.def = (this.player.def || 0) + perk.value;
+      if (perk.stat === "res") this.player.res = (this.player.res || 0) + perk.value;
+      if (perk.stat === "pen") this.player.pen = (this.player.pen || 0) + perk.value;
     }
 
     if (perk.type === "FLAT_STAT_DUAL") {
-      if (perk.stat1 === "spd") this.player.spd += perk.val1;
-      if (perk.stat1 === "maxHp") {
-        this.player.maxHp += perk.val1;
-        this.player.hp += perk.val1;
-      }
-      if (perk.stat2 === "maxHp") {
-        this.player.maxHp += perk.val2;
-        this.player.hp += perk.val2;
-      }
-      if (perk.stat2 === "atk") this.player.atk += perk.val2;
+      const applyStat = (stat, val) => {
+        if (stat === "spd") this.player.spd += val;
+        else if (stat === "maxHp") {
+          this.player.maxHp += val;
+          this.player.hp += val;
+        } else if (stat === "atk") this.player.atk += val;
+        else if (stat === "def") this.player.def = (this.player.def || 0) + val;
+        else if (stat === "res") this.player.res = (this.player.res || 0) + val;
+        else if (stat === "pen") this.player.pen = (this.player.pen || 0) + val;
+      };
+      if (perk.stat1 && perk.val1) applyStat(perk.stat1, perk.val1);
+      if (perk.stat2 && perk.val2) applyStat(perk.stat2, perk.val2);
+    }
+
+    if (perkId === "neutral_composite_exoskeleton") {
+      this.player.def = (this.player.def || 0) + 18;
+      this.player.res = (this.player.res || 0) + 18;
+    }
+    if (perkId === "neutral_diamond_tip_drill") {
+      this.player.pen = (this.player.pen || 0) + 10;
+    }
+    if (perkId === "neutral_void_piercer") {
+      this.player.pen = (this.player.pen || 0) + 18;
     }
 
     if (perk.type === "DODGE_BOOST" && perk.spdVal) {

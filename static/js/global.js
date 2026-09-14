@@ -179,7 +179,6 @@ document.addEventListener("DOMContentLoaded", () => {
     turnTimerBar: document.getElementById("turnTimerBar"),
     problemPromptBox: document.getElementById("problemPromptBox"),
     problemDisplay: document.getElementById("problemDisplay"),
-    answerRevealBanner: document.getElementById("answerRevealBanner"),
     problemHint: document.getElementById("problemHint"),
     playerRelicsShelf: document.getElementById("playerRelicsShelf"),
     pausePlayerRelicsList: document.getElementById("pausePlayerRelicsList"),
@@ -266,6 +265,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let lastEvadeIndex = 0;
   let lastPlayerAttackStyle = null;
   let bossEncounterTimer = null;
+  const lastKnownDurations = { player: {}, enemy: {} };
 
   combatEngine.initPlayerMajor(config.major);
   initPlayerAvatar();
@@ -299,8 +299,27 @@ document.addEventListener("DOMContentLoaded", () => {
     else if (config.major === "AGRI") heroKey = "student_agri";
     else if (config.major === "GEO") heroKey = "student_geo";
     else if (config.major === "CHEM") heroKey = "student_chem";
+    else if (config.major === "BIOCHEM") heroKey = "student_biochem";
+    else if (config.major === "DATA_SCI") heroKey = "student_datasci";
+    else if (config.major === "ROBOTICS") heroKey = "student_robotics";
+    else if (config.major === "ASTRO") heroKey = "student_astro";
+    else if (config.major === "NEURO") heroKey = "student_neuro";
+    else if (config.major === "MATERIALS") heroKey = "student_materials";
+    else if (config.major === "CYBER") heroKey = "student_cyber";
+    else if (config.major === "FORENSICS") heroKey = "student_forensics";
+    else if (config.major === "QUANT") heroKey = "student_quant";
 
     dom.playerAvatarSlot.innerHTML = assetResolver.render("hero", heroKey, 72);
+    if (
+      combatEngine.player &&
+      combatEngine.player.currentWeapon &&
+      typeof GeometryFactory !== "undefined"
+    ) {
+      GeometryFactory.updateCharacterWeapon(
+        dom.playerAvatarSlot,
+        combatEngine.player.currentWeapon,
+      );
+    }
     dom.playerAvatarSlot.classList.remove("major-melee", "major-ranged");
     dom.playerAvatarSlot.classList.add(
       combatEngine.player && combatEngine.player.isMelee
@@ -965,27 +984,91 @@ document.addEventListener("DOMContentLoaded", () => {
     }, 460);
   }
 
+  let playerBubbleDismissTimer = null;
+  function clearPlayerBubble() {
+    if (playerBubbleDismissTimer) {
+      clearTimeout(playerBubbleDismissTimer);
+      playerBubbleDismissTimer = null;
+    }
+    if (dom.playerBubble) {
+      dom.playerBubble.classList.remove("visible");
+      dom.playerBubble.classList.add("hidden");
+      dom.playerBubble.textContent = "";
+    }
+  }
+
+  function shoutPlayerBubble(text, durationMs = 1800) {
+    if (!dom.playerBubble) return;
+    if (playerBubbleDismissTimer) {
+      clearTimeout(playerBubbleDismissTimer);
+      playerBubbleDismissTimer = null;
+    }
+    dom.playerBubble.classList.remove("hidden");
+    dom.playerBubble.classList.add("visible");
+    dom.playerBubble.textContent = text;
+    if (durationMs > 0) {
+      playerBubbleDismissTimer = setTimeout(() => {
+        clearPlayerBubble();
+      }, durationMs);
+    }
+  }
+
+  let castButtonFlashTimer = null;
+  function flashCastButton(label, toneClass, durationMs = 700) {
+    if (!dom.btnSubmit) return;
+    if (castButtonFlashTimer) {
+      clearTimeout(castButtonFlashTimer);
+      castButtonFlashTimer = null;
+    }
+    const defaultText = "CAST";
+    dom.btnSubmit.classList.remove(
+      "cast-crit",
+      "cast-hit",
+      "cast-dud",
+      "cast-fizzle",
+      "cast-backfire",
+    );
+    dom.btnSubmit.classList.add(toneClass);
+    dom.btnSubmit.textContent = label;
+
+    castButtonFlashTimer = setTimeout(() => {
+      if (dom.btnSubmit) {
+        dom.btnSubmit.classList.remove(
+          "cast-crit",
+          "cast-hit",
+          "cast-dud",
+          "cast-fizzle",
+          "cast-backfire",
+        );
+        dom.btnSubmit.textContent = defaultText;
+      }
+      castButtonFlashTimer = null;
+    }, durationMs);
+  }
+
   function formatProblemEquationPrefix(problem) {
     if (!problem) return "";
-    let html = problem.displayHtml || problem.prompt || "";
-    const cleanPrompt = (problem.prompt || "").trim();
+    let expr = problem.displayHtml || problem.prompt || "";
+    expr = expr.replace(/\s*=\s*$/, "").trim();
+
     if (
-      cleanPrompt.includes("Solve for") ||
-      cleanPrompt.includes("Convert") ||
-      cleanPrompt.includes("Complement") ||
-      cleanPrompt.includes("Signed") ||
-      cleanPrompt.endsWith("=")
+      combatEngine &&
+      typeof combatEngine.hasPerk === "function" &&
+      combatEngine.hasPerk("thesis_mental_shortcut")
     ) {
-      return html;
+      if (expr.includes("^")) {
+        expr = expr.replace(/\^/, '<span class="highest-precedence-gold">^</span>');
+      } else if (/[*/%]/.test(expr)) {
+        expr = expr.replace(/([*/%])/, '<span class="highest-precedence-gold">$1</span>');
+      } else if (/[+-]/.test(expr)) {
+        expr = expr.replace(/([+-])/, '<span class="highest-precedence-gold">$1</span>');
+      }
     }
-    return `${html} <span class="math-op">=</span>`;
+    return expr;
   }
 
   function handleProblemReady(payload) {
-    if (dom.answerRevealBanner) {
-      dom.answerRevealBanner.classList.add("hidden");
-      dom.answerRevealBanner.innerHTML = "";
-    }
+    clearPlayerBubble();
     const text = payload.problem.prompt;
     const duration = payload.typewriterMs ?? 700;
     if (typewriterTimer) {
@@ -1311,24 +1394,6 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       }, 900);
     }
-    if (dom.answerRevealBanner) {
-      const isDud = data.isTimeout;
-      const badgeText = "[ CHEAT SHEET AUTO-SOLVE ]";
-      const badgeCls = isDud ? "badge-dud" : "badge-cheat";
-      dom.answerRevealBanner.className = `answer-reveal-banner ${isDud ? "reveal-dud" : "reveal-correct"}`;
-      dom.answerRevealBanner.innerHTML = `
-        <span class="reveal-badge ${badgeCls}">${badgeText}</span>
-        <span class="reveal-label">Answer:</span>
-        <span class="reveal-val">${escapeHtml(String(data.correctAnswer))}</span>
-      `;
-      dom.answerRevealBanner.classList.remove("hidden");
-      setTimeout(() => {
-        if (dom.answerRevealBanner) {
-          dom.answerRevealBanner.classList.add("hidden");
-          dom.answerRevealBanner.innerHTML = "";
-        }
-      }, 1200);
-    }
     if (sfx) {
       sfx.playCorrect(
         combatEngine && combatEngine.player ? combatEngine.player.combo : 1,
@@ -1385,21 +1450,7 @@ document.addEventListener("DOMContentLoaded", () => {
       dom.answerInput.value = "";
       dom.answerInput.classList.add("input-shake");
       if (sfx) sfx.playFizzle();
-      if (dom.answerRevealBanner) {
-        dom.answerRevealBanner.className =
-          "answer-reveal-banner reveal-invalid";
-        dom.answerRevealBanner.innerHTML = `<span class="reveal-badge badge-invalid">[ INVALID ANSWER ]</span>`;
-        dom.answerRevealBanner.classList.remove("hidden");
-        setTimeout(() => {
-          if (
-            dom.answerRevealBanner &&
-            dom.answerRevealBanner.classList.contains("reveal-invalid")
-          ) {
-            dom.answerRevealBanner.classList.add("hidden");
-            dom.answerRevealBanner.innerHTML = "";
-          }
-        }, 900);
-      }
+      flashCastButton("FIZZLE", "cast-fizzle", 700);
       setTimeout(() => {
         if (dom.answerInput) {
           dom.answerInput.classList.remove("input-shake");
@@ -1425,11 +1476,7 @@ document.addEventListener("DOMContentLoaded", () => {
         chant = `(${p}) = ${val}!`;
       }
     }
-    if (dom.playerBubble) {
-      dom.playerBubble.classList.remove("hidden");
-      dom.playerBubble.classList.add("visible");
-      dom.playerBubble.textContent = chant;
-    }
+    shoutPlayerBubble(chant, 1800);
 
     const evalResult = combatEngine.submitAnswer(val);
     if (evalResult) {
@@ -1441,27 +1488,12 @@ document.addEventListener("DOMContentLoaded", () => {
           triggerScreenAura(
             evalResult.isFastSolve ? "glow-gold" : "glow-green",
           );
-          if (dom.answerRevealBanner) {
-            if (evalResult.isDud) {
-              dom.answerRevealBanner.className =
-                "answer-reveal-banner reveal-dud";
-              dom.answerRevealBanner.innerHTML = `<span class="reveal-badge badge-dud">[ DUD ]</span>`;
-            } else {
-              dom.answerRevealBanner.className =
-                "answer-reveal-banner reveal-correct";
-              dom.answerRevealBanner.innerHTML = `<span class="reveal-badge badge-correct">[ CORRECT! ]</span>`;
-            }
-            dom.answerRevealBanner.classList.remove("hidden");
-            setTimeout(() => {
-              if (
-                dom.answerRevealBanner &&
-                (dom.answerRevealBanner.classList.contains("reveal-correct") ||
-                  dom.answerRevealBanner.classList.contains("reveal-dud"))
-              ) {
-                dom.answerRevealBanner.classList.add("hidden");
-                dom.answerRevealBanner.innerHTML = "";
-              }
-            }, 800);
+          if (evalResult.isDud) {
+            flashCastButton("DUD", "cast-dud", 700);
+          } else if (evalResult.isFastSolve) {
+            flashCastButton("CRIT!", "cast-crit", 700);
+          } else {
+            flashCastButton("HIT!", "cast-hit", 700);
           }
           setTimeout(() => {
             dom.answerInput.classList.remove("input-correct", "input-crit");
@@ -1573,6 +1605,24 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     lastPlayerAttackStyle = currentAttackStyle;
 
+    if (
+      spellData.currentWeapon &&
+      dom.playerAvatarSlot &&
+      typeof GeometryFactory !== "undefined"
+    ) {
+      GeometryFactory.updateCharacterWeapon(
+        dom.playerAvatarSlot,
+        spellData.currentWeapon,
+      );
+    }
+
+    if (dom.playerAvatarSlot) {
+      dom.playerAvatarSlot.classList.remove("major-melee", "major-ranged");
+      dom.playerAvatarSlot.classList.add(
+        isMelee ? "major-melee" : "major-ranged",
+      );
+    }
+
     if (spellData.isCrit && spellData.isSpike && dom.spikeImpactFlash) {
       dom.spikeImpactFlash.classList.add("active");
       setTimeout(() => {
@@ -1646,33 +1696,48 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
 
-    if (dom.playerBubble) {
-      dom.playerBubble.classList.remove("hidden");
-      dom.playerBubble.classList.add("visible");
-      if (spellData.incantation) {
-        dom.playerBubble.textContent = spellData.incantation;
-      } else if (
-        !dom.playerBubble.textContent ||
-        dom.playerBubble.textContent === "..." ||
-        dom.playerBubble.textContent === "Waiting for problem..."
-      ) {
-        let shout = spellData.major === "CHEM" ? "Formula!" : "Cast!";
-        if (spellData.isLateSolve) {
-          shout = "Chipped!";
-        } else if (isMelee) {
-          if (spellData.major === "CRIM") shout = "Detained!";
-          else if (spellData.major === "KINES") shout = "Batter up!";
-          else if (spellData.major === "CHEF") shout = "Order up!";
-          else if (spellData.major === "ARCHAE") shout = "Excavated!";
-          else if (spellData.major === "FINE_ARTS") shout = "Sculpted!";
-          else if (spellData.major === "DENT") shout = "Open wide!";
-          else if (spellData.major === "AGRI") shout = "Harvested!";
-          else if (spellData.major === "GEO") shout = "Bedrock!";
-          else if (spellData.major === "CHEM") shout = "Formula!";
-          else shout = "Smash!";
-        }
-        dom.playerBubble.textContent = shout;
+    if (spellData.incantation) {
+      shoutPlayerBubble(spellData.incantation, 1800);
+    } else if (
+      !dom.playerBubble ||
+      !dom.playerBubble.textContent ||
+      dom.playerBubble.textContent === "..." ||
+      dom.playerBubble.textContent === "Waiting for problem..."
+    ) {
+      let shout = spellData.major === "CHEM" ? "Formula!" : "Cast!";
+      if (spellData.isLateSolve) {
+        shout = "Chipped!";
+      } else if (spellData.major === "BIOCHEM") {
+        shout = isMelee ? "Titrated!" : "Catalyst!";
+      } else if (spellData.major === "DATA_SCI") {
+        shout = isMelee ? "Matrix strike!" : "Converged!";
+      } else if (spellData.major === "ROBOTICS") {
+        shout = isMelee ? "Hydraulic crush!" : "EMP shock!";
+      } else if (spellData.major === "ASTRO") {
+        shout = "Supernova!";
+      } else if (spellData.major === "NEURO") {
+        shout = "Synapse fire!";
+      } else if (spellData.major === "MATERIALS") {
+        shout = "Hardened!";
+      } else if (spellData.major === "CYBER") {
+        shout = "Root access!";
+      } else if (spellData.major === "FORENSICS") {
+        shout = "Evidence logged!";
+      } else if (spellData.major === "QUANT") {
+        shout = "Arbitraged!";
+      } else if (isMelee) {
+        if (spellData.major === "CRIM") shout = "Detained!";
+        else if (spellData.major === "KINES") shout = "Batter up!";
+        else if (spellData.major === "CHEF") shout = "Order up!";
+        else if (spellData.major === "ARCHAE") shout = "Excavated!";
+        else if (spellData.major === "FINE_ARTS") shout = "Sculpted!";
+        else if (spellData.major === "DENT") shout = "Open wide!";
+        else if (spellData.major === "AGRI") shout = "Harvested!";
+        else if (spellData.major === "GEO") shout = "Bedrock!";
+        else if (spellData.major === "CHEM") shout = "Formula!";
+        else shout = "Smash!";
       }
+      shoutPlayerBubble(shout, 1800);
     }
 
     const triggerImpactEffects = (isMeleeImpact = false) => {
@@ -1942,10 +2007,12 @@ document.addEventListener("DOMContentLoaded", () => {
       if (sfx && typeof sfx.playBackfire === "function") {
         sfx.playBackfire();
       }
+      flashCastButton("BACKFIRE!", "cast-backfire", 700);
     } else {
       if (sfx && typeof sfx.playFizzle === "function") {
         sfx.playFizzle();
       }
+      flashCastButton("FIZZLE", "cast-fizzle", 700);
     }
 
     if (
@@ -1954,35 +2021,20 @@ document.addEventListener("DOMContentLoaded", () => {
       data.correctAnswer !== undefined
     ) {
       const isTimeout = data.reason === "TIMEOUT";
-      if (dom.answerRevealBanner) {
-        dom.answerRevealBanner.className = isTimeout
-          ? "answer-reveal-banner reveal-timeout"
-          : "answer-reveal-banner reveal-wrong";
-        const badgeCls = isTimeout ? "badge-timeout" : "badge-wrong";
-        const badgeText = isTimeout ? "[ TIME'S UP ]" : "[ INCORRECT ]";
-        dom.answerRevealBanner.innerHTML = `
-          <span class="reveal-badge ${badgeCls}">${badgeText}</span>
-          <span class="reveal-label">Correct Answer:</span>
-          <span class="reveal-val">${escapeHtml(String(data.correctAnswer))}</span>
-        `;
-        dom.answerRevealBanner.classList.remove("hidden");
-      }
-      if (dom.playerBubble) {
-        dom.playerBubble.classList.remove("hidden");
-        dom.playerBubble.classList.add("visible");
-        dom.playerBubble.textContent = isTimeout
+      shoutPlayerBubble(
+        isTimeout
           ? `Out of time! The answer was ${data.correctAnswer}!`
-          : `Miscalculated! The answer was ${data.correctAnswer}!`;
-      }
-    } else if (dom.playerBubble) {
-      dom.playerBubble.classList.remove("hidden");
-      dom.playerBubble.classList.add("visible");
-      dom.playerBubble.textContent =
+          : `Miscalculated! The answer was ${data.correctAnswer}!`,
+        1800,
+      );
+    } else {
+      const shoutText =
         data && data.reason === "TIMEOUT"
           ? "Too slow! Wand backfired!"
           : isCatastrophic
             ? "Panic misfire! *cough*"
             : "Miscalculated! *cough*";
+      shoutPlayerBubble(shoutText, 1800);
     }
 
     const isMelee = combatEngine.player && combatEngine.player.isMelee;
@@ -3961,8 +4013,6 @@ document.addEventListener("DOMContentLoaded", () => {
     if (aura) triggerScreenAura(aura);
   }
 
-  const lastKnownDurations = { player: {}, enemy: {} };
-
   function renderEntityStatuses(statuses, target) {
     const isEnemy = target === "enemy";
     const containerEl = isEnemy
@@ -4313,9 +4363,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  let draftShuffleClickHandler = null;
   let draftConfirmClickHandler = null;
-  let currentDraftCallback = null;
 
   function handleDraftPrompt(
     initialDraftChoices,

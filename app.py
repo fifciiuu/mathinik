@@ -7,6 +7,14 @@ app.secret_key = 'mathinik_secret_dev_key_roguelike'
 
 db_helper.init_db()
 
+VALID_MAJORS = [
+    'CRAMMER', 'CS', 'ENG', 'ACCT', 'PHYS', 'MED',
+    'ARCH', 'PHIL', 'CIVIL', 'CRIM', 'KINES', 'CHEF',
+    'ARCHAE', 'FINE_ARTS', 'DENT', 'AGRI', 'GEO', 'CHEM',
+    'BIOCHEM', 'DATA_SCI', 'ROBOTICS', 'ASTRO', 'NEURO',
+    'MATERIALS', 'CYBER', 'FORENSICS', 'QUANT'
+]
+
 @app.before_request
 def ensure_session_identity():
     if 'player_id' not in session:
@@ -22,7 +30,7 @@ def home():
 def battle():
     major = request.args.get('major', 'CRAMMER').upper()
     realm = request.args.get('realm', 'OVERWORLD').upper()
-    valid_majors = ['CRAMMER', 'CS', 'ENG', 'ACCT', 'PHYS', 'MED', 'ARCH', 'PHIL', 'CIVIL', 'CRIM', 'KINES', 'CHEF', 'ARCHAE', 'FINE_ARTS', 'DENT', 'AGRI', 'GEO', 'CHEM']
+    valid_majors = VALID_MAJORS
     valid_realms = ['OVERWORLD', 'NETHERCORE']
 
     if major not in valid_majors:
@@ -105,7 +113,7 @@ def update_profile():
     data = request.get_json() or {}
     name = data.get('name')
     major = data.get('major')
-    valid_majors = ['CRAMMER', 'CS', 'ENG', 'ACCT', 'PHYS', 'MED', 'ARCH', 'PHIL', 'CIVIL', 'CRIM', 'KINES', 'CHEF', 'ARCHAE', 'FINE_ARTS', 'DENT', 'AGRI', 'GEO', 'CHEM']
+    valid_majors = VALID_MAJORS
     if major and str(major).upper() in valid_majors:
         major = str(major).upper()
     else:

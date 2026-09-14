@@ -67,8 +67,9 @@ const battleCss = fs
 assert(battleCss.includes("height: 34px;"), "battle.css compacts boss bar to height: 34px");
 assert(battleCss.includes("top: 6px;"), "battle.css pins boss bar at top: 6px");
 assert(
-  battleCss.includes("top: clamp(54px, 12vh, 80px);"),
-  "battle.css anchors speech-bubble to top: clamp(54px, 12vh, 80px)",
+  battleCss.includes("bottom: calc(100% + 12px);") ||
+    battleCss.includes("top: clamp(54px, 12vh, 80px);"),
+  "battle.css anchors speech-bubble",
 );
 assert(
   battleCss.includes("transform: translateX(-50%) translateY(8px) scale(0.92);"),
