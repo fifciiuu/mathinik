@@ -5,6 +5,7 @@ files = [
     "static/js/render/geometry_factory.js",
     "static/js/audio/sfx_synth.js",
     "static/js/data/enemy_dialogue_catalog.js",
+    "static/js/data/enemies_catalog.js",
     "templates/battle.html",
     "static/css/global.css",
     "static/css/battle.css",

@@ -29,6 +29,9 @@ class CombatEngine {
       atk: 15,
       agi: 0,
       spd: 100,
+      def: 0,
+      res: 0,
+      pen: 0,
       shield: 0,
       currentAv: 0,
       combo: 0,
@@ -296,6 +299,11 @@ class CombatEngine {
       hp: template.hp,
       atk: template.atk,
       spd: template.spd,
+      def: template.def || 0,
+      res: template.res || 0,
+      pen: template.pen || 0,
+      combatClass: template.combatClass || "RANGED",
+      attackStyle: template.attackStyle || template.combatClass || "RANGED",
       shield: 0,
       currentAv: 0,
       assetKey: template.assetKey,
@@ -1016,7 +1024,7 @@ class CombatEngine {
       }
 
       this.player.fastSolvesCount += 1;
-      this.player.agi = Math.min(5, this.player.agi + 1);
+      this.player.agi = Math.min(10, (this.player.agi || 0) + 1);
 
       let advancePct = evalResult.actionAdvancePercent || 0;
       if (this.player.major === "PHYS") {
@@ -1453,42 +1461,11 @@ class CombatEngine {
       );
     }
 
-    const totalLifestealRate =
-      typeof PerkDraftingManager !== "undefined"
-        ? PerkDraftingManager.calculateTotalLifesteal(this.player.ownedPerks)
-        : 0;
-    const effectiveLifesteal = Math.min(1.0, totalLifestealRate);
-    if (effectiveLifesteal > 0 && finalDamage > 0) {
-      const rawHeal = Math.min(
-        25,
-        Math.max(1, Math.round(finalDamage * effectiveLifesteal)),
-      );
-      const missingHp = this.player.maxHp - this.player.hp;
-      this.healPlayer(rawHeal);
-      this.log(
-        `Drain: Restored ${rawHeal} HP (${Math.round(effectiveLifesteal * 100)}% lifesteal).`,
-      );
-      if (
-        rawHeal > missingHp &&
-        setBonuses.some((b) => b.bonus.type === "HEMATOLOGIST_SYNERGY")
-      ) {
-        const excessHeal = rawHeal - missingHp;
-        const addedShield = Math.min(30 - this.player.shield, excessHeal);
-        if (addedShield > 0) {
-          this.player.shield += addedShield;
-          this.log(
-            `Complete Hemodialysis: Converted ${addedShield} overheal into Shield.`,
-          );
-        }
-      }
-    }
-
     this.onPlayerAttackCast({
       equation: `${this.currentProblem.prompt} = ${this.currentProblem.correctAnswer}`,
       isCrit: evalResult.isFastSolve,
       damage: finalDamage,
       damageType: playerDamageType,
-      major: this.major,
       isLateSolve: isLateSolve,
       isMelee: !!this.player.isMelee,
       combatClass: this.player.combatClass || "RANGED",
@@ -1503,7 +1480,12 @@ class CombatEngine {
     });
 
     if (playerDamageType === DAMAGE_TYPES.TRUE) {
-      this.applyDamageTo(this.enemy, finalDamage, DAMAGE_TYPES.TRUE);
+      this.applyDamageTo(
+        this.enemy,
+        finalDamage,
+        DAMAGE_TYPES.TRUE,
+        this.player,
+      );
       if (isBlueprintCollapse) {
         this.log(
           `Blueprint Collapse: Pierced through shield dealing ${finalDamage} direct true damage!`,
@@ -1517,7 +1499,7 @@ class CombatEngine {
         (b) => b.bonus.type === "ARCH_SYNERGY",
       );
       if (archSynergy) {
-        this.applyDamageTo(this.enemy, 20, DAMAGE_TYPES.TRUE);
+        this.applyDamageTo(this.enemy, 20, DAMAGE_TYPES.TRUE, this.player);
         this.log(
           "Golden Section: Harmonic shockwave dealt 20 secondary true damage!",
         );
@@ -1538,7 +1520,12 @@ class CombatEngine {
           "Reinforced Girders: Heavy hammer smash shattered 100% of enemy shield!",
         );
       }
-      this.applyDamageTo(this.enemy, finalDamage, playerDamageType);
+      this.applyDamageTo(
+        this.enemy,
+        finalDamage,
+        playerDamageType,
+        this.player,
+      );
     }
 
     const baseInterval = this.calculateBaseAv(this.player.spd);
@@ -2428,9 +2415,11 @@ class CombatEngine {
       (intent.type === "ATTACK" || intent.type === "ATTACK_POISON") &&
       !isBackfire;
 
-    let dodgeRate = this.player.agi * 0.06;
+    const agi = Math.max(0, this.player.agi || 0);
+    const pipDodge = agi <= 5 ? agi * 0.04 : 0.2 + (agi - 5) * 0.02;
+    let perkDodge = 0;
     if (this.hasPerk("rare_anti_glare_screen")) {
-      dodgeRate += 0.08;
+      perkDodge += 0.08;
     }
     const setBonusesForDodge = this.getActiveSetBonuses();
     setBonusesForDodge.forEach((b) => {
@@ -2438,10 +2427,11 @@ class CombatEngine {
         b.bonus.type === "CRAMMER_SYNERGY" &&
         this.player.hp / this.player.maxHp <= 0.5
       ) {
-        dodgeRate += b.bonus.dodgeBoost || 0.15;
+        perkDodge += b.bonus.dodgeBoost || 0.15;
       }
     });
-    dodgeRate = Math.min(0.55, dodgeRate);
+    let buffDodge = 0;
+    const dodgeRate = Math.min(0.55, pipDodge + perkDodge + buffDodge);
     const isDodged = isFallThroughDodgeable && Math.random() < dodgeRate;
 
     this.onEnemySpellCast({
@@ -2643,7 +2633,7 @@ class CombatEngine {
       );
     }
 
-    let enemyImpactDelay = 820;
+    let enemyImpactDelay = 740;
     const isMeleeIntent =
       intent.attackStyle === "MELEE" ||
       (intent.label &&
@@ -2656,7 +2646,7 @@ class CombatEngine {
     if (isMeleeIntent) {
       enemyImpactDelay = spell.isBlunder ? 850 : 740;
     } else {
-      enemyImpactDelay = spell.isBlunder ? 950 : 820;
+      enemyImpactDelay = spell.isBlunder ? 850 : 740;
     }
     const pacingVal = this.animationPacing || "normal";
     if (pacingVal === "reduced") {
@@ -2683,58 +2673,100 @@ class CombatEngine {
       enemyImpactDelay,
     );
 
-    this.applyDamageTo(
-      this.player,
-      rawDamage,
-      intent.damageType || DAMAGE_TYPES.PHYSICAL,
-    );
-
-    if (intent.debuff === "SLOW") {
-      this.applyActionDelay(this.player, intent.debuffVal || 20);
-      this.log(
-        `Strict grading delayed player action by ${intent.debuffVal || 20} AV.`,
+    const resolveEnemyDamage = () => {
+      this.applyDamageTo(
+        this.player,
+        rawDamage,
+        intent.damageType || DAMAGE_TYPES.PHYSICAL,
+        this.enemy,
       );
-    }
-    if (intent.type === "ATTACK_POISON") {
-      this.applyStatus(this.player, {
-        type: "POISON",
-        value: intent.debuffVal || 8,
-        duration: intent.duration || 2,
-      });
+
+      if (intent.debuff === "SLOW") {
+        this.applyActionDelay(this.player, intent.debuffVal || 20);
+        this.log(
+          `Strict grading delayed player action by ${intent.debuffVal || 20} AV.`,
+        );
+      }
+      if (intent.type === "ATTACK_POISON") {
+        this.applyStatus(this.player, {
+          type: "POISON",
+          value: intent.debuffVal || 8,
+          duration: intent.duration || 2,
+        });
+      }
+      this.notifyState();
+    };
+
+    if (enemyImpactDelay === 0) {
+      resolveEnemyDamage();
+    } else {
+      setTimeout(resolveEnemyDamage, enemyImpactDelay);
     }
   }
 
-  applyDamageTo(target, amount, damageType = DAMAGE_TYPES.PHYSICAL) {
-    if (
-      damageType !== DAMAGE_TYPES.TRUE &&
-      target === this.player &&
-      this.player.major === "FINE_ARTS" &&
-      this.player.shield > 0
-    ) {
-      amount = Math.max(1, amount - 4);
-    }
-    if (
-      damageType !== DAMAGE_TYPES.TRUE &&
-      target === this.player &&
-      this.player.reinforcedConcreteBuff
-    ) {
-      this.player.reinforcedConcreteBuff = false;
-      const convertedShield = Math.round(amount * 0.5);
-      this.player.shield = (this.player.shield || 0) + convertedShield;
-      this.log(
-        `Reinforced Concrete: Converted 50% incoming damage (${convertedShield}) into temporary Shield!`,
+  applyDamageTo(
+    target,
+    amount,
+    damageType = DAMAGE_TYPES.PHYSICAL,
+    attacker = null,
+  ) {
+    if (!target) return 0;
+    const resolvedAttacker =
+      attacker || (target === this.player ? this.enemy : this.player) || {};
+
+    let mitigatedDamage = amount;
+
+    if (damageType !== DAMAGE_TYPES.TRUE) {
+      if (
+        target === this.player &&
+        this.player.major === "FINE_ARTS" &&
+        this.player.shield > 0
+      ) {
+        mitigatedDamage = Math.max(1, mitigatedDamage - 4);
+      }
+      if (target === this.player && this.player.reinforcedConcreteBuff) {
+        this.player.reinforcedConcreteBuff = false;
+        const convertedShield = Math.round(mitigatedDamage * 0.5);
+        this.player.shield = (this.player.shield || 0) + convertedShield;
+        this.log(
+          `Reinforced Concrete: Converted 50% incoming damage (${convertedShield}) into temporary Shield!`,
+        );
+      }
+      if (
+        target === this.player &&
+        this.hasRelic("relic_lovelace_analytical_loom")
+      ) {
+        this.player.shield = (this.player.shield || 0) + 4;
+        this.log("Lovelace's Analytical Loom: Wove +4 Shield upon impact.");
+      }
+
+      const K = 100;
+      const pierceBonus = this.getStatusValue(resolvedAttacker, "PIERCE");
+      const effectivePen = Math.max(
+        0,
+        (resolvedAttacker.pen || 0) + pierceBonus,
+      );
+
+      let rawStat = 0;
+      if (damageType === DAMAGE_TYPES.PHYSICAL) {
+        rawStat = (target.def || 0) + this.getStatusValue(target, "FORTIFY");
+      } else if (damageType === DAMAGE_TYPES.MAGIC) {
+        rawStat = (target.res || 0) + this.getStatusValue(target, "WARD");
+      }
+      const effectiveStat = Math.max(0, rawStat || 0);
+      const stat_after_pen = effectiveStat * (K / (K + effectivePen));
+      const denom = stat_after_pen + K;
+      let mitigationMult = denom > 0 ? 1 - stat_after_pen / denom : 1.0;
+      mitigationMult = Math.min(1.0, Math.max(0.05, mitigationMult));
+
+      mitigatedDamage = Math.max(
+        1,
+        Math.round(mitigatedDamage * mitigationMult),
       );
     }
-    if (
-      damageType !== DAMAGE_TYPES.TRUE &&
-      target === this.player &&
-      this.hasRelic("relic_lovelace_analytical_loom")
-    ) {
-      this.player.shield = (this.player.shield || 0) + 4;
-      this.log("Lovelace's Analytical Loom: Wove +4 Shield upon impact.");
-    }
+
     const prevShield = target.shield || 0;
-    let unblocked = amount;
+    let unblocked = mitigatedDamage;
     if (damageType !== DAMAGE_TYPES.TRUE && target.shield > 0) {
       if (target.shield >= unblocked) {
         target.shield -= unblocked;
@@ -2757,6 +2789,10 @@ class CombatEngine {
         this.onShieldBreak(target === this.player ? "player" : "enemy");
       }
       if (target === this.enemy) {
+        if (resolvedAttacker === this.player) {
+          this.healPlayer(5);
+          this.log("Shatter Leech: Enemy shield shattered! Restored +5 HP.");
+        }
         const setBonuses = this.getActiveSetBonuses();
         if (
           this.hasPerk("anesthesia_general") ||
@@ -2767,6 +2803,45 @@ class CombatEngine {
             `Clinical Anesthesia: Shield shattered! ${this.enemy.name} fell into a deep coma (SLEEP for 2 turns)!`,
           );
         }
+      }
+    }
+
+    const unblockedHpDamage =
+      damageType === DAMAGE_TYPES.TRUE ? amount : Math.max(0, unblocked);
+
+    const rawLifesteal = Number(resolvedAttacker.lifesteal) || 0;
+    const lifestealRate = rawLifesteal > 1 ? rawLifesteal / 100 : rawLifesteal;
+    if (lifestealRate > 0 && unblockedHpDamage > 0) {
+      const lifestealHeal = Math.max(
+        1,
+        Math.round(unblockedHpDamage * lifestealRate),
+      );
+      if (resolvedAttacker === this.player) {
+        const missingHp = this.player.maxHp - this.player.hp;
+        this.healPlayer(lifestealHeal);
+        this.log(
+          `Drain: Restored ${lifestealHeal} HP (${Math.round(lifestealRate * 100)}% lifesteal against unblocked HP).`,
+        );
+        const setBonuses = this.getActiveSetBonuses();
+        if (
+          lifestealHeal > missingHp &&
+          setBonuses.some((b) => b.bonus.type === "HEMATOLOGIST_SYNERGY")
+        ) {
+          const excessHeal = lifestealHeal - missingHp;
+          const addedShield = Math.min(30 - this.player.shield, excessHeal);
+          if (addedShield > 0) {
+            this.player.shield += addedShield;
+            this.log(
+              `Complete Hemodialysis: Converted ${addedShield} overheal into Shield.`,
+            );
+          }
+        }
+      } else if (resolvedAttacker === this.enemy) {
+        const enemyMaxHp = this.enemy.maxHp || 100;
+        this.enemy.hp = Math.min(enemyMaxHp, this.enemy.hp + lifestealHeal);
+        this.log(
+          `${this.enemy.name} siphoned ${lifestealHeal} HP from unblocked damage.`,
+        );
       }
     }
 
@@ -2862,8 +2937,44 @@ class CombatEngine {
     target.currentAv += avAmount;
   }
 
+  getStatus(target, type) {
+    if (!target || !target.statuses) return null;
+    return target.statuses.find((s) => s.type === type) || null;
+  }
+
+  getStatusValue(target, type) {
+    const st = this.getStatus(target, type);
+    return st ? Number(st.value) || 0 : 0;
+  }
+
   applyStatus(target, statusObj) {
+    if (!target) return;
     if (!target.statuses) target.statuses = [];
+    const isBuff =
+      Boolean(statusObj.isBuff) ||
+      ["HASTE", "EMPOWER", "FORTIFY", "WARD", "PIERCE"].includes(
+        statusObj.type,
+      );
+
+    if (isBuff) {
+      const existingBuff = target.statuses.find(
+        (s) => s.type === statusObj.type,
+      );
+      if (existingBuff) {
+        existingBuff.duration = Math.max(
+          existingBuff.duration || 0,
+          statusObj.duration || 0,
+        );
+        existingBuff.value = Math.max(
+          existingBuff.value || 0,
+          statusObj.value || 0,
+        );
+        return;
+      }
+      target.statuses.push({ ...statusObj, isBuff: true });
+      return;
+    }
+
     if (statusObj.type === "BLEED") {
       const bleedList = target.statuses.filter((s) => s.type === "BLEED");
       if (bleedList.length >= 3) {
@@ -3035,6 +3146,16 @@ class CombatEngine {
         st.duration -= 1;
         if (st.duration > 0) {
           remaining.push(st);
+        }
+      } else if (
+        st.isBuff ||
+        ["HASTE", "EMPOWER", "FORTIFY", "WARD", "PIERCE"].includes(st.type)
+      ) {
+        st.duration -= 1;
+        if (st.duration > 0) {
+          remaining.push(st);
+        } else {
+          this.log(`${targetName}'s ${st.type} buff has expired.`);
         }
       } else {
         remaining.push(st);

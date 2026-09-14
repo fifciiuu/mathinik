@@ -44,25 +44,25 @@ assert(
   "enemyImpactDelay melee is 740ms",
 );
 assert(
-  combatEngineCode.includes("enemyImpactDelay = spell.isBlunder ? 950 : 820;"),
-  "enemyImpactDelay ranged is 820ms",
+  combatEngineCode.includes("enemyImpactDelay = spell.isBlunder ? 850 : 740;"),
+  "enemyImpactDelay ranged/melee is 740ms",
 );
 
 assert(
-  globalJsCode.includes("dom.combatLogContainer.children.length > 40"),
+  globalJsCode.includes("container.children.length > 40"),
   "Safety guard 2: combatLogContainer length > 40 guard present",
 );
 assert(
-  globalJsCode.includes("dom.combatLogContainer.appendChild(entry);"),
+  globalJsCode.includes("container.appendChild(entry);"),
   "combatLogContainer uses appendChild",
 );
 assert(
-  globalJsCode.includes("dom.combatLogContainer.firstElementChild.remove();"),
+  globalJsCode.includes("container.firstElementChild.remove();"),
   "combatLogContainer removes oldest element",
 );
 assert(
   globalJsCode.includes(
-    "dom.combatLogContainer.scrollTop = dom.combatLogContainer.scrollHeight;",
+    "container.scrollTop = container.scrollHeight;",
   ),
   "combatLogContainer auto-pins to scrollHeight",
 );

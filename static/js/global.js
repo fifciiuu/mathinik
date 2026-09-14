@@ -288,13 +288,19 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function updateAgiPips(count) {
+    const safeCount = Math.max(0, Math.min(10, count || 0));
     for (let i = 0; i < 5; i++) {
       const pip = document.getElementById(`agiPip_${i}`);
       if (pip) {
-        if (i < count) {
+        if (i < safeCount) {
           pip.classList.add("filled");
         } else {
           pip.classList.remove("filled");
+        }
+        if (safeCount > 5 && i < safeCount - 5) {
+          pip.classList.add("tier2");
+        } else {
+          pip.classList.remove("tier2");
         }
       }
     }
@@ -2293,6 +2299,10 @@ document.addEventListener("DOMContentLoaded", () => {
     "STUN",
     "SHIELD",
     "HASTE",
+    "EMPOWER",
+    "FORTIFY",
+    "WARD",
+    "PIERCE",
   ]);
 
   function getIntentVisualMeta(intent) {
@@ -2304,6 +2314,11 @@ document.addEventListener("DOMContentLoaded", () => {
       type === "SHIELD" ||
       type === "BUFF_ATK" ||
       type === "HEAL" ||
+      type === "HASTE" ||
+      type === "EMPOWER" ||
+      type === "FORTIFY" ||
+      type === "WARD" ||
+      type === "PIERCE" ||
       type.startsWith("BUFF") ||
       Boolean(intent.isBuff);
     if (isBuff) {
@@ -2628,6 +2643,10 @@ document.addEventListener("DOMContentLoaded", () => {
     STUN: "Skips action for 1 turn.",
     SHIELD: "Absorbs incoming damage.",
     HASTE: "Increases speed.",
+    EMPOWER: "Increases attack damage potency.",
+    FORTIFY: "Increases physical defense (DEF).",
+    WARD: "Increases magic resistance (RES).",
+    PIERCE: "Increases penetration (PEN), ignoring target DEF and RES.",
   };
 
   const STAT_ROW_DEFINITIONS = [
@@ -2660,6 +2679,56 @@ document.addEventListener("DOMContentLoaded", () => {
         "Base spell damage potency applied on correct equation solutions or enemy abilities.",
       valClass: "stat-rose",
       getValue: (entity) => `${Math.round(entity.atk || 0)}`,
+    },
+    {
+      id: "def",
+      label: "Defense (DEF)",
+      tooltipTitle: "Defense (DEF)",
+      tooltipDesc:
+        "Reduces incoming physical damage via mitigation curve (K=100).",
+      valClass: "stat-highlight",
+      getValue: (entity) => {
+        const baseDef = Math.round(entity.def || 0);
+        const fortify = (entity.statuses || []).find(
+          (s) => s.type === "FORTIFY",
+        );
+        if (fortify && fortify.value) {
+          return `${baseDef} (+${Math.round(fortify.value)})`;
+        }
+        return `${baseDef}`;
+      },
+    },
+    {
+      id: "res",
+      label: "Resistance (RES)",
+      tooltipTitle: "Resistance (RES)",
+      tooltipDesc:
+        "Reduces incoming magic damage via mitigation curve (K=100).",
+      valClass: "stat-cyan",
+      getValue: (entity) => {
+        const baseRes = Math.round(entity.res || 0);
+        const ward = (entity.statuses || []).find((s) => s.type === "WARD");
+        if (ward && ward.value) {
+          return `${baseRes} (+${Math.round(ward.value)})`;
+        }
+        return `${baseRes}`;
+      },
+    },
+    {
+      id: "pen",
+      label: "Penetration (PEN)",
+      tooltipTitle: "Penetration (PEN)",
+      tooltipDesc:
+        "Ignores target DEF and RES via penetration formula (K=100). Never reduces shields.",
+      valClass: "stat-rose",
+      getValue: (entity) => {
+        const basePen = Math.round(entity.pen || 0);
+        const pierce = (entity.statuses || []).find((s) => s.type === "PIERCE");
+        if (pierce && pierce.value) {
+          return `${basePen} (+${Math.round(pierce.value)})`;
+        }
+        return `${basePen}`;
+      },
     },
     {
       id: "spd",
@@ -2710,14 +2779,25 @@ document.addEventListener("DOMContentLoaded", () => {
       valClass: "stat-highlight",
       getValue: (entity, isPlayer) => {
         if (isPlayer) {
-          const hasAntiGlare =
+          const agi = Math.max(0, entity.agi || 0);
+          const pipDodge = agi <= 5 ? agi * 0.04 : 0.2 + (agi - 5) * 0.02;
+          let perkDodge = 0;
+          if (
             entity.ownedPerks &&
-            entity.ownedPerks.includes("rare_anti_glare_screen");
-          const dodgeRate = Math.min(
-            55,
-            Math.round((entity.agi || 0) * 6 + (hasAntiGlare ? 8 : 0)),
-          );
-          return `${dodgeRate}%`;
+            entity.ownedPerks.includes("rare_anti_glare_screen")
+          ) {
+            perkDodge += 0.08;
+          }
+          if (
+            entity.activeSetFamilies &&
+            entity.activeSetFamilies.includes("CRAMMER") &&
+            entity.hp / (entity.maxHp || 1) <= 0.5
+          ) {
+            perkDodge += 0.15;
+          }
+          let buffDodge = 0;
+          const dodgeRate = Math.min(0.55, pipDodge + perkDodge + buffDodge);
+          return `${Math.round(dodgeRate * 100)}%`;
         } else {
           const blunderRate = Math.round(
             (entity.currentBlunderRate || 0.25) * 100,
@@ -3301,7 +3381,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function addCombatLogEntry(msg) {
     const entry = document.createElement("div");
-    entry.className = "log-entry";
+    entry.className = "log-entry combat-log-entry";
 
     let pillClass = "pill-system";
     let pillText = "INFO";
@@ -3368,15 +3448,18 @@ document.addEventListener("DOMContentLoaded", () => {
       <span class="log-text">${escapeHtml(msg)}</span>
     `;
 
-    if (dom.combatLogContainer) {
-      dom.combatLogContainer.appendChild(entry);
-      if (
-        dom.combatLogContainer.children &&
-        dom.combatLogContainer.children.length > 40
-      ) {
-        dom.combatLogContainer.firstElementChild.remove();
+    const container =
+      dom.combatLogContainer ||
+      dom.combatFeed ||
+      document.getElementById("combatLogContainer") ||
+      document.getElementById("combatFeed");
+
+    if (container) {
+      container.appendChild(entry);
+      if (container.children && container.children.length > 40) {
+        container.firstElementChild.remove();
       }
-      dom.combatLogContainer.scrollTop = dom.combatLogContainer.scrollHeight;
+      container.scrollTop = container.scrollHeight;
     }
   }
 
@@ -4557,6 +4640,17 @@ document.addEventListener("DOMContentLoaded", () => {
       },
     ];
 
+    const updatePresetCaption = (presetKey, targetCaption) => {
+      const text = PRESET_CAPTIONS[presetKey] || PRESET_CAPTIONS.medium;
+      if (targetCaption) {
+        targetCaption.textContent = text;
+      } else {
+        presetTracks.forEach(({ caption }) => {
+          if (caption) caption.textContent = text;
+        });
+      }
+    };
+
     const refreshTrackCaption = ({ track, caption }) => {
       if (!track || !caption) return;
       const activeBtn = track.querySelector("[data-preset].active");
@@ -4571,25 +4665,45 @@ document.addEventListener("DOMContentLoaded", () => {
       const { track, caption } = entry;
       if (!track || !caption) return;
 
-      track.querySelectorAll("[data-preset]").forEach((btn) => {
-        const presetKey = btn.getAttribute("data-preset");
-        btn.addEventListener("mouseenter", () => {
-          if (PRESET_CAPTIONS[presetKey]) {
-            caption.textContent = PRESET_CAPTIONS[presetKey];
-          }
-        });
-        btn.addEventListener("click", () => {
-          setTimeout(() => {
+      track
+        .querySelectorAll(".preset-pill-btn, [data-preset]")
+        .forEach((btn) => {
+          const presetKey = btn.getAttribute("data-preset");
+          btn.addEventListener("mouseenter", () => {
+            updatePresetCaption(presetKey, caption);
+          });
+          btn.addEventListener("mouseleave", () => {
             refreshTrackCaption(entry);
-          }, 30);
+          });
+          btn.addEventListener("click", () => {
+            updatePresetCaption(presetKey, caption);
+            setTimeout(() => {
+              refreshTrackCaption(entry);
+            }, 30);
+          });
         });
-      });
 
       track.addEventListener("mouseleave", () => {
         refreshTrackCaption(entry);
       });
 
       refreshTrackCaption(entry);
+    });
+
+    document.querySelectorAll(".preset-pill-btn").forEach((btn) => {
+      const presetKey = btn.getAttribute("data-preset");
+      btn.addEventListener("mouseenter", () => {
+        updatePresetCaption(presetKey);
+      });
+      btn.addEventListener("mouseleave", () => {
+        presetTracks.forEach(refreshTrackCaption);
+      });
+      btn.addEventListener("click", () => {
+        updatePresetCaption(presetKey);
+        setTimeout(() => {
+          presetTracks.forEach(refreshTrackCaption);
+        }, 30);
+      });
     });
 
     window.addEventListener("settingsChange", () => {

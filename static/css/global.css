@@ -318,16 +318,16 @@ button {
   box-shadow: 0 0 10px rgba(56, 189, 248, 0.35);
 }
 
-.preset-caption-bar {
+.preset-caption-bar,
+#presetCaption,
+#pausePresetCaption {
   margin-top: 6px;
   font-family: var(--font-mono);
   font-size: 11px;
   color: var(--text-muted);
-  line-height: 1.4;
-  min-height: 20px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.3;
+  min-height: 28px;
+  white-space: normal;
 }
 
 .settings-slider {

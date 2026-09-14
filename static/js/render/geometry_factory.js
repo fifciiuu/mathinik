@@ -943,6 +943,36 @@ class GeometryFactory {
           <path d="M 16 18 Q 20 16 22 12 Q 20 14 18 14 Q 20 10 18 8" stroke="#34d399" stroke-width="1" fill="none" opacity="0.4" stroke-linecap="round" />
         </g>
       </svg>`,
+      EMPOWER: `<svg width="${s}" height="${s}" viewBox="0 0 24 24">
+        <g>
+          <path d="M 12 2 L 15 9 L 12 7 L 9 9 Z" fill="#fbbf24" stroke="#f59e0b" stroke-width="1" />
+          <path d="M 12 7 L 12 18" stroke="#facc15" stroke-width="2.5" stroke-linecap="round" />
+          <path d="M 8 18 L 16 18" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" />
+          <path d="M 12 18 L 12 22" stroke="#d97706" stroke-width="2" stroke-linecap="round" />
+          <circle cx="12" cy="7" r="5" fill="none" stroke="rgba(251, 191, 36, 0.4)" stroke-width="1.2" />
+        </g>
+      </svg>`,
+      FORTIFY: `<svg width="${s}" height="${s}" viewBox="0 0 24 24">
+        <g>
+          <path d="M 12 2 L 20 5 L 20 12 C 20 17 12 21 12 21 C 12 21 4 17 4 12 L 4 5 Z" fill="rgba(234, 179, 8, 0.2)" stroke="#eab308" stroke-width="1.5" />
+          <path d="M 8 10 L 16 10 M 12 6 L 12 16" stroke="#fef08a" stroke-width="1.5" stroke-linecap="round" />
+        </g>
+      </svg>`,
+      WARD: `<svg width="${s}" height="${s}" viewBox="0 0 24 24">
+        <g>
+          <polygon points="12,2 21,7 21,17 12,22 3,17 3,7" fill="rgba(168, 85, 247, 0.2)" stroke="#a855f7" stroke-width="1.5" />
+          <circle cx="12" cy="12" r="4" fill="none" stroke="#d8b4fe" stroke-width="1.2" stroke-dasharray="2 2" />
+          <path d="M 12 8 L 12 16 M 8 12 L 16 12" stroke="#c084fc" stroke-width="1" stroke-linecap="round" />
+        </g>
+      </svg>`,
+      PIERCE: `<svg width="${s}" height="${s}" viewBox="0 0 24 24">
+        <g>
+          <path d="M 19 5 L 5 19" stroke="#f43f5e" stroke-width="2" stroke-linecap="round" />
+          <polygon points="19,5 13,6 18,11" fill="#f43f5e" stroke="#fb7185" stroke-width="0.8" />
+          <path d="M 15 9 L 21 3" stroke="#fda4af" stroke-width="1.5" stroke-linecap="round" opacity="0.8" />
+          <line x1="7" y1="17" x2="4" y2="20" stroke="#e11d48" stroke-width="2" stroke-linecap="round" />
+        </g>
+      </svg>`,
     };
     return (
       statusSvgs[type] ||
