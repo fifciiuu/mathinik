@@ -473,13 +473,15 @@ body:has(#battleContainer) {
   box-shadow: 0 0 6px rgba(56, 189, 248, 0.6);
 }
 
-.agi-pip.filled.tier2 {
+.agi-pip.filled.tier2,
+.agi-pip.overdrive {
   background: var(--accent-gold);
   border-color: #facc15;
-  box-shadow: 0 0 8px rgba(250, 204, 21, 0.8);
+  box-shadow: 0 0 8px rgba(250, 204, 21, 0.85);
 }
 
-body.vfx-off .agi-pip.filled.tier2 {
+body.vfx-off .agi-pip.filled.tier2,
+body.vfx-off .agi-pip.overdrive {
   box-shadow: none;
 }
 

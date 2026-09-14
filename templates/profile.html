@@ -403,9 +403,7 @@ endblock %} {% block extra_css %}
     <div class="analytics-grid">
       <div class="stat-card">
         <div class="stat-card-val" style="color: var(--accent-cyan)">
-          {{ stats.player.highest_round if stats.player and
-          stats.player.highest_round else (stats.player.highest_floor if
-          stats.player else 1) }}
+          {{ (stats.player and stats.player.highest_round) or 1 }}
         </div>
         <div class="stat-card-lbl">Highest Round Conquered</div>
       </div>
@@ -541,8 +539,7 @@ endblock %} {% block extra_css %}
             >
           </span>
           <span style="font-weight: 700; color: var(--accent-cyan)">
-            Round {{ r.round_reached if r.round_reached else (r.floor_reached if
-            r.floor_reached else 1) }}
+            Round {{ r.round_reached or 1 }}
           </span>
           <span>
             <span

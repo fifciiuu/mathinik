@@ -93,11 +93,44 @@ const RELICS_CATALOG = {
       shieldOnDamaged: 4,
     },
   },
+  relic_kinetic_overdrive: {
+    id: "relic_kinetic_overdrive",
+    bossId: "boss_euler",
+    name: "Euler's Kinetic Overdrive",
+    round: 20,
+    realm: "OVERWORLD",
+    icon: "BOLT",
+    tier: "BOSS_RELIC",
+    desc: "Kinetic Accelerator: Expands Agility cap to 10 (scaling dodge to 30%). Fast Solves deal +15% passive AoE composure damage to crack Stagger bars.",
+    lore: "A polyhedral kinetic resonator that channels mathematical momentum into blistering agility and shockwaves.",
+    effect: {
+      type: "KINETIC_OVERDRIVE",
+      agiCap: 10,
+      maxDodge: 0.3,
+      passiveComposurePct: 0.15,
+    },
+  },
+  relic_neumann_quantum_core: {
+    id: "relic_neumann_quantum_core",
+    bossId: "boss_neumann",
+    name: "Von Neumann's Replicating Core",
+    round: 20,
+    realm: "NETHERCORE",
+    icon: "CHIP",
+    tier: "BOSS_RELIC",
+    desc: "Stored Architecture: Each turn, storing unspent Action Value synthesizes +10 Shield, and fast solves replicate +20% bonus true damage.",
+    lore: "A self-replicating universal automaton matrix unifying stored memory and computational throughput.",
+    effect: {
+      type: "STORED_ARCHITECTURE",
+      shieldOnStoredAv: 10,
+      fastSolveTrueBonusPct: 0.2,
+    },
+  },
   relic_einstein_spacetime_warp: {
     id: "relic_einstein_spacetime_warp",
     bossId: "boss_einstein",
     name: "Einstein's Spacetime Warp",
-    round: 20,
+    round: 30,
     realm: "OVERWORLD",
     icon: "ATOM",
     tier: "BOSS_RELIC",
@@ -113,7 +146,7 @@ const RELICS_CATALOG = {
     id: "relic_turing_halting_oracle",
     bossId: "boss_turing",
     name: "Turing's Halting Oracle",
-    round: 20,
+    round: 30,
     realm: "NETHERCORE",
     icon: "TERMINAL",
     tier: "BOSS_RELIC",
@@ -132,6 +165,8 @@ const BOSS_TO_RELIC_MAP = {
   boss_tesla: "relic_tesla_resonant_coil",
   boss_gauss: "relic_gauss_bell_compass",
   boss_lovelace: "relic_lovelace_analytical_loom",
+  boss_euler: "relic_kinetic_overdrive",
+  boss_neumann: "relic_neumann_quantum_core",
   boss_einstein: "relic_einstein_spacetime_warp",
   boss_turing: "relic_turing_halting_oracle",
 };
@@ -260,6 +295,38 @@ function getRelicIconSvg(relicKeyOrId, size = 44, color = "#facc15") {
       <text x="34" y="27" font-size="8" font-family="monospace" font-weight="bold" fill="${color}" text-anchor="middle">1</text>
       <polygon points="26,14 23,8 29,8" fill="${color}" />
       <line x1="20" y1="7" x2="32" y2="7" stroke="${color}" stroke-width="1.8" stroke-linecap="round" />
+    `;
+  } else if (
+    key.includes("overdrive") ||
+    key.includes("euler") ||
+    key === "bolt"
+  ) {
+    inner = `
+      <polygon points="22,4 36,12 36,32 22,40 8,32 8,12" stroke="${color}" stroke-width="1.5" stroke-dasharray="2 2" fill="none" opacity="0.6" />
+      <path d="M 24 7 L 13 22 L 23 22 L 18 37 L 31 20 L 21 20 Z" fill="${color}" stroke="${color}" stroke-width="1.5" stroke-linejoin="round" />
+      <circle cx="22" cy="22" r="14" stroke="${color}" stroke-width="1.2" stroke-dasharray="3 2" fill="none" opacity="0.7" />
+    `;
+  } else if (
+    key.includes("neumann") ||
+    key.includes("chip") ||
+    key.includes("quantum_core")
+  ) {
+    inner = `
+      <rect x="11" y="11" width="22" height="22" rx="3" fill="none" stroke="${color}" stroke-width="2" />
+      <rect x="16" y="16" width="12" height="12" rx="1.5" fill="${color}" opacity="0.3" stroke="${color}" stroke-width="1.5" />
+      <circle cx="22" cy="22" r="2.5" fill="${color}" />
+      <line x1="16" y1="6" x2="16" y2="11" stroke="${color}" stroke-width="1.8" stroke-linecap="round" />
+      <line x1="22" y1="6" x2="22" y2="11" stroke="${color}" stroke-width="1.8" stroke-linecap="round" />
+      <line x1="28" y1="6" x2="28" y2="11" stroke="${color}" stroke-width="1.8" stroke-linecap="round" />
+      <line x1="16" y1="33" x2="16" y2="38" stroke="${color}" stroke-width="1.8" stroke-linecap="round" />
+      <line x1="22" y1="33" x2="22" y2="38" stroke="${color}" stroke-width="1.8" stroke-linecap="round" />
+      <line x1="28" y1="33" x2="28" y2="38" stroke="${color}" stroke-width="1.8" stroke-linecap="round" />
+      <line x1="6" y1="16" x2="11" y2="16" stroke="${color}" stroke-width="1.8" stroke-linecap="round" />
+      <line x1="6" y1="22" x2="11" y2="22" stroke="${color}" stroke-width="1.8" stroke-linecap="round" />
+      <line x1="6" y1="28" x2="11" y2="28" stroke="${color}" stroke-width="1.8" stroke-linecap="round" />
+      <line x1="33" y1="16" x2="38" y2="16" stroke="${color}" stroke-width="1.8" stroke-linecap="round" />
+      <line x1="33" y1="22" x2="38" y2="22" stroke="${color}" stroke-width="1.8" stroke-linecap="round" />
+      <line x1="33" y1="28" x2="38" y2="28" stroke="${color}" stroke-width="1.8" stroke-linecap="round" />
     `;
   } else {
     inner = `

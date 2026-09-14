@@ -1731,7 +1731,7 @@ class PerkDraftingManager {
 
   static generateDraftPool(
     ownedPerkIds = [],
-    floorNumber = 1,
+    roundNumber = 1,
     isBoss = false,
     isEndless = false,
     playerMajor = null,
@@ -1760,7 +1760,7 @@ class PerkDraftingManager {
       rareWeight = 0.35;
       epicWeight = 0.4;
       legendaryWeight = 0.2;
-    } else if (floorNumber % 5 === 0) {
+    } else if (roundNumber % 5 === 0) {
       commonWeight = 0.25;
       rareWeight = 0.45;
       epicWeight = 0.23;

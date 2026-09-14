@@ -324,10 +324,10 @@ document.addEventListener("DOMContentLoaded", () => {
         } else {
           pip.classList.remove("filled");
         }
-        if (safeCount > 5 && i < safeCount - 5) {
-          pip.classList.add("tier2");
+        if (safeCount > 5 && i <= safeCount - 6) {
+          pip.classList.add("overdrive");
         } else {
-          pip.classList.remove("tier2");
+          pip.classList.remove("overdrive");
         }
       }
     }
@@ -4507,7 +4507,6 @@ document.addEventListener("DOMContentLoaded", () => {
       body: JSON.stringify({
         realm: config.realm,
         round_reached: roundVal,
-        floor_reached: roundVal,
         max_combo: maxCombo,
         fast_solves: fastSolves,
         total_solves: totalSolves,

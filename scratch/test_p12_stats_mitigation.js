@@ -1,7 +1,7 @@
 const assert = require("assert");
 const fs = require("fs");
 
-const { ENEMIES_CATALOG } = require("../static/js/data/enemies_catalog.js");
+const ENEMIES_CATALOG = require("../static/js/data/enemies_catalog.js");
 const CombatEngine = require("../static/js/combat_engine.js");
 
 const battleCss = fs.readFileSync("static/css/battle.css", "utf8");
@@ -18,6 +18,15 @@ const hybridBosses = new Set([
   "boss_pythagoras",
   "boss_newton",
   "boss_babbage",
+  "boss_tesla",
+  "boss_gauss",
+  "boss_lovelace",
+  "boss_euler",
+  "boss_neumann",
+  "boss_descartes",
+  "boss_shannon",
+  "boss_einstein",
+  "boss_turing",
 ]);
 
 for (const [k, e] of Object.entries(ENEMIES_CATALOG)) {

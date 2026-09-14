@@ -47,7 +47,10 @@ def record_run():
         return jsonify({'error': 'Invalid realm parameter'}), 400
 
     try:
-        round_reached = int(data.get('round_reached', data.get('floor_reached', 1)))
+        raw_round = data.get('round_reached')
+        if raw_round is None:
+            raw_round = data.get('floor_reached', 1)
+        round_reached = int(raw_round if raw_round is not None else 1)
         max_combo = int(data.get('max_combo', 0))
         fast_solves = int(data.get('fast_solves', 0))
         total_solves = int(data.get('total_solves', 0))

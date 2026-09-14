@@ -234,9 +234,7 @@ assert(
   "codex.html updates majors tab count dynamically",
 );
 
-console.log(
-  "=== Testing 9: Strict Historical-Only Titan Rule Taxonomy ===",
-);
+console.log("=== Testing 9: Strict Historical-Only Titan Rule Taxonomy ===");
 const { ENEMIES_CATALOG } = require("../static/js/data/enemies_catalog.js");
 const HISTORICAL_TITANS = new Set([
   "boss_pythagoras",
@@ -247,6 +245,10 @@ const HISTORICAL_TITANS = new Set([
   "boss_tesla",
   "boss_einstein",
   "boss_turing",
+  "boss_euler",
+  "boss_descartes",
+  "boss_neumann",
+  "boss_shannon",
 ]);
 
 let bossCount = 0;
@@ -280,8 +282,12 @@ for (const [id, enemy] of Object.entries(ENEMIES_CATALOG)) {
     );
   }
 }
-assert.strictEqual(bossCount, 8, "Exactly 8 historical titans in ENEMIES_CATALOG");
-assert.strictEqual(commonCount, 36, "Exactly 36 commons in ENEMIES_CATALOG");
+assert.strictEqual(
+  bossCount,
+  12,
+  "Exactly 12 historical titans in ENEMIES_CATALOG",
+);
+assert.strictEqual(commonCount, 52, "Exactly 52 commons in ENEMIES_CATALOG");
 
 const popQuiz = ENEMIES_CATALOG.pop_quiz_terror;
 assert(popQuiz, "pop_quiz_terror exists in catalog");
@@ -308,19 +314,27 @@ assert.strictEqual(thesisPan.combatClass, "RANGED");
 assert.strictEqual(thesisPan.attackStyle, "RANGED");
 
 assert(
-  codexHtml.includes('{ id: "pop_quiz_terror", round: 6, realm: "OVERWORLD", rank: "STANDARD" }'),
+  codexHtml.includes(
+    '{ id: "pop_quiz_terror", round: 6, realm: "OVERWORLD", rank: "STANDARD" }',
+  ),
   "pop_quiz_terror is STANDARD in TITANS_ORDER",
 );
 assert(
-  codexHtml.includes('{ id: "department_chair", round: 13, realm: "OVERWORLD", rank: "STANDARD" }'),
+  codexHtml.includes(
+    '{ id: "department_chair", round: 13, realm: "OVERWORLD", rank: "STANDARD" }',
+  ),
   "department_chair is STANDARD in TITANS_ORDER",
 );
 assert(
-  codexHtml.includes('{ id: "boss_turing", round: 20, realm: "NETHERCORE", rank: "PINNACLE" }'),
+  codexHtml.includes(
+    '{ id: "boss_turing", round: 30, realm: "NETHERCORE", rank: "PINNACLE" }',
+  ),
   "boss_turing is PINNACLE in TITANS_ORDER",
 );
 assert(
-  codexHtml.includes('{ id: "boss_einstein", round: 30, realm: "OVERWORLD", rank: "PINNACLE" }'),
+  codexHtml.includes(
+    '{ id: "boss_einstein", round: 30, realm: "OVERWORLD", rank: "PINNACLE" }',
+  ),
   "boss_einstein is PINNACLE in TITANS_ORDER",
 );
 

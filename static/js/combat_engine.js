@@ -1,3 +1,5 @@
+const STANDARD_RUN_LENGTH = 30;
+
 const DAMAGE_TYPES = Object.freeze({
   PHYSICAL: "PHYSICAL",
   MAGIC: "MAGIC",
@@ -345,15 +347,17 @@ class CombatEngine {
     this.player.eventHorizonUsed = false;
     this.player.turingNegatedThisRound = false;
 
-    if (this.round > 20) {
-      const cycle = Math.floor((this.round - 1) / 20);
+    if (this.round > STANDARD_RUN_LENGTH) {
+      const cycle = Math.floor((this.round - 1) / STANDARD_RUN_LENGTH);
       if (cycle >= 1) {
         if (this.enemy.isBoss || this.enemy.isMiniBoss) {
           this.enemy.name = "Ascended " + this.enemy.name;
           this.enemy.isAscended = true;
         }
-        const hpMult = 1 + cycle * 0.25 + ((this.round - 1) % 20) * 0.02;
-        const atkMult = 1 + cycle * 0.18 + ((this.round - 1) % 20) * 0.015;
+        const hpMult =
+          1 + cycle * 0.25 + ((this.round - 1) % STANDARD_RUN_LENGTH) * 0.02;
+        const atkMult =
+          1 + cycle * 0.18 + ((this.round - 1) % STANDARD_RUN_LENGTH) * 0.015;
         const spdMult = 1 + cycle * 0.06;
         this.enemy.maxHp = Math.round(this.enemy.maxHp * hpMult);
         this.enemy.hp = this.enemy.maxHp;
@@ -402,8 +406,9 @@ class CombatEngine {
     if (isBossEncounter && this.onBossEncounter) {
       let tierCategory = "mini";
       if (
-        this.round === 30 ||
-        (this.enemy.tier === "BOSS" && this.round >= 20)
+        this.round === STANDARD_RUN_LENGTH ||
+        this.enemy.tier === "PINNACLE" ||
+        (this.enemy.tier === "BOSS" && this.round >= STANDARD_RUN_LENGTH)
       ) {
         tierCategory = "pinnacle";
       } else if (
@@ -505,6 +510,13 @@ class CombatEngine {
 
   startPlayerTurn() {
     this.state = "PLAYER_TURN";
+    if (
+      this.hasRelic("relic_neumann_quantum_core") &&
+      this.player.currentAv <= (this.enemy ? this.enemy.currentAv : Infinity)
+    ) {
+      this.player.shield = (this.player.shield || 0) + 10;
+      this.log("Quantum Core: Generated +10 Shield from stored AV timing.");
+    }
     const dotTicks = this.processStatuses(this.player, "Player");
 
     if (this.player.hp <= 0) {
@@ -516,7 +528,7 @@ class CombatEngine {
       this.isProcessingDoT = false;
       const isThreatTurn = Boolean(
         this.enemy?.currentIntent?.isUltimate ||
-          this.enemy?.currentIntent?.undodgeable,
+        this.enemy?.currentIntent?.undodgeable,
       );
       const origSpikeChance = this.mathEngine.spikeChance;
       const origConsecutive = this.mathEngine.consecutiveSpikes;
@@ -680,6 +692,13 @@ class CombatEngine {
     if (isSpike) {
       totalDmg += comp.maxStackValue;
       this.log("Spike Payoff: Massive composure nuke (+100% stack value)!");
+    }
+    if (evalResult.isFastSolve && this.hasRelic("relic_kinetic_overdrive")) {
+      const aoeComposure = Math.max(1, Math.round(comp.maxStackValue * 0.15));
+      totalDmg += aoeComposure;
+      this.log(
+        `Kinetic Overdrive: Passive AoE acceleration cracked +${aoeComposure} posture damage!`,
+      );
     }
 
     let remainingDmg = totalDmg;
@@ -1194,7 +1213,8 @@ class CombatEngine {
       }
 
       this.player.fastSolvesCount += 1;
-      this.player.agi = Math.min(10, (this.player.agi || 0) + 1);
+      const maxAgi = this.hasRelic("relic_kinetic_overdrive") ? 10 : 5;
+      this.player.agi = Math.min(maxAgi, (this.player.agi || 0) + 1);
 
       let advancePct = evalResult.actionAdvancePercent || 0;
       if (this.player.major === "PHYS") {
@@ -1696,6 +1716,20 @@ class CombatEngine {
         playerDamageType,
         this.player,
       );
+    }
+
+    if (
+      this.enemy &&
+      this.enemy.hp > 0 &&
+      evalResult.isFastSolve &&
+      this.hasRelic("relic_neumann_quantum_core")
+    ) {
+      const bonusTrue = Math.max(1, Math.round(finalDamage * 0.2));
+      this.applyDamageTo(this.enemy, bonusTrue, DAMAGE_TYPES.TRUE, this.player);
+      this.log(
+        `Von Neumann's Replicating Core: Replicated ${bonusTrue} bonus true damage!`,
+      );
+      this.onDamageText(bonusTrue, true, "enemy", DAMAGE_TYPES.TRUE);
     }
 
     const baseInterval = this.calculateBaseAv(this.player.spd);
@@ -2478,6 +2512,62 @@ class CombatEngine {
       equationStr = isBlunder
         ? blunders[Math.floor(Math.random() * blunders.length)]
         : solves[Math.floor(Math.random() * solves.length)];
+    } else if (enemyId === "boss_euler") {
+      const solves = [
+        "e^{iπ} + 1 = 0 ⇒ Euler's Identity holds!",
+        "V - E + F = 2 ⇒ Polyhedral formula verified!",
+        "∑_{n=1}^∞ 1/n² = π²/6 ⇒ Basel problem resolved!",
+      ];
+      const blunders = [
+        "e^{iπ} = 1?! Complex rotation inverted!",
+        "V - E + F = 3?! Non-planar topology collapse!",
+        "1 + 2 + 3 + ... = 0?! Divergent series blown!",
+      ];
+      equationStr = isBlunder
+        ? blunders[Math.floor(Math.random() * blunders.length)]
+        : solves[Math.floor(Math.random() * solves.length)];
+    } else if (enemyId === "boss_descartes") {
+      const solves = [
+        "Cogito, ergo sum ⇒ (x, y, z) Coordinate orthogonalized!",
+        "x² + y² = r² ⇒ Cartesian plane aligned!",
+        "y - y₁ = m(x - x₁) ⇒ Analytical line traced!",
+      ];
+      const blunders = [
+        "Dubito, ergo nihil?! Cartesian coordinates vanished!",
+        "x/0 = y?! Coordinate axes torn apart!",
+        "Evil demon deceived the senses?! Origin shifted!",
+      ];
+      equationStr = isBlunder
+        ? blunders[Math.floor(Math.random() * blunders.length)]
+        : solves[Math.floor(Math.random() * solves.length)];
+    } else if (enemyId === "boss_neumann") {
+      const solves = [
+        "Minimax: max_x min_y xᵀAy = min_y max_x xᵀAy ⇒ Game solved!",
+        "Von Neumann Architecture: Stored Program loaded!",
+        "Self-Reproducing Automaton: 29-state cellular grid compiled!",
+      ];
+      const blunders = [
+        "Memory collision! Program overwrote program counter?!",
+        "Game value undefined?! Saddle point singularity!",
+        "Cellular automaton exploded into runaway chaos?!",
+      ];
+      equationStr = isBlunder
+        ? blunders[Math.floor(Math.random() * blunders.length)]
+        : solves[Math.floor(Math.random() * solves.length)];
+    } else if (enemyId === "boss_shannon") {
+      const solves = [
+        "H(X) = -∑ P(x) log₂ P(x) ⇒ Shannon Entropy minimized!",
+        "C = B log₂(1 + S/N) ⇒ Channel Capacity maximized!",
+        "Boolean logic synthesized: Relay switches closed!",
+      ];
+      const blunders = [
+        "Signal-to-noise ratio = 0?! Pure white noise static!",
+        "H(X) < 0?! Negative information paradox!",
+        "Channel jammed! Bit error rate = 100%?!",
+      ];
+      equationStr = isBlunder
+        ? blunders[Math.floor(Math.random() * blunders.length)]
+        : solves[Math.floor(Math.random() * solves.length)];
     } else {
       equationStr = this.generateProceduralEnemyEquation(
         tier,
@@ -3097,7 +3187,7 @@ class CombatEngine {
 
   calculateRoundClearHeal() {
     if (this.hasPerk("legendary_all_nighter")) return 0;
-    if (this.round === 30) {
+    if (this.round === STANDARD_RUN_LENGTH) {
       return this.player.maxHp;
     }
     const missingHp = Math.max(0, this.player.maxHp - this.player.hp);
@@ -3542,7 +3632,8 @@ class CombatEngine {
         ? PerkDraftingManager.getSetCounts(this.player.ownedPerks)
         : {};
     const perkSets = typeof PERK_SETS !== "undefined" ? PERK_SETS : {};
-    const maxActive = this.isEndlessMode || this.round > 20 ? 6 : 4;
+    const maxActive =
+      this.isEndlessMode || this.round > STANDARD_RUN_LENGTH ? 6 : 4;
 
     if (changedSetKey && perkSets[changedSetKey]) {
       const cnt = counts[changedSetKey] || 0;
@@ -3636,7 +3727,8 @@ class CombatEngine {
     if (!isEligible) return false;
 
     this.player.hasManualSetOverrides = true;
-    const maxActive = this.isEndlessMode || this.round > 20 ? 6 : 4;
+    const maxActive =
+      this.isEndlessMode || this.round > STANDARD_RUN_LENGTH ? 6 : 4;
     const idx = this.player.activeSetFamilies.indexOf(setName);
 
     if (idx !== -1) {
@@ -3761,7 +3853,8 @@ class CombatEngine {
         }
       }
 
-      const isEndless = this.isEndlessMode || this.round > 20;
+      const isEndless =
+        this.isEndlessMode || this.round > STANDARD_RUN_LENGTH;
       const draftChoices =
         typeof PerkDraftingManager !== "undefined"
           ? PerkDraftingManager.generateDraftPool(
@@ -3817,8 +3910,8 @@ class CombatEngine {
       }
 
       const afterRelicFlow = () => {
-        if (this.round === 20 && !this.isEndlessMode) {
-          this.onGraduatePrompt({ round: 20 }, (choice) => {
+        if (this.round === STANDARD_RUN_LENGTH && !this.isEndlessMode) {
+          this.onGraduatePrompt({ round: STANDARD_RUN_LENGTH }, (choice) => {
             if (choice === "GRADUATE") {
               this.state = "GRADUATED";
               this.log(
@@ -3904,6 +3997,16 @@ class CombatEngine {
         "topology_knot_weaver",
         "prime_archon",
         "grand_provost_emeritus",
+        "boss_euler",
+        "stochastic_analyst",
+        "differential_manifold",
+        "abstract_algebraist",
+        "spectral_theorist",
+        "boss_descartes",
+        "fourier_transformer",
+        "complex_analyst",
+        "hyperbolic_geometer",
+        "provost_chancellor",
         "boss_einstein",
       ];
       const index = (round - 1) % overworldRoundRoster.length;
@@ -3930,6 +4033,16 @@ class CombatEngine {
       "infinite_loop_harbinger",
       "entropy_devourer",
       "grand_compiler_archon",
+      "boss_neumann",
+      "distributed_consensus_node",
+      "crypto_hash_miner",
+      "kernel_panic_warden",
+      "pipeline_hazard_spectre",
+      "boss_shannon",
+      "quantum_entangler",
+      "garbage_collector_daemon",
+      "zero_day_infiltrator",
+      "monolithic_kernel_titan",
       "boss_turing",
     ];
     const netherIndex = (round - 1) % nethercoreRoundRoster.length;
@@ -4087,9 +4200,13 @@ class CombatEngine {
 }
 
 CombatEngine.DAMAGE_TYPES = DAMAGE_TYPES;
+CombatEngine.STANDARD_RUN_LENGTH = STANDARD_RUN_LENGTH;
 
 if (typeof module !== "undefined" && module.exports) {
   module.exports = CombatEngine;
+  module.exports.CombatEngine = CombatEngine;
+  module.exports.STANDARD_RUN_LENGTH = STANDARD_RUN_LENGTH;
 } else if (typeof window !== "undefined") {
   window.CombatEngine = CombatEngine;
+  window.STANDARD_RUN_LENGTH = STANDARD_RUN_LENGTH;
 }
