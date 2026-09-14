@@ -191,8 +191,8 @@ const PERKS_CATALOG = {
     assetKey: "rare_dodge_heal",
     type: "CONDITIONAL",
     trigger: "ON_FAST_SOLVE_CLEANSE",
-    healVal: 12,
-    desc: "Fast Solves cleanse all negative debuffs and restore 12 HP",
+    healVal: 5,
+    desc: "Fast Solves cleanse 1 random negative debuff and restore 5 HP",
   },
   alchemist_catalyst: {
     id: "alchemist_catalyst",
@@ -781,7 +781,7 @@ const PERKS_CATALOG = {
     set: "CS",
     assetKey: "legendary_turing",
     type: "BUILD_DEFINING",
-    desc: "First solve each round deals 2.0x critical damage and ignores all enemy shields",
+    desc: "First solve each round converts to True Damage with 2.0x critical potency, bypassing enemy defenses",
   },
 
   eng_rivet_armor: {
@@ -922,7 +922,7 @@ const PERKS_CATALOG = {
     assetKey: "legendary_overclock",
     type: "BUILD_DEFINING",
     damageType: "TRUE",
-    desc: "Blueprint Collapse deals +35 true damage and stuns target for 1 turn",
+    desc: "Blueprint Collapse deals +35 True Damage and permanently shreds 10 enemy DEF and RES",
   },
 
   phil_socratic_scroll: {
@@ -1082,7 +1082,7 @@ const PERKS_CATALOG = {
     set: "ARCHAE",
     assetKey: "epic_damage",
     type: "CONDITIONAL",
-    desc: "Strikes deal +35% damage against bosses and ignore 50% shield",
+    desc: "Strikes deal +35% damage against bosses and ignore 50% of target DEF and RES",
   },
   archae_ancient_relic_vault: {
     id: "archae_ancient_relic_vault",
@@ -1149,7 +1149,7 @@ const PERKS_CATALOG = {
     set: "DENT",
     assetKey: "legendary_overclock",
     type: "BUILD_DEFINING",
-    desc: "Critical strikes heal player for 50% of damage dealt and pierce shields",
+    desc: "Critical strikes convert to True Damage and heal player for 50% of damage dealt",
   },
 
   agri_hickory_axe: {
@@ -1520,7 +1520,7 @@ const PERK_SETS = {
     major: "ARCH",
     theme: "Geometric Drafting & Proportions",
     threePieceDesc:
-      "Golden Section: Blueprint Collapse triggers an immediate secondary harmonic shockwave for 20 true damage",
+      "Golden Section: Blueprint Collapse triggers a harmonic resonance for 20 True Damage, shredding target DEF and RES by an additional -10 for 3 turns",
     threePiece: {
       type: "ARCH_SYNERGY",
       secondaryTrueDamage: 20,
@@ -1602,9 +1602,9 @@ const PERK_SETS = {
   FINE_ARTS: {
     name: "Sculptor Set",
     major: "FINE_ARTS",
-    theme: "Stone Fracture & Monumental Masonry",
+    theme: "Aesthetic Composition & Sculpted Perfection",
     threePieceDesc:
-      "Living Sculpture: Incoming damage is capped at a maximum of 20 per hit, and attacks shatter enemy shields",
+      "Living Sculpture: Incoming damage is capped at a maximum of 20 per hit, and attacks fracture enemy armor",
     threePiece: {
       type: "FINE_ARTS_SYNERGY",
       damageCap: 20,
@@ -1616,7 +1616,7 @@ const PERK_SETS = {
     major: "DENT",
     theme: "Surgical Extraction & High-Torque Tools",
     threePieceDesc:
-      "Root Canal Agony: All player physical attacks completely bypass shields, dealing direct true damage to HP",
+      "Root Canal Agony: All player strikes convert to True Damage, entirely bypassing enemy Armor (DEF) and Resistance (RES)",
     threePiece: {
       type: "DENT_SYNERGY",
       alwaysTrueDamage: true,

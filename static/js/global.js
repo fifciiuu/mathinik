@@ -2947,6 +2947,7 @@ document.addEventListener("DOMContentLoaded", () => {
     POISON: "Deals toxic damage each turn.",
     SLOW: "Reduces speed by 20%.",
     WEAK: "Reduces attack damage.",
+    ARMOR_BREAK: "Reduces physical defense and magic resistance.",
     VULNERABLE: "Increases damage taken.",
     SLEEP: "Skips action. Breaks on damage.",
     STUN: "Skips action for 1 turn.",
@@ -3349,7 +3350,7 @@ document.addEventListener("DOMContentLoaded", () => {
     } else if (major === "ARCH") {
       majorLabel = "Architecture";
       majorDesc =
-        "Spatial Tactician: 95 HP, 16 ATK, 105 SPD. Solves stack Perspective; every 3rd solve unleashes Blueprint Collapse true damage bypassing shields; Fast Solves refund 15 Action Value.";
+        "Spatial Tactician: 95 HP, 16 ATK, 105 SPD. Solves stack Perspective; every 3rd solve unleashes Blueprint Collapse True Damage shredding defenses; Fast Solves refund 15 Action Value.";
       critWindowPct = 20;
     } else if (major === "PHIL") {
       majorLabel = "Philosophy";
@@ -3384,7 +3385,7 @@ document.addEventListener("DOMContentLoaded", () => {
     } else if (major === "DENT") {
       majorLabel = "Dentistry";
       majorDesc =
-        "Precision Orthodontist: 95 HP, 18 ATK, 104 SPD. Physical surgical drill melee. Critical hits bypass enemy shields entirely; Fast Solves reduce enemy Speed by -15 SPD.";
+        "Precision Orthodontist: 95 HP, 18 ATK, 104 SPD. Physical surgical drill melee. Critical hits convert to True Damage skipping DEF/RES; Fast Solves reduce enemy Speed by -15 SPD.";
       critWindowPct = 20;
     } else if (major === "AGRI") {
       majorLabel = "Agriculture";

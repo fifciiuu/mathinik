@@ -973,6 +973,14 @@ class GeometryFactory {
           <line x1="7" y1="17" x2="4" y2="20" stroke="#e11d48" stroke-width="2" stroke-linecap="round" />
         </g>
       </svg>`,
+      ARMOR_BREAK: `<svg width="${s}" height="${s}" viewBox="0 0 24 24">
+        <g>
+          <path d="M 12 2 L 20 6 L 20 13 Q 20 19 12 22 Q 4 19 4 13 L 4 6 Z" fill="rgba(239, 68, 68, 0.2)" stroke="#ef4444" stroke-width="1.5" />
+          <path d="M 12 4 L 14 9 L 10 13 L 14 17 L 12 20" stroke="#fca5a5" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+          <line x1="7" y1="10" x2="11" y2="12" stroke="#ef4444" stroke-width="1.2" stroke-linecap="round" />
+          <line x1="17" y1="11" x2="13" y2="14" stroke="#ef4444" stroke-width="1.2" stroke-linecap="round" />
+        </g>
+      </svg>`,
     };
     return (
       statusSvgs[type] ||

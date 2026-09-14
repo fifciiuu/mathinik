@@ -348,6 +348,7 @@ class CombatEngine {
     this.player.pepTalkUsed = false;
     this.player.eventHorizonUsed = false;
     this.player.turingNegatedThisRound = false;
+    this.player.perspectiveStacks = 0;
 
     if (this.round > STANDARD_RUN_LENGTH) {
       const cycle = Math.floor((this.round - 1) / STANDARD_RUN_LENGTH);
@@ -1175,14 +1176,21 @@ class CombatEngine {
     }
 
     let isBlueprintCollapse = false;
+    let isDentFastSolve = false;
     if (this.player.major === "ARCH") {
       this.player.perspectiveStacks = (this.player.perspectiveStacks || 0) + 1;
       if (this.player.perspectiveStacks >= 3) {
         isBlueprintCollapse = true;
         this.player.perspectiveStacks = 0;
         this.log(
-          "Blueprint Collapse: Perspective fulfilled! Attack will strike as true damage.",
+          "Blueprint Collapse: Perspective fulfilled! Attack will strike as True Damage and shred enemy defenses.",
         );
+        if (
+          this.hasPerk("arch_monolithic_pillar") ||
+          this.hasPerk("arch_axonometric")
+        ) {
+          finalDamage += 35;
+        }
       }
     }
 
@@ -1298,7 +1306,7 @@ class CombatEngine {
         }
       }
       if (this.player.major === "DENT") {
-        isBlueprintCollapse = true;
+        isDentFastSolve = true;
         const slowVal = this.hasPerk("dent_novocaine_mist") ? 25 : 15;
         this.applyStatus(this.enemy, {
           type: "SLOW",
@@ -1306,7 +1314,7 @@ class CombatEngine {
           duration: 2,
         });
         this.log(
-          `Root Canal: Point-blank extraction dealt direct HP damage and numbed enemy (-${slowVal} Speed for 2 turns)!`,
+          `Root Canal: Point-blank extraction dealt direct True Damage and numbed enemy (-${slowVal} Speed for 2 turns)!`,
         );
       }
       if (this.player.major === "AGRI") {
@@ -1400,9 +1408,27 @@ class CombatEngine {
         this.player.statuses &&
         this.player.statuses.length > 0
       ) {
-        this.player.statuses = [];
-        this.healPlayer(12);
-        this.log("Centrifuge Filter: Purged all debuffs and restored 12 HP!");
+        const debuffIndices = [];
+        this.player.statuses.forEach((s, idx) => {
+          if (
+            !s.isBuff &&
+            !["HASTE", "EMPOWER", "FORTIFY", "WARD", "PIERCE"].includes(s.type)
+          ) {
+            debuffIndices.push(idx);
+          }
+        });
+        if (debuffIndices.length > 0) {
+          const randIdx =
+            debuffIndices[Math.floor(Math.random() * debuffIndices.length)];
+          const removed = this.player.statuses.splice(randIdx, 1)[0];
+          this.healPlayer(5);
+          this.log(
+            `Centrifuge Filter: Cleanse filtered ${removed.type} debuff and restored 5 HP!`,
+          );
+        } else {
+          this.healPlayer(5);
+          this.log("Centrifuge Filter: Restored 5 HP!");
+        }
       }
       if (setBonuses.some((b) => b.bonus.type === "ALCHEMIST_SYNERGY")) {
         this.applyDamageTo(this.enemy, 25);
@@ -1624,6 +1650,7 @@ class CombatEngine {
     let playerDamageType = DAMAGE_TYPES.PHYSICAL;
     if (
       isBlueprintCollapse ||
+      isDentFastSolve ||
       setBonuses.some(
         (b) => b.bonus.type === "DENT_SYNERGY" || b.bonus.alwaysTrueDamage,
       )
@@ -1698,12 +1725,28 @@ class CombatEngine {
         this.player,
       );
       if (isBlueprintCollapse) {
-        this.log(
-          `Blueprint Collapse: Pierced through shield dealing ${finalDamage} direct true damage!`,
-        );
+        this.applyStatus(this.enemy, {
+          type: "ARMOR_BREAK",
+          value: 15,
+          duration: 3,
+        });
+        if (
+          this.hasPerk("arch_monolithic_pillar") ||
+          this.hasPerk("arch_axonometric")
+        ) {
+          this.enemy.def = Math.max(0, (this.enemy.def || 0) - 10);
+          this.enemy.res = Math.max(0, (this.enemy.res || 0) - 10);
+          this.log(
+            `Blueprint Collapse: Demolished structural defenses for ${finalDamage} True Damage (-15 DEF/RES debuff and permanently shredded -10 DEF/RES)!`,
+          );
+        } else {
+          this.log(
+            `Blueprint Collapse: Demolished structural defenses for ${finalDamage} True Damage (-15 DEF & RES for 3 turns)!`,
+          );
+        }
       } else {
         this.log(
-          `Root Canal Agony: Pierced through shield dealing ${finalDamage} direct true damage!`,
+          `Root Canal Agony: Surgical strike dealt ${finalDamage} True Damage skipping enemy DEF & RES!`,
         );
       }
       const archSynergy = setBonuses.find(
@@ -1711,8 +1754,13 @@ class CombatEngine {
       );
       if (archSynergy) {
         this.applyDamageTo(this.enemy, 20, DAMAGE_TYPES.TRUE, this.player);
+        this.applyStatus(this.enemy, {
+          type: "ARMOR_BREAK",
+          value: 10,
+          duration: 3,
+        });
         this.log(
-          "Golden Section: Harmonic shockwave dealt 20 secondary true damage!",
+          "Golden Section: Harmonic shockwave dealt 20 secondary True Damage and shredded 10 DEF & RES!",
         );
         this.onDamageText(20, true, "enemy", DAMAGE_TYPES.TRUE);
       }
@@ -3054,10 +3102,17 @@ class CombatEngine {
       );
 
       let rawStat = 0;
+      const armorBreak = this.getStatusValue(target, "ARMOR_BREAK");
       if (damageType === DAMAGE_TYPES.PHYSICAL) {
-        rawStat = (target.def || 0) + this.getStatusValue(target, "FORTIFY");
+        rawStat = Math.max(
+          0,
+          (target.def || 0) + this.getStatusValue(target, "FORTIFY") - armorBreak,
+        );
       } else if (damageType === DAMAGE_TYPES.MAGIC) {
-        rawStat = (target.res || 0) + this.getStatusValue(target, "WARD");
+        rawStat = Math.max(
+          0,
+          (target.res || 0) + this.getStatusValue(target, "WARD") - armorBreak,
+        );
       }
       if (target.isStaggered || this.getStatus(target, "STAGGER")) {
         rawStat = 0;
@@ -3302,6 +3357,21 @@ class CombatEngine {
       return;
     }
 
+    if (statusObj.type === "ARMOR_BREAK") {
+      const existing = target.statuses.find((s) => s.type === "ARMOR_BREAK");
+      if (existing) {
+        existing.value = Math.min(
+          50,
+          (existing.value || 0) + (statusObj.value || 0),
+        );
+        existing.duration = Math.max(
+          existing.duration || 0,
+          statusObj.duration || 0,
+        );
+        return;
+      }
+    }
+
     if (statusObj.type === "BLEED") {
       const bleedList = target.statuses.filter((s) => s.type === "BLEED");
       if (bleedList.length >= 3) {
@@ -3465,6 +3535,11 @@ class CombatEngine {
           remaining.push(st);
         }
       } else if (st.type === "WEAK") {
+        st.duration -= 1;
+        if (st.duration > 0) {
+          remaining.push(st);
+        }
+      } else if (st.type === "ARMOR_BREAK") {
         st.duration -= 1;
         if (st.duration > 0) {
           remaining.push(st);
