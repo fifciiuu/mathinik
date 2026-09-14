@@ -155,7 +155,7 @@ const ASSET_MANIFEST = {
         glow: "rgba(245, 158, 11, 0.5)",
       },
       emblem: "TRIANGLE",
-      name: "Pythagoras of Samos",
+      name: "Pop-Quiz Terror",
       src: null,
     },
     department_chair: {

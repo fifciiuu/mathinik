@@ -2464,7 +2464,7 @@ class CombatEngine {
       equationStr = isBlunder
         ? blunders[Math.floor(Math.random() * blunders.length)]
         : solves[Math.floor(Math.random() * solves.length)];
-    } else if (enemyId === "boss_pythagoras" || enemyId === "pop_quiz_terror") {
+    } else if (enemyId === "boss_pythagoras") {
       const solves = [
         "3² + 4² = 5² ⇒ 9 + 16 = 25! Triangle harmonic resolved!",
         "a² + b² = c² ⇒ 5² + 12² = 13²! Pythagorean perfection!",

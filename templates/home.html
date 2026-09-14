@@ -694,19 +694,34 @@ Roguelike{% endblock %} {% block extra_css %}
       data-action="open-settings"
       title="Settings"
     >
-      <svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <svg
+        class="nav-icon-svg"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
         <circle cx="12" cy="12" r="3"></circle>
-        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        <path
+          d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"
+        ></path>
       </svg>
     </button>
     <div style="display: flex; gap: 10px; align-items: center">
-      <a
-        href="/codex"
-        class="nav-action-btn"
-        id="btnHomeCodex"
-        title="Codex"
-      >
-        <svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <a href="/codex" class="nav-action-btn" id="btnHomeCodex" title="Codex">
+        <svg
+          class="nav-icon-svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
           <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
           <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
         </svg>
@@ -717,7 +732,16 @@ Roguelike{% endblock %} {% block extra_css %}
         id="btnHomeProfile"
         title="Profile"
       >
-        <svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg
+          class="nav-icon-svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
           <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
           <circle cx="12" cy="7" r="4"></circle>
         </svg>
@@ -977,37 +1001,62 @@ Roguelike{% endblock %} {% block extra_css %}
     <div class="dossier-main-col">
       <div class="dossier-header-row">
         <div class="dossier-title-wrap">
-          <span class="dossier-kicker" id="dossierKicker">ACADEMIC SYLLABUS</span>
+          <span class="dossier-kicker" id="dossierKicker"
+            >ACADEMIC SYLLABUS</span
+          >
           <h2 class="dossier-title" id="dossierTitle">CRAMMING STUDENT</h2>
         </div>
         <div class="dossier-header-badges">
-          <span class="dossier-badge dossier-badge-ranged" id="dossierCombatBadge">RANGED</span>
-          <span class="dossier-badge dossier-role-badge" id="dossierRoleBadge">All-Rounder Survivor</span>
+          <span
+            class="dossier-badge dossier-badge-ranged"
+            id="dossierCombatBadge"
+            >RANGED</span
+          >
+          <span class="dossier-badge dossier-role-badge" id="dossierRoleBadge"
+            >All-Rounder Survivor</span
+          >
         </div>
       </div>
       <div class="dossier-desc" id="dossierDesc">
-        Balanced academic build. High adrenaline under exam panic unlocks wild card clutch saves and steady problem progression.
+        Balanced academic build. High adrenaline under exam panic unlocks wild
+        card clutch saves and steady problem progression.
       </div>
       <div class="dossier-skills-grid" id="dossierSkillsGrid">
         <div class="dossier-skill-item">
           <span class="dossier-skill-tag">WEAPON</span>
-          <div class="dossier-skill-name" id="skillWeapon">Cramming Spell Wand</div>
-          <div class="dossier-skill-desc" id="skillWeaponDesc">Standard projectile wand channeling unrefined arithmetic sparks.</div>
+          <div class="dossier-skill-name" id="skillWeapon">
+            Cramming Spell Wand
+          </div>
+          <div class="dossier-skill-desc" id="skillWeaponDesc">
+            Standard projectile wand channeling unrefined arithmetic sparks.
+          </div>
         </div>
         <div class="dossier-skill-item">
           <span class="dossier-skill-tag">TRAIT</span>
-          <div class="dossier-skill-name" id="skillTrait">Wild Card Clarity</div>
-          <div class="dossier-skill-desc" id="skillTraitDesc">Balanced baseline attributes with high perk versatility.</div>
+          <div class="dossier-skill-name" id="skillTrait">
+            Wild Card Clarity
+          </div>
+          <div class="dossier-skill-desc" id="skillTraitDesc">
+            Balanced baseline attributes with high perk versatility.
+          </div>
         </div>
         <div class="dossier-skill-item">
           <span class="dossier-skill-tag">FAST SOLVE</span>
-          <div class="dossier-skill-name" id="skillFastSolve">Critical Surge</div>
-          <div class="dossier-skill-desc" id="skillFastSolveDesc">+50% Critical Damage in standard 20% timer window.</div>
+          <div class="dossier-skill-name" id="skillFastSolve">
+            Critical Surge
+          </div>
+          <div class="dossier-skill-desc" id="skillFastSolveDesc">
+            +50% Critical Damage in standard 20% timer window.
+          </div>
         </div>
         <div class="dossier-skill-item">
           <span class="dossier-skill-tag">NICHE</span>
-          <div class="dossier-skill-name" id="skillNiche">Tactical Adaptability</div>
-          <div class="dossier-skill-desc" id="skillNicheDesc">Clutch access to emergency rerolls and auto-solve cheat sheets.</div>
+          <div class="dossier-skill-name" id="skillNiche">
+            Tactical Adaptability
+          </div>
+          <div class="dossier-skill-desc" id="skillNicheDesc">
+            Clutch access to emergency rerolls and auto-solve cheat sheets.
+          </div>
         </div>
       </div>
     </div>
@@ -1163,13 +1212,15 @@ Roguelike{% endblock %} {% block extra_css %}
       combatType: "RANGED",
       desc: "Balanced academic build. High adrenaline under exam panic unlocks wild card clutch saves and steady problem progression.",
       weaponName: "Cramming Spell Wand",
-      weaponDesc: "Standard projectile wand channeling unrefined arithmetic sparks.",
+      weaponDesc:
+        "Standard projectile wand channeling unrefined arithmetic sparks.",
       traitName: "Wild Card Clarity",
       traitDesc: "Balanced baseline attributes with versatile draft options.",
       fastSolveName: "Critical Surge",
       fastSolveDesc: "+50% Critical Damage in standard 20% timer window.",
       nicheName: "Tactical Adaptability",
-      nicheDesc: "Clutch access to emergency rerolls and auto-solve cheat sheets.",
+      nicheDesc:
+        "Clutch access to emergency rerolls and auto-solve cheat sheets.",
       hp: 100,
       atk: 15,
       spd: 100,
@@ -1183,13 +1234,16 @@ Roguelike{% endblock %} {% block extra_css %}
       combatType: "RANGED",
       desc: "High speed infiltrator. Fast Solves trigger buffer advance and nimble clarity, seizing consecutive action turns.",
       weaponName: "Algorithmic Logic Wand",
-      weaponDesc: "Fires binary data packets compiled directly from rapid problem solutions.",
+      weaponDesc:
+        "Fires binary data packets compiled directly from rapid problem solutions.",
       traitName: "Algorithm Optimization",
       traitDesc: "+3% wider Fast Solve critical window (23% total timer).",
       fastSolveName: "Pipelined Execution",
-      fastSolveDesc: "Grants +15% Action Value advance immediately upon solving.",
+      fastSolveDesc:
+        "Grants +15% Action Value advance immediately upon solving.",
       nicheName: "Timeline Speedster",
-      nicheDesc: "Highest baseline SPD in the ranged roster for consecutive turns.",
+      nicheDesc:
+        "Highest baseline SPD in the ranged roster for consecutive turns.",
       hp: 95,
       atk: 16,
       spd: 110,
@@ -1203,11 +1257,13 @@ Roguelike{% endblock %} {% block extra_css %}
       combatType: "RANGED",
       desc: "Durable mechanical juggernaut. High base hit points and heavy impact damage crush tough defense shields.",
       weaponName: "Heavy Resonance Core",
-      weaponDesc: "Channels high-torque harmonic waves that shatter opponent shields.",
+      weaponDesc:
+        "Channels high-torque harmonic waves that shatter opponent shields.",
       traitName: "Structural Integrity",
       traitDesc: "High baseline HP (110) and high base attack (17).",
       fastSolveName: "Kinetic Overload",
-      fastSolveDesc: "+50% bonus critical damage with heavy base attack scaling.",
+      fastSolveDesc:
+        "+50% bonus critical damage with heavy base attack scaling.",
       nicheName: "Shield Breaker",
       nicheDesc: "Crushes heavily armored hallway sentinels through raw force.",
       hp: 110,
@@ -1223,13 +1279,15 @@ Roguelike{% endblock %} {% block extra_css %}
       combatType: "RANGED",
       desc: "Tactical ledger auditor. Flawless answer streaks stack compounding combo multipliers that scale your damage exponentially.",
       weaponName: "Balanced Ledger Wand",
-      weaponDesc: "Projects balanced debit-credit beams that reward flawless calculation.",
+      weaponDesc:
+        "Projects balanced debit-credit beams that reward flawless calculation.",
       traitName: "Double-Entry Audit",
       traitDesc: "Flawless answers stack compounding streak multipliers.",
       fastSolveName: "Compounding Interest",
       fastSolveDesc: "Fast Solves accelerate combo damage accumulation.",
       nicheName: "Streak Multiplier",
-      nicheDesc: "Scales damage exponentially the longer you maintain accuracy.",
+      nicheDesc:
+        "Scales damage exponentially the longer you maintain accuracy.",
       hp: 105,
       atk: 14,
       spd: 105,
@@ -1247,9 +1305,11 @@ Roguelike{% endblock %} {% block extra_css %}
       traitName: "Quantum Superposition",
       traitDesc: "Extreme glass cannon attributes (85 HP, 19 ATK, 112 SPD).",
       fastSolveName: "Relativistic Burst",
-      fastSolveDesc: "+75% Critical Damage (1.75x total) and +25% Action Value advance.",
+      fastSolveDesc:
+        "+75% Critical Damage (1.75x total) and +25% Action Value advance.",
       nicheName: "Devastating Burst",
-      nicheDesc: "Demolishes encounters before enemies can complete their first action.",
+      nicheDesc:
+        "Demolishes encounters before enemies can complete their first action.",
       hp: 85,
       atk: 19,
       spd: 112,
@@ -1263,13 +1323,15 @@ Roguelike{% endblock %} {% block extra_css %}
       combatType: "RANGED",
       desc: "Resilient cellular biologist. Enduring vitality. Every correct solve triggers Cellular Mitosis to restore +6 HP, doubled to +12 HP with debuff purge on Fast Solves.",
       weaponName: "Cellular Catalyst Wand",
-      weaponDesc: "Emits biomorphic restorative beams that re-knit cellular damage.",
+      weaponDesc:
+        "Emits biomorphic restorative beams that re-knit cellular damage.",
       traitName: "Cellular Mitosis",
       traitDesc: "Regains +6 HP on every single correct solution.",
       fastSolveName: "Bio-Regenerative Surge",
       fastSolveDesc: "Heals +12 HP and immediately purges all active debuffs.",
       nicheName: "Infinite Attrition",
-      nicheDesc: "Outlasts attrition hallway encounters and bleed/burn hazards.",
+      nicheDesc:
+        "Outlasts attrition hallway encounters and bleed/burn hazards.",
       hp: 110,
       atk: 14,
       spd: 96,
@@ -1283,9 +1345,11 @@ Roguelike{% endblock %} {% block extra_css %}
       combatType: "RANGED",
       desc: "Spatial drafting tactician. Employs precision drafting T-squares and compasses. Correct answers build Perspective; on every 3rd solve, unleashes Blueprint Collapse true damage that completely pierces enemy shields.",
       weaponName: "Drafting T-Square Wand",
-      weaponDesc: "Fires acute drafting vectors that pinpoint structural stress points.",
+      weaponDesc:
+        "Fires acute drafting vectors that pinpoint structural stress points.",
       traitName: "Perspective Stacking",
-      traitDesc: "Every 3rd solve triggers Blueprint Collapse true piercing damage.",
+      traitDesc:
+        "Every 3rd solve triggers Blueprint Collapse true piercing damage.",
       fastSolveName: "Spatial Drafting",
       fastSolveDesc: "Fast Solves refund 15 Action Value on the timeline.",
       nicheName: "Shield Piercing",
@@ -1305,11 +1369,14 @@ Roguelike{% endblock %} {% block extra_css %}
       weaponName: "Socratic Dialectic Scroll",
       weaponDesc: "Unrolls philosophical inquiries that confuse enemy intent.",
       traitName: "Dialectic Tension",
-      traitDesc: "+10% enemy blunder pressure and amplifies backfire self-damage.",
+      traitDesc:
+        "+10% enemy blunder pressure and amplifies backfire self-damage.",
       fastSolveName: "Socratic Doubt",
-      fastSolveDesc: "Fast Solves inflict Doubt, pushing the enemy back +15 AV.",
+      fastSolveDesc:
+        "Fast Solves inflict Doubt, pushing the enemy back +15 AV.",
       nicheName: "Blunder Forcer",
-      nicheDesc: "Forces enemies to self-damage and miss their primary attacks.",
+      nicheDesc:
+        "Forces enemies to self-damage and miss their primary attacks.",
       hp: 95,
       atk: 13,
       spd: 115,
@@ -1323,11 +1390,13 @@ Roguelike{% endblock %} {% block extra_css %}
       combatType: "RANGED",
       desc: "Reaction Catalyst. Ranged volatile flask spellcaster. Correct answers ignite enemy with Corrosive Acid; Fast Solves deal +25% explosive bonus damage and inflict Weak (-20% enemy damage).",
       weaponName: "Volatile Reaction Flask",
-      weaponDesc: "Hurls bubbling reagent flasks that explode into chemical clouds.",
+      weaponDesc:
+        "Hurls bubbling reagent flasks that explode into chemical clouds.",
       traitName: "Corrosive Acid",
       traitDesc: "Correct answers apply corrosive acid damage over time.",
       fastSolveName: "Exothermic Blast",
-      fastSolveDesc: "+25% explosive damage and inflicts Weak (-20% enemy ATK).",
+      fastSolveDesc:
+        "+25% explosive damage and inflicts Weak (-20% enemy ATK).",
       nicheName: "DoT & Debuffer",
       nicheDesc: "Melts armored health pools with stacking acid burns.",
       hp: 90,
@@ -1343,11 +1412,14 @@ Roguelike{% endblock %} {% block extra_css %}
       combatType: "MELEE",
       desc: "Reinforced melee brawler. Rejects the wand to sprint directly into opponents with physical sledgehammer strikes. Solves grant +3 permanent Shield; Fast Solves grant Reinforced Concrete converting 50% incoming damage to barrier.",
       weaponName: "Heavy Titanium Sledgehammer",
-      weaponDesc: "Crushing industrial sledgehammer delivered via full-sprint melee rush.",
+      weaponDesc:
+        "Crushing industrial sledgehammer delivered via full-sprint melee rush.",
       traitName: "Structural Brawler",
-      traitDesc: "Generates +3 permanent Shield on every correct equation solved.",
+      traitDesc:
+        "Generates +3 permanent Shield on every correct equation solved.",
       fastSolveName: "Reinforced Concrete",
-      fastSolveDesc: "Fast Solves convert 50% incoming hit damage to barrier shield.",
+      fastSolveDesc:
+        "Fast Solves convert 50% incoming hit damage to barrier shield.",
       nicheName: "Unstoppable Tank",
       nicheDesc: "Highest base HP (120) with permanent barrier accumulation.",
       hp: 120,
@@ -1363,13 +1435,17 @@ Roguelike{% endblock %} {% block extra_css %}
       combatType: "MELEE",
       desc: "Tactical Subjugator. Physical baton melee. Deals +25% bonus interception damage vs enemy attack charges; Fast Solves delay enemy by +10 AV and weaken next attack by -25%.",
       weaponName: "Tactical Subjugation Baton",
-      weaponDesc: "High-density polymer baton designed for rapid physical arrests.",
+      weaponDesc:
+        "High-density polymer baton designed for rapid physical arrests.",
       traitName: "Interception Tactics",
-      traitDesc: "Deals +25% bonus damage when intercepting enemy attack intents.",
+      traitDesc:
+        "Deals +25% bonus damage when intercepting enemy attack intents.",
       fastSolveName: "Subjugation Lock",
-      fastSolveDesc: "Fast Solves delay enemy by +10 AV and reduce next hit by -25%.",
+      fastSolveDesc:
+        "Fast Solves delay enemy by +10 AV and reduce next hit by -25%.",
       nicheName: "Counter-Striker",
-      nicheDesc: "Neutralizes incoming boss ultimate attacks before they strike.",
+      nicheDesc:
+        "Neutralizes incoming boss ultimate attacks before they strike.",
       hp: 105,
       atk: 15,
       spd: 100,
@@ -1383,13 +1459,17 @@ Roguelike{% endblock %} {% block extra_css %}
       combatType: "MELEE",
       desc: "Kinetic Slugger. Physical baseball bat melee. Correct solves stack Kinetic Momentum (+3 SPD, +2 ATK, max 5); Fast Solves knock back enemy timeline by +20 AV.",
       weaponName: "Heavy Aluminum Bat",
-      weaponDesc: "Balanced athletic bat delivering high-velocity contact swings.",
+      weaponDesc:
+        "Balanced athletic bat delivering high-velocity contact swings.",
       traitName: "Kinetic Momentum",
-      traitDesc: "Each correct solve grants +3 SPD and +2 ATK (stacks up to 5 times).",
+      traitDesc:
+        "Each correct solve grants +3 SPD and +2 ATK (stacks up to 5 times).",
       fastSolveName: "Full-Swing Knockback",
-      fastSolveDesc: "Knocks the enemy back on the timeline by +20 Action Value.",
+      fastSolveDesc:
+        "Knocks the enemy back on the timeline by +20 Action Value.",
       nicheName: "Momentum Striker",
-      nicheDesc: "Builds into an uncontrollable blitz of high-speed melee strikes.",
+      nicheDesc:
+        "Builds into an uncontrollable blitz of high-speed melee strikes.",
       hp: 100,
       atk: 16,
       spd: 108,
@@ -1403,13 +1483,16 @@ Roguelike{% endblock %} {% block extra_css %}
       combatType: "MELEE",
       desc: "Iron Line Cook. Physical skillet melee. Smashes permanently strip 4 enemy shield; Fast Solves ignite target with Burn and restore +6 HP.",
       weaponName: "Cast Iron Skillet",
-      weaponDesc: "Seasoned iron skillet slamming into targets with kitchen authority.",
+      weaponDesc:
+        "Seasoned iron skillet slamming into targets with kitchen authority.",
       traitName: "Searing Strip",
       traitDesc: "Skillet strikes permanently strip 4 shield from the target.",
       fastSolveName: "Flambé Sear",
-      fastSolveDesc: "Ignites target with persistent Burn and restores +6 player HP.",
+      fastSolveDesc:
+        "Ignites target with persistent Burn and restores +6 player HP.",
       nicheName: "Armor Stripper",
-      nicheDesc: "Permanently disarms defensive barriers and sustains vitality.",
+      nicheDesc:
+        "Permanently disarms defensive barriers and sustains vitality.",
       hp: 115,
       atk: 14,
       spd: 95,
@@ -1423,11 +1506,13 @@ Roguelike{% endblock %} {% block extra_css %}
       combatType: "MELEE",
       desc: "Ruin Excavator. Physical pickaxe melee. Deals +20% bonus damage vs bosses; Fast Solves have 40% chance to unearth temporary combat relics.",
       weaponName: "Ancient Excavation Pickaxe",
-      weaponDesc: "Hardened steel pickaxe unearthing antiquity with brutal cleaves.",
+      weaponDesc:
+        "Hardened steel pickaxe unearthing antiquity with brutal cleaves.",
       traitName: "Relic Excavator",
       traitDesc: "Deals +20% bonus damage against boss and miniboss titans.",
       fastSolveName: "Artifact Unearth",
-      fastSolveDesc: "40% chance to unearth temporary combat relics upon fast solve.",
+      fastSolveDesc:
+        "40% chance to unearth temporary combat relics upon fast solve.",
       nicheName: "Boss Hunter",
       nicheDesc: "Specialized in dismantling round 5, 10, 15, and 20 titans.",
       hp: 95,
@@ -1463,9 +1548,11 @@ Roguelike{% endblock %} {% block extra_css %}
       combatType: "MELEE",
       desc: "Precision Orthodontist. Physical surgical drill melee. Critical hits bypass enemy shields entirely; Fast Solves reduce enemy Speed by -15 SPD.",
       weaponName: "Precision Surgical Drill",
-      weaponDesc: "High-RPM pneumatic drill striking nerve roots with unerring accuracy.",
+      weaponDesc:
+        "High-RPM pneumatic drill striking nerve roots with unerring accuracy.",
       traitName: "Nerve Extraction",
-      traitDesc: "Critical Fast Solves completely bypass enemy shield barriers.",
+      traitDesc:
+        "Critical Fast Solves completely bypass enemy shield barriers.",
       fastSolveName: "Anesthetic Shock",
       fastSolveDesc: "Reduces enemy Speed by -15 SPD for consecutive turns.",
       nicheName: "True Drill Piercing",
@@ -1483,13 +1570,17 @@ Roguelike{% endblock %} {% block extra_css %}
       combatType: "MELEE",
       desc: "Field Harvester. Physical timber axe melee. Hits permanently reinforce +2 Max HP and +2 Shield; Fast Solves cleave for +30% damage and inflict Bleed.",
       weaponName: "Heavy Timber Axe",
-      weaponDesc: "Rugged felling axe cleaving through opposition like ripe crops.",
+      weaponDesc:
+        "Rugged felling axe cleaving through opposition like ripe crops.",
       traitName: "Crop Cultivation",
-      traitDesc: "Solves permanently cultivate +1 Max HP (up to +30) and +2 Shield.",
+      traitDesc:
+        "Solves permanently cultivate +1 Max HP (up to +30) and +2 Shield.",
       fastSolveName: "Harvest Cleave",
-      fastSolveDesc: "Fast Solves deal +30% bonus damage and inflict deep Bleed.",
+      fastSolveDesc:
+        "Fast Solves deal +30% bonus damage and inflict deep Bleed.",
       nicheName: "Infinite Scaling",
-      nicheDesc: "Continuously expands maximum hit points as the run progresses.",
+      nicheDesc:
+        "Continuously expands maximum hit points as the run progresses.",
       hp: 115,
       atk: 15,
       spd: 94,
@@ -1507,9 +1598,11 @@ Roguelike{% endblock %} {% block extra_css %}
       traitName: "Mineral Armor",
       traitDesc: "Forges +3 permanent Shield on every correct equation solved.",
       fastSolveName: "Tectonic Tremor",
-      fastSolveDesc: "Triggers +15 physical tremor damage and +15 Action Value delay.",
+      fastSolveDesc:
+        "Triggers +15 physical tremor damage and +15 Action Value delay.",
       nicheName: "Seismic Disruptor",
-      nicheDesc: "Pushes enemies back with earthquakes while stacking stone shield.",
+      nicheDesc:
+        "Pushes enemies back with earthquakes while stacking stone shield.",
       hp: 110,
       atk: 16,
       spd: 96,

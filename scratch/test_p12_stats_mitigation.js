@@ -16,8 +16,6 @@ assert(enemyKeys.length >= 40, "At least 40 enemies in ENEMIES_CATALOG");
 
 const hybridBosses = new Set([
   "boss_pythagoras",
-  "pop_quiz_terror",
-  "department_chair",
   "boss_newton",
   "boss_babbage",
 ]);

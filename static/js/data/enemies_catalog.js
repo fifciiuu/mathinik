@@ -295,55 +295,46 @@ const ENEMIES_CATALOG = {
     "moniker": "The Patriarch of Harmonic Ratio"
   },
   "pop_quiz_terror": {
-    "id": "boss_pythagoras",
-    "name": "Pythagoras of Samos",
+    "id": "pop_quiz_terror",
+    "name": "Pop-Quiz Terror",
     "realm": "OVERWORLD",
     "tier": "MEDIUM",
-    "isMiniBoss": true,
-    "hp": 140,
-    "atk": 16,
-    "spd": 100,
-    "assetKey": "boss_pythagoras",
+    "hp": 170,
+    "atk": 22,
+    "spd": 130,
+    "assetKey": "pop_quiz_terror",
     "intents": [
       {
         "type": "ATTACK_DEBUFF",
         "damageType": "PHYSICAL",
-        "value": 15,
+        "value": 20,
         "debuff": "SLOW",
-        "debuffVal": 20,
-        "label": "Tetractys Hex",
-        "desc": "Invokes the sacred decade 1+2+3+4, dealing 15 damage and delaying player by 20 AV",
+        "debuffVal": 35,
+        "label": "Unannounced Exam",
+        "desc": "Deals 20 damage and delays player by 35 AV",
         "attackStyle": "RANGED"
       },
       {
         "type": "ATTACK",
         "damageType": "PHYSICAL",
-        "value": 20,
-        "label": "Hypotenuse Cleave",
-        "desc": "Strikes with a rigid 90-degree right triangle derivation for 20 damage",
-        "attackStyle": "MELEE"
+        "value": 28,
+        "label": "Pass-or-Fail",
+        "desc": "Deals 28 lethal damage",
+        "attackStyle": "RANGED"
       },
       {
         "type": "SHIELD",
         "damageType": "PHYSICAL",
-        "value": 22,
-        "label": "Harmonic Monochord",
-        "desc": "Harmonizes musical string ratios, granting 22 shield"
-      },
-      {
-        "type": "ATTACK",
-        "damageType": "PHYSICAL",
-        "value": 22,
-        "label": "Irrational Shock",
-        "desc": "Unleashes an irrational square root shockwave dealing 22 damage",
-        "attackStyle": "RANGED"
+        "value": 30,
+        "label": "Time Pressure",
+        "desc": "Grants 30 shield"
       }
     ],
-    "combatClass": "HYBRID",
-    "attackStyle": "HYBRID",
-    "composureStacks": 3,
-    "academicMoniker": "The Terror of Surprise Evaluations",
-    "moniker": "The Terror of Surprise Evaluations"
+    "combatClass": "RANGED",
+    "attackStyle": "RANGED",
+    "composureStacks": 1,
+    "academicMoniker": "",
+    "moniker": ""
   },
   "red_pen_perfectionist": {
     "id": "red_pen_perfectionist",
@@ -474,7 +465,6 @@ const ENEMIES_CATALOG = {
     "name": "Department Chair",
     "realm": "NETHERCORE",
     "tier": "HARD",
-    "isMiniBoss": true,
     "hp": 240,
     "atk": 26,
     "spd": 95,
@@ -513,18 +503,17 @@ const ENEMIES_CATALOG = {
         "attackStyle": "RANGED"
       }
     ],
-    "combatClass": "HYBRID",
-    "attackStyle": "HYBRID",
-    "composureStacks": 3,
-    "academicMoniker": "The Sovereign of Academic Tenure",
-    "moniker": "The Sovereign of Academic Tenure"
+    "combatClass": "RANGED",
+    "attackStyle": "RANGED",
+    "composureStacks": 1,
+    "academicMoniker": "",
+    "moniker": ""
   },
   "thesis_panelist": {
     "id": "thesis_panelist",
     "name": "Thesis Defense Panelist",
     "realm": "NETHERCORE",
     "tier": "HARD",
-    "isMiniBoss": true,
     "hp": 280,
     "atk": 30,
     "spd": 110,
@@ -558,9 +547,9 @@ const ENEMIES_CATALOG = {
     ],
     "combatClass": "RANGED",
     "attackStyle": "RANGED",
-    "composureStacks": 3,
-    "academicMoniker": "The Inquisitor of Peer Review",
-    "moniker": "The Inquisitor of Peer Review"
+    "composureStacks": 1,
+    "academicMoniker": "",
+    "moniker": ""
   },
   "boss_newton": {
     "id": "boss_newton",
