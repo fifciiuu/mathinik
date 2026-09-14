@@ -513,7 +513,10 @@ document.addEventListener("DOMContentLoaded", () => {
           }
         }
 
-        const isDesperation = enemy.hp / enemy.maxHp < 0.3;
+        const isDesperation = Boolean(
+          enemy.isDesperate ||
+            (enemy.maxHp > 0 && enemy.hp / enemy.maxHp <= 0.3),
+        );
         dom.bossGrandBar.classList.toggle("boss-desperation", isDesperation);
         if (dom.screenVignette) {
           dom.screenVignette.classList.toggle(
@@ -577,10 +580,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (dom.enemyCardComposureFill && comp) {
           const fillPct = Math.max(
             0,
-            Math.min(
-              100,
-              (comp.currentStackValue / comp.maxStackValue) * 100,
-            ),
+            Math.min(100, (comp.currentStackValue / comp.maxStackValue) * 100),
           );
           dom.enemyCardComposureFill.style.width = `${fillPct}%`;
         }
@@ -965,6 +965,22 @@ document.addEventListener("DOMContentLoaded", () => {
     }, 460);
   }
 
+  function formatProblemEquationPrefix(problem) {
+    if (!problem) return "";
+    let html = problem.displayHtml || problem.prompt || "";
+    const cleanPrompt = (problem.prompt || "").trim();
+    if (
+      cleanPrompt.includes("Solve for") ||
+      cleanPrompt.includes("Convert") ||
+      cleanPrompt.includes("Complement") ||
+      cleanPrompt.includes("Signed") ||
+      cleanPrompt.endsWith("=")
+    ) {
+      return html;
+    }
+    return `${html} <span class="math-op">=</span>`;
+  }
+
   function handleProblemReady(payload) {
     if (dom.answerRevealBanner) {
       dom.answerRevealBanner.classList.add("hidden");
@@ -977,12 +993,11 @@ document.addEventListener("DOMContentLoaded", () => {
       typewriterTimer = null;
     }
 
+    const formattedPrefix = formatProblemEquationPrefix(payload.problem);
+
     if (duration === 0) {
       isTypewriting = false;
-      dom.problemDisplay.innerHTML = payload.problem.displayHtml || text;
-      if (dom.playerBubble) {
-        dom.playerBubble.textContent = text;
-      }
+      dom.problemDisplay.innerHTML = formattedPrefix;
       return;
     }
 
@@ -995,9 +1010,6 @@ document.addEventListener("DOMContentLoaded", () => {
     isTypewriting = true;
 
     dom.problemDisplay.innerHTML = `<span class="typewriter-cursor"></span>`;
-    if (dom.playerBubble) {
-      dom.playerBubble.textContent = "...";
-    }
 
     typewriterTimer = setInterval(() => {
       idx++;
@@ -1006,17 +1018,11 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       const slice = text.slice(0, idx);
       dom.problemDisplay.innerHTML = `${slice}<span class="typewriter-cursor"></span>`;
-      if (dom.playerBubble) {
-        dom.playerBubble.textContent = slice;
-      }
       if (idx >= steps) {
         clearInterval(typewriterTimer);
         typewriterTimer = null;
         isTypewriting = false;
-        dom.problemDisplay.innerHTML = payload.problem.displayHtml || text;
-        if (dom.playerBubble) {
-          dom.playerBubble.textContent = text;
-        }
+        dom.problemDisplay.innerHTML = formattedPrefix;
       }
     }, stepInterval);
   }
@@ -1402,6 +1408,29 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
+    let chant = `${val}!`;
+    const currProb = combatEngine.currentProblem;
+    if (currProb && currProb.prompt) {
+      const p = currProb.prompt.trim();
+      if (
+        p.includes("Solve for") ||
+        p.includes("Convert") ||
+        p.includes("Complement") ||
+        p.includes("Signed")
+      ) {
+        chant = `${p} : ${val}!`;
+      } else if (p.startsWith("(") && p.endsWith(")")) {
+        chant = `${p} = ${val}!`;
+      } else {
+        chant = `(${p}) = ${val}!`;
+      }
+    }
+    if (dom.playerBubble) {
+      dom.playerBubble.classList.remove("hidden");
+      dom.playerBubble.classList.add("visible");
+      dom.playerBubble.textContent = chant;
+    }
+
     const evalResult = combatEngine.submitAnswer(val);
     if (evalResult) {
       if (evalResult.correct) {
@@ -1620,22 +1649,30 @@ document.addEventListener("DOMContentLoaded", () => {
     if (dom.playerBubble) {
       dom.playerBubble.classList.remove("hidden");
       dom.playerBubble.classList.add("visible");
-      let shout = spellData.major === "CHEM" ? "Formula!" : "Cast!";
-      if (spellData.isLateSolve) {
-        shout = "Chipped!";
-      } else if (isMelee) {
-        if (spellData.major === "CRIM") shout = "Detained!";
-        else if (spellData.major === "KINES") shout = "Batter up!";
-        else if (spellData.major === "CHEF") shout = "Order up!";
-        else if (spellData.major === "ARCHAE") shout = "Excavated!";
-        else if (spellData.major === "FINE_ARTS") shout = "Sculpted!";
-        else if (spellData.major === "DENT") shout = "Open wide!";
-        else if (spellData.major === "AGRI") shout = "Harvested!";
-        else if (spellData.major === "GEO") shout = "Bedrock!";
-        else if (spellData.major === "CHEM") shout = "Formula!";
-        else shout = "Smash!";
+      if (spellData.incantation) {
+        dom.playerBubble.textContent = spellData.incantation;
+      } else if (
+        !dom.playerBubble.textContent ||
+        dom.playerBubble.textContent === "..." ||
+        dom.playerBubble.textContent === "Waiting for problem..."
+      ) {
+        let shout = spellData.major === "CHEM" ? "Formula!" : "Cast!";
+        if (spellData.isLateSolve) {
+          shout = "Chipped!";
+        } else if (isMelee) {
+          if (spellData.major === "CRIM") shout = "Detained!";
+          else if (spellData.major === "KINES") shout = "Batter up!";
+          else if (spellData.major === "CHEF") shout = "Order up!";
+          else if (spellData.major === "ARCHAE") shout = "Excavated!";
+          else if (spellData.major === "FINE_ARTS") shout = "Sculpted!";
+          else if (spellData.major === "DENT") shout = "Open wide!";
+          else if (spellData.major === "AGRI") shout = "Harvested!";
+          else if (spellData.major === "GEO") shout = "Bedrock!";
+          else if (spellData.major === "CHEM") shout = "Formula!";
+          else shout = "Smash!";
+        }
+        dom.playerBubble.textContent = shout;
       }
-      dom.playerBubble.textContent = shout;
     }
 
     const triggerImpactEffects = (isMeleeImpact = false) => {
@@ -2706,11 +2743,14 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     for (let i = 1; i <= stacks; i++) {
-      setTimeout(() => {
-        if (sfx && typeof sfx.playLayerSnap === "function") {
-          sfx.playLayerSnap();
-        }
-      }, Math.round(interval * (i - 0.5)));
+      setTimeout(
+        () => {
+          if (sfx && typeof sfx.playLayerSnap === "function") {
+            sfx.playLayerSnap();
+          }
+        },
+        Math.round(interval * (i - 0.5)),
+      );
     }
   }
 
@@ -3926,10 +3966,12 @@ document.addEventListener("DOMContentLoaded", () => {
     if (aura) triggerScreenAura(aura);
   }
 
+  const lastKnownDurations = { player: {}, enemy: {} };
+
   function renderEntityStatuses(statuses, target) {
     const isEnemy = target === "enemy";
     const containerEl = isEnemy
-      ? dom.enemyStatusTray || dom.enemyStatusList
+      ? dom.enemyBossStatusRow || dom.enemyStatusTray || dom.enemyStatusList
       : dom.playerStatusTray || dom.playerStatusList;
     const avatarSlot = isEnemy ? dom.enemyAvatarSlot : dom.playerAvatarSlot;
 
@@ -3942,10 +3984,25 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (!containerEl) return;
     containerEl.innerHTML = "";
+    if (dom.enemyStatusTray && isEnemy && dom.enemyStatusTray !== containerEl) {
+      dom.enemyStatusTray.innerHTML = "";
+    }
+
     const validStatuses = (statuses || []).filter((st) =>
       LEGIT_AFFLICTIONS.has(st.type),
     );
-    if (validStatuses.length === 0) return;
+
+    if (isEnemy && dom.enemyBossStatusRow) {
+      dom.enemyBossStatusRow.classList.toggle(
+        "hidden",
+        validStatuses.length === 0,
+      );
+    }
+
+    if (validStatuses.length === 0) {
+      lastKnownDurations[target] = {};
+      return;
+    }
 
     const grouped = {};
     validStatuses.forEach((st) => {
@@ -3965,9 +4022,14 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
 
+    const currentMap = {};
     Object.values(grouped).forEach((info) => {
+      currentMap[info.type] = info.duration;
+      const prevDur = (lastKnownDurations[target] || {})[info.type];
+      const isTick = prevDur !== undefined && info.duration < prevDur;
+
       const badge = document.createElement("div");
-      badge.className = `status-effect-badge st-${info.type.toLowerCase()}`;
+      badge.className = `status-effect-badge st-${info.type.toLowerCase()}${isTick ? " status-dur-tick" : ""}`;
 
       const iconSlot = document.createElement("span");
       iconSlot.className = "status-icon-slot";
@@ -4009,10 +4071,7 @@ document.addEventListener("DOMContentLoaded", () => {
       containerEl.appendChild(badge);
     });
 
-    if (isEnemy && dom.enemyBossStatusRow) {
-      dom.enemyBossStatusRow.innerHTML = containerEl.innerHTML;
-      dom.enemyBossStatusRow.classList.toggle("hidden", validStatuses.length === 0);
-    }
+    lastKnownDurations[target] = currentMap;
   }
 
   function handleRoundTransition(done) {

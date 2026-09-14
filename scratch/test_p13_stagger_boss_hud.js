@@ -157,8 +157,7 @@ assert(battleCss.includes(".comp-layer-empty"), "battle.css has comp-layer-empty
 assert(battleCss.includes("@keyframes staggerBreakShatterAnim"), "battle.css has staggerBreakShatterAnim");
 assert(battleCss.includes("@keyframes composureLayerRefill"), "battle.css has composureLayerRefill");
 assert(battleCss.includes("#combatEquationBox"), "battle.css styles #combatEquationBox");
-assert(battleCss.includes("top: 48%"), "battle.css anchors equation to top: 48%");
-assert(battleCss.includes("transform: translateY(-50%)"), "battle.css transforms equation with translateY(-50%)");
+assert(battleCss.includes("combat-docked-deck"), "battle.css styles docked equation deck");
 
 console.log("=== Testing 10: Settings Gating Assertions ===");
 assert(battleCss.includes("body.anim-off #bossGrandBar"), "battle.css suppresses entrance on anim-off");

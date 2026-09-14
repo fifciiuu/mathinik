@@ -47,34 +47,55 @@
       <div class="hallway-perspective-floor"></div>
       <div class="crit-shockwave-ring" id="critShockwaveRing"></div>
       <div class="stage-impact-flash" id="stageImpactFlash"></div>
-      <div class="boss-grand-bar hidden" id="bossGrandBar" aria-label="Grand Boss HUD">
-        <div class="boss-grand-top-row">
-          <div class="boss-grand-rule"></div>
-          <div class="boss-grand-title-group">
-            <span class="boss-grand-name" id="bossGrandName">BOSS NAME</span>
-            <span class="boss-grand-moniker" id="bossGrandMoniker">Moniker</span>
-          </div>
-          <div class="boss-grand-rule"></div>
+      <div
+        class="boss-grand-bar hidden"
+        id="bossGrandBar"
+        aria-label="Grand Boss HUD"
+      >
+        <div class="boss-grand-title-group">
+          <span class="boss-grand-name" id="bossGrandName">BOSS NAME</span>
+          <span class="boss-grand-moniker" id="bossGrandMoniker">Moniker</span>
         </div>
         <div class="boss-grand-hp-row">
           <div class="boss-grand-hp-track">
-            <div class="boss-grand-hp-ghost" id="bossGrandHpGhost" style="width: 100%"></div>
-            <div class="boss-grand-hp-fill" id="bossGrandHpFill" style="width: 100%"></div>
-            <div class="boss-grand-shield-overlay" id="bossGrandShieldOverlay" style="width: 0%"></div>
+            <div
+              class="boss-grand-hp-ghost"
+              id="bossGrandHpGhost"
+              style="width: 100%"
+            ></div>
+            <div
+              class="boss-grand-hp-fill"
+              id="bossGrandHpFill"
+              style="width: 100%"
+            ></div>
+            <div
+              class="boss-grand-shield-overlay"
+              id="bossGrandShieldOverlay"
+              style="width: 0%"
+            ></div>
             <div class="boss-grand-hp-readout">
               <span id="bossGrandHpText">0 / 0</span>
-              <span class="boss-grand-shield-pill hidden" id="bossGrandShieldPill">+0 SHIELD</span>
+              <span
+                class="boss-grand-shield-pill hidden"
+                id="bossGrandShieldPill"
+                >+0 SHIELD</span
+              >
             </div>
           </div>
         </div>
         <div class="boss-grand-composure-row">
           <div class="boss-composure-track" id="bossComposureTrack">
-            <div class="boss-composure-underlay" id="bossComposureUnderlay"></div>
+            <div
+              class="boss-composure-underlay"
+              id="bossComposureUnderlay"
+            ></div>
             <div class="boss-composure-fill" id="bossComposureFill"></div>
           </div>
           <div class="boss-composure-meta">
             <span class="boss-composure-badge" id="bossComposureBadge">1x</span>
-            <span class="boss-composure-state" id="bossComposureState">[ COMPOSURE ]</span>
+            <span class="boss-composure-state" id="bossComposureState"
+              >[ COMPOSURE ]</span
+            >
           </div>
         </div>
       </div>
@@ -199,48 +220,49 @@
           ></div>
         </div>
 
-        <div class="combat-equation-box" id="combatEquationBox">
-          <div class="problem-prompt-box" id="problemPromptBox">
-            <div id="problemDisplay">Starting battle...</div>
+        <div class="spell-lane" id="spellLane"></div>
+
+        <div class="combat-equation-box combat-docked-deck" id="combatEquationBox">
+          <div class="problem-meta-row">
+            <div class="problem-hint" id="problemHint"></div>
             <div
               class="answer-reveal-banner hidden"
               id="answerRevealBanner"
             ></div>
           </div>
-          <div class="problem-hint" id="problemHint"></div>
-        </div>
-
-        <div class="spell-lane" id="spellLane"></div>
-
-        <form
-          class="input-control-row"
-          id="answerForm"
-          onsubmit="return false;"
-        >
-          <input
-            type="text"
-            class="answer-input"
-            id="answerInput"
-            autocomplete="off"
-            autocorrect="off"
-            autocapitalize="off"
-            spellcheck="false"
-            placeholder="Answer..."
-            autofocus
-          />
-          <button type="submit" class="btn-submit" id="btnSubmit">CAST</button>
-        </form>
-
-        <div class="action-tools-row">
-          <button type="button" class="tool-btn" id="btnToggleScratchpad">
-            SCRATCHPAD
-          </button>
-          <button type="button" class="tool-btn" id="btnVerbReroll">
-            REROLL (<span id="rerollCount">0</span>)
-          </button>
-          <button type="button" class="tool-btn" id="btnVerbSkip">
-            CHEAT SHEET (<span id="skipCount">0</span>)
-          </button>
+          <form
+            class="input-control-row"
+            id="answerForm"
+            onsubmit="return false;"
+          >
+            <div class="answer-input-wrapper" id="problemPromptBox">
+              <span class="equation-prefix" id="problemDisplay">Starting battle...</span>
+              <input
+                type="text"
+                class="answer-input"
+                id="answerInput"
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="off"
+                spellcheck="false"
+                placeholder="?"
+                maxlength="7"
+                autofocus
+              />
+            </div>
+            <button type="submit" class="btn-submit" id="btnSubmit">CAST</button>
+          </form>
+          <div class="action-tools-row">
+            <button type="button" class="tool-btn" id="btnToggleScratchpad">
+              SCRATCHPAD
+            </button>
+            <button type="button" class="tool-btn" id="btnVerbReroll">
+              REROLL (<span id="rerollCount">0</span>)
+            </button>
+            <button type="button" class="tool-btn" id="btnVerbSkip">
+              CHEAT SHEET (<span id="skipCount">0</span>)
+            </button>
+          </div>
         </div>
       </div>
 
@@ -252,10 +274,12 @@
         <div class="fighter-pedestal"></div>
 
         <div class="fighter-stat-plate enemy-plate" id="enemyCard">
-          <div id="enemyStatusTray" class="status-tray"></div>
+          <div id="enemyStatusTray" class="status-tray hidden" style="display: none !important;"></div>
           <div class="combatant-name-row">
             <span class="combatant-name" id="enemyName">Enemy</span>
-            <span class="combatant-intent enemy-telegraph-box" id="enemyIntentTag"
+            <span
+              class="combatant-intent enemy-telegraph-box"
+              id="enemyIntentTag"
               >[!] Preparing</span
             >
           </div>
@@ -278,8 +302,15 @@
             <div class="hp-text" id="enemyHpText">0 / 0</div>
           </div>
           <div class="enemy-card-composure-outer" id="enemyCardComposureOuter">
-            <div class="enemy-card-composure-track" id="enemyCardComposureTrack">
-              <div class="enemy-card-composure-fill" id="enemyCardComposureFill" style="width: 100%"></div>
+            <div
+              class="enemy-card-composure-track"
+              id="enemyCardComposureTrack"
+            >
+              <div
+                class="enemy-card-composure-fill"
+                id="enemyCardComposureFill"
+                style="width: 100%"
+              ></div>
             </div>
           </div>
           <div class="stats-row">
@@ -297,7 +328,10 @@
               ></span
             >
           </div>
-          <div class="enemy-boss-status-row hidden" id="enemyBossStatusRow"></div>
+          <div
+            class="enemy-boss-status-row hidden"
+            id="enemyBossStatusRow"
+          ></div>
         </div>
 
         <div class="enemy-intel-tooltip" id="enemyIntelTooltip">

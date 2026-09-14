@@ -313,6 +313,7 @@ class CombatEngine {
       tier: template.tier,
       isBoss: !!template.isBoss,
       isMiniBoss: !!template.isMiniBoss,
+      isDesperate: false,
       maxHp: template.hp,
       hp: template.hp,
       atk: template.atk,
@@ -442,10 +443,14 @@ class CombatEngine {
     }
     const pool = this.enemy.intentsPool;
     const picked = pool[Math.floor(Math.random() * pool.length)];
+    let turns = picked.turnsRemaining || picked.chargeTurns || 1;
+    if (this.enemy.isDesperate && turns > 1) {
+      turns = Math.max(1, turns - 1);
+    }
     this.enemy.currentIntent = {
       ...picked,
       damageType: picked.damageType || DAMAGE_TYPES.PHYSICAL,
-      turnsRemaining: picked.turnsRemaining || picked.chargeTurns || 1,
+      turnsRemaining: turns,
     };
   }
 
@@ -1652,8 +1657,23 @@ class CombatEngine {
       );
     }
 
+    const rawVal =
+      evalResult && evalResult.rawInput !== undefined
+        ? evalResult.rawInput
+        : this.currentProblem
+          ? this.currentProblem.correctAnswer
+          : "";
+    const incant =
+      this.currentProblem && this.currentProblem.prompt
+        ? `(${this.currentProblem.prompt}) = ${this.currentProblem.correctAnswer}!`
+        : `${rawVal}!`;
+
     this.onPlayerAttackCast({
-      equation: `${this.currentProblem.prompt} = ${this.currentProblem.correctAnswer}`,
+      equation: this.currentProblem
+        ? `${this.currentProblem.prompt} = ${this.currentProblem.correctAnswer}`
+        : "",
+      rawInput: rawVal,
+      incantation: incant,
       isCrit: evalResult.isFastSolve,
       damage: finalDamage,
       damageType: playerDamageType,
@@ -2990,6 +3010,16 @@ class CombatEngine {
     const resolvedAttacker =
       attacker || (target === this.player ? this.enemy : this.player) || {};
 
+    if (
+      target === this.player &&
+      this.enemy &&
+      (this.enemy.isBoss || this.enemy.isMiniBoss) &&
+      this.enemy.isDesperate &&
+      (resolvedAttacker === this.enemy || attacker === this.enemy)
+    ) {
+      amount = Math.round(amount * 1.2);
+    }
+
     let mitigatedDamage = amount;
 
     if (damageType !== DAMAGE_TYPES.TRUE) {
@@ -3089,7 +3119,15 @@ class CombatEngine {
       damageType === DAMAGE_TYPES.TRUE ? amount : Math.max(0, unblocked);
 
     const rawLifesteal = Number(resolvedAttacker.lifesteal) || 0;
-    const lifestealRate = rawLifesteal > 1 ? rawLifesteal / 100 : rawLifesteal;
+    let lifestealRate = rawLifesteal > 1 ? rawLifesteal / 100 : rawLifesteal;
+    if (
+      resolvedAttacker === this.enemy &&
+      this.enemy &&
+      (this.enemy.isBoss || this.enemy.isMiniBoss) &&
+      this.enemy.isDesperate
+    ) {
+      lifestealRate += 0.15;
+    }
     if (lifestealRate > 0 && unblockedHpDamage > 0) {
       const lifestealHeal = Math.max(
         1,
@@ -3135,6 +3173,15 @@ class CombatEngine {
       }
     }
 
+    if (
+      target === this.enemy &&
+      (this.enemy.isBoss || this.enemy.isMiniBoss) &&
+      this.enemy.maxHp > 0 &&
+      this.enemy.hp / this.enemy.maxHp <= 0.3
+    ) {
+      this.enemy.isDesperate = true;
+    }
+
     if (target === this.player) {
       if (this.hasPerk("epic_endothermic_barrier")) {
         this.player.storedDamage =
@@ -3174,6 +3221,7 @@ class CombatEngine {
         }
       }
     }
+    return mitigatedDamage;
   }
 
   healPlayer(amount) {
@@ -3854,8 +3902,7 @@ class CombatEngine {
         }
       }
 
-      const isEndless =
-        this.isEndlessMode || this.round > STANDARD_RUN_LENGTH;
+      const isEndless = this.isEndlessMode || this.round > STANDARD_RUN_LENGTH;
       const isDoubleDraft =
         (this.enemy && (this.enemy.isBoss || this.enemy.isMiniBoss)) ||
         (this.round % 5 === 0 && this.round < STANDARD_RUN_LENGTH);
@@ -4148,7 +4195,19 @@ class CombatEngine {
     this.onCombatLog(msg);
   }
 
+  checkBossDesperation() {
+    if (
+      this.enemy &&
+      (this.enemy.isBoss || this.enemy.isMiniBoss) &&
+      this.enemy.maxHp > 0 &&
+      this.enemy.hp / this.enemy.maxHp <= 0.3
+    ) {
+      this.enemy.isDesperate = true;
+    }
+  }
+
   notifyState() {
+    this.checkBossDesperation();
     this.onStateChange({
       state: this.state,
       round: this.round,
