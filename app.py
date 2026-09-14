@@ -87,6 +87,10 @@ def profile():
     stats = db_helper.get_player_stats(player_id)
     return render_template('profile.html', stats=stats)
 
+@app.route('/codex')
+def codex():
+    return render_template('codex.html')
+
 @app.route('/api/profile/update', methods=['POST'])
 def update_profile():
     player_id = session.get('player_id')
