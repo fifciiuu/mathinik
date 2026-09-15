@@ -1455,7 +1455,11 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function submitCurrentInput() {
-    if (dom.answerInput.disabled || combatEngine.isProcessingDoT || combatEngine.isTurnResolving) {
+    if (
+      dom.answerInput.disabled ||
+      combatEngine.isProcessingDoT ||
+      combatEngine.isTurnResolving
+    ) {
       return;
     }
     const val = dom.answerInput.value.trim();

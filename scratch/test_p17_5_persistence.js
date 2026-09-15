@@ -81,7 +81,7 @@ engineFizzle.submitAnswer("999");
 assert.strictEqual(engineFizzle.player.hp, 100, "0 self-damage on soft fizzle");
 assert.strictEqual(engineFizzle.player.combo, 3, "Combo halved from 6 to 3 on soft fizzle");
 assert.strictEqual(engineFizzle.player.kineticMomentumStacks, 2, "Kinetic momentum halved from 4 to 2 on soft fizzle");
-assert.strictEqual(engineFizzle.player.agi, 15, "Agility preserved on soft fizzle");
+assert.strictEqual(engineFizzle.player.agi, 14, "Agility decayed by 1 on soft fizzle");
 assert.strictEqual(blunderReport.selfDamage, 0, "Blunder report indicates 0 self damage");
 console.log("Soft Fizzle behavior verified.");
 
@@ -109,7 +109,7 @@ engineDanger.submitAnswer("999");
 
 assert.strictEqual(engineDanger.player.hp, 90, "10 self-damage on danger zone blunder");
 assert.strictEqual(engineDanger.player.combo, 0, "Combo reset to 0 on catastrophic blunder");
-assert.strictEqual(engineDanger.player.agi, 0, "Agility reset to 0 on catastrophic blunder");
+assert.strictEqual(engineDanger.player.agi, 18, "Agility decayed by 2 on catastrophic blunder");
 assert.strictEqual(engineDanger.player.kineticMomentumStacks, 0, "Kinetic momentum reset to 0 on catastrophic blunder");
 assert.strictEqual(dangerBlunder.selfDamage, 10, "Blunder report indicates 10 self damage");
 console.log("Catastrophic Failure (Danger Zone) verified.");
@@ -138,7 +138,7 @@ engineSpike.submitAnswer("999");
 
 assert.strictEqual(engineSpike.player.hp, 90, "10 self-damage on spike problem failure");
 assert.strictEqual(engineSpike.player.combo, 0, "Combo reset to 0 on spike failure");
-assert.strictEqual(engineSpike.player.agi, 0, "Agility reset to 0 on spike failure");
+assert.strictEqual(engineSpike.player.agi, 22, "Agility decayed by 3 on spike failure");
 assert.strictEqual(engineSpike.player.kineticMomentumStacks, 0, "Kinetic momentum reset to 0 on spike failure");
 console.log("Catastrophic Failure (Spike Problem) verified.");
 
@@ -160,7 +160,7 @@ engineTimeout.handleTurnTimeout();
 
 assert.strictEqual(engineTimeout.player.hp, 90, "10 self-damage on timeout");
 assert.strictEqual(engineTimeout.player.combo, 0, "Combo reset to 0 on timeout");
-assert.strictEqual(engineTimeout.player.agi, 0, "Agility reset to 0 on timeout");
+assert.strictEqual(engineTimeout.player.agi, 28, "Agility decayed by 2 on timeout");
 assert.strictEqual(engineTimeout.player.kineticMomentumStacks, 0, "Kinetic momentum reset to 0 on timeout");
 console.log("Catastrophic Failure (Timeout) verified.");
 

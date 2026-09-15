@@ -927,9 +927,7 @@ class CombatEngine {
       return this.player.activeAttackStyle;
     }
     if (!Array.isArray(this.player.stanceHistory)) {
-      this.player.stanceHistory = [
-        this.player.activeAttackStyle || "RANGED",
-      ];
+      this.player.stanceHistory = [this.player.activeAttackStyle || "RANGED"];
     }
     const h = this.player.stanceHistory;
     const len = h.length;
@@ -2263,7 +2261,10 @@ class CombatEngine {
       if (h === hits - 1) {
         hitDamages.push(Math.max(1, finalDamage - allocated));
       } else {
-        const part = Math.max(1, Math.round(finalDamage * damageDistribution[h]));
+        const part = Math.max(
+          1,
+          Math.round(finalDamage * damageDistribution[h]),
+        );
         allocated += part;
         hitDamages.push(part);
       }
@@ -2326,12 +2327,7 @@ class CombatEngine {
     });
 
     const executePlayerDamage = (hDmg) => {
-      this.applyDamageTo(
-        this.enemy,
-        hDmg,
-        playerDamageType,
-        this.player,
-      );
+      this.applyDamageTo(this.enemy, hDmg, playerDamageType, this.player);
       this.onDamageText(
         hDmg,
         evalResult.isFastSolve,
@@ -2604,33 +2600,43 @@ class CombatEngine {
         ? this.currentProblem.correctAnswer
         : null;
 
-    const isSpike = !!(this.currentProblem && this.currentProblem.isSpike);
+    const isSpike = Boolean(this.currentProblem && this.currentProblem.isSpike);
     const isCatastrophic = Boolean(isDangerZone || isSpike);
 
     if (isCatastrophic) {
       selfDamage = 10;
-      this.applyDamageTo(this.player, selfDamage);
-      this.onDamageText(selfDamage, false, "player");
+      this.player.hp = Math.max(0, this.player.hp - selfDamage);
+      if (this.onDamageText) {
+        this.onDamageText(selfDamage, false, "player", "TRUE");
+      }
+      this.applyStatus(this.player, {
+        type: "VULNERABLE",
+        value: 0.3,
+        duration: 1,
+      });
+      const agiPenalty = isSpike ? 3 : 2;
+      this.player.agi = Math.max(0, (this.player.agi || 0) - agiPenalty);
+      this.player.combo = 0;
+      this.player.kineticMomentumStacks = 0;
       if (isDangerZone) {
         this.log(
-          `Panic mistake in the danger zone on ${promptText}! Correct answer: ${correctAnswer}. Wand backfired for ${selfDamage} damage.`,
+          `Panic mistake in the danger zone on ${promptText}! Correct answer: ${correctAnswer}. Suffered ${selfDamage} direct HP damage, lost ${agiPenalty} Agility, and became Vulnerable!`,
         );
       } else {
         this.log(
-          `Spike calculation overload on ${promptText}! Correct answer: ${correctAnswer}. Wand backfired for ${selfDamage} damage.`,
+          `Spike calculation overload on ${promptText}! Correct answer: ${correctAnswer}. Suffered ${selfDamage} direct HP damage, lost ${agiPenalty} Agility, and became Vulnerable!`,
         );
       }
-      this.player.combo = 0;
-      this.player.agi = 0;
-      this.player.kineticMomentumStacks = 0;
     } else {
       selfDamage = 0;
-      this.log(
-        `Calculation misfire on ${promptText}. Correct answer: ${correctAnswer}. Spell fizzled with no recoil damage. Combo and momentum halved.`,
-      );
+      const agiPenalty = isSpike ? 2 : 1;
+      this.player.agi = Math.max(0, (this.player.agi || 0) - agiPenalty);
       this.player.combo = Math.floor((this.player.combo || 0) / 2);
       this.player.kineticMomentumStacks = Math.floor(
         (this.player.kineticMomentumStacks || 0) / 2,
+      );
+      this.log(
+        `Calculation misfire on ${promptText}. Correct answer: ${correctAnswer}. Spell fizzled with no recoil damage. Lost ${agiPenalty} Agility. Combo and momentum halved.`,
       );
     }
 
@@ -2657,6 +2663,32 @@ class CombatEngine {
           reactionType: "spike_failure",
         });
       }
+    }
+
+    if (
+      this.player.hp === 0 &&
+      this.hasPerk("epic_adrenaline_pen") &&
+      !this.player.adrenalinePenUsed
+    ) {
+      this.player.adrenalinePenUsed = true;
+      const reviveRatio = this.hasPerk("legendary_epinephrine_surge")
+        ? 0.4
+        : 0.2;
+      this.player.hp = Math.max(1, Math.round(this.player.maxHp * reviveRatio));
+      this.player.shield = (this.player.shield || 0) + 40;
+      this.log(
+        this.hasPerk("legendary_epinephrine_surge")
+          ? `Epinephrine Surge: Lethal blunder prevented! Revived at ${this.player.hp} HP with 40 Shield!`
+          : `Adrenaline Pen: Lethal blunder prevented! Revived at ${this.player.hp} HP with 40 Shield!`,
+      );
+      if (this.onDamageText) this.onDamageText("REVIVED!", true, "player");
+    }
+
+    this.notifyState();
+
+    if (this.player.hp === 0) {
+      this.handleDefeat();
+      return;
     }
 
     if (this.hasPerk("legendary_euler") && !this.eulerUsed) {
@@ -2772,10 +2804,22 @@ class CombatEngine {
         ? this.currentProblem.correctAnswer
         : null;
 
-    this.applyDamageTo(this.player, selfDamage);
-    this.onDamageText(selfDamage, false, "player");
-    this.onDamageText("TIMEOUT", false, "player");
-    const isSpike = !!(this.currentProblem && this.currentProblem.isSpike);
+    const isSpike = Boolean(this.currentProblem && this.currentProblem.isSpike);
+    const agiPenalty = isSpike ? 3 : 2;
+    this.player.hp = Math.max(0, this.player.hp - selfDamage);
+    if (this.onDamageText) {
+      this.onDamageText(selfDamage, false, "player", "TRUE");
+      this.onDamageText("TIMEOUT", false, "player");
+    }
+    this.applyStatus(this.player, {
+      type: "VULNERABLE",
+      value: 0.3,
+      duration: 1,
+    });
+    this.player.agi = Math.max(0, (this.player.agi || 0) - agiPenalty);
+    this.player.combo = 0;
+    this.player.kineticMomentumStacks = 0;
+
     this.onPlayerBlunder({
       reason: "TIMEOUT",
       isDangerZone: true,
@@ -2800,12 +2844,34 @@ class CombatEngine {
     }
 
     this.log(
-      `Time expired on ${promptText}. Correct answer: ${correctAnswer}. Overloaded spell backfired for ${selfDamage} damage!`,
+      `Time expired on ${promptText}. Correct answer: ${correctAnswer}. Overloaded spell backfired for ${selfDamage} direct HP damage, lost ${agiPenalty} Agility, and became Vulnerable!`,
     );
 
-    this.player.combo = 0;
-    this.player.agi = 0;
-    this.player.kineticMomentumStacks = 0;
+    if (
+      this.player.hp === 0 &&
+      this.hasPerk("epic_adrenaline_pen") &&
+      !this.player.adrenalinePenUsed
+    ) {
+      this.player.adrenalinePenUsed = true;
+      const reviveRatio = this.hasPerk("legendary_epinephrine_surge")
+        ? 0.4
+        : 0.2;
+      this.player.hp = Math.max(1, Math.round(this.player.maxHp * reviveRatio));
+      this.player.shield = (this.player.shield || 0) + 40;
+      this.log(
+        this.hasPerk("legendary_epinephrine_surge")
+          ? `Epinephrine Surge: Lethal timeout prevented! Revived at ${this.player.hp} HP with 40 Shield!`
+          : `Adrenaline Pen: Lethal timeout prevented! Revived at ${this.player.hp} HP with 40 Shield!`,
+      );
+      if (this.onDamageText) this.onDamageText("REVIVED!", true, "player");
+    }
+
+    this.notifyState();
+
+    if (this.player.hp === 0) {
+      this.handleDefeat();
+      return;
+    }
 
     const baseInterval = this.calculateBaseAv(this.player.spd);
     this.player.currentAv += baseInterval;
@@ -2919,7 +2985,30 @@ class CombatEngine {
         return;
       }
 
+      const isUltimateIntent = Boolean(
+        intent &&
+          (intent.isUltimate ||
+            intent.tier === "ULTIMATE" ||
+            intent.tier === "ultimate"),
+      );
+      if (isUltimateIntent) {
+        intent.undodgeable = true;
+      }
+
       const spell = this.generateEnemyEquationSpell();
+      if (isUltimateIntent) {
+        spell.isBlunder = false;
+        spell.blunderType = null;
+        spell.damageMod = 1.0;
+        spell.isCrit = false;
+        if (
+          spell.outcomeType === "dud" ||
+          spell.outcomeType === "self_damage" ||
+          spell.outcomeType === "crit"
+        ) {
+          spell.outcomeType = "solve";
+        }
+      }
 
       const pacing = this.animationPacing || "normal";
       let enemySpeechMs = 1500;
@@ -2962,8 +3051,12 @@ class CombatEngine {
       }
       if (intent.hits && intent.hits > 1) {
         const eHits = intent.hits;
-        const hInt = typeof intent.hitIntervalMs === "number" ? intent.hitIntervalMs : 120;
-        const fDel = typeof intent.finisherDelayMs === "number" ? intent.finisherDelayMs : 240;
+        const hInt =
+          typeof intent.hitIntervalMs === "number" ? intent.hitIntervalMs : 120;
+        const fDel =
+          typeof intent.finisherDelayMs === "number"
+            ? intent.finisherDelayMs
+            : 240;
         const flurryDur = 740 + (eHits - 2) * hInt + fDel + 450;
         attackDuration = Math.max(attackDuration, flurryDur);
       }
@@ -3394,7 +3487,29 @@ class CombatEngine {
   }
 
   resolveEnemyIntent(intent, precomputedSpell) {
+    const isUltimateIntent = Boolean(
+      intent &&
+        (intent.isUltimate ||
+          intent.tier === "ULTIMATE" ||
+          intent.tier === "ultimate"),
+    );
+    if (isUltimateIntent && intent) {
+      intent.undodgeable = true;
+    }
     const spell = precomputedSpell || this.generateEnemyEquationSpell();
+    if (isUltimateIntent) {
+      spell.isBlunder = false;
+      spell.blunderType = null;
+      spell.damageMod = 1.0;
+      spell.isCrit = false;
+      if (
+        spell.outcomeType === "dud" ||
+        spell.outcomeType === "self_damage" ||
+        spell.outcomeType === "crit"
+      ) {
+        spell.outcomeType = "solve";
+      }
+    }
     const isEnemyCrit =
       spell.isCrit !== undefined
         ? spell.isCrit
@@ -3510,9 +3625,7 @@ class CombatEngine {
     const hitIntervalMs =
       typeof intent.hitIntervalMs === "number" ? intent.hitIntervalMs : 120;
     const finisherDelayMs =
-      typeof intent.finisherDelayMs === "number"
-        ? intent.finisherDelayMs
-        : 240;
+      typeof intent.finisherDelayMs === "number" ? intent.finisherDelayMs : 240;
     const damageDistribution =
       Array.isArray(intent.damageDistribution) &&
       intent.damageDistribution.length === hits
@@ -3561,11 +3674,15 @@ class CombatEngine {
 
     if (intent.shield && intent.type !== "SHIELD") {
       this.enemy.shield = (this.enemy.shield || 0) + intent.shield;
-      this.log(`${this.enemy.name} fortified defenses, gaining ${intent.shield} Shield!`);
+      this.log(
+        `${this.enemy.name} fortified defenses, gaining ${intent.shield} Shield!`,
+      );
     }
     if (intent.isBuff && intent.type !== "BUFF_ATK") {
       this.enemy.atkBuffNext = intent.atkBuff || 0.25;
-      this.log(`${this.enemy.name} surged with power (+${Math.round((intent.atkBuff || 0.25) * 100)}% for next turn)!`);
+      this.log(
+        `${this.enemy.name} surged with power (+${Math.round((intent.atkBuff || 0.25) * 100)}% for next turn)!`,
+      );
     }
 
     if (intent.type === "SHIELD") {
@@ -3703,7 +3820,9 @@ class CombatEngine {
     if (hits === 1) {
       if (isDodged) {
         if (this.sfx) this.sfx.playDodge();
-        this.log(`Dodged: ${this.enemy.name}'s ${intent.label} missed cleanly!`);
+        this.log(
+          `Dodged: ${this.enemy.name}'s ${intent.label} missed cleanly!`,
+        );
         this.onDamageText("DODGE!", true, "player");
 
         if (this.hasPerk("crammer_eraser")) {
@@ -3810,7 +3929,10 @@ class CombatEngine {
         if (h === hits - 1) {
           hitDamages.push(Math.max(1, rawDamage - allocated));
         } else {
-          const part = Math.max(1, Math.round(rawDamage * damageDistribution[h]));
+          const part = Math.max(
+            1,
+            Math.round(rawDamage * damageDistribution[h]),
+          );
           allocated += part;
           hitDamages.push(part);
         }
@@ -3914,7 +4036,9 @@ class CombatEngine {
               ? enemyImpactDelay
               : h < hits - 1
                 ? enemyImpactDelay + h * hitIntervalMs
-                : enemyImpactDelay + (hits - 2) * hitIntervalMs + finisherDelayMs;
+                : enemyImpactDelay +
+                  (hits - 2) * hitIntervalMs +
+                  finisherDelayMs;
           if (hDelay === 0) {
             executeHit(h);
           } else {
@@ -4017,6 +4141,13 @@ class CombatEngine {
       );
     }
 
+    const vulnStatus =
+      target.statuses && target.statuses.find((s) => s.type === "VULNERABLE");
+    if (vulnStatus) {
+      const vulnMult = 1 + (vulnStatus.value || 0.3);
+      mitigatedDamage = Math.round(mitigatedDamage * vulnMult);
+    }
+
     const prevShield = target.shield || 0;
     let unblocked = mitigatedDamage;
     if (damageType !== DAMAGE_TYPES.TRUE && target.shield > 0) {
@@ -4073,8 +4204,7 @@ class CombatEngine {
       }
     }
 
-    const unblockedHpDamage =
-      damageType === DAMAGE_TYPES.TRUE ? amount : Math.max(0, unblocked);
+    const unblockedHpDamage = Math.max(0, unblocked);
 
     const rawLifesteal = Number(resolvedAttacker.lifesteal) || 0;
     let lifestealRate = rawLifesteal > 1 ? rawLifesteal / 100 : rawLifesteal;
@@ -4291,6 +4421,18 @@ class CombatEngine {
       }
     }
 
+    if (statusObj.type === "VULNERABLE") {
+      const existing = target.statuses.find((s) => s.type === "VULNERABLE");
+      if (existing) {
+        existing.value = Math.max(existing.value || 0, statusObj.value || 0);
+        existing.duration = Math.max(
+          existing.duration || 0,
+          statusObj.duration || 0,
+        );
+        return;
+      }
+    }
+
     if (statusObj.type === "BLEED") {
       const bleedList = target.statuses.filter((s) => s.type === "BLEED");
       if (bleedList.length >= 3) {
@@ -4464,6 +4606,11 @@ class CombatEngine {
           remaining.push(st);
         }
       } else if (st.type === "SLOW") {
+        st.duration -= 1;
+        if (st.duration > 0) {
+          remaining.push(st);
+        }
+      } else if (st.type === "VULNERABLE") {
         st.duration -= 1;
         if (st.duration > 0) {
           remaining.push(st);

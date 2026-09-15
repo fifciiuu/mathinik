@@ -6349,19 +6349,22 @@ body.shake-reduced .violent-screen-rumble {
 
 .melee-lunge-hold,
 .fighter-avatar-wrapper.melee-lunge-hold {
-  transform: translate3d(var(--rush-dist, 270px), 0, 0) scale(1.12, 0.9) rotate(2deg) !important;
+  transform: translate3d(var(--rush-dist, 270px), 0, 0) scale(1.12, 0.9)
+    rotate(2deg) !important;
   z-index: 60 !important;
   transition: none !important;
   animation: none !important;
 }
 
 .fighter-avatar-wrapper.is-enemy.melee-lunge-hold {
-  transform: translate3d(var(--rush-dist, -550px), 0, 0) scale(1.12, 0.9) rotate(-2deg) !important;
+  transform: translate3d(var(--rush-dist, -550px), 0, 0) scale(1.12, 0.9)
+    rotate(-2deg) !important;
 }
 
 .melee-two-step-retreat,
 .fighter-avatar-wrapper.melee-two-step-retreat {
-  animation: playerTwoStepRetreat 0.45s cubic-bezier(0.25, 0.9, 0.35, 1) forwards !important;
+  animation: playerTwoStepRetreat 0.45s cubic-bezier(0.25, 0.9, 0.35, 1)
+    forwards !important;
   z-index: 60 !important;
 }
 
@@ -6371,10 +6374,12 @@ body.shake-reduced .violent-screen-rumble {
 
 @keyframes playerTwoStepRetreat {
   0% {
-    transform: translate3d(var(--rush-dist, 270px), 0, 0) scale(1.12, 0.9) rotate(2deg);
+    transform: translate3d(var(--rush-dist, 270px), 0, 0) scale(1.12, 0.9)
+      rotate(2deg);
   }
   35% {
-    transform: translate3d(calc(var(--rush-dist, 270px) * 0.45), 0, 0) scale(0.96, 1.04) rotate(-3deg);
+    transform: translate3d(calc(var(--rush-dist, 270px) * 0.45), 0, 0)
+      scale(0.96, 1.04) rotate(-3deg);
   }
   75% {
     transform: translate3d(0, 0, 0) scale(1.05, 0.95) rotate(0deg);
@@ -6386,10 +6391,12 @@ body.shake-reduced .violent-screen-rumble {
 
 @keyframes enemyTwoStepRetreat {
   0% {
-    transform: translate3d(var(--rush-dist, -550px), 0, 0) scale(1.12, 0.9) rotate(-2deg);
+    transform: translate3d(var(--rush-dist, -550px), 0, 0) scale(1.12, 0.9)
+      rotate(-2deg);
   }
   35% {
-    transform: translate3d(calc(var(--rush-dist, -550px) * 0.45), 0, 0) scale(0.96, 1.04) rotate(3deg);
+    transform: translate3d(calc(var(--rush-dist, -550px) * 0.45), 0, 0)
+      scale(0.96, 1.04) rotate(3deg);
   }
   75% {
     transform: translate3d(0, 0, 0) scale(1.05, 0.95) rotate(0deg);

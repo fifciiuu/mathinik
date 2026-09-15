@@ -419,7 +419,9 @@ assert.ok(
 );
 console.log("global.js pause modal and particle suppression verified.");
 
-console.log("\n[Test 9] Verifying procedural hybrid cadence anti-stutter state machine...");
+console.log(
+  "\n[Test 9] Verifying procedural hybrid cadence anti-stutter state machine...",
+);
 const hybridClasses = [
   "BIOCHEM",
   "DATA_SCI",
@@ -468,7 +470,11 @@ hybridClasses.forEach((hm) => {
     if (len >= 3) {
       const last3 = [hist[len - 3], hist[len - 2], hist[len - 1]];
       assert.ok(
-        !(last3[0] === "RANGED" && last3[1] === "RANGED" && last3[2] === "RANGED"),
+        !(
+          last3[0] === "RANGED" &&
+          last3[1] === "RANGED" &&
+          last3[2] === "RANGED"
+        ),
         `Forbidden triple R-R-R detected in ${hm}`,
       );
       assert.ok(
@@ -477,13 +483,28 @@ hybridClasses.forEach((hm) => {
       );
     }
     if (len >= 4) {
-      const last4 = [hist[len - 4], hist[len - 3], hist[len - 2], hist[len - 1]];
+      const last4 = [
+        hist[len - 4],
+        hist[len - 3],
+        hist[len - 2],
+        hist[len - 1],
+      ];
       assert.ok(
-        !(last4[0] === "RANGED" && last4[1] === "RANGED" && last4[2] === "MELEE" && last4[3] === "MELEE"),
+        !(
+          last4[0] === "RANGED" &&
+          last4[1] === "RANGED" &&
+          last4[2] === "MELEE" &&
+          last4[3] === "MELEE"
+        ),
         `Forbidden consecutive double R-R-M-M detected in ${hm}`,
       );
       assert.ok(
-        !(last4[0] === "MELEE" && last4[1] === "MELEE" && last4[2] === "RANGED" && last4[3] === "RANGED"),
+        !(
+          last4[0] === "MELEE" &&
+          last4[1] === "MELEE" &&
+          last4[2] === "RANGED" &&
+          last4[3] === "RANGED"
+        ),
         `Forbidden consecutive double M-M-R-R detected in ${hm}`,
       );
     }
@@ -498,7 +519,9 @@ hybridClasses.forEach((hm) => {
 });
 console.log("Anti-stutter state machine verified across all 9 hybrid majors.");
 
-console.log("\n[Test 10] Verifying 64-Enemy intent catalog rotation validation...");
+console.log(
+  "\n[Test 10] Verifying 64-Enemy intent catalog rotation validation...",
+);
 const enemiesModule = require("../static/js/data/enemies_catalog.js");
 const catalog = enemiesModule.ENEMIES_CATALOG || enemiesModule;
 assert.ok(catalog && typeof catalog === "object", "ENEMIES_CATALOG must exist");
@@ -522,7 +545,10 @@ const majorBossKeys = [
 
 let commonCount = 0;
 for (const [key, enemy] of Object.entries(catalog)) {
-  assert.ok(Array.isArray(enemy.intents), `Enemy ${key} must have intents array`);
+  assert.ok(
+    Array.isArray(enemy.intents),
+    `Enemy ${key} must have intents array`,
+  );
   if (minibossKeys.includes(key)) {
     assert.strictEqual(
       enemy.intents.length,
@@ -574,7 +600,10 @@ for (const [key, enemy] of Object.entries(catalog)) {
         it.attackStyle === "MELEE" || it.attackStyle === "RANGED",
         `Common enemy ${key} intent must specify attackStyle`,
       );
-      assert.ok(it.damageType, `Common enemy ${key} intent must specify damageType`);
+      assert.ok(
+        it.damageType,
+        `Common enemy ${key} intent must specify damageType`,
+      );
     });
   }
 }
@@ -582,7 +611,11 @@ assert.strictEqual(commonCount, 52, `Must validate exactly 52 common enemies`);
 
 const einstein = catalog.boss_einstein;
 assert.strictEqual(einstein.intents.length, 4, "Einstein must have 4 intents");
-assert.strictEqual(einstein.intents[0].hits, 3, "Einstein turn 1 must have 3 hits");
+assert.strictEqual(
+  einstein.intents[0].hits,
+  3,
+  "Einstein turn 1 must have 3 hits",
+);
 assert.deepStrictEqual(
   einstein.intents[0].damageDistribution,
   [0.25, 0.25, 0.5],
@@ -620,7 +653,9 @@ assert.strictEqual(
 );
 console.log("64-Enemy intent catalog rotation validated successfully.");
 
-console.log("\n[Test 11] Verifying undodgeable boss ultimates and evasion bypass...");
+console.log(
+  "\n[Test 11] Verifying undodgeable boss ultimates and evasion bypass...",
+);
 const ultEng = makeEngine("CS");
 ultEng.player.agi = 99999;
 ultEng.enemy = {
@@ -693,7 +728,9 @@ assert.strictEqual(
 );
 console.log("Multi-hit pipeline and overkill clamp verified.");
 
-console.log("\n[Test 13] Verifying player defensive mitigation cap (Guard against immunity)...");
+console.log(
+  "\n[Test 13] Verifying player defensive mitigation cap (Guard against immunity)...",
+);
 const defEng = makeEngine("ENG");
 defEng.player.def = 999999;
 defEng.player.res = 999999;
@@ -705,18 +742,36 @@ assert.strictEqual(
   75,
   "Max mitigation is 75%, player must take at least 25% damage (25 dmg)",
 );
-console.log("Player defensive mitigation cap verified (25% floor / 75% max reduction).");
+console.log(
+  "Player defensive mitigation cap verified (25% floor / 75% max reduction).",
+);
 
-console.log("\n[Test 14] Verifying Guard #1 — Input Lockout & Turn Resolving...");
+console.log(
+  "\n[Test 14] Verifying Guard #1 — Input Lockout & Turn Resolving...",
+);
 const lockoutEng = makeEngine("CS");
-assert.strictEqual(lockoutEng.isTurnResolving, false, "Initial isTurnResolving must be false");
+assert.strictEqual(
+  lockoutEng.isTurnResolving,
+  false,
+  "Initial isTurnResolving must be false",
+);
 lockoutEng.handleCorrectAnswer({ isFastSolve: true, answerTime: 1.0 });
-assert.strictEqual(lockoutEng.isTurnResolving, false, "In sync mode, finishPlayerTurn resets isTurnResolving to false");
+assert.strictEqual(
+  lockoutEng.isTurnResolving,
+  false,
+  "In sync mode, finishPlayerTurn resets isTurnResolving to false",
+);
 lockoutEng.executeEnemyTurn();
-assert.strictEqual(lockoutEng.isTurnResolving, false, "In sync mode, finishEnemyTurn resets isTurnResolving to false");
+assert.strictEqual(
+  lockoutEng.isTurnResolving,
+  false,
+  "In sync mode, finishEnemyTurn resets isTurnResolving to false",
+);
 console.log("Input lockout & turn resolving flag verified.");
 
-console.log("\n[Test 15] Verifying Guard #2 — Stagger break disrupts boss ultimate...");
+console.log(
+  "\n[Test 15] Verifying Guard #2 — Stagger break disrupts boss ultimate...",
+);
 const breakEng = makeEngine("CS");
 breakEng.enemy = {
   name: "Einstein",
@@ -752,7 +807,9 @@ assert.strictEqual(
 );
 console.log("Boss ultimate Stagger disruption verified.");
 
-console.log("\n[Test 16] Verifying Guard #4 — Pointer Events Guard on Impact Flash...");
+console.log(
+  "\n[Test 16] Verifying Guard #4 — Pointer Events Guard on Impact Flash...",
+);
 const cssContent = fs.readFileSync("static/css/battle.css", "utf8");
 assert.ok(
   cssContent.includes(".stage-impact-flash.ultimate-impact-frame"),
@@ -761,11 +818,16 @@ assert.ok(
 const ultFrameMatch = cssContent.match(
   /\.stage-impact-flash\.ultimate-impact-frame\s*\{([\s\S]*?)\}/,
 );
-assert.ok(ultFrameMatch, "Must find .stage-impact-flash.ultimate-impact-frame rule block");
+assert.ok(
+  ultFrameMatch,
+  "Must find .stage-impact-flash.ultimate-impact-frame rule block",
+);
 assert.ok(
   ultFrameMatch[1].includes("pointer-events: none !important"),
   "Ultimate impact frame must enforce pointer-events: none !important",
 );
 console.log("Pointer events guard on ultimate impact flash verified.");
 
-console.log("\nALL P19 MOVESET, VISUAL, AUDIO, AND MECHANICAL CORE TESTS PASSED PERFECTLY!");
+console.log(
+  "\nALL P19 MOVESET, VISUAL, AUDIO, AND MECHANICAL CORE TESTS PASSED PERFECTLY!",
+);
