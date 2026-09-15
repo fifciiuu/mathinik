@@ -663,69 +663,240 @@ class SfxSynth {
     osc.stop(t + 0.015);
   }
 
-  playSpellCast(major = "CRAMMER", isCrit = false) {
+  createSafeOsc(type, freq, startTime, stopTime, gainVal = 0.2, dest = null) {
+    if (!this.ctx) return null;
+    try {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, startTime);
+      gain.gain.setValueAtTime(gainVal, startTime);
+      osc.connect(gain);
+      gain.connect(dest || this.sfxGain);
+      osc.onended = () => {
+        try {
+          osc.disconnect();
+          gain.disconnect();
+        } catch (err) {}
+      };
+      osc.start(startTime);
+      osc.stop(stopTime);
+      return { osc, gain };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  playSpellCast(major = "CRAMMER", isCrit = false, isMelee = false) {
     if (this.masterMuted || this.sfxMuted) return;
     this.ensureReady();
     if (!this.ctx) return;
 
     const t = this.ctx.currentTime;
-    const osc = this.ctx.createOscillator();
-    const gain = this.ctx.createGain();
+    const m = String(major || "CRAMMER").toUpperCase();
 
-    if (major === "CS") {
-      osc.type = "square";
-      osc.frequency.setValueAtTime(440, t);
-      osc.frequency.exponentialRampToValueAtTime(1760, t + 0.14);
-      gain.gain.setValueAtTime(0.12, t);
-      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
-      osc.connect(gain);
-      gain.connect(this.sfxGain);
-      osc.start(t);
-      osc.stop(t + 0.16);
-    } else if (major === "ENG") {
-      osc.type = "triangle";
-      osc.frequency.setValueAtTime(180, t);
-      osc.frequency.exponentialRampToValueAtTime(55, t + 0.22);
-      gain.gain.setValueAtTime(0.3, t);
-      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
-      osc.connect(gain);
-      gain.connect(this.sfxGain);
-      osc.start(t);
-      osc.stop(t + 0.24);
-    } else if (major === "ACCT") {
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(659.25, t);
-      osc.frequency.setValueAtTime(987.77, t + 0.06);
-      gain.gain.setValueAtTime(0.18, t);
-      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
-      osc.connect(gain);
-      gain.connect(this.sfxGain);
-      osc.start(t);
-      osc.stop(t + 0.2);
+    if (m === "CS") {
+      const node = this.createSafeOsc("square", 440, t, t + 0.16, 0.12);
+      if (node) {
+        node.osc.frequency.exponentialRampToValueAtTime(1760, t + 0.14);
+        node.gain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+      }
+    } else if (m === "ENG") {
+      const node = this.createSafeOsc("triangle", 180, t, t + 0.24, 0.3);
+      if (node) {
+        node.osc.frequency.exponentialRampToValueAtTime(55, t + 0.22);
+        node.gain.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+      }
+    } else if (m === "ACCT") {
+      const n1 = this.createSafeOsc("sine", 659.25, t, t + 0.2, 0.18);
+      if (n1) {
+        n1.osc.frequency.setValueAtTime(987.77, t + 0.06);
+        n1.gain.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+      }
+    } else if (m === "PHYS") {
+      const node = this.createSafeOsc("sawtooth", 220, t, t + 0.22, 0.18);
+      if (node) {
+        node.osc.frequency.exponentialRampToValueAtTime(1320, t + 0.2);
+        node.gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+      }
+    } else if (m === "MED") {
+      const node = this.createSafeOsc("sine", 520, t, t + 0.24, 0.22);
+      if (node) {
+        node.osc.frequency.exponentialRampToValueAtTime(780, t + 0.15);
+        node.gain.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+      }
+    } else if (m === "ARCH") {
+      const n1 = this.createSafeOsc("triangle", 880, t, t + 0.22, 0.16);
+      const n2 = this.createSafeOsc("sine", 1320, t + 0.04, t + 0.22, 0.12);
+      if (n1) n1.gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+      if (n2) n2.gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+    } else if (m === "PHIL") {
+      const n1 = this.createSafeOsc("sine", 440, t, t + 0.22, 0.15);
+      const n2 = this.createSafeOsc("sine", 446, t, t + 0.22, 0.15);
+      if (n1) n1.gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+      if (n2) n2.gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+    } else if (m === "CHEM") {
+      const node = this.createSafeOsc("triangle", 320, t, t + 0.2, 0.22);
+      if (node) {
+        node.osc.frequency.exponentialRampToValueAtTime(640, t + 0.12);
+        node.osc.frequency.exponentialRampToValueAtTime(280, t + 0.19);
+        node.gain.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+      }
+    } else if (m === "CIVIL") {
+      const node = this.createSafeOsc("triangle", 110, t, t + 0.26, 0.35);
+      if (node) {
+        node.osc.frequency.exponentialRampToValueAtTime(45, t + 0.24);
+        node.gain.gain.exponentialRampToValueAtTime(0.001, t + 0.26);
+      }
+    } else if (m === "CRIM") {
+      const node = this.createSafeOsc("triangle", 260, t, t + 0.18, 0.28);
+      if (node) {
+        node.osc.frequency.exponentialRampToValueAtTime(95, t + 0.16);
+        node.gain.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+      }
+    } else if (m === "KINES") {
+      const node = this.createSafeOsc("triangle", 340, t, t + 0.2, 0.32);
+      if (node) {
+        node.osc.frequency.exponentialRampToValueAtTime(110, t + 0.18);
+        node.gain.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+      }
+    } else if (m === "CHEF") {
+      const node = this.createSafeOsc("sawtooth", 450, t, t + 0.2, 0.2);
+      if (node) {
+        node.osc.frequency.exponentialRampToValueAtTime(920, t + 0.1);
+        node.gain.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+      }
+    } else if (m === "ARCHAE") {
+      const node = this.createSafeOsc("triangle", 220, t, t + 0.24, 0.28);
+      if (node) {
+        node.osc.frequency.exponentialRampToValueAtTime(80, t + 0.22);
+        node.gain.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+      }
+    } else if (m === "FINE_ARTS") {
+      const node = this.createSafeOsc("sine", 1480, t, t + 0.22, 0.2);
+      if (node) {
+        node.osc.frequency.exponentialRampToValueAtTime(1760, t + 0.12);
+        node.gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+      }
+    } else if (m === "DENT") {
+      const node = this.createSafeOsc("sawtooth", 2400, t, t + 0.18, 0.12);
+      if (node) {
+        node.osc.frequency.exponentialRampToValueAtTime(2600, t + 0.1);
+        node.gain.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+      }
+    } else if (m === "AGRI") {
+      const node = this.createSafeOsc("triangle", 160, t, t + 0.22, 0.3);
+      if (node) {
+        node.osc.frequency.exponentialRampToValueAtTime(65, t + 0.2);
+        node.gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+      }
+    } else if (m === "GEO") {
+      const node = this.createSafeOsc("triangle", 90, t, t + 0.28, 0.35);
+      if (node) {
+        node.osc.frequency.exponentialRampToValueAtTime(35, t + 0.26);
+        node.gain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+      }
+    } else if (m === "BIOCHEM") {
+      if (isMelee) {
+        const node = this.createSafeOsc("sawtooth", 620, t, t + 0.16, 0.22);
+        if (node) {
+          node.osc.frequency.exponentialRampToValueAtTime(240, t + 0.14);
+          node.gain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+        }
+      } else {
+        const node = this.createSafeOsc("sine", 380, t, t + 0.2, 0.2);
+        if (node) {
+          node.osc.frequency.exponentialRampToValueAtTime(760, t + 0.12);
+          node.gain.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+        }
+      }
+    } else if (m === "DATA_SCI") {
+      if (isMelee) {
+        const node = this.createSafeOsc("square", 120, t, t + 0.18, 0.25);
+        if (node) {
+          node.osc.frequency.exponentialRampToValueAtTime(45, t + 0.16);
+          node.gain.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+        }
+      } else {
+        const node = this.createSafeOsc("square", 580, t, t + 0.16, 0.14);
+        if (node) {
+          node.osc.frequency.exponentialRampToValueAtTime(1480, t + 0.14);
+          node.gain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+        }
+      }
+    } else if (m === "ROBOTICS") {
+      if (isMelee) {
+        const node = this.createSafeOsc("triangle", 140, t, t + 0.2, 0.32);
+        if (node) {
+          node.osc.frequency.exponentialRampToValueAtTime(45, t + 0.18);
+          node.gain.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+        }
+      } else {
+        const node = this.createSafeOsc("square", 280, t, t + 0.18, 0.18);
+        if (node) {
+          node.osc.frequency.exponentialRampToValueAtTime(80, t + 0.16);
+          node.gain.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+        }
+      }
+    } else if (m === "ASTRO") {
+      const n1 = this.createSafeOsc("sine", 523.25, t, t + 0.26, 0.16);
+      const n2 = this.createSafeOsc("sine", 783.99, t + 0.03, t + 0.26, 0.12);
+      if (n1) n1.gain.gain.exponentialRampToValueAtTime(0.001, t + 0.26);
+      if (n2) n2.gain.gain.exponentialRampToValueAtTime(0.001, t + 0.26);
+    } else if (m === "NEURO") {
+      const node = this.createSafeOsc("sawtooth", 1100, t, t + 0.16, 0.16);
+      if (node) {
+        node.osc.frequency.exponentialRampToValueAtTime(880, t + 0.12);
+        node.gain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+      }
+    } else if (m === "MATERIALS") {
+      const n1 = this.createSafeOsc("triangle", 220, t, t + 0.26, 0.3);
+      const n2 = this.createSafeOsc("sine", 587.33, t, t + 0.26, 0.15);
+      if (n1) {
+        n1.osc.frequency.exponentialRampToValueAtTime(75, t + 0.24);
+        n1.gain.gain.exponentialRampToValueAtTime(0.001, t + 0.26);
+      }
+      if (n2) n2.gain.gain.exponentialRampToValueAtTime(0.001, t + 0.26);
+    } else if (m === "CYBER") {
+      const node = this.createSafeOsc("sawtooth", 880, t, t + 0.16, 0.15);
+      if (node) {
+        node.osc.frequency.exponentialRampToValueAtTime(2200, t + 0.14);
+        node.gain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+      }
+    } else if (m === "FORENSICS") {
+      const node = this.createSafeOsc("sine", 700, t, t + 0.2, 0.2);
+      if (node) {
+        node.osc.frequency.exponentialRampToValueAtTime(1050, t + 0.14);
+        node.gain.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+      }
+    } else if (m === "QUANT") {
+      const node = this.createSafeOsc("sine", 1200, t, t + 0.16, 0.18);
+      if (node) {
+        node.osc.frequency.setValueAtTime(1800, t + 0.05);
+        node.gain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+      }
     } else {
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(330, t);
-      osc.frequency.exponentialRampToValueAtTime(880, t + 0.18);
-      gain.gain.setValueAtTime(0.2, t);
-      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
-      osc.connect(gain);
-      gain.connect(this.sfxGain);
-      osc.start(t);
-      osc.stop(t + 0.2);
+      const node = this.createSafeOsc("sine", 330, t, t + 0.2, 0.2);
+      if (node) {
+        node.osc.frequency.exponentialRampToValueAtTime(880, t + 0.18);
+        node.gain.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+      }
+    }
+
+    if (isMelee) {
+      const punch = this.createSafeOsc("triangle", 140, t, t + 0.08, 0.25);
+      if (punch) {
+        punch.osc.frequency.exponentialRampToValueAtTime(45, t + 0.07);
+        punch.gain.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+      }
     }
 
     if (isCrit) {
-      const critOsc = this.ctx.createOscillator();
-      const critGain = this.ctx.createGain();
-      critOsc.type = "triangle";
-      critOsc.frequency.setValueAtTime(1318.51, t + 0.04);
-      critOsc.frequency.exponentialRampToValueAtTime(2093, t + 0.25);
-      critGain.gain.setValueAtTime(0.15, t + 0.04);
-      critGain.gain.exponentialRampToValueAtTime(0.001, t + 0.26);
-      critOsc.connect(critGain);
-      critGain.connect(this.sfxGain);
-      critOsc.start(t + 0.04);
-      critOsc.stop(t + 0.26);
+      const crit = this.createSafeOsc("triangle", 1318.51, t + 0.04, t + 0.26, 0.15);
+      if (crit) {
+        crit.osc.frequency.exponentialRampToValueAtTime(2093, t + 0.25);
+        crit.gain.gain.exponentialRampToValueAtTime(0.001, t + 0.26);
+      }
     }
   }
 

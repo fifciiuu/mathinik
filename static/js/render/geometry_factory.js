@@ -771,7 +771,10 @@ class GeometryFactory {
       weaponKey = "default";
     }
 
-    if (weaponKey === "biochem_titration_wand" || weaponKey === "student_biochem") {
+    if (
+      weaponKey === "biochem_titration_wand" ||
+      weaponKey === "student_biochem"
+    ) {
       return `
         <line x1="72" y1="74" x2="94" y2="48" stroke="#047857" stroke-width="3" stroke-linecap="round" />
         <rect x="88" y="40" width="8" height="18" rx="2" fill="rgba(16, 185, 129, 0.4)" stroke="#10b981" stroke-width="1.2" transform="rotate(-30 92 49)" />
@@ -786,7 +789,10 @@ class GeometryFactory {
         <line x1="90" y1="54" x2="96" y2="48" stroke="#10b981" stroke-width="1.5" />
       `;
     }
-    if (weaponKey === "datasci_terminal_deck" || weaponKey === "student_datasci") {
+    if (
+      weaponKey === "datasci_terminal_deck" ||
+      weaponKey === "student_datasci"
+    ) {
       return `
         <rect x="76" y="44" width="22" height="16" rx="2" fill="#0f172a" stroke="#06b6d4" stroke-width="1.5" transform="rotate(-15 87 52)" />
         <line x1="80" y1="49" x2="94" y2="49" stroke="#22d3ee" stroke-width="1" stroke-dasharray="2 1" transform="rotate(-15 87 52)" />
@@ -802,7 +808,10 @@ class GeometryFactory {
         <circle cx="86" cy="60" r="3" fill="#ffffff" />
       `;
     }
-    if (weaponKey === "robotics_emp_projector" || weaponKey === "student_robotics") {
+    if (
+      weaponKey === "robotics_emp_projector" ||
+      weaponKey === "student_robotics"
+    ) {
       return `
         <line x1="72" y1="74" x2="94" y2="50" stroke="#334155" stroke-width="4.5" stroke-linecap="round" />
         <circle cx="96" cy="46" r="6" fill="none" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="3 2" />
@@ -818,7 +827,10 @@ class GeometryFactory {
         <circle cx="88" cy="58" r="3.5" fill="#f97316" />
       `;
     }
-    if (weaponKey === "astro_interferometer_lens" || weaponKey === "student_astro") {
+    if (
+      weaponKey === "astro_interferometer_lens" ||
+      weaponKey === "student_astro"
+    ) {
       return `
         <line x1="72" y1="74" x2="90" y2="52" stroke="#4338ca" stroke-width="3" stroke-linecap="round" />
         <circle cx="96" cy="46" r="9" fill="rgba(129, 140, 248, 0.2)" stroke="#818cf8" stroke-width="1.8" />
@@ -833,7 +845,10 @@ class GeometryFactory {
         <circle cx="88" cy="55" r="2.5" fill="#facc15" />
       `;
     }
-    if (weaponKey === "neuro_eeg_transmitter" || weaponKey === "student_neuro") {
+    if (
+      weaponKey === "neuro_eeg_transmitter" ||
+      weaponKey === "student_neuro"
+    ) {
       return `
         <line x1="72" y1="74" x2="90" y2="52" stroke="#581c87" stroke-width="3" stroke-linecap="round" />
         <path d="M 88 48 Q 94 40 100 48 T 108 44" stroke="#c084fc" stroke-width="2" fill="none" stroke-linecap="round" />
@@ -849,7 +864,10 @@ class GeometryFactory {
         <circle cx="104" cy="40" r="1.5" fill="#ffffff" />
       `;
     }
-    if (weaponKey === "materials_ballistic_accelerator" || weaponKey === "student_materials") {
+    if (
+      weaponKey === "materials_ballistic_accelerator" ||
+      weaponKey === "student_materials"
+    ) {
       return `
         <line x1="70" y1="75" x2="100" y2="45" stroke="#334155" stroke-width="5" stroke-linecap="round" />
         <line x1="78" y1="67" x2="94" y2="51" stroke="#f97316" stroke-width="6" stroke-linecap="round" />
@@ -863,7 +881,10 @@ class GeometryFactory {
         <line x1="91" y1="42" x2="101" y2="48" stroke="#f97316" stroke-width="1.5" />
       `;
     }
-    if (weaponKey === "cyber_payload_injector" || weaponKey === "student_cyber") {
+    if (
+      weaponKey === "cyber_payload_injector" ||
+      weaponKey === "student_cyber"
+    ) {
       return `
         <line x1="72" y1="74" x2="92" y2="52" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round" />
         <rect x="88" y="44" width="10" height="14" rx="1.5" fill="#0284c7" stroke="#38bdf8" stroke-width="1" transform="rotate(-25 93 51)" />
@@ -878,7 +899,10 @@ class GeometryFactory {
         <line x1="92" y1="56" x2="100" y2="48" stroke="#a7f3d0" stroke-width="1.2" />
       `;
     }
-    if (weaponKey === "forensics_spectroscopy_lamp" || weaponKey === "student_forensics") {
+    if (
+      weaponKey === "forensics_spectroscopy_lamp" ||
+      weaponKey === "student_forensics"
+    ) {
       return `
         <line x1="72" y1="74" x2="90" y2="54" stroke="#334155" stroke-width="3.5" stroke-linecap="round" />
         <polygon points="90,54 104,44 104,64" fill="rgba(168, 85, 247, 0.3)" stroke="#a855f7" stroke-width="1.2" />
@@ -892,7 +916,10 @@ class GeometryFactory {
         <line x1="90" y1="55" x2="96" y2="50" stroke="#64748b" stroke-width="1" stroke-dasharray="1 1" />
       `;
     }
-    if (weaponKey === "quant_algorithmic_ticker" || weaponKey === "student_quant") {
+    if (
+      weaponKey === "quant_algorithmic_ticker" ||
+      weaponKey === "student_quant"
+    ) {
       return `
         <line x1="72" y1="74" x2="94" y2="50" stroke="#854d0e" stroke-width="3" stroke-linecap="round" />
         <circle cx="94" cy="50" r="6" fill="#fef08a" stroke="#eab308" stroke-width="1.5" />
@@ -1292,6 +1319,203 @@ class GeometryFactory {
       </svg>`,
     };
     return dotBursts[type] || "";
+  }
+
+  static getAttackImpactSvg(
+    major = "CRAMMER",
+    isCrit = false,
+    isMelee = false,
+    options = {},
+  ) {
+    const s = options.size || (isCrit ? 140 : 100);
+    const m = String(major || "CRAMMER").toUpperCase();
+    const strokeWidth = isCrit ? 4 : 2.5;
+
+    let innerContent = "";
+    if (m === "CS") {
+      innerContent = `<rect x="25" y="25" width="50" height="50" rx="4" fill="rgba(56,189,248,0.2)" stroke="#38bdf8" stroke-width="${strokeWidth}" />
+        <line x1="35" y1="40" x2="65" y2="40" stroke="#38bdf8" stroke-width="2" />
+        <line x1="35" y1="50" x2="55" y2="50" stroke="#818cf8" stroke-width="2" />
+        <line x1="35" y1="60" x2="65" y2="60" stroke="#38bdf8" stroke-width="2" />
+        <circle cx="65" cy="50" r="3" fill="#38bdf8" />`;
+    } else if (m === "ENG") {
+      innerContent = `<circle cx="50" cy="50" r="34" fill="none" stroke="#f97316" stroke-width="${strokeWidth}" stroke-dasharray="12 6" />
+        <circle cx="50" cy="50" r="20" fill="rgba(249,115,22,0.25)" stroke="#ea580c" stroke-width="2" />
+        <circle cx="50" cy="50" r="8" fill="#facc15" />`;
+    } else if (m === "ACCT") {
+      innerContent = `<rect x="26" y="20" width="48" height="60" rx="3" fill="rgba(52,211,153,0.18)" stroke="#34d399" stroke-width="${strokeWidth}" />
+        <line x1="26" y1="36" x2="74" y2="36" stroke="#34d399" stroke-width="2" />
+        <line x1="50" y1="36" x2="50" y2="80" stroke="#34d399" stroke-width="1.5" stroke-dasharray="3 3" />
+        <circle cx="38" cy="48" r="4" fill="#fbbf24" />
+        <circle cx="62" cy="62" r="4" fill="#34d399" />`;
+    } else if (m === "PHYS") {
+      innerContent = `<ellipse cx="50" cy="50" rx="42" ry="16" fill="none" stroke="#c084fc" stroke-width="${strokeWidth}" transform="rotate(-30 50 50)" />
+        <ellipse cx="50" cy="50" rx="42" ry="16" fill="none" stroke="#7c3aed" stroke-width="${strokeWidth}" transform="rotate(30 50 50)" />
+        <circle cx="50" cy="50" r="9" fill="#c084fc" />
+        <circle cx="50" cy="50" r="4" fill="#ffffff" />`;
+    } else if (m === "MED") {
+      innerContent = `<circle cx="40" cy="50" r="22" fill="rgba(16,185,129,0.2)" stroke="#10b981" stroke-width="${strokeWidth}" />
+        <circle cx="60" cy="50" r="22" fill="rgba(244,63,94,0.2)" stroke="#f43f5e" stroke-width="${strokeWidth}" />
+        <line x1="50" y1="35" x2="50" y2="65" stroke="#ffffff" stroke-width="3" stroke-linecap="round" />
+        <line x1="35" y1="50" x2="65" y2="50" stroke="#ffffff" stroke-width="3" stroke-linecap="round" />`;
+    } else if (m === "ARCH") {
+      innerContent = `<polygon points="50,18 82,36 82,72 50,90 18,72 18,36" fill="rgba(34,211,238,0.18)" stroke="#22d3ee" stroke-width="${strokeWidth}" />
+        <line x1="50" y1="18" x2="50" y2="90" stroke="#0891b2" stroke-width="1.5" />
+        <line x1="18" y1="36" x2="82" y2="72" stroke="#0891b2" stroke-width="1.5" />
+        <line x1="18" y1="72" x2="82" y2="36" stroke="#0891b2" stroke-width="1.5" />`;
+    } else if (m === "PHIL") {
+      innerContent = `<circle cx="50" cy="50" r="34" fill="rgba(254,240,138,0.15)" stroke="#ca8a04" stroke-width="${strokeWidth}" stroke-dasharray="6 4" />
+        <path d="M50 26 C62 26 70 34 66 44 C62 52 50 56 50 66" fill="none" stroke="#facc15" stroke-width="${strokeWidth + 1}" stroke-linecap="round" />
+        <circle cx="50" cy="76" r="3.5" fill="#facc15" />`;
+    } else if (m === "CHEM") {
+      innerContent = `<polygon points="50,18 78,34 78,66 50,82 22,66 22,34" fill="rgba(74,222,128,0.2)" stroke="#4ade80" stroke-width="${strokeWidth}" />
+        <circle cx="50" cy="50" r="16" fill="none" stroke="#15803d" stroke-width="2" />
+        <circle cx="44" cy="46" r="3" fill="#86efac" />
+        <circle cx="56" cy="54" r="4" fill="#4ade80" />`;
+    } else if (m === "CIVIL") {
+      innerContent = `<rect x="18" y="44" width="64" height="12" rx="2" fill="#f97316" stroke="#ea580c" stroke-width="1.5" />
+        <rect x="44" y="18" width="12" height="64" rx="2" fill="#f97316" stroke="#ea580c" stroke-width="1.5" />
+        <circle cx="50" cy="50" r="28" fill="none" stroke="#facc15" stroke-width="${strokeWidth}" stroke-dasharray="8 6" />`;
+    } else if (m === "CRIM") {
+      innerContent = `<path d="M18 72 A40 40 0 0 1 82 28" fill="none" stroke="#3b82f6" stroke-width="${strokeWidth + 3}" stroke-linecap="round" />
+        <circle cx="34" cy="46" r="12" fill="none" stroke="#93c5fd" stroke-width="3" />
+        <circle cx="66" cy="54" r="12" fill="none" stroke="#93c5fd" stroke-width="3" />
+        <line x1="46" y1="48" x2="54" y2="52" stroke="#ffffff" stroke-width="3" />`;
+    } else if (m === "KINES") {
+      innerContent = `<circle cx="50" cy="50" r="36" fill="none" stroke="#ef4444" stroke-width="${strokeWidth}" />
+        <circle cx="50" cy="50" r="22" fill="none" stroke="#dc2626" stroke-width="3" stroke-dasharray="8 5" />
+        <path d="M30 45 L50 25 L70 45 M30 65 L50 45 L70 65" fill="none" stroke="#f87171" stroke-width="3" stroke-linecap="round" />`;
+    } else if (m === "CHEF") {
+      innerContent = `<ellipse cx="48" cy="52" rx="30" ry="24" fill="rgba(234,88,12,0.25)" stroke="#ea580c" stroke-width="${strokeWidth}" />
+        <line x1="72" y1="62" x2="88" y2="76" stroke="#ea580c" stroke-width="6" stroke-linecap="round" />
+        <path d="M42 42 Q48 30 54 42 Q60 30 66 42" fill="none" stroke="#fbbf24" stroke-width="3" stroke-linecap="round" />`;
+    } else if (m === "ARCHAE") {
+      innerContent = `<path d="M22 78 L46 54 L54 62 L78 28" fill="none" stroke="#d97706" stroke-width="${strokeWidth + 2}" stroke-linecap="round" />
+        <circle cx="50" cy="50" r="30" fill="none" stroke="#b45309" stroke-width="2" stroke-dasharray="4 6" />
+        <path d="M38 52 A12 12 0 1 1 50 64 A6 6 0 1 1 48 58" fill="none" stroke="#f59e0b" stroke-width="2.5" />`;
+    } else if (m === "FINE_ARTS") {
+      innerContent = `<polygon points="50,16 78,36 68,78 32,78 22,36" fill="rgba(217,70,239,0.2)" stroke="#d946ef" stroke-width="${strokeWidth}" />
+        <line x1="50" y1="16" x2="50" y2="78" stroke="#f0abfc" stroke-width="1.5" />
+        <line x1="22" y1="36" x2="78" y2="36" stroke="#f0abfc" stroke-width="1.5" />
+        <polygon points="50,28 64,52 36,52" fill="rgba(192,38,211,0.35)" />`;
+    } else if (m === "DENT") {
+      innerContent = `<circle cx="50" cy="50" r="28" fill="none" stroke="#06b6d4" stroke-width="${strokeWidth}" stroke-dasharray="6 4" />
+        <circle cx="50" cy="50" r="14" fill="rgba(6,182,212,0.25)" stroke="#14b8a6" stroke-width="2" />
+        <line x1="26" y1="50" x2="74" y2="50" stroke="#2dd4bf" stroke-width="2.5" />
+        <line x1="50" y1="26" x2="50" y2="74" stroke="#2dd4bf" stroke-width="2.5" />`;
+    } else if (m === "AGRI") {
+      innerContent = `<path d="M26 26 Q64 22 74 54 Q48 64 26 26 Z" fill="rgba(34,197,94,0.25)" stroke="#22c55e" stroke-width="${strokeWidth}" />
+        <circle cx="50" cy="50" r="32" fill="none" stroke="#16a34a" stroke-width="2" stroke-dasharray="10 5" />
+        <path d="M44 68 C52 56 60 52 70 48" fill="none" stroke="#86efac" stroke-width="3" stroke-linecap="round" />`;
+    } else if (m === "GEO") {
+      innerContent = `<polygon points="32,82 40,42 50,30 60,42 68,82" fill="rgba(217,119,6,0.3)" stroke="#d97706" stroke-width="${strokeWidth}" />
+        <polygon points="20,82 28,52 36,44 42,54 44,82" fill="rgba(120,53,15,0.4)" stroke="#b45309" stroke-width="2" />
+        <line x1="16" y1="82" x2="84" y2="82" stroke="#fbbf24" stroke-width="3" stroke-linecap="round" />`;
+    } else if (m === "BIOCHEM") {
+      if (isMelee) {
+        innerContent = `<path d="M24 76 C46 64 62 44 76 24 L80 28 C64 48 48 68 28 80 Z" fill="#10b981" stroke="#059669" stroke-width="1.5" />
+          <circle cx="68" cy="32" r="5" fill="#f43f5e" />`;
+      } else {
+        innerContent = `<circle cx="50" cy="50" r="30" fill="rgba(16,185,129,0.2)" stroke="#10b981" stroke-width="${strokeWidth}" stroke-dasharray="8 5" />
+          <circle cx="44" cy="46" r="6" fill="#34d399" />
+          <circle cx="58" cy="54" r="8" fill="#f43f5e" />`;
+      }
+    } else if (m === "DATA_SCI") {
+      if (isMelee) {
+        innerContent = `<rect x="24" y="34" width="52" height="32" rx="4" fill="rgba(2,132,199,0.3)" stroke="#0284c7" stroke-width="${strokeWidth}" />
+          <line x1="36" y1="34" x2="36" y2="66" stroke="#38bdf8" stroke-width="2" />
+          <line x1="50" y1="34" x2="50" y2="66" stroke="#38bdf8" stroke-width="2" />
+          <line x1="64" y1="34" x2="64" y2="66" stroke="#38bdf8" stroke-width="2" />`;
+      } else {
+        innerContent = `<circle cx="34" cy="36" r="6" fill="#38bdf8" />
+          <circle cx="34" cy="64" r="6" fill="#38bdf8" />
+          <circle cx="66" cy="50" r="8" fill="#0284c7" />
+          <line x1="34" y1="36" x2="66" y2="50" stroke="#818cf8" stroke-width="2" />
+          <line x1="34" y1="64" x2="66" y2="50" stroke="#818cf8" stroke-width="2" />`;
+      }
+    } else if (m === "ROBOTICS") {
+      if (isMelee) {
+        innerContent = `<path d="M30 30 C45 42 45 58 30 70 M70 30 C55 42 55 58 70 70" fill="none" stroke="#2563eb" stroke-width="${strokeWidth + 2}" stroke-linecap="round" />
+          <circle cx="50" cy="50" r="10" fill="#1d4ed8" />`;
+      } else {
+        innerContent = `<circle cx="50" cy="50" r="32" fill="none" stroke="#3b82f6" stroke-width="${strokeWidth}" stroke-dasharray="10 4" />
+          <path d="M50 24 L56 42 L44 48 L54 66" fill="none" stroke="#60a5fa" stroke-width="3" stroke-linecap="round" />`;
+      }
+    } else if (m === "ASTRO") {
+      if (isMelee) {
+        innerContent = `<path d="M25 75 A45 45 0 0 1 75 25" fill="none" stroke="#6366f1" stroke-width="${strokeWidth + 2}" />
+          <line x1="75" y1="25" x2="50" y2="50" stroke="#818cf8" stroke-width="2" />
+          <circle cx="50" cy="50" r="4" fill="#ffffff" />`;
+      } else {
+        innerContent = `<polygon points="50,15 54,42 82,42 58,54 68,80 50,62 32,80 42,54 18,42 46,42" fill="rgba(99,102,241,0.25)" stroke="#6366f1" stroke-width="2" />
+          <circle cx="50" cy="50" r="34" fill="none" stroke="#a5b4fc" stroke-width="1.5" stroke-dasharray="4 6" />`;
+      }
+    } else if (m === "NEURO") {
+      if (isMelee) {
+        innerContent = `<line x1="25" y1="75" x2="75" y2="25" stroke="#8b5cf6" stroke-width="${strokeWidth + 2}" stroke-linecap="round" />
+          <circle cx="75" cy="25" r="7" fill="#7c3aed" />
+          <circle cx="75" cy="25" r="3" fill="#ffffff" />`;
+      } else {
+        innerContent = `<path d="M20 50 Q35 25 50 50 T80 50" fill="none" stroke="#8b5cf6" stroke-width="${strokeWidth + 1}" stroke-linecap="round" />
+          <circle cx="35" cy="38" r="4" fill="#c084fc" />
+          <circle cx="65" cy="62" r="4" fill="#c084fc" />`;
+      }
+    } else if (m === "MATERIALS") {
+      if (isMelee) {
+        innerContent = `<polygon points="25,72 40,32 60,32 75,72" fill="rgba(100,116,139,0.4)" stroke="#475569" stroke-width="${strokeWidth}" />
+          <line x1="20" y1="72" x2="80" y2="72" stroke="#94a3b8" stroke-width="4" stroke-linecap="round" />
+          <circle cx="50" cy="50" r="6" fill="#cbd5e1" />`;
+      } else {
+        innerContent = `<polygon points="50,20 62,70 50,64 38,70" fill="rgba(100,116,139,0.3)" stroke="#64748b" stroke-width="${strokeWidth}" />
+          <line x1="50" y1="15" x2="50" y2="85" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 4" />`;
+      }
+    } else if (m === "CYBER") {
+      if (isMelee) {
+        innerContent = `<path d="M30 75 L65 35 L75 40 L40 80 Z" fill="#22c55e" stroke="#15803d" stroke-width="2" />
+          <line x1="25" y1="70" x2="70" y2="25" stroke="#4ade80" stroke-width="1.5" stroke-dasharray="4 3" />`;
+      } else {
+        innerContent = `<rect x="22" y="26" width="56" height="48" rx="4" fill="rgba(34,197,94,0.15)" stroke="#22c55e" stroke-width="${strokeWidth}" />
+          <path d="M32 46 L40 50 L32 54" fill="none" stroke="#4ade80" stroke-width="2.5" stroke-linecap="round" />
+          <line x1="46" y1="54" x2="58" y2="54" stroke="#4ade80" stroke-width="2.5" stroke-linecap="round" />`;
+      }
+    } else if (m === "FORENSICS") {
+      if (isMelee) {
+        innerContent = `<path d="M26 74 C44 60 58 44 74 26 L78 30 C62 48 48 64 30 78 Z" fill="#a855f7" stroke="#9333ea" stroke-width="1.5" />
+          <circle cx="76" cy="28" r="4" fill="#e9d5ff" />`;
+      } else {
+        innerContent = `<ellipse cx="50" cy="50" rx="28" ry="34" fill="none" stroke="#a855f7" stroke-width="${strokeWidth}" />
+          <ellipse cx="50" cy="50" rx="18" ry="24" fill="none" stroke="#c084fc" stroke-width="2" stroke-dasharray="6 4" />
+          <ellipse cx="50" cy="50" rx="8" ry="12" fill="none" stroke="#e9d5ff" stroke-width="1.5" />`;
+      }
+    } else if (m === "QUANT") {
+      if (isMelee) {
+        innerContent = `<polygon points="26,65 38,38 72,38 64,65" fill="rgba(234,179,8,0.4)" stroke="#eab308" stroke-width="${strokeWidth}" />
+          <polygon points="38,38 48,25 82,25 72,38" fill="rgba(250,204,21,0.5)" stroke="#ca8a04" stroke-width="1.5" />
+          <polygon points="64,65 72,38 82,25 74,52" fill="rgba(202,138,4,0.4)" stroke="#ca8a04" stroke-width="1.5" />`;
+      } else {
+        innerContent = `<rect x="30" y="35" width="12" height="30" fill="#22c55e" />
+          <line x1="36" y1="22" x2="36" y2="78" stroke="#22c55e" stroke-width="2" />
+          <rect x="58" y="28" width="12" height="34" fill="#ef4444" />
+          <line x1="64" y1="18" x2="64" y2="72" stroke="#ef4444" stroke-width="2" />`;
+      }
+    } else {
+      innerContent = `<polygon points="50,15 62,38 88,38 66,54 74,80 50,64 26,80 34,54 12,38 38,38" fill="none" stroke="#facc15" stroke-width="${strokeWidth}" />
+        <circle cx="50" cy="50" r="12" fill="rgba(250,204,21,0.3)" stroke="#eab308" stroke-width="2" />`;
+    }
+
+    return `<svg width="${s}" height="${s}" viewBox="0 0 100 100" class="major-impact-svg major-impact-${m.toLowerCase()}">
+      <g style="transform-origin: center;">
+        ${innerContent}
+      </g>
+    </svg>`;
+  }
+
+  static getSignatureParticleSvg(major = "CRAMMER", options = {}) {
+    const s = options.size || 24;
+    const m = String(major || "CRAMMER").toUpperCase();
+    return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" class="major-particle-svg particle-${m.toLowerCase()}">
+      <circle cx="12" cy="12" r="8" fill="currentColor" opacity="0.85" />
+    </svg>`;
   }
 }
 

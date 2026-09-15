@@ -2735,7 +2735,10 @@ body.particles-off .death-dust-particle {
   border-radius: 6px;
   font-size: 14px;
   letter-spacing: 0.5px;
-  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .btn-submit:hover {
@@ -6562,6 +6565,240 @@ body.shake-reduced .violent-screen-rumble {
   );
 }
 
+.melee-strike-fx.strike-crammer {
+  border-radius: 50%;
+  border: 4px solid #facc15;
+  box-shadow:
+    0 0 24px rgba(250, 204, 21, 0.85),
+    inset 0 0 16px rgba(245, 158, 11, 0.6);
+  background: radial-gradient(
+    circle,
+    rgba(250, 204, 21, 0.4) 0%,
+    transparent 70%
+  );
+}
+
+.melee-strike-fx.strike-cs {
+  border-radius: 6px;
+  border: 4px solid #38bdf8;
+  box-shadow:
+    0 0 24px rgba(56, 189, 248, 0.85),
+    inset 0 0 16px rgba(129, 140, 248, 0.6);
+  background: radial-gradient(
+    circle,
+    rgba(56, 189, 248, 0.4) 0%,
+    transparent 70%
+  );
+}
+
+.melee-strike-fx.strike-eng {
+  border-radius: 50%;
+  border: 4px solid #f97316;
+  box-shadow:
+    0 0 24px rgba(249, 115, 22, 0.85),
+    inset 0 0 16px rgba(234, 88, 12, 0.6);
+  background: radial-gradient(
+    circle,
+    rgba(249, 115, 22, 0.4) 0%,
+    transparent 70%
+  );
+}
+
+.melee-strike-fx.strike-acct {
+  border-radius: 12px;
+  border: 4px solid #34d399;
+  box-shadow:
+    0 0 24px rgba(52, 211, 153, 0.85),
+    inset 0 0 16px rgba(251, 191, 36, 0.6);
+  background: radial-gradient(
+    circle,
+    rgba(52, 211, 153, 0.4) 0%,
+    transparent 70%
+  );
+}
+
+.melee-strike-fx.strike-phys {
+  border-radius: 50%;
+  border: 4px solid #c084fc;
+  box-shadow:
+    0 0 24px rgba(192, 132, 252, 0.85),
+    inset 0 0 16px rgba(124, 58, 237, 0.6);
+  background: radial-gradient(
+    circle,
+    rgba(192, 132, 252, 0.4) 0%,
+    transparent 70%
+  );
+}
+
+.melee-strike-fx.strike-med {
+  border-radius: 50%;
+  border: 4px solid #10b981;
+  box-shadow:
+    0 0 24px rgba(16, 185, 129, 0.85),
+    inset 0 0 16px rgba(244, 63, 94, 0.6);
+  background: radial-gradient(
+    circle,
+    rgba(16, 185, 129, 0.4) 0%,
+    transparent 70%
+  );
+}
+
+.melee-strike-fx.strike-arch {
+  border-radius: 4px;
+  border: 4px solid #22d3ee;
+  box-shadow:
+    0 0 24px rgba(34, 211, 238, 0.85),
+    inset 0 0 16px rgba(8, 145, 178, 0.6);
+  background: radial-gradient(
+    circle,
+    rgba(34, 211, 238, 0.4) 0%,
+    transparent 70%
+  );
+}
+
+.melee-strike-fx.strike-phil {
+  border-radius: 50%;
+  border: 4px solid #fef08a;
+  box-shadow:
+    0 0 24px rgba(254, 240, 138, 0.85),
+    inset 0 0 16px rgba(202, 138, 4, 0.6);
+  background: radial-gradient(
+    circle,
+    rgba(254, 240, 138, 0.4) 0%,
+    transparent 70%
+  );
+}
+
+.melee-strike-fx.strike-chem {
+  border-radius: 35%;
+  border: 4px solid #4ade80;
+  box-shadow:
+    0 0 24px rgba(74, 222, 128, 0.85),
+    inset 0 0 16px rgba(21, 128, 61, 0.6);
+  background: radial-gradient(
+    circle,
+    rgba(74, 222, 128, 0.4) 0%,
+    transparent 70%
+  );
+}
+
+.melee-strike-fx.strike-biochem {
+  border-radius: 40%;
+  border: 4px solid #10b981;
+  box-shadow:
+    0 0 24px rgba(16, 185, 129, 0.85),
+    inset 0 0 16px rgba(5, 150, 105, 0.6);
+  background: radial-gradient(
+    circle,
+    rgba(16, 185, 129, 0.4) 0%,
+    transparent 70%
+  );
+}
+
+.melee-strike-fx.strike-data_sci {
+  border-radius: 6px;
+  border: 4px solid #0284c7;
+  box-shadow:
+    0 0 24px rgba(2, 132, 199, 0.85),
+    inset 0 0 16px rgba(3, 105, 161, 0.6);
+  background: radial-gradient(
+    circle,
+    rgba(2, 132, 199, 0.4) 0%,
+    transparent 70%
+  );
+}
+
+.melee-strike-fx.strike-robotics {
+  border-radius: 20%;
+  border: 4px solid #2563eb;
+  box-shadow:
+    0 0 24px rgba(37, 99, 235, 0.85),
+    inset 0 0 16px rgba(29, 78, 216, 0.6);
+  background: radial-gradient(
+    circle,
+    rgba(37, 99, 235, 0.4) 0%,
+    transparent 70%
+  );
+}
+
+.melee-strike-fx.strike-astro {
+  border-radius: 50%;
+  border: 4px solid #6366f1;
+  box-shadow:
+    0 0 26px rgba(99, 102, 241, 0.9),
+    inset 0 0 18px rgba(79, 70, 229, 0.65);
+  background: radial-gradient(
+    circle,
+    rgba(99, 102, 241, 0.4) 0%,
+    transparent 70%
+  );
+}
+
+.melee-strike-fx.strike-neuro {
+  border-radius: 50%;
+  border: 4px solid #8b5cf6;
+  box-shadow:
+    0 0 26px rgba(139, 92, 246, 0.9),
+    inset 0 0 18px rgba(124, 58, 237, 0.65);
+  background: radial-gradient(
+    circle,
+    rgba(139, 92, 246, 0.4) 0%,
+    transparent 70%
+  );
+}
+
+.melee-strike-fx.strike-materials {
+  border-radius: 15%;
+  border: 4px solid #64748b;
+  box-shadow:
+    0 0 24px rgba(100, 116, 139, 0.85),
+    inset 0 0 16px rgba(71, 85, 105, 0.6);
+  background: radial-gradient(
+    circle,
+    rgba(100, 116, 139, 0.4) 0%,
+    transparent 70%
+  );
+}
+
+.melee-strike-fx.strike-cyber {
+  border-radius: 4px;
+  border: 4px solid #22c55e;
+  box-shadow:
+    0 0 26px rgba(34, 197, 94, 0.9),
+    inset 0 0 16px rgba(21, 128, 61, 0.6);
+  background: radial-gradient(
+    circle,
+    rgba(34, 197, 94, 0.4) 0%,
+    transparent 70%
+  );
+}
+
+.melee-strike-fx.strike-forensics {
+  border-radius: 50%;
+  border: 4px solid #a855f7;
+  box-shadow:
+    0 0 24px rgba(168, 85, 247, 0.85),
+    inset 0 0 16px rgba(147, 51, 234, 0.6);
+  background: radial-gradient(
+    circle,
+    rgba(168, 85, 247, 0.4) 0%,
+    transparent 70%
+  );
+}
+
+.melee-strike-fx.strike-quant {
+  border-radius: 30%;
+  border: 4px solid #eab308;
+  box-shadow:
+    0 0 26px rgba(234, 179, 8, 0.9),
+    inset 0 0 16px rgba(202, 138, 4, 0.6);
+  background: radial-gradient(
+    circle,
+    rgba(234, 179, 8, 0.45) 0%,
+    transparent 70%
+  );
+}
+
 .melee-strike-fx.strike-crit {
   width: 140px;
   height: 140px;
@@ -6575,6 +6812,40 @@ body.shake-reduced .violent-screen-rumble {
     rgba(250, 204, 21, 0.5) 0%,
     transparent 75%
   );
+}
+
+.major-impact-svg {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 46;
+  animation: majorImpactPop 0.42s cubic-bezier(0.15, 0.9, 0.25, 1) forwards;
+}
+
+@keyframes majorImpactPop {
+  0% {
+    transform: translate(-50%, -50%) scale(0.2) rotate(-15deg);
+    opacity: 1;
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.15) rotate(8deg);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.4) rotate(15deg);
+    opacity: 0;
+  }
+}
+
+body.anim-off .major-impact-svg {
+  display: none !important;
+  animation: none !important;
+}
+
+body.vfx-off .major-impact-svg {
+  display: none !important;
 }
 
 .spell-crammer {
@@ -6667,6 +6938,188 @@ body.shake-reduced .violent-screen-rumble {
   );
   box-shadow: 0 0 16px rgba(34, 211, 238, 0.85);
   border-radius: 0;
+}
+
+.spell-civil {
+  background: radial-gradient(
+    circle,
+    #f97316 20%,
+    #ea580c 60%,
+    transparent 100%
+  );
+  box-shadow: 0 0 16px rgba(249, 115, 22, 0.85);
+}
+
+.spell-crim {
+  background: radial-gradient(
+    circle,
+    #3b82f6 20%,
+    #1d4ed8 60%,
+    transparent 100%
+  );
+  box-shadow: 0 0 16px rgba(59, 130, 246, 0.85);
+}
+
+.spell-kines {
+  background: radial-gradient(
+    circle,
+    #ef4444 20%,
+    #b91c1c 60%,
+    transparent 100%
+  );
+  box-shadow: 0 0 16px rgba(239, 68, 68, 0.85);
+}
+
+.spell-chef {
+  background: radial-gradient(
+    circle,
+    #f97316 20%,
+    #c2410c 60%,
+    transparent 100%
+  );
+  box-shadow: 0 0 16px rgba(249, 115, 22, 0.85);
+}
+
+.spell-archae {
+  background: radial-gradient(
+    circle,
+    #f59e0b 20%,
+    #b45309 60%,
+    transparent 100%
+  );
+  box-shadow: 0 0 16px rgba(245, 158, 11, 0.85);
+}
+
+.spell-fine_arts {
+  background: radial-gradient(
+    circle,
+    #d946ef 20%,
+    #a21caf 60%,
+    transparent 100%
+  );
+  box-shadow: 0 0 16px rgba(217, 70, 239, 0.85);
+}
+
+.spell-dent {
+  background: radial-gradient(
+    circle,
+    #06b6d4 20%,
+    #0e7490 60%,
+    transparent 100%
+  );
+  box-shadow: 0 0 16px rgba(6, 182, 212, 0.85);
+}
+
+.spell-agri {
+  background: radial-gradient(
+    circle,
+    #22c55e 20%,
+    #15803d 60%,
+    transparent 100%
+  );
+  box-shadow: 0 0 16px rgba(34, 197, 94, 0.85);
+}
+
+.spell-geo {
+  background: radial-gradient(
+    circle,
+    #d97706 20%,
+    #78350f 60%,
+    transparent 100%
+  );
+  box-shadow: 0 0 16px rgba(217, 119, 6, 0.85);
+}
+
+.spell-biochem {
+  background: radial-gradient(
+    circle,
+    #10b981 20%,
+    #047857 60%,
+    transparent 100%
+  );
+  box-shadow: 0 0 16px rgba(16, 185, 129, 0.85);
+}
+
+.spell-data_sci {
+  background: radial-gradient(
+    circle,
+    #0284c7 20%,
+    #0369a1 60%,
+    transparent 100%
+  );
+  box-shadow: 0 0 16px rgba(2, 132, 199, 0.85);
+  border-radius: 2px;
+}
+
+.spell-robotics {
+  background: radial-gradient(
+    circle,
+    #2563eb 20%,
+    #1e40af 60%,
+    transparent 100%
+  );
+  box-shadow: 0 0 16px rgba(37, 99, 235, 0.85);
+}
+
+.spell-astro {
+  background: radial-gradient(
+    circle,
+    #6366f1 20%,
+    #4338ca 60%,
+    transparent 100%
+  );
+  box-shadow: 0 0 20px rgba(99, 102, 241, 0.9);
+}
+
+.spell-neuro {
+  background: radial-gradient(
+    circle,
+    #8b5cf6 20%,
+    #6d28d9 60%,
+    transparent 100%
+  );
+  box-shadow: 0 0 20px rgba(139, 92, 246, 0.9);
+}
+
+.spell-materials {
+  background: radial-gradient(
+    circle,
+    #64748b 20%,
+    #334155 60%,
+    transparent 100%
+  );
+  box-shadow: 0 0 16px rgba(100, 116, 139, 0.85);
+}
+
+.spell-cyber {
+  background: radial-gradient(
+    circle,
+    #22c55e 20%,
+    #166534 60%,
+    transparent 100%
+  );
+  box-shadow: 0 0 18px rgba(34, 197, 94, 0.9);
+  border-radius: 2px;
+}
+
+.spell-forensics {
+  background: radial-gradient(
+    circle,
+    #a855f7 20%,
+    #7e22ce 60%,
+    transparent 100%
+  );
+  box-shadow: 0 0 18px rgba(168, 85, 247, 0.9);
+}
+
+.spell-quant {
+  background: radial-gradient(
+    circle,
+    #eab308 20%,
+    #a16207 60%,
+    transparent 100%
+  );
+  box-shadow: 0 0 18px rgba(234, 179, 8, 0.9);
 }
 
 .character-flinch-enemy-light {
@@ -7194,6 +7647,121 @@ body.shake-off .boss-encounter-overlay {
 .projectile-charge-tip.charge-acct {
   background: radial-gradient(circle, #ffffff 0%, #facc15 50%, #10b981 100%);
   box-shadow: 0 0 16px rgba(250, 204, 21, 0.9);
+}
+
+.projectile-charge-tip.charge-phys {
+  background: radial-gradient(circle, #ffffff 0%, #c084fc 50%, #7c3aed 100%);
+  box-shadow: 0 0 16px rgba(192, 132, 252, 0.9);
+}
+
+.projectile-charge-tip.charge-med {
+  background: radial-gradient(circle, #ffffff 0%, #6ee7b7 50%, #10b981 100%);
+  box-shadow: 0 0 16px rgba(16, 185, 129, 0.9);
+}
+
+.projectile-charge-tip.charge-arch {
+  background: radial-gradient(circle, #ffffff 0%, #22d3ee 50%, #0891b2 100%);
+  box-shadow: 0 0 16px rgba(34, 211, 238, 0.9);
+}
+
+.projectile-charge-tip.charge-phil {
+  background: radial-gradient(circle, #ffffff 0%, #fef08a 50%, #ca8a04 100%);
+  box-shadow: 0 0 16px rgba(254, 240, 138, 0.9);
+}
+
+.projectile-charge-tip.charge-chem {
+  background: radial-gradient(circle, #ffffff 0%, #4ade80 50%, #15803d 100%);
+  box-shadow: 0 0 16px rgba(74, 222, 128, 0.9);
+}
+
+.projectile-charge-tip.charge-civil {
+  background: radial-gradient(circle, #ffffff 0%, #f97316 50%, #ea580c 100%);
+  box-shadow: 0 0 16px rgba(249, 115, 22, 0.9);
+}
+
+.projectile-charge-tip.charge-crim {
+  background: radial-gradient(circle, #ffffff 0%, #3b82f6 50%, #1d4ed8 100%);
+  box-shadow: 0 0 16px rgba(59, 130, 246, 0.9);
+}
+
+.projectile-charge-tip.charge-kines {
+  background: radial-gradient(circle, #ffffff 0%, #ef4444 50%, #b91c1c 100%);
+  box-shadow: 0 0 16px rgba(239, 68, 68, 0.9);
+}
+
+.projectile-charge-tip.charge-chef {
+  background: radial-gradient(circle, #ffffff 0%, #f97316 50%, #c2410c 100%);
+  box-shadow: 0 0 16px rgba(249, 115, 22, 0.9);
+}
+
+.projectile-charge-tip.charge-archae {
+  background: radial-gradient(circle, #ffffff 0%, #f59e0b 50%, #b45309 100%);
+  box-shadow: 0 0 16px rgba(245, 158, 11, 0.9);
+}
+
+.projectile-charge-tip.charge-fine_arts {
+  background: radial-gradient(circle, #ffffff 0%, #d946ef 50%, #a21caf 100%);
+  box-shadow: 0 0 16px rgba(217, 70, 239, 0.9);
+}
+
+.projectile-charge-tip.charge-dent {
+  background: radial-gradient(circle, #ffffff 0%, #06b6d4 50%, #0e7490 100%);
+  box-shadow: 0 0 16px rgba(6, 182, 212, 0.9);
+}
+
+.projectile-charge-tip.charge-agri {
+  background: radial-gradient(circle, #ffffff 0%, #22c55e 50%, #15803d 100%);
+  box-shadow: 0 0 16px rgba(34, 197, 94, 0.9);
+}
+
+.projectile-charge-tip.charge-geo {
+  background: radial-gradient(circle, #ffffff 0%, #d97706 50%, #78350f 100%);
+  box-shadow: 0 0 16px rgba(217, 119, 6, 0.9);
+}
+
+.projectile-charge-tip.charge-biochem {
+  background: radial-gradient(circle, #ffffff 0%, #10b981 50%, #047857 100%);
+  box-shadow: 0 0 16px rgba(16, 185, 129, 0.9);
+}
+
+.projectile-charge-tip.charge-data_sci {
+  background: radial-gradient(circle, #ffffff 0%, #0284c7 50%, #0369a1 100%);
+  box-shadow: 0 0 16px rgba(2, 132, 199, 0.9);
+}
+
+.projectile-charge-tip.charge-robotics {
+  background: radial-gradient(circle, #ffffff 0%, #2563eb 50%, #1e40af 100%);
+  box-shadow: 0 0 16px rgba(37, 99, 235, 0.9);
+}
+
+.projectile-charge-tip.charge-astro {
+  background: radial-gradient(circle, #ffffff 0%, #6366f1 50%, #4338ca 100%);
+  box-shadow: 0 0 20px rgba(99, 102, 241, 0.95);
+}
+
+.projectile-charge-tip.charge-neuro {
+  background: radial-gradient(circle, #ffffff 0%, #8b5cf6 50%, #6d28d9 100%);
+  box-shadow: 0 0 20px rgba(139, 92, 246, 0.95);
+}
+
+.projectile-charge-tip.charge-materials {
+  background: radial-gradient(circle, #ffffff 0%, #64748b 50%, #334155 100%);
+  box-shadow: 0 0 16px rgba(100, 116, 139, 0.9);
+}
+
+.projectile-charge-tip.charge-cyber {
+  background: radial-gradient(circle, #ffffff 0%, #22c55e 50%, #166534 100%);
+  box-shadow: 0 0 18px rgba(34, 197, 94, 0.95);
+}
+
+.projectile-charge-tip.charge-forensics {
+  background: radial-gradient(circle, #ffffff 0%, #a855f7 50%, #7e22ce 100%);
+  box-shadow: 0 0 18px rgba(168, 85, 247, 0.95);
+}
+
+.projectile-charge-tip.charge-quant {
+  background: radial-gradient(circle, #ffffff 0%, #eab308 50%, #a16207 100%);
+  box-shadow: 0 0 18px rgba(234, 179, 8, 0.95);
 }
 
 .projectile-charge-tip.charge-crit {

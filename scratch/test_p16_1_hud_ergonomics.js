@@ -10,7 +10,10 @@ const battleHtml = fs.readFileSync(
   "utf8",
 );
 
-assert(battleHtml.includes('id="bossGrandBar"'), "battle.html has #bossGrandBar");
+assert(
+  battleHtml.includes('id="bossGrandBar"'),
+  "battle.html has #bossGrandBar",
+);
 assert(
   battleHtml.includes('class="boss-grand-title-group"'),
   "battle.html has .boss-grand-title-group",
@@ -29,7 +32,9 @@ assert(
 );
 
 assert(
-  battleHtml.includes('class="combat-equation-box combat-docked-deck" id="combatEquationBox"'),
+  battleHtml.includes(
+    'class="combat-equation-box combat-docked-deck" id="combatEquationBox"',
+  ),
   "battle.html has docked equation box #combatEquationBox",
 );
 assert(
@@ -40,16 +45,15 @@ assert(
   battleHtml.includes('class="equation-prefix" id="problemDisplay"'),
   "battle.html has .equation-prefix#problemDisplay",
 );
-assert(
-  battleHtml.includes('id="answerInput"'),
-  "battle.html has #answerInput",
-);
+assert(battleHtml.includes('id="answerInput"'), "battle.html has #answerInput");
 assert(
   battleHtml.includes('maxlength="7"'),
   "battle.html enforces maxlength='7' on #answerInput",
 );
 assert(
-  battleHtml.includes('id="enemyStatusTray" class="status-tray hidden" style="display: none !important;"'),
+  battleHtml.includes(
+    'id="enemyStatusTray" class="status-tray hidden" style="display: none !important;"',
+  ),
   "battle.html suppresses duplicate #enemyStatusTray",
 );
 assert(
@@ -59,12 +63,17 @@ assert(
 );
 console.log("Markup assertions verified.");
 
-console.log("\n[Test 2] Verifying static/css/battle.css styling & zero infinite animations...");
+console.log(
+  "\n[Test 2] Verifying static/css/battle.css styling & zero infinite animations...",
+);
 const battleCss = fs
   .readFileSync(path.join(__dirname, "../static/css/battle.css"), "utf8")
   .replace(/\r\n/g, "\n");
 
-assert(battleCss.includes("height: 34px;"), "battle.css compacts boss bar to height: 34px");
+assert(
+  battleCss.includes("height: 34px;"),
+  "battle.css compacts boss bar to height: 34px",
+);
 assert(battleCss.includes("top: 6px;"), "battle.css pins boss bar at top: 6px");
 assert(
   battleCss.includes("bottom: calc(100% + 12px);") ||
@@ -72,7 +81,9 @@ assert(
   "battle.css anchors speech-bubble",
 );
 assert(
-  battleCss.includes("transform: translateX(-50%) translateY(8px) scale(0.92);"),
+  battleCss.includes(
+    "transform: translateX(-50%) translateY(8px) scale(0.92);",
+  ),
   "battle.css positions speech-bubble with horizontal center clamp",
 );
 assert(
@@ -96,7 +107,9 @@ assert(
   "battle.css universally displays .enemy-boss-status-row for all enemies",
 );
 assert(
-  battleCss.includes("@keyframes statusBadgePop {\n  0% {\n    transform: scale(0.6);"),
+  battleCss.includes(
+    "@keyframes statusBadgePop {\n  0% {\n    transform: scale(0.6);",
+  ),
   "battle.css defines statusBadgePop entrance with scale(0.6)",
 );
 assert(
@@ -109,8 +122,14 @@ assert(
 );
 console.log("CSS ergonomics and badge animations verified.");
 
-console.log("\n[Test 3] Testing CombatEngine Boss Desperation Mechanics (+20% damage, -1 turn intent, 15% drain)...");
-const { CombatEngine, STANDARD_RUN_LENGTH, DAMAGE_TYPES } = require("../static/js/combat_engine.js");
+console.log(
+  "\n[Test 3] Testing CombatEngine Boss Desperation Mechanics (+20% damage, -1 turn intent, 15% drain)...",
+);
+const {
+  CombatEngine,
+  STANDARD_RUN_LENGTH,
+  DAMAGE_TYPES,
+} = require("../static/js/combat_engine.js");
 
 const dummyMath = {
   generateProblem: () => ({
@@ -166,7 +185,11 @@ engine.enemy = {
   ],
 };
 
-assert.strictEqual(engine.enemy.isDesperate, false, "Boss starts non-desperate at 100% HP");
+assert.strictEqual(
+  engine.enemy.isDesperate,
+  false,
+  "Boss starts non-desperate at 100% HP",
+);
 
 engine.rollEnemyIntent();
 assert(
@@ -176,7 +199,11 @@ assert(
 
 engine.enemy.hp = 250;
 engine.checkBossDesperation();
-assert.strictEqual(engine.enemy.isDesperate, true, "Boss latches isDesperate=true at 25% HP (<= 30%)");
+assert.strictEqual(
+  engine.enemy.isDesperate,
+  true,
+  "Boss latches isDesperate=true at 25% HP (<= 30%)",
+);
 
 engine.enemy.hp = 800;
 engine.checkBossDesperation();
@@ -188,7 +215,8 @@ assert.strictEqual(
 
 engine.rollEnemyIntent();
 assert(
-  engine.enemy.currentIntent.turnsRemaining === 1 || engine.enemy.currentIntent.turnsRemaining === 2,
+  engine.enemy.currentIntent.turnsRemaining === 1 ||
+    engine.enemy.currentIntent.turnsRemaining === 2,
   "Desperate boss reduces multi-turn countdown by 1",
 );
 
@@ -231,9 +259,13 @@ assert.strictEqual(
   100 + expectedHeal,
   `Desperate boss siphons 15% of unblocked player HP damage (expected +${expectedHeal} HP)`,
 );
-console.log("Boss Desperation (+20% damage, intent acceleration, 15% unblocked drain) verified.");
+console.log(
+  "Boss Desperation (+20% damage, intent acceleration, 15% unblocked drain) verified.",
+);
 
-console.log("\n[Test 4] Testing Incantation Dialogue Echo in onPlayerAttackCast...");
+console.log(
+  "\n[Test 4] Testing Incantation Dialogue Echo in onPlayerAttackCast...",
+);
 let castPayload = null;
 engine.onPlayerAttackCast = (data) => {
   castPayload = data;
@@ -246,7 +278,11 @@ engine.state = "PLAYER_TURN";
 
 engine.submitAnswer("29");
 assert(castPayload !== null, "onPlayerAttackCast fired");
-assert.strictEqual(castPayload.rawInput, "29", "rawInput passed in attack cast");
+assert.strictEqual(
+  castPayload.rawInput,
+  "29",
+  "rawInput passed in attack cast",
+);
 assert.strictEqual(
   castPayload.incantation,
   "(12 + 17) = 29!",

@@ -2037,7 +2037,8 @@ const PERK_SETS = {
     major: "GEO",
     name: "Lapidary Miner Set",
     theme: "Mineral Hardness & Seismic Impact",
-    threePieceDesc: "Mineral Hardness: +20 Shield and +30% melee strike damage.",
+    threePieceDesc:
+      "Mineral Hardness: +20 Shield and +30% melee strike damage.",
     threePiece: {
       type: "GEO_SYNERGY",
       shieldBonus: 20,
@@ -2048,7 +2049,8 @@ const PERK_SETS = {
     major: "CHEM",
     name: "Synthesizer Set",
     theme: "Exothermic Reactions & Catalytic Chemistry",
-    threePieceDesc: "Exothermic Reaction: Double catalytic burst and +15% AV refund.",
+    threePieceDesc:
+      "Exothermic Reaction: Double catalytic burst and +15% AV refund.",
     threePiece: {
       type: "CHEM_SYNERGY",
       doubleBurst: true,
@@ -2304,7 +2306,8 @@ class PerkDraftingManager {
           return count > 0 && count < setCap;
         });
         const synergyCandidates = allPerks.filter(
-          (p) => p.set && incompleteSets.includes(p.set) && !chosenIds.has(p.id),
+          (p) =>
+            p.set && incompleteSets.includes(p.set) && !chosenIds.has(p.id),
         );
         if (synergyCandidates.length > 0) {
           selected =
@@ -2325,8 +2328,7 @@ class PerkDraftingManager {
         if (candidates.length === 0) {
           break;
         }
-        selected =
-          candidates[Math.floor(Math.random() * candidates.length)];
+        selected = candidates[Math.floor(Math.random() * candidates.length)];
       }
 
       chosenIds.add(selected.id);
@@ -2428,9 +2430,7 @@ class PerkDraftingManager {
         if (synergyCandidates.length === 0) {
           synergyCandidates = pool.filter(
             (p) =>
-              p.set &&
-              incompleteSets.includes(p.set) &&
-              !chosenIds.has(p.id),
+              p.set && incompleteSets.includes(p.set) && !chosenIds.has(p.id),
           );
         }
         if (synergyCandidates.length > 0) {
@@ -2477,8 +2477,7 @@ class PerkDraftingManager {
           break;
         }
 
-        selected =
-          candidates[Math.floor(Math.random() * candidates.length)];
+        selected = candidates[Math.floor(Math.random() * candidates.length)];
       }
 
       chosenIds.add(selected.id);

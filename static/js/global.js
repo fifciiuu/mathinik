@@ -1057,11 +1057,20 @@ document.addEventListener("DOMContentLoaded", () => {
       combatEngine.hasPerk("thesis_mental_shortcut")
     ) {
       if (expr.includes("^")) {
-        expr = expr.replace(/\^/, '<span class="highest-precedence-gold">^</span>');
+        expr = expr.replace(
+          /\^/,
+          '<span class="highest-precedence-gold">^</span>',
+        );
       } else if (/[*/%]/.test(expr)) {
-        expr = expr.replace(/([*/%])/, '<span class="highest-precedence-gold">$1</span>');
+        expr = expr.replace(
+          /([*/%])/,
+          '<span class="highest-precedence-gold">$1</span>',
+        );
       } else if (/[+-]/.test(expr)) {
-        expr = expr.replace(/([+-])/, '<span class="highest-precedence-gold">$1</span>');
+        expr = expr.replace(
+          /([+-])/,
+          '<span class="highest-precedence-gold">$1</span>',
+        );
       }
     }
     return expr;
@@ -1514,6 +1523,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (
       !parentEl ||
       document.body.classList.contains("vfx-off") ||
+      document.body.classList.contains("anim-off") ||
       document.body.classList.contains("particles-off") ||
       document.body.classList.contains("perf-low")
     ) {
@@ -1541,6 +1551,15 @@ document.addEventListener("DOMContentLoaded", () => {
       CHEM: ["#34d399", "#065f46", "#6ee7b7", "#ffffff"],
       CRAMMER: ["#facc15", "#f59e0b", "#fbbf24", "#ffffff"],
       DARK: ["#ef4444", "#7f1d1d", "#dc2626", "#ffffff"],
+      BIOCHEM: ["#10b981", "#059669", "#f43f5e", "#ffffff"],
+      DATA_SCI: ["#0284c7", "#38bdf8", "#818cf8", "#ffffff"],
+      ROBOTICS: ["#2563eb", "#3b82f6", "#60a5fa", "#ffffff"],
+      ASTRO: ["#6366f1", "#818cf8", "#a5b4fc", "#ffffff"],
+      NEURO: ["#8b5cf6", "#a855f7", "#c084fc", "#ffffff"],
+      MATERIALS: ["#64748b", "#94a3b8", "#cbd5e1", "#ffffff"],
+      CYBER: ["#22c55e", "#4ade80", "#86efac", "#ffffff"],
+      FORENSICS: ["#a855f7", "#c084fc", "#e9d5ff", "#ffffff"],
+      QUANT: ["#eab308", "#facc15", "#fef08a", "#ffffff"],
     };
     const palette = colors[major] || colors.CRAMMER;
     const rect = parentEl.getBoundingClientRect();
@@ -1584,8 +1603,9 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function handlePlayerAttackCast(spellData) {
+    const isMelee = Boolean(spellData.isMelee);
     if (sfx) {
-      sfx.playSpellCast(spellData.major, spellData.isCrit);
+      sfx.playSpellCast(spellData.major, spellData.isCrit, isMelee);
     }
     const pacing = combatEngine.animationPacing || "normal";
     const isMelee = Boolean(spellData.isMelee);
@@ -1844,6 +1864,18 @@ document.addEventListener("DOMContentLoaded", () => {
           const strikeClass = `strike-${(spellData.major || "civil").toLowerCase()}`;
           const strikeEl = document.createElement("div");
           strikeEl.className = `melee-strike-fx ${strikeClass}${spellData.isCrit ? " strike-crit" : ""}`;
+          if (
+            !document.body.classList.contains("vfx-off") &&
+            !document.body.classList.contains("anim-off") &&
+            typeof GeometryFactory !== "undefined" &&
+            typeof GeometryFactory.getAttackImpactSvg === "function"
+          ) {
+            strikeEl.innerHTML = GeometryFactory.getAttackImpactSvg(
+              spellData.major,
+              spellData.isCrit,
+              true,
+            );
+          }
           enemySlot.appendChild(strikeEl);
           setTimeout(() => strikeEl.remove(), 400);
 
@@ -1957,6 +1989,30 @@ document.addEventListener("DOMContentLoaded", () => {
               burstContainer.appendChild(dudBurst);
               setTimeout(() => dudBurst.remove(), 340);
             }
+          } else if (
+            !document.body.classList.contains("vfx-off") &&
+            !document.body.classList.contains("anim-off") &&
+            typeof GeometryFactory !== "undefined" &&
+            typeof GeometryFactory.getAttackImpactSvg === "function"
+          ) {
+            const enemySlot =
+              dom.enemyAvatarSlot ||
+              (dom.enemyFighterPod
+                ? dom.enemyFighterPod.querySelector(".fighter-avatar-wrapper")
+                : null) ||
+              dom.spellLane;
+            if (enemySlot) {
+              const strikeClass = `strike-${(spellData.major || "math").toLowerCase()}`;
+              const strikeEl = document.createElement("div");
+              strikeEl.className = `melee-strike-fx ${strikeClass}${spellData.isCrit ? " strike-crit" : ""}`;
+              strikeEl.innerHTML = GeometryFactory.getAttackImpactSvg(
+                spellData.major,
+                spellData.isCrit,
+                false,
+              );
+              enemySlot.appendChild(strikeEl);
+              setTimeout(() => strikeEl.remove(), 400);
+            }
           }
           triggerImpactEffects(false);
           if (dom.enemyAvatarSlot) {
@@ -1982,6 +2038,31 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     } else {
       triggerImpactEffects(false);
+      if (
+        !spellData.isLateSolve &&
+        !document.body.classList.contains("vfx-off") &&
+        !document.body.classList.contains("anim-off") &&
+        typeof GeometryFactory !== "undefined" &&
+        typeof GeometryFactory.getAttackImpactSvg === "function"
+      ) {
+        const enemySlot =
+          dom.enemyAvatarSlot ||
+          (dom.enemyFighterPod
+            ? dom.enemyFighterPod.querySelector(".fighter-avatar-wrapper")
+            : null);
+        if (enemySlot) {
+          const strikeClass = `strike-${(spellData.major || "math").toLowerCase()}`;
+          const strikeEl = document.createElement("div");
+          strikeEl.className = `melee-strike-fx ${strikeClass}${spellData.isCrit ? " strike-crit" : ""}`;
+          strikeEl.innerHTML = GeometryFactory.getAttackImpactSvg(
+            spellData.major,
+            spellData.isCrit,
+            false,
+          );
+          enemySlot.appendChild(strikeEl);
+          setTimeout(() => strikeEl.remove(), 400);
+        }
+      }
       if (dom.enemyAvatarSlot) {
         const flinchClass = spellData.isLateSolve
           ? "character-flinch-enemy-light"
@@ -3447,6 +3528,51 @@ document.addEventListener("DOMContentLoaded", () => {
       majorLabel = "Chemistry";
       majorDesc =
         "Reaction Catalyst: 90 HP, 17 ATK, 106 SPD. Ranged volatile flask spellcaster. Correct answers ignite enemy with Corrosive Acid; Fast Solves deal +25% explosive bonus damage and inflict Weak (-20% enemy damage).";
+      critWindowPct = 20;
+    } else if (major === "BIOCHEM") {
+      majorLabel = "Biochemistry";
+      majorDesc =
+        "Enzymatic Synthesizer: 105 HP, 16 ATK, 102 SPD. Hybrid wand & scalpel. Fast Solves restore 4 HP and ignite target with Burn; seamlessly alternates between ranged titration and biological incision.";
+      critWindowPct = 20;
+    } else if (major === "DATA_SCI") {
+      majorLabel = "Data Science";
+      majorDesc =
+        "Algorithmic Optimizer: 95 HP, 17 ATK, 108 SPD. Hybrid deck & tensor fist. Fast Solves grant +10% Action Value advance; converges tensor calculations with rapid physical computing.";
+      critWindowPct = 20;
+    } else if (major === "ROBOTICS") {
+      majorLabel = "Robotics";
+      majorDesc =
+        "Mechatronic Pioneer: 110 HP, 16 ATK, 96 SPD, 5 DEF. Hybrid projector & hydraulic claw. Correct solves generate +3 Shield; Fast Solves discharge EMP shockwaves delaying enemy timeline by +10 AV.";
+      critWindowPct = 20;
+    } else if (major === "ASTRO") {
+      majorLabel = "Astronomy";
+      majorDesc =
+        "Cosmic Cartographer: 90 HP, 20 ATK, 108 SPD, 5 RES, 14 PEN. Hybrid lens & sextant. Fast Solves trigger Gravitational Collapse dealing +20% astronomical critical damage.";
+      critWindowPct = 20;
+    } else if (major === "NEURO") {
+      majorLabel = "Neuroscience";
+      majorDesc =
+        "Synaptic Infiltrator: 95 HP, 19 ATK, 112 SPD, 5 RES, 12 PEN. Hybrid transmitter & synapse probe. Fast Solves fire Action Potential micro-discharges stunning enemy timeline by +15 AV.";
+      critWindowPct = 20;
+    } else if (major === "MATERIALS") {
+      majorLabel = "Materials Science";
+      majorDesc =
+        "Lattice Metallurgist: 120 HP, 18 ATK, 94 SPD, 10 DEF, 12 PEN. Hybrid accelerator & forge maul. Correct solves trigger Work Hardening granting +2 permanent DEF; strikes with heavy crushing force.";
+      critWindowPct = 20;
+    } else if (major === "CYBER") {
+      majorLabel = "Cybersecurity";
+      majorDesc =
+        "Zero-Day Threat: 95 HP, 17 ATK, 106 SPD, 5 PEN. Hybrid injector & zero-day shank. Fast Solves execute Kernel Exploits dealing direct unmitigated True Damage.";
+      critWindowPct = 20;
+    } else if (major === "FORENSICS") {
+      majorLabel = "Forensic Science";
+      majorDesc =
+        "Crime Scene Investigator: 105 HP, 17 ATK, 100 SPD, 5 DEF, 5 PEN. Hybrid spectroscopy lamp & autopsy blade. Fast Solves establish Ballistic Pathology striking directly for unmitigated True Damage.";
+      critWindowPct = 20;
+    } else if (major === "QUANT") {
+      majorLabel = "Quantitative Finance";
+      majorDesc =
+        "Algorithmic Arbitrageur: 100 HP, 18 ATK, 104 SPD, 5 PEN. Hybrid ticker & bullion cestus. Fast Solves execute Microsecond Arbitrage dealing True Damage and advancing player timeline by +5% AV.";
       critWindowPct = 20;
     }
 
