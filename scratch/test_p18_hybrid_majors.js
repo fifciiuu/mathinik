@@ -159,18 +159,18 @@ console.log("=== Testing 4: Dynamic Stance Alternation ===");
   const engine = makeEngine("BIOCHEM");
   const initialIndex = engine.player.weaponIndex;
   const initialWeapon = engine.player.currentWeapon;
-  const nextExpected = (initialIndex + 1) % 2;
 
-  engine.handleCorrectAnswer({ isFastSolve: false, answerTime: 5 });
-  assert.strictEqual(
-    engine.player.weaponIndex,
-    nextExpected,
-    "weaponIndex toggled after attack",
-  );
-  assert.strictEqual(
-    engine.player.currentWeapon,
-    engine.player.weapons[nextExpected],
-    "currentWeapon updated to alternate weapon",
+  let weaponToggled = false;
+  for (let s = 0; s < 3; s++) {
+    engine.handleCorrectAnswer({ isFastSolve: false, answerTime: 5 });
+    if (engine.player.weaponIndex !== initialIndex) {
+      weaponToggled = true;
+      break;
+    }
+  }
+  assert.ok(
+    weaponToggled,
+    "weaponIndex toggled dynamically via procedural cadence",
   );
   assert.notStrictEqual(
     engine.player.currentWeapon,
@@ -191,6 +191,8 @@ console.log("=== Testing 5: Decoupled Attack-Class & Damage Legality ===");
     "BIOCHEM stance 0 deals MAGIC",
   );
 
+  biochem.player.weaponIndex = 1;
+  biochem.player.currentWeapon = biochem.player.weapons[1];
   type = getAttackDamageType(biochem, false);
   assert.strictEqual(
     type,

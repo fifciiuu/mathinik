@@ -69,30 +69,42 @@ class EffectRegistry {
       if (major === "CRAMMER") {
         if (engine.player.hp / engine.player.maxHp <= 0.35) {
           ctx.finalDamage = Math.round((ctx.finalDamage || 0) * 1.3);
-          engine.log("Exam Panic Adrenaline: Low HP desperation boosted attack damage +30%!");
+          engine.log(
+            "Exam Panic Adrenaline: Low HP desperation boosted attack damage +30%!",
+          );
         }
       } else if (major === "CS") {
         if (ctx.isFastSolve) {
           ctx.advancePct = (ctx.advancePct || 0) + 15;
-          engine.log("Pipelined Execution: Algorithm pipelining advanced timeline +15% AV!");
+          engine.log(
+            "Pipelined Execution: Algorithm pipelining advanced timeline +15% AV!",
+          );
         }
       } else if (major === "ENG") {
         if (engine.enemy && engine.enemy.shield > 0) {
           ctx.finalDamage = Math.round((ctx.finalDamage || 0) * 1.25);
-          engine.log("Torque Overload: High-resonance torque crushed barrier for +25% shield damage!");
+          engine.log(
+            "Torque Overload: High-resonance torque crushed barrier for +25% shield damage!",
+          );
         }
       } else if (major === "ACCT") {
         engine.player.shield = (engine.player.shield || 0) + 4;
-        engine.log("Liquid Assets: Audit ledger generated +4 temporary Shield.");
+        engine.log(
+          "Liquid Assets: Audit ledger generated +4 temporary Shield.",
+        );
         if (ctx.isFastSolve) {
           engine.applyActionDelay(engine.enemy, 10);
           engine.applyActionAdvance(engine.player, 10);
-          engine.log("Forensic Audit: Seized 10 Action Value from enemy timeline!");
+          engine.log(
+            "Forensic Audit: Seized 10 Action Value from enemy timeline!",
+          );
         }
       } else if (major === "PHYS") {
         if (ctx.isFastSolve) {
           ctx.advancePct = (ctx.advancePct || 0) + 25;
-          engine.log("Quantum Superposition: Relativistic +25% burst and 25% AV warp!");
+          engine.log(
+            "Quantum Superposition: Relativistic +25% burst and 25% AV warp!",
+          );
         }
       } else if (major === "MED") {
         engine.healPlayer(6);
@@ -122,12 +134,16 @@ class EffectRegistry {
         }
         if (ctx.isFastSolve) {
           engine.applyActionAdvance(engine.player, 15);
-          engine.log("Golden Ratio: Spatial symmetry refunded 15 Action Value.");
+          engine.log(
+            "Golden Ratio: Spatial symmetry refunded 15 Action Value.",
+          );
         }
       } else if (major === "PHIL") {
         if (ctx.isFastSolve) {
           engine.applyActionDelay(engine.enemy, 15);
-          engine.log("Socratic Doubt: Cognitive dilemma delayed enemy by +15 AV.");
+          engine.log(
+            "Socratic Doubt: Cognitive dilemma delayed enemy by +15 AV.",
+          );
         }
       } else if (major === "CIVIL") {
         let shieldGain = 3;
@@ -150,7 +166,9 @@ class EffectRegistry {
           const crimInterception = engine.hasPerk("crim_miranda_verdict")
             ? 2.0
             : 1.25;
-          ctx.finalDamage = Math.round((ctx.finalDamage || 0) * crimInterception);
+          ctx.finalDamage = Math.round(
+            (ctx.finalDamage || 0) * crimInterception,
+          );
           engine.log(
             `Caught Red-Handed: Intercepted enemy attack charge with ${crimInterception}x damage!`,
           );
@@ -172,7 +190,9 @@ class EffectRegistry {
           (engine.player.kineticMomentumStacks || 0) + 1,
         );
         const atkPerStack = engine.hasPerk("kines_grip_tape_bat") ? 4 : 2;
-        ctx.finalDamage = (ctx.finalDamage || 0) + engine.player.kineticMomentumStacks * atkPerStack;
+        ctx.finalDamage =
+          (ctx.finalDamage || 0) +
+          engine.player.kineticMomentumStacks * atkPerStack;
         engine.log(
           `Kinetic Momentum: Stack ${engine.player.kineticMomentumStacks}/5 (+${engine.player.kineticMomentumStacks * atkPerStack} DMG, +${engine.player.kineticMomentumStacks * 3} SPD).`,
         );
@@ -188,7 +208,9 @@ class EffectRegistry {
           );
         }
         if (ctx.isFastSolve) {
-          const avKnockback = engine.hasPerk("kines_composite_slugger") ? 30 : 20;
+          const avKnockback = engine.hasPerk("kines_composite_slugger")
+            ? 30
+            : 20;
           engine.applyActionDelay(engine.enemy, avKnockback);
           engine.log(
             `Out of the Park: Home-run swing knocked enemy back +${avKnockback} AV!`,
@@ -199,7 +221,9 @@ class EffectRegistry {
         if (engine.enemy && engine.enemy.shield > 0) {
           const shredded = Math.min(engine.enemy.shield, shredAmount);
           engine.enemy.shield -= shredded;
-          engine.log(`Tenderize: Skillet smash stripped ${shredded} enemy shield!`);
+          engine.log(
+            `Tenderize: Skillet smash stripped ${shredded} enemy shield!`,
+          );
         }
         if (
           engine.enemy &&
@@ -213,7 +237,11 @@ class EffectRegistry {
           );
         }
         if (ctx.isFastSolve) {
-          engine.applyStatus(engine.enemy, { type: "BURN", value: 8, duration: 2 });
+          engine.applyStatus(engine.enemy, {
+            type: "BURN",
+            value: 8,
+            duration: 2,
+          });
           engine.healPlayer(6);
           engine.log(
             "Flambe Sizzle: Cleaver ignited target with Burn and restored 6 HP!",
@@ -221,8 +249,12 @@ class EffectRegistry {
         }
       } else if (major === "ARCHAE") {
         if (engine.enemy && (engine.enemy.isBoss || engine.enemy.isMiniBoss)) {
-          const bossBonus = engine.hasPerk("archae_carbon_excavator") ? 0.35 : 0.2;
-          ctx.finalDamage = Math.round((ctx.finalDamage || 0) * (1 + bossBonus));
+          const bossBonus = engine.hasPerk("archae_carbon_excavator")
+            ? 0.35
+            : 0.2;
+          ctx.finalDamage = Math.round(
+            (ctx.finalDamage || 0) * (1 + bossBonus),
+          );
           engine.log(
             `Carbon Dating: Heavy excavation strike dealt +${Math.round(bossBonus * 100)}% bonus damage against boss!`,
           );
@@ -289,7 +321,11 @@ class EffectRegistry {
         );
         if (ctx.isFastSolve) {
           ctx.finalDamage = Math.round((ctx.finalDamage || 0) * 1.3);
-          engine.applyStatus(engine.enemy, { type: "BLEED", value: 8, duration: 2 });
+          engine.applyStatus(engine.enemy, {
+            type: "BLEED",
+            value: 8,
+            duration: 2,
+          });
           const currentGrowth = engine.player.agriBonusMaxHp || 0;
           if (currentGrowth < 30) {
             engine.player.agriBonusMaxHp = currentGrowth + 1;
@@ -328,7 +364,11 @@ class EffectRegistry {
           }
         }
       } else if (major === "CHEM") {
-        engine.applyStatus(engine.enemy, { type: "BURN", value: 8, duration: 2 });
+        engine.applyStatus(engine.enemy, {
+          type: "BURN",
+          value: 8,
+          duration: 2,
+        });
         engine.log(
           `Exothermic Catalysis: Volatile reagent ignited ${engine.enemy.name} with Corrosive Burn!`,
         );
@@ -344,7 +384,11 @@ class EffectRegistry {
         }
         if (ctx.isFastSolve) {
           ctx.finalDamage = Math.round((ctx.finalDamage || 0) * 1.25);
-          engine.applyStatus(engine.enemy, { type: "WEAK", value: 0.2, duration: 2 });
+          engine.applyStatus(engine.enemy, {
+            type: "WEAK",
+            value: 0.2,
+            duration: 2,
+          });
           engine.log(
             "Catalytic Burst: Explosive reaction dealt +25% bonus damage and weakened enemy by -20%!",
           );
@@ -352,7 +396,11 @@ class EffectRegistry {
       } else if (major === "BIOCHEM") {
         if (ctx.isFastSolve) {
           engine.healPlayer(4);
-          engine.applyStatus(engine.enemy, { type: "BURN", value: 6, duration: 2 });
+          engine.applyStatus(engine.enemy, {
+            type: "BURN",
+            value: 6,
+            duration: 2,
+          });
           engine.log(
             "Enzymatic Catalysis: Restored 4 HP and sprayed corrosive reagent mist!",
           );
@@ -472,7 +520,12 @@ class EffectRegistry {
           engine.log(
             `Singularity Bleed: Detonated active DoTs for ${totalDetonationDmg} True Damage!`,
           );
-          engine.onDamageText(totalDetonationDmg, true, "enemy", DAMAGE_TYPES.TRUE);
+          engine.onDamageText(
+            totalDetonationDmg,
+            true,
+            "enemy",
+            DAMAGE_TYPES.TRUE,
+          );
         }
       }
     });
@@ -566,6 +619,8 @@ class CombatEngine {
     this.onStaggerBreak = options.onStaggerBreak || (() => {});
     this.onComposureRefill = options.onComposureRefill || (() => {});
     this.onComposureLock = options.onComposureLock || (() => {});
+    this.onStanceChange = options.onStanceChange || (() => {});
+    this.isTurnResolving = false;
     this.isEndlessMode = false;
     this.animationPacing = options.animationPacing || "normal";
     this.timelineTurnCount = options.timelineTurnCount || 8;
@@ -853,7 +908,73 @@ class CombatEngine {
       this.player.weaponIndex = Math.random() < 0.5 ? 0 : 1;
       this.player.currentWeapon = this.player.weapons[this.player.weaponIndex];
       this.player.activeWeapon = this.player.currentWeapon;
+      this.player.activeAttackStyle =
+        this.player.weaponIndex === 0 ? "RANGED" : "MELEE";
+      this.player.stanceHistory = [this.player.activeAttackStyle];
+    } else {
+      this.player.activeAttackStyle = this.player.isMelee ? "MELEE" : "RANGED";
+      this.player.stanceHistory = [this.player.activeAttackStyle];
     }
+  }
+
+  rollProceduralStance() {
+    if (
+      this.player.combatClass !== "HYBRID" ||
+      !this.player.weapons ||
+      this.player.weapons.length < 2
+    ) {
+      this.player.activeAttackStyle = this.player.isMelee ? "MELEE" : "RANGED";
+      return this.player.activeAttackStyle;
+    }
+    if (!Array.isArray(this.player.stanceHistory)) {
+      this.player.stanceHistory = [
+        this.player.activeAttackStyle || "RANGED",
+      ];
+    }
+    const h = this.player.stanceHistory;
+    const len = h.length;
+    let nextStyle = null;
+
+    if (len >= 2 && h[len - 1] === "RANGED" && h[len - 2] === "RANGED") {
+      nextStyle = "MELEE";
+    } else if (len >= 2 && h[len - 1] === "MELEE" && h[len - 2] === "MELEE") {
+      nextStyle = "RANGED";
+    } else if (
+      len >= 3 &&
+      h[len - 1] === "MELEE" &&
+      h[len - 2] === "RANGED" &&
+      h[len - 3] === "RANGED"
+    ) {
+      nextStyle = "RANGED";
+    } else if (
+      len >= 3 &&
+      h[len - 1] === "RANGED" &&
+      h[len - 2] === "MELEE" &&
+      h[len - 3] === "MELEE"
+    ) {
+      nextStyle = "MELEE";
+    } else {
+      nextStyle = Math.random() < 0.5 ? "RANGED" : "MELEE";
+    }
+
+    h.push(nextStyle);
+    if (h.length > 30) h.shift();
+
+    this.player.activeAttackStyle = nextStyle;
+    this.player.weaponIndex = nextStyle === "RANGED" ? 0 : 1;
+    this.player.currentWeapon = this.player.weapons[this.player.weaponIndex];
+    this.player.activeWeapon = this.player.currentWeapon;
+
+    if (this.onStanceChange) {
+      this.onStanceChange({
+        major: this.player.major,
+        attackStyle: nextStyle,
+        currentWeapon: this.player.currentWeapon,
+        weaponIndex: this.player.weaponIndex,
+      });
+    }
+
+    return nextStyle;
   }
 
   startBattle(enemyTemplateKey) {
@@ -920,6 +1041,8 @@ class CombatEngine {
       currentAv: 0,
       assetKey: template.assetKey,
       intentsPool: template.intents,
+      intentIndex: -1,
+      resetIntentLoopOnRecovery: false,
       currentIntent: null,
       statuses: [],
       composure: {
@@ -1040,7 +1163,16 @@ class CombatEngine {
       return;
     }
     const pool = this.enemy.intentsPool;
-    const picked = pool[Math.floor(Math.random() * pool.length)];
+    if (typeof this.enemy.intentIndex !== "number") {
+      this.enemy.intentIndex = -1;
+    }
+    if (this.enemy.resetIntentLoopOnRecovery) {
+      this.enemy.intentIndex = 0;
+      this.enemy.resetIntentLoopOnRecovery = false;
+    } else {
+      this.enemy.intentIndex = (this.enemy.intentIndex + 1) % pool.length;
+    }
+    const picked = pool[this.enemy.intentIndex];
     let turns = picked.turnsRemaining || picked.chargeTurns || 1;
     if (this.enemy.isDesperate && turns > 1) {
       turns = Math.max(1, turns - 1);
@@ -1048,6 +1180,11 @@ class CombatEngine {
     this.enemy.currentIntent = {
       ...picked,
       damageType: picked.damageType || DAMAGE_TYPES.PHYSICAL,
+      attackStyle:
+        picked.attackStyle ||
+        this.enemy.attackStyle ||
+        this.enemy.combatClass ||
+        "RANGED",
       turnsRemaining: turns,
     };
   }
@@ -1133,6 +1270,7 @@ class CombatEngine {
 
     const proceedToEquation = () => {
       this.isProcessingDoT = false;
+      this.rollProceduralStance();
       const isThreatTurn = Boolean(
         this.enemy?.currentIntent?.isUltimate ||
         this.enemy?.currentIntent?.undodgeable,
@@ -1352,6 +1490,8 @@ class CombatEngine {
   triggerStaggerBreak() {
     if (!this.enemy) return;
     this.enemy.currentIntent = null;
+    this.enemy.intentIndex = 0;
+    this.enemy.resetIntentLoopOnRecovery = true;
     this.enemy.isStaggered = true;
     this.enemy.staggerTurns = 1;
     this.applyStatus(this.enemy, { type: "STAGGER", duration: 1, value: 0 });
@@ -1433,6 +1573,7 @@ class CombatEngine {
   }
 
   handleCorrectAnswer(evalResult) {
+    this.isTurnResolving = true;
     this.player.combo += 1;
     if (this.player.combo > this.player.maxCombo) {
       this.player.maxCombo = this.player.combo;
@@ -2086,29 +2227,57 @@ class CombatEngine {
       );
     }
 
+    let hits = 1;
+    let hitPattern = null;
+    let hitIntervalMs = 120;
+    let finisherDelayMs = 240;
+    let damageDistribution = [1.0];
+
+    if (this.player.major === "CRAMMER") {
+      hits = 3;
+      damageDistribution = [0.3, 0.3, 0.4];
+      hitIntervalMs = 120;
+      finisherDelayMs = 240;
+      hitPattern = "LIGHT-LIGHT-HEAVY";
+    } else if (this.player.major === "FINE_ARTS") {
+      hits = 4;
+      damageDistribution = [0.2, 0.2, 0.2, 0.4];
+      hitIntervalMs = 110;
+      finisherDelayMs = 220;
+      hitPattern = "RAPID-CHISEL";
+    } else if (this.player.major === "CYBER" && this.player.isMelee) {
+      hits = 3;
+      damageDistribution = [0.25, 0.25, 0.5];
+      hitIntervalMs = 110;
+      finisherDelayMs = 220;
+    } else if (this.player.major === "DATA_SCI" && this.player.isMelee) {
+      hits = 2;
+      damageDistribution = [0.35, 0.65];
+      hitIntervalMs = 130;
+      finisherDelayMs = 240;
+    }
+
+    const hitDamages = [];
+    let allocated = 0;
+    for (let h = 0; h < hits; h++) {
+      if (h === hits - 1) {
+        hitDamages.push(Math.max(1, finalDamage - allocated));
+      } else {
+        const part = Math.max(1, Math.round(finalDamage * damageDistribution[h]));
+        allocated += part;
+        hitDamages.push(part);
+      }
+    }
+
     if (evalResult.isFastSolve) {
       if (this.sfx) this.sfx.playFastSolve();
       this.log(
         `Fast Solve: Critical Hit deals ${finalDamage} damage! Combo: x${this.player.combo}!`,
       );
-      this.onDamageText(
-        finalDamage,
-        true,
-        "enemy",
-        playerDamageType,
-        impactDelay,
-      );
     } else {
       if (this.sfx) this.sfx.playCorrect(this.player.combo);
       this.log(
         `Correct Answer: Dealt ${finalDamage} damage. Combo: x${this.player.combo}.`,
-      );
-      this.onDamageText(
-        finalDamage,
-        false,
-        "enemy",
-        playerDamageType,
-        impactDelay,
       );
     }
 
@@ -2135,9 +2304,17 @@ class CombatEngine {
       isLateSolve: isLateSolve,
       isMelee: !!this.player.isMelee,
       combatClass: this.player.combatClass || "RANGED",
+      attackStyle:
+        this.player.activeAttackStyle ||
+        (this.player.isMelee ? "MELEE" : "RANGED"),
       currentWeapon: this.player.currentWeapon || null,
       activeWeapon: this.player.currentWeapon || null,
       weapons: this.player.weapons || null,
+      hits: hits,
+      hitPattern: hitPattern,
+      hitIntervalMs: hitIntervalMs,
+      finisherDelayMs: finisherDelayMs,
+      damageDistribution: damageDistribution,
       intentType: "ATTACK",
       appliedStatuses:
         this.enemy && this.enemy.statuses
@@ -2148,13 +2325,46 @@ class CombatEngine {
       ),
     });
 
-    if (playerDamageType === DAMAGE_TYPES.TRUE) {
+    const executePlayerDamage = (hDmg) => {
       this.applyDamageTo(
         this.enemy,
-        finalDamage,
-        DAMAGE_TYPES.TRUE,
+        hDmg,
+        playerDamageType,
         this.player,
       );
+      this.onDamageText(
+        hDmg,
+        evalResult.isFastSolve,
+        "enemy",
+        playerDamageType,
+        0,
+      );
+    };
+
+    if (this.isSync || pacing === "off") {
+      for (let h = 0; h < hits; h++) {
+        executePlayerDamage(hitDamages[h]);
+      }
+    } else {
+      for (let h = 0; h < hits; h++) {
+        const hDmg = hitDamages[h];
+        const hDelay =
+          h === 0
+            ? impactDelay
+            : h < hits - 1
+              ? impactDelay + h * hitIntervalMs
+              : impactDelay + (hits - 2) * hitIntervalMs + finisherDelayMs;
+        if (hDelay === 0) {
+          executePlayerDamage(hDmg);
+        } else {
+          setTimeout(() => {
+            executePlayerDamage(hDmg);
+          }, hDelay);
+        }
+      }
+    }
+
+    if (playerDamageType === DAMAGE_TYPES.TRUE) {
       if (this.effectRegistry) {
         this.effectRegistry.triggerHook("ON_DAMAGE_DEALT", {
           target: this.enemy,
@@ -2201,12 +2411,6 @@ class CombatEngine {
           "Reinforced Girders: Heavy hammer smash shattered 100% of enemy shield!",
         );
       }
-      this.applyDamageTo(
-        this.enemy,
-        finalDamage,
-        playerDamageType,
-        this.player,
-      );
     }
 
     if (
@@ -2310,22 +2514,17 @@ class CombatEngine {
       }
     }
 
-    if (
-      this.player.combatClass === "HYBRID" &&
-      this.player.weapons &&
-      this.player.weapons.length === 2
-    ) {
-      this.player.weaponIndex = (this.player.weaponIndex + 1) % 2;
-      this.player.currentWeapon = this.player.weapons[this.player.weaponIndex];
-      this.player.activeWeapon = this.player.currentWeapon;
-    }
-
     const baseInterval = this.calculateBaseAv(this.player.spd);
     this.player.currentAv += baseInterval;
     this.playerActionCount++;
 
     let postTurnDelay = 1750;
     if (isLateSolve) postTurnDelay = 1850;
+    if (hits > 1) {
+      const finisherLandTime =
+        impactDelay + (hits - 2) * hitIntervalMs + finisherDelayMs;
+      postTurnDelay = Math.max(postTurnDelay, finisherLandTime + 450);
+    }
     if (pacing === "reduced") postTurnDelay = 450;
     else if (pacing === "off") postTurnDelay = 0;
 
@@ -2629,6 +2828,7 @@ class CombatEngine {
     this.currentProblem = null;
     this.clearTurnCountdown();
     this.state = "IN_COMBAT";
+    this.isTurnResolving = false;
     if (this.enemy && this.enemy.isStaggered) {
       this.enemy.staggerTurns -= 1;
     }
@@ -2645,6 +2845,7 @@ class CombatEngine {
     if (this.state !== "IN_COMBAT" || !this.enemy || this.enemy.hp <= 0) {
       return;
     }
+    this.isTurnResolving = true;
 
     const dotTicks = this.processStatuses(this.enemy, this.enemy.name);
 
@@ -2759,6 +2960,13 @@ class CombatEngine {
       } else if (isPhysicalRush) {
         attackDuration = 1750;
       }
+      if (intent.hits && intent.hits > 1) {
+        const eHits = intent.hits;
+        const hInt = typeof intent.hitIntervalMs === "number" ? intent.hitIntervalMs : 120;
+        const fDel = typeof intent.finisherDelayMs === "number" ? intent.finisherDelayMs : 240;
+        const flurryDur = 740 + (eHits - 2) * hInt + fDel + 450;
+        attackDuration = Math.max(attackDuration, flurryDur);
+      }
       if (pacing === "reduced") attackDuration = 450;
       else if (pacing === "off") attackDuration = 0;
 
@@ -2797,6 +3005,7 @@ class CombatEngine {
 
   finishEnemyTurn() {
     if (!this.enemy) return;
+    this.isTurnResolving = false;
     if (this.enemy.isStaggered) {
       this.enemy.staggerTurns -= 1;
     }
@@ -3274,7 +3483,8 @@ class CombatEngine {
 
     const isFallThroughDodgeable =
       (intent.type === "ATTACK" || intent.type === "ATTACK_POISON") &&
-      !isBackfire;
+      !isBackfire &&
+      !intent.undodgeable;
 
     const agi = Math.max(0, this.player.agi || 0);
     const pipDodge = agi <= 5 ? agi * 0.04 : 0.2 + (agi - 5) * 0.02;
@@ -3294,6 +3504,20 @@ class CombatEngine {
     let buffDodge = 0;
     const dodgeRate = Math.min(0.55, pipDodge + perkDodge + buffDodge);
     const isDodged = isFallThroughDodgeable && Math.random() < dodgeRate;
+
+    const hits = Math.max(1, intent.hits || 1);
+    const hitPattern = intent.hitPattern || null;
+    const hitIntervalMs =
+      typeof intent.hitIntervalMs === "number" ? intent.hitIntervalMs : 120;
+    const finisherDelayMs =
+      typeof intent.finisherDelayMs === "number"
+        ? intent.finisherDelayMs
+        : 240;
+    const damageDistribution =
+      Array.isArray(intent.damageDistribution) &&
+      intent.damageDistribution.length === hits
+        ? intent.damageDistribution
+        : Array(hits).fill(1 / hits);
 
     this.onEnemySpellCast({
       enemyName: this.enemy.name,
@@ -3322,10 +3546,26 @@ class CombatEngine {
         (this.enemy && this.enemy.combatClass) ||
         "RANGED",
       selfDamage: backfireSelfDamage,
+      hits: hits,
+      hitPattern: hitPattern,
+      hitIntervalMs: hitIntervalMs,
+      finisherDelayMs: finisherDelayMs,
+      damageDistribution: damageDistribution,
+      isUltimate: Boolean(intent.isUltimate),
+      undodgeable: Boolean(intent.undodgeable),
     });
 
     if (isBackfire) {
       return;
+    }
+
+    if (intent.shield && intent.type !== "SHIELD") {
+      this.enemy.shield = (this.enemy.shield || 0) + intent.shield;
+      this.log(`${this.enemy.name} fortified defenses, gaining ${intent.shield} Shield!`);
+    }
+    if (intent.isBuff && intent.type !== "BUFF_ATK") {
+      this.enemy.atkBuffNext = intent.atkBuff || 0.25;
+      this.log(`${this.enemy.name} surged with power (+${Math.round((intent.atkBuff || 0.25) * 100)}% for next turn)!`);
     }
 
     if (intent.type === "SHIELD") {
@@ -3460,107 +3700,230 @@ class CombatEngine {
       );
     }
 
-    if (isDodged) {
-      if (this.sfx) this.sfx.playDodge();
-      this.log(`Dodged: ${this.enemy.name}'s ${intent.label} missed cleanly!`);
-      this.onDamageText("DODGE!", true, "player");
+    if (hits === 1) {
+      if (isDodged) {
+        if (this.sfx) this.sfx.playDodge();
+        this.log(`Dodged: ${this.enemy.name}'s ${intent.label} missed cleanly!`);
+        this.onDamageText("DODGE!", true, "player");
 
-      if (this.hasPerk("crammer_eraser")) {
-        this.healPlayer(14);
-        this.log("Correction Tape: Restored 14 HP on dodge.");
+        if (this.hasPerk("crammer_eraser")) {
+          this.healPlayer(14);
+          this.log("Correction Tape: Restored 14 HP on dodge.");
+        }
+        if (this.hasPerk("rare_rubber_eraser")) {
+          this.healPlayer(12);
+          this.applyActionAdvance(this.player, 15);
+          this.log(
+            "Kneaded Eraser: Restored 12 HP & advanced next action by 15% on dodge.",
+          );
+        }
+        return;
       }
-      if (this.hasPerk("rare_rubber_eraser")) {
-        this.healPlayer(12);
-        this.applyActionAdvance(this.player, 15);
+
+      if (spell.isBlunder) {
         this.log(
-          "Kneaded Eraser: Restored 12 HP & advanced next action by 15% on dodge.",
+          `${this.enemy.name} miscalculated ("${spell.text}")! Weak dud spell dealt only ${rawDamage} damage.`,
         );
-      }
-      return;
-    }
-
-    if (spell.isBlunder) {
-      this.log(
-        `${this.enemy.name} miscalculated ("${spell.text}")! Weak dud spell dealt only ${rawDamage} damage.`,
-      );
-    } else if (isEnemyCrit) {
-      this.log(
-        `CRITICAL HIT! ${this.enemy.name} perfectly solved ("${spell.text}") dealing ${rawDamage} heavy damage!`,
-      );
-    } else {
-      this.log(
-        `${this.enemy.name} solved ("${spell.text}") dealing ${rawDamage} damage!`,
-      );
-    }
-
-    let enemyImpactDelay = 740;
-    const isMeleeIntent =
-      intent.attackStyle === "MELEE" ||
-      (intent.label &&
-        (intent.label.toLowerCase().includes("tackle") ||
-          intent.label.toLowerCase().includes("slam") ||
-          intent.label.toLowerCase().includes("smash") ||
-          intent.label.toLowerCase().includes("cleave") ||
-          intent.label.toLowerCase().includes("strike") ||
-          intent.label.toLowerCase().includes("bodycheck")));
-    if (isMeleeIntent) {
-      enemyImpactDelay = spell.isBlunder ? 850 : 740;
-    } else {
-      enemyImpactDelay = spell.isBlunder ? 850 : 740;
-    }
-    const pacingVal = this.animationPacing || "normal";
-    if (pacingVal === "reduced") {
-      enemyImpactDelay = isMeleeIntent ? 220 : 200;
-    } else if (pacingVal === "off" || this.isSync) {
-      enemyImpactDelay = 0;
-    }
-
-    if (this.sfx) {
-      this.sfx.playEnemyAttack();
-      if (enemyImpactDelay === 0) {
-        this.sfx.playPlayerHurt();
+      } else if (isEnemyCrit) {
+        this.log(
+          `CRITICAL HIT! ${this.enemy.name} perfectly solved ("${spell.text}") dealing ${rawDamage} heavy damage!`,
+        );
       } else {
-        setTimeout(() => {
-          if (this.sfx) this.sfx.playPlayerHurt();
-        }, enemyImpactDelay);
-      }
-    }
-    this.onDamageText(
-      rawDamage,
-      isEnemyCrit,
-      "player",
-      intent.damageType || DAMAGE_TYPES.PHYSICAL,
-      enemyImpactDelay,
-    );
-
-    const resolveEnemyDamage = () => {
-      this.applyDamageTo(
-        this.player,
-        rawDamage,
-        intent.damageType || DAMAGE_TYPES.PHYSICAL,
-        this.enemy,
-      );
-
-      if (intent.debuff === "SLOW") {
-        this.applyActionDelay(this.player, intent.debuffVal || 20);
         this.log(
-          `Strict grading delayed player action by ${intent.debuffVal || 20} AV.`,
+          `${this.enemy.name} solved ("${spell.text}") dealing ${rawDamage} damage!`,
         );
       }
-      if (intent.type === "ATTACK_POISON") {
-        this.applyStatus(this.player, {
-          type: "POISON",
-          value: intent.debuffVal || 8,
-          duration: intent.duration || 2,
-        });
-      }
-      this.notifyState();
-    };
 
-    if (enemyImpactDelay === 0) {
-      resolveEnemyDamage();
+      let enemyImpactDelay = 740;
+      const isMeleeIntent =
+        intent.attackStyle === "MELEE" ||
+        (intent.label &&
+          (intent.label.toLowerCase().includes("tackle") ||
+            intent.label.toLowerCase().includes("slam") ||
+            intent.label.toLowerCase().includes("smash") ||
+            intent.label.toLowerCase().includes("cleave") ||
+            intent.label.toLowerCase().includes("strike") ||
+            intent.label.toLowerCase().includes("bodycheck")));
+      if (isMeleeIntent) {
+        enemyImpactDelay = spell.isBlunder ? 850 : 740;
+      } else {
+        enemyImpactDelay = spell.isBlunder ? 850 : 740;
+      }
+      const pacingVal = this.animationPacing || "normal";
+      if (pacingVal === "reduced") {
+        enemyImpactDelay = isMeleeIntent ? 220 : 200;
+      } else if (pacingVal === "off" || this.isSync) {
+        enemyImpactDelay = 0;
+      }
+
+      if (this.sfx) {
+        this.sfx.playEnemyAttack();
+        if (enemyImpactDelay === 0) {
+          this.sfx.playPlayerHurt();
+        } else {
+          setTimeout(() => {
+            if (this.sfx) this.sfx.playPlayerHurt();
+          }, enemyImpactDelay);
+        }
+      }
+      this.onDamageText(
+        rawDamage,
+        isEnemyCrit,
+        "player",
+        intent.damageType || DAMAGE_TYPES.PHYSICAL,
+        enemyImpactDelay,
+      );
+
+      const resolveEnemyDamage = () => {
+        this.applyDamageTo(
+          this.player,
+          rawDamage,
+          intent.damageType || DAMAGE_TYPES.PHYSICAL,
+          this.enemy,
+        );
+
+        if (intent.debuff === "SLOW") {
+          this.applyActionDelay(this.player, intent.debuffVal || 20);
+          this.log(
+            `Strict grading delayed player action by ${intent.debuffVal || 20} AV.`,
+          );
+        }
+        if (intent.type === "ATTACK_POISON") {
+          this.applyStatus(this.player, {
+            type: "POISON",
+            value: intent.debuffVal || 8,
+            duration: intent.duration || 2,
+          });
+        }
+        this.notifyState();
+      };
+
+      if (enemyImpactDelay === 0) {
+        resolveEnemyDamage();
+      } else {
+        setTimeout(resolveEnemyDamage, enemyImpactDelay);
+      }
     } else {
-      setTimeout(resolveEnemyDamage, enemyImpactDelay);
+      const hitDamages = [];
+      let allocated = 0;
+      for (let h = 0; h < hits; h++) {
+        if (h === hits - 1) {
+          hitDamages.push(Math.max(1, rawDamage - allocated));
+        } else {
+          const part = Math.max(1, Math.round(rawDamage * damageDistribution[h]));
+          allocated += part;
+          hitDamages.push(part);
+        }
+      }
+
+      if (spell.isBlunder) {
+        this.log(
+          `${this.enemy.name} miscalculated ("${spell.text}")! Weak dud flurry dealt ${rawDamage} damage.`,
+        );
+      } else if (isEnemyCrit) {
+        this.log(
+          `CRITICAL HIT! ${this.enemy.name} perfectly solved ("${spell.text}") dealing ${rawDamage} damage across ${hits} strikes!`,
+        );
+      } else {
+        this.log(
+          `${this.enemy.name} solved ("${spell.text}") dealing ${rawDamage} damage across ${hits} strikes!`,
+        );
+      }
+
+      let enemyImpactDelay = 740;
+      const isMeleeIntent =
+        intent.attackStyle === "MELEE" ||
+        (intent.label &&
+          (intent.label.toLowerCase().includes("tackle") ||
+            intent.label.toLowerCase().includes("slam") ||
+            intent.label.toLowerCase().includes("smash") ||
+            intent.label.toLowerCase().includes("cleave") ||
+            intent.label.toLowerCase().includes("strike") ||
+            intent.label.toLowerCase().includes("bodycheck")));
+      if (isMeleeIntent) {
+        enemyImpactDelay = spell.isBlunder ? 850 : 740;
+      } else {
+        enemyImpactDelay = spell.isBlunder ? 850 : 740;
+      }
+      const pacingVal = this.animationPacing || "normal";
+      if (pacingVal === "reduced") {
+        enemyImpactDelay = isMeleeIntent ? 220 : 200;
+      } else if (pacingVal === "off" || this.isSync) {
+        enemyImpactDelay = 0;
+      }
+
+      if (this.sfx) {
+        this.sfx.playEnemyAttack();
+      }
+
+      const executeHit = (hIndex) => {
+        const hDmg = hitDamages[hIndex];
+        const isHitDodged =
+          this.player.hp > 0 &&
+          isFallThroughDodgeable &&
+          !intent.undodgeable &&
+          Math.random() < dodgeRate;
+
+        if (isHitDodged) {
+          if (this.sfx) this.sfx.playDodge();
+          this.log(`Dodged: strike ${hIndex + 1}/${hits} missed!`);
+          this.onDamageText("DODGE!", true, "player");
+        } else {
+          this.applyDamageTo(
+            this.player,
+            hDmg,
+            intent.damageType || DAMAGE_TYPES.PHYSICAL,
+            this.enemy,
+          );
+          if (this.sfx) this.sfx.playPlayerHurt();
+          this.onDamageText(
+            hDmg,
+            isEnemyCrit,
+            "player",
+            intent.damageType || DAMAGE_TYPES.PHYSICAL,
+            0,
+          );
+        }
+
+        if (hIndex === hits - 1) {
+          if (intent.debuff === "SLOW") {
+            this.applyActionDelay(this.player, intent.debuffVal || 20);
+            this.log(
+              `Strict grading delayed player action by ${intent.debuffVal || 20} AV.`,
+            );
+          }
+          if (intent.type === "ATTACK_POISON") {
+            this.applyStatus(this.player, {
+              type: "POISON",
+              value: intent.debuffVal || 8,
+              duration: intent.duration || 2,
+            });
+          }
+          this.notifyState();
+        }
+      };
+
+      if (this.isSync || pacingVal === "off") {
+        for (let h = 0; h < hits; h++) {
+          executeHit(h);
+        }
+      } else {
+        for (let h = 0; h < hits; h++) {
+          const hDelay =
+            h === 0
+              ? enemyImpactDelay
+              : h < hits - 1
+                ? enemyImpactDelay + h * hitIntervalMs
+                : enemyImpactDelay + (hits - 2) * hitIntervalMs + finisherDelayMs;
+          if (hDelay === 0) {
+            executeHit(h);
+          } else {
+            setTimeout(() => {
+              executeHit(h);
+            }, hDelay);
+          }
+        }
+      }
     }
   }
 
@@ -3644,6 +4007,9 @@ class CombatEngine {
       const denom = stat_after_pen + K;
       let mitigationMult = denom > 0 ? 1 - stat_after_pen / denom : 1.0;
       mitigationMult = Math.min(1.0, Math.max(0.05, mitigationMult));
+      if (target === this.player) {
+        mitigationMult = Math.max(0.25, mitigationMult);
+      }
 
       mitigatedDamage = Math.max(
         1,

@@ -4559,7 +4559,9 @@ body.anim-reduced .player-melee-rush,
 body.anim-reduced .player-melee-stumble,
 body.anim-reduced .player-melee-whiff,
 body.anim-reduced .enemy-melee-rush,
-body.anim-reduced .enemy-punch-dash {
+body.anim-reduced .enemy-punch-dash,
+body.anim-reduced .melee-lunge-hold,
+body.anim-reduced .melee-two-step-retreat {
   animation-duration: 0.42s !important;
 }
 
@@ -4590,6 +4592,8 @@ body.anim-off .player-melee-stumble,
 body.anim-off .player-melee-whiff,
 body.anim-off .enemy-punch-dash,
 body.anim-off .enemy-melee-rush,
+body.anim-off .melee-lunge-hold,
+body.anim-off .melee-two-step-retreat,
 body.anim-off .jock-slip-fumble,
 body.anim-off .enemy-blunder-fumble,
 body.anim-off .character-flinch-enemy,
@@ -5451,6 +5455,15 @@ body.vfx-off .screen-shake {
 .stage-impact-flash.melee-flash {
   transform: scale(1.15);
   transform-origin: 75% 50%;
+}
+
+.stage-impact-flash.ultimate-impact-frame {
+  background: #ffffff !important;
+  mix-blend-mode: difference !important;
+  filter: invert(1) contrast(2) !important;
+  opacity: 1 !important;
+  z-index: 9999 !important;
+  pointer-events: none !important;
 }
 
 .stage-impact-flash.active {
@@ -6328,6 +6341,58 @@ body.shake-reduced .violent-screen-rumble {
   }
   62% {
     transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  }
+}
+
+.melee-lunge-hold,
+.fighter-avatar-wrapper.melee-lunge-hold {
+  transform: translate3d(var(--rush-dist, 270px), 0, 0) scale(1.12, 0.9) rotate(2deg) !important;
+  z-index: 60 !important;
+  transition: none !important;
+  animation: none !important;
+}
+
+.fighter-avatar-wrapper.is-enemy.melee-lunge-hold {
+  transform: translate3d(var(--rush-dist, -550px), 0, 0) scale(1.12, 0.9) rotate(-2deg) !important;
+}
+
+.melee-two-step-retreat,
+.fighter-avatar-wrapper.melee-two-step-retreat {
+  animation: playerTwoStepRetreat 0.45s cubic-bezier(0.25, 0.9, 0.35, 1) forwards !important;
+  z-index: 60 !important;
+}
+
+.fighter-avatar-wrapper.is-enemy.melee-two-step-retreat {
+  animation: enemyTwoStepRetreat 0.45s cubic-bezier(0.25, 0.9, 0.35, 1) forwards !important;
+}
+
+@keyframes playerTwoStepRetreat {
+  0% {
+    transform: translate3d(var(--rush-dist, 270px), 0, 0) scale(1.12, 0.9) rotate(2deg);
+  }
+  35% {
+    transform: translate3d(calc(var(--rush-dist, 270px) * 0.45), 0, 0) scale(0.96, 1.04) rotate(-3deg);
+  }
+  75% {
+    transform: translate3d(0, 0, 0) scale(1.05, 0.95) rotate(0deg);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  }
+}
+
+@keyframes enemyTwoStepRetreat {
+  0% {
+    transform: translate3d(var(--rush-dist, -550px), 0, 0) scale(1.12, 0.9) rotate(-2deg);
+  }
+  35% {
+    transform: translate3d(calc(var(--rush-dist, -550px) * 0.45), 0, 0) scale(0.96, 1.04) rotate(3deg);
+  }
+  75% {
+    transform: translate3d(0, 0, 0) scale(1.05, 0.95) rotate(0deg);
   }
   100% {
     transform: translate3d(0, 0, 0) scale(1) rotate(0deg);

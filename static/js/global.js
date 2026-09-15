@@ -52,6 +52,7 @@ document.addEventListener("DOMContentLoaded", () => {
     onStaggerBreak: handleStaggerBreak,
     onComposureRefill: handleComposureRefill,
     onComposureLock: handleComposureLock,
+    onStanceChange: handleStanceChange,
   });
 
   const dom = {
@@ -619,7 +620,11 @@ document.addEventListener("DOMContentLoaded", () => {
           enemy.currentIntent.turnsRemaining > 1
             ? `<span class="intent-timer-badge">⏳ ${enemy.currentIntent.turnsRemaining}T</span>`
             : "";
-        dom.enemyIntentTag.innerHTML = `<span>[!] ${escapeHtml(enemy.currentIntent.label)}</span>${turnsBadge}`;
+        const iconPrefix =
+          intentMeta.tier === "ultimate" || enemy.currentIntent.isUltimate
+            ? "🚨 "
+            : "[!] ";
+        dom.enemyIntentTag.innerHTML = `<span>${iconPrefix}${escapeHtml(enemy.currentIntent.label)}</span>${turnsBadge}`;
         dom.enemyIntentTag.title = enemy.currentIntent.desc || "";
       } else {
         dom.enemyIntentTag.className = "combatant-intent enemy-telegraph-box";
@@ -726,7 +731,8 @@ document.addEventListener("DOMContentLoaded", () => {
     if (
       data.state === "PLAYER_TURN" &&
       data.currentProblem &&
-      !data.isProcessingDoT
+      !data.isProcessingDoT &&
+      !combatEngine.isTurnResolving
     ) {
       dom.answerInput.disabled = false;
       dom.btnSubmit.disabled = false;
@@ -1449,7 +1455,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function submitCurrentInput() {
-    if (dom.answerInput.disabled || combatEngine.isProcessingDoT) {
+    if (dom.answerInput.disabled || combatEngine.isProcessingDoT || combatEngine.isTurnResolving) {
       return;
     }
     const val = dom.answerInput.value.trim();
@@ -1602,13 +1608,50 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  function handleStanceChange(data) {
+    if (!data) return;
+    const isMelee = data.attackStyle === "MELEE";
+    const currentAttackStyle = data.attackStyle;
+    if (lastPlayerAttackStyle && lastPlayerAttackStyle !== currentAttackStyle) {
+      if (dom.playerAvatarSlot) {
+        dom.playerAvatarSlot.classList.add("weapon-swapping");
+        if (sfx && typeof sfx.playTrickClick === "function") {
+          sfx.playTrickClick();
+        }
+        setTimeout(() => {
+          if (dom.playerAvatarSlot) {
+            dom.playerAvatarSlot.classList.remove("weapon-swapping");
+          }
+        }, 220);
+      }
+    }
+    lastPlayerAttackStyle = currentAttackStyle;
+
+    if (
+      data.currentWeapon &&
+      dom.playerAvatarSlot &&
+      typeof GeometryFactory !== "undefined"
+    ) {
+      GeometryFactory.updateCharacterWeapon(
+        dom.playerAvatarSlot,
+        data.currentWeapon,
+      );
+    }
+
+    if (dom.playerAvatarSlot) {
+      dom.playerAvatarSlot.classList.remove("major-melee", "major-ranged");
+      dom.playerAvatarSlot.classList.add(
+        isMelee ? "major-melee" : "major-ranged",
+      );
+    }
+  }
+
   function handlePlayerAttackCast(spellData) {
     const isMelee = Boolean(spellData.isMelee);
     if (sfx) {
       sfx.playSpellCast(spellData.major, spellData.isCrit, isMelee);
     }
     const pacing = combatEngine.animationPacing || "normal";
-    const isMelee = Boolean(spellData.isMelee);
     const currentAttackStyle = isMelee ? "MELEE" : "RANGED";
     if (lastPlayerAttackStyle && lastPlayerAttackStyle !== currentAttackStyle) {
       if (dom.playerAvatarSlot) {
@@ -1667,43 +1710,98 @@ document.addEventListener("DOMContentLoaded", () => {
           );
         }
 
-        let cleanupTimer = null;
-        const cleanupMeleeLunge = () => {
-          if (cleanupTimer) {
-            clearTimeout(cleanupTimer);
-            cleanupTimer = null;
-          }
-          if (dom.playerAvatarSlot) {
-            dom.playerAvatarSlot.removeEventListener(
-              "animationend",
-              cleanupMeleeLunge,
-            );
-            dom.playerAvatarSlot.classList.remove(
-              "player-melee-stumble",
+        const hits = Math.max(1, spellData.hits || 1);
+        if (hits > 1 && pacing !== "off") {
+          const hitIntervalMs =
+            typeof spellData.hitIntervalMs === "number"
+              ? spellData.hitIntervalMs
+              : 120;
+          const finisherDelayMs =
+            typeof spellData.finisherDelayMs === "number"
+              ? spellData.finisherDelayMs
+              : 240;
+          let impactDelay = spellData.isFastSolve
+            ? 680
+            : spellData.isLateSolve
+              ? 850
+              : 740;
+          if (pacing === "reduced") impactDelay = 220;
+          const finisherLandTime =
+            impactDelay + (hits - 2) * hitIntervalMs + finisherDelayMs;
+          const holdStartDelay = Math.min(
+            impactDelay,
+            pacing === "reduced" ? 180 : 320,
+          );
+
+          dom.playerAvatarSlot.classList.add("player-melee-rush");
+          if (spellData.isCrit) dom.playerAvatarSlot.classList.add("crit-rush");
+
+          setTimeout(() => {
+            if (dom.playerAvatarSlot) {
+              dom.playerAvatarSlot.classList.remove(
+                "player-melee-rush",
+                "crit-rush",
+              );
+              dom.playerAvatarSlot.classList.add("melee-lunge-hold");
+            }
+          }, holdStartDelay);
+
+          setTimeout(() => {
+            if (dom.playerAvatarSlot) {
+              dom.playerAvatarSlot.classList.remove("melee-lunge-hold");
+              dom.playerAvatarSlot.classList.add("melee-two-step-retreat");
+              setTimeout(() => {
+                if (dom.playerAvatarSlot) {
+                  dom.playerAvatarSlot.classList.remove(
+                    "melee-two-step-retreat",
+                  );
+                  dom.playerAvatarSlot.style.removeProperty("--rush-dist");
+                }
+              }, 450);
+            }
+          }, finisherLandTime);
+        } else {
+          let cleanupTimer = null;
+          const cleanupMeleeLunge = () => {
+            if (cleanupTimer) {
+              clearTimeout(cleanupTimer);
+              cleanupTimer = null;
+            }
+            if (dom.playerAvatarSlot) {
+              dom.playerAvatarSlot.removeEventListener(
+                "animationend",
+                cleanupMeleeLunge,
+              );
+              dom.playerAvatarSlot.classList.remove(
+                "player-melee-stumble",
+                "player-melee-rush",
+                "crit-rush",
+              );
+              dom.playerAvatarSlot.style.removeProperty("--rush-dist");
+            }
+          };
+
+          dom.playerAvatarSlot.addEventListener(
+            "animationend",
+            cleanupMeleeLunge,
+            { once: true },
+          );
+
+          const meleeCleanTime =
+            pacing === "reduced" ? 450 : spellData.isLateSolve ? 1850 : 1800;
+          if (spellData.isLateSolve) {
+            dom.playerAvatarSlot.classList.add("player-melee-stumble");
+            cleanupTimer = setTimeout(cleanupMeleeLunge, meleeCleanTime);
+          } else if (spellData.isCrit) {
+            dom.playerAvatarSlot.classList.add(
               "player-melee-rush",
               "crit-rush",
             );
-            dom.playerAvatarSlot.style.removeProperty("--rush-dist");
+            cleanupTimer = setTimeout(cleanupMeleeLunge, meleeCleanTime);
+          } else {
+            dom.playerAvatarSlot.classList.add("player-melee-rush");
+            cleanupTimer = setTimeout(cleanupMeleeLunge, meleeCleanTime);
           }
-        };
-
-        dom.playerAvatarSlot.addEventListener(
-          "animationend",
-          cleanupMeleeLunge,
-          { once: true },
-        );
-
-        const meleeCleanTime =
-          pacing === "reduced" ? 450 : spellData.isLateSolve ? 1850 : 1800;
-        if (spellData.isLateSolve) {
-          dom.playerAvatarSlot.classList.add("player-melee-stumble");
-          cleanupTimer = setTimeout(cleanupMeleeLunge, meleeCleanTime);
-        } else if (spellData.isCrit) {
-          dom.playerAvatarSlot.classList.add("player-melee-rush", "crit-rush");
-          cleanupTimer = setTimeout(cleanupMeleeLunge, meleeCleanTime);
-        } else {
-          dom.playerAvatarSlot.classList.add("player-melee-rush");
-          cleanupTimer = setTimeout(cleanupMeleeLunge, meleeCleanTime);
         }
       } else {
         dom.playerAvatarSlot.classList.add("player-wand-swing");
@@ -2369,6 +2467,7 @@ document.addEventListener("DOMContentLoaded", () => {
         );
         dom.enemyAvatarSlot.style.setProperty("--rush-dist", `-${rushDist}px`);
       }
+      const eHits = Math.max(1, spellData.hits || 1);
       const animClass = isPhysicalRush
         ? "enemy-melee-rush"
         : "enemy-wand-swing";
@@ -2381,7 +2480,47 @@ document.addEventListener("DOMContentLoaded", () => {
             ? 1750
             : 1650;
 
-      if (dom.enemyAvatarSlot) {
+      if (isPhysicalRush && eHits > 1 && pacing !== "off") {
+        const hInt =
+          typeof spellData.hitIntervalMs === "number"
+            ? spellData.hitIntervalMs
+            : 120;
+        const fDel =
+          typeof spellData.finisherDelayMs === "number"
+            ? spellData.finisherDelayMs
+            : 240;
+        const eImpactDelay = pacing === "reduced" ? 220 : 740;
+        const finisherLandTime = eImpactDelay + (eHits - 2) * hInt + fDel;
+        const holdStartDelay = Math.min(
+          eImpactDelay,
+          pacing === "reduced" ? 180 : 320,
+        );
+
+        if (dom.enemyAvatarSlot) {
+          dom.enemyAvatarSlot.classList.add("enemy-melee-rush");
+          setTimeout(() => {
+            if (dom.enemyAvatarSlot) {
+              dom.enemyAvatarSlot.classList.remove("enemy-melee-rush");
+              dom.enemyAvatarSlot.classList.add("melee-lunge-hold");
+            }
+          }, holdStartDelay);
+
+          setTimeout(() => {
+            if (dom.enemyAvatarSlot) {
+              dom.enemyAvatarSlot.classList.remove("melee-lunge-hold");
+              dom.enemyAvatarSlot.classList.add("melee-two-step-retreat");
+              setTimeout(() => {
+                if (dom.enemyAvatarSlot) {
+                  dom.enemyAvatarSlot.classList.remove(
+                    "melee-two-step-retreat",
+                  );
+                  dom.enemyAvatarSlot.style.removeProperty("--rush-dist");
+                }
+              }, 450);
+            }
+          }, finisherLandTime);
+        }
+      } else if (dom.enemyAvatarSlot) {
         dom.enemyAvatarSlot.classList.add(animClass);
         setTimeout(() => {
           if (dom.enemyAvatarSlot) {
@@ -2409,6 +2548,26 @@ document.addEventListener("DOMContentLoaded", () => {
             }, 420);
           }
           return;
+        }
+
+        if (
+          spellData.isUltimate &&
+          !spellData.isBlunder &&
+          !spellData.isDodged &&
+          pacing !== "off" &&
+          !document.body.classList.contains("vfx-off") &&
+          !document.body.classList.contains("shake-off")
+        ) {
+          if (dom.stageImpactFlash) {
+            dom.stageImpactFlash.classList.remove("active");
+            void dom.stageImpactFlash.offsetWidth;
+            dom.stageImpactFlash.classList.add("ultimate-impact-frame");
+            setTimeout(() => {
+              if (dom.stageImpactFlash) {
+                dom.stageImpactFlash.classList.remove("ultimate-impact-frame");
+              }
+            }, 60);
+          }
         }
 
         const isBossOrMini =
@@ -2518,6 +2677,26 @@ document.addEventListener("DOMContentLoaded", () => {
           pacing === "off" ? 0 : pacing === "reduced" ? 220 : 740;
         if (impactDelay === 0) {
           triggerEnemyImpact();
+        } else if (eHits > 1) {
+          const hInt =
+            typeof spellData.hitIntervalMs === "number"
+              ? spellData.hitIntervalMs
+              : 120;
+          const fDel =
+            typeof spellData.finisherDelayMs === "number"
+              ? spellData.finisherDelayMs
+              : 240;
+          for (let h = 0; h < eHits; h++) {
+            const hDelay =
+              h === 0
+                ? impactDelay
+                : h < eHits - 1
+                  ? impactDelay + h * hInt
+                  : impactDelay + (eHits - 2) * hInt + fDel;
+            setTimeout(() => {
+              triggerEnemyImpact();
+            }, hDelay);
+          }
         } else {
           setTimeout(() => {
             triggerEnemyImpact();

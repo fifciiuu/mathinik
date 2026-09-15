@@ -892,7 +892,13 @@ class SfxSynth {
     }
 
     if (isCrit) {
-      const crit = this.createSafeOsc("triangle", 1318.51, t + 0.04, t + 0.26, 0.15);
+      const crit = this.createSafeOsc(
+        "triangle",
+        1318.51,
+        t + 0.04,
+        t + 0.26,
+        0.15,
+      );
       if (crit) {
         crit.osc.frequency.exponentialRampToValueAtTime(2093, t + 0.25);
         crit.gain.gain.exponentialRampToValueAtTime(0.001, t + 0.26);
