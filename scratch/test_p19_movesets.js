@@ -831,3 +831,5 @@ console.log("Pointer events guard on ultimate impact flash verified.");
 console.log(
   "\nALL P19 MOVESET, VISUAL, AUDIO, AND MECHANICAL CORE TESTS PASSED PERFECTLY!",
 );
+process.exit(0);
+

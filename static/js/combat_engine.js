@@ -1376,6 +1376,9 @@ class CombatEngine {
         this.handleTurnTimeout();
       }
     }, 1000);
+    if (this.turnTimerId && typeof this.turnTimerId.unref === "function") {
+      this.turnTimerId.unref();
+    }
   }
 
   clearTurnCountdown() {
@@ -1650,21 +1653,29 @@ class CombatEngine {
       }
     }
 
-    let baseDamage = this.player.atk;
-    const comboCap = this.hasPerk("thesis_asymptotic_mastery") ? 15 : 10;
-    const comboMultiplier =
-      1.0 + Math.min(comboCap, this.player.combo - 1) * 0.1;
-    const scoreMult =
-      evalResult && evalResult.scoreMultiplier !== undefined
+    const baseDamage = 34;
+    const isFastSolve = Boolean(evalResult && evalResult.isFastSolve);
+    const scoreMult = isFastSolve
+      ? 1.5
+      : evalResult && evalResult.scoreMultiplier !== undefined
         ? evalResult.scoreMultiplier
         : 1.0;
-    let finalDamage = Math.round(baseDamage * comboMultiplier * scoreMult);
+
+    const comboCap = this.hasPerk("thesis_asymptotic_mastery") ? 0.9 : 0.6;
+    const comboBonus = Math.min(
+      comboCap,
+      Math.round(Math.sqrt(Math.max(0, (this.player.combo || 1) - 1)) * 20) /
+        100,
+    );
+    const comboMultiplier = 1.0 + comboBonus;
+
+    let additiveBonusSum = 0;
 
     if (this.hasPerk("legendary_all_nighter")) {
-      finalDamage = Math.round(finalDamage * 1.5);
+      additiveBonusSum += 0.5;
     }
     if (this.hasPerk("epic_double_major")) {
-      finalDamage = Math.round(finalDamage * 1.2);
+      additiveBonusSum += 0.2;
     }
     if (
       this.hasPerk("alchemist_catalyst") &&
@@ -1672,18 +1683,22 @@ class CombatEngine {
       this.enemy.statuses &&
       this.enemy.statuses.length > 0
     ) {
-      finalDamage = Math.round(finalDamage * 1.3);
+      additiveBonusSum += 0.3;
     }
 
     const isEnemySleeping =
       this.enemy && (this.enemy.statuses || []).some((s) => s.type === "SLEEP");
+    const isEnemyStunned =
+      this.enemy &&
+      ((this.enemy.statuses || []).some((s) => s.type === "STUN") ||
+        this.enemy.isStaggered);
     if (
-      isEnemySleeping &&
+      (isEnemySleeping || isEnemyStunned) &&
       setBonuses.some((b) => b.bonus.type === "ANESTHESIOLOGIST_3PC")
     ) {
-      finalDamage = Math.round(finalDamage * 2.0);
+      additiveBonusSum += 1.0;
       this.log(
-        "Deep REM Hypnosis: Waking strike dealt a 2.0x Critical Strike!",
+        "Deep REM Hypnosis: +100% bonus damage against compromised target!",
       );
     }
 
@@ -1696,7 +1711,7 @@ class CombatEngine {
       ).length;
       if (poisonStacks > 0) {
         const amp = Math.min(0.5, poisonStacks * 0.1);
-        finalDamage = Math.round(finalDamage * (1 + amp));
+        additiveBonusSum += amp;
         this.log(
           `Lethal Toxicity: +${Math.round(amp * 100)}% direct DMG from Poison corrosion!`,
         );
@@ -1708,8 +1723,13 @@ class CombatEngine {
       (this.enemy.statuses || []).some((s) => s.type === "SLOW") &&
       setBonuses.some((b) => b.bonus.type === "CHRONOMANCER_2PC")
     ) {
-      finalDamage = Math.round(finalDamage * 1.2);
+      additiveBonusSum += 0.2;
       this.log("Chronostatic Drag: +20% damage bonus against Slowed target!");
+    }
+
+    if (this.hasPerk("acct_forensic_ledger") && (this.player.combo || 0) >= 5) {
+      additiveBonusSum += 0.4;
+      this.log("Forensic Balance Sheet: +40% bonus damage from 5x+ combo!");
     }
 
     if (
@@ -1737,7 +1757,7 @@ class CombatEngine {
       rem >= totalTime * 0.4 &&
       rem <= totalTime * 0.75
     ) {
-      finalDamage = Math.round(finalDamage * 1.3);
+      additiveBonusSum += 0.3;
       this.log("Normal Distribution: +30% mid-window bonus damage!");
     }
 
@@ -1745,20 +1765,71 @@ class CombatEngine {
       const fibStages = [0, 0.1, 0.2, 0.35, 0.55];
       const stageIdx = Math.min(
         fibStages.length - 1,
-        Math.max(0, this.player.combo - 1),
+        Math.max(0, (this.player.combo || 1) - 1),
       );
       if (fibStages[stageIdx] > 0) {
-        finalDamage = Math.round(finalDamage * (1 + fibStages[stageIdx]));
+        additiveBonusSum += fibStages[stageIdx];
       }
     }
 
     if (this.hasPerk("stat_monte_carlo") && Math.random() < 0.25) {
-      finalDamage = Math.round(finalDamage * 1.5);
+      additiveBonusSum += 0.5;
       this.applyActionAdvance(this.player, 30);
       this.log(
-        "Monte Carlo Engine: Lucky Roll triggered (1.5x DMG & +30% Action Advance)!",
+        "Monte Carlo Engine: Lucky Roll triggered (+50% DMG & +30% Action Advance)!",
       );
     }
+
+    setBonuses.forEach((b) => {
+      if (
+        b.bonus.type === "CRAMMER_SYNERGY" &&
+        this.player.hp / this.player.maxHp <= 0.5
+      ) {
+        additiveBonusSum += 0.45;
+      }
+      if (b.bonus.type === "SCHOLAR_SYNERGY" && b.bonus.heal) {
+        this.healPlayer(b.bonus.heal);
+      }
+      if (
+        b.bonus.type === "ASTRONOMER_SYNERGY" &&
+        this.player.totalSolvesCount % 3 === 0
+      ) {
+        additiveBonusSum += 1.0;
+        if (this.enemy) {
+          this.enemy.shield = Math.max(0, this.enemy.shield - 25);
+        }
+        this.log(
+          "Singularity Collapse: +100% Spacetime critical strike and shredded 25 enemy Shield!",
+        );
+      }
+    });
+
+    if (this.hasRelic("relic_gauss_bell_compass")) {
+      additiveBonusSum += 0.25;
+    }
+
+    if (isFastSolve) {
+      if (this.player.major === "PHYS") additiveBonusSum += 0.25;
+      if (this.hasRelic("relic_pythagoras_tetractys")) additiveBonusSum += 0.35;
+      if (this.hasPerk("logician_truth_table")) additiveBonusSum += 0.15;
+      if (this.hasPerk("rare_highlighter_trio")) additiveBonusSum += 0.25;
+      if (this.hasPerk("thesis_quantum_supremacy")) additiveBonusSum += 0.25;
+      if (setBonuses.some((b) => b.bonus.type === "QUANT_SYNERGY")) {
+        additiveBonusSum += 0.3;
+      }
+    }
+
+    if (
+      this.hasPerk("neutral_void_piercer") &&
+      this.enemy &&
+      ((this.enemy.def || 0) >= 25 || (this.enemy.res || 0) >= 25)
+    ) {
+      additiveBonusSum += 0.2;
+    }
+
+    let finalDamage = Math.round(
+      baseDamage * comboMultiplier * scoreMult * (1 + additiveBonusSum),
+    );
 
     if (
       this.hasPerk("epic_endothermic_barrier") &&
@@ -1773,30 +1844,6 @@ class CombatEngine {
       );
       this.player.storedDamage = 0;
     }
-
-    setBonuses.forEach((b) => {
-      if (
-        b.bonus.type === "CRAMMER_SYNERGY" &&
-        this.player.hp / this.player.maxHp <= 0.5
-      ) {
-        finalDamage = Math.round(finalDamage * 1.45);
-      }
-      if (b.bonus.type === "SCHOLAR_SYNERGY" && b.bonus.heal) {
-        this.healPlayer(b.bonus.heal);
-      }
-      if (
-        b.bonus.type === "ASTRONOMER_SYNERGY" &&
-        this.player.totalSolvesCount % 3 === 0
-      ) {
-        finalDamage = Math.round(finalDamage * 2.0);
-        if (this.enemy) {
-          this.enemy.shield = Math.max(0, this.enemy.shield - 25);
-        }
-        this.log(
-          "Singularity Collapse: 2.0x Spacetime critical strike and shredded 25 enemy Shield!",
-        );
-      }
-    });
 
     if (
       this.hasRelic("relic_babbage_difference_engine") &&
@@ -1858,23 +1905,13 @@ class CombatEngine {
       }
     }
 
-    if (this.hasRelic("relic_gauss_bell_compass")) {
-      finalDamage = Math.round(finalDamage * 1.25);
-    }
-
     if (evalResult.isFastSolve) {
-      let critMult = 1.0;
-      if (this.player.major === "PHYS") critMult += 0.25;
-      if (this.hasRelic("relic_pythagoras_tetractys")) critMult += 0.35;
-      if (this.hasPerk("logician_truth_table")) critMult += 0.15;
-      if (this.hasPerk("rare_highlighter_trio")) critMult += 0.25;
-      if (critMult > 1.0) {
-        finalDamage = Math.round(finalDamage * critMult);
+      this.player.fastSolveCount = (this.player.fastSolveCount || 0) + 1;
+      this.player.fastSolvesCount = this.player.fastSolveCount;
+      if (this.player.fastSolveCount % 2 === 0) {
+        const maxAgi = this.hasRelic("relic_kinetic_overdrive") ? 10 : 5;
+        this.player.agi = Math.min(maxAgi, (this.player.agi || 0) + 1);
       }
-
-      this.player.fastSolvesCount += 1;
-      const maxAgi = this.hasRelic("relic_kinetic_overdrive") ? 10 : 5;
-      this.player.agi = Math.min(maxAgi, (this.player.agi || 0) + 1);
 
       let advancePct =
         (solveContext && solveContext.advancePct) ||
@@ -1967,6 +2004,16 @@ class CombatEngine {
           duration: 3,
         });
         this.log(`Lethal Toxicity: Inflicted Poison on ${this.enemy.name}!`);
+      } else if (
+        this.hasPerk("toxicology_catalyst") &&
+        Math.random() < 0.75
+      ) {
+        this.applyStatus(this.enemy, {
+          type: "POISON",
+          value: 10,
+          duration: 3,
+        });
+        this.log(`Lethal Neurotoxin: Inflicted Poison on ${this.enemy.name}!`);
       } else if (
         evalResult.isFastSolve &&
         setBonuses.some((b) => b.bonus.type === "TOXICOLOGIST_2PC") &&
@@ -2203,21 +2250,12 @@ class CombatEngine {
     }
     if (this.hasPerk("thesis_quantum_supremacy") && evalResult.isFastSolve) {
       playerDamageType = DAMAGE_TYPES.TRUE;
-      finalDamage = Math.round(finalDamage * 1.25);
       this.applyActionAdvance(this.player, 20);
-    }
-    if (
-      this.hasPerk("neutral_void_piercer") &&
-      this.enemy &&
-      ((this.enemy.def || 0) >= 25 || (this.enemy.res || 0) >= 25)
-    ) {
-      finalDamage = Math.round(finalDamage * 1.2);
     }
     if (
       setBonuses.some((b) => b.bonus.type === "QUANT_SYNERGY") &&
       evalResult.isFastSolve
     ) {
-      finalDamage = Math.round(finalDamage * 1.3);
       playerDamageType = DAMAGE_TYPES.TRUE;
       this.applyActionAdvance(this.player, 25);
       this.log(
@@ -2601,30 +2639,36 @@ class CombatEngine {
         : null;
 
     const isSpike = Boolean(this.currentProblem && this.currentProblem.isSpike);
-    const isCatastrophic = Boolean(isDangerZone || isSpike);
+    const isCatastrophic = Boolean(isDangerZone);
 
     if (isCatastrophic) {
       selfDamage = 10;
-      this.player.hp = Math.max(0, this.player.hp - selfDamage);
+      const absorbed = Math.min(this.player.shield || 0, selfDamage);
+      this.player.shield -= absorbed;
+      const unblocked = selfDamage - absorbed;
+      this.player.hp = Math.max(0, this.player.hp - unblocked);
       if (this.onDamageText) {
-        this.onDamageText(selfDamage, false, "player", "TRUE");
+        this.onDamageText(selfDamage, false, "player", "PHYSICAL");
       }
-      this.applyStatus(this.player, {
-        type: "VULNERABLE",
-        value: 0.3,
-        duration: 1,
-      });
+      this.notifyState();
+      if (isSpike) {
+        this.applyStatus(this.player, {
+          type: "VULNERABLE",
+          value: 0.3,
+          duration: 1,
+        });
+      }
       const agiPenalty = isSpike ? 3 : 2;
       this.player.agi = Math.max(0, (this.player.agi || 0) - agiPenalty);
       this.player.combo = 0;
       this.player.kineticMomentumStacks = 0;
-      if (isDangerZone) {
+      if (isSpike) {
         this.log(
-          `Panic mistake in the danger zone on ${promptText}! Correct answer: ${correctAnswer}. Suffered ${selfDamage} direct HP damage, lost ${agiPenalty} Agility, and became Vulnerable!`,
+          `Spike calculation overload in danger zone on ${promptText}! Correct answer: ${correctAnswer}. Suffered ${selfDamage} recoil damage, lost ${agiPenalty} Agility, and became Vulnerable!`,
         );
       } else {
         this.log(
-          `Spike calculation overload on ${promptText}! Correct answer: ${correctAnswer}. Suffered ${selfDamage} direct HP damage, lost ${agiPenalty} Agility, and became Vulnerable!`,
+          `Panic mistake in the danger zone on ${promptText}! Correct answer: ${correctAnswer}. Suffered ${selfDamage} recoil damage and lost ${agiPenalty} Agility!`,
         );
       }
     } else {
@@ -2806,11 +2850,15 @@ class CombatEngine {
 
     const isSpike = Boolean(this.currentProblem && this.currentProblem.isSpike);
     const agiPenalty = isSpike ? 3 : 2;
-    this.player.hp = Math.max(0, this.player.hp - selfDamage);
+    const absorbed = Math.min(this.player.shield || 0, selfDamage);
+    this.player.shield -= absorbed;
+    const unblocked = selfDamage - absorbed;
+    this.player.hp = Math.max(0, this.player.hp - unblocked);
     if (this.onDamageText) {
-      this.onDamageText(selfDamage, false, "player", "TRUE");
+      this.onDamageText(selfDamage, false, "player", "PHYSICAL");
       this.onDamageText("TIMEOUT", false, "player");
     }
+    this.notifyState();
     this.applyStatus(this.player, {
       type: "VULNERABLE",
       value: 0.3,
@@ -2844,7 +2892,7 @@ class CombatEngine {
     }
 
     this.log(
-      `Time expired on ${promptText}. Correct answer: ${correctAnswer}. Overloaded spell backfired for ${selfDamage} direct HP damage, lost ${agiPenalty} Agility, and became Vulnerable!`,
+      `Time expired on ${promptText}. Correct answer: ${correctAnswer}. Overloaded spell backfired for ${selfDamage} recoil damage, lost ${agiPenalty} Agility, and became Vulnerable!`,
     );
 
     if (
@@ -2987,9 +3035,9 @@ class CombatEngine {
 
       const isUltimateIntent = Boolean(
         intent &&
-          (intent.isUltimate ||
-            intent.tier === "ULTIMATE" ||
-            intent.tier === "ultimate"),
+        (intent.isUltimate ||
+          intent.tier === "ULTIMATE" ||
+          intent.tier === "ultimate"),
       );
       if (isUltimateIntent) {
         intent.undodgeable = true;
@@ -3489,9 +3537,9 @@ class CombatEngine {
   resolveEnemyIntent(intent, precomputedSpell) {
     const isUltimateIntent = Boolean(
       intent &&
-        (intent.isUltimate ||
-          intent.tier === "ULTIMATE" ||
-          intent.tier === "ultimate"),
+      (intent.isUltimate ||
+        intent.tier === "ULTIMATE" ||
+        intent.tier === "ultimate"),
     );
     if (isUltimateIntent && intent) {
       intent.undodgeable = true;
@@ -4365,7 +4413,11 @@ class CombatEngine {
   }
 
   applyActionDelay(target, avAmount) {
-    target.currentAv += avAmount;
+    let delay = avAmount;
+    if (target === this.player && this.hasPerk("neuro_myelin_sheath")) {
+      delay = Math.round(delay * 0.5);
+    }
+    target.currentAv += delay;
   }
 
   getStatus(target, type) {
@@ -4776,6 +4828,9 @@ class CombatEngine {
     }
     if (perkId === "neutral_void_piercer") {
       this.player.pen = (this.player.pen || 0) + 18;
+    }
+    if (perkId === "neuro_myelin_sheath") {
+      this.player.spd = (this.player.spd || 0) + 12;
     }
 
     if (perk.type === "DODGE_BOOST" && perk.spdVal) {

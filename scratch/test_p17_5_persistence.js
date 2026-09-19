@@ -1,13 +1,28 @@
 const assert = require("assert");
-const { CombatEngine, DAMAGE_TYPES, EffectRegistry } = require("../static/js/combat_engine.js");
+const {
+  CombatEngine,
+  DAMAGE_TYPES,
+  EffectRegistry,
+} = require("../static/js/combat_engine.js");
 
-console.log("=== BATCH P17.5 TEST SUITE: PERSISTENCE, FAILURE MATRIX & EFFECT REGISTRY ===");
+console.log(
+  "=== BATCH P17.5 TEST SUITE: PERSISTENCE, FAILURE MATRIX & EFFECT REGISTRY ===",
+);
 
 console.log("\n[Test 1] Verifying EffectRegistry hooks & registration...");
 const dummyMath = {
-  generateProblem: () => ({ prompt: "6 * 7", correctAnswer: "42", timeLimit: 30 }),
+  generateProblem: () => ({
+    prompt: "6 * 7",
+    correctAnswer: "42",
+    timeLimit: 30,
+  }),
   checkAnswer: (prob, ans) => String(ans).trim() === "42",
-  evaluateSubmission: ({ problem, rawInput, remainingSeconds, totalSeconds }) => {
+  evaluateSubmission: ({
+    problem,
+    rawInput,
+    remainingSeconds,
+    totalSeconds,
+  }) => {
     const isCorrect = String(rawInput).trim() === "42";
     const rem = remainingSeconds !== undefined ? remainingSeconds : 28;
     const tot = totalSeconds || 30;
@@ -26,7 +41,10 @@ const engine = new CombatEngine({
   major: "CRAMMER",
 });
 
-assert(engine.effectRegistry instanceof EffectRegistry, "EffectRegistry instantiated on engine");
+assert(
+  engine.effectRegistry instanceof EffectRegistry,
+  "EffectRegistry instantiated on engine",
+);
 
 let hookFired = {
   turnStart: false,
@@ -49,12 +67,28 @@ engine.effectRegistry.register("ON_CORRECT_SOLVE", (eng, ctx) => {
 });
 
 engine.startBattle("slacker_jock");
-assert.strictEqual(hookFired.turnStart, true, "ON_TURN_START hook fired on player turn start");
+assert.strictEqual(
+  hookFired.turnStart,
+  true,
+  "ON_TURN_START hook fired on player turn start",
+);
 
 engine.submitAnswer("42");
-assert.strictEqual(hookFired.correctSolve, true, "ON_CORRECT_SOLVE hook fired on answer submit");
-assert.strictEqual(hookFired.beforeDamage, true, "ON_BEFORE_DAMAGE hook fired on damage calculation");
-assert.strictEqual(hookFired.damageDealt, true, "ON_DAMAGE_DEALT hook fired after damage dealt");
+assert.strictEqual(
+  hookFired.correctSolve,
+  true,
+  "ON_CORRECT_SOLVE hook fired on answer submit",
+);
+assert.strictEqual(
+  hookFired.beforeDamage,
+  true,
+  "ON_BEFORE_DAMAGE hook fired on damage calculation",
+);
+assert.strictEqual(
+  hookFired.damageDealt,
+  true,
+  "ON_DAMAGE_DEALT hook fired after damage dealt",
+);
 console.log("EffectRegistry hooks verified.");
 
 console.log("\n[Test 2] Verifying Failure Matrix: Soft Fizzle...");
@@ -79,13 +113,31 @@ engineFizzle.state = "PLAYER_TURN";
 engineFizzle.submitAnswer("999");
 
 assert.strictEqual(engineFizzle.player.hp, 100, "0 self-damage on soft fizzle");
-assert.strictEqual(engineFizzle.player.combo, 3, "Combo halved from 6 to 3 on soft fizzle");
-assert.strictEqual(engineFizzle.player.kineticMomentumStacks, 2, "Kinetic momentum halved from 4 to 2 on soft fizzle");
-assert.strictEqual(engineFizzle.player.agi, 14, "Agility decayed by 1 on soft fizzle");
-assert.strictEqual(blunderReport.selfDamage, 0, "Blunder report indicates 0 self damage");
+assert.strictEqual(
+  engineFizzle.player.combo,
+  3,
+  "Combo halved from 6 to 3 on soft fizzle",
+);
+assert.strictEqual(
+  engineFizzle.player.kineticMomentumStacks,
+  2,
+  "Kinetic momentum halved from 4 to 2 on soft fizzle",
+);
+assert.strictEqual(
+  engineFizzle.player.agi,
+  14,
+  "Agility decayed by 1 on soft fizzle",
+);
+assert.strictEqual(
+  blunderReport.selfDamage,
+  0,
+  "Blunder report indicates 0 self damage",
+);
 console.log("Soft Fizzle behavior verified.");
 
-console.log("\n[Test 3] Verifying Failure Matrix: Catastrophic Failure (Danger Zone)...");
+console.log(
+  "\n[Test 3] Verifying Failure Matrix: Catastrophic Failure (Danger Zone)...",
+);
 const engineDanger = new CombatEngine({
   isSync: true,
   mathEngine: dummyMath,
@@ -107,18 +159,49 @@ engineDanger.state = "PLAYER_TURN";
 engineDanger.remainingTurnSeconds = 2;
 engineDanger.submitAnswer("999");
 
-assert.strictEqual(engineDanger.player.hp, 90, "10 self-damage on danger zone blunder");
-assert.strictEqual(engineDanger.player.combo, 0, "Combo reset to 0 on catastrophic blunder");
-assert.strictEqual(engineDanger.player.agi, 18, "Agility decayed by 2 on catastrophic blunder");
-assert.strictEqual(engineDanger.player.kineticMomentumStacks, 0, "Kinetic momentum reset to 0 on catastrophic blunder");
-assert.strictEqual(dangerBlunder.selfDamage, 10, "Blunder report indicates 10 self damage");
+assert.strictEqual(
+  engineDanger.player.hp,
+  90,
+  "10 self-damage on danger zone blunder",
+);
+assert.strictEqual(
+  engineDanger.player.combo,
+  0,
+  "Combo reset to 0 on catastrophic blunder",
+);
+assert.strictEqual(
+  engineDanger.player.agi,
+  18,
+  "Agility decayed by 2 on catastrophic blunder",
+);
+assert.strictEqual(
+  engineDanger.player.kineticMomentumStacks,
+  0,
+  "Kinetic momentum reset to 0 on catastrophic blunder",
+);
+assert.strictEqual(
+  dangerBlunder.selfDamage,
+  10,
+  "Blunder report indicates 10 self damage",
+);
 console.log("Catastrophic Failure (Danger Zone) verified.");
 
-console.log("\n[Test 4] Verifying Failure Matrix: Catastrophic Failure (Spike Problem)...");
+console.log(
+  "\n[Test 4] Verifying Failure Matrix: Hard Fizzle (Spike Problem with time remaining)...",
+);
 const dummyMathSpike = {
-  generateProblem: () => ({ prompt: "13 * 17", correctAnswer: "221", timeLimit: 30, isSpike: true }),
+  generateProblem: () => ({
+    prompt: "13 * 17",
+    correctAnswer: "221",
+    timeLimit: 30,
+    isSpike: true,
+  }),
   checkAnswer: (prob, ans) => false,
-  evaluateSubmission: ({ problem, rawInput }) => ({ correct: false, rawInput: rawInput, isFastSolve: false }),
+  evaluateSubmission: ({ problem, rawInput }) => ({
+    correct: false,
+    rawInput: rawInput,
+    isFastSolve: false,
+  }),
 };
 const engineSpike = new CombatEngine({
   isSync: true,
@@ -136,13 +219,27 @@ engineSpike.state = "PLAYER_TURN";
 engineSpike.remainingTurnSeconds = 20;
 engineSpike.submitAnswer("999");
 
-assert.strictEqual(engineSpike.player.hp, 90, "10 self-damage on spike problem failure");
-assert.strictEqual(engineSpike.player.combo, 0, "Combo reset to 0 on spike failure");
-assert.strictEqual(engineSpike.player.agi, 22, "Agility decayed by 3 on spike failure");
-assert.strictEqual(engineSpike.player.kineticMomentumStacks, 0, "Kinetic momentum reset to 0 on spike failure");
-console.log("Catastrophic Failure (Spike Problem) verified.");
+assert.strictEqual(engineSpike.player.hp, 100, "0 self-damage on hard fizzle");
+assert.strictEqual(
+  engineSpike.player.combo,
+  4,
+  "Combo halved from 8 to 4 on hard fizzle",
+);
+assert.strictEqual(
+  engineSpike.player.agi,
+  23,
+  "Agility decayed by 2 on hard fizzle",
+);
+assert.strictEqual(
+  engineSpike.player.kineticMomentumStacks,
+  2,
+  "Kinetic momentum halved from 5 to 2 on hard fizzle",
+);
+console.log("Hard Fizzle (Spike Problem) verified.");
 
-console.log("\n[Test 5] Verifying Failure Matrix: Catastrophic Failure (Timeout)...");
+console.log(
+  "\n[Test 5] Verifying Failure Matrix: Catastrophic Failure (Timeout)...",
+);
 const engineTimeout = new CombatEngine({
   isSync: true,
   mathEngine: dummyMath,
@@ -159,12 +256,26 @@ engineTimeout.state = "PLAYER_TURN";
 engineTimeout.handleTurnTimeout();
 
 assert.strictEqual(engineTimeout.player.hp, 90, "10 self-damage on timeout");
-assert.strictEqual(engineTimeout.player.combo, 0, "Combo reset to 0 on timeout");
-assert.strictEqual(engineTimeout.player.agi, 28, "Agility decayed by 2 on timeout");
-assert.strictEqual(engineTimeout.player.kineticMomentumStacks, 0, "Kinetic momentum reset to 0 on timeout");
+assert.strictEqual(
+  engineTimeout.player.combo,
+  0,
+  "Combo reset to 0 on timeout",
+);
+assert.strictEqual(
+  engineTimeout.player.agi,
+  28,
+  "Agility decayed by 2 on timeout",
+);
+assert.strictEqual(
+  engineTimeout.player.kineticMomentumStacks,
+  0,
+  "Kinetic momentum reset to 0 on timeout",
+);
 console.log("Catastrophic Failure (Timeout) verified.");
 
-console.log("\n[Test 6] Verifying Metadata-Bound Attack Style in onEnemySpellCast...");
+console.log(
+  "\n[Test 6] Verifying Metadata-Bound Attack Style in onEnemySpellCast...",
+);
 let castPayload = null;
 engine.onEnemySpellCast = (payload) => {
   castPayload = payload;
@@ -183,12 +294,20 @@ engine.enemy = {
 engine.state = "IN_COMBAT";
 engine.executeEnemyTurn();
 assert(castPayload, "Enemy spell cast payload received");
-assert.strictEqual(castPayload.attackStyle, "MELEE", "Attack style derived from enemy.combatClass MELEE");
+assert.strictEqual(
+  castPayload.attackStyle,
+  "MELEE",
+  "Attack style derived from enemy.combatClass MELEE",
+);
 
 engine.enemy.combatClass = "RANGED";
 engine.state = "IN_COMBAT";
 engine.executeEnemyTurn();
-assert.strictEqual(castPayload.attackStyle, "RANGED", "Attack style derived from enemy.combatClass RANGED");
+assert.strictEqual(
+  castPayload.attackStyle,
+  "RANGED",
+  "Attack style derived from enemy.combatClass RANGED",
+);
 console.log("Metadata-bound attack style verified.");
 
 console.log("\nALL P17.5 FRONTEND/ENGINE TESTS COMPLETED SUCCESSFULLY!");

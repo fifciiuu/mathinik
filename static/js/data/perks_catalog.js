@@ -622,7 +622,8 @@ const PERKS_CATALOG = {
     set: "TOXICOLOGIST",
     assetKey: "legendary_overclock",
     type: "BUILD_DEFINING",
-    desc: "Poison stacks up to 5 times; all attacks inflict Poison",
+    poisonChance: 0.75,
+    desc: "Attacks have a 75% chance to inflict Poison; Poison stacks up to 5 times",
   },
 
   phlebotomy_lancet: {
@@ -837,7 +838,7 @@ const PERKS_CATALOG = {
     set: "ACCT",
     assetKey: "legendary_turing",
     type: "BUILD_DEFINING",
-    desc: "Reaching 5x combo permanently doubles your active combo damage multiplier",
+    desc: "Maintaining a 5x combo or higher grants +40% bonus damage",
   },
 
   phys_planck_resonator: {
@@ -1358,7 +1359,9 @@ const PERKS_CATALOG = {
     set: "NEURO",
     assetKey: "rare_neuro_myelin",
     type: "PASSIVE",
-    desc: "+12 SPD and grants immunity to Action Value delay effects",
+    spd: 12,
+    avDelayReduction: 0.5,
+    desc: "+12 SPD and 50% AV delay reduction",
   },
   neuro_dopamine_reward: {
     id: "neuro_dopamine_reward",
@@ -2402,13 +2405,26 @@ class PerkDraftingManager {
 
     const newDraft = [];
     const chosenIds = new Set();
-    const targetTiers = currentDraft.map((p) =>
-      p && p.tier ? p.tier : "COMMON",
-    );
+    const targetTiers = currentDraft.map((p) => {
+      if (!p) return "COMMON";
+      if (typeof p === "string") {
+        const catalogPerk = (typeof PERKS_CATALOG !== "undefined" ? PERKS_CATALOG : {})[p];
+        return catalogPerk && catalogPerk.tier ? catalogPerk.tier : "COMMON";
+      }
+      if (p.tier) return p.tier;
+      const catalogPerk = (typeof PERKS_CATALOG !== "undefined" ? PERKS_CATALOG : {})[p.id];
+      return catalogPerk && catalogPerk.tier ? catalogPerk.tier : "COMMON";
+    });
 
     for (let i = 0; i < targetTiers.length; i++) {
       const targetTier = targetTiers[i];
       const currentCard = currentDraft[i];
+      const currentCardId =
+        typeof currentCard === "string"
+          ? currentCard
+          : currentCard && currentCard.id
+            ? currentCard.id
+            : null;
       let selected = null;
 
       if (i === 2 && Math.random() < 0.75) {
@@ -2448,13 +2464,16 @@ class PerkDraftingManager {
         );
 
         if (candidates.length === 0) {
-          let sameTierSeen = pool.filter(
+          let sameTierAll = pool.filter(
             (p) => p.tier === targetTier && !chosenIds.has(p.id),
           );
-          if (sameTierSeen.length > 1 && currentCard && currentCard.id) {
-            sameTierSeen = sameTierSeen.filter((p) => p.id !== currentCard.id);
+          if (sameTierAll.length > 1 && currentCardId) {
+            const notCurrent = sameTierAll.filter((p) => p.id !== currentCardId);
+            if (notCurrent.length > 0) {
+              sameTierAll = notCurrent;
+            }
           }
-          candidates = sameTierSeen;
+          candidates = sameTierAll;
         }
 
         if (candidates.length === 0) {
@@ -2465,10 +2484,11 @@ class PerkDraftingManager {
 
         if (candidates.length === 0) {
           let anyTierFallback = pool.filter((p) => !chosenIds.has(p.id));
-          if (anyTierFallback.length > 1 && currentCard && currentCard.id) {
-            anyTierFallback = anyTierFallback.filter(
-              (p) => p.id !== currentCard.id,
-            );
+          if (anyTierFallback.length > 1 && currentCardId) {
+            const notCurrent = anyTierFallback.filter((p) => p.id !== currentCardId);
+            if (notCurrent.length > 0) {
+              anyTierFallback = notCurrent;
+            }
           }
           candidates = anyTierFallback;
         }

@@ -38,7 +38,11 @@ const baseDealt = engineDmg.applyDamageTo(
   DAMAGE_TYPES.PHYSICAL,
   engineDmg.player,
 );
-assert.strictEqual(baseDealt, 20, "Base physical damage without vulnerability is 20");
+assert.strictEqual(
+  baseDealt,
+  20,
+  "Base physical damage without vulnerability is 20",
+);
 
 engineDmg.applyStatus(engineDmg.enemy, {
   type: "VULNERABLE",
@@ -51,7 +55,11 @@ const ampDealt = engineDmg.applyDamageTo(
   DAMAGE_TYPES.PHYSICAL,
   engineDmg.player,
 );
-assert.strictEqual(ampDealt, 26, "20 damage amplified by 30% vulnerability equals 26");
+assert.strictEqual(
+  ampDealt,
+  26,
+  "20 damage amplified by 30% vulnerability equals 26",
+);
 
 engineDmg.enemy.statuses = [];
 engineDmg.applyStatus(engineDmg.enemy, {
@@ -65,7 +73,11 @@ const customAmpDealt = engineDmg.applyDamageTo(
   DAMAGE_TYPES.TRUE,
   engineDmg.player,
 );
-assert.strictEqual(customAmpDealt, 36, "30 True damage amplified by 20% vulnerability equals 36");
+assert.strictEqual(
+  customAmpDealt,
+  36,
+  "30 True damage amplified by 20% vulnerability equals 36",
+);
 
 engineDmg.enemy.statuses = [{ type: "VULNERABLE", value: 0.3, duration: 1 }];
 engineDmg.processStatuses(engineDmg.enemy, "Enemy");
@@ -76,7 +88,9 @@ assert.strictEqual(
 );
 console.log("Dynamic VULNERABLE status in damage pipeline verified.");
 
-console.log("\n[Test 2] Boss Ultimate Safeguards (Undodgeable, No Dud, No Backfire)...");
+console.log(
+  "\n[Test 2] Boss Ultimate Safeguards (Undodgeable, No Dud, No Backfire)...",
+);
 const engineBoss = new CombatEngine({
   isSync: true,
   mathEngine: dummyMath,
@@ -134,51 +148,116 @@ assert.strictEqual(
 );
 console.log("Boss Ultimate safeguards verified.");
 
-console.log("\n[Test 3] Catastrophic Blunder Direct HP Shield Bypass...");
-const engineBypass = new CombatEngine({
+console.log(
+  "\n[Test 3] Catastrophic Blunder Shield Absorption & Vulnerability Rules...",
+);
+const engineShield = new CombatEngine({
   isSync: true,
   mathEngine: dummyMath,
   major: "KINES",
 });
-engineBypass.startBattle("slacker_jock");
-engineBypass.enemy.currentAv = 9999;
-engineBypass.player.hp = 100;
-engineBypass.player.maxHp = 100;
-engineBypass.player.shield = 50;
-engineBypass.player.combo = 8;
-engineBypass.player.agi = 20;
+engineShield.startBattle("slacker_jock");
+engineShield.enemy.currentAv = 9999;
+engineShield.player.hp = 100;
+engineShield.player.maxHp = 100;
+engineShield.player.shield = 50;
+engineShield.player.combo = 8;
+engineShield.player.agi = 20;
 
-let playerVuln = null;
-engineBypass.onPlayerBlunder = () => {
-  const st = engineBypass.player.statuses.find((s) => s.type === "VULNERABLE");
-  if (st) playerVuln = { ...st };
+let playerVulnNormal = null;
+engineShield.onPlayerBlunder = () => {
+  const st = engineShield.player.statuses.find((s) => s.type === "VULNERABLE");
+  if (st) playerVulnNormal = { ...st };
 };
 
-engineBypass.state = "PLAYER_TURN";
-engineBypass.remainingTurnSeconds = 2;
-engineBypass.submitAnswer("wrong_answer");
+engineShield.state = "PLAYER_TURN";
+engineShield.remainingTurnSeconds = 2;
+engineShield.submitAnswer("wrong_answer");
 
 assert.strictEqual(
-  engineBypass.player.shield,
-  50,
-  "Player shield is completely untouched by catastrophic blunder",
+  engineShield.player.shield,
+  40,
+  "Player shield absorbed 10 catastrophic blunder damage (50 to 40)",
 );
 assert.strictEqual(
-  engineBypass.player.hp,
-  90,
-  "Catastrophic blunder directly subtracted 10 HP bypassing shield",
+  engineShield.player.hp,
+  100,
+  "Player HP remained untouched while shield was active",
 );
 assert.strictEqual(
-  engineBypass.player.combo,
+  engineShield.player.combo,
   0,
   "Combo wiped to 0 on catastrophic blunder",
 );
-assert.ok(playerVuln, "Player received VULNERABLE status on catastrophic blunder");
-assert.strictEqual(playerVuln.value, 0.3, "VULNERABLE value is 0.3 (30%)");
-assert.strictEqual(playerVuln.duration, 1, "VULNERABLE duration is 1 turn");
-console.log("Direct HP shield bypass verified.");
+assert.strictEqual(
+  playerVulnNormal,
+  null,
+  "Standard Danger Zone miss does not apply Vulnerable",
+);
 
-console.log("\n[Test 4] Scaled Agility Decay Matrix across all 4 failure states...");
+const dummySpikeMath = {
+  generateProblem: () => ({
+    prompt: "17 * 19",
+    correctAnswer: "323",
+    timeLimit: 30,
+    isSpike: true,
+  }),
+  checkAnswer: () => false,
+  evaluateSubmission: ({ problem, rawInput }) => ({
+    correct: false,
+    rawInput: rawInput,
+    isFastSolve: false,
+  }),
+};
+const engineSpikeDanger = new CombatEngine({
+  isSync: true,
+  mathEngine: dummySpikeMath,
+  major: "KINES",
+});
+engineSpikeDanger.startBattle("slacker_jock");
+engineSpikeDanger.enemy.currentAv = 9999;
+engineSpikeDanger.player.hp = 100;
+engineSpikeDanger.player.shield = 40;
+engineSpikeDanger.player.combo = 6;
+engineSpikeDanger.player.agi = 20;
+
+let playerVulnSpike = null;
+engineSpikeDanger.onPlayerBlunder = () => {
+  const st = engineSpikeDanger.player.statuses.find(
+    (s) => s.type === "VULNERABLE",
+  );
+  if (st) playerVulnSpike = { ...st };
+};
+
+engineSpikeDanger.state = "PLAYER_TURN";
+engineSpikeDanger.remainingTurnSeconds = 2;
+engineSpikeDanger.submitAnswer("wrong_answer");
+
+assert.strictEqual(
+  engineSpikeDanger.player.shield,
+  30,
+  "Player shield absorbed 10 spike danger zone damage (40 to 30)",
+);
+assert.strictEqual(
+  engineSpikeDanger.player.hp,
+  100,
+  "Player HP remained at 100",
+);
+assert.ok(
+  playerVulnSpike,
+  "Spike Danger Zone blunder applies VULNERABLE status",
+);
+assert.strictEqual(playerVulnSpike.value, 0.3, "VULNERABLE value is 0.3 (30%)");
+assert.strictEqual(
+  playerVulnSpike.duration,
+  1,
+  "VULNERABLE duration is 1 turn",
+);
+console.log("Shield absorption and vulnerability rules verified.");
+
+console.log(
+  "\n[Test 4] Scaled Agility Decay Matrix across all 4 failure states...",
+);
 const decayTests = [
   {
     name: "Normal Fizzle",
@@ -194,9 +273,9 @@ const decayTests = [
     isDangerZone: false,
     isSpike: true,
     initialAgi: 15,
-    expectedAgi: 12,
-    expectedCombo: 0,
-    expectedHpLoss: 10,
+    expectedAgi: 13,
+    expectedCombo: 3,
+    expectedHpLoss: 0,
   },
   {
     name: "Normal Catastrophic",
@@ -242,6 +321,7 @@ decayTests.forEach((t) => {
   eng.startBattle("slacker_jock");
   eng.enemy.currentAv = 9999;
   eng.player.hp = 100;
+  eng.player.shield = 0;
   eng.player.combo = 6;
   eng.player.agi = t.initialAgi;
   eng.state = "PLAYER_TURN";
@@ -266,7 +346,9 @@ decayTests.forEach((t) => {
 });
 console.log("Scaled Agility Decay matrix verified.");
 
-console.log("\n[Test 5] Turn Timeout Penalties (HP Bypass, Scaled Agi, Combo Wipe, Vuln)...");
+console.log(
+  "\n[Test 5] Turn Timeout Penalties (HP Bypass, Scaled Agi, Combo Wipe, Vuln)...",
+);
 const engineTimeoutNormal = new CombatEngine({
   isSync: true,
   mathEngine: dummyMathCustom(false),
@@ -281,7 +363,9 @@ engineTimeoutNormal.player.agi = 25;
 
 let timeoutVuln = null;
 engineTimeoutNormal.onPlayerBlunder = () => {
-  const st = engineTimeoutNormal.player.statuses.find((s) => s.type === "VULNERABLE");
+  const st = engineTimeoutNormal.player.statuses.find(
+    (s) => s.type === "VULNERABLE",
+  );
   if (st) timeoutVuln = { ...st };
 };
 
@@ -290,13 +374,13 @@ engineTimeoutNormal.handleTurnTimeout();
 
 assert.strictEqual(
   engineTimeoutNormal.player.shield,
-  40,
-  "Timeout damage bypassed shield cleanly",
+  30,
+  "Timeout damage absorbed by shield (40 to 30)",
 );
 assert.strictEqual(
   engineTimeoutNormal.player.hp,
-  90,
-  "Timeout inflicted 10 direct HP damage",
+  100,
+  "Timeout damage absorbed by shield leaves HP intact",
 );
 assert.strictEqual(
   engineTimeoutNormal.player.combo,
@@ -341,7 +425,7 @@ engineRevive.player.ownedPerks.push("epic_adrenaline_pen");
 engineRevive.enemy.currentAv = 9999;
 engineRevive.player.hp = 8;
 engineRevive.player.maxHp = 100;
-engineRevive.player.shield = 20;
+engineRevive.player.shield = 0;
 
 let stateNotified = false;
 engineRevive.notifyState = () => {
@@ -364,8 +448,8 @@ assert.strictEqual(
 );
 assert.strictEqual(
   engineRevive.player.shield,
-  60,
-  "Player gained +40 Shield on emergency revive (20 + 40 = 60)",
+  40,
+  "Player gained +40 Shield on emergency revive",
 );
 assert.strictEqual(
   stateNotified,
@@ -421,7 +505,7 @@ engineDefeat.startBattle("slacker_jock");
 engineDefeat.enemy.currentAv = 9999;
 engineDefeat.player.hp = 6;
 engineDefeat.player.maxHp = 100;
-engineDefeat.player.shield = 30;
+engineDefeat.player.shield = 0;
 
 let defeatFired = false;
 engineDefeat.onDefeat = () => {
@@ -444,4 +528,6 @@ assert.strictEqual(
 );
 console.log("Canonical Defeat transition verified.");
 
-console.log("\nALL BATCH P20 BLUNDER, VULNERABILITY, REVIVE & SAFEGUARD TESTS PASSED!");
+console.log(
+  "\nALL BATCH P20 BLUNDER, VULNERABILITY, REVIVE & SAFEGUARD TESTS PASSED!",
+);
