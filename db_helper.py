@@ -1,5 +1,7 @@
 import sqlite3
 import os
+import json
+import time
 
 DB_PATH = os.path.join(os.path.dirname(__file__), 'mathinik.db')
 SCHEMA_PATH = os.path.join(os.path.dirname(__file__), 'schema.sql')
@@ -34,8 +36,38 @@ def init_db():
             cursor.execute("ALTER TABLE run_history ADD COLUMN round_reached INTEGER NOT NULL DEFAULT 1")
             cursor.execute("UPDATE run_history SET round_reached = floor_reached")
             conn.commit()
+        if 'floor_reached' in run_cols:
+            try:
+                cursor.execute("ALTER TABLE run_history DROP COLUMN floor_reached")
+                conn.commit()
+            except Exception:
+                pass
         if 'outcome' not in run_cols:
             cursor.execute("ALTER TABLE run_history ADD COLUMN outcome TEXT DEFAULT 'DEFEAT'")
+            conn.commit()
+        if 'think_ms' not in run_cols:
+            cursor.execute("ALTER TABLE run_history ADD COLUMN think_ms INTEGER")
+            conn.commit()
+        if 'standard_run_think_ms' not in run_cols:
+            cursor.execute("ALTER TABLE run_history ADD COLUMN standard_run_think_ms INTEGER")
+            conn.commit()
+        if 'major' not in run_cols:
+            cursor.execute("ALTER TABLE run_history ADD COLUMN major TEXT")
+            conn.commit()
+        if 'perks' not in run_cols:
+            cursor.execute("ALTER TABLE run_history ADD COLUMN perks TEXT")
+            conn.commit()
+        if 'season' not in run_cols:
+            cursor.execute("ALTER TABLE run_history ADD COLUMN season INTEGER")
+            conn.commit()
+        if 'mutators' not in run_cols:
+            cursor.execute("ALTER TABLE run_history ADD COLUMN mutators TEXT")
+            conn.commit()
+        if 'difficulty' not in run_cols:
+            cursor.execute("ALTER TABLE run_history ADD COLUMN difficulty TEXT NOT NULL DEFAULT 'medium'")
+            conn.commit()
+        if 'is_verified' not in run_cols:
+            cursor.execute("ALTER TABLE run_history ADD COLUMN is_verified INTEGER NOT NULL DEFAULT 1")
             conn.commit()
     finally:
         conn.close()
@@ -114,7 +146,7 @@ def get_player_personal_bests(player_id, limit=5):
     finally:
         conn.close()
 
-def save_run_record(run_id, player_id, realm, round_reached, max_combo, fast_solves, total_solves, outcome='DEFEAT', pinnacle_cleared=False):
+def save_run_record(run_id, player_id, realm, round_reached, max_combo, fast_solves, total_solves, outcome='DEFEAT', pinnacle_cleared=False, think_ms=None, standard_run_think_ms=None, major=None, perks=None, season=None, mutators=None, difficulty='medium', is_verified=1):
     conn = get_connection()
     try:
         cursor = conn.cursor()
@@ -127,12 +159,36 @@ def save_run_record(run_id, player_id, realm, round_reached, max_combo, fast_sol
         if 'round_reached' in cols:
             insert_fields.append('round_reached')
             insert_values.append(round_reached)
-        if 'floor_reached' in cols:
-            insert_fields.append('floor_reached')
-            insert_values.append(round_reached)
         if 'outcome' in cols:
             insert_fields.append('outcome')
             insert_values.append(outcome)
+        if 'think_ms' in cols:
+            insert_fields.append('think_ms')
+            insert_values.append(think_ms)
+        if 'standard_run_think_ms' in cols:
+            insert_fields.append('standard_run_think_ms')
+            insert_values.append(standard_run_think_ms)
+        if 'major' in cols:
+            insert_fields.append('major')
+            insert_values.append(major)
+        if 'perks' in cols:
+            perks_str = json.dumps(perks) if isinstance(perks, (list, dict)) else perks
+            insert_fields.append('perks')
+            insert_values.append(perks_str)
+        if 'season' in cols:
+            insert_fields.append('season')
+            insert_values.append(season)
+        if 'mutators' in cols:
+            mutators_str = json.dumps(mutators) if isinstance(mutators, (list, dict)) else mutators
+            insert_fields.append('mutators')
+            insert_values.append(mutators_str)
+        if 'difficulty' in cols:
+            insert_fields.append('difficulty')
+            insert_values.append(difficulty)
+        if 'is_verified' in cols:
+            insert_fields.append('is_verified')
+            insert_values.append(is_verified)
+
         placeholders = ', '.join(['?'] * len(insert_fields))
         field_str = ', '.join(insert_fields)
         cursor.execute(f"INSERT INTO run_history ({field_str}) VALUES ({placeholders})", tuple(insert_values))
@@ -246,3 +302,42 @@ def get_player_stats(player_id):
         }
     finally:
         conn.close()
+
+def get_standard_leaderboard(season=None, difficulty='medium', limit=50):
+    if season is None:
+        season = int(time.time() / 1209600)
+    conn = get_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute(
+            """SELECT rh.*, p.name as player_name 
+               FROM run_history rh 
+               JOIN players p ON rh.player_id = p.id 
+               WHERE rh.round_reached >= 30 AND rh.is_verified = 1 AND rh.season = ? AND rh.difficulty = ? 
+               ORDER BY rh.standard_run_think_ms ASC, rh.total_solves ASC, rh.id ASC 
+               LIMIT ?""",
+            (season, difficulty, limit)
+        )
+        return [dict(r) for r in cursor.fetchall()]
+    finally:
+        conn.close()
+
+def get_endless_leaderboard(season=None, difficulty='medium', limit=50):
+    if season is None:
+        season = int(time.time() / 1209600)
+    conn = get_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute(
+            """SELECT rh.*, p.name as player_name 
+               FROM run_history rh 
+               JOIN players p ON rh.player_id = p.id 
+               WHERE rh.is_verified = 1 AND rh.season = ? AND rh.difficulty = ? 
+               ORDER BY rh.round_reached DESC, rh.think_ms ASC, rh.id ASC 
+               LIMIT ?""",
+            (season, difficulty, limit)
+        )
+        return [dict(r) for r in cursor.fetchall()]
+    finally:
+        conn.close()
+

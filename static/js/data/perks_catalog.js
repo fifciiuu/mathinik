@@ -2408,11 +2408,15 @@ class PerkDraftingManager {
     const targetTiers = currentDraft.map((p) => {
       if (!p) return "COMMON";
       if (typeof p === "string") {
-        const catalogPerk = (typeof PERKS_CATALOG !== "undefined" ? PERKS_CATALOG : {})[p];
+        const catalogPerk = (
+          typeof PERKS_CATALOG !== "undefined" ? PERKS_CATALOG : {}
+        )[p];
         return catalogPerk && catalogPerk.tier ? catalogPerk.tier : "COMMON";
       }
       if (p.tier) return p.tier;
-      const catalogPerk = (typeof PERKS_CATALOG !== "undefined" ? PERKS_CATALOG : {})[p.id];
+      const catalogPerk = (
+        typeof PERKS_CATALOG !== "undefined" ? PERKS_CATALOG : {}
+      )[p.id];
       return catalogPerk && catalogPerk.tier ? catalogPerk.tier : "COMMON";
     });
 
@@ -2468,7 +2472,9 @@ class PerkDraftingManager {
             (p) => p.tier === targetTier && !chosenIds.has(p.id),
           );
           if (sameTierAll.length > 1 && currentCardId) {
-            const notCurrent = sameTierAll.filter((p) => p.id !== currentCardId);
+            const notCurrent = sameTierAll.filter(
+              (p) => p.id !== currentCardId,
+            );
             if (notCurrent.length > 0) {
               sameTierAll = notCurrent;
             }
@@ -2485,7 +2491,9 @@ class PerkDraftingManager {
         if (candidates.length === 0) {
           let anyTierFallback = pool.filter((p) => !chosenIds.has(p.id));
           if (anyTierFallback.length > 1 && currentCardId) {
-            const notCurrent = anyTierFallback.filter((p) => p.id !== currentCardId);
+            const notCurrent = anyTierFallback.filter(
+              (p) => p.id !== currentCardId,
+            );
             if (notCurrent.length > 0) {
               anyTierFallback = notCurrent;
             }

@@ -1,8 +1,14 @@
 const assert = require("assert");
 const { CombatEngine, DAMAGE_TYPES } = require("../static/js/combat_engine.js");
 const MathEngine = require("../static/js/math_engine.js");
-const { PerkDraftingManager, PERKS_CATALOG } = require("../static/js/data/perks_catalog.js");
-const { RELICS_CATALOG, BOSS_TO_RELIC_MAP } = require("../static/js/data/relics_catalog.js");
+const {
+  PerkDraftingManager,
+  PERKS_CATALOG,
+} = require("../static/js/data/perks_catalog.js");
+const {
+  RELICS_CATALOG,
+  BOSS_TO_RELIC_MAP,
+} = require("../static/js/data/relics_catalog.js");
 
 global.PerkDraftingManager = PerkDraftingManager;
 global.PERKS_CATALOG = PERKS_CATALOG;
@@ -33,11 +39,11 @@ const PERK_WEIGHTS = {
   stat_loaded_die: 4700,
   rare_rubber_eraser: 4600,
   crammer_eraser: 4500,
-  legendary_all_nighter: -99999
+  legendary_all_nighter: -99999,
 };
 
 function scorePerk(perk, major) {
-  const id = typeof perk === "string" ? perk : (perk ? perk.id : "");
+  const id = typeof perk === "string" ? perk : perk ? perk.id : "";
   if (id === "legendary_all_nighter") return -99999;
   let score = PERK_WEIGHTS[id] || 1000;
   if (perk && perk.set === major) score += 2500;
@@ -78,11 +84,13 @@ for (let i = 0; i < 50; i++) {
             [],
             false,
             "CIVIL",
-            engine.round
+            engine.round,
           );
         }
       }
-      const sorted = [...pool].sort((a, b) => scorePerk(b, "CIVIL") - scorePerk(a, "CIVIL"));
+      const sorted = [...pool].sort(
+        (a, b) => scorePerk(b, "CIVIL") - scorePerk(a, "CIVIL"),
+      );
       const picked = sorted.slice(0, quota).map((p) => p.id || p);
       cb(picked);
     },
@@ -96,11 +104,21 @@ for (let i = 0; i < 50; i++) {
   currentRoundNum = 1;
 
   let maxIterations = 5000;
-  while (engine.state !== "DEFEAT" && engine.state !== "GRADUATED" && maxIterations > 0) {
+  while (
+    engine.state !== "DEFEAT" &&
+    engine.state !== "GRADUATED" &&
+    maxIterations > 0
+  ) {
     maxIterations--;
     if (pending) {
-      const isBossOrMini = (engine.enemy && (engine.enemy.isBoss || engine.enemy.isMiniBoss)) || (currentRoundNum % 5 === 0);
-      if (currentRoundNum === 10 || currentRoundNum === 20 || currentRoundNum === 30) {
+      const isBossOrMini =
+        (engine.enemy && (engine.enemy.isBoss || engine.enemy.isMiniBoss)) ||
+        currentRoundNum % 5 === 0;
+      if (
+        currentRoundNum === 10 ||
+        currentRoundNum === 20 ||
+        currentRoundNum === 30
+      ) {
         bossTurns[currentRoundNum].push(currentEnemyTurns);
       } else if (!isBossOrMini) {
         standardTurns.push(currentEnemyTurns);
@@ -116,14 +134,21 @@ for (let i = 0; i < 50; i++) {
     if (engine.state === "PLAYER_TURN" && engine.currentProblem) {
       currentEnemyTurns++;
       const isCorrect = Math.random() < 0.85;
-      const isFast = Math.random() < 0.70;
+      const isFast = Math.random() < 0.7;
       const elapsed = isFast ? 2 : 12;
-      engine.remainingTurnSeconds = Math.max(1, engine.currentProblem.timeLimit - elapsed);
+      engine.remainingTurnSeconds = Math.max(
+        1,
+        engine.currentProblem.timeLimit - elapsed,
+      );
       if (isCorrect) {
-        const comboCap = engine.hasPerk("thesis_asymptotic_mastery") ? 0.90 : 0.60;
+        const comboCap = engine.hasPerk("thesis_asymptotic_mastery")
+          ? 0.9
+          : 0.6;
         const comboBonus = Math.min(
           comboCap,
-          Math.round(Math.sqrt(Math.max(0, (engine.player.combo || 1) - 1)) * 20) / 100
+          Math.round(
+            Math.sqrt(Math.max(0, (engine.player.combo || 1) - 1)) * 20,
+          ) / 100,
         );
         const scoreMult = isFast ? 1.5 : 1.0;
         const solveDamage = Math.round(34 * (1.0 + comboBonus) * scoreMult);
@@ -154,9 +179,12 @@ for (let i = 0; i < 50; i++) {
 
 const sumDmg = allDamages.reduce((a, b) => a + b, 0);
 const meanDmg = sumDmg / allDamages.length;
-const variance = allDamages.reduce((a, b) => a + Math.pow(b - meanDmg, 2), 0) / allDamages.length;
+const variance =
+  allDamages.reduce((a, b) => a + Math.pow(b - meanDmg, 2), 0) /
+  allDamages.length;
 const stdDev = Math.sqrt(variance);
-const avgStdTurns = allStandardTurns.reduce((a, b) => a + b, 0) / allStandardTurns.length;
+const avgStdTurns =
+  allStandardTurns.reduce((a, b) => a + b, 0) / allStandardTurns.length;
 const winRate = wins / 50;
 
 console.log("\n================ BALANCE BENCHMARK RESULTS ================");
@@ -166,15 +194,32 @@ console.log("Damage Standard Deviation: " + stdDev.toFixed(2));
 console.log("Average Standard TTK: " + avgStdTurns.toFixed(2) + " turns");
 for (const r of [10, 20, 30]) {
   const list = bossTurns[r];
-  const avg = list.length > 0 ? (list.reduce((a, b) => a + b, 0) / list.length).toFixed(2) : "N/A";
-  console.log("Boss R" + r + " TTK: " + avg + " turns (" + list.length + " clears)");
+  const avg =
+    list.length > 0
+      ? (list.reduce((a, b) => a + b, 0) / list.length).toFixed(2)
+      : "N/A";
+  console.log(
+    "Boss R" + r + " TTK: " + avg + " turns (" + list.length + " clears)",
+  );
 }
 console.log("===========================================================\n");
 
-assert.ok(meanDmg >= 45 && meanDmg <= 85, "Mean damage " + meanDmg.toFixed(2) + " must be between 45 and 85");
-assert.ok(stdDev < 35, "Damage standard deviation " + stdDev.toFixed(2) + " must be < 35");
-assert.ok(avgStdTurns >= 2 && avgStdTurns <= 4, "Standard TTK " + avgStdTurns.toFixed(2) + " must be between 2 and 4");
-assert.ok(winRate >= 0.75, "Win rate " + (winRate * 100).toFixed(1) + "% must be >= 75%");
+assert.ok(
+  meanDmg >= 45 && meanDmg <= 85,
+  "Mean damage " + meanDmg.toFixed(2) + " must be between 45 and 85",
+);
+assert.ok(
+  stdDev < 35,
+  "Damage standard deviation " + stdDev.toFixed(2) + " must be < 35",
+);
+assert.ok(
+  avgStdTurns >= 2 && avgStdTurns <= 4,
+  "Standard TTK " + avgStdTurns.toFixed(2) + " must be between 2 and 4",
+);
+assert.ok(
+  winRate >= 0.75,
+  "Win rate " + (winRate * 100).toFixed(1) + "% must be >= 75%",
+);
 
 console.log("ALL P20.5 BALANCE SIMULATION ASSERTIONS PASSED PERFECTLY!");
 process.exit(0);

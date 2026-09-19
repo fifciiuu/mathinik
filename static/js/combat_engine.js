@@ -586,6 +586,10 @@ class CombatEngine {
     this.enemy = null;
     this.currentProblem = null;
     this.problemStartTime = null;
+    this.runThinkMs = 0;
+    this.standardRunThinkMs = null;
+    this.difficulty = options.difficulty || "medium";
+    this.mutators = options.mutators || [];
     this.turnTimerId = null;
     this.remainingTurnSeconds = 0;
     this.state = "IDLE";
@@ -1395,10 +1399,18 @@ class CombatEngine {
     this.clearTurnCountdown();
     this.state = "RESOLVING_PLAYER_ACTION";
 
+    if (!this.problemStartTime) {
+      this.problemStartTime = Date.now();
+    }
     const elapsedSeconds =
       options && options.forcedElapsed !== undefined
         ? options.forcedElapsed
-        : (Date.now() - this.problemStartTime) / 1000;
+        : Math.max(0, (Date.now() - this.problemStartTime) / 1000);
+    const solveElapsedMs =
+      options && options.forcedElapsed !== undefined
+        ? Math.round(options.forcedElapsed * 1000)
+        : Math.max(0, Date.now() - this.problemStartTime);
+    this.runThinkMs = (this.runThinkMs || 0) + Math.max(0, solveElapsedMs);
     let windowMod = 0;
     if (this.player.major === "CS") {
       windowMod += 0.03;
@@ -2004,10 +2016,7 @@ class CombatEngine {
           duration: 3,
         });
         this.log(`Lethal Toxicity: Inflicted Poison on ${this.enemy.name}!`);
-      } else if (
-        this.hasPerk("toxicology_catalyst") &&
-        Math.random() < 0.75
-      ) {
+      } else if (this.hasPerk("toxicology_catalyst") && Math.random() < 0.75) {
         this.applyStatus(this.enemy, {
           type: "POISON",
           value: 10,
@@ -2789,6 +2798,10 @@ class CombatEngine {
       });
       return;
     }
+
+    const timeLimitMs =
+      ((this.currentProblem && this.currentProblem.timeLimit) || 30) * 1000;
+    this.runThinkMs = (this.runThinkMs || 0) + timeLimitMs;
 
     if (this.sfx) this.sfx.playWrong();
 
@@ -5185,6 +5198,9 @@ class CombatEngine {
 
       const afterRelicFlow = () => {
         if (this.round === STANDARD_RUN_LENGTH && !this.isEndlessMode) {
+          if (this.standardRunThinkMs === null) {
+            this.standardRunThinkMs = this.runThinkMs;
+          }
           this.pinnacleCleared = true;
           if (this.sfx && typeof this.sfx.startBgm === "function") {
             this.sfx.startBgm("victory");
@@ -5249,8 +5265,20 @@ class CombatEngine {
     });
   }
 
-  advanceFloor() {
-    return this.advanceRound();
+  finishBattle() {
+    return {
+      round_reached: this.round,
+      max_combo: (this.player && this.player.maxCombo) || 0,
+      fast_solves: (this.player && this.player.fastSolvesCount) || 0,
+      total_solves: (this.player && this.player.totalSolvesCount) || 0,
+      pinnacle_cleared: Boolean(this.pinnacleCleared),
+      think_ms: this.runThinkMs || 0,
+      standard_run_think_ms: this.standardRunThinkMs,
+      major: (this.player && this.player.major) || null,
+      perks: (this.player && Array.isArray(this.player.ownedPerks)) ? [...this.player.ownedPerks] : [],
+      mutators: this.mutators ? [...this.mutators] : [],
+      difficulty: this.difficulty || "medium",
+    };
   }
 
   selectEnemyForRound(round, realm) {

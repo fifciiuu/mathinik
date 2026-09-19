@@ -5034,6 +5034,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     openModal(dom.defeatModal);
 
+    const battleData =
+      combatEngine && typeof combatEngine.finishBattle === "function"
+        ? combatEngine.finishBattle()
+        : {};
+
     fetch("/api/run/record", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -5045,6 +5050,35 @@ document.addEventListener("DOMContentLoaded", () => {
         total_solves: totalSolves,
         outcome: outcome || "DEFEAT",
         pinnacle_cleared: Boolean(combatEngine && combatEngine.pinnacleCleared),
+        think_ms:
+          battleData.think_ms !== undefined
+            ? battleData.think_ms
+            : combatEngine
+              ? combatEngine.runThinkMs
+              : 0,
+        standard_run_think_ms:
+          battleData.standard_run_think_ms !== undefined
+            ? battleData.standard_run_think_ms
+            : combatEngine
+              ? combatEngine.standardRunThinkMs
+              : null,
+        major:
+          battleData.major ||
+          (combatEngine && combatEngine.player
+            ? combatEngine.player.major
+            : config.major),
+        perks:
+          battleData.perks ||
+          (combatEngine && combatEngine.player
+            ? combatEngine.player.ownedPerks
+            : []),
+        mutators:
+          battleData.mutators || (combatEngine ? combatEngine.mutators : []),
+        difficulty:
+          battleData.difficulty ||
+          (combatEngine
+            ? combatEngine.difficulty
+            : config.difficulty || "medium"),
       }),
     }).catch(() => {});
   }

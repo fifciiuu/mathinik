@@ -17,6 +17,15 @@ CREATE TABLE IF NOT EXISTS run_history (
     fast_solves INTEGER NOT NULL,
     total_solves INTEGER NOT NULL,
     outcome TEXT DEFAULT 'DEFEAT',
+    think_ms INTEGER,
+    standard_run_think_ms INTEGER,
+    major TEXT,
+    perks TEXT,
+    season INTEGER,
+    mutators TEXT,
+    difficulty TEXT NOT NULL DEFAULT 'medium',
+    is_verified INTEGER NOT NULL DEFAULT 1,
     ended_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY(player_id) REFERENCES players(id)
 );
+
