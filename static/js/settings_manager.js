@@ -154,6 +154,13 @@ class SettingsManager {
     } catch (e) {}
     this.dynamicMathScaling = storedDynamicScaling;
 
+    let storedGhostPacing = false;
+    try {
+      storedGhostPacing =
+        localStorage.getItem("mathinik_ghost_pacing") === "true";
+    } catch (e) {}
+    this.ghostPacing = storedGhostPacing;
+
     this.sfx = null;
     this.domBound = false;
     this.modalEl = null;
@@ -173,6 +180,7 @@ class SettingsManager {
     this.vignetteBtns = [];
     this.particleBtns = [];
     this.dynamicScalingBtns = [];
+    this.ghostPacingBtns = [];
     this.pacingCards = [];
     this.vfxCards = [];
     this.shakeCards = [];
@@ -188,6 +196,7 @@ class SettingsManager {
       vignette: this.vignette,
       screenShake: this.screenShake,
       dynamicMathScaling: this.dynamicMathScaling,
+      ghostPacing: this.ghostPacing,
       masterMuted: this.masterMuted,
       masterVolume: this.masterVolume,
       bgmMuted: this.bgmMuted,
@@ -523,6 +532,17 @@ class SettingsManager {
           this.sfx.playKeyClick();
         }
         this.emitChange();
+      });
+    });
+
+    this.ghostPacingBtns = [
+      document.getElementById("btnSettingsGhostPacing"),
+      document.getElementById("btnPauseSettingsGhostPacing"),
+    ].filter(Boolean);
+
+    this.ghostPacingBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        this.setGhostPacing(!this.ghostPacing);
       });
     });
 
@@ -1011,6 +1031,26 @@ class SettingsManager {
       }
     });
 
+    this.ghostPacingBtns.forEach((btn) => {
+      if (this.ghostPacing) {
+        btn.textContent = "ON";
+        btn.classList.add("active");
+        btn.setAttribute("data-enabled", "true");
+      } else {
+        btn.textContent = "OFF";
+        btn.classList.remove("active");
+        btn.setAttribute("data-enabled", "false");
+      }
+    });
+
+    const hudPacingContainer =
+      typeof document !== "undefined"
+        ? document.getElementById("hudPacingContainer")
+        : null;
+    if (hudPacingContainer && !this.ghostPacing) {
+      hudPacingContainer.classList.add("hidden");
+    }
+
     this.presetCards.forEach((card) => {
       if (card.getAttribute("data-preset") === this.graphicsPreset) {
         card.classList.add("active");
@@ -1105,6 +1145,26 @@ class SettingsManager {
       this.syncDom();
       this.emitChange();
     }
+  }
+
+  setGhostPacing(enabled) {
+    this.ghostPacing = Boolean(enabled);
+    try {
+      localStorage.setItem(
+        "mathinik_ghost_pacing",
+        this.ghostPacing ? "true" : "false",
+      );
+    } catch (e) {}
+    this.syncDom();
+    if (
+      this.sfx &&
+      !this.masterMuted &&
+      !this.sfxMuted &&
+      this.sfx.playKeyClick
+    ) {
+      this.sfx.playKeyClick();
+    }
+    this.emitChange();
   }
 }
 

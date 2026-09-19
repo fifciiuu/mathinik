@@ -15,6 +15,10 @@
       <span class="badge badge-spike" id="spikeBadge" style="display: none"
         >SPIKE!</span
       >
+      <div class="hud-pacing-container hidden" id="hudPacingContainer">
+        <div class="hud-pacing-label">PACE DELTA</div>
+        <div class="hud-pacing-value" id="hudPacingDelta">—</div>
+      </div>
     </div>
 
     <div style="display: flex; gap: 8px; align-items: center">
@@ -818,7 +822,10 @@
         </div>
       </div>
 
-      <div class="transcript-operations-grid" id="transcriptOperationsGrid"></div>
+      <div
+        class="transcript-operations-grid"
+        id="transcriptOperationsGrid"
+      ></div>
     </div>
 
     <div
@@ -1348,7 +1355,7 @@
               text-transform: uppercase;
               letter-spacing: 0.5px;
             "
-            >Upcoming Modifiers</label
+            >Gameplay Modifiers &amp; Pacing</label
           >
           <div
             style="
@@ -1394,15 +1401,47 @@
             </button>
           </div>
 
-          <div class="settings-placeholder-box">
-            <div class="settings-placeholder-header">
-              <span class="settings-placeholder-title">Ghost Pacing Split</span>
-              <span class="settings-placeholder-tag">[P25] Coming Soon</span>
+          <div
+            style="
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              background: rgba(15, 23, 42, 0.6);
+              padding: 12px;
+              border-radius: 8px;
+              border: 1px solid var(--border-subtle);
+              margin-bottom: 12px;
+            "
+          >
+            <div>
+              <div
+                style="
+                  font-weight: 700;
+                  font-size: 13px;
+                  color: var(--text-main);
+                  margin-bottom: 4px;
+                "
+              >
+                Ghost Pacing HUD
+              </div>
+              <div
+                style="
+                  font-size: 11px;
+                  color: var(--text-muted);
+                  max-width: 320px;
+                "
+              >
+                Display real-time split pacing delta against personal best 30-round run think-time.
+              </div>
             </div>
-            <div class="settings-placeholder-desc">
-              Asynchronous shadow racer pacing and split differential timers for
-              competitive speed-clears.
-            </div>
+            <button
+              type="button"
+              class="preset-pill-btn toggle-ghost-pacing"
+              id="btnPauseSettingsGhostPacing"
+              data-enabled="false"
+            >
+              OFF
+            </button>
           </div>
         </div>
       </div>

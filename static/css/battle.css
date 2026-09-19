@@ -80,6 +80,68 @@ body:has(#battleContainer) {
   }
 }
 
+.hud-pacing-container {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  border-radius: 4px;
+  padding: 3px 8px;
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+}
+
+.hud-pacing-container.hidden {
+  display: none !important;
+}
+
+.hud-pacing-label {
+  color: var(--text-muted, #94a3b8);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.hud-pacing-value {
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  font-size: 12px;
+  color: #94a3b8;
+  transition: color 0.15s ease;
+}
+
+.hud-pacing-value.delta-ahead {
+  color: #10b981;
+  text-shadow: 0 0 8px rgba(16, 185, 129, 0.4);
+}
+
+.hud-pacing-value.delta-behind {
+  color: #ef4444;
+  text-shadow: 0 0 8px rgba(239, 68, 68, 0.4);
+}
+
+.hud-pacing-value.delta-even {
+  color: #94a3b8;
+}
+
+@keyframes deltaPulse {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.15);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.delta-pulse {
+  animation: deltaPulse 0.3s ease-out;
+}
+
 .battle-arena-row {
   display: flex;
   gap: 8px;
@@ -6308,7 +6370,10 @@ body.shake-reduced .violent-screen-rumble {
 
 #btnPauseSettingsDynamicScaling,
 #btnSettingsDynamicScaling,
-.toggle-dynamic-scaling {
+.toggle-dynamic-scaling,
+#btnPauseSettingsGhostPacing,
+#btnSettingsGhostPacing,
+.toggle-ghost-pacing {
   min-height: 40px;
   min-width: 44px;
   cursor: pointer;

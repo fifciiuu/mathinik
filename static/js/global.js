@@ -98,11 +98,39 @@ function updateCareerAnalytics(runSummary) {
   return career;
 }
 
+function formatSplitDelta(deltaMs) {
+  if (typeof deltaMs !== "number" || isNaN(deltaMs)) {
+    return { text: "—", className: "hud-pacing-value", deltaMs: 0 };
+  }
+  const deltaSec = (Math.abs(deltaMs) / 1000).toFixed(2);
+  if (deltaMs < -50) {
+    return {
+      text: `-${deltaSec}s`,
+      className: "hud-pacing-value delta-ahead",
+      deltaMs,
+    };
+  } else if (deltaMs > 50) {
+    return {
+      text: `+${deltaSec}s`,
+      className: "hud-pacing-value delta-behind",
+      deltaMs,
+    };
+  } else {
+    return {
+      text: "±0.00s",
+      className: "hud-pacing-value delta-even",
+      deltaMs,
+    };
+  }
+}
+
 if (typeof window !== "undefined") {
   window.updateCareerAnalytics = updateCareerAnalytics;
+  window.formatSplitDelta = formatSplitDelta;
 }
 if (typeof module !== "undefined" && module.exports) {
   module.exports.updateCareerAnalytics = updateCareerAnalytics;
+  module.exports.formatSplitDelta = formatSplitDelta;
 }
 
 if (typeof document !== "undefined") {
@@ -111,634 +139,701 @@ if (typeof document !== "undefined") {
       return;
     }
 
-  const config = window.BATTLE_CONFIG || {
-    major: "CRAMMER",
-    realm: "OVERWORLD",
-  };
-  const sfx =
-    window.settingsManager && window.settingsManager.sfx
-      ? window.settingsManager.sfx
-      : new SfxSynth();
-  if (window.settingsManager) {
-    window.settingsManager.init(sfx);
-  }
-  const assetResolver = new AssetResolver(
-    typeof ASSET_MANIFEST !== "undefined" ? ASSET_MANIFEST : {},
-  );
-  const mathEngine = new MathEngine();
-
-  let activeMutators = [];
-  try {
-    const rawMut = sessionStorage.getItem("mathinik_active_mutators");
-    if (rawMut) {
-      activeMutators = JSON.parse(rawMut);
-      if (!Array.isArray(activeMutators)) activeMutators = [];
+    const config = window.BATTLE_CONFIG || {
+      major: "CRAMMER",
+      realm: "OVERWORLD",
+    };
+    const sfx =
+      window.settingsManager && window.settingsManager.sfx
+        ? window.settingsManager.sfx
+        : new SfxSynth();
+    if (window.settingsManager) {
+      window.settingsManager.init(sfx);
     }
-  } catch (e) {}
+    const assetResolver = new AssetResolver(
+      typeof ASSET_MANIFEST !== "undefined" ? ASSET_MANIFEST : {},
+    );
+    const mathEngine = new MathEngine();
 
-  const activeDifficulty = (
-    config.difficulty ||
-    sessionStorage.getItem("mathinik_difficulty") ||
-    "medium"
-  ).toLowerCase();
-  const dynamicMathScaling = Boolean(
-    window.settingsManager
-      ? window.settingsManager.dynamicMathScaling
-      : typeof localStorage !== "undefined" &&
-          localStorage.getItem("mathinik_dynamic_scaling") === "true",
-  );
+    let activeMutators = [];
+    try {
+      const rawMut = sessionStorage.getItem("mathinik_active_mutators");
+      if (rawMut) {
+        activeMutators = JSON.parse(rawMut);
+        if (!Array.isArray(activeMutators)) activeMutators = [];
+      }
+    } catch (e) {}
 
-  const combatEngine = new CombatEngine({
-    mathEngine: mathEngine,
-    sfx: sfx,
-    major: config.major,
-    realm: config.realm,
-    tier: activeDifficulty.toUpperCase(),
-    difficulty: activeDifficulty,
-    mutators: activeMutators,
-    dynamicMathScaling: dynamicMathScaling,
-    isSync: false,
-    animationPacing: window.settingsManager
-      ? window.settingsManager.animPacing
-      : "normal",
-    onStateChange: handleEngineStateChange,
-    onCombatLog: addCombatLogEntry,
-    onDamageText: spawnDamageNumber,
-    onDraftPrompt: handleDraftPrompt,
-    onDefeat: handleDefeatEvent,
-    onPlayerAttackCast: handlePlayerAttackCast,
-    onPlayerBlunder: handlePlayerBlunder,
-    onEnemySpellCast: handleEnemySpellCast,
-    onEnemyEquationRevealed: handleEnemyEquationRevealed,
-    onEnemyReaction: handleEnemyReaction,
-    onEnemyDefeatAnimation: handleEnemyDefeatAnimation,
-    onPlayerDefeatAnimation: handlePlayerDefeatAnimation,
-    onProblemReady: handleProblemReady,
-    onRoundTransition: handleRoundTransition,
-    onRelicAcquired: handleRelicAcquired,
-    onGraduatePrompt: handleGraduatePrompt,
-    onAutoSolve: handleAutoSolveEvent,
-    onStatusTick: handleStatusTick,
-    onBossEncounter: handleBossEncounter,
-    onShieldBreak: handleShieldBreak,
-    onStaggerBreak: handleStaggerBreak,
-    onComposureRefill: handleComposureRefill,
-    onComposureLock: handleComposureLock,
-    onStanceChange: handleStanceChange,
-    onBlunderPressurePulse: triggerBlunderPressurePulse,
-    onActionAdvance: handleActionAdvanceAnimation,
-    onSetActivated: triggerSetBannerToast,
-  });
+    const activeDifficulty = (
+      config.difficulty ||
+      sessionStorage.getItem("mathinik_difficulty") ||
+      "medium"
+    ).toLowerCase();
+    const dynamicMathScaling = Boolean(
+      window.settingsManager
+        ? window.settingsManager.dynamicMathScaling
+        : typeof localStorage !== "undefined" &&
+            localStorage.getItem("mathinik_dynamic_scaling") === "true",
+    );
 
-  combatEngine.onBlunderPressurePulse = triggerBlunderPressurePulse;
-  combatEngine.onActionAdvance = handleActionAdvanceAnimation;
-  combatEngine.onSetActivated = triggerSetBannerToast;
+    const activeRealm = config.realm || "OVERWORLD";
+    const pbKey = "mathinik_pb_splits_" + activeRealm + "_" + activeDifficulty;
+    let cachedPbSplits = null;
+    try {
+      const rawPb = localStorage.getItem(pbKey);
+      if (rawPb) {
+        const parsed = JSON.parse(rawPb);
+        if (Array.isArray(parsed) && parsed.length === 30) {
+          cachedPbSplits = parsed;
+        }
+      }
+    } catch (e) {}
 
-  const dom = {
-    container: document.getElementById("battleContainer"),
-    roundBadge:
-      document.getElementById("roundBadge") ||
-      document.getElementById("floorBadge"),
-    floorBadge:
-      document.getElementById("roundBadge") ||
-      document.getElementById("floorBadge"),
-    realmBadge: document.getElementById("realmBadge"),
-    tierBadge: document.getElementById("tierBadge"),
-    spikeBadge: document.getElementById("spikeBadge"),
-    btnPauseGame: document.getElementById("btnPauseGame"),
-    pauseBtnIcon: document.getElementById("pauseBtnIcon"),
-    pauseBtnText: document.getElementById("pauseBtnText"),
-    pauseModal: document.getElementById("pauseModal"),
-    btnPauseResume: document.getElementById("btnPauseResume"),
-    btnPauseForfeit: document.getElementById("btnPauseForfeit"),
-    tabBtnIntel: document.getElementById("tabBtnIntel"),
-    tabBtnSettings: document.getElementById("tabBtnSettings"),
-    pauseTabIntel: document.getElementById("pauseTabIntel"),
-    pauseTabSettings: document.getElementById("pauseTabSettings"),
-    pausePlayerName: document.getElementById("pausePlayerName"),
-    pausePlayerMajorBadge: document.getElementById("pausePlayerMajorBadge"),
-    pausePlayerAbilitiesList: document.getElementById(
-      "pausePlayerAbilitiesList",
-    ),
-    pausePlayerPerksList: document.getElementById("pausePlayerPerksList"),
-    pausePerkSetsList: document.getElementById("pausePerkSetsList"),
-    pauseActiveSetsCount: document.getElementById("pauseActiveSetsCount"),
-    pauseMaxSetsCap: document.getElementById("pauseMaxSetsCap"),
-    btnResetSetAuto: document.getElementById("btnResetSetAuto"),
-    pauseEnemyTierBadge: document.getElementById("pauseEnemyTierBadge"),
-    pauseEnemyName: document.getElementById("pauseEnemyName"),
-    pauseActiveIntentBox: document.getElementById("pauseActiveIntentBox"),
-    pauseIntentPill: document.getElementById("pauseIntentPill"),
-    pauseIntentName: document.getElementById("pauseIntentName"),
-    pauseIntentDesc: document.getElementById("pauseIntentDesc"),
-    pauseEnemyAbilitiesList: document.getElementById("pauseEnemyAbilitiesList"),
-    pauseBlunderFooter: document.getElementById("pauseBlunderFooter"),
-    pauseBlunderText: document.getElementById("pauseBlunderText"),
-    countdownOverlay: document.getElementById("countdownOverlay"),
-    countdownNumber: document.getElementById("countdownNumber"),
-    perkSetsBar: document.getElementById("perkSetsBar"),
-    noSetsText: document.getElementById("noSetsText"),
-    activeSetsList: document.getElementById("activeSetsList"),
-    hallwayDuelStage: document.getElementById("hallwayDuelStage"),
-    playerFighterPod: document.getElementById("playerFighterPod"),
-    playerBubble: document.getElementById("playerBubble"),
-    enemyFighterPod: document.getElementById("enemyFighterPod"),
-    enemyBubble: document.getElementById("enemyBubble"),
-    spellLane: document.getElementById("spellLane"),
-    avTrack: document.getElementById("avTrack"),
-    playerCard: document.getElementById("playerCard"),
-    playerAvatarSlot: document.getElementById("playerAvatarSlot"),
-    playerName: document.getElementById("playerName"),
-    playerMajorBadge: document.getElementById("playerMajorBadge"),
-    playerHpBar: document.getElementById("playerHpBar"),
-    playerHpGhostBar: document.getElementById("playerHpGhostBar"),
-    playerShieldBar: document.getElementById("playerShieldBar"),
-    playerHpText: document.getElementById("playerHpText"),
-    playerAtk: document.getElementById("playerAtk"),
-    playerSpd: document.getElementById("playerSpd"),
-    playerDrain: document.getElementById("playerDrain"),
-    pausePlayerStatsGrid: document.getElementById("pausePlayerStatsGrid"),
-    pauseEnemyStatsGrid: document.getElementById("pauseEnemyStatsGrid"),
-    agiPipsContainer: document.getElementById("agiPipsContainer"),
-    comboBadge: document.getElementById("comboBadge"),
-    playerStatusTray:
-      document.getElementById("playerStatusTray") ||
-      document.getElementById("playerStatusList"),
-    playerStatusList:
-      document.getElementById("playerStatusTray") ||
-      document.getElementById("playerStatusList"),
-    enemyCard: document.getElementById("enemyCard"),
-    enemyAvatarSlot: document.getElementById("enemyAvatarSlot"),
-    enemyName: document.getElementById("enemyName"),
-    enemyIntentTag: document.getElementById("enemyIntentTag"),
-    enemyHpBar: document.getElementById("enemyHpBar"),
-    enemyHpGhostBar: document.getElementById("enemyHpGhostBar"),
-    enemyShieldBar: document.getElementById("enemyShieldBar"),
-    enemyHpText: document.getElementById("enemyHpText"),
-    enemyAtk: document.getElementById("enemyAtk"),
-    enemyDef: document.getElementById("enemyDef"),
-    enemyRes: document.getElementById("enemyRes"),
-    enemySpd: document.getElementById("enemySpd"),
-    enemyBlunder: document.getElementById("enemyBlunder"),
-    enemyBossStatusRow: document.getElementById("enemyBossStatusRow"),
-    enemyCardComposureOuter: document.getElementById("enemyCardComposureOuter"),
-    enemyCardComposureTrack: document.getElementById("enemyCardComposureTrack"),
-    enemyCardComposureFill: document.getElementById("enemyCardComposureFill"),
-    enemyStatusTray:
-      document.getElementById("enemyStatusTray") ||
-      document.getElementById("enemyStatusList"),
-    enemyStatusList:
-      document.getElementById("enemyStatusTray") ||
-      document.getElementById("enemyStatusList"),
-    critShockwaveRing: document.getElementById("critShockwaveRing"),
-    stageImpactFlash: document.getElementById("stageImpactFlash"),
-    spikeImpactFlash: document.getElementById("spikeImpactFlash"),
-    bossEncounterOverlay: document.getElementById("bossEncounterOverlay"),
-    encounterStampBadge: document.getElementById("encounterStampBadge"),
-    encounterBossName: document.getElementById("encounterBossName"),
-    encounterBossMoniker: document.getElementById("encounterBossMoniker"),
-    bossGrandBar: document.getElementById("bossGrandBar"),
-    bossGrandName: document.getElementById("bossGrandName"),
-    bossGrandMoniker: document.getElementById("bossGrandMoniker"),
-    bossGrandHpFill: document.getElementById("bossGrandHpFill"),
-    bossGrandHpGhost: document.getElementById("bossGrandHpGhost"),
-    bossGrandShieldOverlay: document.getElementById("bossGrandShieldOverlay"),
-    bossGrandHpText: document.getElementById("bossGrandHpText"),
-    bossGrandShieldPill: document.getElementById("bossGrandShieldPill"),
-    bossComposureTrack: document.getElementById("bossComposureTrack"),
-    bossComposureFill: document.getElementById("bossComposureFill"),
-    bossComposureUnderlay: document.getElementById("bossComposureUnderlay"),
-    bossComposureBadge: document.getElementById("bossComposureBadge"),
-    bossComposureState: document.getElementById("bossComposureState"),
-    combatEquationBox: document.getElementById("combatEquationBox"),
-    stageTelegraphBanner: document.getElementById("stageTelegraphBanner"),
-    screenVignette:
-      document.querySelector(".screen-vignette") ||
-      document.getElementById("screenVignette"),
-    spellStage: document.getElementById("spellStage"),
-    turnTimerBar: document.getElementById("turnTimerBar"),
-    problemPromptBox: document.getElementById("problemPromptBox"),
-    problemDisplay: document.getElementById("problemDisplay"),
-    equationEquals: document.getElementById("equationEquals"),
-    problemHint: document.getElementById("problemHint"),
-    playerRelicsShelf: document.getElementById("playerRelicsShelf"),
-    pausePlayerRelicsList: document.getElementById("pausePlayerRelicsList"),
-    relicAwardModal: document.getElementById("relicAwardModal"),
-    relicAwardTitle: document.getElementById("relicAwardTitle"),
-    relicAwardIconBox: document.getElementById("relicAwardIconBox"),
-    relicAwardDesc: document.getElementById("relicAwardDesc"),
-    relicAwardLore: document.getElementById("relicAwardLore"),
-    btnClaimRelic: document.getElementById("btnClaimRelic"),
-    graduateModal: document.getElementById("graduateModal"),
-    btnGraduateHonors: document.getElementById("btnGraduateHonors"),
-    btnGraduateStudies: document.getElementById("btnGraduateStudies"),
-    answerForm: document.getElementById("answerForm"),
-    answerInput: document.getElementById("answerInput"),
-    btnSubmit: document.getElementById("btnSubmit"),
-    virtualKeypad: document.getElementById("virtualKeypad"),
-    btnToggleScratchpad: document.getElementById("btnToggleScratchpad"),
-    btnVerbReroll: document.getElementById("btnVerbReroll"),
-    rerollCount: document.getElementById("rerollCount"),
-    btnVerbSkip: document.getElementById("btnVerbSkip"),
-    skipCount: document.getElementById("skipCount"),
-    combatLogContainer: document.getElementById("combatLogContainer"),
-    draftModal: document.getElementById("draftModal"),
-    draftModalTitle: document.getElementById("draftModalTitle"),
-    draftModalSubtitle: document.getElementById("draftModalSubtitle"),
-    draftChoicesGrid: document.getElementById("draftChoicesGrid"),
-    btnDraftShuffle: document.getElementById("btnDraftShuffle"),
-    draftShuffleCount: document.getElementById("draftShuffleCount"),
-    btnDraftConfirm: document.getElementById("btnDraftConfirm"),
-    draftBasketCount: document.getElementById("draftBasketCount"),
-    draftBasketQuota: document.getElementById("draftBasketQuota"),
-    defeatModal: document.getElementById("defeatModal"),
-    defeatRoundReached:
-      document.getElementById("defeatRoundReached") ||
-      document.getElementById("defeatFloorReached"),
-    defeatFloorReached:
-      document.getElementById("defeatRoundReached") ||
-      document.getElementById("defeatFloorReached"),
-    defeatMaxCombo: document.getElementById("defeatMaxCombo"),
-    defeatFastSolves: document.getElementById("defeatFastSolves"),
-    defeatModalTitle: document.getElementById("defeatModalTitle"),
-    defeatModalSubtitle: document.getElementById("defeatModalSubtitle"),
-    defeatAccuracyRate: document.getElementById("defeatAccuracyRate"),
-    defeatTotalSolvesCount: document.getElementById("defeatTotalSolvesCount"),
-    defeatPerksContainer: document.getElementById("defeatPerksContainer"),
-    combatStatsOverview: document.getElementById("combatStatsOverview"),
-    overviewPlayerGrid: document.getElementById("overviewPlayerGrid"),
-    overviewEnemyGrid: document.getElementById("overviewEnemyGrid"),
-    overviewPlayerName: document.getElementById("overviewPlayerName"),
-    overviewEnemyName: document.getElementById("overviewEnemyName"),
-    overviewEnemyBadge: document.getElementById("overviewEnemyBadge"),
-    btnRestartRun: document.getElementById("btnRestartRun"),
-    btnDefeatViewTranscript: document.getElementById("btnDefeatViewTranscript"),
-    btnGraduateViewTranscript: document.getElementById("btnGraduateViewTranscript"),
-    modalAcademicTranscript: document.getElementById("modalAcademicTranscript"),
-    transcriptOverallMedian: document.getElementById("transcriptOverallMedian"),
-    transcriptOverallAccuracy: document.getElementById("transcriptOverallAccuracy"),
-    transcriptExamStatus: document.getElementById("transcriptExamStatus"),
-    transcriptOperationsGrid: document.getElementById("transcriptOperationsGrid"),
-    btnTranscriptBack: document.getElementById("btnTranscriptBack"),
-    btnTranscriptRestart: document.getElementById("btnTranscriptRestart"),
-    scratchpadModal: document.getElementById("scratchpadModal"),
-    scratchpadCanvas: document.getElementById("scratchpadCanvas"),
-    btnCloseScratchpad: document.getElementById("btnCloseScratchpad"),
-    btnScratchDraw: document.getElementById("btnScratchDraw"),
-    btnScratchErase: document.getElementById("btnScratchErase"),
-    btnScratchClear: document.getElementById("btnScratchClear"),
-    enemyIntelTooltip: document.getElementById("enemyIntelTooltip"),
-    intelEnemyName: document.getElementById("intelEnemyName"),
-    intelEnemyMeta: document.getElementById("intelEnemyMeta"),
-    intelEnemyTierBadge: document.getElementById("intelEnemyTierBadge"),
-    intelIntentPill: document.getElementById("intelIntentPill"),
-    intelIntentName: document.getElementById("intelIntentName"),
-    intelIntentDesc: document.getElementById("intelIntentDesc"),
-    intelAbilitiesList: document.getElementById("intelAbilitiesList"),
-    intelBlunderText: document.getElementById("intelBlunderText"),
-    playerIntelTooltip: document.getElementById("playerIntelTooltip"),
-    intelPlayerName: document.getElementById("intelPlayerName"),
-    intelPlayerMeta: document.getElementById("intelPlayerMeta"),
-    intelPlayerBadge: document.getElementById("intelPlayerBadge"),
-    intelPlayerAbilitiesList: document.getElementById(
-      "intelPlayerAbilitiesList",
-    ),
-    intelPlayerPerksList: document.getElementById("intelPlayerPerksList"),
-  };
+    const combatEngine = new CombatEngine({
+      mathEngine: mathEngine,
+      sfx: sfx,
+      major: config.major,
+      realm: config.realm,
+      tier: activeDifficulty.toUpperCase(),
+      difficulty: activeDifficulty,
+      mutators: activeMutators,
+      dynamicMathScaling: dynamicMathScaling,
+      isSync: false,
+      animationPacing: window.settingsManager
+        ? window.settingsManager.animPacing
+        : "normal",
+      onStateChange: handleEngineStateChange,
+      onCombatLog: addCombatLogEntry,
+      onDamageText: spawnDamageNumber,
+      onDraftPrompt: handleDraftPrompt,
+      onDefeat: handleDefeatEvent,
+      onPlayerAttackCast: handlePlayerAttackCast,
+      onPlayerBlunder: handlePlayerBlunder,
+      onEnemySpellCast: handleEnemySpellCast,
+      onEnemyEquationRevealed: handleEnemyEquationRevealed,
+      onEnemyReaction: handleEnemyReaction,
+      onEnemyDefeatAnimation: handleEnemyDefeatAnimation,
+      onPlayerDefeatAnimation: handlePlayerDefeatAnimation,
+      onProblemReady: handleProblemReady,
+      onRoundTransition: handleRoundTransition,
+      onRelicAcquired: handleRelicAcquired,
+      onGraduatePrompt: handleGraduatePrompt,
+      onAutoSolve: handleAutoSolveEvent,
+      onStatusTick: handleStatusTick,
+      onBossEncounter: handleBossEncounter,
+      onShieldBreak: handleShieldBreak,
+      onStaggerBreak: handleStaggerBreak,
+      onComposureRefill: handleComposureRefill,
+      onComposureLock: handleComposureLock,
+      onStanceChange: handleStanceChange,
+      onBlunderPressurePulse: triggerBlunderPressurePulse,
+      onActionAdvance: handleActionAdvanceAnimation,
+      onSetActivated: triggerSetBannerToast,
+    });
 
-  if (dom.equationEquals) {
-    dom.equationEquals.style.display = "none";
-  }
-  if (dom.tierBadge) {
-    dom.tierBadge.textContent = activeDifficulty.toUpperCase();
-  }
+    combatEngine.onBlunderPressurePulse = triggerBlunderPressurePulse;
+    combatEngine.onActionAdvance = handleActionAdvanceAnimation;
+    combatEngine.onSetActivated = triggerSetBannerToast;
 
-  combatEngine.getCurrentInput = () =>
-    dom.answerInput ? dom.answerInput.value.trim() : "";
+    const dom = {
+      container: document.getElementById("battleContainer"),
+      roundBadge:
+        document.getElementById("roundBadge") ||
+        document.getElementById("floorBadge"),
+      floorBadge:
+        document.getElementById("roundBadge") ||
+        document.getElementById("floorBadge"),
+      realmBadge: document.getElementById("realmBadge"),
+      tierBadge: document.getElementById("tierBadge"),
+      spikeBadge: document.getElementById("spikeBadge"),
+      hudPacingContainer: document.getElementById("hudPacingContainer"),
+      hudPacingDelta: document.getElementById("hudPacingDelta"),
+      btnPauseGame: document.getElementById("btnPauseGame"),
+      pauseBtnIcon: document.getElementById("pauseBtnIcon"),
+      pauseBtnText: document.getElementById("pauseBtnText"),
+      pauseModal: document.getElementById("pauseModal"),
+      btnPauseResume: document.getElementById("btnPauseResume"),
+      btnPauseForfeit: document.getElementById("btnPauseForfeit"),
+      tabBtnIntel: document.getElementById("tabBtnIntel"),
+      tabBtnSettings: document.getElementById("tabBtnSettings"),
+      pauseTabIntel: document.getElementById("pauseTabIntel"),
+      pauseTabSettings: document.getElementById("pauseTabSettings"),
+      pausePlayerName: document.getElementById("pausePlayerName"),
+      pausePlayerMajorBadge: document.getElementById("pausePlayerMajorBadge"),
+      pausePlayerAbilitiesList: document.getElementById(
+        "pausePlayerAbilitiesList",
+      ),
+      pausePlayerPerksList: document.getElementById("pausePlayerPerksList"),
+      pausePerkSetsList: document.getElementById("pausePerkSetsList"),
+      pauseActiveSetsCount: document.getElementById("pauseActiveSetsCount"),
+      pauseMaxSetsCap: document.getElementById("pauseMaxSetsCap"),
+      btnResetSetAuto: document.getElementById("btnResetSetAuto"),
+      pauseEnemyTierBadge: document.getElementById("pauseEnemyTierBadge"),
+      pauseEnemyName: document.getElementById("pauseEnemyName"),
+      pauseActiveIntentBox: document.getElementById("pauseActiveIntentBox"),
+      pauseIntentPill: document.getElementById("pauseIntentPill"),
+      pauseIntentName: document.getElementById("pauseIntentName"),
+      pauseIntentDesc: document.getElementById("pauseIntentDesc"),
+      pauseEnemyAbilitiesList: document.getElementById(
+        "pauseEnemyAbilitiesList",
+      ),
+      pauseBlunderFooter: document.getElementById("pauseBlunderFooter"),
+      pauseBlunderText: document.getElementById("pauseBlunderText"),
+      countdownOverlay: document.getElementById("countdownOverlay"),
+      countdownNumber: document.getElementById("countdownNumber"),
+      perkSetsBar: document.getElementById("perkSetsBar"),
+      noSetsText: document.getElementById("noSetsText"),
+      activeSetsList: document.getElementById("activeSetsList"),
+      hallwayDuelStage: document.getElementById("hallwayDuelStage"),
+      playerFighterPod: document.getElementById("playerFighterPod"),
+      playerBubble: document.getElementById("playerBubble"),
+      enemyFighterPod: document.getElementById("enemyFighterPod"),
+      enemyBubble: document.getElementById("enemyBubble"),
+      spellLane: document.getElementById("spellLane"),
+      avTrack: document.getElementById("avTrack"),
+      playerCard: document.getElementById("playerCard"),
+      playerAvatarSlot: document.getElementById("playerAvatarSlot"),
+      playerName: document.getElementById("playerName"),
+      playerMajorBadge: document.getElementById("playerMajorBadge"),
+      playerHpBar: document.getElementById("playerHpBar"),
+      playerHpGhostBar: document.getElementById("playerHpGhostBar"),
+      playerShieldBar: document.getElementById("playerShieldBar"),
+      playerHpText: document.getElementById("playerHpText"),
+      playerAtk: document.getElementById("playerAtk"),
+      playerSpd: document.getElementById("playerSpd"),
+      playerDrain: document.getElementById("playerDrain"),
+      pausePlayerStatsGrid: document.getElementById("pausePlayerStatsGrid"),
+      pauseEnemyStatsGrid: document.getElementById("pauseEnemyStatsGrid"),
+      agiPipsContainer: document.getElementById("agiPipsContainer"),
+      comboBadge: document.getElementById("comboBadge"),
+      playerStatusTray:
+        document.getElementById("playerStatusTray") ||
+        document.getElementById("playerStatusList"),
+      playerStatusList:
+        document.getElementById("playerStatusTray") ||
+        document.getElementById("playerStatusList"),
+      enemyCard: document.getElementById("enemyCard"),
+      enemyAvatarSlot: document.getElementById("enemyAvatarSlot"),
+      enemyName: document.getElementById("enemyName"),
+      enemyIntentTag: document.getElementById("enemyIntentTag"),
+      enemyHpBar: document.getElementById("enemyHpBar"),
+      enemyHpGhostBar: document.getElementById("enemyHpGhostBar"),
+      enemyShieldBar: document.getElementById("enemyShieldBar"),
+      enemyHpText: document.getElementById("enemyHpText"),
+      enemyAtk: document.getElementById("enemyAtk"),
+      enemyDef: document.getElementById("enemyDef"),
+      enemyRes: document.getElementById("enemyRes"),
+      enemySpd: document.getElementById("enemySpd"),
+      enemyBlunder: document.getElementById("enemyBlunder"),
+      enemyBossStatusRow: document.getElementById("enemyBossStatusRow"),
+      enemyCardComposureOuter: document.getElementById(
+        "enemyCardComposureOuter",
+      ),
+      enemyCardComposureTrack: document.getElementById(
+        "enemyCardComposureTrack",
+      ),
+      enemyCardComposureFill: document.getElementById("enemyCardComposureFill"),
+      enemyStatusTray:
+        document.getElementById("enemyStatusTray") ||
+        document.getElementById("enemyStatusList"),
+      enemyStatusList:
+        document.getElementById("enemyStatusTray") ||
+        document.getElementById("enemyStatusList"),
+      critShockwaveRing: document.getElementById("critShockwaveRing"),
+      stageImpactFlash: document.getElementById("stageImpactFlash"),
+      spikeImpactFlash: document.getElementById("spikeImpactFlash"),
+      bossEncounterOverlay: document.getElementById("bossEncounterOverlay"),
+      encounterStampBadge: document.getElementById("encounterStampBadge"),
+      encounterBossName: document.getElementById("encounterBossName"),
+      encounterBossMoniker: document.getElementById("encounterBossMoniker"),
+      bossGrandBar: document.getElementById("bossGrandBar"),
+      bossGrandName: document.getElementById("bossGrandName"),
+      bossGrandMoniker: document.getElementById("bossGrandMoniker"),
+      bossGrandHpFill: document.getElementById("bossGrandHpFill"),
+      bossGrandHpGhost: document.getElementById("bossGrandHpGhost"),
+      bossGrandShieldOverlay: document.getElementById("bossGrandShieldOverlay"),
+      bossGrandHpText: document.getElementById("bossGrandHpText"),
+      bossGrandShieldPill: document.getElementById("bossGrandShieldPill"),
+      bossComposureTrack: document.getElementById("bossComposureTrack"),
+      bossComposureFill: document.getElementById("bossComposureFill"),
+      bossComposureUnderlay: document.getElementById("bossComposureUnderlay"),
+      bossComposureBadge: document.getElementById("bossComposureBadge"),
+      bossComposureState: document.getElementById("bossComposureState"),
+      combatEquationBox: document.getElementById("combatEquationBox"),
+      stageTelegraphBanner: document.getElementById("stageTelegraphBanner"),
+      screenVignette:
+        document.querySelector(".screen-vignette") ||
+        document.getElementById("screenVignette"),
+      spellStage: document.getElementById("spellStage"),
+      turnTimerBar: document.getElementById("turnTimerBar"),
+      problemPromptBox: document.getElementById("problemPromptBox"),
+      problemDisplay: document.getElementById("problemDisplay"),
+      equationEquals: document.getElementById("equationEquals"),
+      problemHint: document.getElementById("problemHint"),
+      playerRelicsShelf: document.getElementById("playerRelicsShelf"),
+      pausePlayerRelicsList: document.getElementById("pausePlayerRelicsList"),
+      relicAwardModal: document.getElementById("relicAwardModal"),
+      relicAwardTitle: document.getElementById("relicAwardTitle"),
+      relicAwardIconBox: document.getElementById("relicAwardIconBox"),
+      relicAwardDesc: document.getElementById("relicAwardDesc"),
+      relicAwardLore: document.getElementById("relicAwardLore"),
+      btnClaimRelic: document.getElementById("btnClaimRelic"),
+      graduateModal: document.getElementById("graduateModal"),
+      btnGraduateHonors: document.getElementById("btnGraduateHonors"),
+      btnGraduateStudies: document.getElementById("btnGraduateStudies"),
+      answerForm: document.getElementById("answerForm"),
+      answerInput: document.getElementById("answerInput"),
+      btnSubmit: document.getElementById("btnSubmit"),
+      virtualKeypad: document.getElementById("virtualKeypad"),
+      btnToggleScratchpad: document.getElementById("btnToggleScratchpad"),
+      btnVerbReroll: document.getElementById("btnVerbReroll"),
+      rerollCount: document.getElementById("rerollCount"),
+      btnVerbSkip: document.getElementById("btnVerbSkip"),
+      skipCount: document.getElementById("skipCount"),
+      combatLogContainer: document.getElementById("combatLogContainer"),
+      draftModal: document.getElementById("draftModal"),
+      draftModalTitle: document.getElementById("draftModalTitle"),
+      draftModalSubtitle: document.getElementById("draftModalSubtitle"),
+      draftChoicesGrid: document.getElementById("draftChoicesGrid"),
+      btnDraftShuffle: document.getElementById("btnDraftShuffle"),
+      draftShuffleCount: document.getElementById("draftShuffleCount"),
+      btnDraftConfirm: document.getElementById("btnDraftConfirm"),
+      draftBasketCount: document.getElementById("draftBasketCount"),
+      draftBasketQuota: document.getElementById("draftBasketQuota"),
+      defeatModal: document.getElementById("defeatModal"),
+      defeatRoundReached:
+        document.getElementById("defeatRoundReached") ||
+        document.getElementById("defeatFloorReached"),
+      defeatFloorReached:
+        document.getElementById("defeatRoundReached") ||
+        document.getElementById("defeatFloorReached"),
+      defeatMaxCombo: document.getElementById("defeatMaxCombo"),
+      defeatFastSolves: document.getElementById("defeatFastSolves"),
+      defeatModalTitle: document.getElementById("defeatModalTitle"),
+      defeatModalSubtitle: document.getElementById("defeatModalSubtitle"),
+      defeatAccuracyRate: document.getElementById("defeatAccuracyRate"),
+      defeatTotalSolvesCount: document.getElementById("defeatTotalSolvesCount"),
+      defeatPerksContainer: document.getElementById("defeatPerksContainer"),
+      combatStatsOverview: document.getElementById("combatStatsOverview"),
+      overviewPlayerGrid: document.getElementById("overviewPlayerGrid"),
+      overviewEnemyGrid: document.getElementById("overviewEnemyGrid"),
+      overviewPlayerName: document.getElementById("overviewPlayerName"),
+      overviewEnemyName: document.getElementById("overviewEnemyName"),
+      overviewEnemyBadge: document.getElementById("overviewEnemyBadge"),
+      btnRestartRun: document.getElementById("btnRestartRun"),
+      btnDefeatViewTranscript: document.getElementById(
+        "btnDefeatViewTranscript",
+      ),
+      btnGraduateViewTranscript: document.getElementById(
+        "btnGraduateViewTranscript",
+      ),
+      modalAcademicTranscript: document.getElementById(
+        "modalAcademicTranscript",
+      ),
+      transcriptOverallMedian: document.getElementById(
+        "transcriptOverallMedian",
+      ),
+      transcriptOverallAccuracy: document.getElementById(
+        "transcriptOverallAccuracy",
+      ),
+      transcriptExamStatus: document.getElementById("transcriptExamStatus"),
+      transcriptOperationsGrid: document.getElementById(
+        "transcriptOperationsGrid",
+      ),
+      btnTranscriptBack: document.getElementById("btnTranscriptBack"),
+      btnTranscriptRestart: document.getElementById("btnTranscriptRestart"),
+      scratchpadModal: document.getElementById("scratchpadModal"),
+      scratchpadCanvas: document.getElementById("scratchpadCanvas"),
+      btnCloseScratchpad: document.getElementById("btnCloseScratchpad"),
+      btnScratchDraw: document.getElementById("btnScratchDraw"),
+      btnScratchErase: document.getElementById("btnScratchErase"),
+      btnScratchClear: document.getElementById("btnScratchClear"),
+      enemyIntelTooltip: document.getElementById("enemyIntelTooltip"),
+      intelEnemyName: document.getElementById("intelEnemyName"),
+      intelEnemyMeta: document.getElementById("intelEnemyMeta"),
+      intelEnemyTierBadge: document.getElementById("intelEnemyTierBadge"),
+      intelIntentPill: document.getElementById("intelIntentPill"),
+      intelIntentName: document.getElementById("intelIntentName"),
+      intelIntentDesc: document.getElementById("intelIntentDesc"),
+      intelAbilitiesList: document.getElementById("intelAbilitiesList"),
+      intelBlunderText: document.getElementById("intelBlunderText"),
+      playerIntelTooltip: document.getElementById("playerIntelTooltip"),
+      intelPlayerName: document.getElementById("intelPlayerName"),
+      intelPlayerMeta: document.getElementById("intelPlayerMeta"),
+      intelPlayerBadge: document.getElementById("intelPlayerBadge"),
+      intelPlayerAbilitiesList: document.getElementById(
+        "intelPlayerAbilitiesList",
+      ),
+      intelPlayerPerksList: document.getElementById("intelPlayerPerksList"),
+    };
 
-  let currentDraftCallback = null;
-  let typewriterTimer = null;
-  let isTypewriting = false;
-  let lastEvadeIndex = 0;
-  let lastPlayerAttackStyle = null;
-  let bossEncounterTimer = null;
-  const lastKnownDurations = { player: {}, enemy: {} };
+    if (dom.equationEquals) {
+      dom.equationEquals.style.display = "none";
+    }
+    if (dom.tierBadge) {
+      dom.tierBadge.textContent = activeDifficulty.toUpperCase();
+    }
 
-  combatEngine.initPlayerMajor(config.major);
-  initPlayerAvatar();
-  buildAgiPips();
-  initScratchpad();
-  bindUiEvents();
-  updateTimelineFit();
-  window.addEventListener("resize", () => {
+    combatEngine.getCurrentInput = () =>
+      dom.answerInput ? dom.answerInput.value.trim() : "";
+
+    let currentDraftCallback = null;
+    let typewriterTimer = null;
+    let isTypewriting = false;
+    let lastEvadeIndex = 0;
+    let lastPlayerAttackStyle = null;
+    let bossEncounterTimer = null;
+    const lastKnownDurations = { player: {}, enemy: {} };
+
+    combatEngine.initPlayerMajor(config.major);
+    initPlayerAvatar();
+    buildAgiPips();
+    initScratchpad();
+    bindUiEvents();
     updateTimelineFit();
-  });
+    window.addEventListener("resize", () => {
+      updateTimelineFit();
+    });
 
-  initSingleActiveTooltipManager();
-  combatEngine.startBattle(combatEngine.selectEnemyForRound(1, config.realm));
+    initSingleActiveTooltipManager();
+    combatEngine.startBattle(combatEngine.selectEnemyForRound(1, config.realm));
 
-  function initPlayerAvatar() {
-    let heroKey = "student_crammer";
-    if (config.major === "CS") heroKey = "student_cs";
-    else if (config.major === "ENG") heroKey = "student_eng";
-    else if (config.major === "ACCT") heroKey = "student_acct";
-    else if (config.major === "PHYS") heroKey = "student_phys";
-    else if (config.major === "MED") heroKey = "student_med";
-    else if (config.major === "CIVIL") heroKey = "student_civil";
-    else if (config.major === "ARCH") heroKey = "student_arch";
-    else if (config.major === "PHIL") heroKey = "student_phil";
-    else if (config.major === "CRIM") heroKey = "student_crim";
-    else if (config.major === "KINES") heroKey = "student_kines";
-    else if (config.major === "CHEF") heroKey = "student_chef";
-    else if (config.major === "ARCHAE") heroKey = "student_archae";
-    else if (config.major === "FINE_ARTS") heroKey = "student_finearts";
-    else if (config.major === "DENT") heroKey = "student_dent";
-    else if (config.major === "AGRI") heroKey = "student_agri";
-    else if (config.major === "GEO") heroKey = "student_geo";
-    else if (config.major === "CHEM") heroKey = "student_chem";
-    else if (config.major === "BIOCHEM") heroKey = "student_biochem";
-    else if (config.major === "DATA_SCI") heroKey = "student_datasci";
-    else if (config.major === "ROBOTICS") heroKey = "student_robotics";
-    else if (config.major === "ASTRO") heroKey = "student_astro";
-    else if (config.major === "NEURO") heroKey = "student_neuro";
-    else if (config.major === "MATERIALS") heroKey = "student_materials";
-    else if (config.major === "CYBER") heroKey = "student_cyber";
-    else if (config.major === "FORENSICS") heroKey = "student_forensics";
-    else if (config.major === "QUANT") heroKey = "student_quant";
+    function initPlayerAvatar() {
+      let heroKey = "student_crammer";
+      if (config.major === "CS") heroKey = "student_cs";
+      else if (config.major === "ENG") heroKey = "student_eng";
+      else if (config.major === "ACCT") heroKey = "student_acct";
+      else if (config.major === "PHYS") heroKey = "student_phys";
+      else if (config.major === "MED") heroKey = "student_med";
+      else if (config.major === "CIVIL") heroKey = "student_civil";
+      else if (config.major === "ARCH") heroKey = "student_arch";
+      else if (config.major === "PHIL") heroKey = "student_phil";
+      else if (config.major === "CRIM") heroKey = "student_crim";
+      else if (config.major === "KINES") heroKey = "student_kines";
+      else if (config.major === "CHEF") heroKey = "student_chef";
+      else if (config.major === "ARCHAE") heroKey = "student_archae";
+      else if (config.major === "FINE_ARTS") heroKey = "student_finearts";
+      else if (config.major === "DENT") heroKey = "student_dent";
+      else if (config.major === "AGRI") heroKey = "student_agri";
+      else if (config.major === "GEO") heroKey = "student_geo";
+      else if (config.major === "CHEM") heroKey = "student_chem";
+      else if (config.major === "BIOCHEM") heroKey = "student_biochem";
+      else if (config.major === "DATA_SCI") heroKey = "student_datasci";
+      else if (config.major === "ROBOTICS") heroKey = "student_robotics";
+      else if (config.major === "ASTRO") heroKey = "student_astro";
+      else if (config.major === "NEURO") heroKey = "student_neuro";
+      else if (config.major === "MATERIALS") heroKey = "student_materials";
+      else if (config.major === "CYBER") heroKey = "student_cyber";
+      else if (config.major === "FORENSICS") heroKey = "student_forensics";
+      else if (config.major === "QUANT") heroKey = "student_quant";
 
-    dom.playerAvatarSlot.innerHTML = assetResolver.render("hero", heroKey, 72);
-    if (
-      combatEngine.player &&
-      combatEngine.player.currentWeapon &&
-      typeof GeometryFactory !== "undefined"
-    ) {
-      GeometryFactory.updateCharacterWeapon(
-        dom.playerAvatarSlot,
-        combatEngine.player.currentWeapon,
-      );
-    }
-    dom.playerAvatarSlot.classList.remove("major-melee", "major-ranged");
-    dom.playerAvatarSlot.classList.add(
-      combatEngine.player && combatEngine.player.isMelee
-        ? "major-melee"
-        : "major-ranged",
-    );
-  }
-
-  function buildAgiPips() {
-    dom.agiPipsContainer.innerHTML = "";
-    for (let i = 0; i < 5; i++) {
-      const pip = document.createElement("div");
-      pip.className = "agi-pip";
-      pip.id = `agiPip_${i}`;
-      dom.agiPipsContainer.appendChild(pip);
-    }
-  }
-
-  function updateAgiPips(count) {
-    const safeCount = Math.max(0, Math.min(10, count || 0));
-    for (let i = 0; i < 5; i++) {
-      const pip = document.getElementById(`agiPip_${i}`);
-      if (pip) {
-        if (i < safeCount) {
-          pip.classList.add("filled");
-        } else {
-          pip.classList.remove("filled");
-        }
-        if (safeCount > 5 && i <= safeCount - 6) {
-          pip.classList.add("overdrive");
-        } else {
-          pip.classList.remove("overdrive");
-        }
-      }
-    }
-  }
-
-  function handleEngineStateChange(data) {
-    const activeBadge = dom.roundBadge || dom.floorBadge;
-    if (activeBadge)
-      activeBadge.textContent = `Round ${data.round || data.floor}`;
-    dom.realmBadge.textContent = data.realm;
-    dom.tierBadge.textContent = data.tier;
-
-    if (data.currentProblem && data.currentProblem.isSpike) {
-      dom.spikeBadge.style.display = "inline-flex";
-      dom.problemPromptBox.classList.add("spike-box", "spike-siren");
-      document.body.classList.add("spike-active");
-    } else {
-      dom.spikeBadge.style.display = "none";
-      dom.problemPromptBox.classList.remove("spike-box", "spike-siren");
-      document.body.classList.remove("spike-active");
-    }
-
-    renderAvTimeline(data.avTimeline, data.state);
-
-    const player = data.player;
-    if (player && player.ownedPerks) {
-      updatePerkSetsDisplay(player.ownedPerks);
-    }
-    if (player) {
-      updatePlayerIntelTooltip(player);
-    }
-    const playerHpPct = Math.max(
-      0,
-      Math.min(100, (player.hp / player.maxHp) * 100),
-    );
-    dom.playerHpBar.style.width = `${playerHpPct}%`;
-    if (dom.playerHpGhostBar) {
-      dom.playerHpGhostBar.style.width = `${playerHpPct}%`;
-    }
-    const playerShieldPct = Math.min(100, (player.shield / player.maxHp) * 100);
-    dom.playerShieldBar.style.width = `${playerShieldPct}%`;
-    dom.playerHpText.textContent =
-      player.shield > 0
-        ? `${player.hp} (+${player.shield}) / ${player.maxHp}`
-        : `${player.hp} / ${player.maxHp}`;
-    dom.playerAtk.textContent = player.atk;
-    dom.playerSpd.textContent = player.spd;
-    if (dom.playerDrain) {
-      const drainVal = Math.min(100, Math.round((player.lifesteal || 0) * 100));
-      dom.playerDrain.textContent = `${drainVal}%`;
-    }
-    dom.comboBadge.textContent = `x${player.combo} COMBO`;
-
-    if (player.combo >= 6) {
-      dom.comboBadge.classList.add("super-fire-aura");
-      dom.comboBadge.classList.remove("fire-aura");
-    } else if (player.combo >= 3) {
-      dom.comboBadge.classList.add("fire-aura");
-      dom.comboBadge.classList.remove("super-fire-aura");
-    } else {
-      dom.comboBadge.classList.remove("fire-aura", "super-fire-aura");
-    }
-
-    updateAgiPips(player.agi);
-
-    dom.rerollCount.textContent = player.activeVerbs.rerollCharges || 0;
-    dom.skipCount.textContent = player.activeVerbs.autoSolveCharges || 0;
-
-    const enemy = data.enemy;
-    if (enemy) {
-      dom.enemyName.textContent = enemy.name;
-      const enemyHpPct = Math.max(
-        0,
-        Math.min(100, (enemy.hp / enemy.maxHp) * 100),
-      );
-      dom.enemyHpBar.style.width = `${enemyHpPct}%`;
-      if (dom.enemyHpGhostBar) {
-        dom.enemyHpGhostBar.style.width = `${enemyHpPct}%`;
-      }
-      const enemyShieldPct = Math.min(100, (enemy.shield / enemy.maxHp) * 100);
-      dom.enemyShieldBar.style.width = `${enemyShieldPct}%`;
-      dom.enemyHpText.textContent =
-        enemy.shield > 0
-          ? `${enemy.hp} (+${enemy.shield}) / ${enemy.maxHp}`
-          : `${enemy.hp} / ${enemy.maxHp}`;
-      dom.enemyAtk.textContent = enemy.atk;
-      if (dom.enemyDef) dom.enemyDef.textContent = Math.round(enemy.def || 0);
-      if (dom.enemyRes) dom.enemyRes.textContent = Math.round(enemy.res || 0);
-      dom.enemySpd.textContent = enemy.spd;
-      if (dom.enemyBlunder) {
-        const blunderPct = Math.round(
-          (combatEngine.calculateEnemyBlunderChance
-            ? combatEngine.calculateEnemyBlunderChance()
-            : combatEngine.getEnemyBlunderChance
-              ? combatEngine.getEnemyBlunderChance()
-              : Math.min(
-                  0.5,
-                  (enemy.baseBlunderRate || 0.08) +
-                    (enemy.blunderPressure || 0),
-                )) * 100,
-        );
-        dom.enemyBlunder.textContent = `${blunderPct}%`;
-      }
-
-      dom.enemyAvatarSlot.innerHTML = assetResolver.render(
-        "enemies",
-        enemy.assetKey,
+      dom.playerAvatarSlot.innerHTML = assetResolver.render(
+        "hero",
+        heroKey,
         72,
       );
-      const bossAuras = [
-        "boss-aura-einstein",
-        "boss-aura-turing",
-        "boss-aura-newton",
-        "boss-aura-tesla",
-        "boss-aura-gauss",
-        "boss-aura-lovelace",
-      ];
-      dom.enemyAvatarSlot.classList.remove(...bossAuras);
-      const isBossActive = !!(
-        enemy.isBoss ||
-        enemy.tier === "BOSS" ||
-        enemy.tier === "MINIBOSS" ||
-        enemy.isMiniBoss
+      if (
+        combatEngine.player &&
+        combatEngine.player.currentWeapon &&
+        typeof GeometryFactory !== "undefined"
+      ) {
+        GeometryFactory.updateCharacterWeapon(
+          dom.playerAvatarSlot,
+          combatEngine.player.currentWeapon,
+        );
+      }
+      dom.playerAvatarSlot.classList.remove("major-melee", "major-ranged");
+      dom.playerAvatarSlot.classList.add(
+        combatEngine.player && combatEngine.player.isMelee
+          ? "major-melee"
+          : "major-ranged",
       );
-      document.body.classList.toggle("is-boss-active", isBossActive);
-      if (dom.enemyCard)
-        dom.enemyCard.classList.toggle("is-boss-active", isBossActive);
-      if (dom.hallwayDuelStage)
-        dom.hallwayDuelStage.classList.toggle("is-boss-active", isBossActive);
+    }
 
-      if (isBossActive) {
-        dom.enemyAvatarSlot.classList.add("is-boss");
-        const bossKey = String(enemy.id || enemy.assetKey || "").toLowerCase();
-        if (bossKey.includes("einstein")) {
-          dom.enemyAvatarSlot.classList.add("boss-aura-einstein");
-        } else if (bossKey.includes("turing")) {
-          dom.enemyAvatarSlot.classList.add("boss-aura-turing");
-        } else if (bossKey.includes("newton")) {
-          dom.enemyAvatarSlot.classList.add("boss-aura-newton");
-        } else if (bossKey.includes("tesla")) {
-          dom.enemyAvatarSlot.classList.add("boss-aura-tesla");
-        } else if (bossKey.includes("gauss")) {
-          dom.enemyAvatarSlot.classList.add("boss-aura-gauss");
-        } else if (bossKey.includes("lovelace")) {
-          dom.enemyAvatarSlot.classList.add("boss-aura-lovelace");
+    function buildAgiPips() {
+      dom.agiPipsContainer.innerHTML = "";
+      for (let i = 0; i < 5; i++) {
+        const pip = document.createElement("div");
+        pip.className = "agi-pip";
+        pip.id = `agiPip_${i}`;
+        dom.agiPipsContainer.appendChild(pip);
+      }
+    }
+
+    function updateAgiPips(count) {
+      const safeCount = Math.max(0, Math.min(10, count || 0));
+      for (let i = 0; i < 5; i++) {
+        const pip = document.getElementById(`agiPip_${i}`);
+        if (pip) {
+          if (i < safeCount) {
+            pip.classList.add("filled");
+          } else {
+            pip.classList.remove("filled");
+          }
+          if (safeCount > 5 && i <= safeCount - 6) {
+            pip.classList.add("overdrive");
+          } else {
+            pip.classList.remove("overdrive");
+          }
         }
+      }
+    }
+
+    function handleEngineStateChange(data) {
+      const activeBadge = dom.roundBadge || dom.floorBadge;
+      if (activeBadge)
+        activeBadge.textContent = `Round ${data.round || data.floor}`;
+      dom.realmBadge.textContent = data.realm;
+      dom.tierBadge.textContent = data.tier;
+      updateGhostPacingHud();
+
+      if (data.currentProblem && data.currentProblem.isSpike) {
+        dom.spikeBadge.style.display = "inline-flex";
+        dom.problemPromptBox.classList.add("spike-box", "spike-siren");
+        document.body.classList.add("spike-active");
       } else {
-        dom.enemyAvatarSlot.classList.remove("is-boss");
+        dom.spikeBadge.style.display = "none";
+        dom.problemPromptBox.classList.remove("spike-box", "spike-siren");
+        document.body.classList.remove("spike-active");
       }
 
-      const comp = enemy.composure;
+      renderAvTimeline(data.avTimeline, data.state);
 
-      if (isBossActive && dom.bossGrandBar) {
-        dom.bossGrandBar.classList.remove("hidden");
-        if (dom.bossGrandName)
-          dom.bossGrandName.textContent = enemy.name || "TITAN";
-        if (dom.bossGrandMoniker) {
-          dom.bossGrandMoniker.textContent =
-            enemy.academicMoniker ||
-            enemy.moniker ||
-            (enemy.isBoss ? "Academic Titan" : "Elite Adversary");
-        }
-        if (dom.bossGrandHpFill)
-          dom.bossGrandHpFill.style.width = `${enemyHpPct}%`;
-        if (dom.bossGrandHpGhost)
-          dom.bossGrandHpGhost.style.width = `${enemyHpPct}%`;
-        if (dom.bossGrandShieldOverlay)
-          dom.bossGrandShieldOverlay.style.width = `${enemyShieldPct}%`;
-        if (dom.bossGrandHpText) {
-          dom.bossGrandHpText.textContent =
-            enemy.shield > 0
-              ? `${enemy.hp} (+${enemy.shield}) / ${enemy.maxHp}`
-              : `${enemy.hp} / ${enemy.maxHp}`;
-        }
-        if (dom.bossGrandShieldPill) {
-          if (enemy.shield > 0) {
-            dom.bossGrandShieldPill.classList.remove("hidden");
-            dom.bossGrandShieldPill.textContent = `+${enemy.shield} SHIELD`;
-          } else {
-            dom.bossGrandShieldPill.classList.add("hidden");
-          }
-        }
-
-        const isDesperation = Boolean(
-          enemy.isDesperate ||
-          (enemy.maxHp > 0 && enemy.hp / enemy.maxHp <= 0.3),
+      const player = data.player;
+      if (player && player.ownedPerks) {
+        updatePerkSetsDisplay(player.ownedPerks);
+      }
+      if (player) {
+        updatePlayerIntelTooltip(player);
+      }
+      const playerHpPct = Math.max(
+        0,
+        Math.min(100, (player.hp / player.maxHp) * 100),
+      );
+      dom.playerHpBar.style.width = `${playerHpPct}%`;
+      if (dom.playerHpGhostBar) {
+        dom.playerHpGhostBar.style.width = `${playerHpPct}%`;
+      }
+      const playerShieldPct = Math.min(
+        100,
+        (player.shield / player.maxHp) * 100,
+      );
+      dom.playerShieldBar.style.width = `${playerShieldPct}%`;
+      dom.playerHpText.textContent =
+        player.shield > 0
+          ? `${player.hp} (+${player.shield}) / ${player.maxHp}`
+          : `${player.hp} / ${player.maxHp}`;
+      dom.playerAtk.textContent = player.atk;
+      dom.playerSpd.textContent = player.spd;
+      if (dom.playerDrain) {
+        const drainVal = Math.min(
+          100,
+          Math.round((player.lifesteal || 0) * 100),
         );
-        dom.bossGrandBar.classList.toggle("boss-desperation", isDesperation);
-        if (dom.screenVignette) {
-          dom.screenVignette.classList.toggle(
-            "boss-desperation-vignette",
-            isDesperation,
+        dom.playerDrain.textContent = `${drainVal}%`;
+      }
+      dom.comboBadge.textContent = `x${player.combo} COMBO`;
+
+      if (player.combo >= 6) {
+        dom.comboBadge.classList.add("super-fire-aura");
+        dom.comboBadge.classList.remove("fire-aura");
+      } else if (player.combo >= 3) {
+        dom.comboBadge.classList.add("fire-aura");
+        dom.comboBadge.classList.remove("super-fire-aura");
+      } else {
+        dom.comboBadge.classList.remove("fire-aura", "super-fire-aura");
+      }
+
+      updateAgiPips(player.agi);
+
+      dom.rerollCount.textContent = player.activeVerbs.rerollCharges || 0;
+      dom.skipCount.textContent = player.activeVerbs.autoSolveCharges || 0;
+
+      const enemy = data.enemy;
+      if (enemy) {
+        dom.enemyName.textContent = enemy.name;
+        const enemyHpPct = Math.max(
+          0,
+          Math.min(100, (enemy.hp / enemy.maxHp) * 100),
+        );
+        dom.enemyHpBar.style.width = `${enemyHpPct}%`;
+        if (dom.enemyHpGhostBar) {
+          dom.enemyHpGhostBar.style.width = `${enemyHpPct}%`;
+        }
+        const enemyShieldPct = Math.min(
+          100,
+          (enemy.shield / enemy.maxHp) * 100,
+        );
+        dom.enemyShieldBar.style.width = `${enemyShieldPct}%`;
+        dom.enemyHpText.textContent =
+          enemy.shield > 0
+            ? `${enemy.hp} (+${enemy.shield}) / ${enemy.maxHp}`
+            : `${enemy.hp} / ${enemy.maxHp}`;
+        dom.enemyAtk.textContent = enemy.atk;
+        if (dom.enemyDef) dom.enemyDef.textContent = Math.round(enemy.def || 0);
+        if (dom.enemyRes) dom.enemyRes.textContent = Math.round(enemy.res || 0);
+        dom.enemySpd.textContent = enemy.spd;
+        if (dom.enemyBlunder) {
+          const blunderPct = Math.round(
+            (combatEngine.calculateEnemyBlunderChance
+              ? combatEngine.calculateEnemyBlunderChance()
+              : combatEngine.getEnemyBlunderChance
+                ? combatEngine.getEnemyBlunderChance()
+                : Math.min(
+                    0.5,
+                    (enemy.baseBlunderRate || 0.08) +
+                      (enemy.blunderPressure || 0),
+                  )) * 100,
           );
+          dom.enemyBlunder.textContent = `${blunderPct}%`;
         }
 
-        if (comp) {
-          if (dom.bossComposureState) {
-            if (enemy.isStaggered) {
-              dom.bossComposureState.textContent = "[ STAGGERED ]";
-              dom.bossComposureState.classList.add("staggered");
-            } else {
-              dom.bossComposureState.textContent = "[ COMPOSURE ]";
-              dom.bossComposureState.classList.remove("staggered");
-            }
-          }
-          if (dom.bossComposureBadge) {
-            if (comp.maxStacks > 1) {
-              dom.bossComposureBadge.classList.remove("hidden");
-              dom.bossComposureBadge.textContent = `${comp.currentStackIndex}x`;
-            } else {
-              dom.bossComposureBadge.classList.add("hidden");
-            }
-          }
-          const palette = [
-            "comp-layer-crimson",
-            "comp-layer-gold",
-            "comp-layer-teal",
-            "comp-layer-blue",
-            "comp-layer-violet",
-          ];
-          const curIdx = Math.max(0, comp.currentStackIndex - 1) % 5;
-          const curClass = palette[curIdx];
-          const underIdx = comp.currentStackIndex - 2;
-          const underClass =
-            comp.currentStackIndex > 1
-              ? palette[((underIdx % 5) + 5) % 5]
-              : "comp-layer-empty";
+        dom.enemyAvatarSlot.innerHTML = assetResolver.render(
+          "enemies",
+          enemy.assetKey,
+          72,
+        );
+        const bossAuras = [
+          "boss-aura-einstein",
+          "boss-aura-turing",
+          "boss-aura-newton",
+          "boss-aura-tesla",
+          "boss-aura-gauss",
+          "boss-aura-lovelace",
+        ];
+        dom.enemyAvatarSlot.classList.remove(...bossAuras);
+        const isBossActive = !!(
+          enemy.isBoss ||
+          enemy.tier === "BOSS" ||
+          enemy.tier === "MINIBOSS" ||
+          enemy.isMiniBoss
+        );
+        document.body.classList.toggle("is-boss-active", isBossActive);
+        if (dom.enemyCard)
+          dom.enemyCard.classList.toggle("is-boss-active", isBossActive);
+        if (dom.hallwayDuelStage)
+          dom.hallwayDuelStage.classList.toggle("is-boss-active", isBossActive);
 
-          if (dom.bossComposureFill) {
-            dom.bossComposureFill.className = `boss-composure-fill ${curClass}`;
+        if (isBossActive) {
+          dom.enemyAvatarSlot.classList.add("is-boss");
+          const bossKey = String(
+            enemy.id || enemy.assetKey || "",
+          ).toLowerCase();
+          if (bossKey.includes("einstein")) {
+            dom.enemyAvatarSlot.classList.add("boss-aura-einstein");
+          } else if (bossKey.includes("turing")) {
+            dom.enemyAvatarSlot.classList.add("boss-aura-turing");
+          } else if (bossKey.includes("newton")) {
+            dom.enemyAvatarSlot.classList.add("boss-aura-newton");
+          } else if (bossKey.includes("tesla")) {
+            dom.enemyAvatarSlot.classList.add("boss-aura-tesla");
+          } else if (bossKey.includes("gauss")) {
+            dom.enemyAvatarSlot.classList.add("boss-aura-gauss");
+          } else if (bossKey.includes("lovelace")) {
+            dom.enemyAvatarSlot.classList.add("boss-aura-lovelace");
+          }
+        } else {
+          dom.enemyAvatarSlot.classList.remove("is-boss");
+        }
+
+        const comp = enemy.composure;
+
+        if (isBossActive && dom.bossGrandBar) {
+          dom.bossGrandBar.classList.remove("hidden");
+          if (dom.bossGrandName)
+            dom.bossGrandName.textContent = enemy.name || "TITAN";
+          if (dom.bossGrandMoniker) {
+            dom.bossGrandMoniker.textContent =
+              enemy.academicMoniker ||
+              enemy.moniker ||
+              (enemy.isBoss ? "Academic Titan" : "Elite Adversary");
+          }
+          if (dom.bossGrandHpFill)
+            dom.bossGrandHpFill.style.width = `${enemyHpPct}%`;
+          if (dom.bossGrandHpGhost)
+            dom.bossGrandHpGhost.style.width = `${enemyHpPct}%`;
+          if (dom.bossGrandShieldOverlay)
+            dom.bossGrandShieldOverlay.style.width = `${enemyShieldPct}%`;
+          if (dom.bossGrandHpText) {
+            dom.bossGrandHpText.textContent =
+              enemy.shield > 0
+                ? `${enemy.hp} (+${enemy.shield}) / ${enemy.maxHp}`
+                : `${enemy.hp} / ${enemy.maxHp}`;
+          }
+          if (dom.bossGrandShieldPill) {
+            if (enemy.shield > 0) {
+              dom.bossGrandShieldPill.classList.remove("hidden");
+              dom.bossGrandShieldPill.textContent = `+${enemy.shield} SHIELD`;
+            } else {
+              dom.bossGrandShieldPill.classList.add("hidden");
+            }
+          }
+
+          const isDesperation = Boolean(
+            enemy.isDesperate ||
+            (enemy.maxHp > 0 && enemy.hp / enemy.maxHp <= 0.3),
+          );
+          dom.bossGrandBar.classList.toggle("boss-desperation", isDesperation);
+          if (dom.screenVignette) {
+            dom.screenVignette.classList.toggle(
+              "boss-desperation-vignette",
+              isDesperation,
+            );
+          }
+
+          if (comp) {
+            if (dom.bossComposureState) {
+              if (enemy.isStaggered) {
+                dom.bossComposureState.textContent = "[ STAGGERED ]";
+                dom.bossComposureState.classList.add("staggered");
+              } else {
+                dom.bossComposureState.textContent = "[ COMPOSURE ]";
+                dom.bossComposureState.classList.remove("staggered");
+              }
+            }
+            if (dom.bossComposureBadge) {
+              if (comp.maxStacks > 1) {
+                dom.bossComposureBadge.classList.remove("hidden");
+                dom.bossComposureBadge.textContent = `${comp.currentStackIndex}x`;
+              } else {
+                dom.bossComposureBadge.classList.add("hidden");
+              }
+            }
+            const palette = [
+              "comp-layer-crimson",
+              "comp-layer-gold",
+              "comp-layer-teal",
+              "comp-layer-blue",
+              "comp-layer-violet",
+            ];
+            const curIdx = Math.max(0, comp.currentStackIndex - 1) % 5;
+            const curClass = palette[curIdx];
+            const underIdx = comp.currentStackIndex - 2;
+            const underClass =
+              comp.currentStackIndex > 1
+                ? palette[((underIdx % 5) + 5) % 5]
+                : "comp-layer-empty";
+
+            if (dom.bossComposureFill) {
+              dom.bossComposureFill.className = `boss-composure-fill ${curClass}`;
+              const fillPct = Math.max(
+                0,
+                Math.min(
+                  100,
+                  (comp.currentStackValue / comp.maxStackValue) * 100,
+                ),
+              );
+              dom.bossComposureFill.style.width = `${fillPct}%`;
+            }
+            if (dom.bossComposureUnderlay) {
+              dom.bossComposureUnderlay.className = `boss-composure-underlay ${underClass}`;
+            }
+          }
+        } else {
+          if (dom.bossGrandBar) dom.bossGrandBar.classList.add("hidden");
+          if (dom.screenVignette)
+            dom.screenVignette.classList.remove("boss-desperation-vignette");
+          if (dom.enemyCardComposureFill && comp) {
             const fillPct = Math.max(
               0,
               Math.min(
@@ -746,216 +841,202 @@ if (typeof document !== "undefined") {
                 (comp.currentStackValue / comp.maxStackValue) * 100,
               ),
             );
-            dom.bossComposureFill.style.width = `${fillPct}%`;
-          }
-          if (dom.bossComposureUnderlay) {
-            dom.bossComposureUnderlay.className = `boss-composure-underlay ${underClass}`;
+            dom.enemyCardComposureFill.style.width = `${fillPct}%`;
           }
         }
-      } else {
-        if (dom.bossGrandBar) dom.bossGrandBar.classList.add("hidden");
-        if (dom.screenVignette)
-          dom.screenVignette.classList.remove("boss-desperation-vignette");
-        if (dom.enemyCardComposureFill && comp) {
-          const fillPct = Math.max(
-            0,
-            Math.min(100, (comp.currentStackValue / comp.maxStackValue) * 100),
-          );
-          dom.enemyCardComposureFill.style.width = `${fillPct}%`;
+
+        if (enemy.isStaggered) {
+          dom.enemyIntentTag.className =
+            "combatant-intent enemy-telegraph-box intent-staggered";
+          dom.enemyIntentTag.innerHTML = "<span>🛡️⚡ STAGGERED</span>";
+          dom.enemyIntentTag.title =
+            "Staggered: Actions cancelled, DEF and RES reduced to 0 for 1 turn!";
+        } else if (enemy.currentIntent) {
+          const intentMeta = getIntentVisualMeta(enemy.currentIntent);
+          const isLong =
+            enemy.currentIntent.label && enemy.currentIntent.label.length > 15;
+          dom.enemyIntentTag.className = `combatant-intent enemy-telegraph-box intent-${intentMeta.tier}${isLong ? " intent-long" : ""}`;
+          const turnsBadge =
+            enemy.currentIntent.turnsRemaining &&
+            enemy.currentIntent.turnsRemaining > 1
+              ? `<span class="intent-timer-badge">⏳ ${enemy.currentIntent.turnsRemaining}T</span>`
+              : "";
+          const iconPrefix =
+            intentMeta.tier === "ultimate" || enemy.currentIntent.isUltimate
+              ? "🚨 "
+              : "[!] ";
+          dom.enemyIntentTag.innerHTML = `<span>${iconPrefix}${escapeHtml(enemy.currentIntent.label)}</span>${turnsBadge}`;
+          dom.enemyIntentTag.title = enemy.currentIntent.desc || "";
+        } else {
+          dom.enemyIntentTag.className = "combatant-intent enemy-telegraph-box";
+          dom.enemyIntentTag.innerHTML = "<span>[!] Evaluating...</span>";
+          dom.enemyIntentTag.title = "";
+        }
+        updateEnemyIntelTooltip(enemy);
+      }
+
+      renderEntityStatuses(player.statuses, "player");
+      if (data.enemy) {
+        renderEntityStatuses(data.enemy.statuses, "enemy");
+      }
+
+      if (dom.btnPauseGame) {
+        if (data.isPauseQueued) {
+          dom.btnPauseGame.classList.add("pause-queued");
+          if (dom.pauseBtnText) dom.pauseBtnText.textContent = " [QUEUED]";
+        } else {
+          dom.btnPauseGame.classList.remove("pause-queued");
+          if (dom.pauseBtnText) dom.pauseBtnText.textContent = "";
         }
       }
 
-      if (enemy.isStaggered) {
-        dom.enemyIntentTag.className =
-          "combatant-intent enemy-telegraph-box intent-staggered";
-        dom.enemyIntentTag.innerHTML = "<span>🛡️⚡ STAGGERED</span>";
-        dom.enemyIntentTag.title =
-          "Staggered: Actions cancelled, DEF and RES reduced to 0 for 1 turn!";
-      } else if (enemy.currentIntent) {
-        const intentMeta = getIntentVisualMeta(enemy.currentIntent);
-        const isLong =
-          enemy.currentIntent.label && enemy.currentIntent.label.length > 15;
-        dom.enemyIntentTag.className = `combatant-intent enemy-telegraph-box intent-${intentMeta.tier}${isLong ? " intent-long" : ""}`;
-        const turnsBadge =
-          enemy.currentIntent.turnsRemaining &&
-          enemy.currentIntent.turnsRemaining > 1
-            ? `<span class="intent-timer-badge">⏳ ${enemy.currentIntent.turnsRemaining}T</span>`
-            : "";
-        const iconPrefix =
-          intentMeta.tier === "ultimate" || enemy.currentIntent.isUltimate
-            ? "🚨 "
-            : "[!] ";
-        dom.enemyIntentTag.innerHTML = `<span>${iconPrefix}${escapeHtml(enemy.currentIntent.label)}</span>${turnsBadge}`;
-        dom.enemyIntentTag.title = enemy.currentIntent.desc || "";
-      } else {
-        dom.enemyIntentTag.className = "combatant-intent enemy-telegraph-box";
-        dom.enemyIntentTag.innerHTML = "<span>[!] Evaluating...</span>";
-        dom.enemyIntentTag.title = "";
+      if (data.state === "PAUSED") {
+        if (sfx && typeof sfx.setMuffled === "function") {
+          sfx.setMuffled(true);
+        }
+        openModal(dom.pauseModal);
+        updatePauseMenuIntel(data.player, data.enemy);
+        if (window.settingsManager) {
+          window.settingsManager.syncDom();
+        }
       }
-      updateEnemyIntelTooltip(enemy);
-    }
 
-    renderEntityStatuses(player.statuses, "player");
-    if (data.enemy) {
-      renderEntityStatuses(data.enemy.statuses, "enemy");
-    }
+      if (data.currentProblem) {
+        if (!isTypewriting) {
+          dom.problemDisplay.innerHTML =
+            data.currentProblem.displayHtml || data.currentProblem.prompt;
+        }
+        dom.problemHint.textContent = data.currentProblem.hint || "";
 
-    if (dom.btnPauseGame) {
-      if (data.isPauseQueued) {
-        dom.btnPauseGame.classList.add("pause-queued");
-        if (dom.pauseBtnText) dom.pauseBtnText.textContent = " [QUEUED]";
-      } else {
-        dom.btnPauseGame.classList.remove("pause-queued");
-        if (dom.pauseBtnText) dom.pauseBtnText.textContent = "";
-      }
-    }
+        const totalTime = data.currentProblem.timeLimit || 30;
+        const rem =
+          data.remainingTurnSeconds !== undefined
+            ? data.remainingTurnSeconds
+            : totalTime;
+        const timerPct = Math.max(0, Math.min(100, (rem / totalTime) * 100));
+        dom.turnTimerBar.style.width = `${timerPct}%`;
 
-    if (data.state === "PAUSED") {
-      if (sfx && typeof sfx.setMuffled === "function") {
-        sfx.setMuffled(true);
-      }
-      openModal(dom.pauseModal);
-      updatePauseMenuIntel(data.player, data.enemy);
-      if (window.settingsManager) {
-        window.settingsManager.syncDom();
-      }
-    }
+        let windowMod = 0;
+        if (player && player.major === "CS") windowMod += 0.03;
+        else if (player && player.major === "ENG") windowMod -= 0.02;
+        const critWindowPct = Math.max(
+          5,
+          Math.min(50, Math.round((0.2 + windowMod) * 100)),
+        );
+        const elapsed = totalTime - rem;
+        const fastSolveDuration = totalTime * (critWindowPct / 100);
+        const isFastSolveActive = elapsed <= fastSolveDuration;
 
-    if (data.currentProblem) {
-      if (!isTypewriting) {
-        dom.problemDisplay.innerHTML =
-          data.currentProblem.displayHtml || data.currentProblem.prompt;
-      }
-      dom.problemHint.textContent = data.currentProblem.hint || "";
+        if (isFastSolveActive) {
+          dom.turnTimerBar.classList.add("fast-solve-active");
+        } else {
+          dom.turnTimerBar.classList.remove("fast-solve-active");
+        }
 
-      const totalTime = data.currentProblem.timeLimit || 30;
-      const rem =
-        data.remainingTurnSeconds !== undefined
-          ? data.remainingTurnSeconds
-          : totalTime;
-      const timerPct = Math.max(0, Math.min(100, (rem / totalTime) * 100));
-      dom.turnTimerBar.style.width = `${timerPct}%`;
-
-      let windowMod = 0;
-      if (player && player.major === "CS") windowMod += 0.03;
-      else if (player && player.major === "ENG") windowMod -= 0.02;
-      const critWindowPct = Math.max(
-        5,
-        Math.min(50, Math.round((0.2 + windowMod) * 100)),
-      );
-      const elapsed = totalTime - rem;
-      const fastSolveDuration = totalTime * (critWindowPct / 100);
-      const isFastSolveActive = elapsed <= fastSolveDuration;
-
-      if (isFastSolveActive) {
-        dom.turnTimerBar.classList.add("fast-solve-active");
+        if (timerPct <= 25) {
+          dom.turnTimerBar.classList.add("urgent");
+        } else {
+          dom.turnTimerBar.classList.remove("urgent");
+        }
       } else {
         dom.turnTimerBar.classList.remove("fast-solve-active");
-      }
-
-      if (timerPct <= 25) {
-        dom.turnTimerBar.classList.add("urgent");
-      } else {
-        dom.turnTimerBar.classList.remove("urgent");
-      }
-    } else {
-      dom.turnTimerBar.classList.remove("fast-solve-active");
-      if (data.state === "VICTORY") {
-        const roundNum = data.round || (combatEngine ? combatEngine.round : 1);
-        const isRunComplete =
-          (combatEngine && combatEngine.isEndlessMode && roundNum >= 30) ||
-          (combatEngine && !combatEngine.isEndlessMode && roundNum >= 20) ||
-          (combatEngine && combatEngine.state === "GRADUATED");
-        if (sfx) {
-          sfx.startBgm(isRunComplete ? "victory" : "calm");
+        if (data.state === "VICTORY") {
+          const roundNum =
+            data.round || (combatEngine ? combatEngine.round : 1);
+          const isRunComplete =
+            (combatEngine && combatEngine.isEndlessMode && roundNum >= 30) ||
+            (combatEngine && !combatEngine.isEndlessMode && roundNum >= 20) ||
+            (combatEngine && combatEngine.state === "GRADUATED");
+          if (sfx) {
+            sfx.startBgm(isRunComplete ? "victory" : "calm");
+          }
+          dom.problemDisplay.textContent = "ROUND CLEARED";
+          dom.turnTimerBar.style.width = "100%";
+          dom.turnTimerBar.classList.remove("urgent");
+        } else if (data.state === "DEFEAT") {
+          if (sfx) sfx.startBgm("defeat");
+          dom.problemDisplay.textContent = "EXAM FAILED";
+        } else if (data.state === "GRADUATED") {
+          if (sfx) sfx.startBgm("victory");
         }
-        dom.problemDisplay.textContent = "ROUND CLEARED";
-        dom.turnTimerBar.style.width = "100%";
-        dom.turnTimerBar.classList.remove("urgent");
-      } else if (data.state === "DEFEAT") {
-        if (sfx) sfx.startBgm("defeat");
-        dom.problemDisplay.textContent = "EXAM FAILED";
-      } else if (data.state === "GRADUATED") {
-        if (sfx) sfx.startBgm("victory");
-      }
-    }
-
-    if (
-      (data.state === "PLAYER_TURN" || data.state === "IN_COMBAT") &&
-      sfx &&
-      sfx.bgmMode !== "battle"
-    ) {
-      if (typeof sfx.setMuffled === "function") sfx.setMuffled(false);
-      sfx.startBgm("battle");
-    }
-
-    if (
-      data.state === "PLAYER_TURN" &&
-      data.currentProblem &&
-      !data.isProcessingDoT &&
-      !combatEngine.isTurnResolving
-    ) {
-      dom.answerInput.disabled = false;
-      dom.btnSubmit.disabled = false;
-      dom.answerInput.focus();
-
-      if (dom.playerBubble) {
-        dom.playerBubble.classList.remove("hidden");
-        dom.playerBubble.classList.add("visible");
-      }
-      if (dom.enemyBubble) {
-        dom.enemyBubble.classList.remove("visible");
-        dom.enemyBubble.classList.add("hidden");
-      }
-    } else {
-      dom.answerInput.disabled = true;
-      dom.btnSubmit.disabled = true;
-      if (document.activeElement === dom.answerInput) {
-        dom.answerInput.blur();
       }
 
-      if (dom.playerBubble) {
-        dom.playerBubble.classList.remove("visible");
-        dom.playerBubble.classList.add("hidden");
+      if (
+        (data.state === "PLAYER_TURN" || data.state === "IN_COMBAT") &&
+        sfx &&
+        sfx.bgmMode !== "battle"
+      ) {
+        if (typeof sfx.setMuffled === "function") sfx.setMuffled(false);
+        sfx.startBgm("battle");
       }
-      if (data.state !== "IN_COMBAT") {
+
+      if (
+        data.state === "PLAYER_TURN" &&
+        data.currentProblem &&
+        !data.isProcessingDoT &&
+        !combatEngine.isTurnResolving
+      ) {
+        dom.answerInput.disabled = false;
+        dom.btnSubmit.disabled = false;
+        dom.answerInput.focus();
+
+        if (dom.playerBubble) {
+          dom.playerBubble.classList.remove("hidden");
+          dom.playerBubble.classList.add("visible");
+        }
         if (dom.enemyBubble) {
           dom.enemyBubble.classList.remove("visible");
           dom.enemyBubble.classList.add("hidden");
         }
+      } else {
+        dom.answerInput.disabled = true;
+        dom.btnSubmit.disabled = true;
+        if (document.activeElement === dom.answerInput) {
+          dom.answerInput.blur();
+        }
+
+        if (dom.playerBubble) {
+          dom.playerBubble.classList.remove("visible");
+          dom.playerBubble.classList.add("hidden");
+        }
+        if (data.state !== "IN_COMBAT") {
+          if (dom.enemyBubble) {
+            dom.enemyBubble.classList.remove("visible");
+            dom.enemyBubble.classList.add("hidden");
+          }
+        }
       }
     }
-  }
 
-  function updateTimelineFit() {
-    if (!dom.avTrack) return 8;
-    const h = dom.avTrack.clientHeight || 490;
-    const count = Math.max(6, Math.floor((h - 8 + 4) / 46));
-    if (combatEngine) {
-      combatEngine.timelineTurnCount = count;
-    }
-    return count;
-  }
-
-  function createTimelineUnitElement(unit, isFirst) {
-    const unitEl = document.createElement("div");
-    const isPlayer = unit.isPlayer;
-    unitEl.className = `av-unit ${isPlayer ? "unit-player" : "unit-enemy"}`;
-    unitEl.setAttribute(
-      "data-uid",
-      unit.uid || (isPlayer ? "player" : "enemy"),
-    );
-
-    if (isFirst) {
-      unitEl.classList.add("active-turn", "active-turn-card");
+    function updateTimelineFit() {
+      if (!dom.avTrack) return 8;
+      const h = dom.avTrack.clientHeight || 490;
+      const count = Math.max(6, Math.floor((h - 8 + 4) / 46));
+      if (combatEngine) {
+        combatEngine.timelineTurnCount = count;
+      }
+      return count;
     }
 
-    const roleIcon = isPlayer ? "YOU" : "FOE";
-    const nextBadgeHtml = isFirst
-      ? '<span class="av-next-badge">NEXT</span>'
-      : "";
-    const cleanAv = Math.round(unit.av);
-    unitEl.innerHTML = `
+    function createTimelineUnitElement(unit, isFirst) {
+      const unitEl = document.createElement("div");
+      const isPlayer = unit.isPlayer;
+      unitEl.className = `av-unit ${isPlayer ? "unit-player" : "unit-enemy"}`;
+      unitEl.setAttribute(
+        "data-uid",
+        unit.uid || (isPlayer ? "player" : "enemy"),
+      );
+
+      if (isFirst) {
+        unitEl.classList.add("active-turn", "active-turn-card");
+      }
+
+      const roleIcon = isPlayer ? "YOU" : "FOE";
+      const nextBadgeHtml = isFirst
+        ? '<span class="av-next-badge">NEXT</span>'
+        : "";
+      const cleanAv = Math.round(unit.av);
+      unitEl.innerHTML = `
       ${nextBadgeHtml}
       <div class="av-unit-top">
         <span class="av-unit-badge">${roleIcon}</span>
@@ -963,2030 +1044,1862 @@ if (typeof document !== "undefined") {
       </div>
       <span class="av-unit-val">${cleanAv}</span>
     `;
-    return unitEl;
-  }
-
-  function updateTimelineUnitElement(el, unit, isFirst) {
-    el.setAttribute(
-      "data-uid",
-      unit.uid || (unit.isPlayer ? "player" : "enemy"),
-    );
-    if (isFirst) {
-      el.classList.add("active-turn", "active-turn-card");
-      if (!el.querySelector(".av-next-badge")) {
-        const badge = document.createElement("span");
-        badge.className = "av-next-badge";
-        badge.textContent = "NEXT";
-        el.prepend(badge);
-      }
-    } else {
-      el.classList.remove("active-turn", "active-turn-card");
-      const badge = el.querySelector(".av-next-badge");
-      if (badge) {
-        badge.remove();
-      }
+      return unitEl;
     }
 
-    const valEl = el.querySelector(".av-unit-val");
-    if (valEl) {
-      const nextText = `${Math.round(unit.av)}`;
-      if (valEl.textContent !== nextText) {
-        valEl.textContent = nextText;
-      }
-    }
-
-    const nameEl = el.querySelector(".av-unit-name");
-    if (nameEl && nameEl.textContent !== unit.name) {
-      nameEl.textContent = unit.name;
-      nameEl.title = unit.name;
-    }
-  }
-
-  function spawnEmeraldParticleTrail(targetEl) {
-    if (!targetEl || !dom.avTrack) return;
-    const count = 6;
-    const rect = targetEl.getBoundingClientRect();
-    const trackRect = dom.avTrack.getBoundingClientRect();
-    const startX = rect.left - trackRect.left + rect.width / 2;
-    const startY = rect.top - trackRect.top + rect.height / 2;
-
-    for (let i = 0; i < count; i++) {
-      const particle = document.createElement("div");
-      particle.className = "av-emerald-particle";
-      const offsetX = (Math.random() - 0.5) * 24;
-      const offsetY = (Math.random() - 0.5) * 16;
-      particle.style.left = `${startX + offsetX}px`;
-      particle.style.top = `${startY + offsetY}px`;
-      dom.avTrack.appendChild(particle);
-      setTimeout(() => {
-        if (particle.parentNode) {
-          particle.parentNode.removeChild(particle);
+    function updateTimelineUnitElement(el, unit, isFirst) {
+      el.setAttribute(
+        "data-uid",
+        unit.uid || (unit.isPlayer ? "player" : "enemy"),
+      );
+      if (isFirst) {
+        el.classList.add("active-turn", "active-turn-card");
+        if (!el.querySelector(".av-next-badge")) {
+          const badge = document.createElement("span");
+          badge.className = "av-next-badge";
+          badge.textContent = "NEXT";
+          el.prepend(badge);
         }
-      }, 250);
-    }
-  }
-
-  function handleActionAdvanceAnimation(data) {
-    if (!dom.avTrack) return;
-    const targetSelector =
-      data && data.target === "enemy" ? ".unit-enemy" : ".unit-player";
-    const targetToken = dom.avTrack.querySelector(targetSelector);
-    if (targetToken) {
-      targetToken.classList.remove("unit-action-advance");
-      void targetToken.offsetWidth;
-      targetToken.classList.add("unit-action-advance");
-      spawnEmeraldParticleTrail(targetToken);
-      setTimeout(() => {
-        if (targetToken) {
-          targetToken.classList.remove("unit-action-advance");
+      } else {
+        el.classList.remove("active-turn", "active-turn-card");
+        const badge = el.querySelector(".av-next-badge");
+        if (badge) {
+          badge.remove();
         }
-      }, 350);
-    }
-  }
+      }
 
-  function renderAvTimeline(timeline, currentState) {
-    if (!dom.avTrack) return;
-    if (!timeline || timeline.length === 0) {
-      dom.avTrack.innerHTML = "";
-      return;
-    }
+      const valEl = el.querySelector(".av-unit-val");
+      if (valEl) {
+        const nextText = `${Math.round(unit.av)}`;
+        if (valEl.textContent !== nextText) {
+          valEl.textContent = nextText;
+        }
+      }
 
-    const isAnimOff =
-      document.body &&
-      document.body.classList &&
-      typeof document.body.classList.contains === "function"
-        ? document.body.classList.contains("anim-off")
-        : false;
-    if (isAnimOff) {
-      dom.avTrack.innerHTML = "";
-      timeline.forEach((unit, idx) => {
-        dom.avTrack.appendChild(createTimelineUnitElement(unit, idx === 0));
-      });
-      return;
+      const nameEl = el.querySelector(".av-unit-name");
+      if (nameEl && nameEl.textContent !== unit.name) {
+        nameEl.textContent = unit.name;
+        nameEl.title = unit.name;
+      }
     }
 
-    const existingNodes = Array.from(
-      dom.avTrack.querySelectorAll(".av-unit:not(.unit-pop-exit)"),
-    );
+    function spawnEmeraldParticleTrail(targetEl) {
+      if (!targetEl || !dom.avTrack) return;
+      const count = 6;
+      const rect = targetEl.getBoundingClientRect();
+      const trackRect = dom.avTrack.getBoundingClientRect();
+      const startX = rect.left - trackRect.left + rect.width / 2;
+      const startY = rect.top - trackRect.top + rect.height / 2;
 
-    if (existingNodes.length === 0) {
-      timeline.forEach((unit, idx) => {
-        dom.avTrack.appendChild(createTimelineUnitElement(unit, idx === 0));
-      });
-      return;
+      for (let i = 0; i < count; i++) {
+        const particle = document.createElement("div");
+        particle.className = "av-emerald-particle";
+        const offsetX = (Math.random() - 0.5) * 24;
+        const offsetY = (Math.random() - 0.5) * 16;
+        particle.style.left = `${startX + offsetX}px`;
+        particle.style.top = `${startY + offsetY}px`;
+        dom.avTrack.appendChild(particle);
+        setTimeout(() => {
+          if (particle.parentNode) {
+            particle.parentNode.removeChild(particle);
+          }
+        }, 250);
+      }
     }
 
-    const isSameSequence =
-      existingNodes.length === timeline.length &&
-      timeline.every(
-        (unit, idx) => existingNodes[idx].getAttribute("data-uid") === unit.uid,
+    function handleActionAdvanceAnimation(data) {
+      if (!dom.avTrack) return;
+      const targetSelector =
+        data && data.target === "enemy" ? ".unit-enemy" : ".unit-player";
+      const targetToken = dom.avTrack.querySelector(targetSelector);
+      if (targetToken) {
+        targetToken.classList.remove("unit-action-advance");
+        void targetToken.offsetWidth;
+        targetToken.classList.add("unit-action-advance");
+        spawnEmeraldParticleTrail(targetToken);
+        setTimeout(() => {
+          if (targetToken) {
+            targetToken.classList.remove("unit-action-advance");
+          }
+        }, 350);
+      }
+    }
+
+    function renderAvTimeline(timeline, currentState) {
+      if (!dom.avTrack) return;
+      if (!timeline || timeline.length === 0) {
+        dom.avTrack.innerHTML = "";
+        return;
+      }
+
+      const isAnimOff =
+        document.body &&
+        document.body.classList &&
+        typeof document.body.classList.contains === "function"
+          ? document.body.classList.contains("anim-off")
+          : false;
+      if (isAnimOff) {
+        dom.avTrack.innerHTML = "";
+        timeline.forEach((unit, idx) => {
+          dom.avTrack.appendChild(createTimelineUnitElement(unit, idx === 0));
+        });
+        return;
+      }
+
+      const existingNodes = Array.from(
+        dom.avTrack.querySelectorAll(".av-unit:not(.unit-pop-exit)"),
       );
 
-    if (isSameSequence) {
-      timeline.forEach((unit, idx) => {
-        updateTimelineUnitElement(existingNodes[idx], unit, idx === 0);
-      });
-      return;
-    }
-
-    const trackRect = dom.avTrack.getBoundingClientRect();
-    const oldCards = new Map();
-    existingNodes.forEach((el, idx) => {
-      const uid = el.getAttribute("data-uid");
-      if (uid) {
-        const rect = el.getBoundingClientRect();
-        oldCards.set(uid, {
-          el: el,
-          slotIndex: idx,
-          visualTop: rect.top - trackRect.top,
-          layoutTop: el.offsetTop,
+      if (existingNodes.length === 0) {
+        timeline.forEach((unit, idx) => {
+          dom.avTrack.appendChild(createTimelineUnitElement(unit, idx === 0));
         });
+        return;
       }
-    });
 
-    const newUids = new Set(timeline.map((u) => u.uid));
+      const isSameSequence =
+        existingNodes.length === timeline.length &&
+        timeline.every(
+          (unit, idx) =>
+            existingNodes[idx].getAttribute("data-uid") === unit.uid,
+        );
 
-    oldCards.forEach((card, uid) => {
-      if (!newUids.has(uid)) {
-        const el = card.el;
-        el.classList.remove("active-turn", "unit-overtaking", "unit-delayed");
-        el.style.position = "absolute";
-        el.style.top = `${card.layoutTop}px`;
-        el.style.left = "3px";
-        el.style.right = "3px";
-        el.style.width = "calc(100% - 6px)";
-        el.style.pointerEvents = "none";
-        el.style.zIndex = "1";
-        el.classList.add("unit-pop-exit");
-        setTimeout(() => {
-          if (el.parentNode === dom.avTrack) {
-            el.remove();
-          }
-        }, 300);
+      if (isSameSequence) {
+        timeline.forEach((unit, idx) => {
+          updateTimelineUnitElement(existingNodes[idx], unit, idx === 0);
+        });
+        return;
       }
-    });
 
-    const fragment = document.createDocumentFragment();
-    const activeElements = [];
+      const trackRect = dom.avTrack.getBoundingClientRect();
+      const oldCards = new Map();
+      existingNodes.forEach((el, idx) => {
+        const uid = el.getAttribute("data-uid");
+        if (uid) {
+          const rect = el.getBoundingClientRect();
+          oldCards.set(uid, {
+            el: el,
+            slotIndex: idx,
+            visualTop: rect.top - trackRect.top,
+            layoutTop: el.offsetTop,
+          });
+        }
+      });
 
-    timeline.forEach((unit, idx) => {
-      const existing = oldCards.get(unit.uid);
-      let el;
-      if (existing) {
-        el = existing.el;
-        updateTimelineUnitElement(el, unit, idx === 0);
-      } else {
-        el = createTimelineUnitElement(unit, idx === 0);
-      }
-      activeElements.push({ el, unit, isNew: !existing });
-      fragment.appendChild(el);
-    });
+      const newUids = new Set(timeline.map((u) => u.uid));
 
-    dom.avTrack.appendChild(fragment);
+      oldCards.forEach((card, uid) => {
+        if (!newUids.has(uid)) {
+          const el = card.el;
+          el.classList.remove("active-turn", "unit-overtaking", "unit-delayed");
+          el.style.position = "absolute";
+          el.style.top = `${card.layoutTop}px`;
+          el.style.left = "3px";
+          el.style.right = "3px";
+          el.style.width = "calc(100% - 6px)";
+          el.style.pointerEvents = "none";
+          el.style.zIndex = "1";
+          el.classList.add("unit-pop-exit");
+          setTimeout(() => {
+            if (el.parentNode === dom.avTrack) {
+              el.remove();
+            }
+          }, 300);
+        }
+      });
 
-    const newTrackRect = dom.avTrack.getBoundingClientRect();
-    const animationEntries = [];
+      const fragment = document.createDocumentFragment();
+      const activeElements = [];
 
-    activeElements.forEach(({ el, unit, isNew }) => {
-      if (isNew) {
-        el.style.transition = "none";
-        el.style.opacity = "0.15";
-        el.style.transform = "translateY(46px)";
-        void el.offsetHeight;
-        animationEntries.push({ el, type: "enter" });
-      } else {
-        const oldPos = oldCards.get(unit.uid);
-        const newRect = el.getBoundingClientRect();
-        const newVisualTop = newRect.top - newTrackRect.top;
-        const deltaY = oldPos ? oldPos.visualTop - newVisualTop : 0;
-
-        if (Math.abs(deltaY) > 1) {
-          el.style.transition = "none";
-          el.style.transform = `translateY(${deltaY}px)`;
-          if (deltaY > 0) {
-            el.style.zIndex = "12";
-            el.classList.add("unit-overtaking");
-            el.classList.remove("unit-delayed");
-          } else {
-            el.style.zIndex = "4";
-            el.classList.add("unit-delayed");
-            el.classList.remove("unit-overtaking");
-          }
-          animationEntries.push({ el, type: "move" });
+      timeline.forEach((unit, idx) => {
+        const existing = oldCards.get(unit.uid);
+        let el;
+        if (existing) {
+          el = existing.el;
+          updateTimelineUnitElement(el, unit, idx === 0);
         } else {
-          el.style.transform = "translateY(0)";
-          el.style.zIndex = "2";
+          el = createTimelineUnitElement(unit, idx === 0);
+        }
+        activeElements.push({ el, unit, isNew: !existing });
+        fragment.appendChild(el);
+      });
+
+      dom.avTrack.appendChild(fragment);
+
+      const newTrackRect = dom.avTrack.getBoundingClientRect();
+      const animationEntries = [];
+
+      activeElements.forEach(({ el, unit, isNew }) => {
+        if (isNew) {
+          el.style.transition = "none";
+          el.style.opacity = "0.15";
+          el.style.transform = "translateY(46px)";
+          void el.offsetHeight;
+          animationEntries.push({ el, type: "enter" });
+        } else {
+          const oldPos = oldCards.get(unit.uid);
+          const newRect = el.getBoundingClientRect();
+          const newVisualTop = newRect.top - newTrackRect.top;
+          const deltaY = oldPos ? oldPos.visualTop - newVisualTop : 0;
+
+          if (Math.abs(deltaY) > 1) {
+            el.style.transition = "none";
+            el.style.transform = `translateY(${deltaY}px)`;
+            if (deltaY > 0) {
+              el.style.zIndex = "12";
+              el.classList.add("unit-overtaking");
+              el.classList.remove("unit-delayed");
+            } else {
+              el.style.zIndex = "4";
+              el.classList.add("unit-delayed");
+              el.classList.remove("unit-overtaking");
+            }
+            animationEntries.push({ el, type: "move" });
+          } else {
+            el.style.transform = "translateY(0)";
+            el.style.zIndex = "2";
+            el.classList.remove("unit-overtaking", "unit-delayed");
+          }
+        }
+      });
+
+      void dom.avTrack.offsetHeight;
+
+      requestAnimationFrame(() => {
+        animationEntries.forEach(({ el, type }) => {
+          if (type === "enter") {
+            el.style.transition =
+              "transform 0.44s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease-out";
+            el.style.opacity = "1";
+            el.style.transform = "translateY(0)";
+          } else if (type === "move") {
+            el.style.transition =
+              "transform 0.4s cubic-bezier(0.2, 0.85, 0.25, 1), box-shadow 0.3s ease";
+            el.style.transform = "translateY(0)";
+          }
+        });
+      });
+
+      setTimeout(() => {
+        activeElements.forEach(({ el }) => {
+          el.style.transition = "";
+          el.style.transform = "";
+          el.style.zIndex = "";
           el.classList.remove("unit-overtaking", "unit-delayed");
-        }
+        });
+      }, 460);
+    }
+
+    let playerBubbleDismissTimer = null;
+    function clearPlayerBubble() {
+      if (playerBubbleDismissTimer) {
+        clearTimeout(playerBubbleDismissTimer);
+        playerBubbleDismissTimer = null;
       }
-    });
+      if (dom.playerBubble) {
+        dom.playerBubble.classList.remove("visible");
+        dom.playerBubble.classList.add("hidden");
+        dom.playerBubble.textContent = "";
+      }
+    }
 
-    void dom.avTrack.offsetHeight;
+    function shoutPlayerBubble(text, durationMs = 1800) {
+      if (!dom.playerBubble) return;
+      if (playerBubbleDismissTimer) {
+        clearTimeout(playerBubbleDismissTimer);
+        playerBubbleDismissTimer = null;
+      }
+      dom.playerBubble.classList.remove("hidden");
+      dom.playerBubble.classList.add("visible");
+      dom.playerBubble.textContent = text;
+      if (durationMs > 0) {
+        playerBubbleDismissTimer = setTimeout(() => {
+          clearPlayerBubble();
+        }, durationMs);
+      }
+    }
 
-    requestAnimationFrame(() => {
-      animationEntries.forEach(({ el, type }) => {
-        if (type === "enter") {
-          el.style.transition =
-            "transform 0.44s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease-out";
-          el.style.opacity = "1";
-          el.style.transform = "translateY(0)";
-        } else if (type === "move") {
-          el.style.transition =
-            "transform 0.4s cubic-bezier(0.2, 0.85, 0.25, 1), box-shadow 0.3s ease";
-          el.style.transform = "translateY(0)";
+    let castButtonFlashTimer = null;
+    function flashCastButton(label, toneClass, durationMs = 700) {
+      if (!dom.btnSubmit) return;
+      if (castButtonFlashTimer) {
+        clearTimeout(castButtonFlashTimer);
+        castButtonFlashTimer = null;
+      }
+      const defaultText = "CAST";
+      dom.btnSubmit.classList.remove(
+        "cast-crit",
+        "cast-hit",
+        "cast-dud",
+        "cast-fizzle",
+        "cast-backfire",
+      );
+      dom.btnSubmit.classList.add(toneClass);
+      dom.btnSubmit.textContent = label;
+
+      castButtonFlashTimer = setTimeout(() => {
+        if (dom.btnSubmit) {
+          dom.btnSubmit.classList.remove(
+            "cast-crit",
+            "cast-hit",
+            "cast-dud",
+            "cast-fizzle",
+            "cast-backfire",
+          );
+          dom.btnSubmit.textContent = defaultText;
         }
-      });
-    });
-
-    setTimeout(() => {
-      activeElements.forEach(({ el }) => {
-        el.style.transition = "";
-        el.style.transform = "";
-        el.style.zIndex = "";
-        el.classList.remove("unit-overtaking", "unit-delayed");
-      });
-    }, 460);
-  }
-
-  let playerBubbleDismissTimer = null;
-  function clearPlayerBubble() {
-    if (playerBubbleDismissTimer) {
-      clearTimeout(playerBubbleDismissTimer);
-      playerBubbleDismissTimer = null;
-    }
-    if (dom.playerBubble) {
-      dom.playerBubble.classList.remove("visible");
-      dom.playerBubble.classList.add("hidden");
-      dom.playerBubble.textContent = "";
-    }
-  }
-
-  function shoutPlayerBubble(text, durationMs = 1800) {
-    if (!dom.playerBubble) return;
-    if (playerBubbleDismissTimer) {
-      clearTimeout(playerBubbleDismissTimer);
-      playerBubbleDismissTimer = null;
-    }
-    dom.playerBubble.classList.remove("hidden");
-    dom.playerBubble.classList.add("visible");
-    dom.playerBubble.textContent = text;
-    if (durationMs > 0) {
-      playerBubbleDismissTimer = setTimeout(() => {
-        clearPlayerBubble();
+        castButtonFlashTimer = null;
       }, durationMs);
     }
-  }
 
-  let castButtonFlashTimer = null;
-  function flashCastButton(label, toneClass, durationMs = 700) {
-    if (!dom.btnSubmit) return;
-    if (castButtonFlashTimer) {
-      clearTimeout(castButtonFlashTimer);
-      castButtonFlashTimer = null;
-    }
-    const defaultText = "CAST";
-    dom.btnSubmit.classList.remove(
-      "cast-crit",
-      "cast-hit",
-      "cast-dud",
-      "cast-fizzle",
-      "cast-backfire",
-    );
-    dom.btnSubmit.classList.add(toneClass);
-    dom.btnSubmit.textContent = label;
+    function formatProblemEquationPrefix(problem) {
+      if (!problem) return "";
+      let expr = problem.displayHtml || problem.prompt || "";
+      expr = expr.replace(/\s*=\s*$/, "").trim();
 
-    castButtonFlashTimer = setTimeout(() => {
-      if (dom.btnSubmit) {
-        dom.btnSubmit.classList.remove(
-          "cast-crit",
-          "cast-hit",
-          "cast-dud",
-          "cast-fizzle",
-          "cast-backfire",
-        );
-        dom.btnSubmit.textContent = defaultText;
+      if (
+        combatEngine &&
+        typeof combatEngine.hasPerk === "function" &&
+        combatEngine.hasPerk("thesis_mental_shortcut")
+      ) {
+        if (expr.includes("^")) {
+          expr = expr.replace(
+            /\^/,
+            '<span class="highest-precedence-gold">^</span>',
+          );
+        } else if (/[*/%]/.test(expr)) {
+          expr = expr.replace(
+            /([*/%])/,
+            '<span class="highest-precedence-gold">$1</span>',
+          );
+        } else if (/[+-]/.test(expr)) {
+          expr = expr.replace(
+            /([+-])/,
+            '<span class="highest-precedence-gold">$1</span>',
+          );
+        }
       }
-      castButtonFlashTimer = null;
-    }, durationMs);
-  }
+      return expr;
+    }
 
-  function formatProblemEquationPrefix(problem) {
-    if (!problem) return "";
-    let expr = problem.displayHtml || problem.prompt || "";
-    expr = expr.replace(/\s*=\s*$/, "").trim();
-
-    if (
-      combatEngine &&
-      typeof combatEngine.hasPerk === "function" &&
-      combatEngine.hasPerk("thesis_mental_shortcut")
-    ) {
-      if (expr.includes("^")) {
-        expr = expr.replace(
-          /\^/,
-          '<span class="highest-precedence-gold">^</span>',
-        );
-      } else if (/[*/%]/.test(expr)) {
-        expr = expr.replace(
-          /([*/%])/,
-          '<span class="highest-precedence-gold">$1</span>',
-        );
-      } else if (/[+-]/.test(expr)) {
-        expr = expr.replace(
-          /([+-])/,
-          '<span class="highest-precedence-gold">$1</span>',
-        );
+    function handleProblemReady(payload) {
+      if (dom.problemPromptBox) {
+        dom.problemPromptBox.classList.remove("corridor-mode");
       }
-    }
-    return expr;
-  }
-
-  function handleProblemReady(payload) {
-    if (dom.problemPromptBox) {
-      dom.problemPromptBox.classList.remove("corridor-mode");
-    }
-    if (dom.equationEquals) {
-      dom.equationEquals.style.display = "";
-    }
-    clearPlayerBubble();
-    const text = payload.problem.prompt;
-    const duration = payload.typewriterMs ?? 700;
-    if (typewriterTimer) {
-      clearInterval(typewriterTimer);
-      typewriterTimer = null;
-    }
-
-    const formattedPrefix = formatProblemEquationPrefix(payload.problem);
-
-    if (duration === 0) {
-      isTypewriting = false;
-      dom.problemDisplay.innerHTML = formattedPrefix;
-      return;
-    }
-
-    const steps = text.length;
-    const stepInterval = Math.max(
-      12,
-      Math.floor(duration / Math.max(1, steps)),
-    );
-    let idx = 0;
-    isTypewriting = true;
-
-    dom.problemDisplay.innerHTML = `<span class="typewriter-cursor"></span>`;
-
-    typewriterTimer = setInterval(() => {
-      idx++;
-      if (sfx) {
-        sfx.playTypewriterTick();
+      if (dom.equationEquals) {
+        dom.equationEquals.style.display = "";
       }
-      const slice = text.slice(0, idx);
-      dom.problemDisplay.innerHTML = `${slice}<span class="typewriter-cursor"></span>`;
-      if (idx >= steps) {
+      clearPlayerBubble();
+      const text = payload.problem.prompt;
+      const duration = payload.typewriterMs ?? 700;
+      if (typewriterTimer) {
         clearInterval(typewriterTimer);
         typewriterTimer = null;
+      }
+
+      const formattedPrefix = formatProblemEquationPrefix(payload.problem);
+
+      if (duration === 0) {
         isTypewriting = false;
         dom.problemDisplay.innerHTML = formattedPrefix;
+        return;
       }
-    }, stepInterval);
-  }
 
-  function handleEnemyEquationRevealed(payload) {
-    if (dom.playerBubble) {
-      dom.playerBubble.classList.remove("visible");
-      dom.playerBubble.classList.add("hidden");
+      const steps = text.length;
+      const stepInterval = Math.max(
+        12,
+        Math.floor(duration / Math.max(1, steps)),
+      );
+      let idx = 0;
+      isTypewriting = true;
+
+      dom.problemDisplay.innerHTML = `<span class="typewriter-cursor"></span>`;
+
+      typewriterTimer = setInterval(() => {
+        idx++;
+        if (sfx) {
+          sfx.playTypewriterTick();
+        }
+        const slice = text.slice(0, idx);
+        dom.problemDisplay.innerHTML = `${slice}<span class="typewriter-cursor"></span>`;
+        if (idx >= steps) {
+          clearInterval(typewriterTimer);
+          typewriterTimer = null;
+          isTypewriting = false;
+          dom.problemDisplay.innerHTML = formattedPrefix;
+        }
+      }, stepInterval);
     }
-    if (dom.enemyBubble) {
-      let cls = "speech-bubble bubble-enemy visible";
-      let pillText = "ENEMY CALCULATION";
-      let pillCls = "pill-normal";
 
-      const isCrit = payload.isCrit || payload.isRedEquation;
-      const isBlunder = payload.isBlunder;
-      const isBackfire =
-        payload.blunderType === "BACKFIRE" ||
-        (payload.outcomeType && payload.outcomeType.includes("self_damage"));
-
-      if (isBackfire) {
-        cls += " bubble-backfire";
-        pillText = "CATASTROPHIC BACKFIRE";
-        pillCls = "pill-backfire";
-      } else if (isBlunder) {
-        cls += " bubble-blunder";
-        pillText = "FORMULA BLUNDER";
-        pillCls = "pill-blunder";
-      } else if (isCrit) {
-        cls += " bubble-enemy-crit bubble-red-equation";
-        pillText = "CRITICAL THREAT";
-        pillCls = "pill-crit";
-      } else {
-        cls += " bubble-enemy-normal";
-        pillText = "ENEMY CALCULATION";
-        pillCls = "pill-normal";
+    function handleEnemyEquationRevealed(payload) {
+      if (dom.playerBubble) {
+        dom.playerBubble.classList.remove("visible");
+        dom.playerBubble.classList.add("hidden");
       }
+      if (dom.enemyBubble) {
+        let cls = "speech-bubble bubble-enemy visible";
+        let pillText = "ENEMY CALCULATION";
+        let pillCls = "pill-normal";
 
-      dom.enemyBubble.className = cls;
-      const pillHtml = `<div class="bubble-pill ${pillCls}">${pillText}</div>`;
-      if (payload.quote) {
-        dom.enemyBubble.innerHTML = `
+        const isCrit = payload.isCrit || payload.isRedEquation;
+        const isBlunder = payload.isBlunder;
+        const isBackfire =
+          payload.blunderType === "BACKFIRE" ||
+          (payload.outcomeType && payload.outcomeType.includes("self_damage"));
+
+        if (isBackfire) {
+          cls += " bubble-backfire";
+          pillText = "CATASTROPHIC BACKFIRE";
+          pillCls = "pill-backfire";
+        } else if (isBlunder) {
+          cls += " bubble-blunder";
+          pillText = "FORMULA BLUNDER";
+          pillCls = "pill-blunder";
+        } else if (isCrit) {
+          cls += " bubble-enemy-crit bubble-red-equation";
+          pillText = "CRITICAL THREAT";
+          pillCls = "pill-crit";
+        } else {
+          cls += " bubble-enemy-normal";
+          pillText = "ENEMY CALCULATION";
+          pillCls = "pill-normal";
+        }
+
+        dom.enemyBubble.className = cls;
+        const pillHtml = `<div class="bubble-pill ${pillCls}">${pillText}</div>`;
+        if (payload.quote) {
+          dom.enemyBubble.innerHTML = `
           ${pillHtml}
           <div class="bubble-equation">${escapeHtml(payload.equation)}</div>
           <div class="bubble-quote quote-${escapeHtml(payload.outcomeType || "solve")}">"${escapeHtml(payload.quote)}"</div>
         `;
-      } else {
-        dom.enemyBubble.innerHTML = `
+        } else {
+          dom.enemyBubble.innerHTML = `
           ${pillHtml}
           <div class="bubble-equation">${escapeHtml(payload.equation)}</div>
         `;
+        }
       }
     }
-  }
 
-  function handleEnemyReaction(payload) {
-    if (!dom.enemyBubble) return;
-    let cls = "speech-bubble bubble-enemy visible";
-    if (payload.reactionType === "player_red_solve") {
-      cls += " bubble-red-equation";
-    }
-    dom.enemyBubble.className = cls;
-    dom.enemyBubble.innerHTML = `
+    function handleEnemyReaction(payload) {
+      if (!dom.enemyBubble) return;
+      let cls = "speech-bubble bubble-enemy visible";
+      if (payload.reactionType === "player_red_solve") {
+        cls += " bubble-red-equation";
+      }
+      dom.enemyBubble.className = cls;
+      dom.enemyBubble.innerHTML = `
       <div class="bubble-quote quote-${escapeHtml(payload.reactionType || "solve")}">"${escapeHtml(payload.quote)}"</div>
     `;
-    setTimeout(() => {
-      if (dom.enemyBubble && dom.enemyBubble.classList.contains("visible")) {
-        dom.enemyBubble.classList.remove("visible");
-        dom.enemyBubble.classList.add("hidden");
-      }
-    }, 2500);
-  }
-
-  function spawnDeathDustParticles(slot, count = 22) {
-    if (!slot) return;
-    if (
-      document.body.classList.contains("vfx-off") ||
-      document.body.classList.contains("anim-off") ||
-      document.body.classList.contains("particles-off") ||
-      document.body.classList.contains("perf-low")
-    ) {
-      return;
+      setTimeout(() => {
+        if (dom.enemyBubble && dom.enemyBubble.classList.contains("visible")) {
+          dom.enemyBubble.classList.remove("visible");
+          dom.enemyBubble.classList.add("hidden");
+        }
+      }, 2500);
     }
-    const host = dom.hallwayDuelStage || document.body;
-    const slotRect = slot.getBoundingClientRect();
-    const stageRect = host.getBoundingClientRect();
-    const cx = slotRect.left + slotRect.width / 2 - stageRect.left;
-    const cy = slotRect.top + slotRect.height * 0.75 - stageRect.top;
 
-    const palette = [
-      "#94a3b8",
-      "#cbd5e1",
-      "#f8fafc",
-      "#e2e8f0",
-      "#fbbf24",
-      "#64748b",
-    ];
-    const isReduced =
-      document.body.classList.contains("vfx-reduced") ||
-      document.body.classList.contains("anim-reduced");
-    const actualCount = isReduced ? Math.floor(count / 2) : count;
-
-    for (let i = 0; i < actualCount; i++) {
-      const p = document.createElement("div");
-      p.className = "death-dust-particle";
-      const size = Math.floor(Math.random() * 5 + 3);
-      p.style.width = `${size}px`;
-      p.style.height = `${size}px`;
-      const ox = (Math.random() - 0.5) * slotRect.width * 0.7;
-      const oy = (Math.random() - 0.5) * 16;
-      p.style.left = `${cx + ox}px`;
-      p.style.top = `${cy + oy}px`;
-      const color = palette[Math.floor(Math.random() * palette.length)];
-      p.style.background = color;
-      p.style.boxShadow = `0 0 ${size * 2}px ${color}`;
-
-      const driftX = (Math.random() - 0.5) * 60;
-      const riseY = -(Math.random() * 50 + 35);
-      p.style.setProperty("--drift-x", `${driftX}px`);
-      p.style.setProperty("--rise-y", `${riseY}px`);
-      const dur = (Math.random() * 0.4 + 0.9).toFixed(2);
-      p.style.animationDuration = `${dur}s`;
-
-      host.appendChild(p);
-      setTimeout(() => p.remove(), parseFloat(dur) * 1000 + 100);
-    }
-  }
-
-  function handleEnemyDefeatAnimation(payload) {
-    if (dom.spellLane) {
-      dom.spellLane.replaceChildren();
-    }
-    if (sfx && typeof sfx.playDeath === "function") {
-      sfx.playDeath();
-    }
-    if (dom.enemyBubble) {
-      dom.enemyBubble.className =
-        "speech-bubble bubble-enemy bubble-blunder visible";
-      dom.enemyBubble.innerHTML = `
-        <div class="bubble-quote quote-dud">"${escapeHtml(payload.quote || "")}"</div>
-      `;
-    }
-    const enemySlot =
-      dom.enemyAvatarSlot ||
-      (dom.enemyFighterPod
-        ? dom.enemyFighterPod.querySelector(".fighter-avatar-wrapper")
-        : null);
-    if (enemySlot) {
-      enemySlot.classList.remove(
-        "character-flinch-enemy",
-        "character-flinch-enemy-light",
-        "enemy-melee-stumble",
-        "enemy-blunder-fumble",
-        "jock-slip-fumble",
-      );
-      void enemySlot.offsetWidth;
-      enemySlot.classList.add("fighter-defeat-collapse", "enemy-collapse");
-      const pacing = combatEngine.animationPacing || "normal";
+    function spawnDeathDustParticles(slot, count = 22) {
+      if (!slot) return;
       if (
-        pacing !== "off" &&
-        !document.body.classList.contains("vfx-off") &&
-        !document.body.classList.contains("anim-off")
+        document.body.classList.contains("vfx-off") ||
+        document.body.classList.contains("anim-off") ||
+        document.body.classList.contains("particles-off") ||
+        document.body.classList.contains("perf-low")
       ) {
-        const dustDelay = pacing === "reduced" ? 250 : 650;
-        setTimeout(() => {
-          spawnDeathDustParticles(enemySlot, pacing === "reduced" ? 10 : 22);
-        }, dustDelay);
+        return;
+      }
+      const host = dom.hallwayDuelStage || document.body;
+      const slotRect = slot.getBoundingClientRect();
+      const stageRect = host.getBoundingClientRect();
+      const cx = slotRect.left + slotRect.width / 2 - stageRect.left;
+      const cy = slotRect.top + slotRect.height * 0.75 - stageRect.top;
+
+      const palette = [
+        "#94a3b8",
+        "#cbd5e1",
+        "#f8fafc",
+        "#e2e8f0",
+        "#fbbf24",
+        "#64748b",
+      ];
+      const isReduced =
+        document.body.classList.contains("vfx-reduced") ||
+        document.body.classList.contains("anim-reduced");
+      const actualCount = isReduced ? Math.floor(count / 2) : count;
+
+      for (let i = 0; i < actualCount; i++) {
+        const p = document.createElement("div");
+        p.className = "death-dust-particle";
+        const size = Math.floor(Math.random() * 5 + 3);
+        p.style.width = `${size}px`;
+        p.style.height = `${size}px`;
+        const ox = (Math.random() - 0.5) * slotRect.width * 0.7;
+        const oy = (Math.random() - 0.5) * 16;
+        p.style.left = `${cx + ox}px`;
+        p.style.top = `${cy + oy}px`;
+        const color = palette[Math.floor(Math.random() * palette.length)];
+        p.style.background = color;
+        p.style.boxShadow = `0 0 ${size * 2}px ${color}`;
+
+        const driftX = (Math.random() - 0.5) * 60;
+        const riseY = -(Math.random() * 50 + 35);
+        p.style.setProperty("--drift-x", `${driftX}px`);
+        p.style.setProperty("--rise-y", `${riseY}px`);
+        const dur = (Math.random() * 0.4 + 0.9).toFixed(2);
+        p.style.animationDuration = `${dur}s`;
+
+        host.appendChild(p);
+        setTimeout(() => p.remove(), parseFloat(dur) * 1000 + 100);
       }
     }
-  }
 
-  function handlePlayerDefeatAnimation(payload) {
-    if (sfx && typeof sfx.playDeath === "function") {
-      sfx.playDeath();
-    }
-    if (dom.playerBubble) {
-      dom.playerBubble.className = "speech-bubble visible";
-      dom.playerBubble.innerHTML = `
+    function handleEnemyDefeatAnimation(payload) {
+      if (dom.spellLane) {
+        dom.spellLane.replaceChildren();
+      }
+      if (sfx && typeof sfx.playDeath === "function") {
+        sfx.playDeath();
+      }
+      if (dom.enemyBubble) {
+        dom.enemyBubble.className =
+          "speech-bubble bubble-enemy bubble-blunder visible";
+        dom.enemyBubble.innerHTML = `
         <div class="bubble-quote quote-dud">"${escapeHtml(payload.quote || "")}"</div>
       `;
+      }
+      const enemySlot =
+        dom.enemyAvatarSlot ||
+        (dom.enemyFighterPod
+          ? dom.enemyFighterPod.querySelector(".fighter-avatar-wrapper")
+          : null);
+      if (enemySlot) {
+        enemySlot.classList.remove(
+          "character-flinch-enemy",
+          "character-flinch-enemy-light",
+          "enemy-melee-stumble",
+          "enemy-blunder-fumble",
+          "jock-slip-fumble",
+        );
+        void enemySlot.offsetWidth;
+        enemySlot.classList.add("fighter-defeat-collapse", "enemy-collapse");
+        const pacing = combatEngine.animationPacing || "normal";
+        if (
+          pacing !== "off" &&
+          !document.body.classList.contains("vfx-off") &&
+          !document.body.classList.contains("anim-off")
+        ) {
+          const dustDelay = pacing === "reduced" ? 250 : 650;
+          setTimeout(() => {
+            spawnDeathDustParticles(enemySlot, pacing === "reduced" ? 10 : 22);
+          }, dustDelay);
+        }
+      }
     }
-    if (dom.enemyBubble && payload.enemyQuote) {
-      dom.enemyBubble.className =
-        "speech-bubble bubble-enemy bubble-enemy-normal visible";
-      dom.enemyBubble.innerHTML = `
+
+    function handlePlayerDefeatAnimation(payload) {
+      if (sfx && typeof sfx.playDeath === "function") {
+        sfx.playDeath();
+      }
+      if (dom.playerBubble) {
+        dom.playerBubble.className = "speech-bubble visible";
+        dom.playerBubble.innerHTML = `
+        <div class="bubble-quote quote-dud">"${escapeHtml(payload.quote || "")}"</div>
+      `;
+      }
+      if (dom.enemyBubble && payload.enemyQuote) {
+        dom.enemyBubble.className =
+          "speech-bubble bubble-enemy bubble-enemy-normal visible";
+        dom.enemyBubble.innerHTML = `
         <div class="bubble-quote quote-solve">"${escapeHtml(payload.enemyQuote)}"</div>
       `;
-    }
-    const playerSlot =
-      dom.playerAvatarSlot ||
-      (dom.playerFighterPod
-        ? dom.playerFighterPod.querySelector(".fighter-avatar-wrapper")
-        : null);
-    if (playerSlot) {
-      playerSlot.classList.remove(
-        "character-flinch-player",
-        "character-flinch-player-light",
-        "player-melee-stumble",
-        "player-melee-rush",
-        "crit-rush",
-        "player-wand-swing",
-      );
-      void playerSlot.offsetWidth;
-      playerSlot.classList.add("fighter-defeat-collapse", "player-collapse");
-      const pacing = combatEngine.animationPacing || "normal";
-      if (
-        pacing !== "off" &&
-        !document.body.classList.contains("vfx-off") &&
-        !document.body.classList.contains("anim-off")
-      ) {
-        const dustDelay = pacing === "reduced" ? 250 : 650;
-        setTimeout(() => {
-          spawnDeathDustParticles(playerSlot, pacing === "reduced" ? 10 : 22);
-        }, dustDelay);
       }
-    }
-  }
-
-  function initSingleActiveTooltipManager() {
-    const playerPlate = document.getElementById("playerCard");
-    const enemyPlate = document.getElementById("enemyCard");
-    const playerTip = document.getElementById("playerIntelTooltip");
-    const enemyTip = document.getElementById("enemyIntelTooltip");
-
-    function suppress(tip) {
-      if (tip) tip.classList.add("tooltip-suppressed");
-    }
-    function unsuppress(tip) {
-      if (tip) tip.classList.remove("tooltip-suppressed");
-    }
-
-    if (playerPlate) {
-      playerPlate.addEventListener("mouseenter", () => {
-        suppress(enemyTip);
-        unsuppress(playerTip);
-      });
-      playerPlate.addEventListener("mouseleave", () => {
-        unsuppress(enemyTip);
-      });
-    }
-    if (playerTip) {
-      playerTip.addEventListener("mouseenter", () => {
-        suppress(enemyTip);
-      });
-      playerTip.addEventListener("mouseleave", () => {
-        unsuppress(enemyTip);
-      });
-    }
-
-    if (enemyPlate) {
-      enemyPlate.addEventListener("mouseenter", () => {
-        suppress(playerTip);
-        unsuppress(enemyTip);
-      });
-      enemyPlate.addEventListener("mouseleave", () => {
-        unsuppress(playerTip);
-      });
-    }
-    if (enemyTip) {
-      enemyTip.addEventListener("mouseenter", () => {
-        suppress(playerTip);
-      });
-      enemyTip.addEventListener("mouseleave", () => {
-        unsuppress(playerTip);
-      });
-    }
-  }
-
-  function triggerScreenAura(auraClass) {
-    const vignette = document.getElementById("screenVignette");
-    if (!vignette) return;
-    vignette.className = "screen-vignette " + auraClass;
-    setTimeout(() => {
-      vignette.className = "screen-vignette";
-    }, 600);
-  }
-
-  function triggerCombatShockwave(targetEl, scale = 18, vBias = 0.48) {
-    const currentPacing =
-      (combatEngine && combatEngine.animationPacing) || "normal";
-    if (
-      !dom.critShockwaveRing ||
-      !dom.hallwayDuelStage ||
-      !targetEl ||
-      currentPacing === "off" ||
-      document.body.classList.contains("vfx-off")
-    ) {
-      return;
-    }
-    const stageRect = dom.hallwayDuelStage.getBoundingClientRect();
-    const slotRect = targetEl.getBoundingClientRect();
-    const cx = slotRect.left + slotRect.width / 2 - stageRect.left;
-    const cy = slotRect.top + slotRect.height * vBias - stageRect.top;
-    dom.critShockwaveRing.style.left = `${cx}px`;
-    dom.critShockwaveRing.style.top = `${cy}px`;
-    dom.critShockwaveRing.style.setProperty("--shock-scale", scale.toString());
-    dom.critShockwaveRing.classList.remove("active");
-    void dom.critShockwaveRing.offsetWidth;
-    dom.critShockwaveRing.classList.add("active");
-    setTimeout(() => {
-      if (dom.critShockwaveRing) {
-        dom.critShockwaveRing.classList.remove("active");
-        dom.critShockwaveRing.style.removeProperty("--shock-scale");
-        dom.critShockwaveRing.style.removeProperty("left");
-        dom.critShockwaveRing.style.removeProperty("top");
-      }
-    }, 600);
-  }
-
-  function triggerBlunderPressurePulse() {
-    if (!dom.enemyBlunder) return;
-    dom.enemyBlunder.classList.remove("blunder-pressure-pulse");
-    void dom.enemyBlunder.offsetWidth;
-    dom.enemyBlunder.classList.add("blunder-pressure-pulse");
-    setTimeout(() => {
-      if (dom.enemyBlunder) {
-        dom.enemyBlunder.classList.remove("blunder-pressure-pulse");
-      }
-    }, 600);
-  }
-
-  function triggerSetBannerToast(payload) {
-    const setName =
-      payload && payload.setName
-        ? payload.setName
-        : typeof payload === "string"
-          ? payload
-          : "";
-    const pieces = payload && payload.pieces ? payload.pieces : "";
-    const banner = document.getElementById("toastSetBanner");
-    const desc = document.getElementById("toastSetDesc");
-    if (!banner) return;
-    if (desc) {
-      desc.textContent = `${setName || "Synergy"}${pieces ? ` (${pieces}pc)` : ""} Activated!`;
-    }
-    banner.classList.remove("hidden");
-    void banner.offsetWidth;
-    banner.classList.remove("banner-active");
-    banner.classList.add("banner-active");
-    setTimeout(() => {
-      if (banner) {
-        banner.classList.add("hidden");
-        banner.classList.remove("banner-active");
-      }
-    }, 1200);
-  }
-
-  function handleAutoSolveEvent(data) {
-    if (dom.answerInput) {
-      dom.answerInput.value = String(data.correctAnswer);
-      dom.answerInput.classList.add("input-correct");
-      setTimeout(() => {
-        if (dom.answerInput) {
-          dom.answerInput.classList.remove("input-correct");
-          dom.answerInput.value = "";
-        }
-      }, 900);
-    }
-    if (sfx) {
-      sfx.playCorrect(
-        combatEngine && combatEngine.player ? combatEngine.player.combo : 1,
-      );
-    }
-  }
-
-  function isInvalidSubmission(val) {
-    const realm =
-      combatEngine && combatEngine.realm ? combatEngine.realm : "OVERWORLD";
-    if (realm === "NETHERCORE") return false;
-    const problem = combatEngine && combatEngine.currentProblem;
-    const allowed = new Set([
-      "0",
-      "1",
-      "2",
-      "3",
-      "4",
-      "5",
-      "6",
-      "7",
-      "8",
-      "9",
-      "-",
-      ".",
-      "/",
-    ]);
-    if (problem && Array.isArray(problem.acceptedAnswers)) {
-      problem.acceptedAnswers.forEach((ans) => {
-        const str = String(ans).toLowerCase();
-        for (let i = 0; i < str.length; i++) {
-          allowed.add(str[i]);
-        }
-      });
-    }
-    const clean = val.replace(/\s+/g, "").toLowerCase();
-    if (clean.length === 0) return true;
-    for (let i = 0; i < clean.length; i++) {
-      if (!allowed.has(clean[i])) {
-        return true;
-      }
-    }
-    return false;
-  }
-
-  function submitCurrentInput() {
-    if (
-      dom.answerInput.disabled ||
-      combatEngine.isProcessingDoT ||
-      combatEngine.isTurnResolving
-    ) {
-      return;
-    }
-    const val = dom.answerInput.value.trim();
-    if (val === "") return;
-
-    if (isInvalidSubmission(val)) {
-      dom.answerInput.value = "";
-      dom.answerInput.classList.add("input-shake");
-      if (sfx) sfx.playFizzle();
-      flashCastButton("FIZZLE", "cast-fizzle", 700);
-      setTimeout(() => {
-        if (dom.answerInput) {
-          dom.answerInput.classList.remove("input-shake");
-        }
-      }, 400);
-      return;
-    }
-
-    let chant = `${val}!`;
-    const currProb = combatEngine.currentProblem;
-    if (currProb && currProb.prompt) {
-      const p = currProb.prompt.trim();
-      if (
-        p.includes("Solve for") ||
-        p.includes("Convert") ||
-        p.includes("Complement") ||
-        p.includes("Signed")
-      ) {
-        chant = `${p} : ${val}!`;
-      } else if (p.startsWith("(") && p.endsWith(")")) {
-        chant = `${p} = ${val}!`;
-      } else {
-        chant = `(${p}) = ${val}!`;
-      }
-    }
-    shoutPlayerBubble(chant, 1800);
-
-    const evalResult = combatEngine.submitAnswer(val);
-    if (evalResult) {
-      if (evalResult.correct) {
-        if (!evalResult.isAutoSolve) {
-          if (
-            evalResult.isFastSolve ||
-            (currProb && (currProb.isSpike || currProb.isSuperSpike))
-          ) {
-            triggerBlunderPressurePulse();
-          }
-          dom.answerInput.classList.add(
-            evalResult.isFastSolve ? "input-crit" : "input-correct",
-          );
-          triggerScreenAura(
-            evalResult.isFastSolve ? "glow-gold" : "glow-green",
-          );
-          if (evalResult.isDud) {
-            flashCastButton("DUD", "cast-dud", 700);
-          } else if (evalResult.isFastSolve) {
-            flashCastButton("CRIT!", "cast-crit", 700);
-          } else {
-            flashCastButton("HIT!", "cast-hit", 700);
-          }
+      const playerSlot =
+        dom.playerAvatarSlot ||
+        (dom.playerFighterPod
+          ? dom.playerFighterPod.querySelector(".fighter-avatar-wrapper")
+          : null);
+      if (playerSlot) {
+        playerSlot.classList.remove(
+          "character-flinch-player",
+          "character-flinch-player-light",
+          "player-melee-stumble",
+          "player-melee-rush",
+          "crit-rush",
+          "player-wand-swing",
+        );
+        void playerSlot.offsetWidth;
+        playerSlot.classList.add("fighter-defeat-collapse", "player-collapse");
+        const pacing = combatEngine.animationPacing || "normal";
+        if (
+          pacing !== "off" &&
+          !document.body.classList.contains("vfx-off") &&
+          !document.body.classList.contains("anim-off")
+        ) {
+          const dustDelay = pacing === "reduced" ? 250 : 650;
           setTimeout(() => {
-            dom.answerInput.classList.remove("input-correct", "input-crit");
+            spawnDeathDustParticles(playerSlot, pacing === "reduced" ? 10 : 22);
+          }, dustDelay);
+        }
+      }
+    }
+
+    function initSingleActiveTooltipManager() {
+      const playerPlate = document.getElementById("playerCard");
+      const enemyPlate = document.getElementById("enemyCard");
+      const playerTip = document.getElementById("playerIntelTooltip");
+      const enemyTip = document.getElementById("enemyIntelTooltip");
+
+      function suppress(tip) {
+        if (tip) tip.classList.add("tooltip-suppressed");
+      }
+      function unsuppress(tip) {
+        if (tip) tip.classList.remove("tooltip-suppressed");
+      }
+
+      if (playerPlate) {
+        playerPlate.addEventListener("mouseenter", () => {
+          suppress(enemyTip);
+          unsuppress(playerTip);
+        });
+        playerPlate.addEventListener("mouseleave", () => {
+          unsuppress(enemyTip);
+        });
+      }
+      if (playerTip) {
+        playerTip.addEventListener("mouseenter", () => {
+          suppress(enemyTip);
+        });
+        playerTip.addEventListener("mouseleave", () => {
+          unsuppress(enemyTip);
+        });
+      }
+
+      if (enemyPlate) {
+        enemyPlate.addEventListener("mouseenter", () => {
+          suppress(playerTip);
+          unsuppress(enemyTip);
+        });
+        enemyPlate.addEventListener("mouseleave", () => {
+          unsuppress(playerTip);
+        });
+      }
+      if (enemyTip) {
+        enemyTip.addEventListener("mouseenter", () => {
+          suppress(playerTip);
+        });
+        enemyTip.addEventListener("mouseleave", () => {
+          unsuppress(playerTip);
+        });
+      }
+    }
+
+    function triggerScreenAura(auraClass) {
+      const vignette = document.getElementById("screenVignette");
+      if (!vignette) return;
+      vignette.className = "screen-vignette " + auraClass;
+      setTimeout(() => {
+        vignette.className = "screen-vignette";
+      }, 600);
+    }
+
+    function triggerCombatShockwave(targetEl, scale = 18, vBias = 0.48) {
+      const currentPacing =
+        (combatEngine && combatEngine.animationPacing) || "normal";
+      if (
+        !dom.critShockwaveRing ||
+        !dom.hallwayDuelStage ||
+        !targetEl ||
+        currentPacing === "off" ||
+        document.body.classList.contains("vfx-off")
+      ) {
+        return;
+      }
+      const stageRect = dom.hallwayDuelStage.getBoundingClientRect();
+      const slotRect = targetEl.getBoundingClientRect();
+      const cx = slotRect.left + slotRect.width / 2 - stageRect.left;
+      const cy = slotRect.top + slotRect.height * vBias - stageRect.top;
+      dom.critShockwaveRing.style.left = `${cx}px`;
+      dom.critShockwaveRing.style.top = `${cy}px`;
+      dom.critShockwaveRing.style.setProperty(
+        "--shock-scale",
+        scale.toString(),
+      );
+      dom.critShockwaveRing.classList.remove("active");
+      void dom.critShockwaveRing.offsetWidth;
+      dom.critShockwaveRing.classList.add("active");
+      setTimeout(() => {
+        if (dom.critShockwaveRing) {
+          dom.critShockwaveRing.classList.remove("active");
+          dom.critShockwaveRing.style.removeProperty("--shock-scale");
+          dom.critShockwaveRing.style.removeProperty("left");
+          dom.critShockwaveRing.style.removeProperty("top");
+        }
+      }, 600);
+    }
+
+    function triggerBlunderPressurePulse() {
+      if (!dom.enemyBlunder) return;
+      dom.enemyBlunder.classList.remove("blunder-pressure-pulse");
+      void dom.enemyBlunder.offsetWidth;
+      dom.enemyBlunder.classList.add("blunder-pressure-pulse");
+      setTimeout(() => {
+        if (dom.enemyBlunder) {
+          dom.enemyBlunder.classList.remove("blunder-pressure-pulse");
+        }
+      }, 600);
+    }
+
+    function triggerSetBannerToast(payload) {
+      const setName =
+        payload && payload.setName
+          ? payload.setName
+          : typeof payload === "string"
+            ? payload
+            : "";
+      const pieces = payload && payload.pieces ? payload.pieces : "";
+      const banner = document.getElementById("toastSetBanner");
+      const desc = document.getElementById("toastSetDesc");
+      if (!banner) return;
+      if (desc) {
+        desc.textContent = `${setName || "Synergy"}${pieces ? ` (${pieces}pc)` : ""} Activated!`;
+      }
+      banner.classList.remove("hidden");
+      void banner.offsetWidth;
+      banner.classList.remove("banner-active");
+      banner.classList.add("banner-active");
+      setTimeout(() => {
+        if (banner) {
+          banner.classList.add("hidden");
+          banner.classList.remove("banner-active");
+        }
+      }, 1200);
+    }
+
+    function handleAutoSolveEvent(data) {
+      if (dom.answerInput) {
+        dom.answerInput.value = String(data.correctAnswer);
+        dom.answerInput.classList.add("input-correct");
+        setTimeout(() => {
+          if (dom.answerInput) {
+            dom.answerInput.classList.remove("input-correct");
+            dom.answerInput.value = "";
+          }
+        }, 900);
+      }
+      if (sfx) {
+        sfx.playCorrect(
+          combatEngine && combatEngine.player ? combatEngine.player.combo : 1,
+        );
+      }
+    }
+
+    function isInvalidSubmission(val) {
+      const realm =
+        combatEngine && combatEngine.realm ? combatEngine.realm : "OVERWORLD";
+      if (realm === "NETHERCORE") return false;
+      const problem = combatEngine && combatEngine.currentProblem;
+      const allowed = new Set([
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "-",
+        ".",
+        "/",
+      ]);
+      if (problem && Array.isArray(problem.acceptedAnswers)) {
+        problem.acceptedAnswers.forEach((ans) => {
+          const str = String(ans).toLowerCase();
+          for (let i = 0; i < str.length; i++) {
+            allowed.add(str[i]);
+          }
+        });
+      }
+      const clean = val.replace(/\s+/g, "").toLowerCase();
+      if (clean.length === 0) return true;
+      for (let i = 0; i < clean.length; i++) {
+        if (!allowed.has(clean[i])) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function submitCurrentInput() {
+      if (
+        dom.answerInput.disabled ||
+        combatEngine.isProcessingDoT ||
+        combatEngine.isTurnResolving
+      ) {
+        return;
+      }
+      const val = dom.answerInput.value.trim();
+      if (val === "") return;
+
+      if (isInvalidSubmission(val)) {
+        dom.answerInput.value = "";
+        dom.answerInput.classList.add("input-shake");
+        if (sfx) sfx.playFizzle();
+        flashCastButton("FIZZLE", "cast-fizzle", 700);
+        setTimeout(() => {
+          if (dom.answerInput) {
+            dom.answerInput.classList.remove("input-shake");
+          }
+        }, 400);
+        return;
+      }
+
+      let chant = `${val}!`;
+      const currProb = combatEngine.currentProblem;
+      if (currProb && currProb.prompt) {
+        const p = currProb.prompt.trim();
+        if (
+          p.includes("Solve for") ||
+          p.includes("Convert") ||
+          p.includes("Complement") ||
+          p.includes("Signed")
+        ) {
+          chant = `${p} : ${val}!`;
+        } else if (p.startsWith("(") && p.endsWith(")")) {
+          chant = `${p} = ${val}!`;
+        } else {
+          chant = `(${p}) = ${val}!`;
+        }
+      }
+      shoutPlayerBubble(chant, 1800);
+
+      const evalResult = combatEngine.submitAnswer(val);
+      if (evalResult) {
+        if (evalResult.correct) {
+          if (!evalResult.isAutoSolve) {
+            if (
+              evalResult.isFastSolve ||
+              (currProb && (currProb.isSpike || currProb.isSuperSpike))
+            ) {
+              triggerBlunderPressurePulse();
+            }
+            dom.answerInput.classList.add(
+              evalResult.isFastSolve ? "input-crit" : "input-correct",
+            );
+            triggerScreenAura(
+              evalResult.isFastSolve ? "glow-gold" : "glow-green",
+            );
+            if (evalResult.isDud) {
+              flashCastButton("DUD", "cast-dud", 700);
+            } else if (evalResult.isFastSolve) {
+              flashCastButton("CRIT!", "cast-crit", 700);
+            } else {
+              flashCastButton("HIT!", "cast-hit", 700);
+            }
+            setTimeout(() => {
+              dom.answerInput.classList.remove("input-correct", "input-crit");
+            }, 500);
+          }
+        } else {
+          dom.answerInput.classList.add("input-miss");
+          triggerScreenAura("glow-light-red");
+          setTimeout(() => {
+            dom.answerInput.classList.remove("input-miss");
           }, 500);
         }
-      } else {
-        dom.answerInput.classList.add("input-miss");
-        triggerScreenAura("glow-light-red");
-        setTimeout(() => {
-          dom.answerInput.classList.remove("input-miss");
-        }, 500);
+      }
+      dom.answerInput.value = "";
+    }
+
+    function spawnSparkParticles(parentEl, count, major, isCrit) {
+      if (
+        !parentEl ||
+        document.body.classList.contains("vfx-off") ||
+        document.body.classList.contains("anim-off") ||
+        document.body.classList.contains("particles-off") ||
+        document.body.classList.contains("perf-low")
+      ) {
+        return;
+      }
+      const pacing = combatEngine.animationPacing || "normal";
+      if (pacing === "off") return;
+      const colors = {
+        PHYS: ["#06b6d4", "#a855f7", "#ffffff", "#38bdf8"],
+        MED: ["#10b981", "#f43f5e", "#6ee7b7", "#ffffff"],
+        CS: ["#38bdf8", "#818cf8", "#67e8f9", "#ffffff"],
+        ENG: ["#f97316", "#eab308", "#facc15", "#ffffff"],
+        ACCT: ["#34d399", "#fbbf24", "#6ee7b7", "#ffffff"],
+        CIVIL: ["#f97316", "#facc15", "#ea580c", "#ffffff"],
+        ARCH: ["#06b6d4", "#38bdf8", "#f59e0b", "#ffffff"],
+        PHIL: ["#c084fc", "#a855f7", "#e2e8f0", "#ffffff"],
+        CRIM: ["#2563eb", "#3b82f6", "#60a5fa", "#ffffff"],
+        KINES: ["#dc2626", "#ef4444", "#f87171", "#ffffff"],
+        CHEF: ["#ea580c", "#f97316", "#fbbf24", "#ffffff"],
+        ARCHAE: ["#d97706", "#b45309", "#f59e0b", "#ffffff"],
+        FINE_ARTS: ["#c026d3", "#d946ef", "#f0abfc", "#ffffff"],
+        DENT: ["#0d9488", "#14b8a6", "#2dd4bf", "#ffffff"],
+        AGRI: ["#16a34a", "#22c55e", "#86efac", "#ffffff"],
+        GEO: ["#d97706", "#78350f", "#fbbf24", "#ffffff"],
+        CHEM: ["#34d399", "#065f46", "#6ee7b7", "#ffffff"],
+        CRAMMER: ["#facc15", "#f59e0b", "#fbbf24", "#ffffff"],
+        DARK: ["#ef4444", "#7f1d1d", "#dc2626", "#ffffff"],
+        BIOCHEM: ["#10b981", "#059669", "#f43f5e", "#ffffff"],
+        DATA_SCI: ["#0284c7", "#38bdf8", "#818cf8", "#ffffff"],
+        ROBOTICS: ["#2563eb", "#3b82f6", "#60a5fa", "#ffffff"],
+        ASTRO: ["#6366f1", "#818cf8", "#a5b4fc", "#ffffff"],
+        NEURO: ["#8b5cf6", "#a855f7", "#c084fc", "#ffffff"],
+        MATERIALS: ["#64748b", "#94a3b8", "#cbd5e1", "#ffffff"],
+        CYBER: ["#22c55e", "#4ade80", "#86efac", "#ffffff"],
+        FORENSICS: ["#a855f7", "#c084fc", "#e9d5ff", "#ffffff"],
+        QUANT: ["#eab308", "#facc15", "#fef08a", "#ffffff"],
+      };
+      const palette = colors[major] || colors.CRAMMER;
+      const rect = parentEl.getBoundingClientRect();
+      const stageRect = (
+        dom.hallwayDuelStage || document.body
+      ).getBoundingClientRect();
+      const cx = rect.left + rect.width / 2 - stageRect.left;
+      const cy = rect.top + rect.height / 2 - stageRect.top;
+      const host = dom.hallwayDuelStage || document.body;
+
+      const actualCount =
+        pacing === "reduced" ? Math.max(3, Math.floor(count / 2)) : count;
+      for (let i = 0; i < actualCount; i++) {
+        const spark = document.createElement("div");
+        spark.className = "dynamic-spark-particle";
+        const size = isCrit
+          ? Math.floor(Math.random() * 8 + 6)
+          : Math.floor(Math.random() * 6 + 4);
+        spark.style.width = `${size}px`;
+        spark.style.height = `${size}px`;
+        spark.style.left = `${cx}px`;
+        spark.style.top = `${cy}px`;
+        const color = isCrit
+          ? "#facc15"
+          : palette[Math.floor(Math.random() * palette.length)];
+        spark.style.background = color;
+        spark.style.boxShadow = `0 0 ${size * 2}px ${color}`;
+
+        const angle = Math.random() * 2 * Math.PI;
+        const distance = isCrit
+          ? Math.random() * 70 + 40
+          : Math.random() * 45 + 20;
+        const tx = Math.cos(angle) * distance;
+        const ty = Math.sin(angle) * distance;
+        spark.style.setProperty("--tx", `${tx}px`);
+        spark.style.setProperty("--ty", `${ty}px`);
+
+        host.appendChild(spark);
+        setTimeout(() => spark.remove(), 460);
       }
     }
-    dom.answerInput.value = "";
-  }
 
-  function spawnSparkParticles(parentEl, count, major, isCrit) {
-    if (
-      !parentEl ||
-      document.body.classList.contains("vfx-off") ||
-      document.body.classList.contains("anim-off") ||
-      document.body.classList.contains("particles-off") ||
-      document.body.classList.contains("perf-low")
-    ) {
-      return;
-    }
-    const pacing = combatEngine.animationPacing || "normal";
-    if (pacing === "off") return;
-    const colors = {
-      PHYS: ["#06b6d4", "#a855f7", "#ffffff", "#38bdf8"],
-      MED: ["#10b981", "#f43f5e", "#6ee7b7", "#ffffff"],
-      CS: ["#38bdf8", "#818cf8", "#67e8f9", "#ffffff"],
-      ENG: ["#f97316", "#eab308", "#facc15", "#ffffff"],
-      ACCT: ["#34d399", "#fbbf24", "#6ee7b7", "#ffffff"],
-      CIVIL: ["#f97316", "#facc15", "#ea580c", "#ffffff"],
-      ARCH: ["#06b6d4", "#38bdf8", "#f59e0b", "#ffffff"],
-      PHIL: ["#c084fc", "#a855f7", "#e2e8f0", "#ffffff"],
-      CRIM: ["#2563eb", "#3b82f6", "#60a5fa", "#ffffff"],
-      KINES: ["#dc2626", "#ef4444", "#f87171", "#ffffff"],
-      CHEF: ["#ea580c", "#f97316", "#fbbf24", "#ffffff"],
-      ARCHAE: ["#d97706", "#b45309", "#f59e0b", "#ffffff"],
-      FINE_ARTS: ["#c026d3", "#d946ef", "#f0abfc", "#ffffff"],
-      DENT: ["#0d9488", "#14b8a6", "#2dd4bf", "#ffffff"],
-      AGRI: ["#16a34a", "#22c55e", "#86efac", "#ffffff"],
-      GEO: ["#d97706", "#78350f", "#fbbf24", "#ffffff"],
-      CHEM: ["#34d399", "#065f46", "#6ee7b7", "#ffffff"],
-      CRAMMER: ["#facc15", "#f59e0b", "#fbbf24", "#ffffff"],
-      DARK: ["#ef4444", "#7f1d1d", "#dc2626", "#ffffff"],
-      BIOCHEM: ["#10b981", "#059669", "#f43f5e", "#ffffff"],
-      DATA_SCI: ["#0284c7", "#38bdf8", "#818cf8", "#ffffff"],
-      ROBOTICS: ["#2563eb", "#3b82f6", "#60a5fa", "#ffffff"],
-      ASTRO: ["#6366f1", "#818cf8", "#a5b4fc", "#ffffff"],
-      NEURO: ["#8b5cf6", "#a855f7", "#c084fc", "#ffffff"],
-      MATERIALS: ["#64748b", "#94a3b8", "#cbd5e1", "#ffffff"],
-      CYBER: ["#22c55e", "#4ade80", "#86efac", "#ffffff"],
-      FORENSICS: ["#a855f7", "#c084fc", "#e9d5ff", "#ffffff"],
-      QUANT: ["#eab308", "#facc15", "#fef08a", "#ffffff"],
-    };
-    const palette = colors[major] || colors.CRAMMER;
-    const rect = parentEl.getBoundingClientRect();
-    const stageRect = (
-      dom.hallwayDuelStage || document.body
-    ).getBoundingClientRect();
-    const cx = rect.left + rect.width / 2 - stageRect.left;
-    const cy = rect.top + rect.height / 2 - stageRect.top;
-    const host = dom.hallwayDuelStage || document.body;
-
-    const actualCount =
-      pacing === "reduced" ? Math.max(3, Math.floor(count / 2)) : count;
-    for (let i = 0; i < actualCount; i++) {
-      const spark = document.createElement("div");
-      spark.className = "dynamic-spark-particle";
-      const size = isCrit
-        ? Math.floor(Math.random() * 8 + 6)
-        : Math.floor(Math.random() * 6 + 4);
-      spark.style.width = `${size}px`;
-      spark.style.height = `${size}px`;
-      spark.style.left = `${cx}px`;
-      spark.style.top = `${cy}px`;
-      const color = isCrit
-        ? "#facc15"
-        : palette[Math.floor(Math.random() * palette.length)];
-      spark.style.background = color;
-      spark.style.boxShadow = `0 0 ${size * 2}px ${color}`;
-
-      const angle = Math.random() * 2 * Math.PI;
-      const distance = isCrit
-        ? Math.random() * 70 + 40
-        : Math.random() * 45 + 20;
-      const tx = Math.cos(angle) * distance;
-      const ty = Math.sin(angle) * distance;
-      spark.style.setProperty("--tx", `${tx}px`);
-      spark.style.setProperty("--ty", `${ty}px`);
-
-      host.appendChild(spark);
-      setTimeout(() => spark.remove(), 460);
-    }
-  }
-
-  function handleStanceChange(data) {
-    if (!data) return;
-    const isMelee = data.attackStyle === "MELEE";
-    const currentAttackStyle = data.attackStyle;
-    if (lastPlayerAttackStyle && lastPlayerAttackStyle !== currentAttackStyle) {
-      if (dom.playerAvatarSlot) {
-        dom.playerAvatarSlot.classList.add("weapon-swapping");
-        if (sfx && typeof sfx.playTrickClick === "function") {
-          sfx.playTrickClick();
-        }
-        setTimeout(() => {
-          if (dom.playerAvatarSlot) {
-            dom.playerAvatarSlot.classList.remove("weapon-swapping");
+    function handleStanceChange(data) {
+      if (!data) return;
+      const isMelee = data.attackStyle === "MELEE";
+      const currentAttackStyle = data.attackStyle;
+      if (
+        lastPlayerAttackStyle &&
+        lastPlayerAttackStyle !== currentAttackStyle
+      ) {
+        if (dom.playerAvatarSlot) {
+          dom.playerAvatarSlot.classList.add("weapon-swapping");
+          if (sfx && typeof sfx.playTrickClick === "function") {
+            sfx.playTrickClick();
           }
-        }, 220);
-      }
-    }
-    lastPlayerAttackStyle = currentAttackStyle;
-
-    if (
-      data.currentWeapon &&
-      dom.playerAvatarSlot &&
-      typeof GeometryFactory !== "undefined"
-    ) {
-      GeometryFactory.updateCharacterWeapon(
-        dom.playerAvatarSlot,
-        data.currentWeapon,
-      );
-    }
-
-    if (dom.playerAvatarSlot) {
-      dom.playerAvatarSlot.classList.remove("major-melee", "major-ranged");
-      dom.playerAvatarSlot.classList.add(
-        isMelee ? "major-melee" : "major-ranged",
-      );
-    }
-  }
-
-  function handlePlayerAttackCast(spellData) {
-    const isMelee = Boolean(spellData.isMelee);
-    if (sfx) {
-      sfx.playSpellCast(spellData.major, spellData.isCrit, isMelee);
-    }
-    const pacing = combatEngine.animationPacing || "normal";
-    const currentAttackStyle = isMelee ? "MELEE" : "RANGED";
-    if (lastPlayerAttackStyle && lastPlayerAttackStyle !== currentAttackStyle) {
-      if (dom.playerAvatarSlot) {
-        dom.playerAvatarSlot.classList.add("weapon-swapping");
-        if (sfx && typeof sfx.playTrickClick === "function") {
-          sfx.playTrickClick();
-        }
-        setTimeout(() => {
-          if (dom.playerAvatarSlot) {
-            dom.playerAvatarSlot.classList.remove("weapon-swapping");
-          }
-        }, 220);
-      }
-    }
-    lastPlayerAttackStyle = currentAttackStyle;
-
-    if (
-      spellData.currentWeapon &&
-      dom.playerAvatarSlot &&
-      typeof GeometryFactory !== "undefined"
-    ) {
-      GeometryFactory.updateCharacterWeapon(
-        dom.playerAvatarSlot,
-        spellData.currentWeapon,
-      );
-    }
-
-    if (dom.playerAvatarSlot) {
-      dom.playerAvatarSlot.classList.remove("major-melee", "major-ranged");
-      dom.playerAvatarSlot.classList.add(
-        isMelee ? "major-melee" : "major-ranged",
-      );
-    }
-
-    if (spellData.isCrit && spellData.isSpike && dom.spikeImpactFlash) {
-      dom.spikeImpactFlash.classList.add("active");
-      setTimeout(() => {
-        if (dom.spikeImpactFlash) {
-          dom.spikeImpactFlash.classList.remove("active");
-        }
-      }, 120);
-    }
-
-    if (dom.playerAvatarSlot) {
-      if (isMelee) {
-        if (dom.enemyAvatarSlot) {
-          const pRect = dom.playerAvatarSlot.getBoundingClientRect();
-          const eRect = dom.enemyAvatarSlot.getBoundingClientRect();
-          const reachDist = Math.max(
-            180,
-            Math.round(eRect.left - pRect.left - eRect.width * 0.5 + 25),
-          );
-          dom.playerAvatarSlot.style.setProperty(
-            "--rush-dist",
-            `${reachDist}px`,
-          );
-        }
-
-        const hits = Math.max(1, spellData.hits || 1);
-        if (hits > 1 && pacing !== "off") {
-          const hitIntervalMs =
-            typeof spellData.hitIntervalMs === "number"
-              ? spellData.hitIntervalMs
-              : 120;
-          const finisherDelayMs =
-            typeof spellData.finisherDelayMs === "number"
-              ? spellData.finisherDelayMs
-              : 240;
-          let impactDelay = spellData.isFastSolve
-            ? 680
-            : spellData.isLateSolve
-              ? 850
-              : 740;
-          if (pacing === "reduced") impactDelay = 220;
-          const finisherLandTime =
-            impactDelay + (hits - 2) * hitIntervalMs + finisherDelayMs;
-          const holdStartDelay = Math.min(
-            impactDelay,
-            pacing === "reduced" ? 180 : 320,
-          );
-
-          dom.playerAvatarSlot.classList.add("player-melee-rush");
-          if (spellData.isCrit) dom.playerAvatarSlot.classList.add("crit-rush");
-
           setTimeout(() => {
             if (dom.playerAvatarSlot) {
-              dom.playerAvatarSlot.classList.remove(
-                "player-melee-rush",
-                "crit-rush",
-              );
-              dom.playerAvatarSlot.classList.add("melee-lunge-hold");
+              dom.playerAvatarSlot.classList.remove("weapon-swapping");
             }
-          }, holdStartDelay);
+          }, 220);
+        }
+      }
+      lastPlayerAttackStyle = currentAttackStyle;
 
+      if (
+        data.currentWeapon &&
+        dom.playerAvatarSlot &&
+        typeof GeometryFactory !== "undefined"
+      ) {
+        GeometryFactory.updateCharacterWeapon(
+          dom.playerAvatarSlot,
+          data.currentWeapon,
+        );
+      }
+
+      if (dom.playerAvatarSlot) {
+        dom.playerAvatarSlot.classList.remove("major-melee", "major-ranged");
+        dom.playerAvatarSlot.classList.add(
+          isMelee ? "major-melee" : "major-ranged",
+        );
+      }
+    }
+
+    function handlePlayerAttackCast(spellData) {
+      const isMelee = Boolean(spellData.isMelee);
+      if (sfx) {
+        sfx.playSpellCast(spellData.major, spellData.isCrit, isMelee);
+      }
+      const pacing = combatEngine.animationPacing || "normal";
+      const currentAttackStyle = isMelee ? "MELEE" : "RANGED";
+      if (
+        lastPlayerAttackStyle &&
+        lastPlayerAttackStyle !== currentAttackStyle
+      ) {
+        if (dom.playerAvatarSlot) {
+          dom.playerAvatarSlot.classList.add("weapon-swapping");
+          if (sfx && typeof sfx.playTrickClick === "function") {
+            sfx.playTrickClick();
+          }
           setTimeout(() => {
             if (dom.playerAvatarSlot) {
-              dom.playerAvatarSlot.classList.remove("melee-lunge-hold");
-              dom.playerAvatarSlot.classList.add("melee-two-step-retreat");
-              setTimeout(() => {
-                if (dom.playerAvatarSlot) {
-                  dom.playerAvatarSlot.classList.remove(
-                    "melee-two-step-retreat",
-                  );
-                  dom.playerAvatarSlot.style.removeProperty("--rush-dist");
-                }
-              }, 450);
+              dom.playerAvatarSlot.classList.remove("weapon-swapping");
             }
-          }, finisherLandTime);
-        } else {
-          let cleanupTimer = null;
-          const cleanupMeleeLunge = () => {
-            if (cleanupTimer) {
-              clearTimeout(cleanupTimer);
-              cleanupTimer = null;
-            }
-            if (dom.playerAvatarSlot) {
-              dom.playerAvatarSlot.removeEventListener(
-                "animationend",
-                cleanupMeleeLunge,
-              );
-              dom.playerAvatarSlot.classList.remove(
-                "player-melee-stumble",
-                "player-melee-rush",
-                "crit-rush",
-              );
-              dom.playerAvatarSlot.style.removeProperty("--rush-dist");
-            }
-          };
+          }, 220);
+        }
+      }
+      lastPlayerAttackStyle = currentAttackStyle;
 
-          dom.playerAvatarSlot.addEventListener(
-            "animationend",
-            cleanupMeleeLunge,
-            { once: true },
-          );
+      if (
+        spellData.currentWeapon &&
+        dom.playerAvatarSlot &&
+        typeof GeometryFactory !== "undefined"
+      ) {
+        GeometryFactory.updateCharacterWeapon(
+          dom.playerAvatarSlot,
+          spellData.currentWeapon,
+        );
+      }
 
-          const meleeCleanTime =
-            pacing === "reduced" ? 450 : spellData.isLateSolve ? 1850 : 1800;
-          if (spellData.isLateSolve) {
-            dom.playerAvatarSlot.classList.add("player-melee-stumble");
-            cleanupTimer = setTimeout(cleanupMeleeLunge, meleeCleanTime);
-          } else if (spellData.isCrit) {
-            dom.playerAvatarSlot.classList.add(
-              "player-melee-rush",
-              "crit-rush",
+      if (dom.playerAvatarSlot) {
+        dom.playerAvatarSlot.classList.remove("major-melee", "major-ranged");
+        dom.playerAvatarSlot.classList.add(
+          isMelee ? "major-melee" : "major-ranged",
+        );
+      }
+
+      if (spellData.isCrit && spellData.isSpike && dom.spikeImpactFlash) {
+        dom.spikeImpactFlash.classList.add("active");
+        setTimeout(() => {
+          if (dom.spikeImpactFlash) {
+            dom.spikeImpactFlash.classList.remove("active");
+          }
+        }, 120);
+      }
+
+      if (dom.playerAvatarSlot) {
+        if (isMelee) {
+          if (dom.enemyAvatarSlot) {
+            const pRect = dom.playerAvatarSlot.getBoundingClientRect();
+            const eRect = dom.enemyAvatarSlot.getBoundingClientRect();
+            const reachDist = Math.max(
+              180,
+              Math.round(eRect.left - pRect.left - eRect.width * 0.5 + 25),
             );
-            cleanupTimer = setTimeout(cleanupMeleeLunge, meleeCleanTime);
-          } else {
-            dom.playerAvatarSlot.classList.add("player-melee-rush");
-            cleanupTimer = setTimeout(cleanupMeleeLunge, meleeCleanTime);
+            dom.playerAvatarSlot.style.setProperty(
+              "--rush-dist",
+              `${reachDist}px`,
+            );
           }
-        }
-      } else {
-        dom.playerAvatarSlot.classList.add("player-wand-swing");
-        const wandCleanTime = pacing === "reduced" ? 200 : 1650;
-        setTimeout(() => {
-          if (dom.playerAvatarSlot) {
-            dom.playerAvatarSlot.classList.remove("player-wand-swing");
-          }
-        }, wandCleanTime);
-      }
-    }
 
-    if (spellData.incantation) {
-      shoutPlayerBubble(spellData.incantation, 1800);
-    } else if (
-      !dom.playerBubble ||
-      !dom.playerBubble.textContent ||
-      dom.playerBubble.textContent === "..." ||
-      dom.playerBubble.textContent === "Waiting for problem..."
-    ) {
-      let shout = spellData.major === "CHEM" ? "Formula!" : "Cast!";
-      if (spellData.isLateSolve) {
-        shout = "Chipped!";
-      } else if (spellData.major === "BIOCHEM") {
-        shout = isMelee ? "Titrated!" : "Catalyst!";
-      } else if (spellData.major === "DATA_SCI") {
-        shout = isMelee ? "Matrix strike!" : "Converged!";
-      } else if (spellData.major === "ROBOTICS") {
-        shout = isMelee ? "Hydraulic crush!" : "EMP shock!";
-      } else if (spellData.major === "ASTRO") {
-        shout = "Supernova!";
-      } else if (spellData.major === "NEURO") {
-        shout = "Synapse fire!";
-      } else if (spellData.major === "MATERIALS") {
-        shout = "Hardened!";
-      } else if (spellData.major === "CYBER") {
-        shout = "Root access!";
-      } else if (spellData.major === "FORENSICS") {
-        shout = "Evidence logged!";
-      } else if (spellData.major === "QUANT") {
-        shout = "Arbitraged!";
-      } else if (isMelee) {
-        if (spellData.major === "CRIM") shout = "Detained!";
-        else if (spellData.major === "KINES") shout = "Batter up!";
-        else if (spellData.major === "CHEF") shout = "Order up!";
-        else if (spellData.major === "ARCHAE") shout = "Excavated!";
-        else if (spellData.major === "FINE_ARTS") shout = "Sculpted!";
-        else if (spellData.major === "DENT") shout = "Open wide!";
-        else if (spellData.major === "AGRI") shout = "Harvested!";
-        else if (spellData.major === "GEO") shout = "Bedrock!";
-        else if (spellData.major === "CHEM") shout = "Formula!";
-        else shout = "Smash!";
-      }
-      shoutPlayerBubble(shout, 1800);
-    }
-
-    const triggerImpactEffects = (isMeleeImpact = false) => {
-      const isSuppressed =
-        Boolean(spellData.isDud) ||
-        Boolean(spellData.isFizzle) ||
-        spellData.outcomeType === "dud" ||
-        spellData.outcomeType === "fizzle" ||
-        spellData.outcomeType === "self_damage";
-
-      if (!isSuppressed && !isMeleeImpact && !isMelee) {
-        const enemySlot =
-          dom.enemyAvatarSlot ||
-          (dom.enemyFighterPod
-            ? dom.enemyFighterPod.querySelector(".fighter-avatar-wrapper")
-            : null);
-        const isBoss =
-          combatEngine && combatEngine.enemy && combatEngine.enemy.isBoss;
-        const vBias = isBoss ? 0.38 : 0.48;
-        const shockScale = spellData.isCrit ? 27 : 18;
-        triggerCombatShockwave(enemySlot, shockScale, vBias);
-      }
-
-      if (spellData.isCrit) {
-        if (
-          dom.stageImpactFlash &&
-          pacing !== "off" &&
-          !document.body.classList.contains("vfx-off")
-        ) {
-          if (isMeleeImpact) {
-            dom.stageImpactFlash.classList.add("melee-flash");
-          } else {
-            dom.stageImpactFlash.classList.remove("melee-flash");
-          }
-          dom.stageImpactFlash.classList.remove("active");
-          void dom.stageImpactFlash.offsetWidth;
-          dom.stageImpactFlash.classList.add("active");
-          setTimeout(() => {
-            if (dom.stageImpactFlash) {
-              dom.stageImpactFlash.classList.remove("active", "melee-flash");
-            }
-          }, 400);
-        }
-        if (
-          dom.container &&
-          pacing === "normal" &&
-          !document.body.classList.contains("vfx-off")
-        ) {
-          dom.container.classList.add("violent-screen-rumble");
-          setTimeout(() => {
-            if (dom.container) {
-              dom.container.classList.remove("violent-screen-rumble");
-            }
-          }, 400);
-        }
-      }
-      spawnSparkParticles(
-        dom.enemyAvatarSlot || dom.enemyFighterPod,
-        spellData.isCrit ? 14 : spellData.isLateSolve ? 4 : 7,
-        spellData.major,
-        spellData.isCrit,
-      );
-    };
-
-    if (isMelee) {
-      const meleeDelay =
-        pacing === "off"
-          ? 0
-          : pacing === "reduced"
-            ? spellData.isCrit
-              ? 180
-              : spellData.isLateSolve
-                ? 260
-                : 220
-            : spellData.isCrit
+          const hits = Math.max(1, spellData.hits || 1);
+          if (hits > 1 && pacing !== "off") {
+            const hitIntervalMs =
+              typeof spellData.hitIntervalMs === "number"
+                ? spellData.hitIntervalMs
+                : 120;
+            const finisherDelayMs =
+              typeof spellData.finisherDelayMs === "number"
+                ? spellData.finisherDelayMs
+                : 240;
+            let impactDelay = spellData.isFastSolve
               ? 680
               : spellData.isLateSolve
                 ? 850
                 : 740;
-      const applyMeleeHit = () => {
-        triggerImpactEffects(true);
-        const enemySlot =
-          dom.enemyAvatarSlot ||
-          (dom.enemyFighterPod
-            ? dom.enemyFighterPod.querySelector(".fighter-avatar-wrapper")
-            : null);
-        if (enemySlot) {
-          const strikeClass = `strike-${(spellData.major || "civil").toLowerCase()}`;
-          const strikeEl = document.createElement("div");
-          strikeEl.className = `melee-strike-fx ${strikeClass}${spellData.isCrit ? " strike-crit" : ""}`;
-          if (
-            !document.body.classList.contains("vfx-off") &&
-            !document.body.classList.contains("anim-off") &&
-            typeof GeometryFactory !== "undefined" &&
-            typeof GeometryFactory.getAttackImpactSvg === "function"
-          ) {
-            strikeEl.innerHTML = GeometryFactory.getAttackImpactSvg(
-              spellData.major,
-              spellData.isCrit,
-              true,
+            if (pacing === "reduced") impactDelay = 220;
+            const finisherLandTime =
+              impactDelay + (hits - 2) * hitIntervalMs + finisherDelayMs;
+            const holdStartDelay = Math.min(
+              impactDelay,
+              pacing === "reduced" ? 180 : 320,
             );
-          }
-          enemySlot.appendChild(strikeEl);
-          setTimeout(() => strikeEl.remove(), 400);
 
-          const flinchClass = spellData.isLateSolve
-            ? "character-flinch-enemy-light"
-            : "character-flinch-enemy";
-          enemySlot.classList.remove(
-            "character-flinch-enemy",
-            "character-flinch-enemy-light",
-          );
-          void enemySlot.offsetWidth;
-          enemySlot.classList.add(flinchClass);
-          setTimeout(
-            () => {
-              if (enemySlot) enemySlot.classList.remove(flinchClass);
-            },
-            spellData.isLateSolve ? 260 : 350,
-          );
-        }
-      };
-      if (meleeDelay === 0) {
-        applyMeleeHit();
-      } else {
-        setTimeout(applyMeleeHit, meleeDelay);
-      }
-    } else if (pacing !== "off" && dom.spellLane) {
-      const launchDelay = pacing === "reduced" ? 0 : 460;
-      const flightDuration =
-        pacing === "reduced"
-          ? spellData.isLateSolve
-            ? 250
-            : 200
-          : spellData.isLateSolve
-            ? 490
-            : 360;
-      let chargeTip = null;
-      if (
-        launchDelay > 0 &&
-        dom.playerAvatarSlot &&
-        !spellData.isLateSolve &&
-        !document.body.classList.contains("vfx-off")
-      ) {
-        chargeTip = document.createElement("div");
-        const majorKey = (spellData.major || "crammer").toLowerCase();
-        chargeTip.className = `projectile-charge-tip charge-${majorKey}${spellData.isCrit ? " charge-crit" : ""}`;
-        chargeTip.style.right = "-4px";
-        chargeTip.style.top = "calc(50% - 12px)";
-        dom.playerAvatarSlot.appendChild(chargeTip);
-      }
-      const fireProjectile = () => {
-        if (chargeTip) {
-          chargeTip.remove();
-          chargeTip = null;
-        }
-        const proj = document.createElement("div");
-        if (spellData.isLateSolve) {
-          proj.className = "spell-projectile spell-player-blunder";
+            dom.playerAvatarSlot.classList.add("player-melee-rush");
+            if (spellData.isCrit)
+              dom.playerAvatarSlot.classList.add("crit-rush");
+
+            setTimeout(() => {
+              if (dom.playerAvatarSlot) {
+                dom.playerAvatarSlot.classList.remove(
+                  "player-melee-rush",
+                  "crit-rush",
+                );
+                dom.playerAvatarSlot.classList.add("melee-lunge-hold");
+              }
+            }, holdStartDelay);
+
+            setTimeout(() => {
+              if (dom.playerAvatarSlot) {
+                dom.playerAvatarSlot.classList.remove("melee-lunge-hold");
+                dom.playerAvatarSlot.classList.add("melee-two-step-retreat");
+                setTimeout(() => {
+                  if (dom.playerAvatarSlot) {
+                    dom.playerAvatarSlot.classList.remove(
+                      "melee-two-step-retreat",
+                    );
+                    dom.playerAvatarSlot.style.removeProperty("--rush-dist");
+                  }
+                }, 450);
+              }
+            }, finisherLandTime);
+          } else {
+            let cleanupTimer = null;
+            const cleanupMeleeLunge = () => {
+              if (cleanupTimer) {
+                clearTimeout(cleanupTimer);
+                cleanupTimer = null;
+              }
+              if (dom.playerAvatarSlot) {
+                dom.playerAvatarSlot.removeEventListener(
+                  "animationend",
+                  cleanupMeleeLunge,
+                );
+                dom.playerAvatarSlot.classList.remove(
+                  "player-melee-stumble",
+                  "player-melee-rush",
+                  "crit-rush",
+                );
+                dom.playerAvatarSlot.style.removeProperty("--rush-dist");
+              }
+            };
+
+            dom.playerAvatarSlot.addEventListener(
+              "animationend",
+              cleanupMeleeLunge,
+              { once: true },
+            );
+
+            const meleeCleanTime =
+              pacing === "reduced" ? 450 : spellData.isLateSolve ? 1850 : 1800;
+            if (spellData.isLateSolve) {
+              dom.playerAvatarSlot.classList.add("player-melee-stumble");
+              cleanupTimer = setTimeout(cleanupMeleeLunge, meleeCleanTime);
+            } else if (spellData.isCrit) {
+              dom.playerAvatarSlot.classList.add(
+                "player-melee-rush",
+                "crit-rush",
+              );
+              cleanupTimer = setTimeout(cleanupMeleeLunge, meleeCleanTime);
+            } else {
+              dom.playerAvatarSlot.classList.add("player-melee-rush");
+              cleanupTimer = setTimeout(cleanupMeleeLunge, meleeCleanTime);
+            }
+          }
         } else {
-          const courseClass = `spell-${(spellData.major || "crammer").toLowerCase()}`;
-          proj.className = `spell-projectile ${courseClass}${spellData.isCrit ? " crit" : ""}`;
-        }
-        dom.spellLane.appendChild(proj);
-
-        let trailInterval = null;
-        if (
-          !spellData.isLateSolve &&
-          !document.body.classList.contains("vfx-off") &&
-          !document.body.classList.contains("perf-low")
-        ) {
-          const isVfxReduced = document.body.classList.contains("vfx-reduced");
-          const trailDelayMs = isVfxReduced ? 90 : 50;
-          trailInterval = setInterval(() => {
-            if (!proj.parentNode || !dom.spellLane) {
-              clearInterval(trailInterval);
-              return;
+          dom.playerAvatarSlot.classList.add("player-wand-swing");
+          const wandCleanTime = pacing === "reduced" ? 200 : 1650;
+          setTimeout(() => {
+            if (dom.playerAvatarSlot) {
+              dom.playerAvatarSlot.classList.remove("player-wand-swing");
             }
-            const pRect = proj.getBoundingClientRect();
-            const lRect = dom.spellLane.getBoundingClientRect();
-            const trail = document.createElement("div");
-            trail.className = "projectile-trail-particle";
-            const courseKey = (spellData.major || "crammer").toLowerCase();
-            trail.style.background =
-              courseKey === "cs"
-                ? "#22d3ee"
-                : courseKey === "eng"
-                  ? "#f97316"
-                  : courseKey === "acct"
-                    ? "#facc15"
-                    : "#a855f7";
-            trail.style.boxShadow = `0 0 6px ${trail.style.background}`;
-            trail.style.left = `${Math.round(pRect.left - lRect.left + pRect.width * 0.2)}px`;
-            trail.style.top = `${Math.round(pRect.top - lRect.top + pRect.height * 0.3)}px`;
-            dom.spellLane.appendChild(trail);
-            setTimeout(() => trail.remove(), 350);
-          }, trailDelayMs);
+          }, wandCleanTime);
+        }
+      }
+
+      if (spellData.incantation) {
+        shoutPlayerBubble(spellData.incantation, 1800);
+      } else if (
+        !dom.playerBubble ||
+        !dom.playerBubble.textContent ||
+        dom.playerBubble.textContent === "..." ||
+        dom.playerBubble.textContent === "Waiting for problem..."
+      ) {
+        let shout = spellData.major === "CHEM" ? "Formula!" : "Cast!";
+        if (spellData.isLateSolve) {
+          shout = "Chipped!";
+        } else if (spellData.major === "BIOCHEM") {
+          shout = isMelee ? "Titrated!" : "Catalyst!";
+        } else if (spellData.major === "DATA_SCI") {
+          shout = isMelee ? "Matrix strike!" : "Converged!";
+        } else if (spellData.major === "ROBOTICS") {
+          shout = isMelee ? "Hydraulic crush!" : "EMP shock!";
+        } else if (spellData.major === "ASTRO") {
+          shout = "Supernova!";
+        } else if (spellData.major === "NEURO") {
+          shout = "Synapse fire!";
+        } else if (spellData.major === "MATERIALS") {
+          shout = "Hardened!";
+        } else if (spellData.major === "CYBER") {
+          shout = "Root access!";
+        } else if (spellData.major === "FORENSICS") {
+          shout = "Evidence logged!";
+        } else if (spellData.major === "QUANT") {
+          shout = "Arbitraged!";
+        } else if (isMelee) {
+          if (spellData.major === "CRIM") shout = "Detained!";
+          else if (spellData.major === "KINES") shout = "Batter up!";
+          else if (spellData.major === "CHEF") shout = "Order up!";
+          else if (spellData.major === "ARCHAE") shout = "Excavated!";
+          else if (spellData.major === "FINE_ARTS") shout = "Sculpted!";
+          else if (spellData.major === "DENT") shout = "Open wide!";
+          else if (spellData.major === "AGRI") shout = "Harvested!";
+          else if (spellData.major === "GEO") shout = "Bedrock!";
+          else if (spellData.major === "CHEM") shout = "Formula!";
+          else shout = "Smash!";
+        }
+        shoutPlayerBubble(shout, 1800);
+      }
+
+      const triggerImpactEffects = (isMeleeImpact = false) => {
+        const isSuppressed =
+          Boolean(spellData.isDud) ||
+          Boolean(spellData.isFizzle) ||
+          spellData.outcomeType === "dud" ||
+          spellData.outcomeType === "fizzle" ||
+          spellData.outcomeType === "self_damage";
+
+        if (!isSuppressed && !isMeleeImpact && !isMelee) {
+          const enemySlot =
+            dom.enemyAvatarSlot ||
+            (dom.enemyFighterPod
+              ? dom.enemyFighterPod.querySelector(".fighter-avatar-wrapper")
+              : null);
+          const isBoss =
+            combatEngine && combatEngine.enemy && combatEngine.enemy.isBoss;
+          const vBias = isBoss ? 0.38 : 0.48;
+          const shockScale = spellData.isCrit ? 27 : 18;
+          triggerCombatShockwave(enemySlot, shockScale, vBias);
         }
 
-        setTimeout(() => {
-          if (trailInterval) {
-            clearInterval(trailInterval);
-            trailInterval = null;
-          }
-          proj.remove();
-          if (spellData.isLateSolve) {
-            const dudBurst = document.createElement("div");
-            dudBurst.className = "dud-impact-burst";
-            dudBurst.style.left = "82%";
-            const burstContainer =
-              dom.spellLane || dom.enemyAvatarSlot || dom.enemyFighterPod;
-            if (burstContainer) {
-              burstContainer.appendChild(dudBurst);
-              setTimeout(() => dudBurst.remove(), 340);
-            }
-          } else if (
-            !document.body.classList.contains("vfx-off") &&
-            !document.body.classList.contains("anim-off") &&
-            typeof GeometryFactory !== "undefined" &&
-            typeof GeometryFactory.getAttackImpactSvg === "function"
+        if (spellData.isCrit) {
+          if (
+            dom.stageImpactFlash &&
+            pacing !== "off" &&
+            !document.body.classList.contains("vfx-off")
           ) {
-            const enemySlot =
-              dom.enemyAvatarSlot ||
-              (dom.enemyFighterPod
-                ? dom.enemyFighterPod.querySelector(".fighter-avatar-wrapper")
-                : null) ||
-              dom.spellLane;
-            if (enemySlot) {
-              const strikeClass = `strike-${(spellData.major || "math").toLowerCase()}`;
-              const strikeEl = document.createElement("div");
-              strikeEl.className = `melee-strike-fx ${strikeClass}${spellData.isCrit ? " strike-crit" : ""}`;
+            if (isMeleeImpact) {
+              dom.stageImpactFlash.classList.add("melee-flash");
+            } else {
+              dom.stageImpactFlash.classList.remove("melee-flash");
+            }
+            dom.stageImpactFlash.classList.remove("active");
+            void dom.stageImpactFlash.offsetWidth;
+            dom.stageImpactFlash.classList.add("active");
+            setTimeout(() => {
+              if (dom.stageImpactFlash) {
+                dom.stageImpactFlash.classList.remove("active", "melee-flash");
+              }
+            }, 400);
+          }
+          if (
+            dom.container &&
+            pacing === "normal" &&
+            !document.body.classList.contains("vfx-off")
+          ) {
+            dom.container.classList.add("violent-screen-rumble");
+            setTimeout(() => {
+              if (dom.container) {
+                dom.container.classList.remove("violent-screen-rumble");
+              }
+            }, 400);
+          }
+        }
+        spawnSparkParticles(
+          dom.enemyAvatarSlot || dom.enemyFighterPod,
+          spellData.isCrit ? 14 : spellData.isLateSolve ? 4 : 7,
+          spellData.major,
+          spellData.isCrit,
+        );
+      };
+
+      if (isMelee) {
+        const meleeDelay =
+          pacing === "off"
+            ? 0
+            : pacing === "reduced"
+              ? spellData.isCrit
+                ? 180
+                : spellData.isLateSolve
+                  ? 260
+                  : 220
+              : spellData.isCrit
+                ? 680
+                : spellData.isLateSolve
+                  ? 850
+                  : 740;
+        const applyMeleeHit = () => {
+          triggerImpactEffects(true);
+          const enemySlot =
+            dom.enemyAvatarSlot ||
+            (dom.enemyFighterPod
+              ? dom.enemyFighterPod.querySelector(".fighter-avatar-wrapper")
+              : null);
+          if (enemySlot) {
+            const strikeClass = `strike-${(spellData.major || "civil").toLowerCase()}`;
+            const strikeEl = document.createElement("div");
+            strikeEl.className = `melee-strike-fx ${strikeClass}${spellData.isCrit ? " strike-crit" : ""}`;
+            if (
+              !document.body.classList.contains("vfx-off") &&
+              !document.body.classList.contains("anim-off") &&
+              typeof GeometryFactory !== "undefined" &&
+              typeof GeometryFactory.getAttackImpactSvg === "function"
+            ) {
               strikeEl.innerHTML = GeometryFactory.getAttackImpactSvg(
                 spellData.major,
                 spellData.isCrit,
-                false,
+                true,
               );
-              enemySlot.appendChild(strikeEl);
-              setTimeout(() => strikeEl.remove(), 400);
             }
-          }
-          triggerImpactEffects(false);
-          if (dom.enemyAvatarSlot) {
+            enemySlot.appendChild(strikeEl);
+            setTimeout(() => strikeEl.remove(), 400);
+
             const flinchClass = spellData.isLateSolve
               ? "character-flinch-enemy-light"
               : "character-flinch-enemy";
-            dom.enemyAvatarSlot.classList.add(flinchClass);
+            enemySlot.classList.remove(
+              "character-flinch-enemy",
+              "character-flinch-enemy-light",
+            );
+            void enemySlot.offsetWidth;
+            enemySlot.classList.add(flinchClass);
             setTimeout(
               () => {
-                if (dom.enemyAvatarSlot) {
-                  dom.enemyAvatarSlot.classList.remove(flinchClass);
-                }
+                if (enemySlot) enemySlot.classList.remove(flinchClass);
               },
               spellData.isLateSolve ? 260 : 350,
             );
           }
-        }, flightDuration);
-      };
-      if (launchDelay === 0) {
-        fireProjectile();
-      } else {
-        setTimeout(fireProjectile, launchDelay);
-      }
-    } else {
-      triggerImpactEffects(false);
-      if (
-        !spellData.isLateSolve &&
-        !document.body.classList.contains("vfx-off") &&
-        !document.body.classList.contains("anim-off") &&
-        typeof GeometryFactory !== "undefined" &&
-        typeof GeometryFactory.getAttackImpactSvg === "function"
-      ) {
-        const enemySlot =
-          dom.enemyAvatarSlot ||
-          (dom.enemyFighterPod
-            ? dom.enemyFighterPod.querySelector(".fighter-avatar-wrapper")
-            : null);
-        if (enemySlot) {
-          const strikeClass = `strike-${(spellData.major || "math").toLowerCase()}`;
-          const strikeEl = document.createElement("div");
-          strikeEl.className = `melee-strike-fx ${strikeClass}${spellData.isCrit ? " strike-crit" : ""}`;
-          strikeEl.innerHTML = GeometryFactory.getAttackImpactSvg(
-            spellData.major,
-            spellData.isCrit,
-            false,
-          );
-          enemySlot.appendChild(strikeEl);
-          setTimeout(() => strikeEl.remove(), 400);
+        };
+        if (meleeDelay === 0) {
+          applyMeleeHit();
+        } else {
+          setTimeout(applyMeleeHit, meleeDelay);
         }
-      }
-      if (dom.enemyAvatarSlot) {
-        const flinchClass = spellData.isLateSolve
-          ? "character-flinch-enemy-light"
-          : "character-flinch-enemy";
-        dom.enemyAvatarSlot.classList.add(flinchClass);
-        setTimeout(
-          () => {
-            if (dom.enemyAvatarSlot) {
-              dom.enemyAvatarSlot.classList.remove(flinchClass);
+      } else if (pacing !== "off" && dom.spellLane) {
+        const launchDelay = pacing === "reduced" ? 0 : 460;
+        const flightDuration =
+          pacing === "reduced"
+            ? spellData.isLateSolve
+              ? 250
+              : 200
+            : spellData.isLateSolve
+              ? 490
+              : 360;
+        let chargeTip = null;
+        if (
+          launchDelay > 0 &&
+          dom.playerAvatarSlot &&
+          !spellData.isLateSolve &&
+          !document.body.classList.contains("vfx-off")
+        ) {
+          chargeTip = document.createElement("div");
+          const majorKey = (spellData.major || "crammer").toLowerCase();
+          chargeTip.className = `projectile-charge-tip charge-${majorKey}${spellData.isCrit ? " charge-crit" : ""}`;
+          chargeTip.style.right = "-4px";
+          chargeTip.style.top = "calc(50% - 12px)";
+          dom.playerAvatarSlot.appendChild(chargeTip);
+        }
+        const fireProjectile = () => {
+          if (chargeTip) {
+            chargeTip.remove();
+            chargeTip = null;
+          }
+          const proj = document.createElement("div");
+          if (spellData.isLateSolve) {
+            proj.className = "spell-projectile spell-player-blunder";
+          } else {
+            const courseClass = `spell-${(spellData.major || "crammer").toLowerCase()}`;
+            proj.className = `spell-projectile ${courseClass}${spellData.isCrit ? " crit" : ""}`;
+          }
+          dom.spellLane.appendChild(proj);
+
+          let trailInterval = null;
+          if (
+            !spellData.isLateSolve &&
+            !document.body.classList.contains("vfx-off") &&
+            !document.body.classList.contains("perf-low")
+          ) {
+            const isVfxReduced =
+              document.body.classList.contains("vfx-reduced");
+            const trailDelayMs = isVfxReduced ? 90 : 50;
+            trailInterval = setInterval(() => {
+              if (!proj.parentNode || !dom.spellLane) {
+                clearInterval(trailInterval);
+                return;
+              }
+              const pRect = proj.getBoundingClientRect();
+              const lRect = dom.spellLane.getBoundingClientRect();
+              const trail = document.createElement("div");
+              trail.className = "projectile-trail-particle";
+              const courseKey = (spellData.major || "crammer").toLowerCase();
+              trail.style.background =
+                courseKey === "cs"
+                  ? "#22d3ee"
+                  : courseKey === "eng"
+                    ? "#f97316"
+                    : courseKey === "acct"
+                      ? "#facc15"
+                      : "#a855f7";
+              trail.style.boxShadow = `0 0 6px ${trail.style.background}`;
+              trail.style.left = `${Math.round(pRect.left - lRect.left + pRect.width * 0.2)}px`;
+              trail.style.top = `${Math.round(pRect.top - lRect.top + pRect.height * 0.3)}px`;
+              dom.spellLane.appendChild(trail);
+              setTimeout(() => trail.remove(), 350);
+            }, trailDelayMs);
+          }
+
+          setTimeout(() => {
+            if (trailInterval) {
+              clearInterval(trailInterval);
+              trailInterval = null;
             }
-          },
-          spellData.isLateSolve ? 260 : 350,
-        );
-      }
-    }
-  }
-
-  function handlePlayerBlunder(data) {
-    const isCatastrophic =
-      data && (data.isDangerZone || data.reason === "TIMEOUT" || data.isSpike);
-
-    if (isCatastrophic) {
-      if (sfx && typeof sfx.playBackfire === "function") {
-        sfx.playBackfire();
-      }
-      flashCastButton("BACKFIRE!", "cast-backfire", 700);
-    } else {
-      if (sfx && typeof sfx.playFizzle === "function") {
-        sfx.playFizzle();
-      }
-      flashCastButton("FIZZLE", "cast-fizzle", 700);
-    }
-
-    if (
-      dom.answerInput &&
-      data &&
-      data.correctAnswer !== null &&
-      data.correctAnswer !== undefined
-    ) {
-      const origColor = dom.answerInput.style.color;
-      const origDisabled = dom.answerInput.disabled;
-      const origSubmitDisabled = dom.btnSubmit ? dom.btnSubmit.disabled : false;
-
-      dom.answerInput.value = String(data.correctAnswer);
-      dom.answerInput.style.color = "var(--danger, #ef4444)";
-      dom.answerInput.disabled = true;
-      if (dom.btnSubmit) dom.btnSubmit.disabled = true;
-
-      setTimeout(() => {
-        if (dom.answerInput) {
-          dom.answerInput.style.color = origColor;
-          dom.answerInput.disabled = origDisabled;
-          if (dom.answerInput.value === String(data.correctAnswer)) {
-            dom.answerInput.value = "";
-          }
+            proj.remove();
+            if (spellData.isLateSolve) {
+              const dudBurst = document.createElement("div");
+              dudBurst.className = "dud-impact-burst";
+              dudBurst.style.left = "82%";
+              const burstContainer =
+                dom.spellLane || dom.enemyAvatarSlot || dom.enemyFighterPod;
+              if (burstContainer) {
+                burstContainer.appendChild(dudBurst);
+                setTimeout(() => dudBurst.remove(), 340);
+              }
+            } else if (
+              !document.body.classList.contains("vfx-off") &&
+              !document.body.classList.contains("anim-off") &&
+              typeof GeometryFactory !== "undefined" &&
+              typeof GeometryFactory.getAttackImpactSvg === "function"
+            ) {
+              const enemySlot =
+                dom.enemyAvatarSlot ||
+                (dom.enemyFighterPod
+                  ? dom.enemyFighterPod.querySelector(".fighter-avatar-wrapper")
+                  : null) ||
+                dom.spellLane;
+              if (enemySlot) {
+                const strikeClass = `strike-${(spellData.major || "math").toLowerCase()}`;
+                const strikeEl = document.createElement("div");
+                strikeEl.className = `melee-strike-fx ${strikeClass}${spellData.isCrit ? " strike-crit" : ""}`;
+                strikeEl.innerHTML = GeometryFactory.getAttackImpactSvg(
+                  spellData.major,
+                  spellData.isCrit,
+                  false,
+                );
+                enemySlot.appendChild(strikeEl);
+                setTimeout(() => strikeEl.remove(), 400);
+              }
+            }
+            triggerImpactEffects(false);
+            if (dom.enemyAvatarSlot) {
+              const flinchClass = spellData.isLateSolve
+                ? "character-flinch-enemy-light"
+                : "character-flinch-enemy";
+              dom.enemyAvatarSlot.classList.add(flinchClass);
+              setTimeout(
+                () => {
+                  if (dom.enemyAvatarSlot) {
+                    dom.enemyAvatarSlot.classList.remove(flinchClass);
+                  }
+                },
+                spellData.isLateSolve ? 260 : 350,
+              );
+            }
+          }, flightDuration);
+        };
+        if (launchDelay === 0) {
+          fireProjectile();
+        } else {
+          setTimeout(fireProjectile, launchDelay);
         }
-        if (dom.btnSubmit) {
-          dom.btnSubmit.disabled = origSubmitDisabled;
-        }
-      }, 750);
-    }
-
-    if (
-      data &&
-      data.correctAnswer !== null &&
-      data.correctAnswer !== undefined
-    ) {
-      const isTimeout = data.reason === "TIMEOUT";
-      shoutPlayerBubble(
-        isTimeout
-          ? `Out of time! The answer was ${data.correctAnswer}!`
-          : `Miscalculated! The answer was ${data.correctAnswer}!`,
-        1800,
-      );
-    } else {
-      const shoutText =
-        data && data.reason === "TIMEOUT"
-          ? "Too slow! Wand backfired!"
-          : isCatastrophic
-            ? "Panic misfire! *cough*"
-            : "Miscalculated! *cough*";
-      shoutPlayerBubble(shoutText, 1800);
-    }
-
-    const isMelee = combatEngine.player && combatEngine.player.isMelee;
-    const isSpikeBackfire =
-      data && (data.isSpike || (data.selfDamage && data.selfDamage > 0));
-    const pacing = combatEngine.animationPacing || "normal";
-
-    if (dom.playerAvatarSlot) {
-      if (isSpikeBackfire) {
-        dom.playerAvatarSlot.classList.add("player-spike-backfire");
-        setTimeout(() => {
-          if (dom.playerAvatarSlot) {
-            dom.playerAvatarSlot.classList.remove("player-spike-backfire");
-          }
-        }, 650);
-      } else if (isMelee && !isCatastrophic) {
-        dom.playerAvatarSlot.classList.add("player-melee-whiff");
-        setTimeout(() => {
-          if (dom.playerAvatarSlot) {
-            dom.playerAvatarSlot.classList.remove("player-melee-whiff");
-          }
-        }, 580);
       } else {
-        dom.playerAvatarSlot.classList.add("player-blunder-fumble");
-        setTimeout(() => {
-          if (dom.playerAvatarSlot) {
-            dom.playerAvatarSlot.classList.remove("player-blunder-fumble");
+        triggerImpactEffects(false);
+        if (
+          !spellData.isLateSolve &&
+          !document.body.classList.contains("vfx-off") &&
+          !document.body.classList.contains("anim-off") &&
+          typeof GeometryFactory !== "undefined" &&
+          typeof GeometryFactory.getAttackImpactSvg === "function"
+        ) {
+          const enemySlot =
+            dom.enemyAvatarSlot ||
+            (dom.enemyFighterPod
+              ? dom.enemyFighterPod.querySelector(".fighter-avatar-wrapper")
+              : null);
+          if (enemySlot) {
+            const strikeClass = `strike-${(spellData.major || "math").toLowerCase()}`;
+            const strikeEl = document.createElement("div");
+            strikeEl.className = `melee-strike-fx ${strikeClass}${spellData.isCrit ? " strike-crit" : ""}`;
+            strikeEl.innerHTML = GeometryFactory.getAttackImpactSvg(
+              spellData.major,
+              spellData.isCrit,
+              false,
+            );
+            enemySlot.appendChild(strikeEl);
+            setTimeout(() => strikeEl.remove(), 400);
           }
-        }, 750);
+        }
+        if (dom.enemyAvatarSlot) {
+          const flinchClass = spellData.isLateSolve
+            ? "character-flinch-enemy-light"
+            : "character-flinch-enemy";
+          dom.enemyAvatarSlot.classList.add(flinchClass);
+          setTimeout(
+            () => {
+              if (dom.enemyAvatarSlot) {
+                dom.enemyAvatarSlot.classList.remove(flinchClass);
+              }
+            },
+            spellData.isLateSolve ? 260 : 350,
+          );
+        }
       }
     }
 
-    if (isCatastrophic) {
-      if (dom.playerAvatarSlot) {
-        dom.playerAvatarSlot.classList.add("character-flinch-player");
-        setTimeout(() => {
-          if (dom.playerAvatarSlot) {
-            dom.playerAvatarSlot.classList.remove("character-flinch-player");
-          }
-        }, 350);
-      }
-      if (
-        dom.container &&
-        pacing === "normal" &&
-        !document.body.classList.contains("vfx-off") &&
-        !document.body.classList.contains("shake-off")
-      ) {
-        dom.container.classList.add("shake-effect");
-        setTimeout(() => {
-          if (dom.container) {
-            dom.container.classList.remove("shake-effect");
-          }
-        }, 320);
-      }
-      if (
-        dom.playerFighterPod &&
-        !document.body.classList.contains("vfx-off")
-      ) {
-        const poof = document.createElement("div");
-        poof.className = "wand-backfire-poof";
-        dom.playerFighterPod.appendChild(poof);
-        setTimeout(() => poof.remove(), 600);
-      }
-    } else if (
-      !isMelee &&
-      pacing !== "off" &&
-      dom.playerAvatarSlot &&
-      !document.body.classList.contains("vfx-off")
-    ) {
-      const poof = document.createElement("div");
-      poof.className = "wand-backfire-poof";
-      poof.style.position = "absolute";
-      poof.style.right = "-10px";
-      poof.style.top = "30%";
-      dom.playerAvatarSlot.appendChild(poof);
-      setTimeout(() => poof.remove(), 500);
-      spawnSparkParticles(dom.playerAvatarSlot, 4, "CRAMMER", false);
-    }
-  }
+    function handlePlayerBlunder(data) {
+      const isCatastrophic =
+        data &&
+        (data.isDangerZone || data.reason === "TIMEOUT" || data.isSpike);
 
-  function handleEnemySpellCast(spellData) {
-    const isJock =
-      spellData.assetKey &&
-      (spellData.assetKey.includes("jock") ||
-        spellData.assetKey.includes("slacker"));
-
-    const pacing = combatEngine.animationPacing || "normal";
-
-    if (spellData.isBlunder) {
-      const isBackfire = spellData.blunderType === "BACKFIRE";
-
-      if (isBackfire) {
+      if (isCatastrophic) {
         if (sfx && typeof sfx.playBackfire === "function") {
           sfx.playBackfire();
         }
-        if (isJock) {
-          if (dom.enemyAvatarSlot) {
-            dom.enemyAvatarSlot.classList.add("jock-slip-fumble");
-            setTimeout(() => {
-              if (dom.enemyAvatarSlot) {
-                dom.enemyAvatarSlot.classList.remove("jock-slip-fumble");
-              }
-            }, 750);
-          }
-        } else {
-          if (dom.enemyAvatarSlot) {
-            dom.enemyAvatarSlot.classList.add("enemy-blunder-fumble");
-            setTimeout(() => {
-              if (dom.enemyAvatarSlot) {
-                dom.enemyAvatarSlot.classList.remove("enemy-blunder-fumble");
-              }
-            }, 750);
-          }
-        }
-
-        if (
-          dom.enemyAvatarSlot &&
-          !document.body.classList.contains("vfx-off")
-        ) {
-          const poof = document.createElement("div");
-          poof.className = "wand-backfire-poof";
-          dom.enemyAvatarSlot.appendChild(poof);
-          setTimeout(() => poof.remove(), 600);
-        }
+        flashCastButton("BACKFIRE!", "cast-backfire", 700);
       } else {
         if (sfx && typeof sfx.playFizzle === "function") {
           sfx.playFizzle();
         }
-        const isMeleeEnemy =
+        flashCastButton("FIZZLE", "cast-fizzle", 700);
+      }
+
+      if (
+        dom.answerInput &&
+        data &&
+        data.correctAnswer !== null &&
+        data.correctAnswer !== undefined
+      ) {
+        const origColor = dom.answerInput.style.color;
+        const origDisabled = dom.answerInput.disabled;
+        const origSubmitDisabled = dom.btnSubmit
+          ? dom.btnSubmit.disabled
+          : false;
+
+        dom.answerInput.value = String(data.correctAnswer);
+        dom.answerInput.style.color = "var(--danger, #ef4444)";
+        dom.answerInput.disabled = true;
+        if (dom.btnSubmit) dom.btnSubmit.disabled = true;
+
+        setTimeout(() => {
+          if (dom.answerInput) {
+            dom.answerInput.style.color = origColor;
+            dom.answerInput.disabled = origDisabled;
+            if (dom.answerInput.value === String(data.correctAnswer)) {
+              dom.answerInput.value = "";
+            }
+          }
+          if (dom.btnSubmit) {
+            dom.btnSubmit.disabled = origSubmitDisabled;
+          }
+        }, 750);
+      }
+
+      if (
+        data &&
+        data.correctAnswer !== null &&
+        data.correctAnswer !== undefined
+      ) {
+        const isTimeout = data.reason === "TIMEOUT";
+        shoutPlayerBubble(
+          isTimeout
+            ? `Out of time! The answer was ${data.correctAnswer}!`
+            : `Miscalculated! The answer was ${data.correctAnswer}!`,
+          1800,
+        );
+      } else {
+        const shoutText =
+          data && data.reason === "TIMEOUT"
+            ? "Too slow! Wand backfired!"
+            : isCatastrophic
+              ? "Panic misfire! *cough*"
+              : "Miscalculated! *cough*";
+        shoutPlayerBubble(shoutText, 1800);
+      }
+
+      const isMelee = combatEngine.player && combatEngine.player.isMelee;
+      const isSpikeBackfire =
+        data && (data.isSpike || (data.selfDamage && data.selfDamage > 0));
+      const pacing = combatEngine.animationPacing || "normal";
+
+      if (dom.playerAvatarSlot) {
+        if (isSpikeBackfire) {
+          dom.playerAvatarSlot.classList.add("player-spike-backfire");
+          setTimeout(() => {
+            if (dom.playerAvatarSlot) {
+              dom.playerAvatarSlot.classList.remove("player-spike-backfire");
+            }
+          }, 650);
+        } else if (isMelee && !isCatastrophic) {
+          dom.playerAvatarSlot.classList.add("player-melee-whiff");
+          setTimeout(() => {
+            if (dom.playerAvatarSlot) {
+              dom.playerAvatarSlot.classList.remove("player-melee-whiff");
+            }
+          }, 580);
+        } else {
+          dom.playerAvatarSlot.classList.add("player-blunder-fumble");
+          setTimeout(() => {
+            if (dom.playerAvatarSlot) {
+              dom.playerAvatarSlot.classList.remove("player-blunder-fumble");
+            }
+          }, 750);
+        }
+      }
+
+      if (isCatastrophic) {
+        if (dom.playerAvatarSlot) {
+          dom.playerAvatarSlot.classList.add("character-flinch-player");
+          setTimeout(() => {
+            if (dom.playerAvatarSlot) {
+              dom.playerAvatarSlot.classList.remove("character-flinch-player");
+            }
+          }, 350);
+        }
+        if (
+          dom.container &&
+          pacing === "normal" &&
+          !document.body.classList.contains("vfx-off") &&
+          !document.body.classList.contains("shake-off")
+        ) {
+          dom.container.classList.add("shake-effect");
+          setTimeout(() => {
+            if (dom.container) {
+              dom.container.classList.remove("shake-effect");
+            }
+          }, 320);
+        }
+        if (
+          dom.playerFighterPod &&
+          !document.body.classList.contains("vfx-off")
+        ) {
+          const poof = document.createElement("div");
+          poof.className = "wand-backfire-poof";
+          dom.playerFighterPod.appendChild(poof);
+          setTimeout(() => poof.remove(), 600);
+        }
+      } else if (
+        !isMelee &&
+        pacing !== "off" &&
+        dom.playerAvatarSlot &&
+        !document.body.classList.contains("vfx-off")
+      ) {
+        const poof = document.createElement("div");
+        poof.className = "wand-backfire-poof";
+        poof.style.position = "absolute";
+        poof.style.right = "-10px";
+        poof.style.top = "30%";
+        dom.playerAvatarSlot.appendChild(poof);
+        setTimeout(() => poof.remove(), 500);
+        spawnSparkParticles(dom.playerAvatarSlot, 4, "CRAMMER", false);
+      }
+    }
+
+    function handleEnemySpellCast(spellData) {
+      const isJock =
+        spellData.assetKey &&
+        (spellData.assetKey.includes("jock") ||
+          spellData.assetKey.includes("slacker"));
+
+      const pacing = combatEngine.animationPacing || "normal";
+
+      if (spellData.isBlunder) {
+        const isBackfire = spellData.blunderType === "BACKFIRE";
+
+        if (isBackfire) {
+          if (sfx && typeof sfx.playBackfire === "function") {
+            sfx.playBackfire();
+          }
+          if (isJock) {
+            if (dom.enemyAvatarSlot) {
+              dom.enemyAvatarSlot.classList.add("jock-slip-fumble");
+              setTimeout(() => {
+                if (dom.enemyAvatarSlot) {
+                  dom.enemyAvatarSlot.classList.remove("jock-slip-fumble");
+                }
+              }, 750);
+            }
+          } else {
+            if (dom.enemyAvatarSlot) {
+              dom.enemyAvatarSlot.classList.add("enemy-blunder-fumble");
+              setTimeout(() => {
+                if (dom.enemyAvatarSlot) {
+                  dom.enemyAvatarSlot.classList.remove("enemy-blunder-fumble");
+                }
+              }, 750);
+            }
+          }
+
+          if (
+            dom.enemyAvatarSlot &&
+            !document.body.classList.contains("vfx-off")
+          ) {
+            const poof = document.createElement("div");
+            poof.className = "wand-backfire-poof";
+            dom.enemyAvatarSlot.appendChild(poof);
+            setTimeout(() => poof.remove(), 600);
+          }
+        } else {
+          if (sfx && typeof sfx.playFizzle === "function") {
+            sfx.playFizzle();
+          }
+          const isMeleeEnemy =
+            (spellData.attackStyle ||
+              (combatEngine &&
+                combatEngine.enemy &&
+                combatEngine.enemy.combatClass) ||
+              "RANGED") === "MELEE";
+
+          if (isMeleeEnemy) {
+            if (dom.enemyAvatarSlot) {
+              dom.enemyAvatarSlot.classList.add("enemy-melee-stumble");
+              setTimeout(() => {
+                if (dom.enemyAvatarSlot) {
+                  dom.enemyAvatarSlot.classList.remove("enemy-melee-stumble");
+                }
+              }, 750);
+            }
+          } else if (isJock) {
+            if (dom.enemyAvatarSlot) {
+              dom.enemyAvatarSlot.classList.add("jock-slip-fumble");
+              setTimeout(() => {
+                if (dom.enemyAvatarSlot) {
+                  dom.enemyAvatarSlot.classList.remove("jock-slip-fumble");
+                }
+              }, 750);
+            }
+          } else {
+            if (dom.enemyAvatarSlot) {
+              dom.enemyAvatarSlot.classList.add("enemy-blunder-fumble");
+              setTimeout(() => {
+                if (dom.enemyAvatarSlot) {
+                  dom.enemyAvatarSlot.classList.remove("enemy-blunder-fumble");
+                }
+              }, 750);
+            }
+          }
+
+          if (!isMeleeEnemy && pacing !== "off" && dom.spellLane) {
+            const proj = document.createElement("div");
+            proj.className = "spell-projectile spell-enemy-blunder";
+            dom.spellLane.appendChild(proj);
+            const flightDuration = pacing === "reduced" ? 320 : 750;
+            setTimeout(() => {
+              proj.remove();
+              const dudBurst = document.createElement("div");
+              dudBurst.className = "dud-impact-burst";
+              dudBurst.style.left = "auto";
+              dudBurst.style.right = "82%";
+              const burstContainer =
+                dom.spellLane || dom.playerAvatarSlot || dom.playerFighterPod;
+              if (burstContainer) {
+                burstContainer.appendChild(dudBurst);
+                setTimeout(() => dudBurst.remove(), 340);
+              }
+              if (dom.playerAvatarSlot) {
+                dom.playerAvatarSlot.classList.add(
+                  "character-flinch-player-light",
+                );
+                setTimeout(() => {
+                  if (dom.playerAvatarSlot) {
+                    dom.playerAvatarSlot.classList.remove(
+                      "character-flinch-player-light",
+                    );
+                  }
+                }, 260);
+              }
+            }, flightDuration);
+          }
+        }
+      } else {
+        const isSelfBuff =
+          spellData.intentType === "SHIELD" ||
+          spellData.intentType === "BUFF_ATK" ||
+          spellData.intentType === "HEAL";
+        const isDebuff =
+          spellData.intentType === "DEBUFF_SLOW" ||
+          spellData.intentType === "DEBUFF_WEAK" ||
+          spellData.intentType === "DEBUFF_POISON";
+
+        const isMeleeAttack =
           (spellData.attackStyle ||
             (combatEngine &&
               combatEngine.enemy &&
               combatEngine.enemy.combatClass) ||
             "RANGED") === "MELEE";
 
-        if (isMeleeEnemy) {
+        if (isSelfBuff) {
+          const buffAnimClass = isMeleeAttack
+            ? "powerup-charge-pose"
+            : "aura-flare-upward";
           if (dom.enemyAvatarSlot) {
-            dom.enemyAvatarSlot.classList.add("enemy-melee-stumble");
-            setTimeout(() => {
-              if (dom.enemyAvatarSlot) {
-                dom.enemyAvatarSlot.classList.remove("enemy-melee-stumble");
-              }
-            }, 750);
+            dom.enemyAvatarSlot.classList.add(buffAnimClass);
           }
-        } else if (isJock) {
-          if (dom.enemyAvatarSlot) {
-            dom.enemyAvatarSlot.classList.add("jock-slip-fumble");
-            setTimeout(() => {
-              if (dom.enemyAvatarSlot) {
-                dom.enemyAvatarSlot.classList.remove("jock-slip-fumble");
-              }
-            }, 750);
-          }
-        } else {
-          if (dom.enemyAvatarSlot) {
-            dom.enemyAvatarSlot.classList.add("enemy-blunder-fumble");
-            setTimeout(() => {
-              if (dom.enemyAvatarSlot) {
-                dom.enemyAvatarSlot.classList.remove("enemy-blunder-fumble");
-              }
-            }, 750);
-          }
-        }
-
-        if (!isMeleeEnemy && pacing !== "off" && dom.spellLane) {
-          const proj = document.createElement("div");
-          proj.className = "spell-projectile spell-enemy-blunder";
-          dom.spellLane.appendChild(proj);
-          const flightDuration = pacing === "reduced" ? 320 : 750;
-          setTimeout(() => {
-            proj.remove();
-            const dudBurst = document.createElement("div");
-            dudBurst.className = "dud-impact-burst";
-            dudBurst.style.left = "auto";
-            dudBurst.style.right = "82%";
-            const burstContainer =
-              dom.spellLane || dom.playerAvatarSlot || dom.playerFighterPod;
-            if (burstContainer) {
-              burstContainer.appendChild(dudBurst);
-              setTimeout(() => dudBurst.remove(), 340);
-            }
-            if (dom.playerAvatarSlot) {
-              dom.playerAvatarSlot.classList.add(
-                "character-flinch-player-light",
-              );
-              setTimeout(() => {
-                if (dom.playerAvatarSlot) {
-                  dom.playerAvatarSlot.classList.remove(
-                    "character-flinch-player-light",
-                  );
-                }
-              }, 260);
-            }
-          }, flightDuration);
-        }
-      }
-    } else {
-      const isSelfBuff =
-        spellData.intentType === "SHIELD" ||
-        spellData.intentType === "BUFF_ATK" ||
-        spellData.intentType === "HEAL";
-      const isDebuff =
-        spellData.intentType === "DEBUFF_SLOW" ||
-        spellData.intentType === "DEBUFF_WEAK" ||
-        spellData.intentType === "DEBUFF_POISON";
-
-      const isMeleeAttack =
-        (spellData.attackStyle ||
-          (combatEngine &&
-            combatEngine.enemy &&
-            combatEngine.enemy.combatClass) ||
-          "RANGED") === "MELEE";
-
-      if (isSelfBuff) {
-        const buffAnimClass = isMeleeAttack
-          ? "powerup-charge-pose"
-          : "aura-flare-upward";
-        if (dom.enemyAvatarSlot) {
-          dom.enemyAvatarSlot.classList.add(buffAnimClass);
-        }
-        const buffDuration =
-          pacing === "off" ? 0 : pacing === "reduced" ? 200 : 450;
-        const finishSelfBuff = () => {
-          if (dom.enemyAvatarSlot) {
-            dom.enemyAvatarSlot.classList.remove(buffAnimClass);
-          }
-          spawnSparkParticles(
-            dom.enemyAvatarSlot || dom.enemyFighterPod,
-            6,
-            "GOLD",
-            false,
-          );
-        };
-        if (buffDuration === 0) {
-          finishSelfBuff();
-        } else {
-          setTimeout(finishSelfBuff, buffDuration);
-        }
-        return;
-      }
-
-      const isPhysicalRush = isMeleeAttack;
-      if (isPhysicalRush && dom.enemyAvatarSlot && dom.playerAvatarSlot) {
-        const eRect = dom.enemyAvatarSlot.getBoundingClientRect();
-        const pRect = dom.playerAvatarSlot.getBoundingClientRect();
-        const rushDist = Math.max(
-          200,
-          Math.round(
-            eRect.left + eRect.width / 2 - (pRect.left + pRect.width / 2) - 70,
-          ),
-        );
-        dom.enemyAvatarSlot.style.setProperty("--rush-dist", `-${rushDist}px`);
-      }
-      const eHits = Math.max(1, spellData.hits || 1);
-      const animClass = isPhysicalRush
-        ? "enemy-melee-rush"
-        : "enemy-wand-swing";
-      const animDuration =
-        pacing === "reduced"
-          ? isPhysicalRush
-            ? 420
-            : 200
-          : isPhysicalRush
-            ? 1750
-            : 1650;
-
-      if (isPhysicalRush && eHits > 1 && pacing !== "off") {
-        const hInt =
-          typeof spellData.hitIntervalMs === "number"
-            ? spellData.hitIntervalMs
-            : 120;
-        const fDel =
-          typeof spellData.finisherDelayMs === "number"
-            ? spellData.finisherDelayMs
-            : 240;
-        const eImpactDelay = pacing === "reduced" ? 220 : 740;
-        const finisherLandTime = eImpactDelay + (eHits - 2) * hInt + fDel;
-        const holdStartDelay = Math.min(
-          eImpactDelay,
-          pacing === "reduced" ? 180 : 320,
-        );
-
-        if (dom.enemyAvatarSlot) {
-          dom.enemyAvatarSlot.classList.add("enemy-melee-rush");
-          setTimeout(() => {
+          const buffDuration =
+            pacing === "off" ? 0 : pacing === "reduced" ? 200 : 450;
+          const finishSelfBuff = () => {
             if (dom.enemyAvatarSlot) {
-              dom.enemyAvatarSlot.classList.remove("enemy-melee-rush");
-              dom.enemyAvatarSlot.classList.add("melee-lunge-hold");
+              dom.enemyAvatarSlot.classList.remove(buffAnimClass);
             }
-          }, holdStartDelay);
-
-          setTimeout(() => {
-            if (dom.enemyAvatarSlot) {
-              dom.enemyAvatarSlot.classList.remove("melee-lunge-hold");
-              dom.enemyAvatarSlot.classList.add("melee-two-step-retreat");
-              setTimeout(() => {
-                if (dom.enemyAvatarSlot) {
-                  dom.enemyAvatarSlot.classList.remove(
-                    "melee-two-step-retreat",
-                  );
-                  dom.enemyAvatarSlot.style.removeProperty("--rush-dist");
-                }
-              }, 450);
-            }
-          }, finisherLandTime);
-        }
-      } else if (dom.enemyAvatarSlot) {
-        dom.enemyAvatarSlot.classList.add(animClass);
-        setTimeout(() => {
-          if (dom.enemyAvatarSlot) {
-            dom.enemyAvatarSlot.classList.remove(animClass);
-            dom.enemyAvatarSlot.style.removeProperty("--rush-dist");
-          }
-        }, animDuration);
-      }
-
-      const triggerEnemyImpact = () => {
-        if (spellData.isDodged) {
-          const evadeAnims = [
-            "character-evade-duck",
-            "character-evade-sway",
-            "character-evade-hop",
-          ];
-          const evadeClass = evadeAnims[lastEvadeIndex % evadeAnims.length];
-          lastEvadeIndex++;
-          if (dom.playerAvatarSlot) {
-            dom.playerAvatarSlot.classList.add(evadeClass);
-            setTimeout(() => {
-              if (dom.playerAvatarSlot) {
-                dom.playerAvatarSlot.classList.remove(evadeClass);
-              }
-            }, 420);
+            spawnSparkParticles(
+              dom.enemyAvatarSlot || dom.enemyFighterPod,
+              6,
+              "GOLD",
+              false,
+            );
+          };
+          if (buffDuration === 0) {
+            finishSelfBuff();
+          } else {
+            setTimeout(finishSelfBuff, buffDuration);
           }
           return;
         }
 
-        if (
-          spellData.isUltimate &&
-          !spellData.isBlunder &&
-          !spellData.isDodged &&
-          pacing !== "off" &&
-          !document.body.classList.contains("vfx-off") &&
-          !document.body.classList.contains("shake-off")
-        ) {
-          if (dom.stageImpactFlash) {
-            dom.stageImpactFlash.classList.remove("active");
-            void dom.stageImpactFlash.offsetWidth;
-            dom.stageImpactFlash.classList.add("ultimate-impact-frame");
-            setTimeout(() => {
-              if (dom.stageImpactFlash) {
-                dom.stageImpactFlash.classList.remove("ultimate-impact-frame");
-              }
-            }, 60);
-          }
-        }
-
-        const isBossOrMini =
-          spellData.tier === "BOSS" ||
-          spellData.tier === "MINIBOSS" ||
-          (combatEngine &&
-            combatEngine.currentEnemy &&
-            (combatEngine.currentEnemy.tier === "BOSS" ||
-              combatEngine.currentEnemy.tier === "MINIBOSS"));
-
-        const isEnemySuppressed =
-          Boolean(spellData.isBlunder) ||
-          Boolean(spellData.isBackfire) ||
-          Boolean(spellData.isDud) ||
-          Boolean(spellData.isFizzle) ||
-          spellData.outcomeType === "dud" ||
-          spellData.outcomeType === "fizzle" ||
-          spellData.outcomeType === "self_damage" ||
-          spellData.blunderType === "BACKFIRE";
-
-        if (!isEnemySuppressed) {
-          const playerSlot =
-            dom.playerAvatarSlot ||
-            (dom.playerFighterPod
-              ? dom.playerFighterPod.querySelector(".fighter-avatar-wrapper")
-              : null);
-          const shockScale = spellData.isCrit ? 18 : 12;
-          triggerCombatShockwave(playerSlot, shockScale, 0.48);
-        }
-
-        if (
-          spellData.isCrit &&
-          pacing !== "off" &&
-          !document.body.classList.contains("vfx-off")
-        ) {
-          if (dom.stageImpactFlash) {
-            dom.stageImpactFlash.classList.remove("active");
-            void dom.stageImpactFlash.offsetWidth;
-            dom.stageImpactFlash.classList.add("active");
-            setTimeout(() => {
-              if (dom.stageImpactFlash)
-                dom.stageImpactFlash.classList.remove("active");
-            }, 400);
-          }
-
-          if (isBossOrMini) {
-            if (dom.container && pacing === "normal") {
-              dom.container.classList.add("violent-screen-rumble");
-              setTimeout(() => {
-                if (dom.container) {
-                  dom.container.classList.remove("violent-screen-rumble");
-                }
-              }, 400);
-            }
-          } else {
-            if (dom.container && pacing === "normal") {
-              dom.container.classList.add("shake-effect");
-              setTimeout(() => {
-                if (dom.container) {
-                  dom.container.classList.remove("shake-effect");
-                }
-              }, 320);
-            }
-          }
-        }
-
-        const sparkCount = spellData.isCrit
-          ? isBossOrMini
-            ? 14
-            : 8
-          : isDebuff
-            ? 4
-            : 6;
-
-        spawnSparkParticles(
-          dom.playerAvatarSlot || dom.playerFighterPod,
-          sparkCount,
-          isDebuff ? "PURPLE" : isPhysicalRush ? "GOLD" : "DARK",
-          spellData.isCrit,
-        );
-        if (dom.playerAvatarSlot) {
-          const flinchClass = isDebuff
-            ? "character-flinch-player-light"
-            : "character-flinch-player";
-          dom.playerAvatarSlot.classList.add(flinchClass);
-          setTimeout(
-            () => {
-              if (dom.playerAvatarSlot) {
-                dom.playerAvatarSlot.classList.remove(flinchClass);
-              }
-            },
-            isDebuff ? 260 : 350,
+        const isPhysicalRush = isMeleeAttack;
+        if (isPhysicalRush && dom.enemyAvatarSlot && dom.playerAvatarSlot) {
+          const eRect = dom.enemyAvatarSlot.getBoundingClientRect();
+          const pRect = dom.playerAvatarSlot.getBoundingClientRect();
+          const rushDist = Math.max(
+            200,
+            Math.round(
+              eRect.left +
+                eRect.width / 2 -
+                (pRect.left + pRect.width / 2) -
+                70,
+            ),
+          );
+          dom.enemyAvatarSlot.style.setProperty(
+            "--rush-dist",
+            `-${rushDist}px`,
           );
         }
-      };
+        const eHits = Math.max(1, spellData.hits || 1);
+        const animClass = isPhysicalRush
+          ? "enemy-melee-rush"
+          : "enemy-wand-swing";
+        const animDuration =
+          pacing === "reduced"
+            ? isPhysicalRush
+              ? 420
+              : 200
+            : isPhysicalRush
+              ? 1750
+              : 1650;
 
-      if (isPhysicalRush) {
-        const impactDelay =
-          pacing === "off" ? 0 : pacing === "reduced" ? 220 : 740;
-        if (impactDelay === 0) {
-          triggerEnemyImpact();
-        } else if (eHits > 1) {
+        if (isPhysicalRush && eHits > 1 && pacing !== "off") {
           const hInt =
             typeof spellData.hitIntervalMs === "number"
               ? spellData.hitIntervalMs
@@ -2995,493 +2908,686 @@ if (typeof document !== "undefined") {
             typeof spellData.finisherDelayMs === "number"
               ? spellData.finisherDelayMs
               : 240;
-          for (let h = 0; h < eHits; h++) {
-            const hDelay =
-              h === 0
-                ? impactDelay
-                : h < eHits - 1
-                  ? impactDelay + h * hInt
-                  : impactDelay + (eHits - 2) * hInt + fDel;
+          const eImpactDelay = pacing === "reduced" ? 220 : 740;
+          const finisherLandTime = eImpactDelay + (eHits - 2) * hInt + fDel;
+          const holdStartDelay = Math.min(
+            eImpactDelay,
+            pacing === "reduced" ? 180 : 320,
+          );
+
+          if (dom.enemyAvatarSlot) {
+            dom.enemyAvatarSlot.classList.add("enemy-melee-rush");
             setTimeout(() => {
-              triggerEnemyImpact();
-            }, hDelay);
-          }
-        } else {
-          setTimeout(() => {
-            triggerEnemyImpact();
-          }, impactDelay);
-        }
-      } else {
-        if (pacing !== "off" && dom.spellLane) {
-          const launchDelay = pacing === "reduced" ? 0 : 460;
-          const flightDuration =
-            pacing === "reduced" ? 200 : isDebuff ? 440 : 360;
-          const fireEnemyProj = () => {
-            const proj = document.createElement("div");
-            if (isDebuff) {
-              proj.className = "spell-projectile spell-curse-orb";
-            } else {
-              const bossKey = String(
-                spellData.assetKey ||
-                  (combatEngine.enemy && combatEngine.enemy.id) ||
-                  "",
-              ).toLowerCase();
-              let projType = "spell-enemy-dark";
-              if (bossKey.includes("einstein")) {
-                projType = "boss-einstein-solar-beam";
-              } else if (bossKey.includes("turing")) {
-                projType = "boss-turing-matrix-stream";
-              } else if (bossKey.includes("newton")) {
-                projType = "boss-newton-gravity-beam";
-              } else if (bossKey.includes("tesla")) {
-                projType = "boss-tesla-lightning-lance";
+              if (dom.enemyAvatarSlot) {
+                dom.enemyAvatarSlot.classList.remove("enemy-melee-rush");
+                dom.enemyAvatarSlot.classList.add("melee-lunge-hold");
               }
-              proj.className = `spell-projectile ${projType}${spellData.isCrit ? " crit" : ""}`;
-            }
-            dom.spellLane.appendChild(proj);
+            }, holdStartDelay);
+
             setTimeout(() => {
-              proj.remove();
-              triggerEnemyImpact();
-            }, flightDuration);
-          };
-          if (launchDelay === 0) {
-            fireEnemyProj();
+              if (dom.enemyAvatarSlot) {
+                dom.enemyAvatarSlot.classList.remove("melee-lunge-hold");
+                dom.enemyAvatarSlot.classList.add("melee-two-step-retreat");
+                setTimeout(() => {
+                  if (dom.enemyAvatarSlot) {
+                    dom.enemyAvatarSlot.classList.remove(
+                      "melee-two-step-retreat",
+                    );
+                    dom.enemyAvatarSlot.style.removeProperty("--rush-dist");
+                  }
+                }, 450);
+              }
+            }, finisherLandTime);
+          }
+        } else if (dom.enemyAvatarSlot) {
+          dom.enemyAvatarSlot.classList.add(animClass);
+          setTimeout(() => {
+            if (dom.enemyAvatarSlot) {
+              dom.enemyAvatarSlot.classList.remove(animClass);
+              dom.enemyAvatarSlot.style.removeProperty("--rush-dist");
+            }
+          }, animDuration);
+        }
+
+        const triggerEnemyImpact = () => {
+          if (spellData.isDodged) {
+            const evadeAnims = [
+              "character-evade-duck",
+              "character-evade-sway",
+              "character-evade-hop",
+            ];
+            const evadeClass = evadeAnims[lastEvadeIndex % evadeAnims.length];
+            lastEvadeIndex++;
+            if (dom.playerAvatarSlot) {
+              dom.playerAvatarSlot.classList.add(evadeClass);
+              setTimeout(() => {
+                if (dom.playerAvatarSlot) {
+                  dom.playerAvatarSlot.classList.remove(evadeClass);
+                }
+              }, 420);
+            }
+            return;
+          }
+
+          if (
+            spellData.isUltimate &&
+            !spellData.isBlunder &&
+            !spellData.isDodged &&
+            pacing !== "off" &&
+            !document.body.classList.contains("vfx-off") &&
+            !document.body.classList.contains("shake-off")
+          ) {
+            if (dom.stageImpactFlash) {
+              dom.stageImpactFlash.classList.remove("active");
+              void dom.stageImpactFlash.offsetWidth;
+              dom.stageImpactFlash.classList.add("ultimate-impact-frame");
+              setTimeout(() => {
+                if (dom.stageImpactFlash) {
+                  dom.stageImpactFlash.classList.remove(
+                    "ultimate-impact-frame",
+                  );
+                }
+              }, 60);
+            }
+          }
+
+          const isBossOrMini =
+            spellData.tier === "BOSS" ||
+            spellData.tier === "MINIBOSS" ||
+            (combatEngine &&
+              combatEngine.currentEnemy &&
+              (combatEngine.currentEnemy.tier === "BOSS" ||
+                combatEngine.currentEnemy.tier === "MINIBOSS"));
+
+          const isEnemySuppressed =
+            Boolean(spellData.isBlunder) ||
+            Boolean(spellData.isBackfire) ||
+            Boolean(spellData.isDud) ||
+            Boolean(spellData.isFizzle) ||
+            spellData.outcomeType === "dud" ||
+            spellData.outcomeType === "fizzle" ||
+            spellData.outcomeType === "self_damage" ||
+            spellData.blunderType === "BACKFIRE";
+
+          if (!isEnemySuppressed) {
+            const playerSlot =
+              dom.playerAvatarSlot ||
+              (dom.playerFighterPod
+                ? dom.playerFighterPod.querySelector(".fighter-avatar-wrapper")
+                : null);
+            const shockScale = spellData.isCrit ? 18 : 12;
+            triggerCombatShockwave(playerSlot, shockScale, 0.48);
+          }
+
+          if (
+            spellData.isCrit &&
+            pacing !== "off" &&
+            !document.body.classList.contains("vfx-off")
+          ) {
+            if (dom.stageImpactFlash) {
+              dom.stageImpactFlash.classList.remove("active");
+              void dom.stageImpactFlash.offsetWidth;
+              dom.stageImpactFlash.classList.add("active");
+              setTimeout(() => {
+                if (dom.stageImpactFlash)
+                  dom.stageImpactFlash.classList.remove("active");
+              }, 400);
+            }
+
+            if (isBossOrMini) {
+              if (dom.container && pacing === "normal") {
+                dom.container.classList.add("violent-screen-rumble");
+                setTimeout(() => {
+                  if (dom.container) {
+                    dom.container.classList.remove("violent-screen-rumble");
+                  }
+                }, 400);
+              }
+            } else {
+              if (dom.container && pacing === "normal") {
+                dom.container.classList.add("shake-effect");
+                setTimeout(() => {
+                  if (dom.container) {
+                    dom.container.classList.remove("shake-effect");
+                  }
+                }, 320);
+              }
+            }
+          }
+
+          const sparkCount = spellData.isCrit
+            ? isBossOrMini
+              ? 14
+              : 8
+            : isDebuff
+              ? 4
+              : 6;
+
+          spawnSparkParticles(
+            dom.playerAvatarSlot || dom.playerFighterPod,
+            sparkCount,
+            isDebuff ? "PURPLE" : isPhysicalRush ? "GOLD" : "DARK",
+            spellData.isCrit,
+          );
+          if (dom.playerAvatarSlot) {
+            const flinchClass = isDebuff
+              ? "character-flinch-player-light"
+              : "character-flinch-player";
+            dom.playerAvatarSlot.classList.add(flinchClass);
+            setTimeout(
+              () => {
+                if (dom.playerAvatarSlot) {
+                  dom.playerAvatarSlot.classList.remove(flinchClass);
+                }
+              },
+              isDebuff ? 260 : 350,
+            );
+          }
+        };
+
+        if (isPhysicalRush) {
+          const impactDelay =
+            pacing === "off" ? 0 : pacing === "reduced" ? 220 : 740;
+          if (impactDelay === 0) {
+            triggerEnemyImpact();
+          } else if (eHits > 1) {
+            const hInt =
+              typeof spellData.hitIntervalMs === "number"
+                ? spellData.hitIntervalMs
+                : 120;
+            const fDel =
+              typeof spellData.finisherDelayMs === "number"
+                ? spellData.finisherDelayMs
+                : 240;
+            for (let h = 0; h < eHits; h++) {
+              const hDelay =
+                h === 0
+                  ? impactDelay
+                  : h < eHits - 1
+                    ? impactDelay + h * hInt
+                    : impactDelay + (eHits - 2) * hInt + fDel;
+              setTimeout(() => {
+                triggerEnemyImpact();
+              }, hDelay);
+            }
           } else {
-            setTimeout(fireEnemyProj, launchDelay);
+            setTimeout(() => {
+              triggerEnemyImpact();
+            }, impactDelay);
           }
         } else {
-          triggerEnemyImpact();
+          if (pacing !== "off" && dom.spellLane) {
+            const launchDelay = pacing === "reduced" ? 0 : 460;
+            const flightDuration =
+              pacing === "reduced" ? 200 : isDebuff ? 440 : 360;
+            const fireEnemyProj = () => {
+              const proj = document.createElement("div");
+              if (isDebuff) {
+                proj.className = "spell-projectile spell-curse-orb";
+              } else {
+                const bossKey = String(
+                  spellData.assetKey ||
+                    (combatEngine.enemy && combatEngine.enemy.id) ||
+                    "",
+                ).toLowerCase();
+                let projType = "spell-enemy-dark";
+                if (bossKey.includes("einstein")) {
+                  projType = "boss-einstein-solar-beam";
+                } else if (bossKey.includes("turing")) {
+                  projType = "boss-turing-matrix-stream";
+                } else if (bossKey.includes("newton")) {
+                  projType = "boss-newton-gravity-beam";
+                } else if (bossKey.includes("tesla")) {
+                  projType = "boss-tesla-lightning-lance";
+                }
+                proj.className = `spell-projectile ${projType}${spellData.isCrit ? " crit" : ""}`;
+              }
+              dom.spellLane.appendChild(proj);
+              setTimeout(() => {
+                proj.remove();
+                triggerEnemyImpact();
+              }, flightDuration);
+            };
+            if (launchDelay === 0) {
+              fireEnemyProj();
+            } else {
+              setTimeout(fireEnemyProj, launchDelay);
+            }
+          } else {
+            triggerEnemyImpact();
+          }
         }
       }
     }
-  }
 
-  function updatePerkSetsDisplay(ownedPerks) {
-    if (
-      typeof PerkDraftingManager === "undefined" ||
-      typeof PERK_SETS === "undefined"
-    )
-      return;
-    if (!dom.activeSetsList) return;
-    const counts = PerkDraftingManager.getSetCounts(ownedPerks);
-    const setKeys = Object.keys(counts);
+    function updatePerkSetsDisplay(ownedPerks) {
+      if (
+        typeof PerkDraftingManager === "undefined" ||
+        typeof PERK_SETS === "undefined"
+      )
+        return;
+      if (!dom.activeSetsList) return;
+      const counts = PerkDraftingManager.getSetCounts(ownedPerks);
+      const setKeys = Object.keys(counts);
 
-    if (setKeys.length === 0) {
-      if (dom.noSetsText) dom.noSetsText.style.display = "inline";
+      if (setKeys.length === 0) {
+        if (dom.noSetsText) dom.noSetsText.style.display = "inline";
+        dom.activeSetsList.innerHTML = "";
+        return;
+      }
+
+      if (dom.noSetsText) dom.noSetsText.style.display = "none";
       dom.activeSetsList.innerHTML = "";
-      return;
+
+      setKeys.forEach((setName) => {
+        const count = counts[setName];
+        const setDef = PERK_SETS[setName];
+        if (!setDef) return;
+
+        const tag = document.createElement("div");
+        const activeClass =
+          count >= 3 ? "active-3pc" : count >= 2 ? "active-2pc" : "";
+        tag.className = `perk-set-tag ${activeClass}`;
+
+        const desc =
+          count >= 3
+            ? setDef.threePieceDesc
+            : count >= 2
+              ? setDef.twoPieceDesc
+              : "Need 2 pieces";
+        tag.title = `${setDef.name} (${count}/3)\n${desc}`;
+        tag.innerHTML = `<span>${setDef.name}</span> <b>${count}/3</b>`;
+        dom.activeSetsList.appendChild(tag);
+      });
     }
 
-    if (dom.noSetsText) dom.noSetsText.style.display = "none";
-    dom.activeSetsList.innerHTML = "";
+    const LEGIT_AFFLICTIONS = new Set([
+      "BURN",
+      "BLEED",
+      "POISON",
+      "SLOW",
+      "WEAK",
+      "VULNERABLE",
+      "SLEEP",
+      "STUN",
+      "SHIELD",
+      "HASTE",
+      "EMPOWER",
+      "FORTIFY",
+      "WARD",
+      "PIERCE",
+    ]);
 
-    setKeys.forEach((setName) => {
-      const count = counts[setName];
-      const setDef = PERK_SETS[setName];
-      if (!setDef) return;
+    function getIntentVisualMeta(intent) {
+      if (!intent) {
+        return { tier: "standard", color: "var(--accent-cyan)" };
+      }
+      const type = intent.type || "";
+      const isBuff =
+        type === "SHIELD" ||
+        type === "BUFF_ATK" ||
+        type === "HEAL" ||
+        type === "HASTE" ||
+        type === "EMPOWER" ||
+        type === "FORTIFY" ||
+        type === "WARD" ||
+        type === "PIERCE" ||
+        type.startsWith("BUFF") ||
+        Boolean(intent.isBuff);
+      if (isBuff) {
+        return { tier: "buff", color: "var(--accent-emerald)" };
+      }
 
-      const tag = document.createElement("div");
-      const activeClass =
-        count >= 3 ? "active-3pc" : count >= 2 ? "active-2pc" : "";
-      tag.className = `perk-set-tag ${activeClass}`;
+      const isUltimate =
+        Boolean(intent.isUltimate) ||
+        intent.tier === "ULTIMATE" ||
+        (intent.turnsRemaining && intent.turnsRemaining > 1) ||
+        (intent.chargeTurns && intent.chargeTurns > 1) ||
+        Boolean(intent.isEnrage) ||
+        (typeof intent.value === "number" && intent.value >= 35);
+      if (isUltimate) {
+        return { tier: "ultimate", color: "var(--accent-crimson)" };
+      }
 
-      const desc =
-        count >= 3
-          ? setDef.threePieceDesc
-          : count >= 2
-            ? setDef.twoPieceDesc
-            : "Need 2 pieces";
-      tag.title = `${setDef.name} (${count}/3)\n${desc}`;
-      tag.innerHTML = `<span>${setDef.name}</span> <b>${count}/3</b>`;
-      dom.activeSetsList.appendChild(tag);
-    });
-  }
+      const isSpecial =
+        type === "ATTACK_DEBUFF" ||
+        type === "ATTACK_POISON" ||
+        type === "SIPHON_HP" ||
+        type.startsWith("DEBUFF") ||
+        Boolean(intent.isSpecial) ||
+        intent.tier === "SPECIAL" ||
+        (typeof intent.value === "number" && intent.value >= 22);
+      if (isSpecial) {
+        return { tier: "special", color: "var(--accent-amber)" };
+      }
 
-  const LEGIT_AFFLICTIONS = new Set([
-    "BURN",
-    "BLEED",
-    "POISON",
-    "SLOW",
-    "WEAK",
-    "VULNERABLE",
-    "SLEEP",
-    "STUN",
-    "SHIELD",
-    "HASTE",
-    "EMPOWER",
-    "FORTIFY",
-    "WARD",
-    "PIERCE",
-  ]);
-
-  function getIntentVisualMeta(intent) {
-    if (!intent) {
       return { tier: "standard", color: "var(--accent-cyan)" };
     }
-    const type = intent.type || "";
-    const isBuff =
-      type === "SHIELD" ||
-      type === "BUFF_ATK" ||
-      type === "HEAL" ||
-      type === "HASTE" ||
-      type === "EMPOWER" ||
-      type === "FORTIFY" ||
-      type === "WARD" ||
-      type === "PIERCE" ||
-      type.startsWith("BUFF") ||
-      Boolean(intent.isBuff);
-    if (isBuff) {
-      return { tier: "buff", color: "var(--accent-emerald)" };
-    }
 
-    const isUltimate =
-      Boolean(intent.isUltimate) ||
-      intent.tier === "ULTIMATE" ||
-      (intent.turnsRemaining && intent.turnsRemaining > 1) ||
-      (intent.chargeTurns && intent.chargeTurns > 1) ||
-      Boolean(intent.isEnrage) ||
-      (typeof intent.value === "number" && intent.value >= 35);
-    if (isUltimate) {
-      return { tier: "ultimate", color: "var(--accent-crimson)" };
-    }
+    function handleBossEncounter(encounterData) {
+      if (!dom.bossEncounterOverlay || !encounterData) return;
+      if (document.body.classList.contains("anim-off")) return;
 
-    const isSpecial =
-      type === "ATTACK_DEBUFF" ||
-      type === "ATTACK_POISON" ||
-      type === "SIPHON_HP" ||
-      type.startsWith("DEBUFF") ||
-      Boolean(intent.isSpecial) ||
-      intent.tier === "SPECIAL" ||
-      (typeof intent.value === "number" && intent.value >= 22);
-    if (isSpecial) {
-      return { tier: "special", color: "var(--accent-amber)" };
-    }
-
-    return { tier: "standard", color: "var(--accent-cyan)" };
-  }
-
-  function handleBossEncounter(encounterData) {
-    if (!dom.bossEncounterOverlay || !encounterData) return;
-    if (document.body.classList.contains("anim-off")) return;
-
-    if (bossEncounterTimer) {
-      clearTimeout(bossEncounterTimer);
-      bossEncounterTimer = null;
-    }
-
-    const tierClass =
-      encounterData.tierCategory === "pinnacle"
-        ? "tier-pinnacle"
-        : encounterData.tierCategory === "boss"
-          ? "tier-boss"
-          : "tier-mini";
-
-    const stampText =
-      encounterData.tierCategory === "pinnacle"
-        ? "APEX TITAN DETECTED"
-        : encounterData.tierCategory === "boss"
-          ? "TITAN ENCOUNTER"
-          : "ELITE ADVERSARY";
-
-    if (dom.encounterStampBadge) {
-      dom.encounterStampBadge.className = `encounter-stamp-badge ${tierClass}`;
-      dom.encounterStampBadge.textContent = stampText;
-    }
-    if (dom.encounterBossName) {
-      dom.encounterBossName.textContent = encounterData.name || "TITAN";
-    }
-    if (dom.encounterBossMoniker) {
-      dom.encounterBossMoniker.textContent =
-        encounterData.moniker || "ACADEMIC TITAN";
-    }
-
-    dom.bossEncounterOverlay.classList.add("active");
-
-    if (sfx && typeof sfx.playEncounterStinger === "function") {
-      sfx.playEncounterStinger();
-    }
-
-    if (!document.body.classList.contains("shake-off") && dom.container) {
-      dom.container.classList.add("violent-screen-rumble");
-      setTimeout(() => {
-        if (dom.container) {
-          dom.container.classList.remove("violent-screen-rumble");
-        }
-      }, 450);
-    }
-
-    const dismissOverlay = () => {
       if (bossEncounterTimer) {
         clearTimeout(bossEncounterTimer);
         bossEncounterTimer = null;
       }
-      if (dom.bossEncounterOverlay) {
-        dom.bossEncounterOverlay.classList.remove("active");
+
+      const tierClass =
+        encounterData.tierCategory === "pinnacle"
+          ? "tier-pinnacle"
+          : encounterData.tierCategory === "boss"
+            ? "tier-boss"
+            : "tier-mini";
+
+      const stampText =
+        encounterData.tierCategory === "pinnacle"
+          ? "APEX TITAN DETECTED"
+          : encounterData.tierCategory === "boss"
+            ? "TITAN ENCOUNTER"
+            : "ELITE ADVERSARY";
+
+      if (dom.encounterStampBadge) {
+        dom.encounterStampBadge.className = `encounter-stamp-badge ${tierClass}`;
+        dom.encounterStampBadge.textContent = stampText;
       }
-      window.removeEventListener("keydown", dismissOverlay);
-      if (dom.bossEncounterOverlay) {
-        dom.bossEncounterOverlay.removeEventListener(
-          "pointerdown",
-          dismissOverlay,
+      if (dom.encounterBossName) {
+        dom.encounterBossName.textContent = encounterData.name || "TITAN";
+      }
+      if (dom.encounterBossMoniker) {
+        dom.encounterBossMoniker.textContent =
+          encounterData.moniker || "ACADEMIC TITAN";
+      }
+
+      dom.bossEncounterOverlay.classList.add("active");
+
+      if (sfx && typeof sfx.playEncounterStinger === "function") {
+        sfx.playEncounterStinger();
+      }
+
+      if (!document.body.classList.contains("shake-off") && dom.container) {
+        dom.container.classList.add("violent-screen-rumble");
+        setTimeout(() => {
+          if (dom.container) {
+            dom.container.classList.remove("violent-screen-rumble");
+          }
+        }, 450);
+      }
+
+      const dismissOverlay = () => {
+        if (bossEncounterTimer) {
+          clearTimeout(bossEncounterTimer);
+          bossEncounterTimer = null;
+        }
+        if (dom.bossEncounterOverlay) {
+          dom.bossEncounterOverlay.classList.remove("active");
+        }
+        window.removeEventListener("keydown", dismissOverlay);
+        if (dom.bossEncounterOverlay) {
+          dom.bossEncounterOverlay.removeEventListener(
+            "pointerdown",
+            dismissOverlay,
+          );
+        }
+      };
+
+      const duration = document.body.classList.contains("anim-reduced")
+        ? 1200
+        : 2600;
+
+      bossEncounterTimer = setTimeout(dismissOverlay, duration);
+
+      window.addEventListener("keydown", dismissOverlay, { once: true });
+      dom.bossEncounterOverlay.addEventListener("pointerdown", dismissOverlay, {
+        once: true,
+      });
+    }
+
+    function handleShieldBreak(targetSide) {
+      if (sfx && typeof sfx.playShieldBreak === "function") {
+        sfx.playShieldBreak();
+      }
+      const isPlayer = String(targetSide).toLowerCase() === "player";
+      const pod = isPlayer ? dom.playerFighterPod : dom.enemyFighterPod;
+      if (pod) {
+        pod.classList.add("hit-flash");
+        setTimeout(() => {
+          if (pod) pod.classList.remove("hit-flash");
+        }, 350);
+        spawnSparkParticles(pod, 16, "CS", true);
+      }
+    }
+
+    function spawnGlassFractureParticles(parentEl) {
+      if (
+        !parentEl ||
+        document.body.classList.contains("vfx-off") ||
+        document.body.classList.contains("particles-off") ||
+        document.body.classList.contains("perf-low")
+      ) {
+        return;
+      }
+      const pacing = combatEngine ? combatEngine.animationPacing : "normal";
+      if (pacing === "off") return;
+
+      const host = dom.hallwayDuelStage || document.body;
+      const rect = parentEl.getBoundingClientRect();
+      const stageRect = host.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2 - stageRect.left;
+      const cy = rect.top + rect.height / 2 - stageRect.top;
+
+      const count = pacing === "reduced" ? 6 : 14;
+      for (let i = 0; i < count; i++) {
+        const shard = document.createElement("div");
+        shard.className = "glass-fracture-shard";
+        const w = 4 + Math.random() * 8;
+        const h = 8 + Math.random() * 12;
+        shard.style.width = `${w}px`;
+        shard.style.height = `${h}px`;
+        shard.style.left = `${cx}px`;
+        shard.style.top = `${cy}px`;
+
+        const angle = Math.random() * 2 * Math.PI;
+        const dist = 30 + Math.random() * 60;
+        const tx = Math.cos(angle) * dist;
+        const ty = Math.sin(angle) * dist + 15;
+        const rot = (Math.random() - 0.5) * 360;
+
+        host.appendChild(shard);
+
+        requestAnimationFrame(() => {
+          shard.style.transform = `translate(${tx}px, ${ty}px) rotate(${rot}deg) scale(0.6)`;
+          shard.style.opacity = "0";
+        });
+
+        setTimeout(() => {
+          shard.remove();
+        }, 500);
+      }
+    }
+
+    function handleStaggerBreak(data) {
+      if (sfx && typeof sfx.playStaggerBreak === "function") {
+        sfx.playStaggerBreak();
+      }
+      if (dom.bossComposureTrack) {
+        dom.bossComposureTrack.classList.remove("stagger-break-shatter");
+        void dom.bossComposureTrack.offsetWidth;
+        dom.bossComposureTrack.classList.add("stagger-break-shatter");
+      }
+      if (dom.enemyCardComposureTrack) {
+        dom.enemyCardComposureTrack.classList.remove("stagger-break-shatter");
+        void dom.enemyCardComposureTrack.offsetWidth;
+        dom.enemyCardComposureTrack.classList.add("stagger-break-shatter");
+      }
+      spawnGlassFractureParticles(
+        dom.bossComposureTrack && dom.bossComposureTrack.offsetParent
+          ? dom.bossComposureTrack
+          : dom.enemyCardComposureTrack,
+      );
+      if (dom.stageTelegraphBanner) {
+        dom.stageTelegraphBanner.innerHTML = "";
+      }
+      if (
+        !document.body.classList.contains("shake-off") &&
+        dom.container &&
+        (combatEngine.animationPacing || "normal") === "normal"
+      ) {
+        dom.container.classList.add("shake-effect");
+        setTimeout(() => {
+          if (dom.container) dom.container.classList.remove("shake-effect");
+        }, 320);
+      }
+    }
+
+    function handleComposureLock(isLocked) {
+      if (dom.answerInput) {
+        dom.answerInput.disabled = Boolean(isLocked);
+      }
+      if (dom.btnSubmit) {
+        dom.btnSubmit.disabled = Boolean(isLocked);
+      }
+    }
+
+    function handleComposureRefill(data) {
+      const duration = data.durationMs || 0;
+      if (duration === 0) return;
+      const stacks = data.maxStacks || 1;
+      const interval = duration / stacks;
+
+      if (dom.bossComposureFill) {
+        dom.bossComposureFill.classList.remove("composure-layer-refill");
+        void dom.bossComposureFill.offsetWidth;
+        dom.bossComposureFill.classList.add("composure-layer-refill");
+      }
+
+      for (let i = 1; i <= stacks; i++) {
+        setTimeout(
+          () => {
+            if (sfx && typeof sfx.playLayerSnap === "function") {
+              sfx.playLayerSnap();
+            }
+          },
+          Math.round(interval * (i - 0.5)),
         );
       }
-    };
-
-    const duration = document.body.classList.contains("anim-reduced")
-      ? 1200
-      : 2600;
-
-    bossEncounterTimer = setTimeout(dismissOverlay, duration);
-
-    window.addEventListener("keydown", dismissOverlay, { once: true });
-    dom.bossEncounterOverlay.addEventListener("pointerdown", dismissOverlay, {
-      once: true,
-    });
-  }
-
-  function handleShieldBreak(targetSide) {
-    if (sfx && typeof sfx.playShieldBreak === "function") {
-      sfx.playShieldBreak();
-    }
-    const isPlayer = String(targetSide).toLowerCase() === "player";
-    const pod = isPlayer ? dom.playerFighterPod : dom.enemyFighterPod;
-    if (pod) {
-      pod.classList.add("hit-flash");
-      setTimeout(() => {
-        if (pod) pod.classList.remove("hit-flash");
-      }, 350);
-      spawnSparkParticles(pod, 16, "CS", true);
-    }
-  }
-
-  function spawnGlassFractureParticles(parentEl) {
-    if (
-      !parentEl ||
-      document.body.classList.contains("vfx-off") ||
-      document.body.classList.contains("particles-off") ||
-      document.body.classList.contains("perf-low")
-    ) {
-      return;
-    }
-    const pacing = combatEngine ? combatEngine.animationPacing : "normal";
-    if (pacing === "off") return;
-
-    const host = dom.hallwayDuelStage || document.body;
-    const rect = parentEl.getBoundingClientRect();
-    const stageRect = host.getBoundingClientRect();
-    const cx = rect.left + rect.width / 2 - stageRect.left;
-    const cy = rect.top + rect.height / 2 - stageRect.top;
-
-    const count = pacing === "reduced" ? 6 : 14;
-    for (let i = 0; i < count; i++) {
-      const shard = document.createElement("div");
-      shard.className = "glass-fracture-shard";
-      const w = 4 + Math.random() * 8;
-      const h = 8 + Math.random() * 12;
-      shard.style.width = `${w}px`;
-      shard.style.height = `${h}px`;
-      shard.style.left = `${cx}px`;
-      shard.style.top = `${cy}px`;
-
-      const angle = Math.random() * 2 * Math.PI;
-      const dist = 30 + Math.random() * 60;
-      const tx = Math.cos(angle) * dist;
-      const ty = Math.sin(angle) * dist + 15;
-      const rot = (Math.random() - 0.5) * 360;
-
-      host.appendChild(shard);
-
-      requestAnimationFrame(() => {
-        shard.style.transform = `translate(${tx}px, ${ty}px) rotate(${rot}deg) scale(0.6)`;
-        shard.style.opacity = "0";
-      });
-
-      setTimeout(() => {
-        shard.remove();
-      }, 500);
-    }
-  }
-
-  function handleStaggerBreak(data) {
-    if (sfx && typeof sfx.playStaggerBreak === "function") {
-      sfx.playStaggerBreak();
-    }
-    if (dom.bossComposureTrack) {
-      dom.bossComposureTrack.classList.remove("stagger-break-shatter");
-      void dom.bossComposureTrack.offsetWidth;
-      dom.bossComposureTrack.classList.add("stagger-break-shatter");
-    }
-    if (dom.enemyCardComposureTrack) {
-      dom.enemyCardComposureTrack.classList.remove("stagger-break-shatter");
-      void dom.enemyCardComposureTrack.offsetWidth;
-      dom.enemyCardComposureTrack.classList.add("stagger-break-shatter");
-    }
-    spawnGlassFractureParticles(
-      dom.bossComposureTrack && dom.bossComposureTrack.offsetParent
-        ? dom.bossComposureTrack
-        : dom.enemyCardComposureTrack,
-    );
-    if (dom.stageTelegraphBanner) {
-      dom.stageTelegraphBanner.innerHTML = "";
-    }
-    if (
-      !document.body.classList.contains("shake-off") &&
-      dom.container &&
-      (combatEngine.animationPacing || "normal") === "normal"
-    ) {
-      dom.container.classList.add("shake-effect");
-      setTimeout(() => {
-        if (dom.container) dom.container.classList.remove("shake-effect");
-      }, 320);
-    }
-  }
-
-  function handleComposureLock(isLocked) {
-    if (dom.answerInput) {
-      dom.answerInput.disabled = Boolean(isLocked);
-    }
-    if (dom.btnSubmit) {
-      dom.btnSubmit.disabled = Boolean(isLocked);
-    }
-  }
-
-  function handleComposureRefill(data) {
-    const duration = data.durationMs || 0;
-    if (duration === 0) return;
-    const stacks = data.maxStacks || 1;
-    const interval = duration / stacks;
-
-    if (dom.bossComposureFill) {
-      dom.bossComposureFill.classList.remove("composure-layer-refill");
-      void dom.bossComposureFill.offsetWidth;
-      dom.bossComposureFill.classList.add("composure-layer-refill");
     }
 
-    for (let i = 1; i <= stacks; i++) {
-      setTimeout(
-        () => {
-          if (sfx && typeof sfx.playLayerSnap === "function") {
-            sfx.playLayerSnap();
-          }
-        },
-        Math.round(interval * (i - 0.5)),
-      );
-    }
-  }
+    function updateEnemyIntelTooltip(enemy) {
+      if (!dom.enemyIntelTooltip || !enemy) return;
 
-  function updateEnemyIntelTooltip(enemy) {
-    if (!dom.enemyIntelTooltip || !enemy) return;
+      const catalog =
+        typeof ENEMIES_CATALOG !== "undefined" ? ENEMIES_CATALOG : {};
+      const catalogEntry = catalog[enemy.id] || null;
 
-    const catalog =
-      typeof ENEMIES_CATALOG !== "undefined" ? ENEMIES_CATALOG : {};
-    const catalogEntry = catalog[enemy.id] || null;
-
-    if (dom.intelEnemyName) {
-      dom.intelEnemyName.textContent = enemy.name;
-    }
-    if (dom.intelEnemyMeta) {
-      dom.intelEnemyMeta.textContent = `${enemy.realm || "OVERWORLD"} • ${enemy.tier || "EASY"}`;
-    }
-    if (dom.intelEnemyTierBadge) {
-      dom.intelEnemyTierBadge.textContent = enemy.tier || "EASY";
-    }
-
-    if (enemy.currentIntent) {
-      const intentMeta = getIntentVisualMeta(enemy.currentIntent);
-      if (dom.intelIntentPill) {
-        dom.intelIntentPill.className = `intel-intent-pill intent-${intentMeta.tier}`;
-        dom.intelIntentPill.textContent = enemy.currentIntent.type || "ATTACK";
+      if (dom.intelEnemyName) {
+        dom.intelEnemyName.textContent = enemy.name;
       }
-      if (dom.intelIntentName) {
-        dom.intelIntentName.textContent = enemy.currentIntent.label || "Action";
+      if (dom.intelEnemyMeta) {
+        dom.intelEnemyMeta.textContent = `${enemy.realm || "OVERWORLD"} • ${enemy.tier || "EASY"}`;
       }
-      if (dom.intelIntentDesc) {
-        dom.intelIntentDesc.textContent =
-          enemy.currentIntent.desc || "Executes standard maneuver.";
+      if (dom.intelEnemyTierBadge) {
+        dom.intelEnemyTierBadge.textContent = enemy.tier || "EASY";
       }
-    }
 
-    if (dom.intelAbilitiesList) {
-      dom.intelAbilitiesList.innerHTML = "";
-      const intents =
-        (catalogEntry && catalogEntry.intents) || enemy.intentsPool || [];
-      const deckRow = document.createElement("div");
-      deckRow.className = "intel-ability-item";
-      deckRow.innerHTML = `
+      if (enemy.currentIntent) {
+        const intentMeta = getIntentVisualMeta(enemy.currentIntent);
+        if (dom.intelIntentPill) {
+          dom.intelIntentPill.className = `intel-intent-pill intent-${intentMeta.tier}`;
+          dom.intelIntentPill.textContent =
+            enemy.currentIntent.type || "ATTACK";
+        }
+        if (dom.intelIntentName) {
+          dom.intelIntentName.textContent =
+            enemy.currentIntent.label || "Action";
+        }
+        if (dom.intelIntentDesc) {
+          dom.intelIntentDesc.textContent =
+            enemy.currentIntent.desc || "Executes standard maneuver.";
+        }
+      }
+
+      if (dom.intelAbilitiesList) {
+        dom.intelAbilitiesList.innerHTML = "";
+        const intents =
+          (catalogEntry && catalogEntry.intents) || enemy.intentsPool || [];
+        const deckRow = document.createElement("div");
+        deckRow.className = "intel-ability-item";
+        deckRow.innerHTML = `
         <div class="intel-ability-top">
           <span class="intel-ability-type-tag type-attack">DECK</span>
           <span class="intel-ability-name">${intents.length} Ability Cards in Deck</span>
         </div>
         <div class="intel-ability-desc">${escapeHtml(intents.map((it) => it.label).join(", "))}</div>
       `;
-      dom.intelAbilitiesList.appendChild(deckRow);
+        dom.intelAbilitiesList.appendChild(deckRow);
 
-      const footer = document.createElement("div");
-      footer.className = "intel-summary-footer";
-      footer.innerHTML = `<span>Press <b>❚❚ (ESC)</b> for full ability breakdown</span>`;
-      dom.intelAbilitiesList.appendChild(footer);
+        const footer = document.createElement("div");
+        footer.className = "intel-summary-footer";
+        footer.innerHTML = `<span>Press <b>❚❚ (ESC)</b> for full ability breakdown</span>`;
+        dom.intelAbilitiesList.appendChild(footer);
+      }
+
+      if (dom.intelBlunderText) {
+        const totalRate = Math.round(
+          (combatEngine && combatEngine.calculateEnemyBlunderChance
+            ? combatEngine.calculateEnemyBlunderChance()
+            : combatEngine && combatEngine.getEnemyBlunderChance
+              ? combatEngine.getEnemyBlunderChance()
+              : 0.04) * 100,
+        );
+        dom.intelBlunderText.textContent = `Blunder Vulnerability: ${totalRate}% (Chance to fumble equations)`;
+      }
     }
 
-    if (dom.intelBlunderText) {
-      const totalRate = Math.round(
-        (combatEngine && combatEngine.calculateEnemyBlunderChance
-          ? combatEngine.calculateEnemyBlunderChance()
-          : combatEngine && combatEngine.getEnemyBlunderChance
-            ? combatEngine.getEnemyBlunderChance()
-            : 0.04) * 100,
-      );
-      dom.intelBlunderText.textContent = `Blunder Vulnerability: ${totalRate}% (Chance to fumble equations)`;
-    }
-  }
+    function updatePlayerIntelTooltip(player) {
+      if (!dom.playerIntelTooltip || !player) return;
 
-  function updatePlayerIntelTooltip(player) {
-    if (!dom.playerIntelTooltip || !player) return;
+      if (dom.intelPlayerName) {
+        dom.intelPlayerName.textContent =
+          (window.BATTLE_CONFIG && window.BATTLE_CONFIG.player_name) ||
+          player.name ||
+          (dom.playerName ? dom.playerName.textContent : "Student");
+      }
 
-    if (dom.intelPlayerName) {
-      dom.intelPlayerName.textContent =
-        (window.BATTLE_CONFIG && window.BATTLE_CONFIG.player_name) ||
-        player.name ||
-        (dom.playerName ? dom.playerName.textContent : "Student");
-    }
+      const major = player.major || "CRAMMER";
+      let majorLabel = "General Crammer";
+      let critWindowPct = 20;
+      let traitQuick = "Standard balanced profile: 100 HP, 15 ATK, 100 SPD";
 
-    const major = player.major || "CRAMMER";
-    let majorLabel = "General Crammer";
-    let critWindowPct = 20;
-    let traitQuick = "Standard balanced profile: 100 HP, 15 ATK, 100 SPD";
+      if (major === "CS") {
+        majorLabel = "Computer Science";
+        traitQuick = "+3% Fast Solve Window, 110 SPD, 16 ATK, 90 HP";
+        critWindowPct = 23;
+      } else if (major === "ENG") {
+        majorLabel = "Engineering";
+        traitQuick = "110 HP, 17 ATK, 90 SPD, -2% Crit Window";
+        critWindowPct = 18;
+      } else if (major === "ACCT") {
+        majorLabel = "Accountancy";
+        traitQuick = "105 SPD, 14 ATK, 100 HP, Balanced Compound Stats";
+        critWindowPct = 20;
+      } else if (major === "PHYS") {
+        majorLabel = "Theoretical Physics";
+        traitQuick =
+          "Quantum Superposition: +25% Crit Damage & +25% AV Advance on Fast Solves. 85 HP, 19 ATK, 112 SPD";
+        critWindowPct = 20;
+      } else if (major === "MED") {
+        majorLabel = "Medical Sciences";
+        traitQuick =
+          "Cellular Mitosis: +6 HP heal on solve (+12 HP & cleanse on Fast Solves). 110 HP, 14 ATK, 96 SPD";
+        critWindowPct = 20;
+      }
 
-    if (major === "CS") {
-      majorLabel = "Computer Science";
-      traitQuick = "+3% Fast Solve Window, 110 SPD, 16 ATK, 90 HP";
-      critWindowPct = 23;
-    } else if (major === "ENG") {
-      majorLabel = "Engineering";
-      traitQuick = "110 HP, 17 ATK, 90 SPD, -2% Crit Window";
-      critWindowPct = 18;
-    } else if (major === "ACCT") {
-      majorLabel = "Accountancy";
-      traitQuick = "105 SPD, 14 ATK, 100 HP, Balanced Compound Stats";
-      critWindowPct = 20;
-    } else if (major === "PHYS") {
-      majorLabel = "Theoretical Physics";
-      traitQuick =
-        "Quantum Superposition: +25% Crit Damage & +25% AV Advance on Fast Solves. 85 HP, 19 ATK, 112 SPD";
-      critWindowPct = 20;
-    } else if (major === "MED") {
-      majorLabel = "Medical Sciences";
-      traitQuick =
-        "Cellular Mitosis: +6 HP heal on solve (+12 HP & cleanse on Fast Solves). 110 HP, 14 ATK, 96 SPD";
-      critWindowPct = 20;
-    }
+      if (dom.intelPlayerMeta) {
+        dom.intelPlayerMeta.textContent = `Quick Summary • ${majorLabel}`;
+      }
+      if (dom.intelPlayerBadge) {
+        dom.intelPlayerBadge.textContent = major;
+      }
 
-    if (dom.intelPlayerMeta) {
-      dom.intelPlayerMeta.textContent = `Quick Summary • ${majorLabel}`;
-    }
-    if (dom.intelPlayerBadge) {
-      dom.intelPlayerBadge.textContent = major;
-    }
-
-    if (dom.intelPlayerAbilitiesList) {
-      dom.intelPlayerAbilitiesList.innerHTML = `
+      if (dom.intelPlayerAbilitiesList) {
+        dom.intelPlayerAbilitiesList.innerHTML = `
         <div class="intel-ability-item">
           <div class="intel-ability-top">
             <span class="intel-ability-type-tag type-passive">TRAIT</span>
@@ -3503,709 +3609,724 @@ if (typeof document !== "undefined") {
           </div>
         </div>
       `;
-    }
-
-    if (dom.intelPlayerPerksList) {
-      dom.intelPlayerPerksList.innerHTML = "";
-      const catalog = typeof PERKS_CATALOG !== "undefined" ? PERKS_CATALOG : {};
-      const owned = player.ownedPerks || [];
-
-      if (owned.length === 0) {
-        const emptyEl = document.createElement("div");
-        emptyEl.className = "intel-perks-empty";
-        emptyEl.textContent = "No perks drafted yet.";
-        dom.intelPlayerPerksList.appendChild(emptyEl);
-      } else {
-        const summaryEl = document.createElement("div");
-        summaryEl.style.display = "flex";
-        summaryEl.style.flexWrap = "wrap";
-        summaryEl.style.gap = "4px";
-        summaryEl.style.marginBottom = "4px";
-
-        owned.forEach((perkId) => {
-          const perk = catalog[perkId] || { name: perkId, tier: "COMMON" };
-          const tag = document.createElement("span");
-          tag.className = `intel-ability-type-tag intel-perk-item tier-${perk.tier || "COMMON"}`;
-          tag.style.padding = "2px 5px";
-          tag.textContent = perk.name;
-          summaryEl.appendChild(tag);
-        });
-        dom.intelPlayerPerksList.appendChild(summaryEl);
       }
 
-      const footer = document.createElement("div");
-      footer.className = "intel-summary-footer";
-      footer.innerHTML = `<span>Press <b>❚❚ (ESC)</b> for full details & deck</span>`;
-      dom.intelPlayerPerksList.appendChild(footer);
-    }
-  }
+      if (dom.intelPlayerPerksList) {
+        dom.intelPlayerPerksList.innerHTML = "";
+        const catalog =
+          typeof PERKS_CATALOG !== "undefined" ? PERKS_CATALOG : {};
+        const owned = player.ownedPerks || [];
 
-  const STATUS_DESCRIPTIONS = {
-    BURN: "Deals fire damage each turn. Melts shields.",
-    BLEED: "Deals bleed damage each turn. Ruptures on action.",
-    POISON: "Deals toxic damage each turn.",
-    SLOW: "Reduces speed by 20%.",
-    WEAK: "Reduces attack damage.",
-    ARMOR_BREAK: "Reduces physical defense and magic resistance.",
-    VULNERABLE: "Increases damage taken.",
-    SLEEP: "Skips action. Breaks on damage.",
-    STUN: "Skips action for 1 turn.",
-    SHIELD: "Absorbs incoming damage.",
-    HASTE: "Increases speed.",
-    EMPOWER: "Increases attack damage potency.",
-    FORTIFY: "Increases physical defense (DEF).",
-    WARD: "Increases magic resistance (RES).",
-    PIERCE: "Increases penetration (PEN), ignoring target DEF and RES.",
-  };
-
-  const STAT_ROW_DEFINITIONS = [
-    {
-      id: "hp",
-      label: "Health (HP)",
-      tooltipTitle: "Health (HP)",
-      tooltipDesc:
-        "Current and maximum hit points. Reaching 0 HP results in defeat.",
-      isTop: true,
-      valClass: "stat-emerald",
-      getValue: (entity) =>
-        `${Math.round(entity.hp || 0)} / ${Math.round(entity.maxHp || 0)}`,
-    },
-    {
-      id: "shield",
-      label: "Shield",
-      tooltipTitle: "Shield",
-      tooltipDesc:
-        "Barrier absorbing incoming damage before health is depleted.",
-      isTop: true,
-      valClass: "stat-cyan",
-      getValue: (entity) => `${Math.round(entity.shield || 0)}`,
-    },
-    {
-      id: "atk",
-      label: "Attack (ATK)",
-      tooltipTitle: "Attack (ATK)",
-      tooltipDesc:
-        "Base spell damage potency applied on correct equation solutions or enemy abilities.",
-      valClass: "stat-rose",
-      getValue: (entity) => `${Math.round(entity.atk || 0)}`,
-    },
-    {
-      id: "def",
-      label: "Defense (DEF)",
-      tooltipTitle: "Defense (DEF)",
-      tooltipDesc:
-        "Reduces incoming physical damage via mitigation curve (K=100).",
-      valClass: "stat-highlight",
-      getValue: (entity) => {
-        const baseDef = Math.round(entity.def || 0);
-        const fortify = (entity.statuses || []).find(
-          (s) => s.type === "FORTIFY",
-        );
-        if (fortify && fortify.value) {
-          return `${baseDef} (+${Math.round(fortify.value)})`;
-        }
-        return `${baseDef}`;
-      },
-    },
-    {
-      id: "res",
-      label: "Resistance (RES)",
-      tooltipTitle: "Resistance (RES)",
-      tooltipDesc:
-        "Reduces incoming magic damage via mitigation curve (K=100).",
-      valClass: "stat-cyan",
-      getValue: (entity) => {
-        const baseRes = Math.round(entity.res || 0);
-        const ward = (entity.statuses || []).find((s) => s.type === "WARD");
-        if (ward && ward.value) {
-          return `${baseRes} (+${Math.round(ward.value)})`;
-        }
-        return `${baseRes}`;
-      },
-    },
-    {
-      id: "pen",
-      label: "Penetration (PEN)",
-      tooltipTitle: "Penetration (PEN)",
-      tooltipDesc:
-        "Ignores target DEF and RES via penetration formula (K=100). Never reduces shields.",
-      valClass: "stat-rose",
-      getValue: (entity) => {
-        const basePen = Math.round(entity.pen || 0);
-        const pierce = (entity.statuses || []).find((s) => s.type === "PIERCE");
-        if (pierce && pierce.value) {
-          return `${basePen} (+${Math.round(pierce.value)})`;
-        }
-        return `${basePen}`;
-      },
-    },
-    {
-      id: "spd",
-      label: "Speed (SPD)",
-      tooltipTitle: "Speed (SPD)",
-      tooltipDesc:
-        "Determines action frequency on the AV timeline. Higher speed reduces intervals between turns.",
-      valClass: "stat-highlight",
-      getValue: (entity, isPlayer) => {
-        let spd = Math.round(entity.spd || 0);
-        if (
-          isPlayer &&
-          entity.hypervolemiaSpeed &&
-          entity.hypervolemiaSpeed > 0
-        ) {
-          return `${spd} (+${Math.round(entity.hypervolemiaSpeed)})`;
-        }
-        return `${spd}`;
-      },
-    },
-    {
-      id: "av",
-      label: "Action Value",
-      tooltipTitle: "Action Value",
-      tooltipDesc:
-        "Action Value countdown remaining until this combatant acts on the timeline.",
-      valClass: "",
-      getValue: (entity) => `${Math.round(entity.currentAv || 0)} AV`,
-    },
-    {
-      id: "afflictions",
-      label: "Afflictions",
-      tooltipTitle: "Afflictions",
-      tooltipDesc:
-        "Active status effects altering combat efficiency (DoTs, debuffs, crowd controls).",
-      isAffliction: true,
-    },
-    {
-      id: "special_rng",
-      getLabel: (isPlayer) =>
-        isPlayer ? "Dodge Evasion" : "Blunder Vulnerability",
-      getTooltipTitle: (isPlayer) =>
-        isPlayer ? "Dodge Evasion" : "Blunder Vulnerability",
-      getTooltipDesc: (isPlayer) =>
-        isPlayer
-          ? "Chance to completely evade an incoming attack. Scaled by Agility (AGI) and evasion perks."
-          : "Probability the enemy fumbles an equation and inflicts blunder self-damage.",
-      valClass: "stat-highlight",
-      getValue: (entity, isPlayer) => {
-        if (isPlayer) {
-          const agi = Math.max(0, entity.agi || 0);
-          const pipDodge = agi <= 5 ? agi * 0.04 : 0.2 + (agi - 5) * 0.02;
-          let perkDodge = 0;
-          if (
-            entity.ownedPerks &&
-            entity.ownedPerks.includes("rare_anti_glare_screen")
-          ) {
-            perkDodge += 0.08;
-          }
-          if (
-            entity.activeSetFamilies &&
-            entity.activeSetFamilies.includes("CRAMMER") &&
-            entity.hp / (entity.maxHp || 1) <= 0.5
-          ) {
-            perkDodge += 0.15;
-          }
-          let buffDodge = 0;
-          const dodgeRate = Math.min(0.55, pipDodge + perkDodge + buffDodge);
-          return `${Math.round(dodgeRate * 100)}%`;
+        if (owned.length === 0) {
+          const emptyEl = document.createElement("div");
+          emptyEl.className = "intel-perks-empty";
+          emptyEl.textContent = "No perks drafted yet.";
+          dom.intelPlayerPerksList.appendChild(emptyEl);
         } else {
-          const blunderRate = Math.round(
-            (combatEngine && combatEngine.calculateEnemyBlunderChance
-              ? combatEngine.calculateEnemyBlunderChance()
-              : combatEngine && combatEngine.getEnemyBlunderChance
-                ? combatEngine.getEnemyBlunderChance()
-                : entity.currentBlunderRate || 0.04) * 100,
-          );
-          return `${blunderRate}%`;
+          const summaryEl = document.createElement("div");
+          summaryEl.style.display = "flex";
+          summaryEl.style.flexWrap = "wrap";
+          summaryEl.style.gap = "4px";
+          summaryEl.style.marginBottom = "4px";
+
+          owned.forEach((perkId) => {
+            const perk = catalog[perkId] || { name: perkId, tier: "COMMON" };
+            const tag = document.createElement("span");
+            tag.className = `intel-ability-type-tag intel-perk-item tier-${perk.tier || "COMMON"}`;
+            tag.style.padding = "2px 5px";
+            tag.textContent = perk.name;
+            summaryEl.appendChild(tag);
+          });
+          dom.intelPlayerPerksList.appendChild(summaryEl);
         }
+
+        const footer = document.createElement("div");
+        footer.className = "intel-summary-footer";
+        footer.innerHTML = `<span>Press <b>❚❚ (ESC)</b> for full details & deck</span>`;
+        dom.intelPlayerPerksList.appendChild(footer);
+      }
+    }
+
+    const STATUS_DESCRIPTIONS = {
+      BURN: "Deals fire damage each turn. Melts shields.",
+      BLEED: "Deals bleed damage each turn. Ruptures on action.",
+      POISON: "Deals toxic damage each turn.",
+      SLOW: "Reduces speed by 20%.",
+      WEAK: "Reduces attack damage.",
+      ARMOR_BREAK: "Reduces physical defense and magic resistance.",
+      VULNERABLE: "Increases damage taken.",
+      SLEEP: "Skips action. Breaks on damage.",
+      STUN: "Skips action for 1 turn.",
+      SHIELD: "Absorbs incoming damage.",
+      HASTE: "Increases speed.",
+      EMPOWER: "Increases attack damage potency.",
+      FORTIFY: "Increases physical defense (DEF).",
+      WARD: "Increases magic resistance (RES).",
+      PIERCE: "Increases penetration (PEN), ignoring target DEF and RES.",
+    };
+
+    const STAT_ROW_DEFINITIONS = [
+      {
+        id: "hp",
+        label: "Health (HP)",
+        tooltipTitle: "Health (HP)",
+        tooltipDesc:
+          "Current and maximum hit points. Reaching 0 HP results in defeat.",
+        isTop: true,
+        valClass: "stat-emerald",
+        getValue: (entity) =>
+          `${Math.round(entity.hp || 0)} / ${Math.round(entity.maxHp || 0)}`,
       },
-    },
-    {
-      id: "special_trait",
-      getLabel: (isPlayer) =>
-        isPlayer ? "Lifesteal / Drain" : "Active Intent",
-      getTooltipTitle: (isPlayer) =>
-        isPlayer ? "Lifesteal / Drain" : "Active Intent",
-      getTooltipDesc: (isPlayer) =>
-        isPlayer
-          ? "Percentage of damage dealt restored as HP on correct equation solutions."
-          : "The forecasted tactical move currently queued by the opponent.",
-      getValClass: (isPlayer) => (isPlayer ? "stat-emerald" : ""),
-      getValue: (entity, isPlayer) => {
-        if (isPlayer) {
-          const uncappedDrain = Math.round((entity.lifesteal || 0) * 100);
-          if (uncappedDrain > 100) {
-            const excess = uncappedDrain - 100;
+      {
+        id: "shield",
+        label: "Shield",
+        tooltipTitle: "Shield",
+        tooltipDesc:
+          "Barrier absorbing incoming damage before health is depleted.",
+        isTop: true,
+        valClass: "stat-cyan",
+        getValue: (entity) => `${Math.round(entity.shield || 0)}`,
+      },
+      {
+        id: "atk",
+        label: "Attack (ATK)",
+        tooltipTitle: "Attack (ATK)",
+        tooltipDesc:
+          "Base spell damage potency applied on correct equation solutions or enemy abilities.",
+        valClass: "stat-rose",
+        getValue: (entity) => `${Math.round(entity.atk || 0)}`,
+      },
+      {
+        id: "def",
+        label: "Defense (DEF)",
+        tooltipTitle: "Defense (DEF)",
+        tooltipDesc:
+          "Reduces incoming physical damage via mitigation curve (K=100).",
+        valClass: "stat-highlight",
+        getValue: (entity) => {
+          const baseDef = Math.round(entity.def || 0);
+          const fortify = (entity.statuses || []).find(
+            (s) => s.type === "FORTIFY",
+          );
+          if (fortify && fortify.value) {
+            return `${baseDef} (+${Math.round(fortify.value)})`;
+          }
+          return `${baseDef}`;
+        },
+      },
+      {
+        id: "res",
+        label: "Resistance (RES)",
+        tooltipTitle: "Resistance (RES)",
+        tooltipDesc:
+          "Reduces incoming magic damage via mitigation curve (K=100).",
+        valClass: "stat-cyan",
+        getValue: (entity) => {
+          const baseRes = Math.round(entity.res || 0);
+          const ward = (entity.statuses || []).find((s) => s.type === "WARD");
+          if (ward && ward.value) {
+            return `${baseRes} (+${Math.round(ward.value)})`;
+          }
+          return `${baseRes}`;
+        },
+      },
+      {
+        id: "pen",
+        label: "Penetration (PEN)",
+        tooltipTitle: "Penetration (PEN)",
+        tooltipDesc:
+          "Ignores target DEF and RES via penetration formula (K=100). Never reduces shields.",
+        valClass: "stat-rose",
+        getValue: (entity) => {
+          const basePen = Math.round(entity.pen || 0);
+          const pierce = (entity.statuses || []).find(
+            (s) => s.type === "PIERCE",
+          );
+          if (pierce && pierce.value) {
+            return `${basePen} (+${Math.round(pierce.value)})`;
+          }
+          return `${basePen}`;
+        },
+      },
+      {
+        id: "spd",
+        label: "Speed (SPD)",
+        tooltipTitle: "Speed (SPD)",
+        tooltipDesc:
+          "Determines action frequency on the AV timeline. Higher speed reduces intervals between turns.",
+        valClass: "stat-highlight",
+        getValue: (entity, isPlayer) => {
+          let spd = Math.round(entity.spd || 0);
+          if (
+            isPlayer &&
+            entity.hypervolemiaSpeed &&
+            entity.hypervolemiaSpeed > 0
+          ) {
+            return `${spd} (+${Math.round(entity.hypervolemiaSpeed)})`;
+          }
+          return `${spd}`;
+        },
+      },
+      {
+        id: "av",
+        label: "Action Value",
+        tooltipTitle: "Action Value",
+        tooltipDesc:
+          "Action Value countdown remaining until this combatant acts on the timeline.",
+        valClass: "",
+        getValue: (entity) => `${Math.round(entity.currentAv || 0)} AV`,
+      },
+      {
+        id: "afflictions",
+        label: "Afflictions",
+        tooltipTitle: "Afflictions",
+        tooltipDesc:
+          "Active status effects altering combat efficiency (DoTs, debuffs, crowd controls).",
+        isAffliction: true,
+      },
+      {
+        id: "special_rng",
+        getLabel: (isPlayer) =>
+          isPlayer ? "Dodge Evasion" : "Blunder Vulnerability",
+        getTooltipTitle: (isPlayer) =>
+          isPlayer ? "Dodge Evasion" : "Blunder Vulnerability",
+        getTooltipDesc: (isPlayer) =>
+          isPlayer
+            ? "Chance to completely evade an incoming attack. Scaled by Agility (AGI) and evasion perks."
+            : "Probability the enemy fumbles an equation and inflicts blunder self-damage.",
+        valClass: "stat-highlight",
+        getValue: (entity, isPlayer) => {
+          if (isPlayer) {
+            const agi = Math.max(0, entity.agi || 0);
+            const pipDodge = agi <= 5 ? agi * 0.04 : 0.2 + (agi - 5) * 0.02;
+            let perkDodge = 0;
             if (
               entity.ownedPerks &&
-              entity.ownedPerks.includes("epic_hypervolemia")
+              entity.ownedPerks.includes("rare_anti_glare_screen")
             ) {
-              return `100% (+${excess}%) ➔ +${excess} SPD`;
+              perkDodge += 0.08;
             }
-            return `100% (+${excess}%)`;
-          }
-          return `${uncappedDrain}%`;
-        } else {
-          return entity.currentIntent
-            ? escapeHtml(entity.currentIntent.label)
-            : "Evaluating";
-        }
-      },
-    },
-  ];
-
-  function renderEntityStatItems(entity, isPlayer, gridEl) {
-    if (!gridEl) return;
-    gridEl.innerHTML = "";
-    if (!entity) {
-      const emptyDiv = document.createElement("div");
-      emptyDiv.className = "combat-stat-item";
-      emptyDiv.innerHTML =
-        '<span class="combat-stat-label">Status</span><span class="combat-stat-val" style="color: var(--text-dim)">None</span>';
-      gridEl.appendChild(emptyDiv);
-      return;
-    }
-
-    STAT_ROW_DEFINITIONS.forEach((row) => {
-      const itemEl = document.createElement("div");
-      itemEl.className = `combat-stat-item${row.isTop ? " row-top" : ""}`;
-
-      const label = row.label || (row.getLabel ? row.getLabel(isPlayer) : "");
-      const tooltipTitle =
-        row.tooltipTitle ||
-        (row.getTooltipTitle ? row.getTooltipTitle(isPlayer) : label);
-      const tooltipDesc =
-        row.tooltipDesc ||
-        (row.getTooltipDesc ? row.getTooltipDesc(isPlayer) : "");
-      const valClass =
-        row.valClass !== undefined
-          ? row.valClass
-          : row.getValClass
-            ? row.getValClass(isPlayer)
-            : "";
-
-      const labelEl = document.createElement("span");
-      labelEl.className = "combat-stat-label";
-      labelEl.textContent = label;
-      itemEl.appendChild(labelEl);
-
-      if (row.isAffliction) {
-        const statuses = (entity.statuses || []).filter((st) =>
-          LEGIT_AFFLICTIONS.has(st.type),
-        );
-        if (statuses.length === 0) {
-          const valEl = document.createElement("span");
-          valEl.className = "combat-stat-val";
-          valEl.style.color = "var(--text-dim)";
-          valEl.textContent = "None";
-          itemEl.appendChild(valEl);
-        } else {
-          const listEl = document.createElement("div");
-          listEl.className = "combat-afflictions-list";
-          const grouped = {};
-          statuses.forEach((st) => {
-            if (!grouped[st.type]) {
-              grouped[st.type] = {
-                type: st.type,
-                duration: st.duration,
-                count: 1,
-                value: st.value || 0,
-              };
-            } else {
-              grouped[st.type].count += 1;
-              grouped[st.type].duration = Math.max(
-                grouped[st.type].duration,
-                st.duration,
-              );
-            }
-          });
-          Object.values(grouped).forEach((info) => {
-            const badge = document.createElement("div");
-            badge.className = `status-effect-badge st-${info.type.toLowerCase()}`;
-
-            const iconSlot = document.createElement("span");
-            iconSlot.className = "status-icon-slot";
             if (
-              typeof GeometryFactory !== "undefined" &&
-              GeometryFactory.renderStatusSvg
+              entity.activeSetFamilies &&
+              entity.activeSetFamilies.includes("CRAMMER") &&
+              entity.hp / (entity.maxHp || 1) <= 0.5
             ) {
-              iconSlot.innerHTML = GeometryFactory.renderStatusSvg(
-                info.type,
-                14,
-              );
+              perkDodge += 0.15;
             }
-            badge.appendChild(iconSlot);
+            let buffDodge = 0;
+            const dodgeRate = Math.min(0.55, pipDodge + perkDodge + buffDodge);
+            return `${Math.round(dodgeRate * 100)}%`;
+          } else {
+            const blunderRate = Math.round(
+              (combatEngine && combatEngine.calculateEnemyBlunderChance
+                ? combatEngine.calculateEnemyBlunderChance()
+                : combatEngine && combatEngine.getEnemyBlunderChance
+                  ? combatEngine.getEnemyBlunderChance()
+                  : entity.currentBlunderRate || 0.04) * 100,
+            );
+            return `${blunderRate}%`;
+          }
+        },
+      },
+      {
+        id: "special_trait",
+        getLabel: (isPlayer) =>
+          isPlayer ? "Lifesteal / Drain" : "Active Intent",
+        getTooltipTitle: (isPlayer) =>
+          isPlayer ? "Lifesteal / Drain" : "Active Intent",
+        getTooltipDesc: (isPlayer) =>
+          isPlayer
+            ? "Percentage of damage dealt restored as HP on correct equation solutions."
+            : "The forecasted tactical move currently queued by the opponent.",
+        getValClass: (isPlayer) => (isPlayer ? "stat-emerald" : ""),
+        getValue: (entity, isPlayer) => {
+          if (isPlayer) {
+            const uncappedDrain = Math.round((entity.lifesteal || 0) * 100);
+            if (uncappedDrain > 100) {
+              const excess = uncappedDrain - 100;
+              if (
+                entity.ownedPerks &&
+                entity.ownedPerks.includes("epic_hypervolemia")
+              ) {
+                return `100% (+${excess}%) ➔ +${excess} SPD`;
+              }
+              return `100% (+${excess}%)`;
+            }
+            return `${uncappedDrain}%`;
+          } else {
+            return entity.currentIntent
+              ? escapeHtml(entity.currentIntent.label)
+              : "Evaluating";
+          }
+        },
+      },
+    ];
 
-            const durSpan = document.createElement("span");
-            durSpan.className = "status-dur";
-            durSpan.textContent =
-              info.count > 1 ? `x${info.count}` : `${info.duration}t`;
-            badge.appendChild(durSpan);
-
-            const sttTip = document.createElement("div");
-            sttTip.className = "status-mini-tooltip";
-            sttTip.style.display = "none";
-            const sttTitle = document.createElement("div");
-            sttTitle.className = "stt-title";
-            sttTitle.textContent = info.type;
-            sttTip.appendChild(sttTitle);
-            const sttDesc = document.createElement("div");
-            sttDesc.className = "stt-desc";
-            sttDesc.textContent =
-              (typeof STATUS_DESCRIPTIONS !== "undefined" &&
-                STATUS_DESCRIPTIONS[info.type]) ||
-              "Active status effect.";
-            sttTip.appendChild(sttDesc);
-            badge.appendChild(sttTip);
-
-            badge.addEventListener("mouseenter", () => {
-              sttTip.style.display = "block";
-            });
-            badge.addEventListener("mouseleave", () => {
-              sttTip.style.display = "none";
-            });
-
-            listEl.appendChild(badge);
-          });
-          itemEl.appendChild(listEl);
-        }
-      } else {
-        const valEl = document.createElement("span");
-        valEl.className = `combat-stat-val ${valClass}`.trim();
-        valEl.textContent = row.getValue ? row.getValue(entity, isPlayer) : "";
-        itemEl.appendChild(valEl);
+    function renderEntityStatItems(entity, isPlayer, gridEl) {
+      if (!gridEl) return;
+      gridEl.innerHTML = "";
+      if (!entity) {
+        const emptyDiv = document.createElement("div");
+        emptyDiv.className = "combat-stat-item";
+        emptyDiv.innerHTML =
+          '<span class="combat-stat-label">Status</span><span class="combat-stat-val" style="color: var(--text-dim)">None</span>';
+        gridEl.appendChild(emptyDiv);
+        return;
       }
 
-      const tooltipEl = document.createElement("div");
-      tooltipEl.className = "stat-hover-tooltip";
-      const ttTitle = document.createElement("div");
-      ttTitle.className = "stt-title";
-      ttTitle.textContent = tooltipTitle;
-      tooltipEl.appendChild(ttTitle);
-      const ttDesc = document.createElement("div");
-      ttDesc.className = "stt-desc";
-      ttDesc.textContent = tooltipDesc;
-      tooltipEl.appendChild(ttDesc);
-      itemEl.appendChild(tooltipEl);
+      STAT_ROW_DEFINITIONS.forEach((row) => {
+        const itemEl = document.createElement("div");
+        itemEl.className = `combat-stat-item${row.isTop ? " row-top" : ""}`;
 
-      gridEl.appendChild(itemEl);
-    });
-  }
+        const label = row.label || (row.getLabel ? row.getLabel(isPlayer) : "");
+        const tooltipTitle =
+          row.tooltipTitle ||
+          (row.getTooltipTitle ? row.getTooltipTitle(isPlayer) : label);
+        const tooltipDesc =
+          row.tooltipDesc ||
+          (row.getTooltipDesc ? row.getTooltipDesc(isPlayer) : "");
+        const valClass =
+          row.valClass !== undefined
+            ? row.valClass
+            : row.getValClass
+              ? row.getValClass(isPlayer)
+              : "";
 
-  function renderCombatStatsOverview(player, enemy, playerGridEl, enemyGridEl) {
-    if (playerGridEl) {
-      renderEntityStatItems(player, true, playerGridEl);
-    }
-    if (enemyGridEl) {
-      renderEntityStatItems(enemy, false, enemyGridEl);
-    }
-  }
+        const labelEl = document.createElement("span");
+        labelEl.className = "combat-stat-label";
+        labelEl.textContent = label;
+        itemEl.appendChild(labelEl);
 
-  function updatePauseMenuIntel(player, enemy) {
-    if (!player) return;
+        if (row.isAffliction) {
+          const statuses = (entity.statuses || []).filter((st) =>
+            LEGIT_AFFLICTIONS.has(st.type),
+          );
+          if (statuses.length === 0) {
+            const valEl = document.createElement("span");
+            valEl.className = "combat-stat-val";
+            valEl.style.color = "var(--text-dim)";
+            valEl.textContent = "None";
+            itemEl.appendChild(valEl);
+          } else {
+            const listEl = document.createElement("div");
+            listEl.className = "combat-afflictions-list";
+            const grouped = {};
+            statuses.forEach((st) => {
+              if (!grouped[st.type]) {
+                grouped[st.type] = {
+                  type: st.type,
+                  duration: st.duration,
+                  count: 1,
+                  value: st.value || 0,
+                };
+              } else {
+                grouped[st.type].count += 1;
+                grouped[st.type].duration = Math.max(
+                  grouped[st.type].duration,
+                  st.duration,
+                );
+              }
+            });
+            Object.values(grouped).forEach((info) => {
+              const badge = document.createElement("div");
+              badge.className = `status-effect-badge st-${info.type.toLowerCase()}`;
 
-    if (dom.pausePlayerName) {
-      dom.pausePlayerName.textContent =
-        (window.BATTLE_CONFIG && window.BATTLE_CONFIG.player_name) ||
-        player.name ||
-        (dom.playerName ? dom.playerName.textContent : "Student");
-    }
-    if (dom.pausePlayerMajorBadge) {
-      dom.pausePlayerMajorBadge.textContent = `[${player.major || "CRAMMER"}]`;
-    }
-    updateRelicsShelf();
+              const iconSlot = document.createElement("span");
+              iconSlot.className = "status-icon-slot";
+              if (
+                typeof GeometryFactory !== "undefined" &&
+                GeometryFactory.renderStatusSvg
+              ) {
+                iconSlot.innerHTML = GeometryFactory.renderStatusSvg(
+                  info.type,
+                  14,
+                );
+              }
+              badge.appendChild(iconSlot);
 
-    const major = player.major || "CRAMMER";
-    let majorLabel = "General Crammer";
-    let majorDesc =
-      "Standard balanced profile: 100 HP, 15 ATK, 100 SPD, and a standard 20% fast solve critical window.";
-    let critWindowPct = 20;
+              const durSpan = document.createElement("span");
+              durSpan.className = "status-dur";
+              durSpan.textContent =
+                info.count > 1 ? `x${info.count}` : `${info.duration}t`;
+              badge.appendChild(durSpan);
 
-    if (major === "CS") {
-      majorLabel = "Computer Science";
-      majorDesc =
-        "Algorithm Optimization: +3% wider Fast Solve critical window (23%), 110 SPD, 16 ATK, 90 Max HP.";
-      critWindowPct = 23;
-    } else if (major === "ENG") {
-      majorLabel = "Engineering";
-      majorDesc =
-        "Heavy Architecture: 110 Max HP, 17 ATK, 90 SPD, with a tighter 18% fast solve critical window.";
-      critWindowPct = 18;
-    } else if (major === "ACCT") {
-      majorLabel = "Accountancy";
-      majorDesc =
-        "Calculated Ledger: 105 SPD, 14 ATK, 100 Max HP, compounding balanced tactical play.";
-      critWindowPct = 20;
-    } else if (major === "PHYS") {
-      majorLabel = "Theoretical Physics";
-      majorDesc =
-        "Quantum Superposition: High-risk glass cannon with 85 HP, 19 ATK, 112 SPD. Critical Fast Solves deal +75% bonus damage (1.75x total) and grant +25% Action Advance.";
-      critWindowPct = 20;
-    } else if (major === "MED") {
-      majorLabel = "Medical Sciences";
-      majorDesc =
-        "Cellular Mitosis: Resilient survivalist with 110 HP, 14 ATK, 96 SPD. Regains +6 HP on every correct answer (+12 HP and immediate debuff cleanse on Fast Solves).";
-      critWindowPct = 20;
-    } else if (major === "CIVIL") {
-      majorLabel = "Civil Engineering";
-      majorDesc =
-        "Structural Brawler: 120 HP, 14 ATK, 90 SPD. Wields physical sledgehammer melee attacks. +3 permanent Shield per solve; Fast Solves grant Reinforced Concrete converting 50% incoming damage to barrier.";
-      critWindowPct = 20;
-    } else if (major === "ARCH") {
-      majorLabel = "Architecture";
-      majorDesc =
-        "Spatial Tactician: 95 HP, 16 ATK, 105 SPD. Solves stack Perspective; every 3rd solve unleashes Blueprint Collapse True Damage shredding defenses; Fast Solves refund 15 Action Value.";
-      critWindowPct = 20;
-    } else if (major === "PHIL") {
-      majorLabel = "Philosophy";
-      majorDesc =
-        "Socratic Mindbender: 95 HP, 13 ATK, 115 SPD. Inflicts +10% enemy blunder pressure and amplifies Red Equation backfire; Fast Solves inflict Doubt (+15 AV enemy delay).";
-      critWindowPct = 20;
-    } else if (major === "CRIM") {
-      majorLabel = "Criminology";
-      majorDesc =
-        "Tactical Subjugator: 105 HP, 15 ATK, 100 SPD. Physical baton melee. Deals +25% bonus interception damage vs enemy attack charges; Fast Solves delay enemy by +10 AV and weaken next attack by -25%.";
-      critWindowPct = 20;
-    } else if (major === "KINES") {
-      majorLabel = "Sports Science";
-      majorDesc =
-        "Kinetic Slugger: 100 HP, 16 ATK, 108 SPD. Physical bat melee. Correct solves stack Kinetic Momentum (+3 SPD, +2 ATK, max 5); Fast Solves knock back enemy timeline by +20 AV.";
-      critWindowPct = 20;
-    } else if (major === "CHEF") {
-      majorLabel = "Culinary Arts";
-      majorDesc =
-        "Iron Line Cook: 115 HP, 14 ATK, 95 SPD. Physical skillet melee. Smashes permanently strip 4 enemy shield; Fast Solves ignite target with Burn and restore +6 HP.";
-      critWindowPct = 20;
-    } else if (major === "ARCHAE") {
-      majorLabel = "Archaeology";
-      majorDesc =
-        "Ruin Excavator: 95 HP, 17 ATK, 102 SPD. Physical pickaxe melee. Deals +20% bonus damage vs bosses; Fast Solves have 40% chance to unearth temporary combat relics.";
-      critWindowPct = 20;
-    } else if (major === "FINE_ARTS") {
-      majorLabel = "Fine Arts";
-      majorDesc =
-        "Granite Sculptor: 110 HP, 15 ATK, 92 SPD. Physical chisel melee. Solves chisel flaws to inflict Vulnerable (+15% damage); Fast Solves unleash Magnum Opus (+30% bonus damage & +5 Shield); -4 damage while shielded.";
-      critWindowPct = 20;
-    } else if (major === "DENT") {
-      majorLabel = "Dentistry";
-      majorDesc =
-        "Precision Orthodontist: 95 HP, 18 ATK, 104 SPD. Physical surgical drill melee. Critical hits convert to True Damage skipping DEF/RES; Fast Solves reduce enemy Speed by -15 SPD.";
-      critWindowPct = 20;
-    } else if (major === "AGRI") {
-      majorLabel = "Agriculture";
-      majorDesc =
-        "Field Harvester: 115 HP, 15 ATK, 94 SPD. Physical timber axe melee. Solves grant +2 Shield and 3 HP heal; Fast Solves cleave for Bleed and cultivate +1 Max HP (capped at +30).";
-      critWindowPct = 20;
-    } else if (major === "GEO") {
-      majorLabel = "Geology";
-      majorDesc =
-        "Bedrock Striker: 110 HP, 16 ATK, 96 SPD. Physical rock hammer melee. Correct solves forge +3 Shield via Mineral Armor; Fast Solves trigger Tectonic Tremor (+15 tremor damage and +15 AV delay).";
-      critWindowPct = 20;
-    } else if (major === "CHEM") {
-      majorLabel = "Chemistry";
-      majorDesc =
-        "Reaction Catalyst: 90 HP, 17 ATK, 106 SPD. Ranged volatile flask spellcaster. Correct answers ignite enemy with Corrosive Acid; Fast Solves deal +25% explosive bonus damage and inflict Weak (-20% enemy damage).";
-      critWindowPct = 20;
-    } else if (major === "BIOCHEM") {
-      majorLabel = "Biochemistry";
-      majorDesc =
-        "Enzymatic Synthesizer: 105 HP, 16 ATK, 102 SPD. Hybrid wand & scalpel. Fast Solves restore 4 HP and ignite target with Burn; seamlessly alternates between ranged titration and biological incision.";
-      critWindowPct = 20;
-    } else if (major === "DATA_SCI") {
-      majorLabel = "Data Science";
-      majorDesc =
-        "Algorithmic Optimizer: 95 HP, 17 ATK, 108 SPD. Hybrid deck & tensor fist. Fast Solves grant +10% Action Value advance; converges tensor calculations with rapid physical computing.";
-      critWindowPct = 20;
-    } else if (major === "ROBOTICS") {
-      majorLabel = "Robotics";
-      majorDesc =
-        "Mechatronic Pioneer: 110 HP, 16 ATK, 96 SPD, 5 DEF. Hybrid projector & hydraulic claw. Correct solves generate +3 Shield; Fast Solves discharge EMP shockwaves delaying enemy timeline by +10 AV.";
-      critWindowPct = 20;
-    } else if (major === "ASTRO") {
-      majorLabel = "Astronomy";
-      majorDesc =
-        "Cosmic Cartographer: 90 HP, 20 ATK, 108 SPD, 5 RES, 14 PEN. Hybrid lens & sextant. Fast Solves trigger Gravitational Collapse dealing +20% astronomical critical damage.";
-      critWindowPct = 20;
-    } else if (major === "NEURO") {
-      majorLabel = "Neuroscience";
-      majorDesc =
-        "Synaptic Infiltrator: 95 HP, 19 ATK, 112 SPD, 5 RES, 12 PEN. Hybrid transmitter & synapse probe. Fast Solves fire Action Potential micro-discharges stunning enemy timeline by +15 AV.";
-      critWindowPct = 20;
-    } else if (major === "MATERIALS") {
-      majorLabel = "Materials Science";
-      majorDesc =
-        "Lattice Metallurgist: 120 HP, 18 ATK, 94 SPD, 10 DEF, 12 PEN. Hybrid accelerator & forge maul. Correct solves trigger Work Hardening granting +2 permanent DEF; strikes with heavy crushing force.";
-      critWindowPct = 20;
-    } else if (major === "CYBER") {
-      majorLabel = "Cybersecurity";
-      majorDesc =
-        "Zero-Day Threat: 95 HP, 17 ATK, 106 SPD, 5 PEN. Hybrid injector & zero-day shank. Fast Solves execute Kernel Exploits dealing direct unmitigated True Damage.";
-      critWindowPct = 20;
-    } else if (major === "FORENSICS") {
-      majorLabel = "Forensic Science";
-      majorDesc =
-        "Crime Scene Investigator: 105 HP, 17 ATK, 100 SPD, 5 DEF, 5 PEN. Hybrid spectroscopy lamp & autopsy blade. Fast Solves establish Ballistic Pathology striking directly for unmitigated True Damage.";
-      critWindowPct = 20;
-    } else if (major === "QUANT") {
-      majorLabel = "Quantitative Finance";
-      majorDesc =
-        "Algorithmic Arbitrageur: 100 HP, 18 ATK, 104 SPD, 5 PEN. Hybrid ticker & bullion cestus. Fast Solves execute Microsecond Arbitrage dealing True Damage and advancing player timeline by +5% AV.";
-      critWindowPct = 20;
+              const sttTip = document.createElement("div");
+              sttTip.className = "status-mini-tooltip";
+              sttTip.style.display = "none";
+              const sttTitle = document.createElement("div");
+              sttTitle.className = "stt-title";
+              sttTitle.textContent = info.type;
+              sttTip.appendChild(sttTitle);
+              const sttDesc = document.createElement("div");
+              sttDesc.className = "stt-desc";
+              sttDesc.textContent =
+                (typeof STATUS_DESCRIPTIONS !== "undefined" &&
+                  STATUS_DESCRIPTIONS[info.type]) ||
+                "Active status effect.";
+              sttTip.appendChild(sttDesc);
+              badge.appendChild(sttTip);
+
+              badge.addEventListener("mouseenter", () => {
+                sttTip.style.display = "block";
+              });
+              badge.addEventListener("mouseleave", () => {
+                sttTip.style.display = "none";
+              });
+
+              listEl.appendChild(badge);
+            });
+            itemEl.appendChild(listEl);
+          }
+        } else {
+          const valEl = document.createElement("span");
+          valEl.className = `combat-stat-val ${valClass}`.trim();
+          valEl.textContent = row.getValue
+            ? row.getValue(entity, isPlayer)
+            : "";
+          itemEl.appendChild(valEl);
+        }
+
+        const tooltipEl = document.createElement("div");
+        tooltipEl.className = "stat-hover-tooltip";
+        const ttTitle = document.createElement("div");
+        ttTitle.className = "stt-title";
+        ttTitle.textContent = tooltipTitle;
+        tooltipEl.appendChild(ttTitle);
+        const ttDesc = document.createElement("div");
+        ttDesc.className = "stt-desc";
+        ttDesc.textContent = tooltipDesc;
+        tooltipEl.appendChild(ttDesc);
+        itemEl.appendChild(tooltipEl);
+
+        gridEl.appendChild(itemEl);
+      });
     }
 
-    if (dom.pausePlayerStatsGrid && dom.pauseEnemyStatsGrid) {
-      renderCombatStatsOverview(
-        player,
-        enemy,
-        dom.pausePlayerStatsGrid,
-        dom.pauseEnemyStatsGrid,
-      );
+    function renderCombatStatsOverview(
+      player,
+      enemy,
+      playerGridEl,
+      enemyGridEl,
+    ) {
+      if (playerGridEl) {
+        renderEntityStatItems(player, true, playerGridEl);
+      }
+      if (enemyGridEl) {
+        renderEntityStatItems(enemy, false, enemyGridEl);
+      }
     }
 
-    if (dom.pausePlayerAbilitiesList) {
-      dom.pausePlayerAbilitiesList.innerHTML = "";
-      const abilities = [
-        {
-          tag: "PASSIVE",
-          typeClass: "type-passive",
-          name: `${majorLabel} Trait`,
-          desc: majorDesc,
-        },
-        {
-          tag: "CRIT",
-          typeClass: "type-crit",
-          name: "Fast Solve Window",
-          desc: `Submit the correct solution within the first ${critWindowPct}% of the turn timer to cast a Critical Spell (+50% bonus damage).`,
-        },
-        {
-          tag: "TOOL",
-          typeClass: "type-verb",
-          name: "Scratchpad Canvas",
-          desc: "Live interactive digital canvas to work out multi-step equations, formulas, and scratch calculations.",
-        },
-        {
-          tag: "VERB",
-          typeClass: "type-verb",
-          name: `Emergency Reroll (${player.activeVerbs ? player.activeVerbs.rerollCharges || 0 : 0} Remaining)`,
-          desc: "Instantly discard the current equation and roll a fresh problem for this turn.",
-        },
-        {
-          tag: "VERB",
-          typeClass: "type-verb",
-          name: `Cheat Sheet (${player.activeVerbs ? player.activeVerbs.autoSolveCharges || 0 : 0} Remaining)`,
-          desc: "Instantly auto-solve the active equation and cast the spell without penalty.",
-        },
-      ];
+    function updatePauseMenuIntel(player, enemy) {
+      if (!player) return;
 
-      abilities.forEach((ab) => {
-        const row = document.createElement("div");
-        row.className = "intel-ability-item";
-        row.innerHTML = `
+      if (dom.pausePlayerName) {
+        dom.pausePlayerName.textContent =
+          (window.BATTLE_CONFIG && window.BATTLE_CONFIG.player_name) ||
+          player.name ||
+          (dom.playerName ? dom.playerName.textContent : "Student");
+      }
+      if (dom.pausePlayerMajorBadge) {
+        dom.pausePlayerMajorBadge.textContent = `[${player.major || "CRAMMER"}]`;
+      }
+      updateRelicsShelf();
+
+      const major = player.major || "CRAMMER";
+      let majorLabel = "General Crammer";
+      let majorDesc =
+        "Standard balanced profile: 100 HP, 15 ATK, 100 SPD, and a standard 20% fast solve critical window.";
+      let critWindowPct = 20;
+
+      if (major === "CS") {
+        majorLabel = "Computer Science";
+        majorDesc =
+          "Algorithm Optimization: +3% wider Fast Solve critical window (23%), 110 SPD, 16 ATK, 90 Max HP.";
+        critWindowPct = 23;
+      } else if (major === "ENG") {
+        majorLabel = "Engineering";
+        majorDesc =
+          "Heavy Architecture: 110 Max HP, 17 ATK, 90 SPD, with a tighter 18% fast solve critical window.";
+        critWindowPct = 18;
+      } else if (major === "ACCT") {
+        majorLabel = "Accountancy";
+        majorDesc =
+          "Calculated Ledger: 105 SPD, 14 ATK, 100 Max HP, compounding balanced tactical play.";
+        critWindowPct = 20;
+      } else if (major === "PHYS") {
+        majorLabel = "Theoretical Physics";
+        majorDesc =
+          "Quantum Superposition: High-risk glass cannon with 85 HP, 19 ATK, 112 SPD. Critical Fast Solves deal +75% bonus damage (1.75x total) and grant +25% Action Advance.";
+        critWindowPct = 20;
+      } else if (major === "MED") {
+        majorLabel = "Medical Sciences";
+        majorDesc =
+          "Cellular Mitosis: Resilient survivalist with 110 HP, 14 ATK, 96 SPD. Regains +6 HP on every correct answer (+12 HP and immediate debuff cleanse on Fast Solves).";
+        critWindowPct = 20;
+      } else if (major === "CIVIL") {
+        majorLabel = "Civil Engineering";
+        majorDesc =
+          "Structural Brawler: 120 HP, 14 ATK, 90 SPD. Wields physical sledgehammer melee attacks. +3 permanent Shield per solve; Fast Solves grant Reinforced Concrete converting 50% incoming damage to barrier.";
+        critWindowPct = 20;
+      } else if (major === "ARCH") {
+        majorLabel = "Architecture";
+        majorDesc =
+          "Spatial Tactician: 95 HP, 16 ATK, 105 SPD. Solves stack Perspective; every 3rd solve unleashes Blueprint Collapse True Damage shredding defenses; Fast Solves refund 15 Action Value.";
+        critWindowPct = 20;
+      } else if (major === "PHIL") {
+        majorLabel = "Philosophy";
+        majorDesc =
+          "Socratic Mindbender: 95 HP, 13 ATK, 115 SPD. Inflicts +10% enemy blunder pressure and amplifies Red Equation backfire; Fast Solves inflict Doubt (+15 AV enemy delay).";
+        critWindowPct = 20;
+      } else if (major === "CRIM") {
+        majorLabel = "Criminology";
+        majorDesc =
+          "Tactical Subjugator: 105 HP, 15 ATK, 100 SPD. Physical baton melee. Deals +25% bonus interception damage vs enemy attack charges; Fast Solves delay enemy by +10 AV and weaken next attack by -25%.";
+        critWindowPct = 20;
+      } else if (major === "KINES") {
+        majorLabel = "Sports Science";
+        majorDesc =
+          "Kinetic Slugger: 100 HP, 16 ATK, 108 SPD. Physical bat melee. Correct solves stack Kinetic Momentum (+3 SPD, +2 ATK, max 5); Fast Solves knock back enemy timeline by +20 AV.";
+        critWindowPct = 20;
+      } else if (major === "CHEF") {
+        majorLabel = "Culinary Arts";
+        majorDesc =
+          "Iron Line Cook: 115 HP, 14 ATK, 95 SPD. Physical skillet melee. Smashes permanently strip 4 enemy shield; Fast Solves ignite target with Burn and restore +6 HP.";
+        critWindowPct = 20;
+      } else if (major === "ARCHAE") {
+        majorLabel = "Archaeology";
+        majorDesc =
+          "Ruin Excavator: 95 HP, 17 ATK, 102 SPD. Physical pickaxe melee. Deals +20% bonus damage vs bosses; Fast Solves have 40% chance to unearth temporary combat relics.";
+        critWindowPct = 20;
+      } else if (major === "FINE_ARTS") {
+        majorLabel = "Fine Arts";
+        majorDesc =
+          "Granite Sculptor: 110 HP, 15 ATK, 92 SPD. Physical chisel melee. Solves chisel flaws to inflict Vulnerable (+15% damage); Fast Solves unleash Magnum Opus (+30% bonus damage & +5 Shield); -4 damage while shielded.";
+        critWindowPct = 20;
+      } else if (major === "DENT") {
+        majorLabel = "Dentistry";
+        majorDesc =
+          "Precision Orthodontist: 95 HP, 18 ATK, 104 SPD. Physical surgical drill melee. Critical hits convert to True Damage skipping DEF/RES; Fast Solves reduce enemy Speed by -15 SPD.";
+        critWindowPct = 20;
+      } else if (major === "AGRI") {
+        majorLabel = "Agriculture";
+        majorDesc =
+          "Field Harvester: 115 HP, 15 ATK, 94 SPD. Physical timber axe melee. Solves grant +2 Shield and 3 HP heal; Fast Solves cleave for Bleed and cultivate +1 Max HP (capped at +30).";
+        critWindowPct = 20;
+      } else if (major === "GEO") {
+        majorLabel = "Geology";
+        majorDesc =
+          "Bedrock Striker: 110 HP, 16 ATK, 96 SPD. Physical rock hammer melee. Correct solves forge +3 Shield via Mineral Armor; Fast Solves trigger Tectonic Tremor (+15 tremor damage and +15 AV delay).";
+        critWindowPct = 20;
+      } else if (major === "CHEM") {
+        majorLabel = "Chemistry";
+        majorDesc =
+          "Reaction Catalyst: 90 HP, 17 ATK, 106 SPD. Ranged volatile flask spellcaster. Correct answers ignite enemy with Corrosive Acid; Fast Solves deal +25% explosive bonus damage and inflict Weak (-20% enemy damage).";
+        critWindowPct = 20;
+      } else if (major === "BIOCHEM") {
+        majorLabel = "Biochemistry";
+        majorDesc =
+          "Enzymatic Synthesizer: 105 HP, 16 ATK, 102 SPD. Hybrid wand & scalpel. Fast Solves restore 4 HP and ignite target with Burn; seamlessly alternates between ranged titration and biological incision.";
+        critWindowPct = 20;
+      } else if (major === "DATA_SCI") {
+        majorLabel = "Data Science";
+        majorDesc =
+          "Algorithmic Optimizer: 95 HP, 17 ATK, 108 SPD. Hybrid deck & tensor fist. Fast Solves grant +10% Action Value advance; converges tensor calculations with rapid physical computing.";
+        critWindowPct = 20;
+      } else if (major === "ROBOTICS") {
+        majorLabel = "Robotics";
+        majorDesc =
+          "Mechatronic Pioneer: 110 HP, 16 ATK, 96 SPD, 5 DEF. Hybrid projector & hydraulic claw. Correct solves generate +3 Shield; Fast Solves discharge EMP shockwaves delaying enemy timeline by +10 AV.";
+        critWindowPct = 20;
+      } else if (major === "ASTRO") {
+        majorLabel = "Astronomy";
+        majorDesc =
+          "Cosmic Cartographer: 90 HP, 20 ATK, 108 SPD, 5 RES, 14 PEN. Hybrid lens & sextant. Fast Solves trigger Gravitational Collapse dealing +20% astronomical critical damage.";
+        critWindowPct = 20;
+      } else if (major === "NEURO") {
+        majorLabel = "Neuroscience";
+        majorDesc =
+          "Synaptic Infiltrator: 95 HP, 19 ATK, 112 SPD, 5 RES, 12 PEN. Hybrid transmitter & synapse probe. Fast Solves fire Action Potential micro-discharges stunning enemy timeline by +15 AV.";
+        critWindowPct = 20;
+      } else if (major === "MATERIALS") {
+        majorLabel = "Materials Science";
+        majorDesc =
+          "Lattice Metallurgist: 120 HP, 18 ATK, 94 SPD, 10 DEF, 12 PEN. Hybrid accelerator & forge maul. Correct solves trigger Work Hardening granting +2 permanent DEF; strikes with heavy crushing force.";
+        critWindowPct = 20;
+      } else if (major === "CYBER") {
+        majorLabel = "Cybersecurity";
+        majorDesc =
+          "Zero-Day Threat: 95 HP, 17 ATK, 106 SPD, 5 PEN. Hybrid injector & zero-day shank. Fast Solves execute Kernel Exploits dealing direct unmitigated True Damage.";
+        critWindowPct = 20;
+      } else if (major === "FORENSICS") {
+        majorLabel = "Forensic Science";
+        majorDesc =
+          "Crime Scene Investigator: 105 HP, 17 ATK, 100 SPD, 5 DEF, 5 PEN. Hybrid spectroscopy lamp & autopsy blade. Fast Solves establish Ballistic Pathology striking directly for unmitigated True Damage.";
+        critWindowPct = 20;
+      } else if (major === "QUANT") {
+        majorLabel = "Quantitative Finance";
+        majorDesc =
+          "Algorithmic Arbitrageur: 100 HP, 18 ATK, 104 SPD, 5 PEN. Hybrid ticker & bullion cestus. Fast Solves execute Microsecond Arbitrage dealing True Damage and advancing player timeline by +5% AV.";
+        critWindowPct = 20;
+      }
+
+      if (dom.pausePlayerStatsGrid && dom.pauseEnemyStatsGrid) {
+        renderCombatStatsOverview(
+          player,
+          enemy,
+          dom.pausePlayerStatsGrid,
+          dom.pauseEnemyStatsGrid,
+        );
+      }
+
+      if (dom.pausePlayerAbilitiesList) {
+        dom.pausePlayerAbilitiesList.innerHTML = "";
+        const abilities = [
+          {
+            tag: "PASSIVE",
+            typeClass: "type-passive",
+            name: `${majorLabel} Trait`,
+            desc: majorDesc,
+          },
+          {
+            tag: "CRIT",
+            typeClass: "type-crit",
+            name: "Fast Solve Window",
+            desc: `Submit the correct solution within the first ${critWindowPct}% of the turn timer to cast a Critical Spell (+50% bonus damage).`,
+          },
+          {
+            tag: "TOOL",
+            typeClass: "type-verb",
+            name: "Scratchpad Canvas",
+            desc: "Live interactive digital canvas to work out multi-step equations, formulas, and scratch calculations.",
+          },
+          {
+            tag: "VERB",
+            typeClass: "type-verb",
+            name: `Emergency Reroll (${player.activeVerbs ? player.activeVerbs.rerollCharges || 0 : 0} Remaining)`,
+            desc: "Instantly discard the current equation and roll a fresh problem for this turn.",
+          },
+          {
+            tag: "VERB",
+            typeClass: "type-verb",
+            name: `Cheat Sheet (${player.activeVerbs ? player.activeVerbs.autoSolveCharges || 0 : 0} Remaining)`,
+            desc: "Instantly auto-solve the active equation and cast the spell without penalty.",
+          },
+        ];
+
+        abilities.forEach((ab) => {
+          const row = document.createElement("div");
+          row.className = "intel-ability-item";
+          row.innerHTML = `
           <div class="intel-ability-top">
             <span class="intel-ability-type-tag ${ab.typeClass}">${ab.tag}</span>
             <span class="intel-ability-name">${escapeHtml(ab.name)}</span>
           </div>
           <div class="intel-ability-desc">${escapeHtml(ab.desc)}</div>
         `;
-        dom.pausePlayerAbilitiesList.appendChild(row);
-      });
-    }
-
-    if (dom.pausePerkSetsList) {
-      dom.pausePerkSetsList.innerHTML = "";
-      const owned = player.ownedPerks || [];
-      const perkSets = typeof PERK_SETS !== "undefined" ? PERK_SETS : {};
-      const counts =
-        typeof PerkDraftingManager !== "undefined"
-          ? PerkDraftingManager.getSetCounts(owned)
-          : {};
-      const activeFamilies = player.activeSetFamilies || [];
-      const maxActive =
-        combatEngine && (combatEngine.isEndlessMode || combatEngine.round > 20)
-          ? 6
-          : 4;
-
-      if (dom.pauseActiveSetsCount) {
-        dom.pauseActiveSetsCount.textContent = activeFamilies.length;
-      }
-      if (dom.pauseMaxSetsCap) {
-        dom.pauseMaxSetsCap.textContent = maxActive;
-      }
-      if (dom.btnResetSetAuto) {
-        dom.btnResetSetAuto.style.display = player.hasManualSetOverrides
-          ? "inline-block"
-          : "none";
-      }
-
-      const ownedSetNames = Object.keys(counts).filter(
-        (setName) => counts[setName] > 0,
-      );
-
-      if (ownedSetNames.length === 0) {
-        const emptyEl = document.createElement("div");
-        emptyEl.className = "intel-perks-empty";
-        emptyEl.textContent = "No set perks acquired yet.";
-        dom.pausePerkSetsList.appendChild(emptyEl);
-      } else {
-        ownedSetNames.sort((a, b) => {
-          const aActive = activeFamilies.includes(a);
-          const bActive = activeFamilies.includes(b);
-          if (aActive !== bActive) return bActive ? 1 : -1;
-          const aWeight = combatEngine ? combatEngine.getSetRarityWeight(a) : 0;
-          const bWeight = combatEngine ? combatEngine.getSetRarityWeight(b) : 0;
-          if (bWeight !== aWeight) return bWeight - aWeight;
-          return a.localeCompare(b);
+          dom.pausePlayerAbilitiesList.appendChild(row);
         });
+      }
 
-        ownedSetNames.forEach((setName) => {
-          const setDef = perkSets[setName];
-          if (!setDef) return;
+      if (dom.pausePerkSetsList) {
+        dom.pausePerkSetsList.innerHTML = "";
+        const owned = player.ownedPerks || [];
+        const perkSets = typeof PERK_SETS !== "undefined" ? PERK_SETS : {};
+        const counts =
+          typeof PerkDraftingManager !== "undefined"
+            ? PerkDraftingManager.getSetCounts(owned)
+            : {};
+        const activeFamilies = player.activeSetFamilies || [];
+        const maxActive =
+          combatEngine &&
+          (combatEngine.isEndlessMode || combatEngine.round > 20)
+            ? 6
+            : 4;
 
-          const count = counts[setName] || 0;
-          const totalPieces =
-            (Array.isArray(setDef.pieces) && setDef.pieces.length) || 3;
-          const isEligible = (count >= 2 && setDef.twoPiece) || count >= 3;
-          const isActive = activeFamilies.includes(setName);
-          const weight = combatEngine
-            ? combatEngine.getSetRarityWeight(setName)
-            : 0;
+        if (dom.pauseActiveSetsCount) {
+          dom.pauseActiveSetsCount.textContent = activeFamilies.length;
+        }
+        if (dom.pauseMaxSetsCap) {
+          dom.pauseMaxSetsCap.textContent = maxActive;
+        }
+        if (dom.btnResetSetAuto) {
+          dom.btnResetSetAuto.style.display = player.hasManualSetOverrides
+            ? "inline-block"
+            : "none";
+        }
 
-          const card = document.createElement("div");
-          card.className = `pause-set-card ${isActive ? "set-active" : "set-inactive"}`;
+        const ownedSetNames = Object.keys(counts).filter(
+          (setName) => counts[setName] > 0,
+        );
 
-          let pipsHtml = '<div class="pause-set-pips">';
-          for (let i = 1; i <= totalPieces; i++) {
-            const isFilled = i <= count;
-            const isNotch = i === 2 && Boolean(setDef.twoPiece);
-            const pipClasses = [
-              "pause-set-pip",
-              isFilled ? "pip-filled" : "",
-              isNotch ? "pip-notch" : "",
-            ]
-              .filter(Boolean)
-              .join(" ");
-            pipsHtml += `<span class="${pipClasses}"></span>`;
-          }
-          pipsHtml += "</div>";
+        if (ownedSetNames.length === 0) {
+          const emptyEl = document.createElement("div");
+          emptyEl.className = "intel-perks-empty";
+          emptyEl.textContent = "No set perks acquired yet.";
+          dom.pausePerkSetsList.appendChild(emptyEl);
+        } else {
+          ownedSetNames.sort((a, b) => {
+            const aActive = activeFamilies.includes(a);
+            const bActive = activeFamilies.includes(b);
+            if (aActive !== bActive) return bActive ? 1 : -1;
+            const aWeight = combatEngine
+              ? combatEngine.getSetRarityWeight(a)
+              : 0;
+            const bWeight = combatEngine
+              ? combatEngine.getSetRarityWeight(b)
+              : 0;
+            if (bWeight !== aWeight) return bWeight - aWeight;
+            return a.localeCompare(b);
+          });
 
-          let toggleBtnHtml = "";
-          if (isEligible) {
-            toggleBtnHtml = `<button type="button" class="btn-toggle-set ${isActive ? "btn-set-active" : ""}" data-set="${escapeHtml(setName)}">${isActive ? "ACTIVE" : "INACTIVE"}</button>`;
-          } else {
-            toggleBtnHtml = `<button type="button" class="btn-toggle-set" disabled style="opacity: 0.4; cursor: not-allowed;">INCOMPLETE</button>`;
-          }
+          ownedSetNames.forEach((setName) => {
+            const setDef = perkSets[setName];
+            if (!setDef) return;
 
-          let descHtml = '<div class="pause-set-desc">';
-          if (setDef.twoPiece) {
-            const isTwoActive = isActive && count >= 2;
-            descHtml += `<div class="${isTwoActive ? "synergy-active" : "synergy-inactive"}">2pc: ${escapeHtml(setDef.twoPiece.desc || "")}</div>`;
-          }
-          if (setDef.threePiece) {
-            const isThreeActive = isActive && count >= 3;
-            descHtml += `<div class="${isThreeActive ? "synergy-active" : "synergy-inactive"}">3pc: ${escapeHtml(setDef.threePiece.desc || "")}</div>`;
-          }
-          descHtml += "</div>";
+            const count = counts[setName] || 0;
+            const totalPieces =
+              (Array.isArray(setDef.pieces) && setDef.pieces.length) || 3;
+            const isEligible = (count >= 2 && setDef.twoPiece) || count >= 3;
+            const isActive = activeFamilies.includes(setName);
+            const weight = combatEngine
+              ? combatEngine.getSetRarityWeight(setName)
+              : 0;
 
-          card.innerHTML = `
+            const card = document.createElement("div");
+            card.className = `pause-set-card ${isActive ? "set-active" : "set-inactive"}`;
+
+            let pipsHtml = '<div class="pause-set-pips">';
+            for (let i = 1; i <= totalPieces; i++) {
+              const isFilled = i <= count;
+              const isNotch = i === 2 && Boolean(setDef.twoPiece);
+              const pipClasses = [
+                "pause-set-pip",
+                isFilled ? "pip-filled" : "",
+                isNotch ? "pip-notch" : "",
+              ]
+                .filter(Boolean)
+                .join(" ");
+              pipsHtml += `<span class="${pipClasses}"></span>`;
+            }
+            pipsHtml += "</div>";
+
+            let toggleBtnHtml = "";
+            if (isEligible) {
+              toggleBtnHtml = `<button type="button" class="btn-toggle-set ${isActive ? "btn-set-active" : ""}" data-set="${escapeHtml(setName)}">${isActive ? "ACTIVE" : "INACTIVE"}</button>`;
+            } else {
+              toggleBtnHtml = `<button type="button" class="btn-toggle-set" disabled style="opacity: 0.4; cursor: not-allowed;">INCOMPLETE</button>`;
+            }
+
+            let descHtml = '<div class="pause-set-desc">';
+            if (setDef.twoPiece) {
+              const isTwoActive = isActive && count >= 2;
+              descHtml += `<div class="${isTwoActive ? "synergy-active" : "synergy-inactive"}">2pc: ${escapeHtml(setDef.twoPiece.desc || "")}</div>`;
+            }
+            if (setDef.threePiece) {
+              const isThreeActive = isActive && count >= 3;
+              descHtml += `<div class="${isThreeActive ? "synergy-active" : "synergy-inactive"}">3pc: ${escapeHtml(setDef.threePiece.desc || "")}</div>`;
+            }
+            descHtml += "</div>";
+
+            card.innerHTML = `
             <div class="pause-set-header">
               <div class="pause-set-title-wrap">
                 <span class="pause-set-name">${escapeHtml(setDef.name)}</span>
@@ -4219,211 +4340,212 @@ if (typeof document !== "undefined") {
             ${descHtml}
           `;
 
-          dom.pausePerkSetsList.appendChild(card);
-        });
+            dom.pausePerkSetsList.appendChild(card);
+          });
+        }
       }
-    }
 
-    if (dom.pausePlayerPerksList) {
-      dom.pausePlayerPerksList.innerHTML = "";
-      const catalog = typeof PERKS_CATALOG !== "undefined" ? PERKS_CATALOG : {};
-      const owned = player.ownedPerks || [];
+      if (dom.pausePlayerPerksList) {
+        dom.pausePlayerPerksList.innerHTML = "";
+        const catalog =
+          typeof PERKS_CATALOG !== "undefined" ? PERKS_CATALOG : {};
+        const owned = player.ownedPerks || [];
 
-      if (owned.length === 0) {
-        const emptyEl = document.createElement("div");
-        emptyEl.className = "intel-perks-empty";
-        emptyEl.textContent =
-          "No perks drafted yet. Win hallway encounters to select and draft combat perks.";
-        dom.pausePlayerPerksList.appendChild(emptyEl);
-      } else {
-        owned.forEach((perkId) => {
-          const perk = catalog[perkId] || {
-            name: perkId,
-            tier: "COMMON",
-            desc: "",
-          };
-          const perkRow = document.createElement("div");
-          perkRow.className = `intel-perk-item tier-${perk.tier || "COMMON"}`;
-          perkRow.innerHTML = `
+        if (owned.length === 0) {
+          const emptyEl = document.createElement("div");
+          emptyEl.className = "intel-perks-empty";
+          emptyEl.textContent =
+            "No perks drafted yet. Win hallway encounters to select and draft combat perks.";
+          dom.pausePlayerPerksList.appendChild(emptyEl);
+        } else {
+          owned.forEach((perkId) => {
+            const perk = catalog[perkId] || {
+              name: perkId,
+              tier: "COMMON",
+              desc: "",
+            };
+            const perkRow = document.createElement("div");
+            perkRow.className = `intel-perk-item tier-${perk.tier || "COMMON"}`;
+            perkRow.innerHTML = `
             <div class="intel-perk-top">
               <span class="intel-perk-title">${escapeHtml(perk.name)}</span>
               <span class="intel-perk-tier">${escapeHtml(perk.tier || "COMMON")}</span>
             </div>
             <div class="intel-perk-desc">${escapeHtml(perk.desc || "")}</div>
           `;
-          dom.pausePlayerPerksList.appendChild(perkRow);
-        });
-      }
-    }
-
-    if (enemy) {
-      if (dom.pauseEnemyName) dom.pauseEnemyName.textContent = enemy.name;
-      if (dom.pauseEnemyTierBadge)
-        dom.pauseEnemyTierBadge.textContent = enemy.tier || "EASY";
-
-      if (enemy.currentIntent) {
-        const intentMeta = getIntentVisualMeta(enemy.currentIntent);
-        if (dom.pauseIntentPill) {
-          dom.pauseIntentPill.className = `intel-intent-pill intent-${intentMeta.tier}`;
-          dom.pauseIntentPill.textContent =
-            enemy.currentIntent.type || "ATTACK";
+            dom.pausePlayerPerksList.appendChild(perkRow);
+          });
         }
-        if (dom.pauseIntentName)
-          dom.pauseIntentName.textContent =
-            enemy.currentIntent.label || "Action";
-        if (dom.pauseIntentDesc)
-          dom.pauseIntentDesc.textContent =
-            enemy.currentIntent.desc || "Executes standard maneuver.";
       }
 
-      const catalog =
-        typeof ENEMIES_CATALOG !== "undefined" ? ENEMIES_CATALOG : {};
-      const catalogEntry = catalog[enemy.id] || null;
+      if (enemy) {
+        if (dom.pauseEnemyName) dom.pauseEnemyName.textContent = enemy.name;
+        if (dom.pauseEnemyTierBadge)
+          dom.pauseEnemyTierBadge.textContent = enemy.tier || "EASY";
 
-      if (dom.pauseEnemyAbilitiesList) {
-        dom.pauseEnemyAbilitiesList.innerHTML = "";
-        const intents =
-          (catalogEntry && catalogEntry.intents) || enemy.intentsPool || [];
-        intents.forEach((it) => {
-          const row = document.createElement("div");
-          row.className = "intel-ability-item";
-          let typeClass = "type-attack";
-          if (it.type.includes("SHIELD")) {
-            typeClass = "type-shield";
-          } else if (it.type.includes("DEBUFF")) {
-            typeClass = "type-debuff";
+        if (enemy.currentIntent) {
+          const intentMeta = getIntentVisualMeta(enemy.currentIntent);
+          if (dom.pauseIntentPill) {
+            dom.pauseIntentPill.className = `intel-intent-pill intent-${intentMeta.tier}`;
+            dom.pauseIntentPill.textContent =
+              enemy.currentIntent.type || "ATTACK";
           }
-          row.innerHTML = `
+          if (dom.pauseIntentName)
+            dom.pauseIntentName.textContent =
+              enemy.currentIntent.label || "Action";
+          if (dom.pauseIntentDesc)
+            dom.pauseIntentDesc.textContent =
+              enemy.currentIntent.desc || "Executes standard maneuver.";
+        }
+
+        const catalog =
+          typeof ENEMIES_CATALOG !== "undefined" ? ENEMIES_CATALOG : {};
+        const catalogEntry = catalog[enemy.id] || null;
+
+        if (dom.pauseEnemyAbilitiesList) {
+          dom.pauseEnemyAbilitiesList.innerHTML = "";
+          const intents =
+            (catalogEntry && catalogEntry.intents) || enemy.intentsPool || [];
+          intents.forEach((it) => {
+            const row = document.createElement("div");
+            row.className = "intel-ability-item";
+            let typeClass = "type-attack";
+            if (it.type.includes("SHIELD")) {
+              typeClass = "type-shield";
+            } else if (it.type.includes("DEBUFF")) {
+              typeClass = "type-debuff";
+            }
+            row.innerHTML = `
             <div class="intel-ability-top">
               <span class="intel-ability-type-tag ${typeClass}">${it.type}</span>
               <span class="intel-ability-name">${escapeHtml(it.label)}</span>
             </div>
             <div class="intel-ability-desc">${escapeHtml(it.desc || "")}</div>
           `;
-          dom.pauseEnemyAbilitiesList.appendChild(row);
-        });
-      }
+            dom.pauseEnemyAbilitiesList.appendChild(row);
+          });
+        }
 
-      if (dom.pauseBlunderText) {
-        const totalRate = Math.round(
-          (combatEngine && combatEngine.calculateEnemyBlunderChance
-            ? combatEngine.calculateEnemyBlunderChance()
-            : combatEngine && combatEngine.getEnemyBlunderChance
-              ? combatEngine.getEnemyBlunderChance()
-              : 0.04) * 100,
-        );
-        dom.pauseBlunderText.textContent = `Blunder Vulnerability: ${totalRate}% (Chance to fumble equations)`;
+        if (dom.pauseBlunderText) {
+          const totalRate = Math.round(
+            (combatEngine && combatEngine.calculateEnemyBlunderChance
+              ? combatEngine.calculateEnemyBlunderChance()
+              : combatEngine && combatEngine.getEnemyBlunderChance
+                ? combatEngine.getEnemyBlunderChance()
+                : 0.04) * 100,
+          );
+          dom.pauseBlunderText.textContent = `Blunder Vulnerability: ${totalRate}% (Chance to fumble equations)`;
+        }
       }
     }
-  }
 
-  function escapeHtml(str) {
-    const div = document.createElement("div");
-    div.textContent = str;
-    return div.innerHTML;
-  }
-
-  function addCombatLogEntry(msg) {
-    const entry = document.createElement("div");
-    entry.className = "log-entry combat-log-entry";
-
-    let pillClass = "pill-system";
-    let pillText = "INFO";
-
-    if (
-      msg.includes("[SET]") ||
-      msg.includes("SET ACTIVATED") ||
-      msg.includes("SET NOT ACTIVATED")
-    ) {
-      pillClass = "pill-set";
-      pillText = "SET";
-      entry.classList.add("log-entry-set");
-    } else if (msg.includes("Fast Solve") || msg.includes("Critical")) {
-      pillClass = "pill-crit";
-      pillText = "CRIT";
-      entry.classList.add("log-entry-crit");
-    } else if (
-      msg.includes("fumbled") ||
-      msg.includes("Mistake") ||
-      msg.includes("Time expired") ||
-      msg.includes("MISS") ||
-      msg.includes("TIMEOUT")
-    ) {
-      pillClass = "pill-blunder";
-      pillText = "BLUNDER";
-      entry.classList.add("log-entry-blunder");
-    } else if (
-      msg.includes("Shield") ||
-      msg.includes("gained") ||
-      msg.includes("Ward")
-    ) {
-      pillClass = "pill-shield";
-      pillText = "DEFENSE";
-      entry.classList.add("log-entry-shield");
-    } else if (
-      msg.includes("defeated") ||
-      msg.includes("VICTORY") ||
-      msg.includes("cleared")
-    ) {
-      pillClass = "pill-victory";
-      pillText = "VICTORY";
-      entry.classList.add("log-entry-victory");
-    } else if (
-      msg.includes("deals") ||
-      msg.includes("Normal Hit") ||
-      msg.includes("Solve:") ||
-      msg.includes("Cheat Sheet")
-    ) {
-      pillClass = "pill-player";
-      pillText = "PLAYER";
-      entry.classList.add("log-entry-player");
-    } else if (msg.includes("cast") || msg.includes("used")) {
-      pillClass = "pill-enemy";
-      pillText = "ENEMY";
-      entry.classList.add("log-entry-enemy");
+    function escapeHtml(str) {
+      const div = document.createElement("div");
+      div.textContent = str;
+      return div.innerHTML;
     }
 
-    const now = new Date();
-    const timeStr = `${String(now.getMinutes()).padStart(2, "0")}:${String(now.getSeconds()).padStart(2, "0")}`;
+    function addCombatLogEntry(msg) {
+      const entry = document.createElement("div");
+      entry.className = "log-entry combat-log-entry";
 
-    entry.innerHTML = `
+      let pillClass = "pill-system";
+      let pillText = "INFO";
+
+      if (
+        msg.includes("[SET]") ||
+        msg.includes("SET ACTIVATED") ||
+        msg.includes("SET NOT ACTIVATED")
+      ) {
+        pillClass = "pill-set";
+        pillText = "SET";
+        entry.classList.add("log-entry-set");
+      } else if (msg.includes("Fast Solve") || msg.includes("Critical")) {
+        pillClass = "pill-crit";
+        pillText = "CRIT";
+        entry.classList.add("log-entry-crit");
+      } else if (
+        msg.includes("fumbled") ||
+        msg.includes("Mistake") ||
+        msg.includes("Time expired") ||
+        msg.includes("MISS") ||
+        msg.includes("TIMEOUT")
+      ) {
+        pillClass = "pill-blunder";
+        pillText = "BLUNDER";
+        entry.classList.add("log-entry-blunder");
+      } else if (
+        msg.includes("Shield") ||
+        msg.includes("gained") ||
+        msg.includes("Ward")
+      ) {
+        pillClass = "pill-shield";
+        pillText = "DEFENSE";
+        entry.classList.add("log-entry-shield");
+      } else if (
+        msg.includes("defeated") ||
+        msg.includes("VICTORY") ||
+        msg.includes("cleared")
+      ) {
+        pillClass = "pill-victory";
+        pillText = "VICTORY";
+        entry.classList.add("log-entry-victory");
+      } else if (
+        msg.includes("deals") ||
+        msg.includes("Normal Hit") ||
+        msg.includes("Solve:") ||
+        msg.includes("Cheat Sheet")
+      ) {
+        pillClass = "pill-player";
+        pillText = "PLAYER";
+        entry.classList.add("log-entry-player");
+      } else if (msg.includes("cast") || msg.includes("used")) {
+        pillClass = "pill-enemy";
+        pillText = "ENEMY";
+        entry.classList.add("log-entry-enemy");
+      }
+
+      const now = new Date();
+      const timeStr = `${String(now.getMinutes()).padStart(2, "0")}:${String(now.getSeconds()).padStart(2, "0")}`;
+
+      entry.innerHTML = `
       <span class="log-time">${timeStr}</span>
       <span class="log-pill ${pillClass}">${pillText}</span>
       <span class="log-text">${escapeHtml(msg)}</span>
     `;
 
-    const container =
-      dom.combatLogContainer ||
-      dom.combatFeed ||
-      document.getElementById("combatLogContainer") ||
-      document.getElementById("combatFeed");
+      const container =
+        dom.combatLogContainer ||
+        dom.combatFeed ||
+        document.getElementById("combatLogContainer") ||
+        document.getElementById("combatFeed");
 
-    if (container) {
-      container.appendChild(entry);
-      if (container.children && container.children.length > 40) {
-        container.firstElementChild.remove();
+      if (container) {
+        container.appendChild(entry);
+        if (container.children && container.children.length > 40) {
+          container.firstElementChild.remove();
+        }
+        container.scrollTop = container.scrollHeight;
       }
-      container.scrollTop = container.scrollHeight;
     }
-  }
 
-  function triggerPlayerHealBurst() {
-    if (
-      document.body.classList.contains("vfx-off") ||
-      document.body.classList.contains("perf-low")
-    ) {
-      return;
-    }
-    const slot =
-      dom.playerAvatarSlot ||
-      (dom.playerFighterPod
-        ? dom.playerFighterPod.querySelector(".fighter-avatar-wrapper")
-        : null);
-    if (!slot) return;
+    function triggerPlayerHealBurst() {
+      if (
+        document.body.classList.contains("vfx-off") ||
+        document.body.classList.contains("perf-low")
+      ) {
+        return;
+      }
+      const slot =
+        dom.playerAvatarSlot ||
+        (dom.playerFighterPod
+          ? dom.playerFighterPod.querySelector(".fighter-avatar-wrapper")
+          : null);
+      if (!slot) return;
 
-    const overlay = document.createElement("div");
-    overlay.className = "heal-burst-overlay";
-    overlay.innerHTML = `
+      const overlay = document.createElement("div");
+      overlay.className = "heal-burst-overlay";
+      overlay.innerHTML = `
       <svg class="heal-burst-svg" viewBox="0 0 100 100" fill="none">
         <path d="M42 15 H58 V42 H85 V58 H58 V85 H42 V58 H15 V42 H42 Z" fill="#10b981" fill-opacity="0.85"/>
         <circle cx="25" cy="25" r="4" fill="#6ee7b7"/>
@@ -4436,345 +4558,385 @@ if (typeof document !== "undefined") {
         <path d="M5 50 L20 48 L35 50 L20 52 Z" fill="#34d399"/>
       </svg>
     `;
-    slot.appendChild(overlay);
+      slot.appendChild(overlay);
 
-    const pacing = (combatEngine && combatEngine.animationPacing) || "normal";
-    const duration = pacing === "reduced" ? 300 : 550;
-    setTimeout(() => {
-      overlay.remove();
-    }, duration);
-  }
-
-  function spawnDamageNumber(val, isCrit, targetSide, type, delay = 0) {
-    if (delay && delay > 0) {
+      const pacing = (combatEngine && combatEngine.animationPacing) || "normal";
+      const duration = pacing === "reduced" ? 300 : 550;
       setTimeout(() => {
-        spawnDamageNumber(val, isCrit, targetSide, type, 0);
-      }, delay);
-      return;
+        overlay.remove();
+      }, duration);
     }
-    const card = targetSide === "enemy" ? dom.enemyCard : dom.playerCard;
-    const floatEl = document.createElement("div");
-    floatEl.className = "floating-dmg-text";
 
-    const isHeal = String(val).startsWith("+") || type === "HEAL";
-    if (isHeal) {
-      floatEl.classList.add("heal");
-      floatEl.textContent = String(val).startsWith("+") ? val : `+${val}`;
-      triggerScreenAura("glow-green");
-      if (targetSide === "player") {
-        triggerPlayerHealBurst();
+    function spawnDamageNumber(val, isCrit, targetSide, type, delay = 0) {
+      if (delay && delay > 0) {
+        setTimeout(() => {
+          spawnDamageNumber(val, isCrit, targetSide, type, 0);
+        }, delay);
+        return;
       }
-    } else if (val === "MISS" || val === "TIMEOUT") {
-      floatEl.classList.add("miss");
-      floatEl.textContent = val;
-      triggerScreenAura("glow-light-red");
-    } else if (val === "DODGE!") {
-      floatEl.classList.add("dodge");
-      floatEl.textContent = val;
-    } else {
-      floatEl.textContent = isCrit ? `CRIT! -${val}` : `-${val}`;
-      if (isCrit) {
-        floatEl.classList.add("crit");
+      const card = targetSide === "enemy" ? dom.enemyCard : dom.playerCard;
+      const floatEl = document.createElement("div");
+      floatEl.className = "floating-dmg-text";
+
+      const isHeal = String(val).startsWith("+") || type === "HEAL";
+      if (isHeal) {
+        floatEl.classList.add("heal");
+        floatEl.textContent = String(val).startsWith("+") ? val : `+${val}`;
+        triggerScreenAura("glow-green");
+        if (targetSide === "player") {
+          triggerPlayerHealBurst();
+        }
+      } else if (val === "MISS" || val === "TIMEOUT") {
+        floatEl.classList.add("miss");
+        floatEl.textContent = val;
+        triggerScreenAura("glow-light-red");
+      } else if (val === "DODGE!") {
+        floatEl.classList.add("dodge");
+        floatEl.textContent = val;
       } else {
-        floatEl.classList.add("normal");
+        floatEl.textContent = isCrit ? `CRIT! -${val}` : `-${val}`;
+        if (isCrit) {
+          floatEl.classList.add("crit");
+        } else {
+          floatEl.classList.add("normal");
+        }
       }
-    }
-    if (type) {
-      floatEl.setAttribute("data-damage-type", type);
-      if (type === "TRUE") {
-        floatEl.classList.add("dmg-true");
-      } else if (type === "PHYSICAL") {
-        floatEl.classList.add("dmg-physical");
-      } else if (type === "MAGIC") {
-        floatEl.classList.add("dmg-magic");
-      } else if (type === "HEAL") {
-        floatEl.classList.add("dmg-heal");
-      } else if (type === "BURN") {
-        floatEl.classList.add("dmg-burn");
-      } else if (type === "BLEED") {
-        floatEl.classList.add("dmg-bleed");
-      } else if (type === "POISON") {
-        floatEl.classList.add("dmg-poison");
+      if (type) {
+        floatEl.setAttribute("data-damage-type", type);
+        if (type === "TRUE") {
+          floatEl.classList.add("dmg-true");
+        } else if (type === "PHYSICAL") {
+          floatEl.classList.add("dmg-physical");
+        } else if (type === "MAGIC") {
+          floatEl.classList.add("dmg-magic");
+        } else if (type === "HEAL") {
+          floatEl.classList.add("dmg-heal");
+        } else if (type === "BURN") {
+          floatEl.classList.add("dmg-burn");
+        } else if (type === "BLEED") {
+          floatEl.classList.add("dmg-bleed");
+        } else if (type === "POISON") {
+          floatEl.classList.add("dmg-poison");
+        }
       }
-    }
 
-    const isBoss =
-      targetSide === "enemy" &&
-      combatEngine &&
-      combatEngine.enemy &&
-      (combatEngine.enemy.isBoss ||
-        combatEngine.enemy.tier === "BOSS" ||
-        combatEngine.enemy.isMiniBoss);
-    const vBias = isBoss ? 0.22 : 0.3;
+      const isBoss =
+        targetSide === "enemy" &&
+        combatEngine &&
+        combatEngine.enemy &&
+        (combatEngine.enemy.isBoss ||
+          combatEngine.enemy.tier === "BOSS" ||
+          combatEngine.enemy.isMiniBoss);
+      const vBias = isBoss ? 0.22 : 0.3;
 
-    const rect = card.getBoundingClientRect();
-    floatEl.style.left = `${rect.left + rect.width * 0.4}px`;
-    floatEl.style.top = `${rect.top + rect.height * vBias}px`;
-
-    document.body.appendChild(floatEl);
-
-    if (targetSide === "enemy") {
-      if (val !== "MISS" && val !== "TIMEOUT") {
-        dom.enemyCard.classList.add("hit-flash");
-        triggerScreenAura(isCrit ? "glow-gold" : "glow-green");
-        setTimeout(() => {
-          dom.enemyCard.classList.remove("hit-flash");
-        }, 350);
-      }
-    } else {
-      if (val !== "DODGE!" && !isHeal) {
-        dom.container.classList.add("shake-effect");
-        triggerScreenAura(isCrit ? "glow-near-black" : "glow-dark-red");
-        setTimeout(() => {
-          dom.container.classList.remove("shake-effect");
-        }, 300);
-      }
-    }
-
-    setTimeout(() => {
-      floatEl.remove();
-    }, 800);
-  }
-
-  function handleStatusTick(data) {
-    if (sfx && typeof sfx.playTick === "function") {
-      sfx.playTick();
-    }
-    const targetSide =
-      data.targetSide || (data.target === "enemy" ? "enemy" : "player");
-    const targetSlot =
-      targetSide === "enemy" ? dom.enemyAvatarSlot : dom.playerAvatarSlot;
-    const targetCard = targetSide === "enemy" ? dom.enemyCard : dom.playerCard;
-
-    if (
-      targetSlot &&
-      typeof GeometryFactory !== "undefined" &&
-      GeometryFactory.renderDotBurstSvg
-    ) {
-      const burstHtml = GeometryFactory.renderDotBurstSvg(data.type, 90);
-      if (burstHtml) {
-        const burstEl = document.createElement("div");
-        burstEl.className = "dot-burst-overlay";
-        burstEl.innerHTML = burstHtml;
-        targetSlot.style.position = "relative";
-        targetSlot.appendChild(burstEl);
-        setTimeout(() => burstEl.remove(), 650);
-      }
-    }
-
-    if (targetSlot) {
-      const flinchClass =
-        targetSide === "enemy"
-          ? "character-flinch-enemy-light"
-          : "character-flinch-player-light";
-      targetSlot.classList.remove(
-        "character-flinch-enemy-light",
-        "character-flinch-player-light",
-      );
-      void targetSlot.offsetWidth;
-      targetSlot.classList.add(flinchClass);
-      setTimeout(() => {
-        if (targetSlot) targetSlot.classList.remove(flinchClass);
-      }, 260);
-    }
-
-    const dotType = data.type;
-    const dotClass = `dot-${dotType.toLowerCase()}`;
-    const floatEl = document.createElement("div");
-    floatEl.className = `floating-dmg-text ${dotClass}`;
-    floatEl.textContent = `-${data.damage} ${dotType}`;
-
-    if (targetCard) {
-      const rect = targetCard.getBoundingClientRect();
+      const rect = card.getBoundingClientRect();
       floatEl.style.left = `${rect.left + rect.width * 0.4}px`;
-      floatEl.style.top = `${rect.top + rect.height * 0.3}px`;
-    }
-    document.body.appendChild(floatEl);
-    setTimeout(() => floatEl.remove(), 800);
+      floatEl.style.top = `${rect.top + rect.height * vBias}px`;
 
-    const auraMap = {
-      BURN: "glow-gold",
-      BLEED: "glow-dark-red",
-      POISON: "glow-green",
-    };
-    const aura = auraMap[dotType];
-    if (aura) triggerScreenAura(aura);
-  }
+      document.body.appendChild(floatEl);
 
-  function renderEntityStatuses(statuses, target) {
-    const isEnemy = target === "enemy";
-    const containerEl = isEnemy
-      ? dom.enemyBossStatusRow || dom.enemyStatusTray || dom.enemyStatusList
-      : dom.playerStatusTray || dom.playerStatusList;
-    const avatarSlot = isEnemy ? dom.enemyAvatarSlot : dom.playerAvatarSlot;
-
-    if (avatarSlot) {
-      const hasSleep = (statuses || []).some((s) => s.type === "SLEEP");
-      const hasStun = (statuses || []).some((s) => s.type === "STUN");
-      avatarSlot.classList.toggle("status-sleep", hasSleep);
-      avatarSlot.classList.toggle("status-stun", hasStun && !hasSleep);
-    }
-
-    if (!containerEl) return;
-    containerEl.innerHTML = "";
-    if (dom.enemyStatusTray && isEnemy && dom.enemyStatusTray !== containerEl) {
-      dom.enemyStatusTray.innerHTML = "";
-    }
-
-    const validStatuses = (statuses || []).filter((st) =>
-      LEGIT_AFFLICTIONS.has(st.type),
-    );
-
-    if (isEnemy && dom.enemyBossStatusRow) {
-      dom.enemyBossStatusRow.classList.toggle(
-        "hidden",
-        validStatuses.length === 0,
-      );
-    }
-
-    if (validStatuses.length === 0) {
-      lastKnownDurations[target] = {};
-      return;
-    }
-
-    const grouped = {};
-    validStatuses.forEach((st) => {
-      if (!grouped[st.type]) {
-        grouped[st.type] = {
-          type: st.type,
-          duration: st.duration,
-          count: 1,
-          value: st.value || 0,
-        };
+      if (targetSide === "enemy") {
+        if (val !== "MISS" && val !== "TIMEOUT") {
+          dom.enemyCard.classList.add("hit-flash");
+          triggerScreenAura(isCrit ? "glow-gold" : "glow-green");
+          setTimeout(() => {
+            dom.enemyCard.classList.remove("hit-flash");
+          }, 350);
+        }
       } else {
-        grouped[st.type].count += 1;
-        grouped[st.type].duration = Math.max(
-          grouped[st.type].duration,
-          st.duration,
+        if (val !== "DODGE!" && !isHeal) {
+          dom.container.classList.add("shake-effect");
+          triggerScreenAura(isCrit ? "glow-near-black" : "glow-dark-red");
+          setTimeout(() => {
+            dom.container.classList.remove("shake-effect");
+          }, 300);
+        }
+      }
+
+      setTimeout(() => {
+        floatEl.remove();
+      }, 800);
+    }
+
+    function handleStatusTick(data) {
+      if (sfx && typeof sfx.playTick === "function") {
+        sfx.playTick();
+      }
+      const targetSide =
+        data.targetSide || (data.target === "enemy" ? "enemy" : "player");
+      const targetSlot =
+        targetSide === "enemy" ? dom.enemyAvatarSlot : dom.playerAvatarSlot;
+      const targetCard =
+        targetSide === "enemy" ? dom.enemyCard : dom.playerCard;
+
+      if (
+        targetSlot &&
+        typeof GeometryFactory !== "undefined" &&
+        GeometryFactory.renderDotBurstSvg
+      ) {
+        const burstHtml = GeometryFactory.renderDotBurstSvg(data.type, 90);
+        if (burstHtml) {
+          const burstEl = document.createElement("div");
+          burstEl.className = "dot-burst-overlay";
+          burstEl.innerHTML = burstHtml;
+          targetSlot.style.position = "relative";
+          targetSlot.appendChild(burstEl);
+          setTimeout(() => burstEl.remove(), 650);
+        }
+      }
+
+      if (targetSlot) {
+        const flinchClass =
+          targetSide === "enemy"
+            ? "character-flinch-enemy-light"
+            : "character-flinch-player-light";
+        targetSlot.classList.remove(
+          "character-flinch-enemy-light",
+          "character-flinch-player-light",
+        );
+        void targetSlot.offsetWidth;
+        targetSlot.classList.add(flinchClass);
+        setTimeout(() => {
+          if (targetSlot) targetSlot.classList.remove(flinchClass);
+        }, 260);
+      }
+
+      const dotType = data.type;
+      const dotClass = `dot-${dotType.toLowerCase()}`;
+      const floatEl = document.createElement("div");
+      floatEl.className = `floating-dmg-text ${dotClass}`;
+      floatEl.textContent = `-${data.damage} ${dotType}`;
+
+      if (targetCard) {
+        const rect = targetCard.getBoundingClientRect();
+        floatEl.style.left = `${rect.left + rect.width * 0.4}px`;
+        floatEl.style.top = `${rect.top + rect.height * 0.3}px`;
+      }
+      document.body.appendChild(floatEl);
+      setTimeout(() => floatEl.remove(), 800);
+
+      const auraMap = {
+        BURN: "glow-gold",
+        BLEED: "glow-dark-red",
+        POISON: "glow-green",
+      };
+      const aura = auraMap[dotType];
+      if (aura) triggerScreenAura(aura);
+    }
+
+    function renderEntityStatuses(statuses, target) {
+      const isEnemy = target === "enemy";
+      const containerEl = isEnemy
+        ? dom.enemyBossStatusRow || dom.enemyStatusTray || dom.enemyStatusList
+        : dom.playerStatusTray || dom.playerStatusList;
+      const avatarSlot = isEnemy ? dom.enemyAvatarSlot : dom.playerAvatarSlot;
+
+      if (avatarSlot) {
+        const hasSleep = (statuses || []).some((s) => s.type === "SLEEP");
+        const hasStun = (statuses || []).some((s) => s.type === "STUN");
+        avatarSlot.classList.toggle("status-sleep", hasSleep);
+        avatarSlot.classList.toggle("status-stun", hasStun && !hasSleep);
+      }
+
+      if (!containerEl) return;
+      containerEl.innerHTML = "";
+      if (
+        dom.enemyStatusTray &&
+        isEnemy &&
+        dom.enemyStatusTray !== containerEl
+      ) {
+        dom.enemyStatusTray.innerHTML = "";
+      }
+
+      const validStatuses = (statuses || []).filter((st) =>
+        LEGIT_AFFLICTIONS.has(st.type),
+      );
+
+      if (isEnemy && dom.enemyBossStatusRow) {
+        dom.enemyBossStatusRow.classList.toggle(
+          "hidden",
+          validStatuses.length === 0,
         );
       }
-    });
 
-    const currentMap = {};
-    Object.values(grouped).forEach((info) => {
-      currentMap[info.type] = info.duration;
-      const prevDur = (lastKnownDurations[target] || {})[info.type];
-      const isTick = prevDur !== undefined && info.duration < prevDur;
-
-      const badge = document.createElement("div");
-      badge.className = `status-effect-badge st-${info.type.toLowerCase()}${isTick ? " status-dur-tick" : ""}`;
-      badge.style.transform = "scale(1)";
-
-      const iconSlot = document.createElement("span");
-      iconSlot.className = "status-icon-slot";
-      if (
-        typeof GeometryFactory !== "undefined" &&
-        GeometryFactory.renderStatusSvg
-      ) {
-        iconSlot.innerHTML = GeometryFactory.renderStatusSvg(info.type, 16);
+      if (validStatuses.length === 0) {
+        lastKnownDurations[target] = {};
+        return;
       }
-      badge.appendChild(iconSlot);
 
-      const durSpan = document.createElement("span");
-      durSpan.className = "status-dur";
-      const label = info.count > 1 ? `x${info.count}` : `${info.duration}t`;
-      durSpan.textContent = label;
-      badge.appendChild(durSpan);
-
-      const tooltip = document.createElement("div");
-      tooltip.className = "status-mini-tooltip";
-      tooltip.style.display = "none";
-      const titleDiv = document.createElement("div");
-      titleDiv.className = "stt-title";
-      titleDiv.textContent = info.type;
-      tooltip.appendChild(titleDiv);
-      const descDiv = document.createElement("div");
-      descDiv.className = "stt-desc";
-      descDiv.textContent =
-        STATUS_DESCRIPTIONS[info.type] || "Active status effect.";
-      tooltip.appendChild(descDiv);
-      badge.appendChild(tooltip);
-
-      badge.addEventListener("mouseenter", () => {
-        tooltip.style.display = "block";
+      const grouped = {};
+      validStatuses.forEach((st) => {
+        if (!grouped[st.type]) {
+          grouped[st.type] = {
+            type: st.type,
+            duration: st.duration,
+            count: 1,
+            value: st.value || 0,
+          };
+        } else {
+          grouped[st.type].count += 1;
+          grouped[st.type].duration = Math.max(
+            grouped[st.type].duration,
+            st.duration,
+          );
+        }
       });
-      badge.addEventListener("mouseleave", () => {
+
+      const currentMap = {};
+      Object.values(grouped).forEach((info) => {
+        currentMap[info.type] = info.duration;
+        const prevDur = (lastKnownDurations[target] || {})[info.type];
+        const isTick = prevDur !== undefined && info.duration < prevDur;
+
+        const badge = document.createElement("div");
+        badge.className = `status-effect-badge st-${info.type.toLowerCase()}${isTick ? " status-dur-tick" : ""}`;
+        badge.style.transform = "scale(1)";
+
+        const iconSlot = document.createElement("span");
+        iconSlot.className = "status-icon-slot";
+        if (
+          typeof GeometryFactory !== "undefined" &&
+          GeometryFactory.renderStatusSvg
+        ) {
+          iconSlot.innerHTML = GeometryFactory.renderStatusSvg(info.type, 16);
+        }
+        badge.appendChild(iconSlot);
+
+        const durSpan = document.createElement("span");
+        durSpan.className = "status-dur";
+        const label = info.count > 1 ? `x${info.count}` : `${info.duration}t`;
+        durSpan.textContent = label;
+        badge.appendChild(durSpan);
+
+        const tooltip = document.createElement("div");
+        tooltip.className = "status-mini-tooltip";
         tooltip.style.display = "none";
+        const titleDiv = document.createElement("div");
+        titleDiv.className = "stt-title";
+        titleDiv.textContent = info.type;
+        tooltip.appendChild(titleDiv);
+        const descDiv = document.createElement("div");
+        descDiv.className = "stt-desc";
+        descDiv.textContent =
+          STATUS_DESCRIPTIONS[info.type] || "Active status effect.";
+        tooltip.appendChild(descDiv);
+        badge.appendChild(tooltip);
+
+        badge.addEventListener("mouseenter", () => {
+          tooltip.style.display = "block";
+        });
+        badge.addEventListener("mouseleave", () => {
+          tooltip.style.display = "none";
+        });
+
+        containerEl.appendChild(badge);
       });
 
-      containerEl.appendChild(badge);
-    });
-
-    lastKnownDurations[target] = currentMap;
-  }
-
-  function handleRoundTransition(done) {
-    if (dom.spellLane) {
-      dom.spellLane.replaceChildren();
+      lastKnownDurations[target] = currentMap;
     }
-    const isAnimOff = document.body.classList.contains("anim-off");
-    const isAnimReduced = document.body.classList.contains("anim-reduced");
 
-    if (isAnimOff) {
-      if (dom.problemPromptBox) {
-        dom.problemPromptBox.classList.remove("corridor-mode");
+    function handleRoundTransition(done) {
+      updateGhostPacingHud();
+      if (dom.spellLane) {
+        dom.spellLane.replaceChildren();
       }
-      done();
-      return;
-    }
+      const isAnimOff = document.body.classList.contains("anim-off");
+      const isAnimReduced = document.body.classList.contains("anim-reduced");
 
-    if (dom.problemPromptBox) {
-      dom.problemPromptBox.classList.add("corridor-mode");
-    }
+      if (isAnimOff) {
+        if (dom.problemPromptBox) {
+          dom.problemPromptBox.classList.remove("corridor-mode");
+        }
+        done();
+        return;
+      }
 
-    if (dom.playerBubble) {
-      dom.playerBubble.classList.remove("visible");
-      dom.playerBubble.classList.add("hidden");
-    }
-    if (dom.enemyBubble) {
-      dom.enemyBubble.classList.remove("visible");
-      dom.enemyBubble.classList.add("hidden");
-    }
-    document
-      .querySelectorAll(".death-dust-particle")
-      .forEach((p) => p.remove());
+      if (dom.problemPromptBox) {
+        dom.problemPromptBox.classList.add("corridor-mode");
+      }
 
-    const enemySlot =
-      dom.enemyAvatarSlot ||
-      (dom.enemyFighterPod
-        ? dom.enemyFighterPod.querySelector(".fighter-avatar-wrapper")
-        : null);
-    if (enemySlot) {
-      enemySlot.classList.remove(
-        "fighter-defeat-collapse",
-        "enemy-collapse",
-        "player-collapse",
-      );
-    }
-    const playerSlot =
-      dom.playerAvatarSlot ||
-      (dom.playerFighterPod
-        ? dom.playerFighterPod.querySelector(".fighter-avatar-wrapper")
-        : null);
-    if (playerSlot) {
-      playerSlot.classList.remove(
-        "fighter-defeat-collapse",
-        "enemy-collapse",
-        "player-collapse",
-      );
-    }
+      if (dom.playerBubble) {
+        dom.playerBubble.classList.remove("visible");
+        dom.playerBubble.classList.add("hidden");
+      }
+      if (dom.enemyBubble) {
+        dom.enemyBubble.classList.remove("visible");
+        dom.enemyBubble.classList.add("hidden");
+      }
+      document
+        .querySelectorAll(".death-dust-particle")
+        .forEach((p) => p.remove());
 
-    if (dom.equationEquals) {
-      dom.equationEquals.style.display = "none";
-    }
+      const enemySlot =
+        dom.enemyAvatarSlot ||
+        (dom.enemyFighterPod
+          ? dom.enemyFighterPod.querySelector(".fighter-avatar-wrapper")
+          : null);
+      if (enemySlot) {
+        enemySlot.classList.remove(
+          "fighter-defeat-collapse",
+          "enemy-collapse",
+          "player-collapse",
+        );
+      }
+      const playerSlot =
+        dom.playerAvatarSlot ||
+        (dom.playerFighterPod
+          ? dom.playerFighterPod.querySelector(".fighter-avatar-wrapper")
+          : null);
+      if (playerSlot) {
+        playerSlot.classList.remove(
+          "fighter-defeat-collapse",
+          "enemy-collapse",
+          "player-collapse",
+        );
+      }
 
-    if (isAnimReduced) {
+      if (dom.equationEquals) {
+        dom.equationEquals.style.display = "none";
+      }
+
+      if (isAnimReduced) {
+        if (dom.enemyFighterPod) {
+          dom.enemyFighterPod.classList.add("enemy-defeated-exit");
+        }
+        setTimeout(() => {
+          if (dom.enemyFighterPod) {
+            dom.enemyFighterPod.classList.remove("enemy-defeated-exit");
+          }
+          if (dom.problemDisplay) {
+            dom.problemDisplay.textContent = "TRAVERSING CORRIDOR...";
+          }
+          if (dom.equationEquals) {
+            dom.equationEquals.style.display = "none";
+          }
+          done();
+          if (dom.enemyFighterPod) {
+            dom.enemyFighterPod.classList.add("enemy-entering");
+            setTimeout(() => {
+              if (dom.enemyFighterPod) {
+                dom.enemyFighterPod.classList.remove("enemy-entering");
+              }
+            }, 350);
+          }
+        }, 200);
+        return;
+      }
+
       if (dom.enemyFighterPod) {
         dom.enemyFighterPod.classList.add("enemy-defeated-exit");
       }
+
       setTimeout(() => {
         if (dom.enemyFighterPod) {
           dom.enemyFighterPod.classList.remove("enemy-defeated-exit");
+          dom.enemyFighterPod.style.opacity = "0";
+        }
+        if (dom.hallwayDuelStage) {
+          dom.hallwayDuelStage.classList.add("hallway-traveling");
+        }
+        if (dom.playerAvatarSlot) {
+          dom.playerAvatarSlot.classList.add("player-walking");
         }
         if (dom.problemDisplay) {
           dom.problemDisplay.textContent = "TRAVERSING CORRIDOR...";
@@ -4782,91 +4944,58 @@ if (typeof document !== "undefined") {
         if (dom.equationEquals) {
           dom.equationEquals.style.display = "none";
         }
-        done();
-        if (dom.enemyFighterPod) {
-          dom.enemyFighterPod.classList.add("enemy-entering");
+
+        setTimeout(() => {
+          if (dom.hallwayDuelStage) {
+            dom.hallwayDuelStage.classList.remove("hallway-traveling");
+          }
+          if (dom.playerAvatarSlot) {
+            dom.playerAvatarSlot.classList.remove("player-walking");
+          }
+          if (dom.enemyFighterPod) {
+            dom.enemyFighterPod.style.opacity = "";
+            dom.enemyFighterPod.classList.add("enemy-entering");
+          }
+          done();
+
           setTimeout(() => {
             if (dom.enemyFighterPod) {
               dom.enemyFighterPod.classList.remove("enemy-entering");
             }
-          }, 350);
-        }
-      }, 200);
-      return;
+          }, 550);
+        }, 900);
+      }, 300);
     }
 
-    if (dom.enemyFighterPod) {
-      dom.enemyFighterPod.classList.add("enemy-defeated-exit");
-    }
+    let draftShuffleClickHandler = null;
 
-    setTimeout(() => {
-      if (dom.enemyFighterPod) {
-        dom.enemyFighterPod.classList.remove("enemy-defeated-exit");
-        dom.enemyFighterPod.style.opacity = "0";
-      }
-      if (dom.hallwayDuelStage) {
-        dom.hallwayDuelStage.classList.add("hallway-traveling");
-      }
-      if (dom.playerAvatarSlot) {
-        dom.playerAvatarSlot.classList.add("player-walking");
-      }
-      if (dom.problemDisplay) {
-        dom.problemDisplay.textContent = "TRAVERSING CORRIDOR...";
-      }
-      if (dom.equationEquals) {
-        dom.equationEquals.style.display = "none";
-      }
+    function updateRelicsShelf() {
+      const ownedRelics =
+        combatEngine && combatEngine.player && combatEngine.player.relics
+          ? combatEngine.player.relics
+          : [];
+      const catalog =
+        typeof RELICS_CATALOG !== "undefined" ? RELICS_CATALOG : {};
 
-      setTimeout(() => {
-        if (dom.hallwayDuelStage) {
-          dom.hallwayDuelStage.classList.remove("hallway-traveling");
-        }
-        if (dom.playerAvatarSlot) {
-          dom.playerAvatarSlot.classList.remove("player-walking");
-        }
-        if (dom.enemyFighterPod) {
-          dom.enemyFighterPod.style.opacity = "";
-          dom.enemyFighterPod.classList.add("enemy-entering");
-        }
-        done();
-
-        setTimeout(() => {
-          if (dom.enemyFighterPod) {
-            dom.enemyFighterPod.classList.remove("enemy-entering");
-          }
-        }, 550);
-      }, 900);
-    }, 300);
-  }
-
-  let draftShuffleClickHandler = null;
-
-  function updateRelicsShelf() {
-    const ownedRelics =
-      combatEngine && combatEngine.player && combatEngine.player.relics
-        ? combatEngine.player.relics
-        : [];
-    const catalog = typeof RELICS_CATALOG !== "undefined" ? RELICS_CATALOG : {};
-
-    if (dom.pausePlayerRelicsList) {
-      dom.pausePlayerRelicsList.innerHTML = "";
-      if (ownedRelics.length === 0) {
-        const empty = document.createElement("div");
-        empty.className = "pause-relics-empty";
-        empty.textContent =
-          "No Academic Titan relics claimed yet. Defeat round 5, 10, 15, and 20 bosses to claim their relics.";
-        dom.pausePlayerRelicsList.appendChild(empty);
-      } else {
-        ownedRelics.forEach((relicId) => {
-          const relic = catalog[relicId];
-          if (!relic) return;
-          const card = document.createElement("div");
-          card.className = "pause-relic-card";
-          const iconSvg =
-            typeof getRelicIconSvg !== "undefined"
-              ? getRelicIconSvg(relic.id, 24, "#facc15")
-              : `<span class="relic-chip-icon">◈</span>`;
-          card.innerHTML = `
+      if (dom.pausePlayerRelicsList) {
+        dom.pausePlayerRelicsList.innerHTML = "";
+        if (ownedRelics.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "pause-relics-empty";
+          empty.textContent =
+            "No Academic Titan relics claimed yet. Defeat round 5, 10, 15, and 20 bosses to claim their relics.";
+          dom.pausePlayerRelicsList.appendChild(empty);
+        } else {
+          ownedRelics.forEach((relicId) => {
+            const relic = catalog[relicId];
+            if (!relic) return;
+            const card = document.createElement("div");
+            card.className = "pause-relic-card";
+            const iconSvg =
+              typeof getRelicIconSvg !== "undefined"
+                ? getRelicIconSvg(relic.id, 24, "#facc15")
+                : `<span class="relic-chip-icon">◈</span>`;
+            card.innerHTML = `
             <div class="pause-relic-header">
               <div class="pause-relic-icon-wrap">${iconSvg}</div>
               <div class="pause-relic-titles">
@@ -4877,271 +5006,279 @@ if (typeof document !== "undefined") {
             <div class="pause-relic-desc">${escapeHtml(relic.desc)}</div>
             ${relic.lore ? `<div class="pause-relic-lore">${escapeHtml(relic.lore)}</div>` : ""}
           `;
-          dom.pausePlayerRelicsList.appendChild(card);
-        });
-      }
-    }
-  }
-
-  let activeRelicDoneCallback = null;
-
-  function handleRelicAcquired(relicData, done) {
-    activeRelicDoneCallback = done;
-    updateRelicsShelf();
-    if (!dom.relicAwardModal) {
-      if (done) done();
-      return;
-    }
-    if (dom.relicAwardTitle) dom.relicAwardTitle.textContent = relicData.name;
-    if (dom.relicAwardDesc) dom.relicAwardDesc.textContent = relicData.desc;
-    if (dom.relicAwardLore)
-      dom.relicAwardLore.textContent = relicData.lore || "";
-    if (dom.relicAwardIconBox) {
-      if (typeof getRelicIconSvg !== "undefined") {
-        dom.relicAwardIconBox.innerHTML = getRelicIconSvg(
-          relicData.id,
-          44,
-          "#facc15",
-        );
-      } else if (typeof GeometryFactory !== "undefined") {
-        dom.relicAwardIconBox.innerHTML = GeometryFactory.getEmblemSvg(
-          relicData.icon || "STAR",
-          44,
-          "#facc15",
-        );
-      }
-    }
-    dom.relicAwardModal.classList.remove("hidden");
-  }
-
-  if (dom.btnClaimRelic) {
-    dom.btnClaimRelic.addEventListener("click", () => {
-      if (dom.relicAwardModal) dom.relicAwardModal.classList.add("hidden");
-      if (activeRelicDoneCallback) {
-        const cb = activeRelicDoneCallback;
-        activeRelicDoneCallback = null;
-        cb();
-      }
-    });
-  }
-
-  let activeGraduateDoneCallback = null;
-
-  function handleGraduatePrompt(data, done) {
-    activeGraduateDoneCallback = done;
-    if (!dom.graduateModal) {
-      if (done) done("GRADUATE");
-      return;
-    }
-    const gradContainer =
-      document.getElementById("graduatePerksContainer") ||
-      (dom.graduateModal
-        ? dom.graduateModal.querySelector("#graduatePerksContainer")
-        : null);
-    if (gradContainer) {
-      const owned =
-        (combatEngine &&
-          combatEngine.player &&
-          combatEngine.player.ownedPerks) ||
-        [];
-      renderSyllabusMatrix(gradContainer, owned);
-    }
-    dom.graduateModal.classList.remove("hidden");
-  }
-
-  if (dom.btnGraduateHonors) {
-    dom.btnGraduateHonors.addEventListener("click", () => {
-      if (dom.graduateModal) dom.graduateModal.classList.add("hidden");
-      if (activeGraduateDoneCallback) {
-        const cb = activeGraduateDoneCallback;
-        activeGraduateDoneCallback = null;
-        cb("GRADUATE");
-      }
-      if (dom.defeatModal) {
-        if (dom.defeatModalTitle) {
-          dom.defeatModalTitle.textContent = "VALEDICTORIAN GRADUATION";
-          dom.defeatModalTitle.style.color = "var(--accent-gold)";
+            dom.pausePlayerRelicsList.appendChild(card);
+          });
         }
-        if (dom.defeatModalSubtitle) {
-          dom.defeatModalSubtitle.textContent =
-            "Conferred Summa Cum Laude across all academic halls.";
+      }
+    }
+
+    let activeRelicDoneCallback = null;
+
+    function handleRelicAcquired(relicData, done) {
+      activeRelicDoneCallback = done;
+      updateRelicsShelf();
+      if (!dom.relicAwardModal) {
+        if (done) done();
+        return;
+      }
+      if (dom.relicAwardTitle) dom.relicAwardTitle.textContent = relicData.name;
+      if (dom.relicAwardDesc) dom.relicAwardDesc.textContent = relicData.desc;
+      if (dom.relicAwardLore)
+        dom.relicAwardLore.textContent = relicData.lore || "";
+      if (dom.relicAwardIconBox) {
+        if (typeof getRelicIconSvg !== "undefined") {
+          dom.relicAwardIconBox.innerHTML = getRelicIconSvg(
+            relicData.id,
+            44,
+            "#facc15",
+          );
+        } else if (typeof GeometryFactory !== "undefined") {
+          dom.relicAwardIconBox.innerHTML = GeometryFactory.getEmblemSvg(
+            relicData.icon || "STAR",
+            44,
+            "#facc15",
+          );
         }
-        if (dom.defeatPerksContainer) {
-          const owned =
+      }
+      dom.relicAwardModal.classList.remove("hidden");
+    }
+
+    if (dom.btnClaimRelic) {
+      dom.btnClaimRelic.addEventListener("click", () => {
+        if (dom.relicAwardModal) dom.relicAwardModal.classList.add("hidden");
+        if (activeRelicDoneCallback) {
+          const cb = activeRelicDoneCallback;
+          activeRelicDoneCallback = null;
+          cb();
+        }
+      });
+    }
+
+    let activeGraduateDoneCallback = null;
+
+    function handleGraduatePrompt(data, done) {
+      checkAndSavePbSplits();
+      updateGhostPacingHud();
+      activeGraduateDoneCallback = done;
+      if (!dom.graduateModal) {
+        if (done) done("GRADUATE");
+        return;
+      }
+      const gradContainer =
+        document.getElementById("graduatePerksContainer") ||
+        (dom.graduateModal
+          ? dom.graduateModal.querySelector("#graduatePerksContainer")
+          : null);
+      if (gradContainer) {
+        const owned =
+          (combatEngine &&
+            combatEngine.player &&
+            combatEngine.player.ownedPerks) ||
+          [];
+        renderSyllabusMatrix(gradContainer, owned);
+      }
+      dom.graduateModal.classList.remove("hidden");
+    }
+
+    if (dom.btnGraduateHonors) {
+      dom.btnGraduateHonors.addEventListener("click", () => {
+        checkAndSavePbSplits();
+        if (dom.graduateModal) dom.graduateModal.classList.add("hidden");
+        if (activeGraduateDoneCallback) {
+          const cb = activeGraduateDoneCallback;
+          activeGraduateDoneCallback = null;
+          cb("GRADUATE");
+        }
+        if (dom.defeatModal) {
+          if (dom.defeatModalTitle) {
+            dom.defeatModalTitle.textContent = "VALEDICTORIAN GRADUATION";
+            dom.defeatModalTitle.style.color = "var(--accent-gold)";
+          }
+          if (dom.defeatModalSubtitle) {
+            dom.defeatModalSubtitle.textContent =
+              "Conferred Summa Cum Laude across all academic halls.";
+          }
+          if (dom.defeatPerksContainer) {
+            const owned =
+              (combatEngine &&
+                combatEngine.player &&
+                combatEngine.player.ownedPerks) ||
+              [];
+            renderSyllabusMatrix(dom.defeatPerksContainer, owned);
+          }
+          dom.defeatModal.classList.add("visible");
+          if (
+            combatEngine &&
+            !combatEngine.careerStatsRecorded &&
+            typeof combatEngine.getOperationSummary === "function"
+          ) {
+            const summary = combatEngine.getOperationSummary();
+            updateCareerAnalytics(summary);
+          }
+        }
+      });
+    }
+
+    if (dom.btnGraduateStudies) {
+      dom.btnGraduateStudies.addEventListener("click", () => {
+        if (dom.graduateModal) dom.graduateModal.classList.add("hidden");
+        if (activeGraduateDoneCallback) {
+          const cb = activeGraduateDoneCallback;
+          activeGraduateDoneCallback = null;
+          cb("CONTINUE");
+        }
+        updateGhostPacingHud();
+      });
+    }
+
+    let draftConfirmClickHandler = null;
+
+    function handleDraftPrompt(
+      initialDraftChoices,
+      quotaOrCallback,
+      maybeCallback,
+    ) {
+      let quota = 1;
+      let callback = null;
+      if (typeof quotaOrCallback === "function") {
+        quota = 1;
+        callback = quotaOrCallback;
+      } else {
+        quota = typeof quotaOrCallback === "number" ? quotaOrCallback : 1;
+        callback = maybeCallback;
+      }
+
+      if (!initialDraftChoices || initialDraftChoices.length === 0) {
+        if (callback) callback([]);
+        return;
+      }
+      currentDraftCallback = callback;
+
+      const ownedPerks =
+        combatEngine && combatEngine.player && combatEngine.player.ownedPerks
+          ? combatEngine.player.ownedPerks
+          : [];
+      const setCounts =
+        typeof PerkDraftingManager !== "undefined" &&
+        PerkDraftingManager.getSetCounts
+          ? PerkDraftingManager.getSetCounts(ownedPerks)
+          : {};
+
+      const maxShuffles =
+        combatEngine &&
+        typeof combatEngine.hasPerk === "function" &&
+        combatEngine.hasPerk("rare_add_drop_petition")
+          ? 3
+          : 2;
+      let remainingShuffles = maxShuffles;
+
+      let currentDraft = [...initialDraftChoices];
+      const seenDraftPerkIds = new Set();
+      currentDraft.forEach((p) => {
+        if (p && p.id) seenDraftPerkIds.add(p.id);
+      });
+
+      let selectedBasket = [];
+
+      const effectiveQuota = () => Math.min(quota, currentDraft.length);
+
+      if (dom.draftModalTitle) {
+        dom.draftModalTitle.textContent =
+          quota > 1
+            ? "HONOR SELECTION: DRAFT TWO PERKS"
+            : "COURSE SELECTION: DRAFT A PERK";
+      }
+      if (dom.draftModalSubtitle) {
+        dom.draftModalSubtitle.textContent =
+          quota > 1
+            ? "Honor Draft. Choose 2 syllabus upgrades to augment your build."
+            : "Pass with honors. Choose 1 syllabus upgrade to augment your build.";
+      }
+
+      function updateConfirmBtn() {
+        const activeQuota = effectiveQuota();
+        if (dom.draftBasketCount) {
+          dom.draftBasketCount.textContent = selectedBasket.length;
+        }
+        if (dom.draftBasketQuota) {
+          dom.draftBasketQuota.textContent = activeQuota;
+        }
+        if (dom.btnDraftConfirm) {
+          dom.btnDraftConfirm.disabled = selectedBasket.length < activeQuota;
+        }
+      }
+
+      function updateShuffleBtn() {
+        if (dom.draftShuffleCount) {
+          dom.draftShuffleCount.textContent = remainingShuffles;
+        }
+        if (dom.btnDraftShuffle) {
+          dom.btnDraftShuffle.disabled = remainingShuffles <= 0;
+        }
+      }
+
+      function cleanupDraftListeners() {
+        if (dom.btnDraftShuffle && draftShuffleClickHandler) {
+          dom.btnDraftShuffle.removeEventListener(
+            "click",
+            draftShuffleClickHandler,
+          );
+          draftShuffleClickHandler = null;
+        }
+        if (dom.btnDraftConfirm && draftConfirmClickHandler) {
+          dom.btnDraftConfirm.removeEventListener(
+            "click",
+            draftConfirmClickHandler,
+          );
+          draftConfirmClickHandler = null;
+        }
+      }
+
+      function renderDraftCards(choices) {
+        dom.draftChoicesGrid.innerHTML = "";
+        if (choices.length >= 4) {
+          dom.draftChoicesGrid.classList.add("cards-4");
+        } else {
+          dom.draftChoicesGrid.classList.remove("cards-4");
+        }
+
+        choices.forEach((perk) => {
+          const card = document.createElement("div");
+          const isSelected = selectedBasket.includes(perk.id);
+          const playerMajor =
             (combatEngine &&
               combatEngine.player &&
-              combatEngine.player.ownedPerks) ||
-            [];
-          renderSyllabusMatrix(dom.defeatPerksContainer, owned);
-        }
-        dom.defeatModal.classList.add("visible");
-        if (
-          combatEngine &&
-          !combatEngine.careerStatsRecorded &&
-          typeof combatEngine.getOperationSummary === "function"
-        ) {
-          const summary = combatEngine.getOperationSummary();
-          updateCareerAnalytics(summary);
-        }
-      }
-    });
-  }
+              combatEngine.player.major) ||
+            config.major;
+          const isSameMajor = perk.major && perk.major === playerMajor;
+          card.className = `perk-draft-card tier-${perk.tier}${isSelected ? " selected" : ""}${isSameMajor ? " same-major-recommended" : ""}`;
+          card.dataset.perkId = perk.id;
 
-  if (dom.btnGraduateStudies) {
-    dom.btnGraduateStudies.addEventListener("click", () => {
-      if (dom.graduateModal) dom.graduateModal.classList.add("hidden");
-      if (activeGraduateDoneCallback) {
-        const cb = activeGraduateDoneCallback;
-        activeGraduateDoneCallback = null;
-        cb("CONTINUE");
-      }
-    });
-  }
+          const emblemSvg = assetResolver.render(
+            "perks",
+            perk.assetKey || "common_atk",
+            56,
+          );
+          const count =
+            perk.set && setCounts[perk.set] ? setCounts[perk.set] : 0;
+          const setDef =
+            perk.set && typeof PERK_SETS !== "undefined"
+              ? PERK_SETS[perk.set]
+              : null;
+          const milestoneBadge = setDef
+            ? `<span class="perk-milestone-badge">${setDef.twoPiece ? "[2pc • 3pc]" : "[3pc Only]"}</span>`
+            : "";
+          const setPiecesCount =
+            (setDef && Array.isArray(setDef.pieces) && setDef.pieces.length) ||
+            3;
+          const setTag = perk.set
+            ? `<div class="perk-card-set">${setDef ? setDef.name : perk.set} (${count}/${setPiecesCount})${milestoneBadge}</div>`
+            : "";
+          const capTag = perk.capNote
+            ? `<div style="font-size:10px; font-weight:800; color:#f87171; margin-top:2px;">${escapeHtml(perk.capNote)}</div>`
+            : "";
 
-  let draftConfirmClickHandler = null;
-
-  function handleDraftPrompt(
-    initialDraftChoices,
-    quotaOrCallback,
-    maybeCallback,
-  ) {
-    let quota = 1;
-    let callback = null;
-    if (typeof quotaOrCallback === "function") {
-      quota = 1;
-      callback = quotaOrCallback;
-    } else {
-      quota = typeof quotaOrCallback === "number" ? quotaOrCallback : 1;
-      callback = maybeCallback;
-    }
-
-    if (!initialDraftChoices || initialDraftChoices.length === 0) {
-      if (callback) callback([]);
-      return;
-    }
-    currentDraftCallback = callback;
-
-    const ownedPerks =
-      combatEngine && combatEngine.player && combatEngine.player.ownedPerks
-        ? combatEngine.player.ownedPerks
-        : [];
-    const setCounts =
-      typeof PerkDraftingManager !== "undefined" &&
-      PerkDraftingManager.getSetCounts
-        ? PerkDraftingManager.getSetCounts(ownedPerks)
-        : {};
-
-    const maxShuffles =
-      combatEngine &&
-      typeof combatEngine.hasPerk === "function" &&
-      combatEngine.hasPerk("rare_add_drop_petition")
-        ? 3
-        : 2;
-    let remainingShuffles = maxShuffles;
-
-    let currentDraft = [...initialDraftChoices];
-    const seenDraftPerkIds = new Set();
-    currentDraft.forEach((p) => {
-      if (p && p.id) seenDraftPerkIds.add(p.id);
-    });
-
-    let selectedBasket = [];
-
-    const effectiveQuota = () => Math.min(quota, currentDraft.length);
-
-    if (dom.draftModalTitle) {
-      dom.draftModalTitle.textContent =
-        quota > 1
-          ? "HONOR SELECTION: DRAFT TWO PERKS"
-          : "COURSE SELECTION: DRAFT A PERK";
-    }
-    if (dom.draftModalSubtitle) {
-      dom.draftModalSubtitle.textContent =
-        quota > 1
-          ? "Honor Draft. Choose 2 syllabus upgrades to augment your build."
-          : "Pass with honors. Choose 1 syllabus upgrade to augment your build.";
-    }
-
-    function updateConfirmBtn() {
-      const activeQuota = effectiveQuota();
-      if (dom.draftBasketCount) {
-        dom.draftBasketCount.textContent = selectedBasket.length;
-      }
-      if (dom.draftBasketQuota) {
-        dom.draftBasketQuota.textContent = activeQuota;
-      }
-      if (dom.btnDraftConfirm) {
-        dom.btnDraftConfirm.disabled = selectedBasket.length < activeQuota;
-      }
-    }
-
-    function updateShuffleBtn() {
-      if (dom.draftShuffleCount) {
-        dom.draftShuffleCount.textContent = remainingShuffles;
-      }
-      if (dom.btnDraftShuffle) {
-        dom.btnDraftShuffle.disabled = remainingShuffles <= 0;
-      }
-    }
-
-    function cleanupDraftListeners() {
-      if (dom.btnDraftShuffle && draftShuffleClickHandler) {
-        dom.btnDraftShuffle.removeEventListener(
-          "click",
-          draftShuffleClickHandler,
-        );
-        draftShuffleClickHandler = null;
-      }
-      if (dom.btnDraftConfirm && draftConfirmClickHandler) {
-        dom.btnDraftConfirm.removeEventListener(
-          "click",
-          draftConfirmClickHandler,
-        );
-        draftConfirmClickHandler = null;
-      }
-    }
-
-    function renderDraftCards(choices) {
-      dom.draftChoicesGrid.innerHTML = "";
-      if (choices.length >= 4) {
-        dom.draftChoicesGrid.classList.add("cards-4");
-      } else {
-        dom.draftChoicesGrid.classList.remove("cards-4");
-      }
-
-      choices.forEach((perk) => {
-        const card = document.createElement("div");
-        const isSelected = selectedBasket.includes(perk.id);
-        const playerMajor =
-          (combatEngine && combatEngine.player && combatEngine.player.major) ||
-          config.major;
-        const isSameMajor = perk.major && perk.major === playerMajor;
-        card.className = `perk-draft-card tier-${perk.tier}${isSelected ? " selected" : ""}${isSameMajor ? " same-major-recommended" : ""}`;
-        card.dataset.perkId = perk.id;
-
-        const emblemSvg = assetResolver.render(
-          "perks",
-          perk.assetKey || "common_atk",
-          56,
-        );
-        const count = perk.set && setCounts[perk.set] ? setCounts[perk.set] : 0;
-        const setDef =
-          perk.set && typeof PERK_SETS !== "undefined"
-            ? PERK_SETS[perk.set]
-            : null;
-        const milestoneBadge = setDef
-          ? `<span class="perk-milestone-badge">${setDef.twoPiece ? "[2pc • 3pc]" : "[3pc Only]"}</span>`
-          : "";
-        const setPiecesCount =
-          (setDef && Array.isArray(setDef.pieces) && setDef.pieces.length) || 3;
-        const setTag = perk.set
-          ? `<div class="perk-card-set">${setDef ? setDef.name : perk.set} (${count}/${setPiecesCount})${milestoneBadge}</div>`
-          : "";
-        const capTag = perk.capNote
-          ? `<div style="font-size:10px; font-weight:800; color:#f87171; margin-top:2px;">${escapeHtml(perk.capNote)}</div>`
-          : "";
-
-        card.innerHTML = `
+          card.innerHTML = `
           <div>${emblemSvg}</div>
           <div class="perk-card-title">${perk.name}</div>
           ${setTag}
@@ -5149,1081 +5286,1220 @@ if (typeof document !== "undefined") {
           <div class="perk-card-desc">${perk.desc}</div>
         `;
 
-        card.addEventListener("click", () => {
-          const activeQuota = effectiveQuota();
-          const idx = selectedBasket.indexOf(perk.id);
-          if (idx !== -1) {
-            selectedBasket.splice(idx, 1);
-            card.classList.remove("selected");
-            if (sfx && typeof sfx.playDraftSelect === "function") {
-              sfx.playDraftSelect();
-            }
-          } else {
-            if (selectedBasket.length < activeQuota) {
-              selectedBasket.push(perk.id);
-              card.classList.add("selected");
+          card.addEventListener("click", () => {
+            const activeQuota = effectiveQuota();
+            const idx = selectedBasket.indexOf(perk.id);
+            if (idx !== -1) {
+              selectedBasket.splice(idx, 1);
+              card.classList.remove("selected");
               if (sfx && typeof sfx.playDraftSelect === "function") {
                 sfx.playDraftSelect();
               }
-            } else if (activeQuota === 1) {
-              selectedBasket = [perk.id];
-              const prev = dom.draftChoicesGrid.querySelectorAll(
-                ".perk-draft-card.selected",
-              );
-              prev.forEach((el) => el.classList.remove("selected"));
-              card.classList.add("selected");
-              if (sfx && typeof sfx.playDraftSelect === "function") {
-                sfx.playDraftSelect();
+            } else {
+              if (selectedBasket.length < activeQuota) {
+                selectedBasket.push(perk.id);
+                card.classList.add("selected");
+                if (sfx && typeof sfx.playDraftSelect === "function") {
+                  sfx.playDraftSelect();
+                }
+              } else if (activeQuota === 1) {
+                selectedBasket = [perk.id];
+                const prev = dom.draftChoicesGrid.querySelectorAll(
+                  ".perk-draft-card.selected",
+                );
+                prev.forEach((el) => el.classList.remove("selected"));
+                card.classList.add("selected");
+                if (sfx && typeof sfx.playDraftSelect === "function") {
+                  sfx.playDraftSelect();
+                }
               }
             }
-          }
-          updateConfirmBtn();
-        });
-
-        dom.draftChoicesGrid.appendChild(card);
-      });
-
-      updateConfirmBtn();
-      updateShuffleBtn();
-    }
-
-    cleanupDraftListeners();
-
-    if (dom.btnDraftConfirm) {
-      draftConfirmClickHandler = () => {
-        const activeQuota = effectiveQuota();
-        if (selectedBasket.length < activeQuota) return;
-        if (sfx && typeof sfx.playDraftSelect === "function") {
-          sfx.playDraftSelect();
-        }
-        cleanupDraftListeners();
-        closeModal(dom.draftModal);
-        if (currentDraftCallback) {
-          const chosen = [...selectedBasket];
-          currentDraftCallback = null;
-          callback(chosen);
-        }
-      };
-      dom.btnDraftConfirm.addEventListener("click", draftConfirmClickHandler);
-    }
-
-    if (dom.btnDraftShuffle) {
-      draftShuffleClickHandler = () => {
-        if (remainingShuffles <= 0) return;
-        remainingShuffles -= 1;
-        selectedBasket = [];
-        updateConfirmBtn();
-        if (sfx && typeof sfx.playReroll === "function") {
-          sfx.playReroll();
-        } else if (sfx && typeof sfx.playDraftSelect === "function") {
-          sfx.playDraftSelect();
-        }
-        if (
-          typeof PerkDraftingManager !== "undefined" &&
-          typeof PerkDraftingManager.rerollDraftPool === "function"
-        ) {
-          currentDraft = PerkDraftingManager.rerollDraftPool(
-            currentDraft,
-            ownedPerks,
-            Array.from(seenDraftPerkIds),
-            combatEngine ? combatEngine.isEndlessMode : false,
-            combatEngine ? combatEngine.player.major : null,
-          );
-          currentDraft.forEach((p) => {
-            if (p && p.id) seenDraftPerkIds.add(p.id);
+            updateConfirmBtn();
           });
-        }
-        renderDraftCards(currentDraft);
-      };
-      dom.btnDraftShuffle.addEventListener("click", draftShuffleClickHandler);
+
+          dom.draftChoicesGrid.appendChild(card);
+        });
+
+        updateConfirmBtn();
+        updateShuffleBtn();
+      }
+
+      cleanupDraftListeners();
+
+      if (dom.btnDraftConfirm) {
+        draftConfirmClickHandler = () => {
+          const activeQuota = effectiveQuota();
+          if (selectedBasket.length < activeQuota) return;
+          if (sfx && typeof sfx.playDraftSelect === "function") {
+            sfx.playDraftSelect();
+          }
+          cleanupDraftListeners();
+          closeModal(dom.draftModal);
+          if (currentDraftCallback) {
+            const chosen = [...selectedBasket];
+            currentDraftCallback = null;
+            callback(chosen);
+          }
+        };
+        dom.btnDraftConfirm.addEventListener("click", draftConfirmClickHandler);
+      }
+
+      if (dom.btnDraftShuffle) {
+        draftShuffleClickHandler = () => {
+          if (remainingShuffles <= 0) return;
+          remainingShuffles -= 1;
+          selectedBasket = [];
+          updateConfirmBtn();
+          if (sfx && typeof sfx.playReroll === "function") {
+            sfx.playReroll();
+          } else if (sfx && typeof sfx.playDraftSelect === "function") {
+            sfx.playDraftSelect();
+          }
+          if (
+            typeof PerkDraftingManager !== "undefined" &&
+            typeof PerkDraftingManager.rerollDraftPool === "function"
+          ) {
+            currentDraft = PerkDraftingManager.rerollDraftPool(
+              currentDraft,
+              ownedPerks,
+              Array.from(seenDraftPerkIds),
+              combatEngine ? combatEngine.isEndlessMode : false,
+              combatEngine ? combatEngine.player.major : null,
+            );
+            currentDraft.forEach((p) => {
+              if (p && p.id) seenDraftPerkIds.add(p.id);
+            });
+          }
+          renderDraftCards(currentDraft);
+        };
+        dom.btnDraftShuffle.addEventListener("click", draftShuffleClickHandler);
+      }
+
+      selectedBasket = [];
+      updateConfirmBtn();
+      renderDraftCards(currentDraft);
+      openModal(dom.draftModal);
     }
 
-    selectedBasket = [];
-    updateConfirmBtn();
-    renderDraftCards(currentDraft);
-    openModal(dom.draftModal);
-  }
+    function cleanPerkName(rawName) {
+      if (!rawName) return "";
+      return rawName
+        .replace(/^Graduate Thesis:\s*/i, "")
+        .replace(/\s*\((Legendary|Epic|Rare|Common|Thesis)\)/gi, "")
+        .trim();
+    }
 
-  function cleanPerkName(rawName) {
-    if (!rawName) return "";
-    return rawName
-      .replace(/^Graduate Thesis:\s*/i, "")
-      .replace(/\s*\((Legendary|Epic|Rare|Common|Thesis)\)/gi, "")
-      .trim();
-  }
+    function renderSyllabusMatrix(containerEl, ownedPerks) {
+      if (!containerEl) return;
+      containerEl.innerHTML = "";
 
-  function renderSyllabusMatrix(containerEl, ownedPerks) {
-    if (!containerEl) return;
-    containerEl.innerHTML = "";
+      const owned = Array.isArray(ownedPerks) ? ownedPerks : [];
+      const catalog =
+        typeof PERKS_CATALOG !== "undefined"
+          ? PERKS_CATALOG
+          : typeof window !== "undefined" && window.PERKS_CATALOG
+            ? window.PERKS_CATALOG
+            : {};
+      const perkSetsDef =
+        typeof PERK_SETS !== "undefined"
+          ? PERK_SETS
+          : typeof window !== "undefined" && window.PERK_SETS
+            ? window.PERK_SETS
+            : {};
 
-    const owned = Array.isArray(ownedPerks) ? ownedPerks : [];
-    const catalog =
-      typeof PERKS_CATALOG !== "undefined"
-        ? PERKS_CATALOG
-        : typeof window !== "undefined" && window.PERKS_CATALOG
-          ? window.PERKS_CATALOG
-          : {};
-    const perkSetsDef =
-      typeof PERK_SETS !== "undefined"
-        ? PERK_SETS
-        : typeof window !== "undefined" && window.PERK_SETS
-          ? window.PERK_SETS
-          : {};
+      const RARITY_COLORS = {
+        THESIS: "#f43f5e",
+        LEGENDARY: "#facc15",
+        EPIC: "#c084fc",
+        RARE: "#38bdf8",
+        COMMON: "#94a3b8",
+      };
+      const MYSTERY_COLOR = "#1e293b";
+      const FALLBACK_COLOR = "#94a3b8";
 
-    const RARITY_COLORS = {
-      THESIS: "#f43f5e",
-      LEGENDARY: "#facc15",
-      EPIC: "#c084fc",
-      RARE: "#38bdf8",
-      COMMON: "#94a3b8",
-    };
-    const MYSTERY_COLOR = "#1e293b";
-    const FALLBACK_COLOR = "#94a3b8";
+      const TIER_WEIGHTS = {
+        THESIS: 5,
+        LEGENDARY: 4,
+        EPIC: 3,
+        RARE: 2,
+        COMMON: 1,
+      };
 
-    const TIER_WEIGHTS = {
-      THESIS: 5,
-      LEGENDARY: 4,
-      EPIC: 3,
-      RARE: 2,
-      COMMON: 1,
-    };
+      const ownedMap = new Map();
+      const ownedIds = new Set();
 
-    const ownedMap = new Map();
-    const ownedIds = new Set();
-
-    owned.forEach((item) => {
-      if (item && typeof item === "object" && item.id) {
-        const cat = catalog[item.id] || {};
-        const isThesis =
-          Boolean(item.isThesis || cat.isThesis) ||
-          String(item.tier || cat.tier || "").toUpperCase() === "THESIS" ||
-          String(item.id).startsWith("thesis_");
-        const perkObj = {
-          id: item.id,
-          name: item.name || cat.name || item.id,
-          tier: isThesis
-            ? "THESIS"
-            : String(item.tier || cat.tier || "COMMON").toUpperCase(),
-          set: isThesis ? null : item.set || cat.set || null,
-          isThesis: isThesis,
-        };
-        ownedMap.set(item.id, perkObj);
-        ownedIds.add(item.id);
-      } else if (item) {
-        const id = String(item);
-        const cat = catalog[id] || {};
-        const isThesis =
-          Boolean(cat.isThesis) ||
-          String(cat.tier || "").toUpperCase() === "THESIS" ||
-          id.startsWith("thesis_");
-        const perkObj = {
-          id: id,
-          name: cat.name || id,
-          tier: isThesis
-            ? "THESIS"
-            : String(cat.tier || "COMMON").toUpperCase(),
-          set: isThesis ? null : cat.set || null,
-          isThesis: isThesis,
-        };
-        ownedMap.set(id, perkObj);
-        ownedIds.add(id);
-      }
-    });
-
-    const CANONICAL_THESIS_IDS = [
-      "thesis_mental_shortcut",
-      "thesis_singularity_bleed",
-      "thesis_chain_reaction",
-      "thesis_quantum_supremacy",
-      "thesis_peer_review",
-      "thesis_asymptotic_mastery",
-    ];
-
-    const hasAnyThesis = CANONICAL_THESIS_IDS.some((tId) => ownedIds.has(tId));
-    const thesisGridEl = document.createElement("div");
-    thesisGridEl.className = hasAnyThesis
-      ? "syllabus-thesis-grid syllabus-thesis-spotlight"
-      : "syllabus-thesis-grid syllabus-thesis-spotlight unattained";
-
-    CANONICAL_THESIS_IDS.forEach((thesisId) => {
-      const cat = catalog[thesisId] || {};
-      if (ownedIds.has(thesisId)) {
-        const p = ownedMap.get(thesisId) || cat;
-        const cleanName = cleanPerkName(p.name || cat.name || thesisId);
-        const badge = document.createElement("span");
-        badge.className = "badge badge-thesis";
-        badge.textContent = cleanName;
-        badge.title = p.name || cat.name || cleanName;
-        thesisGridEl.appendChild(badge);
-      } else {
-        const placeholder = document.createElement("div");
-        placeholder.className = "badge badge-mystery";
-        placeholder.textContent = "[ ??? ]";
-        placeholder.title = "Unacquired Thesis";
-        thesisGridEl.appendChild(placeholder);
-      }
-    });
-
-    Array.from(ownedMap.values()).forEach((p) => {
-      if (p.tier === "THESIS" && !CANONICAL_THESIS_IDS.includes(p.id)) {
-        const cleanName = cleanPerkName(p.name);
-        const badge = document.createElement("span");
-        badge.className = "badge badge-thesis";
-        badge.textContent = cleanName;
-        badge.title = p.name;
-        thesisGridEl.appendChild(badge);
-      }
-    });
-
-    containerEl.appendChild(thesisGridEl);
-
-    const activeSetKeys = new Set();
-    Array.from(ownedMap.values()).forEach((p) => {
-      if (p.set && p.tier !== "THESIS") {
-        activeSetKeys.add(p.set);
-      }
-    });
-
-    const activeSetArray = Array.from(activeSetKeys);
-    if (activeSetArray.length > 0) {
-      const setsGridEl = document.createElement("div");
-      setsGridEl.className = "syllabus-sets-grid syllabus-synergies-container";
-
-      activeSetArray.sort((setA, setB) => {
-        let countA = 0;
-        let countB = 0;
-        Object.keys(catalog).forEach((id) => {
-          if (catalog[id].set === setA && ownedIds.has(id)) countA++;
-          if (catalog[id].set === setB && ownedIds.has(id)) countB++;
-        });
-        if (countB !== countA) return countB - countA;
-        return setA.localeCompare(setB);
+      owned.forEach((item) => {
+        if (item && typeof item === "object" && item.id) {
+          const cat = catalog[item.id] || {};
+          const isThesis =
+            Boolean(item.isThesis || cat.isThesis) ||
+            String(item.tier || cat.tier || "").toUpperCase() === "THESIS" ||
+            String(item.id).startsWith("thesis_");
+          const perkObj = {
+            id: item.id,
+            name: item.name || cat.name || item.id,
+            tier: isThesis
+              ? "THESIS"
+              : String(item.tier || cat.tier || "COMMON").toUpperCase(),
+            set: isThesis ? null : item.set || cat.set || null,
+            isThesis: isThesis,
+          };
+          ownedMap.set(item.id, perkObj);
+          ownedIds.add(item.id);
+        } else if (item) {
+          const id = String(item);
+          const cat = catalog[id] || {};
+          const isThesis =
+            Boolean(cat.isThesis) ||
+            String(cat.tier || "").toUpperCase() === "THESIS" ||
+            id.startsWith("thesis_");
+          const perkObj = {
+            id: id,
+            name: cat.name || id,
+            tier: isThesis
+              ? "THESIS"
+              : String(cat.tier || "COMMON").toUpperCase(),
+            set: isThesis ? null : cat.set || null,
+            isThesis: isThesis,
+          };
+          ownedMap.set(id, perkObj);
+          ownedIds.add(id);
+        }
       });
 
-      activeSetArray.forEach((setKey) => {
-        const clusterEl = document.createElement("div");
-        clusterEl.className = "syllabus-set-cluster";
+      const CANONICAL_THESIS_IDS = [
+        "thesis_mental_shortcut",
+        "thesis_singularity_bleed",
+        "thesis_chain_reaction",
+        "thesis_quantum_supremacy",
+        "thesis_peer_review",
+        "thesis_asymptotic_mastery",
+      ];
 
-        const setDef = perkSetsDef[setKey];
-        const setName = (
-          setDef && setDef.name ? setDef.name : setKey
-        ).toUpperCase();
+      const hasAnyThesis = CANONICAL_THESIS_IDS.some((tId) =>
+        ownedIds.has(tId),
+      );
+      const thesisGridEl = document.createElement("div");
+      thesisGridEl.className = hasAnyThesis
+        ? "syllabus-thesis-grid syllabus-thesis-spotlight"
+        : "syllabus-thesis-grid syllabus-thesis-spotlight unattained";
 
-        const canonicalPerks = Object.keys(catalog)
-          .filter(
-            (id) => catalog[id].set === setKey && catalog[id].tier !== "THESIS",
-          )
-          .map((id) => ({
-            id: id,
-            name: catalog[id].name || id,
-            tier: String(catalog[id].tier || "COMMON").toUpperCase(),
-            set: setKey,
-          }));
+      CANONICAL_THESIS_IDS.forEach((thesisId) => {
+        const cat = catalog[thesisId] || {};
+        if (ownedIds.has(thesisId)) {
+          const p = ownedMap.get(thesisId) || cat;
+          const cleanName = cleanPerkName(p.name || cat.name || thesisId);
+          const badge = document.createElement("span");
+          badge.className = "badge badge-thesis";
+          badge.textContent = cleanName;
+          badge.title = p.name || cat.name || cleanName;
+          thesisGridEl.appendChild(badge);
+        } else {
+          const placeholder = document.createElement("div");
+          placeholder.className = "badge badge-mystery";
+          placeholder.textContent = "[ ??? ]";
+          placeholder.title = "Unacquired Thesis";
+          thesisGridEl.appendChild(placeholder);
+        }
+      });
 
-        Array.from(ownedMap.values()).forEach((op) => {
-          if (
-            op.set === setKey &&
-            op.tier !== "THESIS" &&
-            !canonicalPerks.some((cp) => cp.id === op.id)
-          ) {
-            canonicalPerks.push(op);
-          }
+      Array.from(ownedMap.values()).forEach((p) => {
+        if (p.tier === "THESIS" && !CANONICAL_THESIS_IDS.includes(p.id)) {
+          const cleanName = cleanPerkName(p.name);
+          const badge = document.createElement("span");
+          badge.className = "badge badge-thesis";
+          badge.textContent = cleanName;
+          badge.title = p.name;
+          thesisGridEl.appendChild(badge);
+        }
+      });
+
+      containerEl.appendChild(thesisGridEl);
+
+      const activeSetKeys = new Set();
+      Array.from(ownedMap.values()).forEach((p) => {
+        if (p.set && p.tier !== "THESIS") {
+          activeSetKeys.add(p.set);
+        }
+      });
+
+      const activeSetArray = Array.from(activeSetKeys);
+      if (activeSetArray.length > 0) {
+        const setsGridEl = document.createElement("div");
+        setsGridEl.className =
+          "syllabus-sets-grid syllabus-synergies-container";
+
+        activeSetArray.sort((setA, setB) => {
+          let countA = 0;
+          let countB = 0;
+          Object.keys(catalog).forEach((id) => {
+            if (catalog[id].set === setA && ownedIds.has(id)) countA++;
+            if (catalog[id].set === setB && ownedIds.has(id)) countB++;
+          });
+          if (countB !== countA) return countB - countA;
+          return setA.localeCompare(setB);
         });
 
-        canonicalPerks.sort((a, b) => {
+        activeSetArray.forEach((setKey) => {
+          const clusterEl = document.createElement("div");
+          clusterEl.className = "syllabus-set-cluster";
+
+          const setDef = perkSetsDef[setKey];
+          const setName = (
+            setDef && setDef.name ? setDef.name : setKey
+          ).toUpperCase();
+
+          const canonicalPerks = Object.keys(catalog)
+            .filter(
+              (id) =>
+                catalog[id].set === setKey && catalog[id].tier !== "THESIS",
+            )
+            .map((id) => ({
+              id: id,
+              name: catalog[id].name || id,
+              tier: String(catalog[id].tier || "COMMON").toUpperCase(),
+              set: setKey,
+            }));
+
+          Array.from(ownedMap.values()).forEach((op) => {
+            if (
+              op.set === setKey &&
+              op.tier !== "THESIS" &&
+              !canonicalPerks.some((cp) => cp.id === op.id)
+            ) {
+              canonicalPerks.push(op);
+            }
+          });
+
+          canonicalPerks.sort((a, b) => {
+            const wA = TIER_WEIGHTS[a.tier] || 1;
+            const wB = TIER_WEIGHTS[b.tier] || 1;
+            return wB - wA;
+          });
+
+          while (canonicalPerks.length < 3) {
+            canonicalPerks.push({
+              id: `placeholder_${setKey}_${canonicalPerks.length}`,
+              name: "[ ??? ]",
+              tier: "COMMON",
+              set: setKey,
+              isPlaceholder: true,
+            });
+          }
+          if (canonicalPerks.length > 3) {
+            canonicalPerks.splice(3);
+          }
+
+          const ownedInSetCount = canonicalPerks.filter(
+            (cp) => !cp.isPlaceholder && ownedIds.has(cp.id),
+          ).length;
+
+          const titleEl = document.createElement("div");
+          titleEl.className = "set-cluster-title";
+          titleEl.textContent = `${setName} (${ownedInSetCount}/3)`;
+          clusterEl.appendChild(titleEl);
+
+          const cardsEl = document.createElement("div");
+          cardsEl.className = "set-cluster-cards";
+
+          canonicalPerks.forEach((perk, idx) => {
+            const isSlotOwned = !perk.isPlaceholder && ownedIds.has(perk.id);
+
+            if (idx > 0) {
+              const prevPerk = canonicalPerks[idx - 1];
+              const prevOwned =
+                !prevPerk.isPlaceholder && ownedIds.has(prevPerk.id);
+              const colorA = prevOwned
+                ? RARITY_COLORS[prevPerk.tier] || FALLBACK_COLOR
+                : MYSTERY_COLOR;
+              const colorB = isSlotOwned
+                ? RARITY_COLORS[perk.tier] || FALLBACK_COLOR
+                : MYSTERY_COLOR;
+
+              const linkEl = document.createElement("div");
+              linkEl.className = "set-chain-link";
+              linkEl.style.background = `linear-gradient(to right, ${colorA} 50%, ${colorB} 50%)`;
+              cardsEl.appendChild(linkEl);
+            }
+
+            if (isSlotOwned) {
+              const cleanName = cleanPerkName(perk.name);
+              const chip = document.createElement("span");
+              chip.className = `badge badge-${perk.tier.toLowerCase()}`;
+              chip.textContent = cleanName;
+              chip.title = perk.name;
+              cardsEl.appendChild(chip);
+            } else {
+              const mysteryEl = document.createElement("div");
+              mysteryEl.className = "badge badge-mystery";
+              mysteryEl.textContent = "[ ??? ]";
+              mysteryEl.title = "Unacquired Set Perk";
+              cardsEl.appendChild(mysteryEl);
+            }
+          });
+
+          clusterEl.appendChild(cardsEl);
+          setsGridEl.appendChild(clusterEl);
+        });
+
+        containerEl.appendChild(setsGridEl);
+      }
+
+      const standalonePerks = Array.from(ownedMap.values())
+        .filter((p) => p.tier !== "THESIS" && !p.set)
+        .sort((a, b) => {
           const wA = TIER_WEIGHTS[a.tier] || 1;
           const wB = TIER_WEIGHTS[b.tier] || 1;
           return wB - wA;
         });
 
-        while (canonicalPerks.length < 3) {
-          canonicalPerks.push({
-            id: `placeholder_${setKey}_${canonicalPerks.length}`,
-            name: "[ ??? ]",
-            tier: "COMMON",
-            set: setKey,
-            isPlaceholder: true,
-          });
-        }
-        if (canonicalPerks.length > 3) {
-          canonicalPerks.splice(3);
-        }
-
-        const ownedInSetCount = canonicalPerks.filter(
-          (cp) => !cp.isPlaceholder && ownedIds.has(cp.id),
-        ).length;
-
-        const titleEl = document.createElement("div");
-        titleEl.className = "set-cluster-title";
-        titleEl.textContent = `${setName} (${ownedInSetCount}/3)`;
-        clusterEl.appendChild(titleEl);
-
-        const cardsEl = document.createElement("div");
-        cardsEl.className = "set-cluster-cards";
-
-        canonicalPerks.forEach((perk, idx) => {
-          const isSlotOwned = !perk.isPlaceholder && ownedIds.has(perk.id);
-
-          if (idx > 0) {
-            const prevPerk = canonicalPerks[idx - 1];
-            const prevOwned =
-              !prevPerk.isPlaceholder && ownedIds.has(prevPerk.id);
-            const colorA = prevOwned
-              ? RARITY_COLORS[prevPerk.tier] || FALLBACK_COLOR
-              : MYSTERY_COLOR;
-            const colorB = isSlotOwned
-              ? RARITY_COLORS[perk.tier] || FALLBACK_COLOR
-              : MYSTERY_COLOR;
-
-            const linkEl = document.createElement("div");
-            linkEl.className = "set-chain-link";
-            linkEl.style.background = `linear-gradient(to right, ${colorA} 50%, ${colorB} 50%)`;
-            cardsEl.appendChild(linkEl);
-          }
-
-          if (isSlotOwned) {
-            const cleanName = cleanPerkName(perk.name);
-            const chip = document.createElement("span");
-            chip.className = `badge badge-${perk.tier.toLowerCase()}`;
-            chip.textContent = cleanName;
-            chip.title = perk.name;
-            cardsEl.appendChild(chip);
-          } else {
-            const mysteryEl = document.createElement("div");
-            mysteryEl.className = "badge badge-mystery";
-            mysteryEl.textContent = "[ ??? ]";
-            mysteryEl.title = "Unacquired Set Perk";
-            cardsEl.appendChild(mysteryEl);
-          }
+      if (standalonePerks.length > 0) {
+        const standaloneContainer = document.createElement("div");
+        standaloneContainer.className = "syllabus-standalone-container";
+        standalonePerks.forEach((p) => {
+          const cleanName = cleanPerkName(p.name);
+          const chip = document.createElement("span");
+          chip.className = `badge badge-${p.tier.toLowerCase()}`;
+          chip.textContent = cleanName;
+          chip.title = p.name;
+          standaloneContainer.appendChild(chip);
         });
-
-        clusterEl.appendChild(cardsEl);
-        setsGridEl.appendChild(clusterEl);
-      });
-
-      containerEl.appendChild(setsGridEl);
-    }
-
-    const standalonePerks = Array.from(ownedMap.values())
-      .filter((p) => p.tier !== "THESIS" && !p.set)
-      .sort((a, b) => {
-        const wA = TIER_WEIGHTS[a.tier] || 1;
-        const wB = TIER_WEIGHTS[b.tier] || 1;
-        return wB - wA;
-      });
-
-    if (standalonePerks.length > 0) {
-      const standaloneContainer = document.createElement("div");
-      standaloneContainer.className = "syllabus-standalone-container";
-      standalonePerks.forEach((p) => {
-        const cleanName = cleanPerkName(p.name);
-        const chip = document.createElement("span");
-        chip.className = `badge badge-${p.tier.toLowerCase()}`;
-        chip.textContent = cleanName;
-        chip.title = p.name;
-        standaloneContainer.appendChild(chip);
-      });
-      containerEl.appendChild(standaloneContainer);
-    }
-  }
-
-  if (typeof window !== "undefined") {
-    window.cleanPerkName = cleanPerkName;
-    window.renderSyllabusMatrix = renderSyllabusMatrix;
-  }
-
-  function showRunEndSummary(stats, outcome) {
-    const roundVal =
-      stats.round ||
-      stats.floor ||
-      (combatEngine ? combatEngine.round || combatEngine.floor : 1);
-    const maxCombo =
-      stats.maxCombo !== undefined
-        ? stats.maxCombo
-        : combatEngine
-          ? combatEngine.player.maxCombo
-          : 0;
-    const fastSolves =
-      stats.fastSolves !== undefined
-        ? stats.fastSolves
-        : combatEngine
-          ? combatEngine.player.fastSolvesCount
-          : 0;
-    const totalSolves =
-      stats.totalSolves !== undefined
-        ? stats.totalSolves
-        : combatEngine
-          ? combatEngine.player.totalSolvesCount
-          : 0;
-
-    const defTarget = dom.defeatRoundReached || dom.defeatFloorReached;
-    if (defTarget) defTarget.textContent = roundVal;
-    if (dom.defeatMaxCombo) dom.defeatMaxCombo.textContent = maxCombo;
-    if (dom.defeatFastSolves) dom.defeatFastSolves.textContent = fastSolves;
-
-    const fastRate =
-      totalSolves > 0 ? Math.round((fastSolves / totalSolves) * 100) : 0;
-    if (dom.defeatAccuracyRate) {
-      dom.defeatAccuracyRate.textContent = `${fastRate}%`;
-    }
-    if (dom.defeatTotalSolvesCount) {
-      dom.defeatTotalSolvesCount.textContent = `${totalSolves} problems solved`;
-    }
-
-    if (outcome === "GRADUATE") {
-      if (dom.defeatModalTitle) {
-        dom.defeatModalTitle.textContent = "HONORARY RETIREMENT";
-        dom.defeatModalTitle.style.color = "var(--accent-gold)";
-      }
-      if (dom.defeatModalSubtitle) {
-        dom.defeatModalSubtitle.textContent =
-          "You have concluded your advanced graduate studies with emeritus distinction.";
-      }
-    } else if (outcome === "FORFEIT") {
-      if (dom.defeatModalTitle) {
-        dom.defeatModalTitle.textContent = "EXAM WITHDRAWAL";
-        dom.defeatModalTitle.style.color = "var(--accent-gold)";
-      }
-      if (dom.defeatModalSubtitle) {
-        dom.defeatModalSubtitle.textContent =
-          "You have formally withdrawn from this examination session. Your performance has been logged to your academic transcript.";
-      }
-    } else {
-      if (dom.defeatModalTitle) {
-        dom.defeatModalTitle.textContent = "ACADEMIC PROBATION";
-        dom.defeatModalTitle.style.color = "var(--accent-rose)";
-      }
-      if (dom.defeatModalSubtitle) {
-        dom.defeatModalSubtitle.textContent =
-          "You ran out of stamina before clearing the finals. Review syllabus and attempt examination again.";
+        containerEl.appendChild(standaloneContainer);
       }
     }
 
-    if (dom.combatStatsOverview) {
-      if (dom.overviewPlayerName) {
-        dom.overviewPlayerName.textContent =
-          (window.BATTLE_CONFIG && window.BATTLE_CONFIG.player_name) ||
-          (combatEngine && combatEngine.player && combatEngine.player.name) ||
-          (dom.playerName ? dom.playerName.textContent : "Student");
-      }
-      if (dom.overviewEnemyName) {
-        dom.overviewEnemyName.textContent =
-          (combatEngine && combatEngine.enemy && combatEngine.enemy.name) ||
-          (dom.enemyName ? dom.enemyName.textContent : "Opponent");
-      }
-      if (dom.overviewEnemyBadge) {
-        dom.overviewEnemyBadge.textContent =
-          (combatEngine && combatEngine.enemy && combatEngine.enemy.tier) ||
-          "OPPONENT";
-      }
-      renderCombatStatsOverview(
-        combatEngine ? combatEngine.player : null,
-        combatEngine ? combatEngine.enemy : null,
-        dom.overviewPlayerGrid,
-        dom.overviewEnemyGrid,
-      );
+    if (typeof window !== "undefined") {
+      window.cleanPerkName = cleanPerkName;
+      window.renderSyllabusMatrix = renderSyllabusMatrix;
     }
 
-    if (dom.defeatPerksContainer) {
-      const owned =
-        (combatEngine &&
-          combatEngine.player &&
-          combatEngine.player.ownedPerks) ||
-        [];
-      renderSyllabusMatrix(dom.defeatPerksContainer, owned);
+    function checkAndSavePbSplits() {
+      if (
+        !combatEngine ||
+        !combatEngine.roundSplitCumulativeThinkMs ||
+        combatEngine.roundSplitCumulativeThinkMs.length < 30
+      ) {
+        return;
+      }
+      const splitsToSave = combatEngine.roundSplitCumulativeThinkMs.slice(0, 30);
+      const currentFinal = splitsToSave[29];
+      if (typeof currentFinal !== "number" || currentFinal <= 0) return;
+
+      try {
+        let shouldSave = false;
+        const rawExisting = localStorage.getItem(pbKey);
+        if (!rawExisting) {
+          shouldSave = true;
+        } else {
+          const parsedExisting = JSON.parse(rawExisting);
+          if (
+            !Array.isArray(parsedExisting) ||
+            parsedExisting.length < 30 ||
+            typeof parsedExisting[29] !== "number" ||
+            currentFinal < parsedExisting[29]
+          ) {
+            shouldSave = true;
+          }
+        }
+        if (shouldSave) {
+          localStorage.setItem(pbKey, JSON.stringify(splitsToSave));
+          cachedPbSplits = splitsToSave;
+        }
+      } catch (e) {}
     }
 
-    openModal(dom.defeatModal);
+    function updateGhostPacingHud() {
+      const hudContainer =
+        (dom && dom.hudPacingContainer) ||
+        document.getElementById("hudPacingContainer");
+      const hudDelta =
+        (dom && dom.hudPacingDelta) ||
+        document.getElementById("hudPacingDelta");
+      if (!hudContainer || !hudDelta) return;
 
-    if (
-      combatEngine &&
-      !combatEngine.careerStatsRecorded &&
-      typeof combatEngine.getOperationSummary === "function"
-    ) {
-      const summary = combatEngine.getOperationSummary();
-      updateCareerAnalytics(summary);
+      const isPacingEnabled =
+        window.settingsManager && window.settingsManager.ghostPacing;
+      const isEndless =
+        (combatEngine && combatEngine.isEndlessMode) ||
+        (combatEngine && combatEngine.round > 30);
+
+      if (!isPacingEnabled || isEndless) {
+        hudContainer.classList.add("hidden");
+        return;
+      }
+
+      hudContainer.classList.remove("hidden");
+
+      if (!cachedPbSplits) {
+        try {
+          const rawPb = localStorage.getItem(pbKey);
+          if (rawPb) {
+            const parsed = JSON.parse(rawPb);
+            if (Array.isArray(parsed) && parsed.length === 30) {
+              cachedPbSplits = parsed;
+            }
+          }
+        } catch (e) {}
+      }
+
+      if (!cachedPbSplits || cachedPbSplits.length === 0) {
+        hudDelta.textContent = "—";
+        hudDelta.className = "hud-pacing-value";
+        return;
+      }
+
+      const currentRound = combatEngine
+        ? (combatEngine.currentRound !== undefined
+            ? combatEngine.currentRound
+            : combatEngine.round || 1)
+        : 1;
+      const roundIdx = currentRound - 1;
+
+      if (
+        roundIdx < 0 ||
+        roundIdx >= cachedPbSplits.length ||
+        typeof cachedPbSplits[roundIdx] !== "number"
+      ) {
+        hudDelta.textContent = "—";
+        hudDelta.className = "hud-pacing-value";
+        return;
+      }
+
+      const currentMs = combatEngine
+        ? (combatEngine.currentCumulativeThinkMs !== undefined
+            ? combatEngine.currentCumulativeThinkMs
+            : combatEngine.runThinkMs || 0)
+        : 0;
+
+      if (
+        currentMs === 0 &&
+        (!combatEngine ||
+          !combatEngine.roundSplitCumulativeThinkMs ||
+          combatEngine.roundSplitCumulativeThinkMs.length === 0)
+      ) {
+        hudDelta.textContent = "—";
+        hudDelta.className = "hud-pacing-value";
+        return;
+      }
+
+      const pbTargetMs = cachedPbSplits[roundIdx];
+      const deltaMs = currentMs - pbTargetMs;
+      const formatted = formatSplitDelta(deltaMs);
+
+      hudDelta.textContent = formatted.text;
+      hudDelta.className = formatted.className;
+
+      hudDelta.classList.remove("delta-pulse");
+      void hudDelta.offsetWidth;
+      hudDelta.classList.add("delta-pulse");
     }
 
-    const battleData =
-      combatEngine && typeof combatEngine.finishBattle === "function"
-        ? combatEngine.finishBattle()
-        : {};
+    if (typeof window !== "undefined") {
+      window.updateGhostPacingHud = updateGhostPacingHud;
+      window.checkAndSavePbSplits = checkAndSavePbSplits;
+    }
 
-    fetch("/api/run/record", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        realm: config.realm,
-        round_reached: roundVal,
-        max_combo: maxCombo,
-        fast_solves: fastSolves,
-        total_solves: totalSolves,
-        outcome: outcome || "DEFEAT",
-        pinnacle_cleared: Boolean(combatEngine && combatEngine.pinnacleCleared),
-        think_ms:
-          battleData.think_ms !== undefined
-            ? battleData.think_ms
-            : combatEngine
-              ? combatEngine.runThinkMs
-              : 0,
-        standard_run_think_ms:
-          battleData.standard_run_think_ms !== undefined
-            ? battleData.standard_run_think_ms
-            : combatEngine
-              ? combatEngine.standardRunThinkMs
-              : null,
-        major:
-          battleData.major ||
-          (combatEngine && combatEngine.player
-            ? combatEngine.player.major
-            : config.major),
-        perks:
-          battleData.perks ||
-          (combatEngine && combatEngine.player
-            ? combatEngine.player.ownedPerks
-            : []),
-        mutators:
-          battleData.mutators || (combatEngine ? combatEngine.mutators : []),
-        difficulty:
-          battleData.difficulty ||
-          (combatEngine
-            ? combatEngine.difficulty
-            : config.difficulty || "medium"),
-      }),
-    }).catch(() => {});
-  }
+    function showRunEndSummary(stats, outcome) {
+      const roundVal =
+        stats.round ||
+        stats.floor ||
+        (combatEngine ? combatEngine.round || combatEngine.floor : 1);
+      if (roundVal >= 30) {
+        checkAndSavePbSplits();
+      }
+      const maxCombo =
+        stats.maxCombo !== undefined
+          ? stats.maxCombo
+          : combatEngine
+            ? combatEngine.player.maxCombo
+            : 0;
+      const fastSolves =
+        stats.fastSolves !== undefined
+          ? stats.fastSolves
+          : combatEngine
+            ? combatEngine.player.fastSolvesCount
+            : 0;
+      const totalSolves =
+        stats.totalSolves !== undefined
+          ? stats.totalSolves
+          : combatEngine
+            ? combatEngine.player.totalSolvesCount
+            : 0;
 
-  function handleDefeatEvent(stats) {
-    showRunEndSummary(stats, "DEFEAT");
-  }
+      const defTarget = dom.defeatRoundReached || dom.defeatFloorReached;
+      if (defTarget) defTarget.textContent = roundVal;
+      if (dom.defeatMaxCombo) dom.defeatMaxCombo.textContent = maxCombo;
+      if (dom.defeatFastSolves) dom.defeatFastSolves.textContent = fastSolves;
 
-  function openModal(modalEl) {
-    modalEl.classList.remove("closing");
-    modalEl.classList.add("active");
-  }
+      const fastRate =
+        totalSolves > 0 ? Math.round((fastSolves / totalSolves) * 100) : 0;
+      if (dom.defeatAccuracyRate) {
+        dom.defeatAccuracyRate.textContent = `${fastRate}%`;
+      }
+      if (dom.defeatTotalSolvesCount) {
+        dom.defeatTotalSolvesCount.textContent = `${totalSolves} problems solved`;
+      }
 
-  function closeModal(modalEl) {
-    modalEl.classList.add("closing");
-    setTimeout(() => {
-      modalEl.classList.remove("active");
+      if (outcome === "GRADUATE") {
+        if (dom.defeatModalTitle) {
+          dom.defeatModalTitle.textContent = "HONORARY RETIREMENT";
+          dom.defeatModalTitle.style.color = "var(--accent-gold)";
+        }
+        if (dom.defeatModalSubtitle) {
+          dom.defeatModalSubtitle.textContent =
+            "You have concluded your advanced graduate studies with emeritus distinction.";
+        }
+      } else if (outcome === "FORFEIT") {
+        if (dom.defeatModalTitle) {
+          dom.defeatModalTitle.textContent = "EXAM WITHDRAWAL";
+          dom.defeatModalTitle.style.color = "var(--accent-gold)";
+        }
+        if (dom.defeatModalSubtitle) {
+          dom.defeatModalSubtitle.textContent =
+            "You have formally withdrawn from this examination session. Your performance has been logged to your academic transcript.";
+        }
+      } else {
+        if (dom.defeatModalTitle) {
+          dom.defeatModalTitle.textContent = "ACADEMIC PROBATION";
+          dom.defeatModalTitle.style.color = "var(--accent-rose)";
+        }
+        if (dom.defeatModalSubtitle) {
+          dom.defeatModalSubtitle.textContent =
+            "You ran out of stamina before clearing the finals. Review syllabus and attempt examination again.";
+        }
+      }
+
+      if (dom.combatStatsOverview) {
+        if (dom.overviewPlayerName) {
+          dom.overviewPlayerName.textContent =
+            (window.BATTLE_CONFIG && window.BATTLE_CONFIG.player_name) ||
+            (combatEngine && combatEngine.player && combatEngine.player.name) ||
+            (dom.playerName ? dom.playerName.textContent : "Student");
+        }
+        if (dom.overviewEnemyName) {
+          dom.overviewEnemyName.textContent =
+            (combatEngine && combatEngine.enemy && combatEngine.enemy.name) ||
+            (dom.enemyName ? dom.enemyName.textContent : "Opponent");
+        }
+        if (dom.overviewEnemyBadge) {
+          dom.overviewEnemyBadge.textContent =
+            (combatEngine && combatEngine.enemy && combatEngine.enemy.tier) ||
+            "OPPONENT";
+        }
+        renderCombatStatsOverview(
+          combatEngine ? combatEngine.player : null,
+          combatEngine ? combatEngine.enemy : null,
+          dom.overviewPlayerGrid,
+          dom.overviewEnemyGrid,
+        );
+      }
+
+      if (dom.defeatPerksContainer) {
+        const owned =
+          (combatEngine &&
+            combatEngine.player &&
+            combatEngine.player.ownedPerks) ||
+          [];
+        renderSyllabusMatrix(dom.defeatPerksContainer, owned);
+      }
+
+      openModal(dom.defeatModal);
+
+      if (
+        combatEngine &&
+        !combatEngine.careerStatsRecorded &&
+        typeof combatEngine.getOperationSummary === "function"
+      ) {
+        const summary = combatEngine.getOperationSummary();
+        updateCareerAnalytics(summary);
+      }
+
+      const battleData =
+        combatEngine && typeof combatEngine.finishBattle === "function"
+          ? combatEngine.finishBattle()
+          : {};
+
+      fetch("/api/run/record", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          realm: config.realm,
+          round_reached: roundVal,
+          max_combo: maxCombo,
+          fast_solves: fastSolves,
+          total_solves: totalSolves,
+          outcome: outcome || "DEFEAT",
+          pinnacle_cleared: Boolean(
+            combatEngine && combatEngine.pinnacleCleared,
+          ),
+          think_ms:
+            battleData.think_ms !== undefined
+              ? battleData.think_ms
+              : combatEngine
+                ? combatEngine.runThinkMs
+                : 0,
+          standard_run_think_ms:
+            battleData.standard_run_think_ms !== undefined
+              ? battleData.standard_run_think_ms
+              : combatEngine
+                ? combatEngine.standardRunThinkMs
+                : null,
+          major:
+            battleData.major ||
+            (combatEngine && combatEngine.player
+              ? combatEngine.player.major
+              : config.major),
+          perks:
+            battleData.perks ||
+            (combatEngine && combatEngine.player
+              ? combatEngine.player.ownedPerks
+              : []),
+          mutators:
+            battleData.mutators || (combatEngine ? combatEngine.mutators : []),
+          difficulty:
+            battleData.difficulty ||
+            (combatEngine
+              ? combatEngine.difficulty
+              : config.difficulty || "medium"),
+        }),
+      }).catch(() => {});
+    }
+
+    function handleDefeatEvent(stats) {
+      showRunEndSummary(stats, "DEFEAT");
+    }
+
+    function openModal(modalEl) {
       modalEl.classList.remove("closing");
-    }, 190);
-  }
+      modalEl.classList.add("active");
+    }
 
-  function bindUiEvents() {
-    dom.answerForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      submitCurrentInput();
-    });
+    function closeModal(modalEl) {
+      modalEl.classList.add("closing");
+      setTimeout(() => {
+        modalEl.classList.remove("active");
+        modalEl.classList.remove("closing");
+      }, 190);
+    }
 
-    dom.answerInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
+    function bindUiEvents() {
+      dom.answerForm.addEventListener("submit", (e) => {
         e.preventDefault();
         submitCurrentInput();
-      }
-    });
+      });
 
-    let countdownTimer = null;
-    let isCountingDown = false;
+      dom.answerInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          submitCurrentInput();
+        }
+      });
 
-    function startResumeCountdown() {
-      if (isCountingDown) return;
-      closeModal(dom.pauseModal);
-      isCountingDown = true;
-      let count = 3;
-      if (dom.countdownOverlay && dom.countdownNumber) {
-        dom.countdownOverlay.classList.remove("hidden");
-        dom.countdownNumber.classList.remove("countdown-go");
-        dom.countdownNumber.textContent = count;
-        dom.countdownNumber.style.animation = "none";
-        void dom.countdownNumber.offsetWidth;
-        dom.countdownNumber.style.animation = "";
-      }
-      sfx.playKeyClick();
+      let countdownTimer = null;
+      let isCountingDown = false;
 
-      countdownTimer = setInterval(() => {
-        count--;
-        if (count > 0) {
-          if (dom.countdownNumber) {
-            dom.countdownNumber.classList.remove("countdown-go");
-            dom.countdownNumber.textContent = count;
-            dom.countdownNumber.style.animation = "none";
-            void dom.countdownNumber.offsetWidth;
-            dom.countdownNumber.style.animation = "";
+      function startResumeCountdown() {
+        if (isCountingDown) return;
+        closeModal(dom.pauseModal);
+        isCountingDown = true;
+        let count = 3;
+        if (dom.countdownOverlay && dom.countdownNumber) {
+          dom.countdownOverlay.classList.remove("hidden");
+          dom.countdownNumber.classList.remove("countdown-go");
+          dom.countdownNumber.textContent = count;
+          dom.countdownNumber.style.animation = "none";
+          void dom.countdownNumber.offsetWidth;
+          dom.countdownNumber.style.animation = "";
+        }
+        sfx.playKeyClick();
+
+        countdownTimer = setInterval(() => {
+          count--;
+          if (count > 0) {
+            if (dom.countdownNumber) {
+              dom.countdownNumber.classList.remove("countdown-go");
+              dom.countdownNumber.textContent = count;
+              dom.countdownNumber.style.animation = "none";
+              void dom.countdownNumber.offsetWidth;
+              dom.countdownNumber.style.animation = "";
+            }
+            sfx.playKeyClick();
+          } else if (count === 0) {
+            if (dom.countdownNumber) {
+              dom.countdownNumber.classList.add("countdown-go");
+              dom.countdownNumber.textContent = "GO!";
+              dom.countdownNumber.style.animation = "none";
+              void dom.countdownNumber.offsetWidth;
+              dom.countdownNumber.style.animation = "";
+            }
+            sfx.playCorrect();
+          } else {
+            clearInterval(countdownTimer);
+            countdownTimer = null;
+            isCountingDown = false;
+            if (dom.countdownOverlay) {
+              dom.countdownOverlay.classList.add("hidden");
+            }
+            if (dom.countdownNumber) {
+              dom.countdownNumber.classList.remove("countdown-go");
+            }
+            if (sfx) {
+              if (typeof sfx.setMuffled === "function") {
+                sfx.setMuffled(false);
+              }
+              sfx.startBgm("battle");
+            }
+            combatEngine.resumeCombat();
+            if (dom.answerInput && !dom.answerInput.disabled) {
+              dom.answerInput.focus();
+            }
           }
-          sfx.playKeyClick();
-        } else if (count === 0) {
-          if (dom.countdownNumber) {
-            dom.countdownNumber.classList.add("countdown-go");
-            dom.countdownNumber.textContent = "GO!";
-            dom.countdownNumber.style.animation = "none";
-            void dom.countdownNumber.offsetWidth;
-            dom.countdownNumber.style.animation = "";
-          }
-          sfx.playCorrect();
-        } else {
+        }, 1000);
+      }
+
+      function cancelResumeCountdown() {
+        if (countdownTimer) {
           clearInterval(countdownTimer);
           countdownTimer = null;
-          isCountingDown = false;
-          if (dom.countdownOverlay) {
-            dom.countdownOverlay.classList.add("hidden");
+        }
+        isCountingDown = false;
+        if (dom.countdownOverlay) {
+          dom.countdownOverlay.classList.add("hidden");
+        }
+      }
+
+      if (dom.btnPauseGame) {
+        dom.btnPauseGame.addEventListener("click", () => {
+          sfx.playKeyClick();
+          combatEngine.togglePauseQueue();
+        });
+      }
+
+      if (dom.btnPauseResume) {
+        dom.btnPauseResume.addEventListener("click", () => {
+          sfx.playKeyClick();
+          startResumeCountdown();
+        });
+      }
+
+      if (dom.btnResetSetAuto) {
+        dom.btnResetSetAuto.addEventListener("click", () => {
+          sfx.playKeyClick();
+          if (combatEngine) {
+            combatEngine.resetSetFamiliesToAuto();
+            updatePauseMenuIntel(combatEngine.player, combatEngine.enemy);
           }
-          if (dom.countdownNumber) {
-            dom.countdownNumber.classList.remove("countdown-go");
+        });
+      }
+
+      if (dom.pausePerkSetsList) {
+        dom.pausePerkSetsList.addEventListener("click", (e) => {
+          const btn = e.target.closest(".btn-toggle-set");
+          if (!btn || btn.disabled) return;
+          const setName = btn.dataset.set;
+          if (setName && combatEngine) {
+            sfx.playKeyClick();
+            combatEngine.toggleSetFamilyActivation(setName);
+            updatePauseMenuIntel(combatEngine.player, combatEngine.enemy);
           }
+        });
+      }
+
+      if (dom.btnPauseForfeit) {
+        dom.btnPauseForfeit.addEventListener("click", (e) => {
+          e.preventDefault();
+          sfx.playKeyClick();
+          const isEndlessRetire =
+            combatEngine &&
+            (combatEngine.isEndlessMode ||
+              combatEngine.pinnacleCleared ||
+              (typeof STANDARD_RUN_LENGTH !== "undefined" &&
+                combatEngine.round > STANDARD_RUN_LENGTH));
           if (sfx) {
             if (typeof sfx.setMuffled === "function") {
               sfx.setMuffled(false);
             }
-            sfx.startBgm("battle");
-          }
-          combatEngine.resumeCombat();
-          if (dom.answerInput && !dom.answerInput.disabled) {
-            dom.answerInput.focus();
-          }
-        }
-      }, 1000);
-    }
-
-    function cancelResumeCountdown() {
-      if (countdownTimer) {
-        clearInterval(countdownTimer);
-        countdownTimer = null;
-      }
-      isCountingDown = false;
-      if (dom.countdownOverlay) {
-        dom.countdownOverlay.classList.add("hidden");
-      }
-    }
-
-    if (dom.btnPauseGame) {
-      dom.btnPauseGame.addEventListener("click", () => {
-        sfx.playKeyClick();
-        combatEngine.togglePauseQueue();
-      });
-    }
-
-    if (dom.btnPauseResume) {
-      dom.btnPauseResume.addEventListener("click", () => {
-        sfx.playKeyClick();
-        startResumeCountdown();
-      });
-    }
-
-    if (dom.btnResetSetAuto) {
-      dom.btnResetSetAuto.addEventListener("click", () => {
-        sfx.playKeyClick();
-        if (combatEngine) {
-          combatEngine.resetSetFamiliesToAuto();
-          updatePauseMenuIntel(combatEngine.player, combatEngine.enemy);
-        }
-      });
-    }
-
-    if (dom.pausePerkSetsList) {
-      dom.pausePerkSetsList.addEventListener("click", (e) => {
-        const btn = e.target.closest(".btn-toggle-set");
-        if (!btn || btn.disabled) return;
-        const setName = btn.dataset.set;
-        if (setName && combatEngine) {
-          sfx.playKeyClick();
-          combatEngine.toggleSetFamilyActivation(setName);
-          updatePauseMenuIntel(combatEngine.player, combatEngine.enemy);
-        }
-      });
-    }
-
-    if (dom.btnPauseForfeit) {
-      dom.btnPauseForfeit.addEventListener("click", (e) => {
-        e.preventDefault();
-        sfx.playKeyClick();
-        const isEndlessRetire =
-          combatEngine &&
-          (combatEngine.isEndlessMode ||
-            combatEngine.pinnacleCleared ||
-            (typeof STANDARD_RUN_LENGTH !== "undefined" &&
-              combatEngine.round > STANDARD_RUN_LENGTH));
-        if (sfx) {
-          if (typeof sfx.setMuffled === "function") {
-            sfx.setMuffled(false);
-          }
-          if (isEndlessRetire) {
-            if (typeof sfx.startBgm === "function") {
-              sfx.startBgm("victory");
+            if (isEndlessRetire) {
+              if (typeof sfx.startBgm === "function") {
+                sfx.startBgm("victory");
+              }
+            } else {
+              sfx.stopBgm();
             }
-          } else {
-            sfx.stopBgm();
           }
-        }
-        if (dom.pauseModal) {
-          closeModal(dom.pauseModal);
-        }
-        if (combatEngine) {
-          combatEngine.clearTurnCountdown();
-          combatEngine.state = isEndlessRetire ? "GRADUATED" : "DEFEAT";
-        }
-        showRunEndSummary(
-          {
-            round: combatEngine ? combatEngine.round || combatEngine.floor : 1,
-            maxCombo:
-              combatEngine && combatEngine.player
-                ? combatEngine.player.maxCombo
-                : 0,
-            fastSolves:
-              combatEngine && combatEngine.player
-                ? combatEngine.player.fastSolvesCount
-                : 0,
-            totalSolves:
-              combatEngine && combatEngine.player
-                ? combatEngine.player.totalSolvesCount
-                : 0,
-          },
-          isEndlessRetire ? "GRADUATE" : "FORFEIT",
-        );
-      });
-    }
-
-    if (dom.tabBtnIntel) {
-      dom.tabBtnIntel.addEventListener("click", () => {
-        sfx.playKeyClick();
-        dom.tabBtnIntel.classList.add("active");
-        if (dom.tabBtnSettings) dom.tabBtnSettings.classList.remove("active");
-        if (dom.pauseTabIntel) dom.pauseTabIntel.classList.add("active");
-        if (dom.pauseTabSettings)
-          dom.pauseTabSettings.classList.remove("active");
-      });
-    }
-
-    if (dom.tabBtnSettings) {
-      dom.tabBtnSettings.addEventListener("click", () => {
-        sfx.playKeyClick();
-        dom.tabBtnSettings.classList.add("active");
-        if (dom.tabBtnIntel) dom.tabBtnIntel.classList.remove("active");
-        if (dom.pauseTabSettings) dom.pauseTabSettings.classList.add("active");
-        if (dom.pauseTabIntel) dom.pauseTabIntel.classList.remove("active");
-        if (window.settingsManager) {
-          window.settingsManager.syncDom();
-        }
-      });
-    }
-
-    window.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") {
-        if (
-          dom.scratchpadModal &&
-          dom.scratchpadModal.classList.contains("active")
-        ) {
-          closeModal(dom.scratchpadModal);
-          if (dom.answerInput && !dom.answerInput.disabled) {
-            dom.answerInput.focus();
+          if (dom.pauseModal) {
+            closeModal(dom.pauseModal);
           }
-          return;
-        }
-        if (isCountingDown) {
-          cancelResumeCountdown();
-          openModal(dom.pauseModal);
-          return;
-        }
-        if (dom.pauseModal && dom.pauseModal.classList.contains("active")) {
-          startResumeCountdown();
-          return;
-        }
-        if (
-          combatEngine &&
-          combatEngine.state !== "VICTORY" &&
-          combatEngine.state !== "DEFEAT"
-        ) {
+          if (combatEngine) {
+            combatEngine.clearTurnCountdown();
+            combatEngine.state = isEndlessRetire ? "GRADUATED" : "DEFEAT";
+          }
+          showRunEndSummary(
+            {
+              round: combatEngine
+                ? combatEngine.round || combatEngine.floor
+                : 1,
+              maxCombo:
+                combatEngine && combatEngine.player
+                  ? combatEngine.player.maxCombo
+                  : 0,
+              fastSolves:
+                combatEngine && combatEngine.player
+                  ? combatEngine.player.fastSolvesCount
+                  : 0,
+              totalSolves:
+                combatEngine && combatEngine.player
+                  ? combatEngine.player.totalSolvesCount
+                  : 0,
+            },
+            isEndlessRetire ? "GRADUATE" : "FORFEIT",
+          );
+        });
+      }
+
+      if (dom.tabBtnIntel) {
+        dom.tabBtnIntel.addEventListener("click", () => {
           sfx.playKeyClick();
-          combatEngine.togglePauseQueue();
-        }
-      }
-    });
-
-    window.addEventListener("settingsChange", (e) => {
-      const detail = e.detail;
-      if (combatEngine && detail.animPacing) {
-        combatEngine.setAnimationPacing(detail.animPacing);
-      }
-    });
-
-    dom.btnVerbReroll.addEventListener("click", () => {
-      sfx.playKeyClick();
-      combatEngine.useVerbReroll();
-    });
-
-    dom.btnVerbSkip.addEventListener("click", () => {
-      sfx.playKeyClick();
-      combatEngine.useVerbAutoSolve();
-    });
-
-    dom.btnRestartRun.addEventListener("click", () => {
-      window.location.reload();
-    });
-
-    let transcriptReturnModal = null;
-
-    const openAcademicTranscriptModal = (fromModal) => {
-      transcriptReturnModal = fromModal;
-      if (fromModal) {
-        if (
-          fromModal.classList &&
-          fromModal.classList.contains("graduate-modal")
-        ) {
-          fromModal.classList.add("hidden");
-        } else {
-          closeModal(fromModal);
-        }
+          dom.tabBtnIntel.classList.add("active");
+          if (dom.tabBtnSettings) dom.tabBtnSettings.classList.remove("active");
+          if (dom.pauseTabIntel) dom.pauseTabIntel.classList.add("active");
+          if (dom.pauseTabSettings)
+            dom.pauseTabSettings.classList.remove("active");
+        });
       }
 
-      const summary =
-        combatEngine && typeof combatEngine.getOperationSummary === "function"
-          ? combatEngine.getOperationSummary()
-          : null;
-
-      if (dom.transcriptOverallMedian) {
-        dom.transcriptOverallMedian.textContent =
-          summary && summary.overallMedianThinkMs !== null
-            ? (summary.overallMedianThinkMs / 1000).toFixed(2) + "s"
-            : "—";
-      }
-
-      if (dom.transcriptOverallAccuracy) {
-        dom.transcriptOverallAccuracy.textContent = summary
-          ? summary.accuracy.toFixed(1) + "%"
-          : "0%";
-      }
-
-      if (dom.transcriptExamStatus) {
-        const isConquered = Boolean(
-          combatEngine &&
-            (combatEngine.state === "GRADUATED" || combatEngine.pinnacleCleared),
-        );
-        dom.transcriptExamStatus.textContent = isConquered
-          ? "CONQUERED"
-          : "TERMINATED";
-        dom.transcriptExamStatus.style.color = isConquered
-          ? "var(--accent-emerald, #10b981)"
-          : "var(--accent-rose, #f43f5e)";
-      }
-
-      if (dom.transcriptOperationsGrid) {
-        dom.transcriptOperationsGrid.innerHTML = "";
-        const ops = ["ADD", "SUB", "MUL", "DIV", "FRAC", "MOD"];
-        const opLabels = {
-          ADD: "ADDITION",
-          SUB: "SUBTRACTION",
-          MUL: "MULTIPLICATION",
-          DIV: "DIVISION",
-          FRAC: "FRACTIONS",
-          MOD: "MODULO",
-        };
-
-        ops.forEach((op) => {
-          const card = document.createElement("div");
-          card.className = "transcript-op-card";
-          const medianVal =
-            summary && summary.medians && summary.medians[op] !== null
-              ? (summary.medians[op] / 1000).toFixed(2) + "s"
-              : "—";
-          const countVal =
-            summary && summary.counts ? summary.counts[op] || 0 : 0;
-
-          let badgeHtml = "";
-          if (summary && summary.honorRoll === op) {
-            badgeHtml =
-              '<div class="badge-honor-roll">[ HONOR ROLL • FASTEST ]</div>';
-          } else if (summary && summary.remediation === op) {
-            badgeHtml =
-              '<div class="badge-remediation">[ REMEDIATION RECOMMENDED ]</div>';
+      if (dom.tabBtnSettings) {
+        dom.tabBtnSettings.addEventListener("click", () => {
+          sfx.playKeyClick();
+          dom.tabBtnSettings.classList.add("active");
+          if (dom.tabBtnIntel) dom.tabBtnIntel.classList.remove("active");
+          if (dom.pauseTabSettings)
+            dom.pauseTabSettings.classList.add("active");
+          if (dom.pauseTabIntel) dom.pauseTabIntel.classList.remove("active");
+          if (window.settingsManager) {
+            window.settingsManager.syncDom();
           }
+        });
+      }
 
-          card.innerHTML = `
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          if (
+            dom.scratchpadModal &&
+            dom.scratchpadModal.classList.contains("active")
+          ) {
+            closeModal(dom.scratchpadModal);
+            if (dom.answerInput && !dom.answerInput.disabled) {
+              dom.answerInput.focus();
+            }
+            return;
+          }
+          if (isCountingDown) {
+            cancelResumeCountdown();
+            openModal(dom.pauseModal);
+            return;
+          }
+          if (dom.pauseModal && dom.pauseModal.classList.contains("active")) {
+            startResumeCountdown();
+            return;
+          }
+          if (
+            combatEngine &&
+            combatEngine.state !== "VICTORY" &&
+            combatEngine.state !== "DEFEAT"
+          ) {
+            sfx.playKeyClick();
+            combatEngine.togglePauseQueue();
+          }
+        }
+      });
+
+      window.addEventListener("settingsChange", (e) => {
+        const detail = e.detail;
+        if (combatEngine && detail.animPacing) {
+          combatEngine.setAnimationPacing(detail.animPacing);
+        }
+      });
+
+      dom.btnVerbReroll.addEventListener("click", () => {
+        sfx.playKeyClick();
+        combatEngine.useVerbReroll();
+      });
+
+      dom.btnVerbSkip.addEventListener("click", () => {
+        sfx.playKeyClick();
+        combatEngine.useVerbAutoSolve();
+      });
+
+      dom.btnRestartRun.addEventListener("click", () => {
+        window.location.reload();
+      });
+
+      let transcriptReturnModal = null;
+
+      const openAcademicTranscriptModal = (fromModal) => {
+        transcriptReturnModal = fromModal;
+        if (fromModal) {
+          if (
+            fromModal.classList &&
+            fromModal.classList.contains("graduate-modal")
+          ) {
+            fromModal.classList.add("hidden");
+          } else {
+            closeModal(fromModal);
+          }
+        }
+
+        const summary =
+          combatEngine && typeof combatEngine.getOperationSummary === "function"
+            ? combatEngine.getOperationSummary()
+            : null;
+
+        if (dom.transcriptOverallMedian) {
+          dom.transcriptOverallMedian.textContent =
+            summary && summary.overallMedianThinkMs !== null
+              ? (summary.overallMedianThinkMs / 1000).toFixed(2) + "s"
+              : "—";
+        }
+
+        if (dom.transcriptOverallAccuracy) {
+          dom.transcriptOverallAccuracy.textContent = summary
+            ? summary.accuracy.toFixed(1) + "%"
+            : "0%";
+        }
+
+        if (dom.transcriptExamStatus) {
+          const isConquered = Boolean(
+            combatEngine &&
+            (combatEngine.state === "GRADUATED" ||
+              combatEngine.pinnacleCleared),
+          );
+          dom.transcriptExamStatus.textContent = isConquered
+            ? "CONQUERED"
+            : "TERMINATED";
+          dom.transcriptExamStatus.style.color = isConquered
+            ? "var(--accent-emerald, #10b981)"
+            : "var(--accent-rose, #f43f5e)";
+        }
+
+        if (dom.transcriptOperationsGrid) {
+          dom.transcriptOperationsGrid.innerHTML = "";
+          const ops = ["ADD", "SUB", "MUL", "DIV", "FRAC", "MOD"];
+          const opLabels = {
+            ADD: "ADDITION",
+            SUB: "SUBTRACTION",
+            MUL: "MULTIPLICATION",
+            DIV: "DIVISION",
+            FRAC: "FRACTIONS",
+            MOD: "MODULO",
+          };
+
+          ops.forEach((op) => {
+            const card = document.createElement("div");
+            card.className = "transcript-op-card";
+            const medianVal =
+              summary && summary.medians && summary.medians[op] !== null
+                ? (summary.medians[op] / 1000).toFixed(2) + "s"
+                : "—";
+            const countVal =
+              summary && summary.counts ? summary.counts[op] || 0 : 0;
+
+            let badgeHtml = "";
+            if (summary && summary.honorRoll === op) {
+              badgeHtml =
+                '<div class="badge-honor-roll">[ HONOR ROLL • FASTEST ]</div>';
+            } else if (summary && summary.remediation === op) {
+              badgeHtml =
+                '<div class="badge-remediation">[ REMEDIATION RECOMMENDED ]</div>';
+            }
+
+            card.innerHTML = `
             <div class="transcript-op-title">${op} • ${opLabels[op] || op}</div>
             <div class="transcript-op-time">${medianVal}</div>
             <div class="transcript-op-count">${countVal} solves</div>
             ${badgeHtml}
           `;
-          dom.transcriptOperationsGrid.appendChild(card);
+            dom.transcriptOperationsGrid.appendChild(card);
+          });
+        }
+
+        if (dom.modalAcademicTranscript) {
+          openModal(dom.modalAcademicTranscript);
+        }
+      };
+
+      if (dom.btnDefeatViewTranscript) {
+        dom.btnDefeatViewTranscript.addEventListener("click", () => {
+          sfx.playKeyClick();
+          openAcademicTranscriptModal(dom.defeatModal);
         });
       }
 
-      if (dom.modalAcademicTranscript) {
-        openModal(dom.modalAcademicTranscript);
+      if (dom.btnGraduateViewTranscript) {
+        dom.btnGraduateViewTranscript.addEventListener("click", () => {
+          sfx.playKeyClick();
+          openAcademicTranscriptModal(dom.graduateModal);
+        });
       }
-    };
 
-    if (dom.btnDefeatViewTranscript) {
-      dom.btnDefeatViewTranscript.addEventListener("click", () => {
-        sfx.playKeyClick();
-        openAcademicTranscriptModal(dom.defeatModal);
-      });
-    }
-
-    if (dom.btnGraduateViewTranscript) {
-      dom.btnGraduateViewTranscript.addEventListener("click", () => {
-        sfx.playKeyClick();
-        openAcademicTranscriptModal(dom.graduateModal);
-      });
-    }
-
-    if (dom.btnTranscriptBack) {
-      dom.btnTranscriptBack.addEventListener("click", () => {
-        sfx.playKeyClick();
-        if (dom.modalAcademicTranscript) {
-          closeModal(dom.modalAcademicTranscript);
-        }
-        if (transcriptReturnModal) {
-          if (
-            transcriptReturnModal.classList &&
-            transcriptReturnModal.classList.contains("graduate-modal")
-          ) {
-            transcriptReturnModal.classList.remove("hidden");
-          } else {
-            openModal(transcriptReturnModal);
+      if (dom.btnTranscriptBack) {
+        dom.btnTranscriptBack.addEventListener("click", () => {
+          sfx.playKeyClick();
+          if (dom.modalAcademicTranscript) {
+            closeModal(dom.modalAcademicTranscript);
           }
-        }
-      });
-    }
+          if (transcriptReturnModal) {
+            if (
+              transcriptReturnModal.classList &&
+              transcriptReturnModal.classList.contains("graduate-modal")
+            ) {
+              transcriptReturnModal.classList.remove("hidden");
+            } else {
+              openModal(transcriptReturnModal);
+            }
+          }
+        });
+      }
 
-    if (dom.btnTranscriptRestart) {
-      dom.btnTranscriptRestart.addEventListener("click", () => {
+      if (dom.btnTranscriptRestart) {
+        dom.btnTranscriptRestart.addEventListener("click", () => {
+          sfx.playKeyClick();
+          window.location.reload();
+        });
+      }
+
+      dom.btnToggleScratchpad.addEventListener("click", () => {
         sfx.playKeyClick();
-        window.location.reload();
+        openModal(dom.scratchpadModal);
       });
-    }
 
-    dom.btnToggleScratchpad.addEventListener("click", () => {
-      sfx.playKeyClick();
-      openModal(dom.scratchpadModal);
-    });
-
-    dom.btnCloseScratchpad.addEventListener("click", () => {
-      sfx.playKeyClick();
-      closeModal(dom.scratchpadModal);
-      dom.answerInput.focus();
-    });
-
-    if (dom.enemyIntelTooltip) {
-      let intelHideTimer = null;
-
-      const showIntel = () => {
-        if (intelHideTimer) {
-          clearTimeout(intelHideTimer);
-          intelHideTimer = null;
-        }
-        dom.enemyIntelTooltip.classList.add("visible");
-      };
-
-      const hideIntel = () => {
-        if (intelHideTimer) clearTimeout(intelHideTimer);
-        intelHideTimer = setTimeout(() => {
-          dom.enemyIntelTooltip.classList.remove("visible");
-          intelHideTimer = null;
-        }, 250);
-      };
-
-      const targets = [dom.enemyCard, dom.enemyIntelTooltip];
-
-      targets.forEach((target) => {
-        if (!target) return;
-        target.addEventListener("mouseenter", showIntel);
-        target.addEventListener("mouseleave", hideIntel);
+      dom.btnCloseScratchpad.addEventListener("click", () => {
+        sfx.playKeyClick();
+        closeModal(dom.scratchpadModal);
+        dom.answerInput.focus();
       });
-    }
 
-    if (dom.playerIntelTooltip) {
-      let playerIntelHideTimer = null;
+      if (dom.enemyIntelTooltip) {
+        let intelHideTimer = null;
 
-      const showPlayerIntel = () => {
-        if (playerIntelHideTimer) {
-          clearTimeout(playerIntelHideTimer);
-          playerIntelHideTimer = null;
-        }
-        dom.playerIntelTooltip.classList.add("visible");
-      };
+        const showIntel = () => {
+          if (intelHideTimer) {
+            clearTimeout(intelHideTimer);
+            intelHideTimer = null;
+          }
+          dom.enemyIntelTooltip.classList.add("visible");
+        };
 
-      const hidePlayerIntel = () => {
-        if (playerIntelHideTimer) clearTimeout(playerIntelHideTimer);
-        playerIntelHideTimer = setTimeout(() => {
-          dom.playerIntelTooltip.classList.remove("visible");
-          playerIntelHideTimer = null;
-        }, 250);
-      };
+        const hideIntel = () => {
+          if (intelHideTimer) clearTimeout(intelHideTimer);
+          intelHideTimer = setTimeout(() => {
+            dom.enemyIntelTooltip.classList.remove("visible");
+            intelHideTimer = null;
+          }, 250);
+        };
 
-      const playerTargets = [dom.playerCard, dom.playerIntelTooltip];
+        const targets = [dom.enemyCard, dom.enemyIntelTooltip];
 
-      playerTargets.forEach((target) => {
-        if (!target) return;
-        target.addEventListener("mouseenter", showPlayerIntel);
-        target.addEventListener("mouseleave", hidePlayerIntel);
-      });
-    }
+        targets.forEach((target) => {
+          if (!target) return;
+          target.addEventListener("mouseenter", showIntel);
+          target.addEventListener("mouseleave", hideIntel);
+        });
+      }
 
-    if (sfx) {
-      sfx.ensureReady();
-      sfx.startBgm("battle");
-    }
+      if (dom.playerIntelTooltip) {
+        let playerIntelHideTimer = null;
 
-    const startAudioOnInteraction = () => {
+        const showPlayerIntel = () => {
+          if (playerIntelHideTimer) {
+            clearTimeout(playerIntelHideTimer);
+            playerIntelHideTimer = null;
+          }
+          dom.playerIntelTooltip.classList.add("visible");
+        };
+
+        const hidePlayerIntel = () => {
+          if (playerIntelHideTimer) clearTimeout(playerIntelHideTimer);
+          playerIntelHideTimer = setTimeout(() => {
+            dom.playerIntelTooltip.classList.remove("visible");
+            playerIntelHideTimer = null;
+          }, 250);
+        };
+
+        const playerTargets = [dom.playerCard, dom.playerIntelTooltip];
+
+        playerTargets.forEach((target) => {
+          if (!target) return;
+          target.addEventListener("mouseenter", showPlayerIntel);
+          target.addEventListener("mouseleave", hidePlayerIntel);
+        });
+      }
+
       if (sfx) {
         sfx.ensureReady();
         sfx.startBgm("battle");
       }
-      window.removeEventListener("pointerdown", startAudioOnInteraction);
-      window.removeEventListener("keydown", startAudioOnInteraction);
-      window.removeEventListener("click", startAudioOnInteraction);
-    };
-    window.addEventListener("pointerdown", startAudioOnInteraction);
-    window.addEventListener("keydown", startAudioOnInteraction);
-    window.addEventListener("click", startAudioOnInteraction);
 
-    document.addEventListener("click", (e) => {
-      const el = e.target.closest(
-        "button, a, .setting-card, .preset-pill-btn, .major-card, .virtual-key, .perk-draft-card",
-      );
-      if (el && sfx) {
-        sfx.playKeyClick();
-      }
-    });
-
-    if (dom.answerInput) {
-      dom.answerInput.addEventListener("input", () => {
+      const startAudioOnInteraction = () => {
         if (sfx) {
-          sfx.playTypewriterTick();
+          sfx.ensureReady();
+          sfx.startBgm("battle");
+        }
+        window.removeEventListener("pointerdown", startAudioOnInteraction);
+        window.removeEventListener("keydown", startAudioOnInteraction);
+        window.removeEventListener("click", startAudioOnInteraction);
+      };
+      window.addEventListener("pointerdown", startAudioOnInteraction);
+      window.addEventListener("keydown", startAudioOnInteraction);
+      window.addEventListener("click", startAudioOnInteraction);
+
+      document.addEventListener("click", (e) => {
+        const el = e.target.closest(
+          "button, a, .setting-card, .preset-pill-btn, .major-card, .virtual-key, .perk-draft-card",
+        );
+        if (el && sfx) {
+          sfx.playKeyClick();
         }
       });
-    }
 
-    dom.container.addEventListener("click", (e) => {
-      const tag = e.target.tagName;
-      if (
-        tag !== "BUTTON" &&
-        tag !== "A" &&
-        tag !== "INPUT" &&
-        tag !== "CANVAS"
-      ) {
-        if (dom.answerInput && !dom.answerInput.disabled) {
+      if (dom.answerInput) {
+        dom.answerInput.addEventListener("input", () => {
+          if (sfx) {
+            sfx.playTypewriterTick();
+          }
+        });
+      }
+
+      dom.container.addEventListener("click", (e) => {
+        const tag = e.target.tagName;
+        if (
+          tag !== "BUTTON" &&
+          tag !== "A" &&
+          tag !== "INPUT" &&
+          tag !== "CANVAS"
+        ) {
+          if (dom.answerInput && !dom.answerInput.disabled) {
+            dom.answerInput.focus();
+          }
+        }
+      });
+
+      window.addEventListener("focus", () => {
+        if (
+          combatEngine &&
+          combatEngine.state === "PLAYER_TURN" &&
+          combatEngine.currentProblem &&
+          !combatEngine.isProcessingDoT &&
+          !combatEngine.isTurnResolving &&
+          dom.answerInput &&
+          !dom.answerInput.disabled
+        ) {
           dom.answerInput.focus();
         }
-      }
-    });
+      });
 
-    window.addEventListener("focus", () => {
-      if (
-        combatEngine &&
-        combatEngine.state === "PLAYER_TURN" &&
-        combatEngine.currentProblem &&
-        !combatEngine.isProcessingDoT &&
-        !combatEngine.isTurnResolving &&
-        dom.answerInput &&
-        !dom.answerInput.disabled
-      ) {
-        dom.answerInput.focus();
-      }
-    });
-
-    initPresetCaptionTracks();
-  }
+      initPresetCaptionTracks();
+    }
 
   function initPresetCaptionTracks() {
     const PRESET_CAPTIONS = {
@@ -6372,5 +6648,11 @@ if (typeof document !== "undefined") {
       drawNibbleRuler(ctx);
     });
   }
+
+  window.addEventListener("settingsChange", () => {
+    updateGhostPacingHud();
+  });
+
+  updateGhostPacingHud();
   });
 }

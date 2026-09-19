@@ -588,6 +588,7 @@ class CombatEngine {
     this.problemStartTime = null;
     this.runThinkMs = 0;
     this.standardRunThinkMs = null;
+    this.roundSplitCumulativeThinkMs = [];
     this.operationMetrics = {
       ADD: [],
       SUB: [],
@@ -652,6 +653,14 @@ class CombatEngine {
     if (this.hasMutator("all_nighter")) {
       this.player.spd = (this.player.spd || 100) + 25;
     }
+  }
+
+  get currentRound() {
+    return this.round;
+  }
+
+  get currentCumulativeThinkMs() {
+    return this.runThinkMs || 0;
   }
 
   hasMutator(key) {
@@ -1676,11 +1685,18 @@ class CombatEngine {
     this.runTotalCorrect = (this.runTotalCorrect || 0) + 1;
     const problem = (evalResult && evalResult.problem) || this.currentProblem;
     const topic = String((problem && problem.topic) || "").toUpperCase();
-    if (topic && this.operationMetrics && Array.isArray(this.operationMetrics[topic])) {
+    if (
+      topic &&
+      this.operationMetrics &&
+      Array.isArray(this.operationMetrics[topic])
+    ) {
       let thinkMs = 0;
       if (evalResult && typeof evalResult.thinkMs === "number") {
         thinkMs = evalResult.thinkMs;
-      } else if (typeof this.lastQuestionThinkMs === "number" && this.lastQuestionThinkMs > 0) {
+      } else if (
+        typeof this.lastQuestionThinkMs === "number" &&
+        this.lastQuestionThinkMs > 0
+      ) {
         thinkMs = this.lastQuestionThinkMs;
       } else if (this.problemStartTime) {
         thinkMs = Math.max(0, Date.now() - this.problemStartTime);
@@ -2712,11 +2728,18 @@ class CombatEngine {
     this.runTotalSolves = (this.runTotalSolves || 0) + 1;
     const problem = (blunderData && blunderData.problem) || this.currentProblem;
     const topic = String((problem && problem.topic) || "").toUpperCase();
-    if (topic && this.operationMetrics && Array.isArray(this.operationMetrics[topic])) {
+    if (
+      topic &&
+      this.operationMetrics &&
+      Array.isArray(this.operationMetrics[topic])
+    ) {
       let thinkMs = 0;
       if (blunderData && typeof blunderData.thinkMs === "number") {
         thinkMs = blunderData.thinkMs;
-      } else if (typeof this.lastQuestionThinkMs === "number" && this.lastQuestionThinkMs > 0) {
+      } else if (
+        typeof this.lastQuestionThinkMs === "number" &&
+        this.lastQuestionThinkMs > 0
+      ) {
         thinkMs = this.lastQuestionThinkMs;
       } else if (this.problemStartTime) {
         thinkMs = Math.max(0, Date.now() - this.problemStartTime);
@@ -5179,6 +5202,12 @@ class CombatEngine {
   handleVictory() {
     this.state = "VICTORY";
     this.clearTurnCountdown();
+    if (
+      this.roundSplitCumulativeThinkMs.length < this.round &&
+      this.roundSplitCumulativeThinkMs.length < STANDARD_RUN_LENGTH
+    ) {
+      this.roundSplitCumulativeThinkMs.push(this.runThinkMs || 0);
+    }
     if (this.sfx) this.sfx.playVictory();
     this.log(`Victory in Round ${this.round}! ${this.enemy.name} defeated.`);
 
@@ -5316,6 +5345,45 @@ class CombatEngine {
           if (this.standardRunThinkMs === null) {
             this.standardRunThinkMs = this.runThinkMs;
           }
+          if (
+            typeof localStorage !== "undefined" &&
+            this.roundSplitCumulativeThinkMs.length === STANDARD_RUN_LENGTH
+          ) {
+            try {
+              const rKey =
+                "mathinik_pb_splits_" +
+                (this.realm || "arena") +
+                "_" +
+                (this.difficulty || "medium");
+              const rawPrior = localStorage.getItem(rKey);
+              let shouldPersist = false;
+              if (!rawPrior) {
+                shouldPersist = true;
+              } else {
+                const parsedPrior = JSON.parse(rawPrior);
+                if (
+                  !Array.isArray(parsedPrior) ||
+                  parsedPrior.length < STANDARD_RUN_LENGTH ||
+                  typeof parsedPrior[STANDARD_RUN_LENGTH - 1] !== "number" ||
+                  (this.runThinkMs || 0) <
+                    parsedPrior[STANDARD_RUN_LENGTH - 1]
+                ) {
+                  shouldPersist = true;
+                }
+              }
+              if (shouldPersist) {
+                localStorage.setItem(
+                  rKey,
+                  JSON.stringify(
+                    this.roundSplitCumulativeThinkMs.slice(
+                      0,
+                      STANDARD_RUN_LENGTH,
+                    ),
+                  ),
+                );
+              }
+            } catch (e) {}
+          }
           this.pinnacleCleared = true;
           if (this.sfx && typeof this.sfx.startBgm === "function") {
             this.sfx.startBgm("victory");
@@ -5359,6 +5427,12 @@ class CombatEngine {
   }
 
   advanceRound() {
+    if (
+      this.roundSplitCumulativeThinkMs.length < this.round &&
+      this.roundSplitCumulativeThinkMs.length < STANDARD_RUN_LENGTH
+    ) {
+      this.roundSplitCumulativeThinkMs.push(this.runThinkMs || 0);
+    }
     this.round += 1;
     this.currentProblem = null;
     this.clearTurnCountdown();
@@ -5395,6 +5469,7 @@ class CombatEngine {
       pinnacle_cleared: Boolean(this.pinnacleCleared),
       think_ms: this.runThinkMs || 0,
       standard_run_think_ms: this.standardRunThinkMs,
+      round_splits: [...this.roundSplitCumulativeThinkMs],
       major: (this.player && this.player.major) || null,
       perks:
         this.player && Array.isArray(this.player.ownedPerks)
