@@ -31,6 +31,7 @@ files = [
     "scratch/diagnose_p23.py",
     "scratch/test_p23_2_visibility.py",
     "scratch/test_p23_3_leaderboard_polish.py",
+    "scratch/test_p24_analytics.js",
 ]
 
 total_comments = 0

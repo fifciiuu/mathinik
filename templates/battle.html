@@ -539,6 +539,24 @@
         </button>
       </div>
     </div>
+    <div
+      class="defeat-modal-actions"
+      style="
+        margin-top: 14px;
+        padding-top: 10px;
+        border-top: 1px solid var(--border-subtle);
+        display: flex;
+        justify-content: center;
+      "
+    >
+      <button
+        type="button"
+        class="btn-secondary defeat-action-btn"
+        id="btnGraduateViewTranscript"
+      >
+        VIEW TRANSCRIPT
+      </button>
+    </div>
   </div>
 </div>
 
@@ -727,6 +745,13 @@
         border-top: 1px solid var(--border-subtle);
       "
     >
+      <button
+        type="button"
+        class="btn-secondary defeat-action-btn"
+        id="btnDefeatViewTranscript"
+      >
+        VIEW TRANSCRIPT
+      </button>
       <button class="btn-primary defeat-action-btn" id="btnRestartRun">
         RETAKE EXAM
       </button>
@@ -740,6 +765,86 @@
         "
         >RETURN HOME</a
       >
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modalAcademicTranscript">
+  <div
+    class="modal-content"
+    style="
+      text-align: center;
+      max-width: 740px;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    "
+  >
+    <h2
+      style="
+        font-size: 20px;
+        color: var(--accent-cyan);
+        margin-bottom: 6px;
+        letter-spacing: 0.8px;
+      "
+      id="transcriptModalTitle"
+    >
+      ACADEMIC DIPLOMA TRANSCRIPT • CANDIDATE DOSSIER
+    </h2>
+    <p
+      style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px"
+      id="transcriptModalSubtitle"
+    >
+      Operational Think-Time Diagnostics &amp; Syllabus Competency
+    </p>
+
+    <div
+      class="transcript-modal-scroll-wrap"
+      style="overflow-y: auto; flex: 1 1 auto; padding-right: 6px"
+    >
+      <div class="transcript-telemetry-strip">
+        <div class="transcript-telemetry-pod">
+          <span class="telemetry-label">OVERALL MEDIAN THINK TIME</span>
+          <span class="telemetry-value" id="transcriptOverallMedian">—</span>
+        </div>
+        <div class="transcript-telemetry-pod">
+          <span class="telemetry-label">OVERALL ACCURACY</span>
+          <span class="telemetry-value" id="transcriptOverallAccuracy">—</span>
+        </div>
+        <div class="transcript-telemetry-pod">
+          <span class="telemetry-label">EXAM STATUS</span>
+          <span class="telemetry-value" id="transcriptExamStatus">—</span>
+        </div>
+      </div>
+
+      <div class="transcript-operations-grid" id="transcriptOperationsGrid"></div>
+    </div>
+
+    <div
+      class="defeat-modal-actions"
+      style="
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        padding-top: 12px;
+        border-top: 1px solid var(--border-subtle);
+      "
+    >
+      <button
+        type="button"
+        class="btn-secondary defeat-action-btn"
+        id="btnTranscriptBack"
+      >
+        &lt; RETURN TO SUMMARY
+      </button>
+      <button
+        type="button"
+        class="btn-primary defeat-action-btn"
+        id="btnTranscriptRestart"
+      >
+        COMMENCE NEW RUN
+      </button>
     </div>
   </div>
 </div>

@@ -1,7 +1,115 @@
-document.addEventListener("DOMContentLoaded", () => {
-  if (!document.getElementById("battleContainer")) {
-    return;
+function updateCareerAnalytics(runSummary) {
+  if (!runSummary) return null;
+  if (runSummary._careerStatsRecorded) return null;
+  if (
+    typeof combatEngine !== "undefined" &&
+    combatEngine &&
+    combatEngine.careerStatsRecorded
+  ) {
+    return null;
   }
+  runSummary._careerStatsRecorded = true;
+  if (typeof combatEngine !== "undefined" && combatEngine) {
+    combatEngine.careerStatsRecorded = true;
+  }
+
+  let career;
+  try {
+    const raw =
+      typeof localStorage !== "undefined"
+        ? localStorage.getItem("mathinik_career_analytics")
+        : null;
+    career = raw ? JSON.parse(raw) : null;
+  } catch (e) {
+    career = null;
+  }
+
+  if (!career || typeof career !== "object") {
+    career = {
+      totalExamsCompleted: 0,
+      totalSolves: 0,
+      totalCorrect: 0,
+      operationStats: {
+        ADD: { count: 0, totalMs: 0, avgMs: null },
+        SUB: { count: 0, totalMs: 0, avgMs: null },
+        MUL: { count: 0, totalMs: 0, avgMs: null },
+        DIV: { count: 0, totalMs: 0, avgMs: null },
+        FRAC: { count: 0, totalMs: 0, avgMs: null },
+        MOD: { count: 0, totalMs: 0, avgMs: null },
+      },
+    };
+  }
+
+  if (!career.operationStats || typeof career.operationStats !== "object") {
+    career.operationStats = {};
+  }
+
+  const ops = ["ADD", "SUB", "MUL", "DIV", "FRAC", "MOD"];
+  ops.forEach((op) => {
+    if (!career.operationStats[op]) {
+      career.operationStats[op] = { count: 0, totalMs: 0, avgMs: null };
+    }
+  });
+
+  career.totalExamsCompleted = (career.totalExamsCompleted || 0) + 1;
+  career.totalSolves =
+    (career.totalSolves || 0) + (runSummary.totalSolves || 0);
+  career.totalCorrect =
+    (career.totalCorrect || 0) + (runSummary.totalCorrect || 0);
+
+  ops.forEach((op) => {
+    let addCount = 0;
+    let addMs = 0;
+    if (runSummary.operationStats && runSummary.operationStats[op]) {
+      addCount = runSummary.operationStats[op].count || 0;
+      addMs = runSummary.operationStats[op].totalMs || 0;
+    } else {
+      if (runSummary.counts && typeof runSummary.counts[op] === "number") {
+        addCount = runSummary.counts[op];
+      }
+      if (runSummary.totals && typeof runSummary.totals[op] === "number") {
+        addMs = runSummary.totals[op];
+      } else if (
+        runSummary.medians &&
+        typeof runSummary.medians[op] === "number"
+      ) {
+        addMs = runSummary.medians[op] * addCount;
+      }
+    }
+    career.operationStats[op].count =
+      (career.operationStats[op].count || 0) + addCount;
+    career.operationStats[op].totalMs =
+      (career.operationStats[op].totalMs || 0) + addMs;
+    const c = career.operationStats[op].count;
+    const t = career.operationStats[op].totalMs;
+    career.operationStats[op].avgMs = c > 0 ? Math.round(t / c) : null;
+  });
+
+  try {
+    if (typeof localStorage !== "undefined") {
+      localStorage.setItem("mathinik_career_analytics", JSON.stringify(career));
+      localStorage.setItem(
+        "mathinik_last_transcript",
+        JSON.stringify(runSummary),
+      );
+    }
+  } catch (e) {}
+
+  return career;
+}
+
+if (typeof window !== "undefined") {
+  window.updateCareerAnalytics = updateCareerAnalytics;
+}
+if (typeof module !== "undefined" && module.exports) {
+  module.exports.updateCareerAnalytics = updateCareerAnalytics;
+}
+
+if (typeof document !== "undefined") {
+  document.addEventListener("DOMContentLoaded", () => {
+    if (!document.getElementById("battleContainer")) {
+      return;
+    }
 
   const config = window.BATTLE_CONFIG || {
     major: "CRAMMER",
@@ -264,6 +372,15 @@ document.addEventListener("DOMContentLoaded", () => {
     overviewEnemyName: document.getElementById("overviewEnemyName"),
     overviewEnemyBadge: document.getElementById("overviewEnemyBadge"),
     btnRestartRun: document.getElementById("btnRestartRun"),
+    btnDefeatViewTranscript: document.getElementById("btnDefeatViewTranscript"),
+    btnGraduateViewTranscript: document.getElementById("btnGraduateViewTranscript"),
+    modalAcademicTranscript: document.getElementById("modalAcademicTranscript"),
+    transcriptOverallMedian: document.getElementById("transcriptOverallMedian"),
+    transcriptOverallAccuracy: document.getElementById("transcriptOverallAccuracy"),
+    transcriptExamStatus: document.getElementById("transcriptExamStatus"),
+    transcriptOperationsGrid: document.getElementById("transcriptOperationsGrid"),
+    btnTranscriptBack: document.getElementById("btnTranscriptBack"),
+    btnTranscriptRestart: document.getElementById("btnTranscriptRestart"),
     scratchpadModal: document.getElementById("scratchpadModal"),
     scratchpadCanvas: document.getElementById("scratchpadCanvas"),
     btnCloseScratchpad: document.getElementById("btnCloseScratchpad"),
@@ -4858,6 +4975,14 @@ document.addEventListener("DOMContentLoaded", () => {
           renderSyllabusMatrix(dom.defeatPerksContainer, owned);
         }
         dom.defeatModal.classList.add("visible");
+        if (
+          combatEngine &&
+          !combatEngine.careerStatsRecorded &&
+          typeof combatEngine.getOperationSummary === "function"
+        ) {
+          const summary = combatEngine.getOperationSummary();
+          updateCareerAnalytics(summary);
+        }
       }
     });
   }
@@ -5510,6 +5635,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
     openModal(dom.defeatModal);
 
+    if (
+      combatEngine &&
+      !combatEngine.careerStatsRecorded &&
+      typeof combatEngine.getOperationSummary === "function"
+    ) {
+      const summary = combatEngine.getOperationSummary();
+      updateCareerAnalytics(summary);
+    }
+
     const battleData =
       combatEngine && typeof combatEngine.finishBattle === "function"
         ? combatEngine.finishBattle()
@@ -5826,6 +5960,138 @@ document.addEventListener("DOMContentLoaded", () => {
       window.location.reload();
     });
 
+    let transcriptReturnModal = null;
+
+    const openAcademicTranscriptModal = (fromModal) => {
+      transcriptReturnModal = fromModal;
+      if (fromModal) {
+        if (
+          fromModal.classList &&
+          fromModal.classList.contains("graduate-modal")
+        ) {
+          fromModal.classList.add("hidden");
+        } else {
+          closeModal(fromModal);
+        }
+      }
+
+      const summary =
+        combatEngine && typeof combatEngine.getOperationSummary === "function"
+          ? combatEngine.getOperationSummary()
+          : null;
+
+      if (dom.transcriptOverallMedian) {
+        dom.transcriptOverallMedian.textContent =
+          summary && summary.overallMedianThinkMs !== null
+            ? (summary.overallMedianThinkMs / 1000).toFixed(2) + "s"
+            : "—";
+      }
+
+      if (dom.transcriptOverallAccuracy) {
+        dom.transcriptOverallAccuracy.textContent = summary
+          ? summary.accuracy.toFixed(1) + "%"
+          : "0%";
+      }
+
+      if (dom.transcriptExamStatus) {
+        const isConquered = Boolean(
+          combatEngine &&
+            (combatEngine.state === "GRADUATED" || combatEngine.pinnacleCleared),
+        );
+        dom.transcriptExamStatus.textContent = isConquered
+          ? "CONQUERED"
+          : "TERMINATED";
+        dom.transcriptExamStatus.style.color = isConquered
+          ? "var(--accent-emerald, #10b981)"
+          : "var(--accent-rose, #f43f5e)";
+      }
+
+      if (dom.transcriptOperationsGrid) {
+        dom.transcriptOperationsGrid.innerHTML = "";
+        const ops = ["ADD", "SUB", "MUL", "DIV", "FRAC", "MOD"];
+        const opLabels = {
+          ADD: "ADDITION",
+          SUB: "SUBTRACTION",
+          MUL: "MULTIPLICATION",
+          DIV: "DIVISION",
+          FRAC: "FRACTIONS",
+          MOD: "MODULO",
+        };
+
+        ops.forEach((op) => {
+          const card = document.createElement("div");
+          card.className = "transcript-op-card";
+          const medianVal =
+            summary && summary.medians && summary.medians[op] !== null
+              ? (summary.medians[op] / 1000).toFixed(2) + "s"
+              : "—";
+          const countVal =
+            summary && summary.counts ? summary.counts[op] || 0 : 0;
+
+          let badgeHtml = "";
+          if (summary && summary.honorRoll === op) {
+            badgeHtml =
+              '<div class="badge-honor-roll">[ HONOR ROLL • FASTEST ]</div>';
+          } else if (summary && summary.remediation === op) {
+            badgeHtml =
+              '<div class="badge-remediation">[ REMEDIATION RECOMMENDED ]</div>';
+          }
+
+          card.innerHTML = `
+            <div class="transcript-op-title">${op} • ${opLabels[op] || op}</div>
+            <div class="transcript-op-time">${medianVal}</div>
+            <div class="transcript-op-count">${countVal} solves</div>
+            ${badgeHtml}
+          `;
+          dom.transcriptOperationsGrid.appendChild(card);
+        });
+      }
+
+      if (dom.modalAcademicTranscript) {
+        openModal(dom.modalAcademicTranscript);
+      }
+    };
+
+    if (dom.btnDefeatViewTranscript) {
+      dom.btnDefeatViewTranscript.addEventListener("click", () => {
+        sfx.playKeyClick();
+        openAcademicTranscriptModal(dom.defeatModal);
+      });
+    }
+
+    if (dom.btnGraduateViewTranscript) {
+      dom.btnGraduateViewTranscript.addEventListener("click", () => {
+        sfx.playKeyClick();
+        openAcademicTranscriptModal(dom.graduateModal);
+      });
+    }
+
+    if (dom.btnTranscriptBack) {
+      dom.btnTranscriptBack.addEventListener("click", () => {
+        sfx.playKeyClick();
+        if (dom.modalAcademicTranscript) {
+          closeModal(dom.modalAcademicTranscript);
+        }
+        if (transcriptReturnModal) {
+          if (
+            transcriptReturnModal.classList &&
+            transcriptReturnModal.classList.contains("graduate-modal")
+          ) {
+            transcriptReturnModal.classList.remove("hidden");
+          } else {
+            openModal(transcriptReturnModal);
+          }
+        }
+      });
+    }
+
+    if (dom.btnTranscriptRestart) {
+      dom.btnTranscriptRestart.addEventListener("click", () => {
+        sfx.playKeyClick();
+        window.location.reload();
+      });
+    }
+
     dom.btnToggleScratchpad.addEventListener("click", () => {
       sfx.playKeyClick();
       openModal(dom.scratchpadModal);
@@ -6106,4 +6372,5 @@ document.addEventListener("DOMContentLoaded", () => {
       drawNibbleRuler(ctx);
     });
   }
-});
+  });
+}

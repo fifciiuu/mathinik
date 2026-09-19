@@ -588,6 +588,18 @@ class CombatEngine {
     this.problemStartTime = null;
     this.runThinkMs = 0;
     this.standardRunThinkMs = null;
+    this.operationMetrics = {
+      ADD: [],
+      SUB: [],
+      MUL: [],
+      DIV: [],
+      FRAC: [],
+      MOD: [],
+    };
+    this.runTotalSolves = 0;
+    this.runTotalCorrect = 0;
+    this.lastQuestionThinkMs = 0;
+    this.careerStatsRecorded = false;
     this.difficulty = options.difficulty || "medium";
     this.mutators = options.mutators || [];
     this.dynamicMathScaling = Boolean(options.dynamicMathScaling);
@@ -1482,7 +1494,8 @@ class CombatEngine {
       options && options.forcedElapsed !== undefined
         ? Math.round(options.forcedElapsed * 1000)
         : Math.max(0, Date.now() - this.problemStartTime);
-    this.runThinkMs = (this.runThinkMs || 0) + Math.max(0, solveElapsedMs);
+    this.lastQuestionThinkMs = Math.max(0, solveElapsedMs);
+    this.runThinkMs = (this.runThinkMs || 0) + this.lastQuestionThinkMs;
     let windowMod = 0;
     if (this.player.major === "CS") {
       windowMod += 0.03;
@@ -1659,6 +1672,21 @@ class CombatEngine {
 
   handleCorrectAnswer(evalResult) {
     this.isTurnResolving = true;
+    this.runTotalSolves = (this.runTotalSolves || 0) + 1;
+    this.runTotalCorrect = (this.runTotalCorrect || 0) + 1;
+    const problem = (evalResult && evalResult.problem) || this.currentProblem;
+    const topic = String((problem && problem.topic) || "").toUpperCase();
+    if (topic && this.operationMetrics && Array.isArray(this.operationMetrics[topic])) {
+      let thinkMs = 0;
+      if (evalResult && typeof evalResult.thinkMs === "number") {
+        thinkMs = evalResult.thinkMs;
+      } else if (typeof this.lastQuestionThinkMs === "number" && this.lastQuestionThinkMs > 0) {
+        thinkMs = this.lastQuestionThinkMs;
+      } else if (this.problemStartTime) {
+        thinkMs = Math.max(0, Date.now() - this.problemStartTime);
+      }
+      this.operationMetrics[topic].push(thinkMs);
+    }
     this.player.combo += 1;
     if (this.player.combo > this.player.maxCombo) {
       this.player.maxCombo = this.player.combo;
@@ -2680,6 +2708,26 @@ class CombatEngine {
     }
   }
 
+  handlePlayerBlunder(blunderData) {
+    this.runTotalSolves = (this.runTotalSolves || 0) + 1;
+    const problem = (blunderData && blunderData.problem) || this.currentProblem;
+    const topic = String((problem && problem.topic) || "").toUpperCase();
+    if (topic && this.operationMetrics && Array.isArray(this.operationMetrics[topic])) {
+      let thinkMs = 0;
+      if (blunderData && typeof blunderData.thinkMs === "number") {
+        thinkMs = blunderData.thinkMs;
+      } else if (typeof this.lastQuestionThinkMs === "number" && this.lastQuestionThinkMs > 0) {
+        thinkMs = this.lastQuestionThinkMs;
+      } else if (this.problemStartTime) {
+        thinkMs = Math.max(0, Date.now() - this.problemStartTime);
+      }
+      this.operationMetrics[topic].push(thinkMs);
+    }
+    if (this.onPlayerBlunder) {
+      this.onPlayerBlunder(blunderData);
+    }
+  }
+
   handleWrongAnswer(evalResult) {
     if (this.sfx) this.sfx.playWrong();
 
@@ -2712,7 +2760,7 @@ class CombatEngine {
       );
       this.onDamageText("NEGATED", false, "player");
       const isSpike = !!(this.currentProblem && this.currentProblem.isSpike);
-      this.onPlayerBlunder({
+      this.handlePlayerBlunder({
         reason: "WRONG",
         isDangerZone: false,
         isSpike: isSpike,
@@ -2794,7 +2842,7 @@ class CombatEngine {
     }
 
     this.onDamageText("MISS", false, "enemy");
-    this.onPlayerBlunder({
+    this.handlePlayerBlunder({
       reason: "WRONG",
       isDangerZone: isDangerZone,
       isSpike: isSpike,
@@ -2901,6 +2949,7 @@ class CombatEngine {
 
     const timeLimitMs =
       ((this.currentProblem && this.currentProblem.timeLimit) || 30) * 1000;
+    this.lastQuestionThinkMs = timeLimitMs;
     this.runThinkMs = (this.runThinkMs || 0) + timeLimitMs;
 
     if (this.sfx) this.sfx.playWrong();
@@ -2926,7 +2975,7 @@ class CombatEngine {
       );
       this.onDamageText("NEGATED", false, "player");
       const isSpike = !!(this.currentProblem && this.currentProblem.isSpike);
-      this.onPlayerBlunder({
+      this.handlePlayerBlunder({
         reason: "TIMEOUT",
         isDangerZone: false,
         isSpike: isSpike,
@@ -2981,7 +3030,7 @@ class CombatEngine {
     this.player.combo = 0;
     this.player.kineticMomentumStacks = 0;
 
-    this.onPlayerBlunder({
+    this.handlePlayerBlunder({
       reason: "TIMEOUT",
       isDangerZone: true,
       isSpike: isSpike,
@@ -3061,9 +3110,9 @@ class CombatEngine {
     }
     this.notifyState();
 
-    if (this.enemy.hp <= 0) {
+    if (this.enemy && this.enemy.hp <= 0) {
       this.handleVictory();
-    } else {
+    } else if (this.enemy) {
       this.stepTimeline();
     }
   }
@@ -5353,6 +5402,72 @@ class CombatEngine {
           : [],
       mutators: this.mutators ? [...this.mutators] : [],
       difficulty: this.difficulty || "medium",
+      operation_summary: this.getOperationSummary(),
+    };
+  }
+
+  getOperationSummary() {
+    const computeMedian = (arr) => {
+      if (!arr || arr.length === 0) return null;
+      const sorted = [...arr].sort((a, b) => a - b);
+      const mid = Math.floor(sorted.length / 2);
+      if (sorted.length % 2 !== 0) {
+        return sorted[mid];
+      }
+      return (sorted[mid - 1] + sorted[mid]) / 2;
+    };
+
+    const ops = ["ADD", "SUB", "MUL", "DIV", "FRAC", "MOD"];
+    const medians = {};
+    const counts = {};
+    const totals = {};
+    const operationStats = {};
+    const allTimes = [];
+
+    ops.forEach((op) => {
+      const list = (this.operationMetrics && this.operationMetrics[op]) || [];
+      const median = computeMedian(list);
+      const count = list.length;
+      const totalMs = list.reduce((a, b) => a + b, 0);
+      medians[op] = median;
+      counts[op] = count;
+      totals[op] = totalMs;
+      operationStats[op] = {
+        count: count,
+        totalMs: totalMs,
+        avgMs: count > 0 ? Math.round(totalMs / count) : null,
+      };
+      allTimes.push(...list);
+    });
+
+    const overallMedianThinkMs = computeMedian(allTimes);
+    const validOps = ops.filter(
+      (op) => counts[op] >= 1 && medians[op] !== null,
+    );
+    let honorRoll = null;
+    let remediation = null;
+
+    if (validOps.length >= 2) {
+      validOps.sort((a, b) => medians[a] - medians[b]);
+      honorRoll = validOps[0];
+      remediation = validOps[validOps.length - 1];
+    }
+
+    const totalSolves = this.runTotalSolves || 0;
+    const totalCorrect = this.runTotalCorrect || 0;
+    const accuracy = totalSolves > 0 ? (totalCorrect / totalSolves) * 100 : 0;
+
+    return {
+      medians,
+      counts,
+      totals,
+      operationStats,
+      honorRoll,
+      remediation,
+      accuracy,
+      overallMedianThinkMs,
+      totalSolves,
+      totalCorrect,
     };
   }
 
