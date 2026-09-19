@@ -118,10 +118,6 @@
                 CUSTOM
               </button>
             </div>
-            <div class="preset-caption-bar" id="presetCaption">
-              Balanced Protocol — Standard visuals, particles ON, subtle screen
-              shake
-            </div>
           </div>
 
           <div
@@ -143,6 +139,19 @@
               >Screen Shake</label
             >
             <div class="settings-option-grid" id="shakeOptions">
+              <button type="button" class="setting-card" data-value="off">
+                <div class="setting-title">OFF</div>
+                <div class="setting-desc">
+                  Completely stationary camera with zero screen tremors or
+                  rumble
+                </div>
+              </button>
+              <button type="button" class="setting-card" data-value="reduced">
+                <div class="setting-title">REDUCED</div>
+                <div class="setting-desc">
+                  Subtle micro-shakes with dampened amplitude and half duration
+                </div>
+              </button>
               <button
                 type="button"
                 class="setting-card active"
@@ -152,19 +161,6 @@
                 <div class="setting-desc">
                   Kinetic impact rumbles, critical screen shakes, and misfire
                   tremors
-                </div>
-              </button>
-              <button type="button" class="setting-card" data-value="reduced">
-                <div class="setting-title">REDUCED</div>
-                <div class="setting-desc">
-                  Subtle micro-shakes with dampened amplitude and half duration
-                </div>
-              </button>
-              <button type="button" class="setting-card" data-value="off">
-                <div class="setting-title">OFF</div>
-                <div class="setting-desc">
-                  Completely stationary camera with zero screen tremors or
-                  rumble
                 </div>
               </button>
             </div>
@@ -193,14 +189,10 @@
               id="vfxOptions"
               style="margin-bottom: 10px"
             >
-              <button
-                type="button"
-                class="setting-card active"
-                data-value="full"
-              >
-                <div class="setting-title">FULL</div>
+              <button type="button" class="setting-card" data-value="off">
+                <div class="setting-title">OFF</div>
                 <div class="setting-desc">
-                  Improved animations, flashier spell trails, radiant gradients
+                  Clean minimalist combat, zero particle bursts or glows
                 </div>
               </button>
               <button type="button" class="setting-card" data-value="reduced">
@@ -209,10 +201,14 @@
                   Polished standard animations, balanced subtle glows
                 </div>
               </button>
-              <button type="button" class="setting-card" data-value="off">
-                <div class="setting-title">OFF</div>
+              <button
+                type="button"
+                class="setting-card active"
+                data-value="full"
+              >
+                <div class="setting-title">FULL</div>
                 <div class="setting-desc">
-                  Clean minimalist combat, zero particle bursts or glows
+                  Improved animations, flashier spell trails, radiant gradients
                 </div>
               </button>
             </div>
@@ -358,15 +354,11 @@
               >Animation Pacing</label
             >
             <div class="settings-option-grid" id="animPacingOptions">
-              <button
-                type="button"
-                class="setting-card active"
-                data-value="normal"
-              >
-                <div class="setting-title">NORMAL</div>
+              <button type="button" class="setting-card" data-value="off">
+                <div class="setting-title">OFF</div>
                 <div class="setting-desc">
-                  Cinematic typewriter (0.7s), 1.5s enemy equation speech, full
-                  spell trajectory
+                  Instant text reveal, instant enemy action, zero delays for
+                  speedrunners
                 </div>
               </button>
               <button type="button" class="setting-card" data-value="reduced">
@@ -376,11 +368,15 @@
                   quick spell flash
                 </div>
               </button>
-              <button type="button" class="setting-card" data-value="off">
-                <div class="setting-title">OFF</div>
+              <button
+                type="button"
+                class="setting-card active"
+                data-value="full"
+              >
+                <div class="setting-title">FULL</div>
                 <div class="setting-desc">
-                  Instant text reveal, instant enemy action, zero delays for
-                  speedrunners
+                  Cinematic typewriter (0.7s), 1.5s enemy equation speech, full
+                  spell trajectory
                 </div>
               </button>
             </div>

@@ -1,12 +1,12 @@
 class SettingsManager {
   constructor() {
-    let storedPacing = "normal";
+    let storedPacing = "full";
     try {
       storedPacing =
         localStorage.getItem("mathinik_pacing") ||
         localStorage.getItem("mathinik_anim_pacing") ||
-        "normal";
-      if (storedPacing === "full") storedPacing = "normal";
+        "full";
+      if (storedPacing === "normal") storedPacing = "full";
       localStorage.setItem("mathinik_pacing", storedPacing);
       localStorage.setItem("mathinik_anim_pacing", storedPacing);
     } catch (e) {}
@@ -242,7 +242,10 @@ class SettingsManager {
     }
 
     document.body.classList.toggle("vfx-off", this.vfxQuality === "off");
-    document.body.classList.toggle("vfx-reduced", this.vfxQuality === "reduced");
+    document.body.classList.toggle(
+      "vfx-reduced",
+      this.vfxQuality === "reduced",
+    );
     document.body.classList.toggle(
       "vfx-full",
       this.vfxQuality === "full" ||
@@ -853,7 +856,7 @@ class SettingsManager {
     this.pacingCards.forEach((card) => {
       card.addEventListener("click", () => {
         let chosen = card.getAttribute("data-value");
-        if (chosen === "full") chosen = "normal";
+        if (chosen === "normal") chosen = "full";
         if (chosen) {
           this.animPacing = chosen;
           try {
@@ -1019,7 +1022,8 @@ class SettingsManager {
       const val = card.getAttribute("data-value");
       if (
         val === this.animPacing ||
-        (val === "full" && this.animPacing === "normal")
+        (val === "full" && this.animPacing === "normal") ||
+        (val === "normal" && this.animPacing === "full")
       ) {
         card.classList.add("active");
       } else {
@@ -1086,6 +1090,20 @@ class SettingsManager {
 
   closeModal() {
     this.close();
+  }
+
+  setAnimPacing(pacing) {
+    if (pacing === "normal") pacing = "full";
+    if (["off", "reduced", "full"].includes(pacing)) {
+      this.animPacing = pacing;
+      try {
+        localStorage.setItem("mathinik_pacing", pacing);
+        localStorage.setItem("mathinik_anim_pacing", pacing);
+      } catch (e) {}
+      this.applyBodyClasses();
+      this.syncDom();
+      this.emitChange();
+    }
   }
 }
 

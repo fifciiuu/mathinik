@@ -2792,9 +2792,7 @@ document.addEventListener("DOMContentLoaded", () => {
           const playerSlot =
             dom.playerAvatarSlot ||
             (dom.playerFighterPod
-              ? dom.playerFighterPod.querySelector(
-                  ".fighter-avatar-wrapper",
-                )
+              ? dom.playerFighterPod.querySelector(".fighter-avatar-wrapper")
               : null);
           const shockScale = spellData.isCrit ? 18 : 12;
           triggerCombatShockwave(playerSlot, shockScale, 0.48);
@@ -4818,6 +4816,19 @@ document.addEventListener("DOMContentLoaded", () => {
       if (done) done("GRADUATE");
       return;
     }
+    const gradContainer =
+      document.getElementById("graduatePerksContainer") ||
+      (dom.graduateModal
+        ? dom.graduateModal.querySelector("#graduatePerksContainer")
+        : null);
+    if (gradContainer) {
+      const owned =
+        (combatEngine &&
+          combatEngine.player &&
+          combatEngine.player.ownedPerks) ||
+        [];
+      renderSyllabusMatrix(gradContainer, owned);
+    }
     dom.graduateModal.classList.remove("hidden");
   }
 
@@ -4837,6 +4848,14 @@ document.addEventListener("DOMContentLoaded", () => {
         if (dom.defeatModalSubtitle) {
           dom.defeatModalSubtitle.textContent =
             "Conferred Summa Cum Laude across all academic halls.";
+        }
+        if (dom.defeatPerksContainer) {
+          const owned =
+            (combatEngine &&
+              combatEngine.player &&
+              combatEngine.player.ownedPerks) ||
+            [];
+          renderSyllabusMatrix(dom.defeatPerksContainer, owned);
         }
         dom.defeatModal.classList.add("visible");
       }
@@ -5100,6 +5119,294 @@ document.addEventListener("DOMContentLoaded", () => {
     openModal(dom.draftModal);
   }
 
+  function cleanPerkName(rawName) {
+    if (!rawName) return "";
+    return rawName
+      .replace(/^Graduate Thesis:\s*/i, "")
+      .replace(/\s*\((Legendary|Epic|Rare|Common|Thesis)\)/gi, "")
+      .trim();
+  }
+
+  function renderSyllabusMatrix(containerEl, ownedPerks) {
+    if (!containerEl) return;
+    containerEl.innerHTML = "";
+
+    const owned = Array.isArray(ownedPerks) ? ownedPerks : [];
+    const catalog =
+      typeof PERKS_CATALOG !== "undefined"
+        ? PERKS_CATALOG
+        : typeof window !== "undefined" && window.PERKS_CATALOG
+          ? window.PERKS_CATALOG
+          : {};
+    const perkSetsDef =
+      typeof PERK_SETS !== "undefined"
+        ? PERK_SETS
+        : typeof window !== "undefined" && window.PERK_SETS
+          ? window.PERK_SETS
+          : {};
+
+    const RARITY_COLORS = {
+      THESIS: "#f43f5e",
+      LEGENDARY: "#facc15",
+      EPIC: "#c084fc",
+      RARE: "#38bdf8",
+      COMMON: "#94a3b8",
+    };
+    const MYSTERY_COLOR = "#1e293b";
+    const FALLBACK_COLOR = "#94a3b8";
+
+    const TIER_WEIGHTS = {
+      THESIS: 5,
+      LEGENDARY: 4,
+      EPIC: 3,
+      RARE: 2,
+      COMMON: 1,
+    };
+
+    const ownedMap = new Map();
+    const ownedIds = new Set();
+
+    owned.forEach((item) => {
+      if (item && typeof item === "object" && item.id) {
+        const cat = catalog[item.id] || {};
+        const isThesis =
+          Boolean(item.isThesis || cat.isThesis) ||
+          String(item.tier || cat.tier || "").toUpperCase() === "THESIS" ||
+          String(item.id).startsWith("thesis_");
+        const perkObj = {
+          id: item.id,
+          name: item.name || cat.name || item.id,
+          tier: isThesis
+            ? "THESIS"
+            : String(item.tier || cat.tier || "COMMON").toUpperCase(),
+          set: isThesis ? null : item.set || cat.set || null,
+          isThesis: isThesis,
+        };
+        ownedMap.set(item.id, perkObj);
+        ownedIds.add(item.id);
+      } else if (item) {
+        const id = String(item);
+        const cat = catalog[id] || {};
+        const isThesis =
+          Boolean(cat.isThesis) ||
+          String(cat.tier || "").toUpperCase() === "THESIS" ||
+          id.startsWith("thesis_");
+        const perkObj = {
+          id: id,
+          name: cat.name || id,
+          tier: isThesis
+            ? "THESIS"
+            : String(cat.tier || "COMMON").toUpperCase(),
+          set: isThesis ? null : cat.set || null,
+          isThesis: isThesis,
+        };
+        ownedMap.set(id, perkObj);
+        ownedIds.add(id);
+      }
+    });
+
+    const CANONICAL_THESIS_IDS = [
+      "thesis_mental_shortcut",
+      "thesis_singularity_bleed",
+      "thesis_chain_reaction",
+      "thesis_quantum_supremacy",
+      "thesis_peer_review",
+      "thesis_asymptotic_mastery",
+    ];
+
+    const hasAnyThesis = CANONICAL_THESIS_IDS.some((tId) => ownedIds.has(tId));
+    const thesisGridEl = document.createElement("div");
+    thesisGridEl.className = hasAnyThesis
+      ? "syllabus-thesis-grid syllabus-thesis-spotlight"
+      : "syllabus-thesis-grid syllabus-thesis-spotlight unattained";
+
+    CANONICAL_THESIS_IDS.forEach((thesisId) => {
+      const cat = catalog[thesisId] || {};
+      if (ownedIds.has(thesisId)) {
+        const p = ownedMap.get(thesisId) || cat;
+        const cleanName = cleanPerkName(p.name || cat.name || thesisId);
+        const badge = document.createElement("span");
+        badge.className = "badge badge-thesis";
+        badge.textContent = cleanName;
+        badge.title = p.name || cat.name || cleanName;
+        thesisGridEl.appendChild(badge);
+      } else {
+        const placeholder = document.createElement("div");
+        placeholder.className = "badge badge-mystery";
+        placeholder.textContent = "[ ??? ]";
+        placeholder.title = "Unacquired Thesis";
+        thesisGridEl.appendChild(placeholder);
+      }
+    });
+
+    Array.from(ownedMap.values()).forEach((p) => {
+      if (p.tier === "THESIS" && !CANONICAL_THESIS_IDS.includes(p.id)) {
+        const cleanName = cleanPerkName(p.name);
+        const badge = document.createElement("span");
+        badge.className = "badge badge-thesis";
+        badge.textContent = cleanName;
+        badge.title = p.name;
+        thesisGridEl.appendChild(badge);
+      }
+    });
+
+    containerEl.appendChild(thesisGridEl);
+
+    const activeSetKeys = new Set();
+    Array.from(ownedMap.values()).forEach((p) => {
+      if (p.set && p.tier !== "THESIS") {
+        activeSetKeys.add(p.set);
+      }
+    });
+
+    const activeSetArray = Array.from(activeSetKeys);
+    if (activeSetArray.length > 0) {
+      const setsGridEl = document.createElement("div");
+      setsGridEl.className = "syllabus-sets-grid syllabus-synergies-container";
+
+      activeSetArray.sort((setA, setB) => {
+        let countA = 0;
+        let countB = 0;
+        Object.keys(catalog).forEach((id) => {
+          if (catalog[id].set === setA && ownedIds.has(id)) countA++;
+          if (catalog[id].set === setB && ownedIds.has(id)) countB++;
+        });
+        if (countB !== countA) return countB - countA;
+        return setA.localeCompare(setB);
+      });
+
+      activeSetArray.forEach((setKey) => {
+        const clusterEl = document.createElement("div");
+        clusterEl.className = "syllabus-set-cluster";
+
+        const setDef = perkSetsDef[setKey];
+        const setName = (
+          setDef && setDef.name ? setDef.name : setKey
+        ).toUpperCase();
+
+        const canonicalPerks = Object.keys(catalog)
+          .filter(
+            (id) => catalog[id].set === setKey && catalog[id].tier !== "THESIS",
+          )
+          .map((id) => ({
+            id: id,
+            name: catalog[id].name || id,
+            tier: String(catalog[id].tier || "COMMON").toUpperCase(),
+            set: setKey,
+          }));
+
+        Array.from(ownedMap.values()).forEach((op) => {
+          if (
+            op.set === setKey &&
+            op.tier !== "THESIS" &&
+            !canonicalPerks.some((cp) => cp.id === op.id)
+          ) {
+            canonicalPerks.push(op);
+          }
+        });
+
+        canonicalPerks.sort((a, b) => {
+          const wA = TIER_WEIGHTS[a.tier] || 1;
+          const wB = TIER_WEIGHTS[b.tier] || 1;
+          return wB - wA;
+        });
+
+        while (canonicalPerks.length < 3) {
+          canonicalPerks.push({
+            id: `placeholder_${setKey}_${canonicalPerks.length}`,
+            name: "[ ??? ]",
+            tier: "COMMON",
+            set: setKey,
+            isPlaceholder: true,
+          });
+        }
+        if (canonicalPerks.length > 3) {
+          canonicalPerks.splice(3);
+        }
+
+        const ownedInSetCount = canonicalPerks.filter(
+          (cp) => !cp.isPlaceholder && ownedIds.has(cp.id),
+        ).length;
+
+        const titleEl = document.createElement("div");
+        titleEl.className = "set-cluster-title";
+        titleEl.textContent = `${setName} (${ownedInSetCount}/3)`;
+        clusterEl.appendChild(titleEl);
+
+        const cardsEl = document.createElement("div");
+        cardsEl.className = "set-cluster-cards";
+
+        canonicalPerks.forEach((perk, idx) => {
+          const isSlotOwned = !perk.isPlaceholder && ownedIds.has(perk.id);
+
+          if (idx > 0) {
+            const prevPerk = canonicalPerks[idx - 1];
+            const prevOwned =
+              !prevPerk.isPlaceholder && ownedIds.has(prevPerk.id);
+            const colorA = prevOwned
+              ? RARITY_COLORS[prevPerk.tier] || FALLBACK_COLOR
+              : MYSTERY_COLOR;
+            const colorB = isSlotOwned
+              ? RARITY_COLORS[perk.tier] || FALLBACK_COLOR
+              : MYSTERY_COLOR;
+
+            const linkEl = document.createElement("div");
+            linkEl.className = "set-chain-link";
+            linkEl.style.background = `linear-gradient(to right, ${colorA} 50%, ${colorB} 50%)`;
+            cardsEl.appendChild(linkEl);
+          }
+
+          if (isSlotOwned) {
+            const cleanName = cleanPerkName(perk.name);
+            const chip = document.createElement("span");
+            chip.className = `badge badge-${perk.tier.toLowerCase()}`;
+            chip.textContent = cleanName;
+            chip.title = perk.name;
+            cardsEl.appendChild(chip);
+          } else {
+            const mysteryEl = document.createElement("div");
+            mysteryEl.className = "badge badge-mystery";
+            mysteryEl.textContent = "[ ??? ]";
+            mysteryEl.title = "Unacquired Set Perk";
+            cardsEl.appendChild(mysteryEl);
+          }
+        });
+
+        clusterEl.appendChild(cardsEl);
+        setsGridEl.appendChild(clusterEl);
+      });
+
+      containerEl.appendChild(setsGridEl);
+    }
+
+    const standalonePerks = Array.from(ownedMap.values())
+      .filter((p) => p.tier !== "THESIS" && !p.set)
+      .sort((a, b) => {
+        const wA = TIER_WEIGHTS[a.tier] || 1;
+        const wB = TIER_WEIGHTS[b.tier] || 1;
+        return wB - wA;
+      });
+
+    if (standalonePerks.length > 0) {
+      const standaloneContainer = document.createElement("div");
+      standaloneContainer.className = "syllabus-standalone-container";
+      standalonePerks.forEach((p) => {
+        const cleanName = cleanPerkName(p.name);
+        const chip = document.createElement("span");
+        chip.className = `badge badge-${p.tier.toLowerCase()}`;
+        chip.textContent = cleanName;
+        chip.title = p.name;
+        standaloneContainer.appendChild(chip);
+      });
+      containerEl.appendChild(standaloneContainer);
+    }
+  }
+
+  if (typeof window !== "undefined") {
+    window.cleanPerkName = cleanPerkName;
+    window.renderSyllabusMatrix = renderSyllabusMatrix;
+  }
+
   function showRunEndSummary(stats, outcome) {
     const roundVal =
       stats.round ||
@@ -5193,159 +5500,12 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     if (dom.defeatPerksContainer) {
-      dom.defeatPerksContainer.innerHTML = "";
       const owned =
         (combatEngine &&
           combatEngine.player &&
           combatEngine.player.ownedPerks) ||
         [];
-      const catalog =
-        typeof PERKS_CATALOG !== "undefined" ? PERKS_CATALOG : {};
-      const perkSetsDef =
-        typeof PERK_SETS !== "undefined" ? PERK_SETS : {};
-
-      const RARITY_COLORS = {
-        THESIS: "#f43f5e",
-        LEGENDARY: "#facc15",
-        EPIC: "#a855f7",
-        RARE: "#38bdf8",
-        COMMON: "#94a3b8",
-      };
-      const FALLBACK_COLOR = "#94a3b8";
-
-      const TIER_WEIGHTS = {
-        THESIS: 5,
-        LEGENDARY: 4,
-        EPIC: 3,
-        RARE: 2,
-        COMMON: 1,
-      };
-
-      const resolvedPerks = owned.map((item) => {
-        if (item && typeof item === "object" && item.id) {
-          const cat = catalog[item.id] || {};
-          return {
-            id: item.id,
-            name: item.name || cat.name || item.id,
-            tier: String(item.tier || cat.tier || "COMMON").toUpperCase(),
-            set: item.set || cat.set || null,
-          };
-        }
-        const id = String(item);
-        const cat = catalog[id] || {};
-        return {
-          id: id,
-          name: cat.name || id,
-          tier: String(cat.tier || "COMMON").toUpperCase(),
-          set: cat.set || null,
-        };
-      });
-
-      const thesisPerks = resolvedPerks.filter((p) => p.tier === "THESIS");
-      const nonThesisPerks = resolvedPerks.filter((p) => p.tier !== "THESIS");
-
-      const thesisSpotlightEl = document.createElement("div");
-      if (thesisPerks.length > 0) {
-        thesisSpotlightEl.className = "syllabus-thesis-spotlight";
-        thesisPerks.forEach((tp) => {
-          const badge = document.createElement("span");
-          badge.className = "badge badge-thesis";
-          badge.textContent = tp.name;
-          thesisSpotlightEl.appendChild(badge);
-        });
-      } else {
-        thesisSpotlightEl.className = "syllabus-thesis-spotlight unattained";
-        const placeholder = document.createElement("span");
-        placeholder.className = "badge badge-mystery";
-        placeholder.textContent = "[???]";
-        thesisSpotlightEl.appendChild(placeholder);
-      }
-      dom.defeatPerksContainer.appendChild(thesisSpotlightEl);
-
-      const setGroups = {};
-      nonThesisPerks.forEach((p) => {
-        if (p.set) {
-          if (!setGroups[p.set]) setGroups[p.set] = [];
-          setGroups[p.set].push(p);
-        }
-      });
-
-      const activeSetKeys = Object.keys(setGroups).filter(
-        (setKey) => setGroups[setKey].length >= 2,
-      );
-
-      if (activeSetKeys.length > 0) {
-        const synergiesContainer = document.createElement("div");
-        synergiesContainer.className = "syllabus-synergies-container";
-
-        activeSetKeys.forEach((setKey) => {
-          const clusterEl = document.createElement("div");
-          clusterEl.className = "syllabus-set-cluster";
-
-          const setDef = perkSetsDef[setKey];
-          const setName = (setDef && setDef.name ? setDef.name : setKey).toUpperCase();
-          const perksInSet = setGroups[setKey].sort((a, b) => {
-            const wA = TIER_WEIGHTS[a.tier] || 1;
-            const wB = TIER_WEIGHTS[b.tier] || 1;
-            return wB - wA;
-          });
-
-          const titleEl = document.createElement("div");
-          titleEl.className = "set-cluster-title";
-          titleEl.textContent = `${setName} (${perksInSet.length}/3)`;
-          clusterEl.appendChild(titleEl);
-
-          const cardsEl = document.createElement("div");
-          cardsEl.className = "set-cluster-cards";
-
-          perksInSet.forEach((perk, idx) => {
-            if (idx > 0) {
-              const prevTier = perksInSet[idx - 1].tier;
-              const currTier = perk.tier;
-              const colorA = RARITY_COLORS[prevTier] || FALLBACK_COLOR;
-              const colorB = RARITY_COLORS[currTier] || FALLBACK_COLOR;
-              const linkEl = document.createElement("div");
-              linkEl.className = "set-chain-link";
-              linkEl.style.background = `linear-gradient(to right, ${colorA}, ${colorB})`;
-              cardsEl.appendChild(linkEl);
-            }
-            const chip = document.createElement("span");
-            chip.className = `badge badge-${perk.tier.toLowerCase()}`;
-            chip.textContent = perk.name;
-            cardsEl.appendChild(chip);
-          });
-
-          clusterEl.appendChild(cardsEl);
-          synergiesContainer.appendChild(clusterEl);
-        });
-
-        dom.defeatPerksContainer.appendChild(synergiesContainer);
-      }
-
-      const activePerkSet = new Set();
-      activeSetKeys.forEach((setKey) => {
-        setGroups[setKey].forEach((p) => activePerkSet.add(p));
-      });
-
-      const orphanPerks = nonThesisPerks
-        .filter((p) => !activePerkSet.has(p))
-        .sort((a, b) => {
-          const wA = TIER_WEIGHTS[a.tier] || 1;
-          const wB = TIER_WEIGHTS[b.tier] || 1;
-          return wB - wA;
-        });
-
-      if (orphanPerks.length > 0) {
-        const orphanContainer = document.createElement("div");
-        orphanContainer.className = "syllabus-standalone-container";
-        orphanPerks.forEach((p) => {
-          const chip = document.createElement("span");
-          chip.className = `badge badge-${p.tier.toLowerCase()}`;
-          chip.textContent = p.name;
-          orphanContainer.appendChild(chip);
-        });
-        dom.defeatPerksContainer.appendChild(orphanContainer);
-      }
+      renderSyllabusMatrix(dom.defeatPerksContainer, owned);
     }
 
     openModal(dom.defeatModal);

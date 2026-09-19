@@ -240,7 +240,10 @@
             id="answerForm"
             onsubmit="return false;"
           >
-            <div class="answer-input-wrapper equation-display" id="problemPromptBox">
+            <div
+              class="answer-input-wrapper equation-display"
+              id="problemPromptBox"
+            >
               <span class="equation-prefix" id="problemDisplay"
                 >Starting battle...</span
               >
@@ -477,6 +480,14 @@
       You have conquered all Academic Titans across the academic corridors. Your
       thesis is fully defended.
     </div>
+    <div class="graduate-modal-scroll-wrap" style="overflow-y: auto; flex: 1 1 auto; padding-right: 6px; width: 100%;">
+      <div id="graduatePerksSection" style="margin-bottom: 16px; text-align: left; background: rgba(15, 23, 42, 0.6); padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border-subtle);">
+        <div style="font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px;">
+          <span>DEFENDED SYLLABUS BUILD</span>
+        </div>
+        <div id="graduatePerksContainer"></div>
+      </div>
+    </div>
     <div class="graduate-actions-grid">
       <div class="graduate-choice-card graduate-choice-honors">
         <div>
@@ -515,9 +526,10 @@
     class="modal-content"
     style="
       text-align: center;
-      max-width: 520px;
+      max-width: 740px;
       max-height: 85vh;
-      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
     "
   >
     <h2
@@ -527,169 +539,158 @@
       ACADEMIC PROBATION
     </h2>
     <p
-      style="font-size: 13px; color: var(--text-muted); margin-bottom: 18px"
+      style="font-size: 13px; color: var(--text-muted); margin-bottom: 14px"
       id="defeatModalSubtitle"
     >
       You ran out of stamina before clearing the finals.
     </p>
 
-    <div
-      style="
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 8px;
-        background: var(--bg-card);
-        padding: 12px 8px;
-        border-radius: 8px;
-        margin-bottom: 16px;
-        border: 1px solid var(--border-subtle);
-      "
-    >
-      <div>
-        <div
-          style="font-size: 18px; font-weight: bold; color: var(--accent-cyan)"
-          id="defeatRoundReached"
-        >
-          1
-        </div>
-        <div
-          style="
-            font-size: 9px;
-            color: var(--text-muted);
-            text-transform: uppercase;
-          "
-        >
-          Round
-        </div>
-      </div>
-      <div>
-        <div
-          style="font-size: 18px; font-weight: bold; color: var(--accent-gold)"
-          id="defeatMaxCombo"
-        >
-          0
-        </div>
-        <div
-          style="
-            font-size: 9px;
-            color: var(--text-muted);
-            text-transform: uppercase;
-          "
-        >
-          Max Combo
-        </div>
-      </div>
-      <div>
-        <div
-          style="
-            font-size: 18px;
-            font-weight: bold;
-            color: var(--accent-emerald);
-          "
-          id="defeatFastSolves"
-        >
-          0
-        </div>
-        <div
-          style="
-            font-size: 9px;
-            color: var(--text-muted);
-            text-transform: uppercase;
-          "
-        >
-          Fast Solves
-        </div>
-      </div>
-      <div>
-        <div
-          style="font-size: 18px; font-weight: bold; color: #a855f7"
-          id="defeatAccuracyRate"
-        >
-          0%
-        </div>
-        <div
-          style="
-            font-size: 9px;
-            color: var(--text-muted);
-            text-transform: uppercase;
-          "
-        >
-          Fast Rate
-        </div>
-      </div>
-    </div>
-
-    <div id="combatStatsOverview" class="combat-stats-overview">
-      <div class="combat-stats-section-title">COMBAT STATISTICS OVERVIEW</div>
-      <div class="combat-stats-columns">
-        <div class="combat-stats-col player-stats-col">
-          <div class="combat-stats-col-header">
-            <span class="intel-badge player-badge">STUDENT</span>
-            <span class="combat-char-name" id="overviewPlayerName"
-              >Student</span
-            >
-          </div>
-          <div class="combat-stats-grid" id="overviewPlayerGrid"></div>
-        </div>
-        <div class="combat-stats-col enemy-stats-col">
-          <div class="combat-stats-col-header">
-            <span class="intel-badge" id="overviewEnemyBadge">OPPONENT</span>
-            <span class="combat-char-name" id="overviewEnemyName"
-              >Opponent</span
-            >
-          </div>
-          <div class="combat-stats-grid" id="overviewEnemyGrid"></div>
-        </div>
-      </div>
-    </div>
-
-    <div
-      id="defeatPerksSection"
-      style="
-        margin-bottom: 20px;
-        text-align: left;
-        background: rgba(15, 23, 42, 0.6);
-        padding: 10px 12px;
-        border-radius: 8px;
-        border: 1px solid var(--border-subtle);
-      "
-    >
+    <div class="defeat-modal-scroll-wrap" style="overflow-y: auto; flex: 1 1 auto; padding-right: 6px;">
       <div
         style="
-          font-size: 10px;
-          color: var(--text-muted);
-          text-transform: uppercase;
-          letter-spacing: 0.8px;
-          margin-bottom: 8px;
-          display: flex;
-          justify-content: space-between;
+          display: grid;
+          grid-template-columns: repeat(4, 1fr);
+          gap: 8px;
+          background: var(--bg-card);
+          padding: 12px 8px;
+          border-radius: 8px;
+          margin-bottom: 16px;
+          border: 1px solid var(--border-subtle);
         "
       >
-        <span>ACQUIRED SYLLABUS PERKS</span>
-        <span id="defeatTotalSolvesCount">0 problems solved</span>
+        <div>
+          <div
+            style="font-size: 18px; font-weight: bold; color: var(--accent-cyan)"
+            id="defeatRoundReached"
+          >
+            1
+          </div>
+          <div
+            style="
+              font-size: 9px;
+              color: var(--text-muted);
+              text-transform: uppercase;
+            "
+          >
+            Round
+          </div>
+        </div>
+        <div>
+          <div
+            style="font-size: 18px; font-weight: bold; color: var(--accent-gold)"
+            id="defeatMaxCombo"
+          >
+            0
+          </div>
+          <div
+            style="
+              font-size: 9px;
+              color: var(--text-muted);
+              text-transform: uppercase;
+            "
+          >
+            Max Combo
+          </div>
+        </div>
+        <div>
+          <div
+            style="
+              font-size: 18px;
+              font-weight: bold;
+              color: var(--accent-emerald);
+            "
+            id="defeatFastSolves"
+          >
+            0
+          </div>
+          <div
+            style="
+              font-size: 9px;
+              color: var(--text-muted);
+              text-transform: uppercase;
+            "
+          >
+            Fast Solves
+          </div>
+        </div>
+        <div>
+          <div
+            style="font-size: 18px; font-weight: bold; color: #a855f7"
+            id="defeatAccuracyRate"
+          >
+            0%
+          </div>
+          <div
+            style="
+              font-size: 9px;
+              color: var(--text-muted);
+              text-transform: uppercase;
+            "
+          >
+            Fast Rate
+          </div>
+        </div>
       </div>
+
+      <div id="combatStatsOverview" class="combat-stats-overview">
+        <div class="combat-stats-section-title">COMBAT STATISTICS OVERVIEW</div>
+        <div class="combat-stats-columns">
+          <div class="combat-stats-col player-stats-col">
+            <div class="combat-stats-col-header">
+              <span class="intel-badge player-badge">STUDENT</span>
+              <span class="combat-char-name" id="overviewPlayerName"
+                >Student</span
+              >
+            </div>
+            <div class="combat-stats-grid" id="overviewPlayerGrid"></div>
+          </div>
+          <div class="combat-stats-col enemy-stats-col">
+            <div class="combat-stats-col-header">
+              <span class="intel-badge" id="overviewEnemyBadge">OPPONENT</span>
+              <span class="combat-char-name" id="overviewEnemyName"
+                >Opponent</span
+              >
+            </div>
+            <div class="combat-stats-grid" id="overviewEnemyGrid"></div>
+          </div>
+        </div>
+      </div>
+
       <div
-        id="defeatPerksContainer"
+        id="defeatPerksSection"
         style="
-          display: flex;
-          flex-wrap: wrap;
-          gap: 6px;
-          min-height: 24px;
-          align-items: center;
+          margin-bottom: 20px;
+          text-align: left;
+          background: rgba(15, 23, 42, 0.6);
+          padding: 10px 12px;
+          border-radius: 8px;
+          border: 1px solid var(--border-subtle);
         "
       >
-        <span style="font-size: 11px; color: var(--text-dim)"
-          >No perks drafted</span
+        <div
+          style="
+            font-size: 10px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+          "
         >
+          <span>ACQUIRED SYLLABUS PERKS</span>
+          <span id="defeatTotalSolvesCount">0 problems solved</span>
+        </div>
+        <div id="defeatPerksContainer"></div>
       </div>
     </div>
 
-    <div style="display: flex; justify-content: center; gap: 12px">
-      <button class="btn-primary" id="btnRestartRun">RETAKE EXAM</button>
+    <div class="defeat-modal-actions" style="display: flex; justify-content: center; gap: 12px; padding-top: 12px; border-top: 1px solid var(--border-subtle);">
+      <button class="btn-primary defeat-action-btn" id="btnRestartRun">RETAKE EXAM</button>
       <a
         href="{{ url_for('home') }}"
-        class="btn-secondary"
-        style="display: inline-flex; align-items: center"
+        class="btn-secondary defeat-action-btn"
+        style="display: inline-flex; align-items: center; justify-content: center;"
         >RETURN HOME</a
       >
     </div>
@@ -926,10 +927,6 @@
               CUSTOM
             </button>
           </div>
-          <div class="preset-caption-bar" id="pausePresetCaption">
-            Balanced Protocol — Standard visuals, particles ON, subtle screen
-            shake
-          </div>
         </div>
 
         <div
@@ -951,11 +948,10 @@
             >Screen Shake</label
           >
           <div class="settings-option-grid" id="pauseShakeOptions">
-            <button type="button" class="setting-card active" data-value="full">
-              <div class="setting-title">FULL</div>
+            <button type="button" class="setting-card" data-value="off">
+              <div class="setting-title">OFF</div>
               <div class="setting-desc">
-                Kinetic impact rumbles, critical screen shakes, and misfire
-                tremors
+                Completely stationary camera with zero screen tremors or rumble
               </div>
             </button>
             <button type="button" class="setting-card" data-value="reduced">
@@ -964,10 +960,11 @@
                 Subtle micro-shakes with dampened amplitude and half duration
               </div>
             </button>
-            <button type="button" class="setting-card" data-value="off">
-              <div class="setting-title">OFF</div>
+            <button type="button" class="setting-card active" data-value="full">
+              <div class="setting-title">FULL</div>
               <div class="setting-desc">
-                Completely stationary camera with zero screen tremors or rumble
+                Kinetic impact rumbles, critical screen shakes, and misfire
+                tremors
               </div>
             </button>
           </div>
@@ -996,10 +993,10 @@
             id="pauseVfxOptions"
             style="margin-bottom: 10px"
           >
-            <button type="button" class="setting-card active" data-value="full">
-              <div class="setting-title">FULL</div>
+            <button type="button" class="setting-card" data-value="off">
+              <div class="setting-title">OFF</div>
               <div class="setting-desc">
-                Improved animations, flashier spell trails, radiant gradients
+                Clean minimalist combat, zero particle bursts or glows
               </div>
             </button>
             <button type="button" class="setting-card" data-value="reduced">
@@ -1008,10 +1005,10 @@
                 Polished standard animations, balanced subtle glows
               </div>
             </button>
-            <button type="button" class="setting-card" data-value="off">
-              <div class="setting-title">OFF</div>
+            <button type="button" class="setting-card active" data-value="full">
+              <div class="setting-title">FULL</div>
               <div class="setting-desc">
-                Clean minimalist combat, zero particle bursts or glows
+                Improved animations, flashier spell trails, radiant gradients
               </div>
             </button>
           </div>
@@ -1153,15 +1150,11 @@
             >Animation Pacing</label
           >
           <div class="settings-option-grid" id="pauseAnimPacingOptions">
-            <button
-              type="button"
-              class="setting-card active"
-              data-value="normal"
-            >
-              <div class="setting-title">NORMAL</div>
+            <button type="button" class="setting-card" data-value="off">
+              <div class="setting-title">OFF</div>
               <div class="setting-desc">
-                Cinematic typewriter (0.7s), 1.5s enemy equation speech, full
-                spell trajectory
+                Instant text reveal, instant enemy action, zero delays for
+                speedrunners
               </div>
             </button>
             <button type="button" class="setting-card" data-value="reduced">
@@ -1171,11 +1164,15 @@
                 spell flash
               </div>
             </button>
-            <button type="button" class="setting-card" data-value="off">
-              <div class="setting-title">OFF</div>
+            <button
+              type="button"
+              class="setting-card active"
+              data-value="full"
+            >
+              <div class="setting-title">FULL</div>
               <div class="setting-desc">
-                Instant text reveal, instant enemy action, zero delays for
-                speedrunners
+                Cinematic typewriter (0.7s), 1.5s enemy equation speech, full
+                spell trajectory
               </div>
             </button>
           </div>

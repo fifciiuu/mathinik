@@ -25,6 +25,7 @@ files = [
     "scratch/test_p20_5_balance_sim.js",
     "scratch/test_p22_5_combat_legibility.js",
     "scratch/test_p22_6_presentation.js",
+    "scratch/test_p22_7_syllabus_matrix.js",
 ]
 
 total_comments = 0

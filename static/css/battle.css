@@ -6167,13 +6167,53 @@ body.shake-reduced .violent-screen-rumble {
   animation: relicCardEntrance 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-#defeatModal .modal-content {
-  max-height: 85vh;
-  overflow-y: auto;
+#defeatModal .modal-content,
+.graduate-card {
+  max-width: 740px !important;
+  max-height: 85vh !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
   box-sizing: border-box;
 }
 
-#defeatPerksContainer {
+.defeat-modal-scroll-wrap,
+.graduate-modal-scroll-wrap {
+  overflow-y: auto;
+  flex: 1 1 auto;
+  padding-right: 6px;
+  max-height: 100%;
+}
+
+.combat-stats-grid {
+  max-width: 620px;
+  margin: 0 auto 16px;
+}
+
+.defeat-action-btn {
+  max-width: 220px;
+  min-width: 140px;
+}
+
+.defeat-modal-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+}
+
+#btnPauseSettingsDynamicScaling,
+#btnSettingsDynamicScaling,
+.toggle-dynamic-scaling {
+  min-height: 40px;
+  min-width: 44px;
+  cursor: pointer;
+  padding: 8px 14px;
+}
+
+#defeatPerksContainer,
+#graduatePerksContainer,
+.defeat-perks-container {
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -6183,52 +6223,47 @@ body.shake-reduced .violent-screen-rumble {
   margin-top: 8px;
 }
 
+.syllabus-thesis-grid,
 .syllabus-thesis-spotlight {
-  display: flex;
-  justify-content: center;
-  align-items: center;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
   width: 100%;
-  max-width: 380px;
-  padding: 10px 16px;
-  border-radius: 10px;
-  background: rgba(15, 23, 42, 0.75);
-  border: 1px solid rgba(244, 63, 94, 0.6);
-  box-shadow: 0 0 16px rgba(244, 63, 94, 0.35);
-  animation: thesisGlowPulse 2.2s infinite ease-in-out;
   box-sizing: border-box;
+  margin-bottom: 12px;
 }
 
 .syllabus-thesis-spotlight.unattained {
-  background: rgba(15, 23, 42, 0.45);
-  border: 1px dashed rgba(100, 116, 139, 0.4);
-  box-shadow: none;
-  animation: none;
+  opacity: 0.85;
 }
 
-@keyframes thesisGlowPulse {
-  0%,
-  100% {
-    box-shadow: 0 0 12px rgba(244, 63, 94, 0.3);
-    border-color: rgba(244, 63, 94, 0.5);
-  }
-  50% {
-    box-shadow: 0 0 22px rgba(244, 63, 94, 0.65);
-    border-color: rgba(244, 63, 94, 0.85);
+@media (max-width: 650px) {
+  .syllabus-thesis-grid,
+  .syllabus-thesis-spotlight {
+    grid-template-columns: repeat(3, 1fr);
   }
 }
 
-.syllabus-synergies-container {
-  display: flex;
-  flex-direction: column;
+.syllabus-sets-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
   gap: 8px;
   width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 12px;
+}
+
+@media (max-width: 650px) {
+  .syllabus-sets-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .syllabus-set-cluster {
   background: rgba(15, 23, 42, 0.75);
   border: 1px solid rgba(56, 189, 248, 0.25);
   border-radius: 8px;
-  padding: 8px 12px;
+  padding: 8px 10px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -6238,22 +6273,41 @@ body.shake-reduced .violent-screen-rumble {
 }
 
 .set-cluster-title {
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 800;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   color: var(--accent-cyan);
   text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
 }
 
 .set-cluster-cards {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
   flex-wrap: nowrap;
-  overflow-x: auto;
+  width: 100%;
   max-width: 100%;
+  box-sizing: border-box;
   padding: 2px 0;
   gap: 0;
+}
+
+.syllabus-thesis-grid .badge,
+.set-cluster-cards .badge {
+  max-width: 100%;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+  font-size: 10px;
+  padding: 3px 6px;
+}
+
+.set-cluster-cards .badge {
+  max-width: 80px;
 }
 
 .set-chain-link {
@@ -6278,6 +6332,7 @@ body.shake-reduced .violent-screen-rumble {
   color: #f43f5e;
   border: 1px solid rgba(244, 63, 94, 0.6);
   box-shadow: 0 0 8px rgba(244, 63, 94, 0.4);
+  animation: thesisGlowPulse 2.2s infinite ease-in-out;
 }
 
 .badge-legendary {
@@ -6287,9 +6342,9 @@ body.shake-reduced .violent-screen-rumble {
 }
 
 .badge-epic {
-  color: #a855f7;
-  border: 1px solid rgba(168, 85, 247, 0.6);
-  box-shadow: 0 0 8px rgba(168, 85, 247, 0.35);
+  color: #c084fc;
+  border: 1px solid rgba(192, 132, 252, 0.6);
+  box-shadow: 0 0 8px rgba(192, 132, 252, 0.35);
 }
 
 .badge-rare {
@@ -6305,18 +6360,28 @@ body.shake-reduced .violent-screen-rumble {
 }
 
 .badge-mystery {
-  color: #64748b;
-  border: 1px dashed rgba(100, 116, 139, 0.4);
-  letter-spacing: 0.08em;
-}
-
-#defeatPerksContainer .badge {
+  background: rgba(15, 23, 42, 0.4);
+  border: 1px dashed #334155;
+  color: #475569;
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  padding: 3px 8px;
+  border-radius: 9999px;
+  text-align: center;
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+}
+
+#defeatPerksContainer .badge,
+#graduatePerksContainer .badge,
+.defeat-perks-container .badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border-radius: 9999px;
-  padding: 4px 10px;
   font-family: var(--font-mono, monospace);
-  font-size: 11px;
   font-weight: 600;
   line-height: 1.2;
   background: rgba(15, 23, 42, 0.85);
