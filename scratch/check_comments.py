@@ -23,6 +23,7 @@ files = [
     "templates/base.html",
     "scratch/test_p22_math_chaining.js",
     "scratch/test_p20_5_balance_sim.js",
+    "scratch/test_p22_5_combat_legibility.js",
 ]
 
 total_comments = 0

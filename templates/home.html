@@ -720,6 +720,15 @@ Roguelike{% endblock %} {% block extra_css %}
     box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
   }
 
+  #mutatorsModal {
+    pointer-events: none;
+  }
+
+  #mutatorsModal.active,
+  #mutatorsModal[style*="display: flex"] {
+    pointer-events: auto !important;
+  }
+
   .btn-start-run {
     background: linear-gradient(135deg, #0284c7 0%, #0369a1 50%, #0ea5e9 100%);
     color: #ffffff;
@@ -1367,7 +1376,7 @@ Roguelike{% endblock %} {% block extra_css %}
     <button id="btnLaunch" class="btn-start-run">COMMENCE EXAM</button>
   </div>
 
-  <div class="modal-backdrop" id="mutatorsModal" style="display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.82); z-index: 1000; align-items: center; justify-content: center; backdrop-filter: blur(4px);">
+  <div class="modal-backdrop" id="mutatorsModal" style="display: none; pointer-events: none !important; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.82); z-index: 1000; align-items: center; justify-content: center; backdrop-filter: blur(4px);">
     <div class="modal-dialog" style="background: var(--bg-panel, #0f172a); border: 1px solid var(--border-subtle); border-radius: 12px; width: 92%; max-width: 480px; padding: 20px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7); display: flex; flex-direction: column; gap: 16px;">
       <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-subtle); padding-bottom: 10px;">
         <div style="font-size: 14px; font-weight: 800; letter-spacing: 1px; color: var(--accent-cyan);">RUN MUTATORS</div>
@@ -2243,11 +2252,13 @@ Roguelike{% endblock %} {% block extra_css %}
     btnOpenMutators.addEventListener("click", () => {
       syncMutatorsUI();
       mutatorsModal.style.display = "flex";
+      mutatorsModal.style.pointerEvents = "auto";
     });
   }
   if (btnCloseMutators && mutatorsModal) {
     btnCloseMutators.addEventListener("click", () => {
       mutatorsModal.style.display = "none";
+      mutatorsModal.style.pointerEvents = "none";
     });
   }
   if (btnSaveMutators && mutatorsModal) {
@@ -2263,12 +2274,14 @@ Roguelike{% endblock %} {% block extra_css %}
       } catch (e) {}
       syncMutatorsUI();
       mutatorsModal.style.display = "none";
+      mutatorsModal.style.pointerEvents = "none";
     });
   }
   if (mutatorsModal) {
     mutatorsModal.addEventListener("click", (e) => {
       if (e.target === mutatorsModal) {
         mutatorsModal.style.display = "none";
+        mutatorsModal.style.pointerEvents = "none";
       }
     });
   }

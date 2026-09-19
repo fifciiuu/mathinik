@@ -77,7 +77,14 @@ document.addEventListener("DOMContentLoaded", () => {
     onComposureRefill: handleComposureRefill,
     onComposureLock: handleComposureLock,
     onStanceChange: handleStanceChange,
+    onBlunderPressurePulse: triggerBlunderPressurePulse,
+    onActionAdvance: handleActionAdvanceAnimation,
+    onSetActivated: triggerSetBannerToast,
   });
+
+  combatEngine.onBlunderPressurePulse = triggerBlunderPressurePulse;
+  combatEngine.onActionAdvance = handleActionAdvanceAnimation;
+  combatEngine.onSetActivated = triggerSetBannerToast;
 
   const dom = {
     container: document.getElementById("battleContainer"),
@@ -476,12 +483,14 @@ document.addEventListener("DOMContentLoaded", () => {
       dom.enemySpd.textContent = enemy.spd;
       if (dom.enemyBlunder) {
         const blunderPct = Math.round(
-          (combatEngine.getEnemyBlunderChance
-            ? combatEngine.getEnemyBlunderChance()
-            : Math.min(
-                0.5,
-                (enemy.baseBlunderRate || 0.08) + (enemy.blunderPressure || 0),
-              )) * 100,
+          (combatEngine.calculateEnemyBlunderChance
+            ? combatEngine.calculateEnemyBlunderChance()
+            : (combatEngine.getEnemyBlunderChance
+              ? combatEngine.getEnemyBlunderChance()
+              : Math.min(
+                  0.5,
+                  (enemy.baseBlunderRate || 0.08) + (enemy.blunderPressure || 0),
+                ))) * 100,
         );
         dom.enemyBlunder.textContent = `${blunderPct}%`;
       }
@@ -646,7 +655,9 @@ document.addEventListener("DOMContentLoaded", () => {
           "Staggered: Actions cancelled, DEF and RES reduced to 0 for 1 turn!";
       } else if (enemy.currentIntent) {
         const intentMeta = getIntentVisualMeta(enemy.currentIntent);
-        dom.enemyIntentTag.className = `combatant-intent enemy-telegraph-box intent-${intentMeta.tier}`;
+        const isLong =
+          enemy.currentIntent.label && enemy.currentIntent.label.length > 15;
+        dom.enemyIntentTag.className = `combatant-intent enemy-telegraph-box intent-${intentMeta.tier}${isLong ? " intent-long" : ""}`;
         const turnsBadge =
           enemy.currentIntent.turnsRemaining &&
           enemy.currentIntent.turnsRemaining > 1
@@ -822,12 +833,15 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const roleIcon = isPlayer ? "YOU" : "FOE";
+    const nextBadgeHtml = isFirst ? '<span class="av-next-badge">NEXT</span>' : "";
+    const cleanAv = Math.round(unit.av);
     unitEl.innerHTML = `
+      ${nextBadgeHtml}
       <div class="av-unit-top">
         <span class="av-unit-badge">${roleIcon}</span>
         <span class="av-unit-name" title="${escapeHtml(unit.name)}">${escapeHtml(unit.name)}</span>
       </div>
-      <span class="av-unit-val">${unit.av} AV</span>
+      <span class="av-unit-val">${cleanAv}</span>
     `;
     return unitEl;
   }
@@ -839,13 +853,23 @@ document.addEventListener("DOMContentLoaded", () => {
     );
     if (isFirst) {
       el.classList.add("active-turn", "active-turn-card");
+      if (!el.querySelector(".av-next-badge")) {
+        const badge = document.createElement("span");
+        badge.className = "av-next-badge";
+        badge.textContent = "NEXT";
+        el.prepend(badge);
+      }
     } else {
       el.classList.remove("active-turn", "active-turn-card");
+      const badge = el.querySelector(".av-next-badge");
+      if (badge) {
+        badge.remove();
+      }
     }
 
     const valEl = el.querySelector(".av-unit-val");
     if (valEl) {
-      const nextText = `${unit.av} AV`;
+      const nextText = `${Math.round(unit.av)}`;
       if (valEl.textContent !== nextText) {
         valEl.textContent = nextText;
       }
@@ -855,6 +879,48 @@ document.addEventListener("DOMContentLoaded", () => {
     if (nameEl && nameEl.textContent !== unit.name) {
       nameEl.textContent = unit.name;
       nameEl.title = unit.name;
+    }
+  }
+
+  function spawnEmeraldParticleTrail(targetEl) {
+    if (!targetEl || !dom.avTrack) return;
+    const count = 6;
+    const rect = targetEl.getBoundingClientRect();
+    const trackRect = dom.avTrack.getBoundingClientRect();
+    const startX = rect.left - trackRect.left + rect.width / 2;
+    const startY = rect.top - trackRect.top + rect.height / 2;
+
+    for (let i = 0; i < count; i++) {
+      const particle = document.createElement("div");
+      particle.className = "av-emerald-particle";
+      const offsetX = (Math.random() - 0.5) * 24;
+      const offsetY = (Math.random() - 0.5) * 16;
+      particle.style.left = `${startX + offsetX}px`;
+      particle.style.top = `${startY + offsetY}px`;
+      dom.avTrack.appendChild(particle);
+      setTimeout(() => {
+        if (particle.parentNode) {
+          particle.parentNode.removeChild(particle);
+        }
+      }, 250);
+    }
+  }
+
+  function handleActionAdvanceAnimation(data) {
+    if (!dom.avTrack) return;
+    const targetSelector =
+      data && data.target === "enemy" ? ".unit-enemy" : ".unit-player";
+    const targetToken = dom.avTrack.querySelector(targetSelector);
+    if (targetToken) {
+      targetToken.classList.remove("unit-action-advance");
+      void targetToken.offsetWidth;
+      targetToken.classList.add("unit-action-advance");
+      spawnEmeraldParticleTrail(targetToken);
+      setTimeout(() => {
+        if (targetToken) {
+          targetToken.classList.remove("unit-action-advance");
+        }
+      }, 350);
     }
   }
 
@@ -1433,6 +1499,44 @@ document.addEventListener("DOMContentLoaded", () => {
     }, 600);
   }
 
+  function triggerBlunderPressurePulse() {
+    if (!dom.enemyBlunder) return;
+    dom.enemyBlunder.classList.remove("blunder-pressure-pulse");
+    void dom.enemyBlunder.offsetWidth;
+    dom.enemyBlunder.classList.add("blunder-pressure-pulse");
+    setTimeout(() => {
+      if (dom.enemyBlunder) {
+        dom.enemyBlunder.classList.remove("blunder-pressure-pulse");
+      }
+    }, 600);
+  }
+
+  function triggerSetBannerToast(payload) {
+    const setName =
+      payload && payload.setName
+        ? payload.setName
+        : typeof payload === "string"
+          ? payload
+          : "";
+    const pieces = payload && payload.pieces ? payload.pieces : "";
+    const banner = document.getElementById("toastSetBanner");
+    const desc = document.getElementById("toastSetDesc");
+    if (!banner) return;
+    if (desc) {
+      desc.textContent = `${setName || "Synergy"}${pieces ? ` (${pieces}pc)` : ""} Activated!`;
+    }
+    banner.classList.remove("hidden");
+    void banner.offsetWidth;
+    banner.classList.remove("banner-active");
+    banner.classList.add("banner-active");
+    setTimeout(() => {
+      if (banner) {
+        banner.classList.add("hidden");
+        banner.classList.remove("banner-active");
+      }
+    }, 1200);
+  }
+
   function handleAutoSolveEvent(data) {
     if (dom.answerInput) {
       dom.answerInput.value = String(data.correctAnswer);
@@ -1536,6 +1640,12 @@ document.addEventListener("DOMContentLoaded", () => {
     if (evalResult) {
       if (evalResult.correct) {
         if (!evalResult.isAutoSolve) {
+          if (
+            evalResult.isFastSolve ||
+            (currProb && (currProb.isSpike || currProb.isSuperSpike))
+          ) {
+            triggerBlunderPressurePulse();
+          }
           dom.answerInput.classList.add(
             evalResult.isFastSolve ? "input-crit" : "input-correct",
           );
@@ -3182,30 +3292,14 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     if (dom.intelBlunderText) {
-      let baseRate = 35;
-      let bonusRate = 0;
-      if (enemy.isBoss) {
-        baseRate = 2;
-        if (combatEngine && combatEngine.hasPerk("intimidation_prestige")) {
-          bonusRate = 8;
-        }
-      } else if (enemy.isMiniBoss) {
-        baseRate = 8;
-        if (combatEngine && combatEngine.hasPerk("intimidation_presence")) {
-          bonusRate = 10;
-        }
-      } else {
-        if (enemy.tier === "MEDIUM") {
-          baseRate = 18;
-        }
-        if (combatEngine && combatEngine.hasPerk("intimidation_stare")) {
-          bonusRate = 10;
-        }
-      }
-      const totalRate = baseRate + bonusRate;
-      const bonusText =
-        bonusRate > 0 ? ` (+${bonusRate}% from Intimidation)` : "";
-      dom.intelBlunderText.textContent = `Blunder Vulnerability: ${totalRate}%${bonusText} (Chance to fumble equations)`;
+      const totalRate = Math.round(
+        (combatEngine && combatEngine.calculateEnemyBlunderChance
+          ? combatEngine.calculateEnemyBlunderChance()
+          : (combatEngine && combatEngine.getEnemyBlunderChance
+            ? combatEngine.getEnemyBlunderChance()
+            : 0.04)) * 100,
+      );
+      dom.intelBlunderText.textContent = `Blunder Vulnerability: ${totalRate}% (Chance to fumble equations)`;
     }
   }
 
@@ -3484,7 +3578,11 @@ document.addEventListener("DOMContentLoaded", () => {
           return `${Math.round(dodgeRate * 100)}%`;
         } else {
           const blunderRate = Math.round(
-            (entity.currentBlunderRate || 0.25) * 100,
+            (combatEngine && combatEngine.calculateEnemyBlunderChance
+              ? combatEngine.calculateEnemyBlunderChance()
+              : (combatEngine && combatEngine.getEnemyBlunderChance
+                ? combatEngine.getEnemyBlunderChance()
+                : (entity.currentBlunderRate || 0.04))) * 100,
           );
           return `${blunderRate}%`;
         }
@@ -4076,28 +4174,14 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       if (dom.pauseBlunderText) {
-        let baseRate = 35;
-        let bonusRate = 0;
-        if (enemy.isBoss) {
-          baseRate = 2;
-          if (combatEngine && combatEngine.hasPerk("intimidation_prestige")) {
-            bonusRate = 8;
-          }
-        } else if (enemy.isMiniBoss) {
-          baseRate = 8;
-          if (combatEngine && combatEngine.hasPerk("intimidation_presence")) {
-            bonusRate = 10;
-          }
-        } else {
-          if (enemy.tier === "MEDIUM") baseRate = 18;
-          if (combatEngine && combatEngine.hasPerk("intimidation_stare")) {
-            bonusRate = 10;
-          }
-        }
-        const totalRate = baseRate + bonusRate;
-        const bonusText =
-          bonusRate > 0 ? ` (+${bonusRate}% from Intimidation)` : "";
-        dom.pauseBlunderText.textContent = `Blunder Vulnerability: ${totalRate}%${bonusText} (Chance to fumble equations)`;
+        const totalRate = Math.round(
+          (combatEngine && combatEngine.calculateEnemyBlunderChance
+            ? combatEngine.calculateEnemyBlunderChance()
+            : (combatEngine && combatEngine.getEnemyBlunderChance
+              ? combatEngine.getEnemyBlunderChance()
+              : 0.04)) * 100,
+        );
+        dom.pauseBlunderText.textContent = `Blunder Vulnerability: ${totalRate}% (Chance to fumble equations)`;
       }
     }
   }
@@ -4448,6 +4532,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const badge = document.createElement("div");
       badge.className = `status-effect-badge st-${info.type.toLowerCase()}${isTick ? " status-dur-tick" : ""}`;
+      badge.style.transform = "scale(1)";
 
       const iconSlot = document.createElement("span");
       iconSlot.className = "status-icon-slot";
@@ -4860,7 +4945,11 @@ document.addEventListener("DOMContentLoaded", () => {
       choices.forEach((perk) => {
         const card = document.createElement("div");
         const isSelected = selectedBasket.includes(perk.id);
-        card.className = `perk-draft-card tier-${perk.tier}${isSelected ? " selected" : ""}`;
+        const playerMajor =
+          (combatEngine && combatEngine.player && combatEngine.player.major) ||
+          config.major;
+        const isSameMajor = perk.major && perk.major === playerMajor;
+        card.className = `perk-draft-card tier-${perk.tier}${isSelected ? " selected" : ""}${isSameMajor ? " same-major-recommended" : ""}`;
         card.dataset.perkId = perk.id;
 
         const emblemSvg = assetResolver.render(
@@ -5537,6 +5626,20 @@ document.addEventListener("DOMContentLoaded", () => {
         if (dom.answerInput && !dom.answerInput.disabled) {
           dom.answerInput.focus();
         }
+      }
+    });
+
+    window.addEventListener("focus", () => {
+      if (
+        combatEngine &&
+        combatEngine.state === "PLAYER_TURN" &&
+        combatEngine.currentProblem &&
+        !combatEngine.isProcessingDoT &&
+        !combatEngine.isTurnResolving &&
+        dom.answerInput &&
+        !dom.answerInput.disabled
+      ) {
+        dom.answerInput.focus();
       }
     });
 

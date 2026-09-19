@@ -625,6 +625,9 @@ class CombatEngine {
     this.onComposureRefill = options.onComposureRefill || (() => {});
     this.onComposureLock = options.onComposureLock || (() => {});
     this.onStanceChange = options.onStanceChange || (() => {});
+    this.onBlunderPressurePulse = options.onBlunderPressurePulse || (() => {});
+    this.onActionAdvance = options.onActionAdvance || (() => {});
+    this.onSetActivated = options.onSetActivated || (() => {});
     this.isTurnResolving = false;
     this.isEndlessMode = false;
     this.animationPacing = options.animationPacing || "normal";
@@ -678,16 +681,46 @@ class CombatEngine {
     return 10000 / safeSpd;
   }
 
-  getEnemyBlunderChance() {
+  calculateEnemyBlunderChance(isRedEquation = false) {
     if (!this.enemy) return 0;
-    const baseRate =
-      this.enemy.baseBlunderRate ||
-      (this.enemy.isBoss ? 0.03 : this.enemy.isMiniBoss ? 0.05 : 0.08);
-    const pressure = this.enemy.blunderPressure || 0;
-    const baseCap = this.enemy.isBoss ? 0.35 : 0.45;
-    const maxCap = 0.55;
+    let baseRate = 0.04;
+    let baseCap = 0.35;
+    let maxCap = 0.55;
+
+    if (this.enemy.isBoss || this.enemy.tier === "BOSS") {
+      baseRate = 0.01;
+      baseCap = 0.15;
+      maxCap = 0.35;
+    } else if (this.enemy.isMiniBoss || this.enemy.tier === "MINIBOSS") {
+      baseRate = 0.02;
+      baseCap = 0.25;
+      maxCap = 0.45;
+    }
+
+    if (this.hasPerk("intimidation_stare")) {
+      baseRate += 0.03;
+    }
+    if (this.hasPerk("intimidation_presence")) {
+      baseRate += 0.06;
+    }
+    if (this.hasPerk("intimidation_prestige")) {
+      baseRate += 0.10;
+    }
+
+    if (this.hasPerk("stat_loaded_die")) {
+      baseRate += 0.1;
+      baseCap += 0.05;
+    }
+    if (this.player && this.player.major === "PHIL") {
+      baseRate += 0.1;
+    }
+    if (this.hasPerk("epic_socratic_paradox")) {
+      baseRate += 0.1;
+      baseCap += 0.05;
+    }
+
+    const setBonuses = this.getActiveSetBonuses ? this.getActiveSetBonuses() : [];
     let capBonus = 0;
-    const setBonuses = this.getActiveSetBonuses();
     setBonuses.forEach((b) => {
       if (b.bonus.type === "INTIMIDATION_2PC") {
         capBonus += b.bonus.capBonus || 0.1;
@@ -696,8 +729,22 @@ class CombatEngine {
         capBonus += b.bonus.capBonus || 0.2;
       }
     });
+
     const effectiveCap = Math.min(maxCap, baseCap + capBonus);
-    return Math.min(effectiveCap, baseRate + pressure);
+    this.enemy.blunderPressure = this.enemy.blunderPressure || 0.0;
+    let blunderChance = Math.min(
+      effectiveCap,
+      baseRate + this.enemy.blunderPressure,
+    );
+    if (isRedEquation) {
+      blunderChance = Math.min(1.0, blunderChance + 0.05);
+    }
+    this.enemy.currentBlunderRate = blunderChance;
+    return blunderChance;
+  }
+
+  getEnemyBlunderChance(isRedEquation = false) {
+    return this.calculateEnemyBlunderChance(isRedEquation);
   }
 
   initPlayerMajor(majorKey) {
@@ -1003,7 +1050,10 @@ class CombatEngine {
           ? require("./data/enemies_catalog.js").ENEMIES_CATALOG ||
             require("./data/enemies_catalog.js")
           : {};
-    let template = catalog[enemyTemplateKey];
+    let template =
+      typeof enemyTemplateKey === "object" && enemyTemplateKey !== null
+        ? enemyTemplateKey
+        : catalog[enemyTemplateKey];
 
     if (!template) {
       const keys = Object.keys(catalog);
@@ -1043,8 +1093,8 @@ class CombatEngine {
       moniker: template.moniker || template.academicMoniker || "",
       realm: template.realm,
       tier: template.tier,
-      isBoss: !!template.isBoss,
-      isMiniBoss: !!template.isMiniBoss,
+      isBoss: !!(template.isBoss || template.tier === "BOSS"),
+      isMiniBoss: !!(template.isMiniBoss || template.tier === "MINIBOSS"),
       isDesperate: false,
       maxHp: template.hp,
       hp: template.hp,
@@ -1630,17 +1680,17 @@ class CombatEngine {
     }
 
     if (this.enemy) {
-      let baseRate = 0.05;
-      let baseCap = 0.3;
-      let maxCap = 0.5;
+      let baseRate = 0.04;
+      let baseCap = 0.35;
+      let maxCap = 0.55;
       if (this.enemy.isBoss) {
         baseRate = 0.01;
         baseCap = 0.15;
-        maxCap = 0.3;
+        maxCap = 0.35;
       } else if (this.enemy.isMiniBoss) {
         baseRate = 0.02;
         baseCap = 0.25;
-        maxCap = 0.4;
+        maxCap = 0.45;
       }
       let capBonus = 0;
       setBonuses.forEach((b) => {
@@ -1652,7 +1702,13 @@ class CombatEngine {
       const effectiveCap = Math.min(maxCap, baseCap + capBonus);
       const maxPressure = Math.max(0, effectiveCap - baseRate);
 
-      const pressureDelta = isSpike ? 0.12 : 0.05;
+      let pressureDelta = isSpike ? 0.12 : 0.05;
+      if (evalResult.isFastSolve) {
+        pressureDelta += 0.02;
+      }
+      if (this.player.combo > 0 && this.player.combo % 5 === 0) {
+        pressureDelta += 0.01;
+      }
       let pressureMult = 1.0;
       if (setBonuses.some((b) => b.bonus.type === "INTIMIDATION_2PC")) {
         pressureMult = 1.5;
@@ -1674,6 +1730,12 @@ class CombatEngine {
           maxPressure,
           (this.enemy.blunderPressure || 0) + pressureDelta * pressureMult,
         );
+      }
+
+      if (evalResult.isFastSolve || isSpike) {
+        if (this.onBlunderPressurePulse) {
+          this.onBlunderPressurePulse();
+        }
       }
 
       const reactionCat = isSpike
@@ -3279,82 +3341,13 @@ class CombatEngine {
   }
 
   generateEnemyEquationSpell() {
-    let baseRate = 0.05;
-    let baseCap = 0.3;
-    let maxCap = 0.5;
-
-    if (this.enemy.isBoss) {
-      baseRate = 0.01;
-      baseCap = 0.15;
-      maxCap = 0.3;
-      if (this.hasPerk("intimidation_prestige")) {
-        baseRate += 0.08;
-      }
-    } else if (this.enemy.isMiniBoss) {
-      baseRate = 0.02;
-      baseCap = 0.25;
-      maxCap = 0.4;
-      if (this.hasPerk("intimidation_presence")) {
-        baseRate += 0.1;
-      }
-    } else {
-      if (this.enemy.tier === "MEDIUM") {
-        baseRate = 0.08;
-      } else if (
-        this.enemy.tier === "HARD" ||
-        this.enemy.tier === "NIGHTMARE"
-      ) {
-        baseRate = 0.05;
-      }
-      if (this.hasPerk("intimidation_stare")) {
-        baseRate += 0.12;
-      }
-    }
-
-    if (this.hasPerk("stat_loaded_die")) {
-      baseRate += 0.1;
-      baseCap += 0.05;
-    }
-
-    if (this.player && this.player.major === "PHIL") {
-      baseRate += 0.1;
-    }
-    if (this.hasPerk("epic_socratic_paradox")) {
-      baseRate += 0.1;
-      baseCap += 0.05;
-    }
-
-    const setBonuses = this.getActiveSetBonuses();
-
-    let capBonus = 0;
-    setBonuses.forEach((b) => {
-      if (b.bonus.type === "INTIMIDATION_2PC") {
-        capBonus += b.bonus.capBonus || 0.1;
-      }
-      if (b.bonus.type === "INTIMIDATION_3PC") {
-        capBonus += b.bonus.capBonus || 0.2;
-      }
-    });
-
-    const effectiveCap = Math.min(maxCap, baseCap + capBonus);
-    this.enemy.blunderPressure = this.enemy.blunderPressure || 0.0;
-    let blunderChance = Math.min(
-      effectiveCap,
-      baseRate + this.enemy.blunderPressure,
-    );
-
     const redChance = this.enemy.isBoss
       ? 0.3
       : this.enemy.isMiniBoss
         ? 0.25
         : 0.2;
     const isRedEquation = Math.random() < redChance;
-
-    if (isRedEquation) {
-      blunderChance += 0.15;
-    }
-
-    this.enemy.currentBlunderRate = blunderChance;
+    const blunderChance = this.calculateEnemyBlunderChance(isRedEquation);
 
     const isBlunder = Math.random() < blunderChance;
     const isBackfire = isBlunder && Math.random() < 0.25;
@@ -4450,9 +4443,20 @@ class CombatEngine {
   }
 
   applyActionAdvance(target, percent) {
-    const baseInterval = this.calculateBaseAv(target.spd);
+    const unit =
+      target === "player"
+        ? this.player
+        : target === "enemy"
+          ? this.enemy
+          : target;
+    const baseInterval = this.calculateBaseAv(unit.spd);
     const reduction = baseInterval * (percent / 100);
-    target.currentAv = Math.max(0, target.currentAv - reduction);
+    unit.currentAv = Math.max(0, unit.currentAv - reduction);
+    if (this.onActionAdvance) {
+      const targetName =
+        unit === this.enemy || target === "enemy" ? "enemy" : "player";
+      this.onActionAdvance({ target: targetName, percent });
+    }
   }
 
   applyActionDelay(target, avAmount) {
@@ -4933,26 +4937,50 @@ class CombatEngine {
     return total;
   }
 
+  checkSetSynergies(changedSetKey = null) {
+    return this.syncSetFamilyActivations(changedSetKey);
+  }
+
   syncSetFamilyActivations(changedSetKey = null) {
-    const counts =
+    const pdm =
       typeof PerkDraftingManager !== "undefined"
-        ? PerkDraftingManager.getSetCounts(this.player.ownedPerks)
-        : {};
-    const perkSets = typeof PERK_SETS !== "undefined" ? PERK_SETS : {};
+        ? PerkDraftingManager
+        : typeof require !== "undefined"
+          ? require("./data/perks_catalog.js").PerkDraftingManager
+          : null;
+    const counts = pdm ? pdm.getSetCounts(this.player.ownedPerks) : {};
+    const perkSets =
+      typeof PERK_SETS !== "undefined"
+        ? PERK_SETS
+        : typeof require !== "undefined"
+          ? require("./data/perks_catalog.js").PERK_SETS
+          : {};
     const maxActive =
       this.isEndlessMode || this.round > STANDARD_RUN_LENGTH ? 6 : 4;
 
-    if (changedSetKey && perkSets[changedSetKey]) {
-      const cnt = counts[changedSetKey] || 0;
-      const setDef = perkSets[changedSetKey];
-      if (cnt === 2 && setDef.twoPiece) {
+    const targetSetKeys = changedSetKey ? [changedSetKey] : Object.keys(counts);
+    targetSetKeys.forEach((sKey) => {
+      if (!perkSets[sKey]) return;
+      const cnt = counts[sKey] || 0;
+      const setDef = perkSets[sKey];
+      const prevMilestone =
+        (this.player.setMilestones && this.player.setMilestones[sKey]) || 0;
+      if (cnt === 2 && setDef.twoPiece && prevMilestone < 2) {
         this.log(`[SET] Set ${setDef.name} (2/3) milestone reached!`);
-        this.player.setMilestones[changedSetKey] = ++this.playerActionCount;
-      } else if (cnt === 3) {
+        if (!this.player.setMilestones) this.player.setMilestones = {};
+        this.player.setMilestones[sKey] = 2;
+        if (this.onSetActivated) {
+          this.onSetActivated({ setName: setDef.name, pieces: 2 });
+        }
+      } else if (cnt === 3 && prevMilestone < 3) {
         this.log(`[SET] Set ${setDef.name} (3/3) completed!`);
-        this.player.setMilestones[changedSetKey] = ++this.playerActionCount;
+        if (!this.player.setMilestones) this.player.setMilestones = {};
+        this.player.setMilestones[sKey] = 3;
+        if (this.onSetActivated) {
+          this.onSetActivated({ setName: setDef.name, pieces: 3 });
+        }
       }
-    }
+    });
 
     const eligibleSetKeys = Object.keys(counts).filter((key) => {
       const def = perkSets[key];
