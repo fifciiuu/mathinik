@@ -26,6 +26,8 @@ files = [
     "scratch/test_p22_5_combat_legibility.js",
     "scratch/test_p22_6_presentation.js",
     "scratch/test_p22_7_syllabus_matrix.js",
+    "templates/leaderboard.html",
+    "scratch/test_p23_leaderboard_ui.py",
 ]
 
 total_comments = 0

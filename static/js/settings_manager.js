@@ -304,6 +304,7 @@ class SettingsManager {
   }
 
   setGraphicsPreset(preset) {
+    if (preset === "custom") return;
     this.graphicsPreset = preset;
     try {
       localStorage.setItem("mathinik_graphics_preset", preset);

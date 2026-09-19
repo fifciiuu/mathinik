@@ -169,6 +169,97 @@ def leaderboard_endless():
     entries = db_helper.get_endless_leaderboard(season=season, difficulty=difficulty, limit=limit)
     return jsonify(entries)
 
+def format_think_time(ms):
+    if ms is None:
+        return "N/A"
+    seconds = ms / 1000.0
+    if seconds < 60:
+        return f"{seconds:.2f}s"
+    mins = int(seconds / 60)
+    secs = seconds % 60
+    return f"{mins}m {secs:.1f}s"
+
+def parse_perks(raw_perks):
+    if not raw_perks:
+        return []
+    if isinstance(raw_perks, list):
+        items = raw_perks
+    else:
+        try:
+            items = json.loads(raw_perks)
+            if not isinstance(items, list):
+                items = [items]
+        except Exception:
+            items = [p.strip() for p in str(raw_perks).split(',') if p.strip()]
+    cleaned = []
+    for it in items:
+        if isinstance(it, dict):
+            name = it.get('name') or it.get('id', '')
+        else:
+            name = str(it)
+        name = name.replace('thesis_', '').replace('perk_', '').replace('_', ' ').title()
+        if name:
+            cleaned.append(name)
+    return cleaned
+
+@app.route('/leaderboard')
+def leaderboard():
+    current_season = int(time.time() / 1209600)
+    raw_season = request.args.get('season')
+    try:
+        season = int(raw_season) if raw_season is not None else current_season
+    except (ValueError, TypeError):
+        season = current_season
+
+    season_end_ts = (current_season + 1) * 1209600
+    remaining_sec = max(0, int(season_end_ts - time.time()))
+    remaining_days = int(remaining_sec / 86400)
+    remaining_hours = int((remaining_sec % 86400) / 3600)
+    if remaining_days > 0:
+        countdown_str = f"{remaining_days} DAYS REMAINING"
+    else:
+        countdown_str = f"{remaining_hours} HOURS REMAINING"
+
+    board = str(request.args.get('board', 'standard')).lower()
+    if board not in ['standard', 'endless']:
+        board = 'standard'
+
+    difficulty = str(request.args.get('difficulty', 'medium')).lower()
+    if difficulty not in ['easy', 'medium', 'hard', 'nightmare']:
+        difficulty = 'medium'
+
+    if board == 'standard':
+        records = db_helper.get_standard_leaderboard(season=season, difficulty=difficulty, limit=50)
+    else:
+        records = db_helper.get_endless_leaderboard(season=season, difficulty=difficulty, limit=50)
+
+    player_id = session.get('player_id')
+    player_rank = None
+    player_record = None
+
+    for idx, r in enumerate(records):
+        r['rank'] = idx + 1
+        r['is_active_player'] = bool(player_id and r.get('player_id') == player_id)
+        if r['is_active_player'] and player_record is None:
+            player_rank = idx + 1
+            player_record = r
+        r['formatted_think_time'] = format_think_time(r.get('think_ms'))
+        r['formatted_standard_think_time'] = format_think_time(r.get('standard_run_think_ms'))
+        r['parsed_perks'] = parse_perks(r.get('perks'))
+        r['date_str'] = str(r.get('ended_at', ''))[:10]
+
+    return render_template(
+        'leaderboard.html',
+        board=board,
+        difficulty=difficulty,
+        season=season,
+        current_season=current_season,
+        season_countdown=countdown_str,
+        records=records,
+        player_rank=player_rank,
+        player_record=player_record
+    )
+
 @app.route('/profile')
 def profile():
     player_id = session.get('player_id')

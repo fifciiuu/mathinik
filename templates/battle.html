@@ -480,9 +480,30 @@
       You have conquered all Academic Titans across the academic corridors. Your
       thesis is fully defended.
     </div>
-    <div class="graduate-modal-scroll-wrap" style="overflow-y: auto; flex: 1 1 auto; padding-right: 6px; width: 100%;">
-      <div id="graduatePerksSection" style="margin-bottom: 16px; text-align: left; background: rgba(15, 23, 42, 0.6); padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border-subtle);">
-        <div style="font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px;">
+    <div
+      class="graduate-modal-scroll-wrap"
+      style="overflow-y: auto; flex: 1 1 auto; padding-right: 6px; width: 100%"
+    >
+      <div
+        id="graduatePerksSection"
+        style="
+          margin-bottom: 16px;
+          text-align: left;
+          background: rgba(15, 23, 42, 0.6);
+          padding: 10px 12px;
+          border-radius: 8px;
+          border: 1px solid var(--border-subtle);
+        "
+      >
+        <div
+          style="
+            font-size: 10px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 8px;
+          "
+        >
           <span>DEFENDED SYLLABUS BUILD</span>
         </div>
         <div id="graduatePerksContainer"></div>
@@ -545,7 +566,10 @@
       You ran out of stamina before clearing the finals.
     </p>
 
-    <div class="defeat-modal-scroll-wrap" style="overflow-y: auto; flex: 1 1 auto; padding-right: 6px;">
+    <div
+      class="defeat-modal-scroll-wrap"
+      style="overflow-y: auto; flex: 1 1 auto; padding-right: 6px"
+    >
       <div
         style="
           display: grid;
@@ -560,7 +584,11 @@
       >
         <div>
           <div
-            style="font-size: 18px; font-weight: bold; color: var(--accent-cyan)"
+            style="
+              font-size: 18px;
+              font-weight: bold;
+              color: var(--accent-cyan);
+            "
             id="defeatRoundReached"
           >
             1
@@ -577,7 +605,11 @@
         </div>
         <div>
           <div
-            style="font-size: 18px; font-weight: bold; color: var(--accent-gold)"
+            style="
+              font-size: 18px;
+              font-weight: bold;
+              color: var(--accent-gold);
+            "
             id="defeatMaxCombo"
           >
             0
@@ -685,12 +717,27 @@
       </div>
     </div>
 
-    <div class="defeat-modal-actions" style="display: flex; justify-content: center; gap: 12px; padding-top: 12px; border-top: 1px solid var(--border-subtle);">
-      <button class="btn-primary defeat-action-btn" id="btnRestartRun">RETAKE EXAM</button>
+    <div
+      class="defeat-modal-actions"
+      style="
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        padding-top: 12px;
+        border-top: 1px solid var(--border-subtle);
+      "
+    >
+      <button class="btn-primary defeat-action-btn" id="btnRestartRun">
+        RETAKE EXAM
+      </button>
       <a
         href="{{ url_for('home') }}"
         class="btn-secondary defeat-action-btn"
-        style="display: inline-flex; align-items: center; justify-content: center;"
+        style="
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+        "
         >RETURN HOME</a
       >
     </div>
@@ -923,7 +970,13 @@
             <button type="button" class="preset-pill-btn" data-preset="high">
               HIGH
             </button>
-            <button type="button" class="preset-pill-btn" data-preset="custom">
+            <button
+              type="button"
+              class="preset-pill-btn"
+              data-preset="custom"
+              aria-disabled="true"
+              tabindex="-1"
+            >
               CUSTOM
             </button>
           </div>
@@ -1164,11 +1217,7 @@
                 spell flash
               </div>
             </button>
-            <button
-              type="button"
-              class="setting-card active"
-              data-value="full"
-            >
+            <button type="button" class="setting-card active" data-value="full">
               <div class="setting-title">FULL</div>
               <div class="setting-desc">
                 Cinematic typewriter (0.7s), 1.5s enemy equation speech, full

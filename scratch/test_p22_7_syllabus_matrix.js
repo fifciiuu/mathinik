@@ -2,7 +2,9 @@ const assert = require("assert");
 const fs = require("fs");
 const path = require("path");
 
-console.log("=== BATCH P22.7 TEST SUITE: SYLLABUS MATRIX & SETTINGS ERGONOMICS ===");
+console.log(
+  "=== BATCH P22.7 TEST SUITE: SYLLABUS MATRIX & SETTINGS ERGONOMICS ===",
+);
 
 global.localStorage = {
   _store: {},
@@ -128,7 +130,9 @@ assert.strictEqual(sm.animPacing, "full");
 
 console.log("PASS: Animation pacing standardized to off/reduced/full.");
 
-console.log("\n[Test 2] Three-Tier Setting Order: Left-to-Right off -> reduced -> full...");
+console.log(
+  "\n[Test 2] Three-Tier Setting Order: Left-to-Right off -> reduced -> full...",
+);
 const baseHtml = fs.readFileSync(
   path.join(__dirname, "../templates/base.html"),
   "utf-8",
@@ -178,7 +182,9 @@ assert.strictEqual(
 
 console.log("PASS: Static preset captions completely purged.");
 
-console.log("\n[Test 4] Syllabus Matrix DOM Generation & Descending Rarity 3-Slot Grid...");
+console.log(
+  "\n[Test 4] Syllabus Matrix DOM Generation & Descending Rarity 3-Slot Grid...",
+);
 
 const globalJs = fs.readFileSync(
   path.join(__dirname, "../static/js/global.js"),
@@ -198,7 +204,10 @@ const cleanPerkStart = globalJs.indexOf("function cleanPerkName");
 const renderSyllabusStart = globalJs.indexOf("function renderSyllabusMatrix");
 const showRunEndSummaryStart = globalJs.indexOf("function showRunEndSummary");
 assert.ok(cleanPerkStart !== -1, "cleanPerkName function must be present");
-assert.ok(renderSyllabusStart !== -1, "renderSyllabusMatrix function must be present");
+assert.ok(
+  renderSyllabusStart !== -1,
+  "renderSyllabusMatrix function must be present",
+);
 
 const syllabusCode = globalJs.slice(cleanPerkStart, showRunEndSummaryStart);
 const fn = new Function(
@@ -290,9 +299,14 @@ assert.ok(
 );
 
 const standaloneContainer = containerDrafted.children[2];
-assert.ok(standaloneContainer.className.includes("syllabus-standalone-container"));
+assert.ok(
+  standaloneContainer.className.includes("syllabus-standalone-container"),
+);
 assert.strictEqual(standaloneContainer.children.length, 1);
-assert.strictEqual(standaloneContainer.children[0].textContent, "Blood Donor's Honor");
+assert.strictEqual(
+  standaloneContainer.children[0].textContent,
+  "Blood Donor's Honor",
+);
 
 console.log("PASS: Syllabus matrix DOM generation verified.");
 
@@ -317,4 +331,6 @@ assert.ok(css.includes("flex-wrap: nowrap;"));
 
 console.log("PASS: CSS matrix rules and scroll framing verified.");
 
-console.log("\nSUCCESS: All P22.7 Syllabus Matrix & Ergonomics tests passed successfully!");
+console.log(
+  "\nSUCCESS: All P22.7 Syllabus Matrix & Ergonomics tests passed successfully!",
+);
