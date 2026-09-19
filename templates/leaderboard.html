@@ -1,18 +1,29 @@
-{% extends "base.html" %}
-{% block title %}MATHINIK - Academic Leaderboards{% endblock %}
-{% block extra_css %}
+{% extends "base.html" %} {% block title %}MATHINIK - Academic Leaderboards{%
+endblock %} {% block extra_css %}
 <style>
+  .main-content {
+    width: 100%;
+    flex: 1 1 auto;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+    align-items: stretch !important;
+    height: 100vh !important;
+    max-height: 100vh !important;
+    overflow: hidden !important;
+  }
+
   .leaderboard-view-container {
+    width: 100%;
     height: 100vh;
     max-height: 100vh;
     display: flex;
     flex-direction: column;
-    overflow: hidden;
-    padding: 16px 20px;
+    justify-content: flex-start !important;
+    align-items: stretch !important;
     box-sizing: border-box;
-    max-width: 1140px;
-    margin: 0 auto;
-    width: 100%;
+    padding: 24px 32px;
+    overflow: hidden;
   }
 
   .leaderboard-top-nav {
@@ -22,6 +33,20 @@
     gap: 12px;
     margin-bottom: 12px;
     flex-shrink: 0;
+  }
+
+  .leaderboard-top-nav .nav-action-btn,
+  .leaderboard-top-nav .nav-icon-link {
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    background: rgba(15, 23, 42, 0.85);
+    color: var(--text-main, #f8fafc);
+  }
+
+  .leaderboard-top-nav .nav-action-btn:hover,
+  .leaderboard-top-nav .nav-icon-link:hover {
+    border-color: var(--accent-cyan);
+    color: var(--accent-cyan);
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
   }
 
   .leaderboard-header {
@@ -54,7 +79,8 @@
     font-size: 20px;
     font-weight: 900;
     letter-spacing: 2px;
-    color: #ffffff;
+    color: #f8fafc !important;
+    text-shadow: 0 0 12px rgba(56, 189, 248, 0.3);
     display: flex;
     align-items: center;
     gap: 8px;
@@ -72,9 +98,9 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    background: rgba(250, 204, 21, 0.12);
+    background: rgba(15, 23, 42, 0.9);
     border: 1px solid rgba(250, 204, 21, 0.4);
-    color: var(--accent-gold);
+    color: var(--accent-gold, #facc15);
     font-family: var(--font-mono);
     font-size: 10.5px;
     font-weight: 700;
@@ -87,9 +113,9 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    background: rgba(15, 23, 42, 0.7);
-    border: 1px solid var(--border-subtle);
-    color: var(--text-muted);
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid rgba(250, 204, 21, 0.4);
+    color: #f8fafc;
     font-family: var(--font-mono);
     font-size: 9.5px;
     font-weight: 600;
@@ -123,25 +149,24 @@
     font-size: 11px;
     font-weight: 800;
     letter-spacing: 0.8px;
-    color: var(--text-muted);
+    color: #94a3b8;
+    background: rgba(15, 23, 42, 0.8);
+    border: 1px solid rgba(148, 163, 184, 0.3);
     text-decoration: none;
     border-radius: 6px;
     transition: all 0.15s ease;
   }
 
   .board-toggle-btn:hover {
-    color: var(--text-main);
+    color: #f8fafc;
     background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(56, 189, 248, 0.4);
   }
 
   .board-toggle-btn.active {
-    background: linear-gradient(
-      135deg,
-      rgba(56, 189, 248, 0.25) 0%,
-      rgba(14, 165, 233, 0.15) 100%
-    );
-    border: 1px solid var(--accent-cyan);
     color: #38bdf8;
+    background: rgba(56, 189, 248, 0.15);
+    border: 1px solid #38bdf8;
     box-shadow: 0 0 10px rgba(56, 189, 248, 0.3);
   }
 
@@ -155,47 +180,52 @@
   .diff-pill {
     flex: 1;
     text-align: center;
-    padding: 6px 10px;
+    padding: 6px 14px;
     font-size: 10px;
     font-weight: 800;
     letter-spacing: 0.8px;
     text-transform: uppercase;
     text-decoration: none;
-    color: var(--text-muted);
-    background: rgba(15, 23, 42, 0.6);
-    border: 1px solid var(--border-subtle);
-    border-radius: 6px;
+    color: #94a3b8;
+    background: rgba(15, 23, 42, 0.8);
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    border-radius: 9999px;
     transition: all 0.15s ease;
   }
 
   .diff-pill:hover {
     border-color: rgba(56, 189, 248, 0.4);
-    color: var(--text-main);
+    color: #f8fafc;
   }
 
   .diff-pill.active {
-    border-color: var(--accent-cyan);
-    color: var(--accent-cyan);
-    background: rgba(56, 189, 248, 0.12);
-    box-shadow: 0 0 8px rgba(56, 189, 248, 0.25);
+    color: #f8fafc;
+    border-color: currentColor;
+    box-shadow: 0 0 8px currentColor;
   }
 
   .diff-pill[data-diff="easy"].active {
-    border-color: var(--accent-emerald);
-    color: var(--accent-emerald);
-    background: rgba(16, 185, 129, 0.12);
+    border-color: #10b981;
+    background: rgba(16, 185, 129, 0.16);
+    box-shadow: 0 0 8px #10b981;
+  }
+
+  .diff-pill[data-diff="medium"].active {
+    border-color: #38bdf8;
+    background: rgba(56, 189, 248, 0.16);
+    box-shadow: 0 0 8px #38bdf8;
   }
 
   .diff-pill[data-diff="hard"].active {
-    border-color: var(--accent-gold);
-    color: var(--accent-gold);
-    background: rgba(250, 204, 21, 0.12);
+    border-color: #f59e0b;
+    background: rgba(245, 158, 11, 0.16);
+    box-shadow: 0 0 8px #f59e0b;
   }
 
   .diff-pill[data-diff="nightmare"].active {
-    border-color: var(--accent-rose);
-    color: var(--accent-rose);
-    background: rgba(244, 63, 94, 0.14);
+    border-color: #f43f5e;
+    background: rgba(244, 63, 94, 0.18);
+    box-shadow: 0 0 8px #f43f5e;
   }
 
   .player-rank-pod {
@@ -221,6 +251,10 @@
     border: 1px solid var(--border-subtle);
     border-radius: 10px;
     box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: stretch;
   }
 
   .leaderboard-table {
@@ -394,38 +428,43 @@
   }
 
   .leaderboard-empty-card {
+    border: 1px dashed rgba(56, 189, 248, 0.3);
+    background: rgba(15, 23, 42, 0.7);
     padding: 48px 24px;
     text-align: center;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 12px;
-    color: var(--text-muted);
+    border-radius: 10px;
+    margin: 24px;
   }
 
   .empty-icon-svg {
-    width: 36px;
-    height: 36px;
-    stroke: var(--text-muted);
-    opacity: 0.6;
+    stroke: #38bdf8;
+    width: 48px;
+    height: 48px;
+    margin: 0 auto;
+    display: block;
   }
 
   .empty-title {
-    font-size: 13px;
+    color: #f8fafc;
+    font-size: 1.1rem;
     font-weight: 800;
     letter-spacing: 0.8px;
-    color: var(--text-main);
+    margin-top: 12px;
   }
 
   .empty-subtitle {
-    font-size: 11px;
-    color: var(--text-muted);
+    color: #94a3b8;
+    font-size: 0.85rem;
     max-width: 380px;
     line-height: 1.5;
+    margin-top: 6px;
   }
 </style>
-{% endblock %}
-{% block content %}
+{% endblock %} {% block content %}
 <div class="leaderboard-view-container">
   <div class="leaderboard-top-nav">
     <a
@@ -480,7 +519,7 @@
       <div class="leaderboard-title">
         <svg
           class="nav-icon-svg"
-          style="width: 22px; height: 22px; stroke: var(--accent-gold);"
+          style="width: 22px; height: 22px; stroke: var(--accent-gold)"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -501,7 +540,7 @@
       </div>
       <div class="season-banner-tag">
         <svg
-          style="width: 13px; height: 13px; stroke: currentColor;"
+          style="width: 13px; height: 13px; stroke: currentColor"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -519,7 +558,7 @@
     <div class="leaderboard-meta-row">
       <div class="telemetry-disclosure-badge">
         <svg
-          style="width: 12px; height: 12px; stroke: var(--accent-cyan);"
+          style="width: 12px; height: 12px; stroke: var(--accent-cyan)"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -588,13 +627,27 @@
   {% if player_record %}
   <div class="player-rank-pod">
     <div>
-      <span style="color: var(--text-muted); font-size: 10px; text-transform: uppercase;">YOUR POSITION:</span>
-      <strong style="color: var(--accent-cyan); font-size: 13px; margin-left: 6px;">RANK #{{ player_rank }}</strong>
+      <span
+        style="
+          color: var(--text-muted);
+          font-size: 10px;
+          text-transform: uppercase;
+        "
+        >YOUR POSITION:</span
+      >
+      <strong
+        style="color: var(--accent-cyan); font-size: 13px; margin-left: 6px"
+        >RANK #{{ player_rank }}</strong
+      >
     </div>
     <div>
-      <span style="color: var(--text-muted);">Score:</span>
-      <strong style="color: #ffffff; font-family: var(--font-mono); margin-left: 4px;">
-        {% if board == 'standard' %}{{ player_record.formatted_standard_think_time }}{% else %}Round {{ player_record.round_reached }}{% endif %}
+      <span style="color: var(--text-muted)">Score:</span>
+      <strong
+        style="color: #ffffff; font-family: var(--font-mono); margin-left: 4px"
+      >
+        {% if board == 'standard' %}{{
+        player_record.formatted_standard_think_time }}{% else %}Round {{
+        player_record.round_reached }}{% endif %}
       </strong>
     </div>
   </div>
@@ -605,23 +658,30 @@
     <table class="leaderboard-table">
       <thead>
         <tr>
-          <th style="width: 50px;">RANK</th>
+          <th style="width: 50px">RANK</th>
           <th>CANDIDATE</th>
-          <th>{% if board == 'standard' %}THINK TIME{% else %}ROUNDS (THINK TIME){% endif %}</th>
+          <th>
+            {% if board == 'standard' %}THINK TIME{% else %}ROUNDS (THINK
+            TIME){% endif %}
+          </th>
           <th>SOLVES</th>
           <th>DRAFTED SYLLABUS</th>
-          <th style="text-align: right;">DATE</th>
+          <th style="text-align: right">DATE</th>
         </tr>
       </thead>
       <tbody>
         {% for r in records %}
-        <tr class="{% if r.rank == 1 %}rank-1{% elif r.rank == 2 %}rank-2{% elif r.rank == 3 %}rank-3{% endif %} {% if r.is_active_player %}active-player-row{% endif %}">
+        <tr
+          class="{% if r.rank == 1 %}rank-1{% elif r.rank == 2 %}rank-2{% elif r.rank == 3 %}rank-3{% endif %} {% if r.is_active_player %}active-player-row{% endif %}"
+        >
           <td>
             <span class="rank-badge">{{ r.rank }}</span>
           </td>
           <td>
             <div class="candidate-cell">
-              <span class="candidate-name">{{ r.player_name or 'Candidate' }}</span>
+              <span class="candidate-name"
+                >{{ r.player_name or 'Candidate' }}</span
+              >
               <span class="badge-major-pill">{{ r.major or 'CRAMMER' }}</span>
               {% if r.is_active_player %}
               <span class="badge-you-pill">YOU</span>
@@ -630,11 +690,9 @@
           </td>
           <td>
             <span class="metric-value">
-              {% if board == 'standard' %}
-              {{ r.formatted_standard_think_time }}
-              {% else %}
-              Round {{ r.round_reached }} ({{ r.formatted_think_time }})
-              {% endif %}
+              {% if board == 'standard' %} {{ r.formatted_standard_think_time }}
+              {% else %} Round {{ r.round_reached }} ({{ r.formatted_think_time
+              }}) {% endif %}
             </span>
           </td>
           <td>
@@ -649,11 +707,11 @@
                 {% endfor %}
               </div>
               {% else %}
-              <span style="color: var(--text-dim); font-size: 10px;">None</span>
+              <span style="color: var(--text-dim); font-size: 10px">None</span>
               {% endif %}
             </div>
           </td>
-          <td style="text-align: right;">
+          <td style="text-align: right">
             <span class="date-value">{{ r.date_str }}</span>
           </td>
         </tr>
@@ -676,14 +734,17 @@
         <line x1="12" y1="8" x2="12" y2="12"></line>
         <line x1="12" y1="16" x2="12.01" y2="16"></line>
       </svg>
-      <div class="empty-title">NO CANDIDATES HAVE COMPLETED THIS SYLLABUS TIER THIS SEASON.</div>
+      <div class="empty-title">
+        NO CANDIDATES HAVE COMPLETED THIS SYLLABUS TIER THIS SEASON.
+      </div>
       <div class="empty-subtitle">
-        Launch an examination run to set the inaugural benchmark for this corridor.
+        Launch an examination run to set the inaugural benchmark for this
+        corridor.
       </div>
       <a
         href="{{ url_for('battle', difficulty=difficulty) }}"
         class="btn-primary"
-        style="margin-top: 6px; font-size: 11px; padding: 8px 18px;"
+        style="margin-top: 6px; font-size: 11px; padding: 8px 18px"
       >
         BEGIN EXAMINATION
       </a>

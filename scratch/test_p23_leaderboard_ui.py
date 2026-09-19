@@ -178,6 +178,23 @@ def test_settings_manager_custom_guard():
         js_code = f.read()
     assert_true('if (preset === "custom") return;' in js_code)
 
+def test_p23_1_contrast_and_alignment():
+    client = flask_app.app.test_client()
+    for diff in ["easy", "medium", "hard", "nightmare"]:
+        res = client.get(f"/leaderboard?difficulty={diff}")
+        assert_eq(res.status_code, 200)
+        html = res.get_data(as_text=True)
+        assert_true("padding: 24px 32px" in html)
+        assert_true("justify-content: flex-start !important" in html)
+        assert_true("align-items: stretch !important" in html)
+        assert_true("color: " + chr(35) + "f8fafc !important;" in html)
+        assert_true("text-shadow: 0 0 12px rgba(56, 189, 248, 0.3)" in html)
+        assert_true("border-radius: 9999px" in html)
+        assert_true("border: 1px dashed rgba(56, 189, 248, 0.3)" in html)
+        assert_true("ACADEMIC LEADERBOARDS" in html)
+        assert_true("&lt; HOME ARENA" in html)
+        assert_true("SETTINGS" in html)
+
 def run_all_tests():
     test_home_navigation_link()
     print("test_home_navigation_link PASSED")
@@ -191,7 +208,9 @@ def run_all_tests():
     print("test_leaderboard_with_records_and_defensive_perks PASSED")
     test_settings_manager_custom_guard()
     print("test_settings_manager_custom_guard PASSED")
-    print("ALL P23 TESTS PASSED!")
+    test_p23_1_contrast_and_alignment()
+    print("test_p23_1_contrast_and_alignment PASSED")
+    print("ALL P23 & P23.1 TESTS PASSED!")
 
 if __name__ == "__main__":
     run_all_tests()
