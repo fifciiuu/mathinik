@@ -53,6 +53,21 @@ endblock %} {% block extra_css %}
     box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
   }
 
+  .leaderboard-top-nav .nav-close-btn {
+    border: 1px solid rgba(244, 63, 94, 0.35) !important;
+    background: rgba(15, 23, 42, 0.85) !important;
+    color: #f43f5e !important;
+  }
+
+  .leaderboard-top-nav .nav-close-btn:hover {
+    border-color: #f43f5e !important;
+    background: rgba(244, 63, 94, 0.15) !important;
+    color: #fb7185 !important;
+    box-shadow: 0 0 10px rgba(244, 63, 94, 0.4) !important;
+    transform: scale(1.05) !important;
+  }
+
+
   .leaderboard-header {
     background: radial-gradient(
       ellipse at 50% 20%,
@@ -477,27 +492,6 @@ endblock %} {% block extra_css %}
 {% endblock %} {% block content %}
 <div class="leaderboard-view-container">
   <div class="leaderboard-top-nav">
-    <a
-      href="/"
-      class="nav-action-btn nav-icon-link"
-      id="btnLeaderboardHome"
-      title="Home Arena"
-    >
-      <svg
-        class="nav-icon-svg nav-svg-icon"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
-      >
-        <line x1="19" y1="12" x2="5" y2="12"></line>
-        <polyline points="12 19 5 12 12 5"></polyline>
-      </svg>
-      <span>HOME ARENA</span>
-    </a>
     <button
       type="button"
       class="nav-action-btn nav-icon-link"
@@ -522,11 +516,31 @@ endblock %} {% block extra_css %}
       </svg>
       <span>SETTINGS</span>
     </button>
+    <a
+      href="/"
+      class="nav-close-btn"
+      id="btnLeaderboardHome"
+      title="Close"
+      aria-label="Close"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    </a>
   </div>
 
   <div class="leaderboard-header">
     <div class="leaderboard-title-row">
-      <div class="leaderboard-title">
+      <div class="leaderboard-title" aria-label="ACADEMIC LEADERBOARDS">
         <svg
           class="nav-icon-svg"
           style="width: 22px; height: 22px; stroke: var(--accent-gold)"
@@ -546,7 +560,7 @@ endblock %} {% block extra_css %}
           ></path>
           <path d="M18 4H6v7a6 6 0 0 0 12 0V4z"></path>
         </svg>
-        <span>ACADEMIC LEADERBOARDS</span>
+        <span>LEADERBOARDS</span>
       </div>
       <div class="season-banner-tag">
         <svg

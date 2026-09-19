@@ -640,3 +640,86 @@ body.particles-off .dynamic-spark-particle {
   flex-shrink: 0;
   stroke: currentColor;
 }
+
+.nav-close-btn {
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(244, 63, 94, 0.35);
+  color: #f43f5e;
+  border-radius: 8px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+.nav-close-btn:hover {
+  background: rgba(244, 63, 94, 0.15);
+  border-color: #f43f5e;
+  color: #fb7185;
+  box-shadow: 0 0 10px rgba(244, 63, 94, 0.4);
+  transform: scale(1.05);
+}
+
+.nav-close-btn svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  display: block;
+}
+
+@keyframes skeletonShimmer {
+  0%, 100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0.75;
+  }
+}
+
+.titan-skeleton-card {
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid #64748b;
+  border-radius: 10px;
+  padding: 10px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+  box-sizing: border-box;
+  animation: skeletonShimmer 1.5s ease-in-out infinite;
+  pointer-events: none;
+  user-select: none;
+  min-height: 106px;
+}
+
+.titan-skeleton-card .skeleton-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  background: rgba(56, 189, 248, 0.12);
+  margin-bottom: 4px;
+}
+
+.titan-skeleton-card .skeleton-line-title {
+  width: 70%;
+  height: 12px;
+  border-radius: 4px;
+  background: rgba(56, 189, 248, 0.15);
+  margin: 2px 0;
+}
+
+.titan-skeleton-card .skeleton-line-meta {
+  width: 45%;
+  height: 10px;
+  border-radius: 4px;
+  background: rgba(56, 189, 248, 0.08);
+}
+

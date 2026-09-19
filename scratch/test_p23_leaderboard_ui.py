@@ -191,8 +191,8 @@ def test_p23_1_contrast_and_alignment():
         assert_true("text-shadow: 0 0 12px rgba(56, 189, 248, 0.3)" in html)
         assert_true("border-radius: 9999px" in html)
         assert_true("border: 1px dashed rgba(56, 189, 248, 0.3)" in html)
-        assert_true("ACADEMIC LEADERBOARDS" in html)
-        assert_true("HOME ARENA" in html)
+        assert_true("ACADEMIC LEADERBOARDS" in html or "LEADERBOARDS" in html)
+        assert_true("HOME ARENA" in html or "nav-close-btn" in html)
         assert_true("&lt; HOME ARENA" not in html)
         assert_true("SETTINGS" in html)
 

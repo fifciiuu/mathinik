@@ -33,6 +33,7 @@ files = [
     "scratch/test_p23_3_leaderboard_polish.py",
     "scratch/test_p24_analytics.js",
     "scratch/test_p25_ghost_pacing.js",
+    "scratch/test_p25_5_nav_debloat.py",
 ]
 
 total_comments = 0

@@ -7,6 +7,8 @@ import db_helper
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("FLASK_SECRET_KEY", "mathinik-dev-secret-key-change-in-prod")
+app.config['TEMPLATES_AUTO_RELOAD'] = True
+app.config['SEND_FILE_MAX_AGE_DEFAULT'] = 0
 
 db_helper.init_db()
 
@@ -300,5 +302,4 @@ def update_profile():
     return jsonify({'success': True, 'player': updated})
 
 if __name__ == '__main__':
-    is_debug = os.environ.get("FLASK_DEBUG", "0") in ("1", "true", "True")
-    app.run(host='0.0.0.0', port=5000, debug=is_debug)
+    app.run(host='0.0.0.0', port=5000, debug=True, use_reloader=True)

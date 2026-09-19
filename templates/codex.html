@@ -163,7 +163,8 @@
     backdrop-filter: blur(8px);
   }
 
-  .codex-card {
+  .codex-card,
+  .titan-card {
     background: rgba(15, 23, 42, 0.85);
     border: 1px solid #64748b;
     border-radius: 10px;
@@ -178,6 +179,47 @@
     user-select: none;
     gap: 4px;
   }
+
+  .titan-skeleton-card {
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid #64748b;
+    border-radius: 10px;
+    padding: 10px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 4px;
+    box-sizing: border-box;
+    animation: skeletonShimmer 1.5s ease-in-out infinite;
+    pointer-events: none;
+    user-select: none;
+    min-height: 106px;
+  }
+
+  .titan-skeleton-card .skeleton-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    background: rgba(56, 189, 248, 0.12);
+    margin-bottom: 4px;
+  }
+
+  .titan-skeleton-card .skeleton-line-title {
+    width: 70%;
+    height: 12px;
+    border-radius: 4px;
+    background: rgba(56, 189, 248, 0.15);
+    margin: 2px 0;
+  }
+
+  .titan-skeleton-card .skeleton-line-meta {
+    width: 45%;
+    height: 10px;
+    border-radius: 4px;
+    background: rgba(56, 189, 248, 0.08);
+  }
+
 
   .codex-card:hover {
     border-color: var(--accent-cyan);
@@ -471,21 +513,19 @@
       </svg>
       <span>SETTINGS</span>
     </button>
-    <a href="/" class="nav-action-btn" id="btnCodexHome" title="Home Arena">
+    <a href="/" class="nav-close-btn" id="btnCodexHome" title="Close" aria-label="Close">
       <svg
-        class="nav-icon-svg"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
-        stroke-width="2"
+        stroke-width="2.5"
         stroke-linecap="round"
         stroke-linejoin="round"
         aria-hidden="true"
       >
-        <line x1="19" y1="12" x2="5" y2="12"></line>
-        <polyline points="12 19 5 12 12 5"></polyline>
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
       </svg>
-      <span>&lt; HOME ARENA</span>
     </a>
   </div>
 
@@ -507,25 +547,65 @@
         </svg>
         <span class="codex-page-title">ACADEMIC CODEX</span>
       </div>
-      <span class="codex-page-subtitle"
-        >Official Academy Compendium • Titans & Disciplines</span
-      >
     </div>
   </div>
 
   <div class="codex-tabs-bar">
     <button type="button" class="codex-tab-btn active" id="tabCodexTitans">
-      ACADEMIC TITANS
+      TITANS
     </button>
     <button type="button" class="codex-tab-btn" id="tabCodexMajors">
-      ACADEMIC DISCIPLINES
+      DISCIPLINES
     </button>
   </div>
 
   <div class="codex-filters-bar" id="codexFiltersBar"></div>
 
   <div class="codex-body">
-    <div class="codex-list-pane" id="codexListPane"></div>
+    <div class="codex-list-pane" id="codexListPane">
+      <div id="titansList" style="display: contents;">
+        <div class="titan-skeleton-card">
+          <div class="skeleton-avatar"></div>
+          <div class="skeleton-line-title"></div>
+          <div class="skeleton-line-meta"></div>
+        </div>
+        <div class="titan-skeleton-card">
+          <div class="skeleton-avatar"></div>
+          <div class="skeleton-line-title"></div>
+          <div class="skeleton-line-meta"></div>
+        </div>
+        <div class="titan-skeleton-card">
+          <div class="skeleton-avatar"></div>
+          <div class="skeleton-line-title"></div>
+          <div class="skeleton-line-meta"></div>
+        </div>
+        <div class="titan-skeleton-card">
+          <div class="skeleton-avatar"></div>
+          <div class="skeleton-line-title"></div>
+          <div class="skeleton-line-meta"></div>
+        </div>
+        <div class="titan-skeleton-card">
+          <div class="skeleton-avatar"></div>
+          <div class="skeleton-line-title"></div>
+          <div class="skeleton-line-meta"></div>
+        </div>
+        <div class="titan-skeleton-card">
+          <div class="skeleton-avatar"></div>
+          <div class="skeleton-line-title"></div>
+          <div class="skeleton-line-meta"></div>
+        </div>
+        <div class="titan-skeleton-card">
+          <div class="skeleton-avatar"></div>
+          <div class="skeleton-line-title"></div>
+          <div class="skeleton-line-meta"></div>
+        </div>
+        <div class="titan-skeleton-card">
+          <div class="skeleton-avatar"></div>
+          <div class="skeleton-line-title"></div>
+          <div class="skeleton-line-meta"></div>
+        </div>
+      </div>
+    </div>
     <div class="codex-inspect-pane" id="codexInspectPane"></div>
   </div>
 </div>
@@ -1837,7 +1917,8 @@
   }
 
   function renderCodexList() {
-    codexListPane.innerHTML = "";
+    const target = document.getElementById("titansList") || codexListPane;
+    target.innerHTML = "";
     const catalog =
       typeof ENEMIES_CATALOG !== "undefined" ? ENEMIES_CATALOG : {};
     const beaten = getBeatenEnemies();
@@ -1906,7 +1987,7 @@
     }
 
     if (items.length === 0) {
-      codexListPane.innerHTML = `<div style="grid-column: 1 / -1; padding: 24px; text-align: center; color: var(--text-muted); font-size: 11px;">No records match the active filter criteria.</div>`;
+      target.innerHTML = `<div style="grid-column: 1 / -1; padding: 24px; text-align: center; color: var(--text-muted); font-size: 11px;">No records match the active filter criteria.</div>`;
       renderCodexInspect(null);
       return;
     }
@@ -1976,7 +2057,7 @@
         renderCodexInspect(item);
       });
 
-      codexListPane.appendChild(card);
+      target.appendChild(card);
     });
 
     const activeItem =

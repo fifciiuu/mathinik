@@ -5681,7 +5681,10 @@ if (typeof document !== "undefined") {
       ) {
         return;
       }
-      const splitsToSave = combatEngine.roundSplitCumulativeThinkMs.slice(0, 30);
+      const splitsToSave = combatEngine.roundSplitCumulativeThinkMs.slice(
+        0,
+        30,
+      );
       const currentFinal = splitsToSave[29];
       if (typeof currentFinal !== "number" || currentFinal <= 0) return;
 
@@ -5749,9 +5752,9 @@ if (typeof document !== "undefined") {
       }
 
       const currentRound = combatEngine
-        ? (combatEngine.currentRound !== undefined
-            ? combatEngine.currentRound
-            : combatEngine.round || 1)
+        ? combatEngine.currentRound !== undefined
+          ? combatEngine.currentRound
+          : combatEngine.round || 1
         : 1;
       const roundIdx = currentRound - 1;
 
@@ -5766,9 +5769,9 @@ if (typeof document !== "undefined") {
       }
 
       const currentMs = combatEngine
-        ? (combatEngine.currentCumulativeThinkMs !== undefined
-            ? combatEngine.currentCumulativeThinkMs
-            : combatEngine.runThinkMs || 0)
+        ? combatEngine.currentCumulativeThinkMs !== undefined
+          ? combatEngine.currentCumulativeThinkMs
+          : combatEngine.runThinkMs || 0
         : 0;
 
       if (
@@ -6501,158 +6504,187 @@ if (typeof document !== "undefined") {
       initPresetCaptionTracks();
     }
 
-  function initPresetCaptionTracks() {
-    const PRESET_CAPTIONS = {
-      low: "Minimum juice, zero screen shake, maximum FPS for low-spec devices.",
-      medium: "Balanced animations, subtle screen shake, smooth performance.",
-      high: "Full cinematic weight, heavy impacts, dynamic lighting and screen shake.",
-      custom: "Personalized visual, audio, and kinetic preferences.",
-    };
+    function initPresetCaptionTracks() {
+      const PRESET_CAPTIONS = {
+        low: "Minimum juice, zero screen shake, maximum FPS for low-spec devices.",
+        medium: "Balanced animations, subtle screen shake, smooth performance.",
+        high: "Full cinematic weight, heavy impacts, dynamic lighting and screen shake.",
+        custom: "Personalized visual, audio, and kinetic preferences.",
+      };
 
-    const presetTracks = [
-      {
-        track: document.getElementById("presetOptions"),
-        caption: document.getElementById("presetCaption"),
-      },
-      {
-        track: document.getElementById("pausePresetOptions"),
-        caption: document.getElementById("pausePresetCaption"),
-      },
-    ];
+      const presetTracks = [
+        {
+          track: document.getElementById("presetOptions"),
+          caption: document.getElementById("presetCaption"),
+        },
+        {
+          track: document.getElementById("pausePresetOptions"),
+          caption: document.getElementById("pausePresetCaption"),
+        },
+      ];
 
-    const updatePresetCaption = (presetKey, targetCaption) => {
-      const text = PRESET_CAPTIONS[presetKey] || PRESET_CAPTIONS.medium;
-      if (targetCaption) {
-        targetCaption.textContent = text;
-      } else {
-        presetTracks.forEach(({ caption }) => {
-          if (caption) caption.textContent = text;
-        });
-      }
-    };
-
-    const refreshTrackCaption = ({ track, caption }) => {
-      if (!track || !caption) return;
-      const activeBtn = track.querySelector("[data-preset].active");
-      const activeKey = activeBtn
-        ? activeBtn.getAttribute("data-preset")
-        : "medium";
-      caption.textContent =
-        PRESET_CAPTIONS[activeKey] || PRESET_CAPTIONS.medium;
-    };
-
-    presetTracks.forEach((entry) => {
-      const { track, caption } = entry;
-      if (!track || !caption) return;
-
-      track
-        .querySelectorAll(".preset-pill-btn, [data-preset]")
-        .forEach((btn) => {
-          const presetKey = btn.getAttribute("data-preset");
-          btn.addEventListener("mouseenter", () => {
-            updatePresetCaption(presetKey, caption);
+      const updatePresetCaption = (presetKey, targetCaption) => {
+        const text = PRESET_CAPTIONS[presetKey] || PRESET_CAPTIONS.medium;
+        if (targetCaption) {
+          targetCaption.textContent = text;
+        } else {
+          presetTracks.forEach(({ caption }) => {
+            if (caption) caption.textContent = text;
           });
-          btn.addEventListener("mouseleave", () => {
-            refreshTrackCaption(entry);
-          });
-          btn.addEventListener("click", () => {
-            updatePresetCaption(presetKey, caption);
-            setTimeout(() => {
+        }
+      };
+
+      const refreshTrackCaption = ({ track, caption }) => {
+        if (!track || !caption) return;
+        const activeBtn = track.querySelector("[data-preset].active");
+        const activeKey = activeBtn
+          ? activeBtn.getAttribute("data-preset")
+          : "medium";
+        caption.textContent =
+          PRESET_CAPTIONS[activeKey] || PRESET_CAPTIONS.medium;
+      };
+
+      presetTracks.forEach((entry) => {
+        const { track, caption } = entry;
+        if (!track || !caption) return;
+
+        track
+          .querySelectorAll(".preset-pill-btn, [data-preset]")
+          .forEach((btn) => {
+            const presetKey = btn.getAttribute("data-preset");
+            btn.addEventListener("mouseenter", () => {
+              updatePresetCaption(presetKey, caption);
+            });
+            btn.addEventListener("mouseleave", () => {
               refreshTrackCaption(entry);
-            }, 30);
+            });
+            btn.addEventListener("click", () => {
+              updatePresetCaption(presetKey, caption);
+              setTimeout(() => {
+                refreshTrackCaption(entry);
+              }, 30);
+            });
           });
+
+        track.addEventListener("mouseleave", () => {
+          refreshTrackCaption(entry);
         });
 
-      track.addEventListener("mouseleave", () => {
         refreshTrackCaption(entry);
       });
 
-      refreshTrackCaption(entry);
-    });
-
-    document.querySelectorAll(".preset-pill-btn").forEach((btn) => {
-      const presetKey = btn.getAttribute("data-preset");
-      btn.addEventListener("mouseenter", () => {
-        updatePresetCaption(presetKey);
+      document.querySelectorAll(".preset-pill-btn").forEach((btn) => {
+        const presetKey = btn.getAttribute("data-preset");
+        btn.addEventListener("mouseenter", () => {
+          updatePresetCaption(presetKey);
+        });
+        btn.addEventListener("mouseleave", () => {
+          presetTracks.forEach(refreshTrackCaption);
+        });
+        btn.addEventListener("click", () => {
+          updatePresetCaption(presetKey);
+          setTimeout(() => {
+            presetTracks.forEach(refreshTrackCaption);
+          }, 30);
+        });
       });
-      btn.addEventListener("mouseleave", () => {
+
+      window.addEventListener("settingsChange", () => {
         presetTracks.forEach(refreshTrackCaption);
       });
-      btn.addEventListener("click", () => {
-        updatePresetCaption(presetKey);
-        setTimeout(() => {
-          presetTracks.forEach(refreshTrackCaption);
-        }, 30);
-      });
-    });
-
-    window.addEventListener("settingsChange", () => {
-      presetTracks.forEach(refreshTrackCaption);
-    });
-  }
-
-  function initScratchpad() {
-    const canvas = dom.scratchpadCanvas;
-    const ctx = canvas.getContext("2d");
-    let isDrawing = false;
-    let mode = "PEN";
-
-    ctx.fillStyle = "#0f172a";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    drawNibbleRuler(ctx);
-
-    function drawNibbleRuler(c) {
-      c.strokeStyle = "#334155";
-      c.lineWidth = 1;
-      c.strokeRect(10, 10, canvas.width - 20, 36);
-
-      c.fillStyle = "#38bdf8";
-      c.font = "bold 12px monospace";
-      c.fillText("NIBBLE HELPER:  [ 8 ]  [ 4 ]  [ 2 ]  [ 1 ]", 24, 32);
     }
 
-    canvas.addEventListener("mousedown", (e) => {
-      isDrawing = true;
-      ctx.beginPath();
-      ctx.moveTo(e.offsetX, e.offsetY);
-    });
+    function initScratchpad() {
+      const canvas = dom.scratchpadCanvas;
+      const ctx = canvas.getContext("2d");
+      let isDrawing = false;
+      let mode = "PEN";
 
-    canvas.addEventListener("mousemove", (e) => {
-      if (!isDrawing) return;
-      ctx.strokeStyle = mode === "PEN" ? "#facc15" : "#0f172a";
-      ctx.lineWidth = mode === "PEN" ? 3 : 16;
-      ctx.lineCap = "round";
-      ctx.lineTo(e.offsetX, e.offsetY);
-      ctx.stroke();
-    });
-
-    window.addEventListener("mouseup", () => {
-      isDrawing = false;
-    });
-
-    dom.btnScratchDraw.addEventListener("click", () => {
-      mode = "PEN";
-      dom.btnScratchDraw.classList.add("btn-primary");
-      dom.btnScratchErase.classList.remove("btn-primary");
-    });
-
-    dom.btnScratchErase.addEventListener("click", () => {
-      mode = "ERASE";
-      dom.btnScratchErase.classList.add("btn-primary");
-      dom.btnScratchDraw.classList.remove("btn-primary");
-    });
-
-    dom.btnScratchClear.addEventListener("click", () => {
       ctx.fillStyle = "#0f172a";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       drawNibbleRuler(ctx);
-    });
-  }
 
-  window.addEventListener("settingsChange", () => {
+      function drawNibbleRuler(c) {
+        c.strokeStyle = "#334155";
+        c.lineWidth = 1;
+        c.strokeRect(10, 10, canvas.width - 20, 36);
+
+        c.fillStyle = "#38bdf8";
+        c.font = "bold 12px monospace";
+        c.fillText("NIBBLE HELPER:  [ 8 ]  [ 4 ]  [ 2 ]  [ 1 ]", 24, 32);
+      }
+
+      canvas.addEventListener("mousedown", (e) => {
+        isDrawing = true;
+        ctx.beginPath();
+        ctx.moveTo(e.offsetX, e.offsetY);
+      });
+
+      canvas.addEventListener("mousemove", (e) => {
+        if (!isDrawing) return;
+        ctx.strokeStyle = mode === "PEN" ? "#facc15" : "#0f172a";
+        ctx.lineWidth = mode === "PEN" ? 3 : 16;
+        ctx.lineCap = "round";
+        ctx.lineTo(e.offsetX, e.offsetY);
+        ctx.stroke();
+      });
+
+      window.addEventListener("mouseup", () => {
+        isDrawing = false;
+      });
+
+      dom.btnScratchDraw.addEventListener("click", () => {
+        mode = "PEN";
+        dom.btnScratchDraw.classList.add("btn-primary");
+        dom.btnScratchErase.classList.remove("btn-primary");
+      });
+
+      dom.btnScratchErase.addEventListener("click", () => {
+        mode = "ERASE";
+        dom.btnScratchErase.classList.add("btn-primary");
+        dom.btnScratchDraw.classList.remove("btn-primary");
+      });
+
+      dom.btnScratchClear.addEventListener("click", () => {
+        ctx.fillStyle = "#0f172a";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        drawNibbleRuler(ctx);
+      });
+    }
+
+    window.addEventListener("settingsChange", () => {
+      updateGhostPacingHud();
+    });
+
     updateGhostPacingHud();
   });
+}
 
-  updateGhostPacingHud();
+if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      const activeModal = document.querySelector(".settings-modal.active, .modal.active, #settingsModal.active");
+      if (activeModal) return;
+      if (
+        document.activeElement &&
+        (document.activeElement.tagName === "INPUT" ||
+          document.activeElement.tagName === "TEXTAREA")
+      ) {
+        document.activeElement.blur();
+        return;
+      }
+      const p = window.location.pathname;
+      if (
+        p === "/codex" ||
+        p === "/profile" ||
+        p === "/leaderboard" ||
+        p.startsWith("/codex/") ||
+        p.startsWith("/profile/") ||
+        p.startsWith("/leaderboard/")
+      ) {
+        window.location.href = "/";
+      }
+    }
   });
 }
+

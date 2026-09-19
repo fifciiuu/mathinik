@@ -32,7 +32,7 @@ def test_no_telemetry_badge_and_no_double_arrows():
     assert_true("CASUAL SELF-REPORTED TELEMETRY" not in html, "Telemetry disclosure text must be purged")
     assert_true("telemetry-disclosure-badge" not in html, "telemetry-disclosure-badge class must be purged")
     assert_true("&lt; HOME ARENA" not in html, "&lt; entity should be removed before HOME ARENA")
-    assert_true("<span>HOME ARENA</span>" in html, "<span>HOME ARENA</span> should be present")
+    assert_true(".nav-close-btn" in html or "<span>HOME ARENA</span>" in html, "Close button or home link should be present")
 
 def test_top3_row_styling_no_harsh_borders_and_metallic_palette():
     leaderboard_html_path = os.path.join(os.path.dirname(__file__), "..", "templates", "leaderboard.html")
