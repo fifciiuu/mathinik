@@ -34,6 +34,8 @@ files = [
     "scratch/test_p24_analytics.js",
     "scratch/test_p25_ghost_pacing.js",
     "scratch/test_p25_5_nav_debloat.py",
+    "static/css/codex.css",
+    "scratch/test_p25_6_polish.py",
 ]
 
 total_comments = 0

@@ -1,5 +1,6 @@
 {% extends "base.html" %} {% block title %}MATHINIK - Academic Codex{% endblock
 %} {% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/codex.css') }}">
 <style>
   .codex-page-container {
     max-width: 1100px;
@@ -1863,23 +1864,20 @@
   }
 
   function renderCodexTabs() {
-    const titanCounts = getTitanCounts();
-    const majorCounts = getMajorCounts();
-    tabCodexTitans.textContent = `ACADEMIC TITANS (${titanCounts.all})`;
-    tabCodexMajors.textContent = `ACADEMIC DISCIPLINES (${majorCounts.all})`;
+    tabCodexTitans.textContent = "TITANS";
+    tabCodexMajors.textContent = "DISCIPLINES";
   }
 
   function renderCodexFilters() {
     codexFiltersBar.innerHTML = "";
     if (activeCodexTab === "TITANS") {
-      const counts = getTitanCounts();
       const filters = [
-        { id: "ALL", label: `ALL TITANS (${counts.all})` },
-        { id: "UNLOCKED", label: `DEFEATED (${counts.unlocked})` },
-        { id: "LOCKED", label: `UNDISCOVERED (${counts.locked})` },
-        { id: "OVERWORLD", label: `OVERWORLD (${counts.overworld})` },
-        { id: "NETHERCORE", label: `NETHERCORE (${counts.nethercore})` },
-        { id: "BOSS", label: `BOSSES & MINIS (${counts.boss})` },
+        { id: "ALL", label: "ALL" },
+        { id: "UNLOCKED", label: "DEFEATED" },
+        { id: "LOCKED", label: "UNDISCOVERED" },
+        { id: "OVERWORLD", label: "OVERWORLD" },
+        { id: "NETHERCORE", label: "NETHERCORE" },
+        { id: "BOSS", label: "BOSSES" },
       ];
       filters.forEach((f) => {
         const btn = document.createElement("button");
@@ -1893,14 +1891,13 @@
         codexFiltersBar.appendChild(btn);
       });
     } else {
-      const counts = getMajorCounts();
       const filters = [
-        { id: "ALL", label: `ALL DISCIPLINES (${counts.all})` },
-        { id: "UNLOCKED", label: `ACTIVE DISCIPLINES (${counts.unlocked})` },
-        { id: "LOCKED", label: `UNUSED (${counts.locked})` },
-        { id: "MELEE", label: `MELEE (${counts.melee})` },
-        { id: "RANGED", label: `RANGED (${counts.ranged})` },
-        { id: "HYBRID", label: `HYBRID (${counts.hybrid})` },
+        { id: "ALL", label: "ALL" },
+        { id: "UNLOCKED", label: "ACTIVE" },
+        { id: "LOCKED", label: "UNUSED" },
+        { id: "MELEE", label: "MELEE" },
+        { id: "RANGED", label: "RANGED" },
+        { id: "HYBRID", label: "HYBRID" },
       ];
       filters.forEach((f) => {
         const btn = document.createElement("button");

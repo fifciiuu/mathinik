@@ -111,7 +111,7 @@ assert(
   "codex.html defines DISCIPLINES_ORDER",
 );
 assert(
-  codexHtml.includes("HYBRID (${counts.hybrid})"),
+  codexHtml.includes('id: "HYBRID"') && codexHtml.includes('label: "HYBRID"'),
   "codex.html defines HYBRID filter pill",
 );
 

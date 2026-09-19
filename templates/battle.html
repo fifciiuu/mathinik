@@ -777,6 +777,7 @@
   <div
     class="modal-content"
     style="
+      position: relative;
       text-align: center;
       max-width: 740px;
       max-height: 85vh;
@@ -785,12 +786,26 @@
       overflow: hidden;
     "
   >
+    <button
+      type="button"
+      class="nav-close-btn modal-close-btn"
+      id="btnCloseTranscript"
+      data-action="close-modal"
+      aria-label="Close"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    </button>
     <h2
       style="
         font-size: 20px;
         color: var(--accent-cyan);
         margin-bottom: 6px;
         letter-spacing: 0.8px;
+        padding-left: 36px;
+        padding-right: 36px;
       "
       id="transcriptModalTitle"
     >
@@ -857,13 +872,14 @@
 </div>
 
 <div class="modal-backdrop stacked-backdrop" id="scratchpadModal">
-  <div class="modal-content stacked-modal" style="max-width: 640px">
+  <div class="modal-content stacked-modal" style="max-width: 640px; position: relative;">
     <div
       style="
         display: flex;
         justify-content: space-between;
         align-items: center;
         margin-bottom: 12px;
+        padding-right: 44px;
       "
     >
       <span
@@ -871,11 +887,16 @@
         >EXAM SCRATCHPAD & NIBBLE RULER</span
       >
       <button
-        class="btn-secondary"
+        type="button"
+        class="nav-close-btn modal-close-btn"
         id="btnCloseScratchpad"
-        style="padding: 4px 10px; font-size: 11px"
+        data-action="close-modal"
+        aria-label="Close"
       >
-        CLOSE
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
       </button>
     </div>
     <canvas
@@ -925,6 +946,18 @@
         <span class="pause-header-badge">❚❚ PAUSED</span>
         <h2 class="pause-title">TACTICAL COMMAND & SETTINGS</h2>
       </div>
+      <button
+        type="button"
+        class="nav-close-btn modal-close-btn"
+        id="btnClosePause"
+        data-action="close-modal"
+        aria-label="Close"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
     </div>
 
     <div class="pause-tabs-row">

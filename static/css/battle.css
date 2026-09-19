@@ -498,15 +498,17 @@ body:has(#battleContainer) {
   background: #2a1215;
   border: 1px solid var(--accent-rose);
   color: #fecdd3;
-  padding: 2px 5px;
+  padding: 2px 6px;
   border-radius: 4px;
-  font-size: 9px;
-  font-weight: bold;
+  font-family: var(--font-mono, monospace);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
   display: inline-flex;
   align-items: center;
   gap: 4px;
   min-width: 0;
-  max-width: clamp(140px, 18vw, 195px);
+  max-width: clamp(160px, 24vw, 280px);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -515,8 +517,8 @@ body:has(#battleContainer) {
 }
 
 .combatant-intent.intent-long {
-  font-size: 7.5px !important;
-  max-width: clamp(140px, 20vw, 205px) !important;
+  font-size: 8px !important;
+  max-width: clamp(170px, 26vw, 300px) !important;
 }
 
 .hp-bar-outer {
@@ -4877,6 +4879,7 @@ body.vignette-disabled .screen-vignette {
   align-items: center;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   padding-bottom: 10px;
+  padding-right: 40px;
 }
 
 .pause-header-left {

@@ -3955,7 +3955,8 @@ if (typeof document !== "undefined") {
               sttTip.style.display = "none";
               const sttTitle = document.createElement("div");
               sttTitle.className = "stt-title";
-              sttTitle.textContent = info.type;
+              const sttStackCount = info.count || 1;
+              sttTitle.textContent = `${info.type} • ${sttStackCount} ${sttStackCount === 1 ? "Stack" : "Stacks"}`;
               sttTip.appendChild(sttTitle);
               const sttDesc = document.createElement("div");
               sttDesc.className = "stt-desc";
@@ -4368,7 +4369,7 @@ if (typeof document !== "undefined") {
             perkRow.className = `intel-perk-item tier-${perk.tier || "COMMON"}`;
             perkRow.innerHTML = `
             <div class="intel-perk-top">
-              <span class="intel-perk-title">${escapeHtml(perk.name)}</span>
+              <span class="intel-perk-title">${escapeHtml(cleanPerkName(perk.name))}</span>
               <span class="intel-perk-tier">${escapeHtml(perk.tier || "COMMON")}</span>
             </div>
             <div class="intel-perk-desc">${escapeHtml(perk.desc || "")}</div>
@@ -4813,7 +4814,8 @@ if (typeof document !== "undefined") {
         tooltip.style.display = "none";
         const titleDiv = document.createElement("div");
         titleDiv.className = "stt-title";
-        titleDiv.textContent = info.type;
+        const stackCount = info.count || 1;
+        titleDiv.textContent = `${info.type} • ${stackCount} ${stackCount === 1 ? "Stack" : "Stacks"}`;
         tooltip.appendChild(titleDiv);
         const descDiv = document.createElement("div");
         descDiv.className = "stt-desc";
@@ -5280,7 +5282,7 @@ if (typeof document !== "undefined") {
 
           card.innerHTML = `
           <div>${emblemSvg}</div>
-          <div class="perk-card-title">${perk.name}</div>
+          <div class="perk-card-title">${escapeHtml(cleanPerkName(perk.name))}</div>
           ${setTag}
           ${capTag}
           <div class="perk-card-desc">${perk.desc}</div>
@@ -6345,23 +6347,29 @@ if (typeof document !== "undefined") {
         });
       }
 
+      const closeTranscriptModal = () => {
+        sfx.playKeyClick();
+        if (dom.modalAcademicTranscript) {
+          closeModal(dom.modalAcademicTranscript);
+        }
+        if (transcriptReturnModal) {
+          if (
+            transcriptReturnModal.classList &&
+            transcriptReturnModal.classList.contains("graduate-modal")
+          ) {
+            transcriptReturnModal.classList.remove("hidden");
+          } else {
+            openModal(transcriptReturnModal);
+          }
+        }
+      };
+
       if (dom.btnTranscriptBack) {
-        dom.btnTranscriptBack.addEventListener("click", () => {
-          sfx.playKeyClick();
-          if (dom.modalAcademicTranscript) {
-            closeModal(dom.modalAcademicTranscript);
-          }
-          if (transcriptReturnModal) {
-            if (
-              transcriptReturnModal.classList &&
-              transcriptReturnModal.classList.contains("graduate-modal")
-            ) {
-              transcriptReturnModal.classList.remove("hidden");
-            } else {
-              openModal(transcriptReturnModal);
-            }
-          }
-        });
+        dom.btnTranscriptBack.addEventListener("click", closeTranscriptModal);
+      }
+      const btnCloseTranscript = document.getElementById("btnCloseTranscript");
+      if (btnCloseTranscript) {
+        btnCloseTranscript.addEventListener("click", closeTranscriptModal);
       }
 
       if (dom.btnTranscriptRestart) {
@@ -6371,15 +6379,66 @@ if (typeof document !== "undefined") {
         });
       }
 
-      dom.btnToggleScratchpad.addEventListener("click", () => {
-        sfx.playKeyClick();
-        openModal(dom.scratchpadModal);
-      });
+      if (dom.btnToggleScratchpad) {
+        dom.btnToggleScratchpad.addEventListener("click", () => {
+          sfx.playKeyClick();
+          openModal(dom.scratchpadModal);
+        });
+      }
 
-      dom.btnCloseScratchpad.addEventListener("click", () => {
-        sfx.playKeyClick();
-        closeModal(dom.scratchpadModal);
-        dom.answerInput.focus();
+      if (dom.btnCloseScratchpad) {
+        dom.btnCloseScratchpad.addEventListener("click", () => {
+          sfx.playKeyClick();
+          closeModal(dom.scratchpadModal);
+          if (dom.answerInput && !dom.answerInput.disabled) {
+            dom.answerInput.focus();
+          }
+        });
+      }
+
+      const btnClosePause = document.getElementById("btnClosePause");
+      if (btnClosePause) {
+        btnClosePause.addEventListener("click", () => {
+          sfx.playKeyClick();
+          startResumeCountdown();
+        });
+      }
+
+      document.addEventListener("click", (e) => {
+        const closeBtn = e.target.closest('[data-action="close-modal"]');
+        if (!closeBtn) return;
+        if (closeBtn.id === "btnClosePause" || closeBtn.closest("#pauseModal")) {
+          sfx.playKeyClick();
+          startResumeCountdown();
+          return;
+        }
+        if (
+          closeBtn.id === "btnCloseTranscript" ||
+          closeBtn.closest("#modalAcademicTranscript")
+        ) {
+          closeTranscriptModal();
+          return;
+        }
+        if (
+          closeBtn.id === "btnCloseScratchpad" ||
+          closeBtn.closest("#scratchpadModal")
+        ) {
+          sfx.playKeyClick();
+          if (dom.scratchpadModal) {
+            closeModal(dom.scratchpadModal);
+          }
+          if (dom.answerInput && !dom.answerInput.disabled) {
+            dom.answerInput.focus();
+          }
+          return;
+        }
+        const modalBackdrop = closeBtn.closest(
+          ".modal-backdrop, .stacked-backdrop, .modal, .graduate-modal, .relic-award-modal",
+        );
+        if (modalBackdrop) {
+          sfx.playKeyClick();
+          closeModal(modalBackdrop);
+        }
       });
 
       if (dom.enemyIntelTooltip) {
