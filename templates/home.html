@@ -1363,47 +1363,224 @@ Roguelike{% endblock %} {% block extra_css %}
   <div class="launch-section">
     <div class="pre-launch-controls">
       <div class="difficulty-selector-group" id="difficultySelectorGroup">
-        <button type="button" class="difficulty-pill-btn" data-difficulty="easy">Easy</button>
-        <button type="button" class="difficulty-pill-btn active" data-difficulty="medium">Medium</button>
-        <button type="button" class="difficulty-pill-btn" data-difficulty="hard">Hard</button>
-        <button type="button" class="difficulty-pill-btn" data-difficulty="nightmare">Nightmare</button>
+        <button
+          type="button"
+          class="difficulty-pill-btn"
+          data-difficulty="easy"
+        >
+          Easy
+        </button>
+        <button
+          type="button"
+          class="difficulty-pill-btn active"
+          data-difficulty="medium"
+        >
+          Medium
+        </button>
+        <button
+          type="button"
+          class="difficulty-pill-btn"
+          data-difficulty="hard"
+        >
+          Hard
+        </button>
+        <button
+          type="button"
+          class="difficulty-pill-btn"
+          data-difficulty="nightmare"
+        >
+          Nightmare
+        </button>
       </div>
-      <button type="button" class="mutators-btn" id="btnOpenMutators" title="Configure active run mutators">
+      <button
+        type="button"
+        class="mutators-btn"
+        id="btnOpenMutators"
+        title="Configure active run mutators"
+      >
         <span>⚡ MUTATORS</span>
-        <span class="mutator-count-badge" id="mutatorCountBadge" style="background: var(--accent-cyan); color: #020617; border-radius: 10px; font-size: 10px; padding: 1px 6px; font-weight: 900; display: none;">0</span>
+        <span
+          class="mutator-count-badge"
+          id="mutatorCountBadge"
+          style="
+            background: var(--accent-cyan);
+            color: #020617;
+            border-radius: 10px;
+            font-size: 10px;
+            padding: 1px 6px;
+            font-weight: 900;
+            display: none;
+          "
+          >0</span
+        >
       </button>
     </div>
     <button id="btnLaunch" class="btn-start-run">COMMENCE EXAM</button>
   </div>
 
-  <div class="modal-backdrop" id="mutatorsModal" style="display: none; pointer-events: none !important; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.82); z-index: 1000; align-items: center; justify-content: center; backdrop-filter: blur(4px);">
-    <div class="modal-dialog" style="background: var(--bg-panel, #0f172a); border: 1px solid var(--border-subtle); border-radius: 12px; width: 92%; max-width: 480px; padding: 20px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7); display: flex; flex-direction: column; gap: 16px;">
-      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-subtle); padding-bottom: 10px;">
-        <div style="font-size: 14px; font-weight: 800; letter-spacing: 1px; color: var(--accent-cyan);">RUN MUTATORS</div>
-        <button type="button" id="btnCloseMutators" style="background: none; border: none; color: var(--text-muted); font-size: 18px; cursor: pointer; line-height: 1;">✕</button>
+  <div
+    class="modal-backdrop"
+    id="mutatorsModal"
+    style="
+      display: none;
+      pointer-events: none !important;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.82);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+    "
+  >
+    <div
+      class="modal-dialog"
+      style="
+        background: var(--bg-panel, #0f172a);
+        border: 1px solid var(--border-subtle);
+        border-radius: 12px;
+        width: 92%;
+        max-width: 480px;
+        padding: 20px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      "
+    >
+      <div
+        style="
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          border-bottom: 1px solid var(--border-subtle);
+          padding-bottom: 10px;
+        "
+      >
+        <div
+          style="
+            font-size: 14px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: var(--accent-cyan);
+          "
+        >
+          RUN MUTATORS
+        </div>
+        <button
+          type="button"
+          id="btnCloseMutators"
+          style="
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 18px;
+            cursor: pointer;
+            line-height: 1;
+          "
+        >
+          ✕
+        </button>
       </div>
-      <div style="display: flex; flex-direction: column; gap: 12px;">
-        <label style="display: flex; align-items: flex-start; gap: 12px; background: rgba(15, 23, 42, 0.6); padding: 12px; border-radius: 8px; border: 1px solid var(--border-subtle); cursor: pointer;">
-          <input type="checkbox" id="mutatorAllNighter" value="all_nighter" style="margin-top: 3px; accent-color: var(--accent-cyan);">
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <label
+          style="
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            background: rgba(15, 23, 42, 0.6);
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border-subtle);
+            cursor: pointer;
+          "
+        >
+          <input
+            type="checkbox"
+            id="mutatorAllNighter"
+            value="all_nighter"
+            style="margin-top: 3px; accent-color: var(--accent-cyan)"
+          />
           <div>
-            <div style="font-weight: 700; font-size: 13px; color: var(--text-main);">All-Nighter (Legendary)</div>
-            <div style="font-size: 11px; color: var(--text-muted); line-height: 1.4; margin-top: 2px;">
-              +50% ATK damage and +25 SPD, but locks HP recovery between rounds to 0. Maximum risk speed-clear protocol.
+            <div
+              style="font-weight: 700; font-size: 13px; color: var(--text-main)"
+            >
+              All-Nighter (Legendary)
+            </div>
+            <div
+              style="
+                font-size: 11px;
+                color: var(--text-muted);
+                line-height: 1.4;
+                margin-top: 2px;
+              "
+            >
+              +50% ATK damage and +25 SPD, but locks HP recovery between rounds
+              to 0. Maximum risk speed-clear protocol.
             </div>
           </div>
         </label>
-        <label style="display: flex; align-items: flex-start; gap: 12px; background: rgba(15, 23, 42, 0.6); padding: 12px; border-radius: 8px; border: 1px solid var(--border-subtle); cursor: pointer;">
-          <input type="checkbox" id="mutatorFloatingPoint" value="floating_point" style="margin-top: 3px; accent-color: var(--accent-cyan);">
+        <label
+          style="
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            background: rgba(15, 23, 42, 0.6);
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border-subtle);
+            cursor: pointer;
+          "
+        >
+          <input
+            type="checkbox"
+            id="mutatorFloatingPoint"
+            value="floating_point"
+            style="margin-top: 3px; accent-color: var(--accent-cyan)"
+          />
           <div>
-            <div style="font-weight: 700; font-size: 13px; color: var(--text-main);">Floating-Point Arithmetic</div>
-            <div style="font-size: 11px; color: var(--text-muted); line-height: 1.4; margin-top: 2px;">
-              Enables decimal division and addition rounded to tenths. Grants a +10s countdown timer buffer on all problems.
+            <div
+              style="font-weight: 700; font-size: 13px; color: var(--text-main)"
+            >
+              Floating-Point Arithmetic
+            </div>
+            <div
+              style="
+                font-size: 11px;
+                color: var(--text-muted);
+                line-height: 1.4;
+                margin-top: 2px;
+              "
+            >
+              Enables decimal division and addition rounded to tenths. Grants a
+              +10s countdown timer buffer on all problems.
             </div>
           </div>
         </label>
       </div>
-      <div style="display: flex; justify-content: flex-end; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border-subtle);">
-        <button type="button" id="btnSaveMutators" class="btn-secondary" style="padding: 8px 18px; border-radius: 8px; font-size: 12px; font-weight: 800; cursor: pointer;">APPLY MUTATORS</button>
+      <div
+        style="
+          display: flex;
+          justify-content: flex-end;
+          gap: 8px;
+          padding-top: 8px;
+          border-top: 1px solid var(--border-subtle);
+        "
+      >
+        <button
+          type="button"
+          id="btnSaveMutators"
+          class="btn-secondary"
+          style="
+            padding: 8px 18px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+          "
+        >
+          APPLY MUTATORS
+        </button>
       </div>
     </div>
   </div>
@@ -2194,7 +2371,10 @@ Roguelike{% endblock %} {% block extra_css %}
   let selectedDifficulty = "medium";
   try {
     const storedDiff = sessionStorage.getItem("mathinik_difficulty");
-    if (storedDiff && ["easy", "medium", "hard", "nightmare"].includes(storedDiff)) {
+    if (
+      storedDiff &&
+      ["easy", "medium", "hard", "nightmare"].includes(storedDiff)
+    ) {
       selectedDifficulty = storedDiff;
     }
   } catch (e) {}
@@ -2225,7 +2405,8 @@ Roguelike{% endblock %} {% block extra_css %}
       badge.style.display = activeMutators.length > 0 ? "inline-block" : "none";
     }
     const chkAllNighter = document.getElementById("mutatorAllNighter");
-    if (chkAllNighter) chkAllNighter.checked = activeMutators.includes("all_nighter");
+    if (chkAllNighter)
+      chkAllNighter.checked = activeMutators.includes("all_nighter");
     const chkFP = document.getElementById("mutatorFloatingPoint");
     if (chkFP) chkFP.checked = activeMutators.includes("floating_point");
   }
@@ -2270,7 +2451,10 @@ Roguelike{% endblock %} {% block extra_css %}
       if (chkFP && chkFP.checked) muts.push("floating_point");
       activeMutators = muts;
       try {
-        sessionStorage.setItem("mathinik_active_mutators", JSON.stringify(activeMutators));
+        sessionStorage.setItem(
+          "mathinik_active_mutators",
+          JSON.stringify(activeMutators),
+        );
       } catch (e) {}
       syncMutatorsUI();
       mutatorsModal.style.display = "none";

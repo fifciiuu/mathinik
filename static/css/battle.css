@@ -154,7 +154,12 @@ body:has(#battleContainer) {
   bottom: 10px;
   left: 6px;
   width: 2px;
-  background: linear-gradient(180deg, rgba(250, 204, 21, 0.6) 0%, rgba(56, 189, 248, 0.3) 40%, rgba(255, 255, 255, 0.08) 100%);
+  background: linear-gradient(
+    180deg,
+    rgba(250, 204, 21, 0.6) 0%,
+    rgba(56, 189, 248, 0.3) 40%,
+    rgba(255, 255, 255, 0.08) 100%
+  );
   z-index: 0;
   pointer-events: none;
 }
@@ -212,7 +217,9 @@ body:has(#battleContainer) {
 }
 
 .av-unit.unit-action-advance {
-  box-shadow: 0 0 14px #10b981, inset 0 0 6px #34d399 !important;
+  box-shadow:
+    0 0 14px #10b981,
+    inset 0 0 6px #34d399 !important;
   border-color: #10b981 !important;
   animation: unitSurgeForward 250ms ease-out;
 }
@@ -652,8 +659,6 @@ body.vfx-off .agi-pip.overdrive {
     filter: brightness(1.35) drop-shadow(0 0 8px #facc15);
   }
 }
-
-
 
 .virtual-keypad {
   display: grid;
@@ -2642,7 +2647,6 @@ body.particles-off .death-dust-particle {
   overflow: visible;
 }
 
-
 .problem-hint {
   font-size: 11px;
   color: var(--text-dim);
@@ -2686,6 +2690,24 @@ body.particles-off .death-dust-particle {
 .answer-input-wrapper.spike-box {
   border-color: var(--accent-rose);
   box-shadow: 0 0 16px rgba(244, 63, 94, 0.45);
+}
+
+.answer-input-wrapper.corridor-mode #answerInput,
+.answer-input-wrapper.corridor-mode #equationEquals,
+.answer-input-wrapper.corridor-mode .equation-question-mark,
+.equation-display.corridor-mode #answerInput,
+.equation-display.corridor-mode #equationEquals,
+.equation-display.corridor-mode .equation-question-mark {
+  display: none !important;
+}
+
+.answer-input-wrapper.corridor-mode #problemDisplay,
+.equation-display.corridor-mode #problemDisplay {
+  width: 100%;
+  text-align: center;
+  justify-content: center;
+  letter-spacing: 0.15em;
+  min-width: 0;
 }
 
 .equation-prefix,
@@ -4328,7 +4350,9 @@ body.particles-off .death-dust-particle {
 @keyframes blunderPressurePulse {
   0% {
     color: #f59e0b;
-    text-shadow: 0 0 8px #f59e0b, 0 0 16px #fbbf24;
+    text-shadow:
+      0 0 8px #f59e0b,
+      0 0 16px #fbbf24;
     transform: scale(1.15);
   }
   50% {
@@ -6147,6 +6171,157 @@ body.shake-reduced .violent-screen-rumble {
   max-height: 85vh;
   overflow-y: auto;
   box-sizing: border-box;
+}
+
+#defeatPerksContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin-top: 8px;
+}
+
+.syllabus-thesis-spotlight {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  max-width: 380px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.75);
+  border: 1px solid rgba(244, 63, 94, 0.6);
+  box-shadow: 0 0 16px rgba(244, 63, 94, 0.35);
+  animation: thesisGlowPulse 2.2s infinite ease-in-out;
+  box-sizing: border-box;
+}
+
+.syllabus-thesis-spotlight.unattained {
+  background: rgba(15, 23, 42, 0.45);
+  border: 1px dashed rgba(100, 116, 139, 0.4);
+  box-shadow: none;
+  animation: none;
+}
+
+@keyframes thesisGlowPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 12px rgba(244, 63, 94, 0.3);
+    border-color: rgba(244, 63, 94, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 22px rgba(244, 63, 94, 0.65);
+    border-color: rgba(244, 63, 94, 0.85);
+  }
+}
+
+.syllabus-synergies-container {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.syllabus-set-cluster {
+  background: rgba(15, 23, 42, 0.75);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  border-radius: 8px;
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.set-cluster-title {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--accent-cyan);
+  text-transform: uppercase;
+}
+
+.set-cluster-cards {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  max-width: 100%;
+  padding: 2px 0;
+  gap: 0;
+}
+
+.set-chain-link {
+  width: 20px;
+  height: 3px;
+  border-radius: 2px;
+  flex-shrink: 0;
+  margin: 0 4px;
+}
+
+.syllabus-standalone-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  padding-top: 4px;
+}
+
+.badge-thesis {
+  color: #f43f5e;
+  border: 1px solid rgba(244, 63, 94, 0.6);
+  box-shadow: 0 0 8px rgba(244, 63, 94, 0.4);
+}
+
+.badge-legendary {
+  color: #facc15;
+  border: 1px solid rgba(250, 204, 21, 0.6);
+  box-shadow: 0 0 8px rgba(250, 204, 21, 0.4);
+}
+
+.badge-epic {
+  color: #a855f7;
+  border: 1px solid rgba(168, 85, 247, 0.6);
+  box-shadow: 0 0 8px rgba(168, 85, 247, 0.35);
+}
+
+.badge-rare {
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.5);
+  box-shadow: 0 0 6px rgba(56, 189, 248, 0.3);
+}
+
+.badge-common {
+  color: #94a3b8;
+  border: 1px solid rgba(148, 163, 184, 0.4);
+  box-shadow: 0 0 4px rgba(148, 163, 184, 0.2);
+}
+
+.badge-mystery {
+  color: #64748b;
+  border: 1px dashed rgba(100, 116, 139, 0.4);
+  letter-spacing: 0.08em;
+}
+
+#defeatPerksContainer .badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  padding: 4px 10px;
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  background: rgba(15, 23, 42, 0.85);
+  backdrop-filter: blur(4px);
+  white-space: nowrap;
 }
 
 .graduate-header {
@@ -8796,16 +8971,24 @@ body.vfx-off .glass-fracture-shard {
   top: 45%;
   left: 50%;
   transform: translate(-50%, -50%) scale(0.9);
-  background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.95));
+  background: linear-gradient(
+    135deg,
+    rgba(15, 23, 42, 0.95),
+    rgba(30, 41, 59, 0.95)
+  );
   border: 2px solid var(--accent-gold);
   border-radius: 10px;
   padding: 12px 28px;
   text-align: center;
   z-index: 1500;
-  box-shadow: 0 0 25px rgba(250, 204, 21, 0.5), inset 0 0 15px rgba(250, 204, 21, 0.2);
+  box-shadow:
+    0 0 25px rgba(250, 204, 21, 0.5),
+    inset 0 0 15px rgba(250, 204, 21, 0.2);
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
 }
 
 .toast-set-banner.active {

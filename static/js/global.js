@@ -485,12 +485,13 @@ document.addEventListener("DOMContentLoaded", () => {
         const blunderPct = Math.round(
           (combatEngine.calculateEnemyBlunderChance
             ? combatEngine.calculateEnemyBlunderChance()
-            : (combatEngine.getEnemyBlunderChance
+            : combatEngine.getEnemyBlunderChance
               ? combatEngine.getEnemyBlunderChance()
               : Math.min(
                   0.5,
-                  (enemy.baseBlunderRate || 0.08) + (enemy.blunderPressure || 0),
-                ))) * 100,
+                  (enemy.baseBlunderRate || 0.08) +
+                    (enemy.blunderPressure || 0),
+                )) * 100,
         );
         dom.enemyBlunder.textContent = `${blunderPct}%`;
       }
@@ -833,7 +834,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const roleIcon = isPlayer ? "YOU" : "FOE";
-    const nextBadgeHtml = isFirst ? '<span class="av-next-badge">NEXT</span>' : "";
+    const nextBadgeHtml = isFirst
+      ? '<span class="av-next-badge">NEXT</span>'
+      : "";
     const cleanAv = Math.round(unit.av);
     unitEl.innerHTML = `
       ${nextBadgeHtml}
@@ -1181,6 +1184,9 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function handleProblemReady(payload) {
+    if (dom.problemPromptBox) {
+      dom.problemPromptBox.classList.remove("corridor-mode");
+    }
     if (dom.equationEquals) {
       dom.equationEquals.style.display = "";
     }
@@ -1496,6 +1502,38 @@ document.addEventListener("DOMContentLoaded", () => {
     vignette.className = "screen-vignette " + auraClass;
     setTimeout(() => {
       vignette.className = "screen-vignette";
+    }, 600);
+  }
+
+  function triggerCombatShockwave(targetEl, scale = 18, vBias = 0.48) {
+    const currentPacing =
+      (combatEngine && combatEngine.animationPacing) || "normal";
+    if (
+      !dom.critShockwaveRing ||
+      !dom.hallwayDuelStage ||
+      !targetEl ||
+      currentPacing === "off" ||
+      document.body.classList.contains("vfx-off")
+    ) {
+      return;
+    }
+    const stageRect = dom.hallwayDuelStage.getBoundingClientRect();
+    const slotRect = targetEl.getBoundingClientRect();
+    const cx = slotRect.left + slotRect.width / 2 - stageRect.left;
+    const cy = slotRect.top + slotRect.height * vBias - stageRect.top;
+    dom.critShockwaveRing.style.left = `${cx}px`;
+    dom.critShockwaveRing.style.top = `${cy}px`;
+    dom.critShockwaveRing.style.setProperty("--shock-scale", scale.toString());
+    dom.critShockwaveRing.classList.remove("active");
+    void dom.critShockwaveRing.offsetWidth;
+    dom.critShockwaveRing.classList.add("active");
+    setTimeout(() => {
+      if (dom.critShockwaveRing) {
+        dom.critShockwaveRing.classList.remove("active");
+        dom.critShockwaveRing.style.removeProperty("--shock-scale");
+        dom.critShockwaveRing.style.removeProperty("left");
+        dom.critShockwaveRing.style.removeProperty("top");
+      }
     }, 600);
   }
 
@@ -2008,43 +2046,27 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const triggerImpactEffects = (isMeleeImpact = false) => {
+      const isSuppressed =
+        Boolean(spellData.isDud) ||
+        Boolean(spellData.isFizzle) ||
+        spellData.outcomeType === "dud" ||
+        spellData.outcomeType === "fizzle" ||
+        spellData.outcomeType === "self_damage";
+
+      if (!isSuppressed && !isMeleeImpact && !isMelee) {
+        const enemySlot =
+          dom.enemyAvatarSlot ||
+          (dom.enemyFighterPod
+            ? dom.enemyFighterPod.querySelector(".fighter-avatar-wrapper")
+            : null);
+        const isBoss =
+          combatEngine && combatEngine.enemy && combatEngine.enemy.isBoss;
+        const vBias = isBoss ? 0.38 : 0.48;
+        const shockScale = spellData.isCrit ? 27 : 18;
+        triggerCombatShockwave(enemySlot, shockScale, vBias);
+      }
+
       if (spellData.isCrit) {
-        if (
-          !isMeleeImpact &&
-          !isMelee &&
-          dom.critShockwaveRing &&
-          pacing !== "off" &&
-          !document.body.classList.contains("vfx-off")
-        ) {
-          const enemySlot =
-            dom.enemyAvatarSlot ||
-            (dom.enemyFighterPod
-              ? dom.enemyFighterPod.querySelector(".fighter-avatar-wrapper")
-              : null);
-          const isBoss =
-            combatEngine && combatEngine.enemy && combatEngine.enemy.isBoss;
-          const vBias = isBoss ? 0.38 : 0.48;
-          if (enemySlot && dom.hallwayDuelStage) {
-            const stageRect = dom.hallwayDuelStage.getBoundingClientRect();
-            const slotRect = enemySlot.getBoundingClientRect();
-            const cx = slotRect.left + slotRect.width / 2 - stageRect.left;
-            const cy = slotRect.top + slotRect.height * vBias - stageRect.top;
-            dom.critShockwaveRing.style.left = `${cx}px`;
-            dom.critShockwaveRing.style.top = `${cy}px`;
-          }
-          dom.critShockwaveRing.style.setProperty("--shock-scale", "20");
-          dom.critShockwaveRing.classList.remove("active");
-          void dom.critShockwaveRing.offsetWidth;
-          dom.critShockwaveRing.classList.add("active");
-          setTimeout(() => {
-            if (dom.critShockwaveRing) {
-              dom.critShockwaveRing.classList.remove("active");
-              dom.critShockwaveRing.style.removeProperty("--shock-scale");
-              dom.critShockwaveRing.style.removeProperty("left");
-              dom.critShockwaveRing.style.removeProperty("top");
-            }
-          }, 600);
-        }
         if (
           dom.stageImpactFlash &&
           pacing !== "off" &&
@@ -2756,6 +2778,28 @@ document.addEventListener("DOMContentLoaded", () => {
             (combatEngine.currentEnemy.tier === "BOSS" ||
               combatEngine.currentEnemy.tier === "MINIBOSS"));
 
+        const isEnemySuppressed =
+          Boolean(spellData.isBlunder) ||
+          Boolean(spellData.isBackfire) ||
+          Boolean(spellData.isDud) ||
+          Boolean(spellData.isFizzle) ||
+          spellData.outcomeType === "dud" ||
+          spellData.outcomeType === "fizzle" ||
+          spellData.outcomeType === "self_damage" ||
+          spellData.blunderType === "BACKFIRE";
+
+        if (!isEnemySuppressed) {
+          const playerSlot =
+            dom.playerAvatarSlot ||
+            (dom.playerFighterPod
+              ? dom.playerFighterPod.querySelector(
+                  ".fighter-avatar-wrapper",
+                )
+              : null);
+          const shockScale = spellData.isCrit ? 18 : 12;
+          triggerCombatShockwave(playerSlot, shockScale, 0.48);
+        }
+
         if (
           spellData.isCrit &&
           pacing !== "off" &&
@@ -2772,34 +2816,6 @@ document.addEventListener("DOMContentLoaded", () => {
           }
 
           if (isBossOrMini) {
-            if (dom.critShockwaveRing) {
-              const playerSlot =
-                dom.playerAvatarSlot ||
-                (dom.playerFighterPod
-                  ? dom.playerFighterPod.querySelector(
-                      ".fighter-avatar-wrapper",
-                    )
-                  : null);
-              if (playerSlot && dom.hallwayDuelStage) {
-                const stageRect = dom.hallwayDuelStage.getBoundingClientRect();
-                const slotRect = playerSlot.getBoundingClientRect();
-                const cx = slotRect.left + slotRect.width / 2 - stageRect.left;
-                const cy =
-                  slotRect.top + slotRect.height * 0.48 - stageRect.top;
-                dom.critShockwaveRing.style.left = `${cx}px`;
-                dom.critShockwaveRing.style.top = `${cy}px`;
-              }
-              dom.critShockwaveRing.classList.remove("active");
-              void dom.critShockwaveRing.offsetWidth;
-              dom.critShockwaveRing.classList.add("active");
-              setTimeout(() => {
-                if (dom.critShockwaveRing) {
-                  dom.critShockwaveRing.classList.remove("active");
-                  dom.critShockwaveRing.style.removeProperty("left");
-                  dom.critShockwaveRing.style.removeProperty("top");
-                }
-              }, 600);
-            }
             if (dom.container && pacing === "normal") {
               dom.container.classList.add("violent-screen-rumble");
               setTimeout(() => {
@@ -3295,9 +3311,9 @@ document.addEventListener("DOMContentLoaded", () => {
       const totalRate = Math.round(
         (combatEngine && combatEngine.calculateEnemyBlunderChance
           ? combatEngine.calculateEnemyBlunderChance()
-          : (combatEngine && combatEngine.getEnemyBlunderChance
+          : combatEngine && combatEngine.getEnemyBlunderChance
             ? combatEngine.getEnemyBlunderChance()
-            : 0.04)) * 100,
+            : 0.04) * 100,
       );
       dom.intelBlunderText.textContent = `Blunder Vulnerability: ${totalRate}% (Chance to fumble equations)`;
     }
@@ -3580,9 +3596,9 @@ document.addEventListener("DOMContentLoaded", () => {
           const blunderRate = Math.round(
             (combatEngine && combatEngine.calculateEnemyBlunderChance
               ? combatEngine.calculateEnemyBlunderChance()
-              : (combatEngine && combatEngine.getEnemyBlunderChance
+              : combatEngine && combatEngine.getEnemyBlunderChance
                 ? combatEngine.getEnemyBlunderChance()
-                : (entity.currentBlunderRate || 0.04))) * 100,
+                : entity.currentBlunderRate || 0.04) * 100,
           );
           return `${blunderRate}%`;
         }
@@ -4177,9 +4193,9 @@ document.addEventListener("DOMContentLoaded", () => {
         const totalRate = Math.round(
           (combatEngine && combatEngine.calculateEnemyBlunderChance
             ? combatEngine.calculateEnemyBlunderChance()
-            : (combatEngine && combatEngine.getEnemyBlunderChance
+            : combatEngine && combatEngine.getEnemyBlunderChance
               ? combatEngine.getEnemyBlunderChance()
-              : 0.04)) * 100,
+              : 0.04) * 100,
         );
         dom.pauseBlunderText.textContent = `Blunder Vulnerability: ${totalRate}% (Chance to fumble equations)`;
       }
@@ -4585,8 +4601,15 @@ document.addEventListener("DOMContentLoaded", () => {
     const isAnimReduced = document.body.classList.contains("anim-reduced");
 
     if (isAnimOff) {
+      if (dom.problemPromptBox) {
+        dom.problemPromptBox.classList.remove("corridor-mode");
+      }
       done();
       return;
+    }
+
+    if (dom.problemPromptBox) {
+      dom.problemPromptBox.classList.add("corridor-mode");
     }
 
     if (dom.playerBubble) {
@@ -5176,22 +5199,152 @@ document.addEventListener("DOMContentLoaded", () => {
           combatEngine.player &&
           combatEngine.player.ownedPerks) ||
         [];
-      if (owned.length === 0) {
-        dom.defeatPerksContainer.innerHTML =
-          '<span style="font-size: 11px; color: var(--text-dim)">No perks drafted</span>';
-      } else {
-        const catalog =
-          typeof PERKS_CATALOG !== "undefined" ? PERKS_CATALOG : {};
-        owned.forEach((pid) => {
-          const perk = catalog[pid] || { name: pid, tier: "COMMON" };
-          const chip = document.createElement("span");
-          const tier = (perk.tier || "COMMON").toLowerCase();
-          chip.className = `badge badge-${tier}`;
-          chip.style.fontSize = "10px";
-          chip.style.padding = "3px 8px";
-          chip.textContent = perk.name;
-          dom.defeatPerksContainer.appendChild(chip);
+      const catalog =
+        typeof PERKS_CATALOG !== "undefined" ? PERKS_CATALOG : {};
+      const perkSetsDef =
+        typeof PERK_SETS !== "undefined" ? PERK_SETS : {};
+
+      const RARITY_COLORS = {
+        THESIS: "#f43f5e",
+        LEGENDARY: "#facc15",
+        EPIC: "#a855f7",
+        RARE: "#38bdf8",
+        COMMON: "#94a3b8",
+      };
+      const FALLBACK_COLOR = "#94a3b8";
+
+      const TIER_WEIGHTS = {
+        THESIS: 5,
+        LEGENDARY: 4,
+        EPIC: 3,
+        RARE: 2,
+        COMMON: 1,
+      };
+
+      const resolvedPerks = owned.map((item) => {
+        if (item && typeof item === "object" && item.id) {
+          const cat = catalog[item.id] || {};
+          return {
+            id: item.id,
+            name: item.name || cat.name || item.id,
+            tier: String(item.tier || cat.tier || "COMMON").toUpperCase(),
+            set: item.set || cat.set || null,
+          };
+        }
+        const id = String(item);
+        const cat = catalog[id] || {};
+        return {
+          id: id,
+          name: cat.name || id,
+          tier: String(cat.tier || "COMMON").toUpperCase(),
+          set: cat.set || null,
+        };
+      });
+
+      const thesisPerks = resolvedPerks.filter((p) => p.tier === "THESIS");
+      const nonThesisPerks = resolvedPerks.filter((p) => p.tier !== "THESIS");
+
+      const thesisSpotlightEl = document.createElement("div");
+      if (thesisPerks.length > 0) {
+        thesisSpotlightEl.className = "syllabus-thesis-spotlight";
+        thesisPerks.forEach((tp) => {
+          const badge = document.createElement("span");
+          badge.className = "badge badge-thesis";
+          badge.textContent = tp.name;
+          thesisSpotlightEl.appendChild(badge);
         });
+      } else {
+        thesisSpotlightEl.className = "syllabus-thesis-spotlight unattained";
+        const placeholder = document.createElement("span");
+        placeholder.className = "badge badge-mystery";
+        placeholder.textContent = "[???]";
+        thesisSpotlightEl.appendChild(placeholder);
+      }
+      dom.defeatPerksContainer.appendChild(thesisSpotlightEl);
+
+      const setGroups = {};
+      nonThesisPerks.forEach((p) => {
+        if (p.set) {
+          if (!setGroups[p.set]) setGroups[p.set] = [];
+          setGroups[p.set].push(p);
+        }
+      });
+
+      const activeSetKeys = Object.keys(setGroups).filter(
+        (setKey) => setGroups[setKey].length >= 2,
+      );
+
+      if (activeSetKeys.length > 0) {
+        const synergiesContainer = document.createElement("div");
+        synergiesContainer.className = "syllabus-synergies-container";
+
+        activeSetKeys.forEach((setKey) => {
+          const clusterEl = document.createElement("div");
+          clusterEl.className = "syllabus-set-cluster";
+
+          const setDef = perkSetsDef[setKey];
+          const setName = (setDef && setDef.name ? setDef.name : setKey).toUpperCase();
+          const perksInSet = setGroups[setKey].sort((a, b) => {
+            const wA = TIER_WEIGHTS[a.tier] || 1;
+            const wB = TIER_WEIGHTS[b.tier] || 1;
+            return wB - wA;
+          });
+
+          const titleEl = document.createElement("div");
+          titleEl.className = "set-cluster-title";
+          titleEl.textContent = `${setName} (${perksInSet.length}/3)`;
+          clusterEl.appendChild(titleEl);
+
+          const cardsEl = document.createElement("div");
+          cardsEl.className = "set-cluster-cards";
+
+          perksInSet.forEach((perk, idx) => {
+            if (idx > 0) {
+              const prevTier = perksInSet[idx - 1].tier;
+              const currTier = perk.tier;
+              const colorA = RARITY_COLORS[prevTier] || FALLBACK_COLOR;
+              const colorB = RARITY_COLORS[currTier] || FALLBACK_COLOR;
+              const linkEl = document.createElement("div");
+              linkEl.className = "set-chain-link";
+              linkEl.style.background = `linear-gradient(to right, ${colorA}, ${colorB})`;
+              cardsEl.appendChild(linkEl);
+            }
+            const chip = document.createElement("span");
+            chip.className = `badge badge-${perk.tier.toLowerCase()}`;
+            chip.textContent = perk.name;
+            cardsEl.appendChild(chip);
+          });
+
+          clusterEl.appendChild(cardsEl);
+          synergiesContainer.appendChild(clusterEl);
+        });
+
+        dom.defeatPerksContainer.appendChild(synergiesContainer);
+      }
+
+      const activePerkSet = new Set();
+      activeSetKeys.forEach((setKey) => {
+        setGroups[setKey].forEach((p) => activePerkSet.add(p));
+      });
+
+      const orphanPerks = nonThesisPerks
+        .filter((p) => !activePerkSet.has(p))
+        .sort((a, b) => {
+          const wA = TIER_WEIGHTS[a.tier] || 1;
+          const wB = TIER_WEIGHTS[b.tier] || 1;
+          return wB - wA;
+        });
+
+      if (orphanPerks.length > 0) {
+        const orphanContainer = document.createElement("div");
+        orphanContainer.className = "syllabus-standalone-container";
+        orphanPerks.forEach((p) => {
+          const chip = document.createElement("span");
+          chip.className = `badge badge-${p.tier.toLowerCase()}`;
+          chip.textContent = p.name;
+          orphanContainer.appendChild(chip);
+        });
+        dom.defeatPerksContainer.appendChild(orphanContainer);
       }
     }
 

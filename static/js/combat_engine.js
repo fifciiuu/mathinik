@@ -704,7 +704,7 @@ class CombatEngine {
       baseRate += 0.06;
     }
     if (this.hasPerk("intimidation_prestige")) {
-      baseRate += 0.10;
+      baseRate += 0.1;
     }
 
     if (this.hasPerk("stat_loaded_die")) {
@@ -719,7 +719,9 @@ class CombatEngine {
       baseCap += 0.05;
     }
 
-    const setBonuses = this.getActiveSetBonuses ? this.getActiveSetBonuses() : [];
+    const setBonuses = this.getActiveSetBonuses
+      ? this.getActiveSetBonuses()
+      : [];
     let capBonus = 0;
     setBonuses.forEach((b) => {
       if (b.bonus.type === "INTIMIDATION_2PC") {
@@ -1671,10 +1673,16 @@ class CombatEngine {
 
     if (isSpike) {
       if (evalResult.isFastSolve) {
-        this.player.agi = Math.min(this.getMaxAgi(), (this.player.agi || 0) + 2);
+        this.player.agi = Math.min(
+          this.getMaxAgi(),
+          (this.player.agi || 0) + 2,
+        );
         this.log("Spike Precision: Fast solve awarded +2 Agility pips!");
       } else {
-        this.player.agi = Math.min(this.getMaxAgi(), (this.player.agi || 0) + 1);
+        this.player.agi = Math.min(
+          this.getMaxAgi(),
+          (this.player.agi || 0) + 1,
+        );
         this.log("Spike Overcome: Solved awarded +1 Agility pip!");
       }
     }
@@ -5339,7 +5347,10 @@ class CombatEngine {
       think_ms: this.runThinkMs || 0,
       standard_run_think_ms: this.standardRunThinkMs,
       major: (this.player && this.player.major) || null,
-      perks: (this.player && Array.isArray(this.player.ownedPerks)) ? [...this.player.ownedPerks] : [],
+      perks:
+        this.player && Array.isArray(this.player.ownedPerks)
+          ? [...this.player.ownedPerks]
+          : [],
       mutators: this.mutators ? [...this.mutators] : [],
       difficulty: this.difficulty || "medium",
     };

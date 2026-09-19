@@ -233,20 +233,23 @@ class SettingsManager {
     }
 
     document.body.classList.remove("perf-low", "particles-off");
-    if (this.graphicsPreset === "low") {
-      document.body.classList.add("perf-low", "particles-off");
-    } else if (this.particles === "off") {
+    const isParticlesOff = this.particles === "off" || this.particles === false;
+    if (this.graphicsPreset === "low" || isParticlesOff) {
       document.body.classList.add("particles-off");
+      if (this.graphicsPreset === "low") {
+        document.body.classList.add("perf-low");
+      }
     }
 
-    document.body.classList.remove("vfx-full", "vfx-reduced", "vfx-off");
-    if (this.vfxQuality === "reduced") {
-      document.body.classList.add("vfx-reduced");
-    } else if (this.vfxQuality === "off") {
-      document.body.classList.add("vfx-off");
-    } else {
-      document.body.classList.add("vfx-full");
-    }
+    document.body.classList.toggle("vfx-off", this.vfxQuality === "off");
+    document.body.classList.toggle("vfx-reduced", this.vfxQuality === "reduced");
+    document.body.classList.toggle(
+      "vfx-full",
+      this.vfxQuality === "full" ||
+        (!this.vfxQuality &&
+          this.vfxQuality !== "off" &&
+          this.vfxQuality !== "reduced"),
+    );
 
     document.body.classList.remove("shake-full", "shake-reduced", "shake-off");
     if (this.screenShake === "reduced") {
@@ -265,24 +268,27 @@ class SettingsManager {
   }
 
   evaluateGraphicsPreset() {
+    const isParticlesOff = this.particles === "off" || this.particles === false;
+    const isParticlesOn = this.particles === "on" || this.particles === true;
+
     if (
       this.screenShake === "off" &&
       this.vignette === "off" &&
-      this.particles === "off" &&
-      this.vfxQuality === "reduced"
+      isParticlesOff &&
+      this.vfxQuality === "off"
     ) {
       this.graphicsPreset = "low";
     } else if (
       this.screenShake === "reduced" &&
-      this.vignette === "on" &&
-      this.particles === "on" &&
-      this.vfxQuality === "full"
+      this.vignette === "off" &&
+      isParticlesOn &&
+      this.vfxQuality === "reduced"
     ) {
       this.graphicsPreset = "medium";
     } else if (
       this.screenShake === "full" &&
       this.vignette === "on" &&
-      this.particles === "on" &&
+      isParticlesOn &&
       this.vfxQuality === "full"
     ) {
       this.graphicsPreset = "high";
@@ -304,12 +310,12 @@ class SettingsManager {
       this.screenShake = "off";
       this.vignette = "off";
       this.particles = "off";
-      this.vfxQuality = "reduced";
+      this.vfxQuality = "off";
     } else if (preset === "medium") {
       this.screenShake = "reduced";
-      this.vignette = "on";
+      this.vignette = "off";
       this.particles = "on";
-      this.vfxQuality = "full";
+      this.vfxQuality = "reduced";
     } else if (preset === "high") {
       this.screenShake = "full";
       this.vignette = "on";
