@@ -17,7 +17,12 @@ files = [
     "static/css/battle.css",
     "static/js/combat_engine.js",
     "static/js/global.js",
+    "static/js/math_engine.js",
+    "static/js/settings_manager.js",
     "static/js/data/perks_catalog.js",
+    "templates/base.html",
+    "scratch/test_p22_math_chaining.js",
+    "scratch/test_p20_5_balance_sim.js",
 ]
 
 total_comments = 0

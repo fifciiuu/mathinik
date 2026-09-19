@@ -543,7 +543,7 @@ class CombatEngine {
 
     this.round = 1;
     this.realm = options.realm || "OVERWORLD";
-    this.tier = options.tier || "EASY";
+    this.tier = (options.tier || options.difficulty || "medium").toUpperCase();
 
     this.player = {
       name: "Player",
@@ -590,6 +590,7 @@ class CombatEngine {
     this.standardRunThinkMs = null;
     this.difficulty = options.difficulty || "medium";
     this.mutators = options.mutators || [];
+    this.dynamicMathScaling = Boolean(options.dynamicMathScaling);
     this.turnTimerId = null;
     this.remainingTurnSeconds = 0;
     this.state = "IDLE";
@@ -633,6 +634,21 @@ class CombatEngine {
     this.isPauseQueued = false;
     this.effectRegistry = new EffectRegistry(this);
     this.initPlayerMajor(this.player.major);
+    if (this.hasMutator("all_nighter")) {
+      this.player.spd = (this.player.spd || 100) + 25;
+    }
+  }
+
+  hasMutator(key) {
+    return Boolean(
+      this.mutators &&
+      Array.isArray(this.mutators) &&
+      this.mutators.includes(key),
+    );
+  }
+
+  getMaxAgi() {
+    return this.hasRelic("relic_kinetic_overdrive") ? 10 : 5;
   }
 
   hasRelic(relicId) {
@@ -1286,6 +1302,10 @@ class CombatEngine {
       this.currentProblem = this.mathEngine.generateProblem(
         this.tier,
         this.realm,
+        {
+          mutators: this.mutators,
+          hasFloatingPoint: this.hasMutator("floating_point"),
+        },
       );
       if (
         isThreatTurn &&
@@ -1599,6 +1619,16 @@ class CombatEngine {
 
     const isSpike = !!(this.currentProblem && this.currentProblem.isSpike);
 
+    if (isSpike) {
+      if (evalResult.isFastSolve) {
+        this.player.agi = Math.min(this.getMaxAgi(), (this.player.agi || 0) + 2);
+        this.log("Spike Precision: Fast solve awarded +2 Agility pips!");
+      } else {
+        this.player.agi = Math.min(this.getMaxAgi(), (this.player.agi || 0) + 1);
+        this.log("Spike Overcome: Solved awarded +1 Agility pip!");
+      }
+    }
+
     if (this.enemy) {
       let baseRate = 0.05;
       let baseCap = 0.3;
@@ -1683,7 +1713,7 @@ class CombatEngine {
 
     let additiveBonusSum = 0;
 
-    if (this.hasPerk("legendary_all_nighter")) {
+    if (this.hasMutator("all_nighter")) {
       additiveBonusSum += 0.5;
     }
     if (this.hasPerk("epic_double_major")) {
@@ -2629,7 +2659,7 @@ class CombatEngine {
       this.playerActionCount++;
       const pacing = this.animationPacing || "normal";
       const postTurnDelay =
-        pacing === "off" ? 0 : pacing === "reduced" ? 250 : 500;
+        pacing === "off" ? 0 : pacing === "reduced" ? 750 : 800;
       if (this.isSync || postTurnDelay === 0) {
         this.finishPlayerTurn();
       } else {
@@ -2759,7 +2789,7 @@ class CombatEngine {
 
     const pacing = this.animationPacing || "normal";
     const postTurnDelay =
-      pacing === "off" ? 0 : pacing === "reduced" ? 250 : 500;
+      pacing === "off" ? 0 : pacing === "reduced" ? 750 : 800;
 
     if (this.isSync || postTurnDelay === 0) {
       this.finishPlayerTurn();
@@ -2842,7 +2872,7 @@ class CombatEngine {
       this.playerActionCount++;
       const pacing = this.animationPacing || "normal";
       const postTurnDelay =
-        pacing === "off" ? 0 : pacing === "reduced" ? 250 : 500;
+        pacing === "off" ? 0 : pacing === "reduced" ? 750 : 800;
       if (this.isSync || postTurnDelay === 0) {
         this.finishPlayerTurn();
       } else {
@@ -2940,7 +2970,7 @@ class CombatEngine {
 
     const pacing = this.animationPacing || "normal";
     const postTurnDelay =
-      pacing === "off" ? 0 : pacing === "reduced" ? 250 : 500;
+      pacing === "off" ? 0 : pacing === "reduced" ? 750 : 800;
 
     if (this.isSync || postTurnDelay === 0) {
       this.finishPlayerTurn();
@@ -4400,7 +4430,7 @@ class CombatEngine {
   }
 
   calculateRoundClearHeal() {
-    if (this.hasPerk("legendary_all_nighter")) return 0;
+    if (this.hasMutator("all_nighter")) return 0;
     if (this.round === STANDARD_RUN_LENGTH) {
       return this.player.maxHp;
     }
@@ -4738,6 +4768,10 @@ class CombatEngine {
     this.currentProblem = this.mathEngine.generateProblem(
       this.tier,
       this.realm,
+      {
+        mutators: this.mutators,
+        hasFloatingPoint: this.hasMutator("floating_point"),
+      },
     );
     this.remainingTurnSeconds = this.currentProblem.timeLimit;
     this.problemStartTime = Date.now();
@@ -4867,10 +4901,6 @@ class CombatEngine {
       if (perk.verb === "AUTO_SOLVE")
         this.player.activeVerbs.autoSolveCharges =
           (this.player.activeVerbs.autoSolveCharges || 0) + (perk.charges || 1);
-    }
-
-    if (perkId === "legendary_all_nighter") {
-      this.player.spd += 25;
     }
 
     this.log(`Acquired ${perk.name}! ${perk.desc}`);
@@ -5110,7 +5140,7 @@ class CombatEngine {
     const totalWait = animMs + pauseMs;
 
     const proceedToDraft = () => {
-      if (this.hasPerk("legendary_all_nighter")) {
+      if (this.hasMutator("all_nighter")) {
         this.log(
           "All-Nighter Marathon: Health persistence active (+50% DMG, +25 SPD).",
         );
@@ -5245,14 +5275,20 @@ class CombatEngine {
 
   advanceRound() {
     this.round += 1;
-    if (this.round >= 15) {
-      this.tier = "NIGHTMARE";
-    } else if (this.round >= 10) {
-      this.tier = "HARD";
-    } else if (this.round >= 5) {
-      this.tier = "MEDIUM";
+    this.currentProblem = null;
+    this.clearTurnCountdown();
+    if (this.dynamicMathScaling) {
+      if (this.round >= 15) {
+        this.tier = "NIGHTMARE";
+      } else if (this.round >= 10) {
+        this.tier = "HARD";
+      } else if (this.round >= 5) {
+        this.tier = "MEDIUM";
+      } else {
+        this.tier = "EASY";
+      }
     } else {
-      this.tier = "EASY";
+      this.tier = (this.difficulty || "medium").toUpperCase();
     }
 
     if (!this.player.hasManualSetOverrides) {

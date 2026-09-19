@@ -19,12 +19,36 @@ document.addEventListener("DOMContentLoaded", () => {
   );
   const mathEngine = new MathEngine();
 
+  let activeMutators = [];
+  try {
+    const rawMut = sessionStorage.getItem("mathinik_active_mutators");
+    if (rawMut) {
+      activeMutators = JSON.parse(rawMut);
+      if (!Array.isArray(activeMutators)) activeMutators = [];
+    }
+  } catch (e) {}
+
+  const activeDifficulty = (
+    config.difficulty ||
+    sessionStorage.getItem("mathinik_difficulty") ||
+    "medium"
+  ).toLowerCase();
+  const dynamicMathScaling = Boolean(
+    window.settingsManager
+      ? window.settingsManager.dynamicMathScaling
+      : typeof localStorage !== "undefined" &&
+          localStorage.getItem("mathinik_dynamic_scaling") === "true",
+  );
+
   const combatEngine = new CombatEngine({
     mathEngine: mathEngine,
     sfx: sfx,
     major: config.major,
     realm: config.realm,
-    tier: "EASY",
+    tier: activeDifficulty.toUpperCase(),
+    difficulty: activeDifficulty,
+    mutators: activeMutators,
+    dynamicMathScaling: dynamicMathScaling,
     isSync: false,
     animationPacing: window.settingsManager
       ? window.settingsManager.animPacing
@@ -180,6 +204,7 @@ document.addEventListener("DOMContentLoaded", () => {
     turnTimerBar: document.getElementById("turnTimerBar"),
     problemPromptBox: document.getElementById("problemPromptBox"),
     problemDisplay: document.getElementById("problemDisplay"),
+    equationEquals: document.getElementById("equationEquals"),
     problemHint: document.getElementById("problemHint"),
     playerRelicsShelf: document.getElementById("playerRelicsShelf"),
     pausePlayerRelicsList: document.getElementById("pausePlayerRelicsList"),
@@ -256,6 +281,13 @@ document.addEventListener("DOMContentLoaded", () => {
     ),
     intelPlayerPerksList: document.getElementById("intelPlayerPerksList"),
   };
+
+  if (dom.equationEquals) {
+    dom.equationEquals.style.display = "none";
+  }
+  if (dom.tierBadge) {
+    dom.tierBadge.textContent = activeDifficulty.toUpperCase();
+  }
 
   combatEngine.getCurrentInput = () =>
     dom.answerInput ? dom.answerInput.value.trim() : "";
@@ -1083,6 +1115,9 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function handleProblemReady(payload) {
+    if (dom.equationEquals) {
+      dom.equationEquals.style.display = "";
+    }
     clearPlayerBubble();
     const text = payload.problem.prompt;
     const duration = payload.typewriterMs ?? 700;
@@ -2196,6 +2231,35 @@ document.addEventListener("DOMContentLoaded", () => {
         sfx.playFizzle();
       }
       flashCastButton("FIZZLE", "cast-fizzle", 700);
+    }
+
+    if (
+      dom.answerInput &&
+      data &&
+      data.correctAnswer !== null &&
+      data.correctAnswer !== undefined
+    ) {
+      const origColor = dom.answerInput.style.color;
+      const origDisabled = dom.answerInput.disabled;
+      const origSubmitDisabled = dom.btnSubmit ? dom.btnSubmit.disabled : false;
+
+      dom.answerInput.value = String(data.correctAnswer);
+      dom.answerInput.style.color = "var(--danger, #ef4444)";
+      dom.answerInput.disabled = true;
+      if (dom.btnSubmit) dom.btnSubmit.disabled = true;
+
+      setTimeout(() => {
+        if (dom.answerInput) {
+          dom.answerInput.style.color = origColor;
+          dom.answerInput.disabled = origDisabled;
+          if (dom.answerInput.value === String(data.correctAnswer)) {
+            dom.answerInput.value = "";
+          }
+        }
+        if (dom.btnSubmit) {
+          dom.btnSubmit.disabled = origSubmitDisabled;
+        }
+      }, 750);
     }
 
     if (
@@ -4477,6 +4541,10 @@ document.addEventListener("DOMContentLoaded", () => {
       );
     }
 
+    if (dom.equationEquals) {
+      dom.equationEquals.style.display = "none";
+    }
+
     if (isAnimReduced) {
       if (dom.enemyFighterPod) {
         dom.enemyFighterPod.classList.add("enemy-defeated-exit");
@@ -4487,6 +4555,9 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         if (dom.problemDisplay) {
           dom.problemDisplay.textContent = "TRAVERSING CORRIDOR...";
+        }
+        if (dom.equationEquals) {
+          dom.equationEquals.style.display = "none";
         }
         done();
         if (dom.enemyFighterPod) {
@@ -4518,6 +4589,9 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       if (dom.problemDisplay) {
         dom.problemDisplay.textContent = "TRAVERSING CORRIDOR...";
+      }
+      if (dom.equationEquals) {
+        dom.equationEquals.style.display = "none";
       }
 
       setTimeout(() => {

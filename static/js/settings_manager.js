@@ -147,6 +147,13 @@ class SettingsManager {
       this.preMuteSfx = 80;
     }
 
+    let storedDynamicScaling = false;
+    try {
+      storedDynamicScaling =
+        localStorage.getItem("mathinik_dynamic_scaling") === "true";
+    } catch (e) {}
+    this.dynamicMathScaling = storedDynamicScaling;
+
     this.sfx = null;
     this.domBound = false;
     this.modalEl = null;
@@ -165,6 +172,7 @@ class SettingsManager {
 
     this.vignetteBtns = [];
     this.particleBtns = [];
+    this.dynamicScalingBtns = [];
     this.pacingCards = [];
     this.vfxCards = [];
     this.shakeCards = [];
@@ -179,6 +187,7 @@ class SettingsManager {
       vfxQuality: this.vfxQuality,
       vignette: this.vignette,
       screenShake: this.screenShake,
+      dynamicMathScaling: this.dynamicMathScaling,
       masterMuted: this.masterMuted,
       masterVolume: this.masterVolume,
       bgmMuted: this.bgmMuted,
@@ -467,6 +476,33 @@ class SettingsManager {
         } catch (err) {}
         this.evaluateGraphicsPreset();
         this.applyBodyClasses();
+        this.syncDom();
+        if (
+          this.sfx &&
+          !this.masterMuted &&
+          !this.sfxMuted &&
+          this.sfx.playKeyClick
+        ) {
+          this.sfx.playKeyClick();
+        }
+        this.emitChange();
+      });
+    });
+
+    this.dynamicScalingBtns = [
+      document.getElementById("btnSettingsDynamicScaling"),
+      document.getElementById("btnPauseSettingsDynamicScaling"),
+    ].filter(Boolean);
+
+    this.dynamicScalingBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        this.dynamicMathScaling = !this.dynamicMathScaling;
+        try {
+          localStorage.setItem(
+            "mathinik_dynamic_scaling",
+            this.dynamicMathScaling ? "true" : "false",
+          );
+        } catch (err) {}
         this.syncDom();
         if (
           this.sfx &&
@@ -950,6 +986,18 @@ class SettingsManager {
         btn.classList.add("active");
       } else {
         btn.classList.remove("active");
+      }
+    });
+
+    this.dynamicScalingBtns.forEach((btn) => {
+      if (this.dynamicMathScaling) {
+        btn.textContent = "ON";
+        btn.classList.add("active");
+        btn.setAttribute("data-enabled", "true");
+      } else {
+        btn.textContent = "OFF";
+        btn.classList.remove("active");
+        btn.setAttribute("data-enabled", "false");
       }
     });
 

@@ -68,6 +68,7 @@ for (let i = 0; i < 50; i++) {
   const engine = new CombatEngine({
     isSync: true,
     major: "CIVIL",
+    dynamicMathScaling: true,
     mathEngine: new MathEngine(),
     onRoundTransition: (cb) => {
       pending = cb;
@@ -135,7 +136,9 @@ for (let i = 0; i < 50; i++) {
       currentEnemyTurns++;
       const isCorrect = Math.random() < 0.85;
       const isFast = Math.random() < 0.7;
-      const elapsed = isFast ? 2 : 12;
+      const elapsed = isFast
+        ? 2
+        : Math.min(6, Math.round(engine.currentProblem.timeLimit * 0.4));
       engine.remainingTurnSeconds = Math.max(
         1,
         engine.currentProblem.timeLimit - elapsed,

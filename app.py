@@ -48,17 +48,21 @@ def home():
 def battle():
     major = request.args.get('major', 'CRAMMER').upper()
     realm = request.args.get('realm', 'OVERWORLD').upper()
+    difficulty = request.args.get('difficulty', 'medium').lower()
     valid_majors = VALID_MAJORS
     valid_realms = ['OVERWORLD', 'NETHERCORE']
+    valid_difficulties = ['easy', 'medium', 'hard', 'nightmare']
 
     if major not in valid_majors:
         major = 'CRAMMER'
     if realm not in valid_realms:
         realm = 'OVERWORLD'
+    if difficulty not in valid_difficulties:
+        difficulty = 'medium'
     player = db_helper.get_or_create_player(session['player_id'], 'Student', major)
     player_name = player.get('name', 'Student') if player else 'Student'
 
-    return render_template('battle.html', major=major, realm=realm, player_name=player_name)
+    return render_template('battle.html', major=major, realm=realm, difficulty=difficulty, player_name=player_name)
 
 @app.route('/api/run/record', methods=['POST'])
 def record_run():

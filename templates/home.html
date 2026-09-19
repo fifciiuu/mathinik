@@ -638,6 +638,88 @@ Roguelike{% endblock %} {% block extra_css %}
     margin: 4px 0 6px;
   }
 
+  .pre-launch-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 2px;
+    flex-wrap: wrap;
+  }
+
+  .difficulty-selector-group {
+    display: flex;
+    gap: 4px;
+    background: rgba(15, 23, 42, 0.85);
+    padding: 3px;
+    border-radius: 10px;
+    border: 1px solid var(--border-subtle);
+  }
+
+  .difficulty-pill-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-transform: uppercase;
+  }
+
+  .difficulty-pill-btn:hover {
+    color: #ffffff;
+  }
+
+  .difficulty-pill-btn.active[data-difficulty="easy"] {
+    background: rgba(16, 185, 129, 0.2);
+    color: var(--accent-emerald, #10b981);
+    box-shadow: 0 0 10px rgba(16, 185, 129, 0.3);
+  }
+
+  .difficulty-pill-btn.active[data-difficulty="medium"] {
+    background: rgba(56, 189, 248, 0.2);
+    color: var(--accent-cyan, #38bdf8);
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.3);
+  }
+
+  .difficulty-pill-btn.active[data-difficulty="hard"] {
+    background: rgba(245, 158, 11, 0.2);
+    color: #f59e0b;
+    box-shadow: 0 0 10px rgba(245, 158, 11, 0.3);
+  }
+
+  .difficulty-pill-btn.active[data-difficulty="nightmare"] {
+    background: rgba(239, 68, 68, 0.2);
+    color: #ef4444;
+    box-shadow: 0 0 10px rgba(239, 68, 68, 0.3);
+  }
+
+  .mutators-btn {
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid var(--border-subtle);
+    color: var(--accent-cyan);
+    border-radius: 10px;
+    padding: 6px 12px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+  }
+
+  .mutators-btn:hover {
+    border-color: var(--accent-cyan);
+    transform: translateY(-1px);
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
+  }
+
   .btn-start-run {
     background: linear-gradient(135deg, #0284c7 0%, #0369a1 50%, #0ea5e9 100%);
     color: #ffffff;
@@ -1270,7 +1352,51 @@ Roguelike{% endblock %} {% block extra_css %}
   </div>
 
   <div class="launch-section">
+    <div class="pre-launch-controls">
+      <div class="difficulty-selector-group" id="difficultySelectorGroup">
+        <button type="button" class="difficulty-pill-btn" data-difficulty="easy">Easy</button>
+        <button type="button" class="difficulty-pill-btn active" data-difficulty="medium">Medium</button>
+        <button type="button" class="difficulty-pill-btn" data-difficulty="hard">Hard</button>
+        <button type="button" class="difficulty-pill-btn" data-difficulty="nightmare">Nightmare</button>
+      </div>
+      <button type="button" class="mutators-btn" id="btnOpenMutators" title="Configure active run mutators">
+        <span>⚡ MUTATORS</span>
+        <span class="mutator-count-badge" id="mutatorCountBadge" style="background: var(--accent-cyan); color: #020617; border-radius: 10px; font-size: 10px; padding: 1px 6px; font-weight: 900; display: none;">0</span>
+      </button>
+    </div>
     <button id="btnLaunch" class="btn-start-run">COMMENCE EXAM</button>
+  </div>
+
+  <div class="modal-backdrop" id="mutatorsModal" style="display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.82); z-index: 1000; align-items: center; justify-content: center; backdrop-filter: blur(4px);">
+    <div class="modal-dialog" style="background: var(--bg-panel, #0f172a); border: 1px solid var(--border-subtle); border-radius: 12px; width: 92%; max-width: 480px; padding: 20px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7); display: flex; flex-direction: column; gap: 16px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-subtle); padding-bottom: 10px;">
+        <div style="font-size: 14px; font-weight: 800; letter-spacing: 1px; color: var(--accent-cyan);">RUN MUTATORS</div>
+        <button type="button" id="btnCloseMutators" style="background: none; border: none; color: var(--text-muted); font-size: 18px; cursor: pointer; line-height: 1;">✕</button>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        <label style="display: flex; align-items: flex-start; gap: 12px; background: rgba(15, 23, 42, 0.6); padding: 12px; border-radius: 8px; border: 1px solid var(--border-subtle); cursor: pointer;">
+          <input type="checkbox" id="mutatorAllNighter" value="all_nighter" style="margin-top: 3px; accent-color: var(--accent-cyan);">
+          <div>
+            <div style="font-weight: 700; font-size: 13px; color: var(--text-main);">All-Nighter (Legendary)</div>
+            <div style="font-size: 11px; color: var(--text-muted); line-height: 1.4; margin-top: 2px;">
+              +50% ATK damage and +25 SPD, but locks HP recovery between rounds to 0. Maximum risk speed-clear protocol.
+            </div>
+          </div>
+        </label>
+        <label style="display: flex; align-items: flex-start; gap: 12px; background: rgba(15, 23, 42, 0.6); padding: 12px; border-radius: 8px; border: 1px solid var(--border-subtle); cursor: pointer;">
+          <input type="checkbox" id="mutatorFloatingPoint" value="floating_point" style="margin-top: 3px; accent-color: var(--accent-cyan);">
+          <div>
+            <div style="font-weight: 700; font-size: 13px; color: var(--text-main);">Floating-Point Arithmetic</div>
+            <div style="font-size: 11px; color: var(--text-muted); line-height: 1.4; margin-top: 2px;">
+              Enables decimal division and addition rounded to tenths. Grants a +10s countdown timer buffer on all problems.
+            </div>
+          </div>
+        </label>
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border-subtle);">
+        <button type="button" id="btnSaveMutators" class="btn-secondary" style="padding: 8px 18px; border-radius: 8px; font-size: 12px; font-weight: 800; cursor: pointer;">APPLY MUTATORS</button>
+      </div>
+    </div>
   </div>
 
   <div>
@@ -2056,6 +2182,97 @@ Roguelike{% endblock %} {% block extra_css %}
     });
   }
 
+  let selectedDifficulty = "medium";
+  try {
+    const storedDiff = sessionStorage.getItem("mathinik_difficulty");
+    if (storedDiff && ["easy", "medium", "hard", "nightmare"].includes(storedDiff)) {
+      selectedDifficulty = storedDiff;
+    }
+  } catch (e) {}
+
+  let activeMutators = [];
+  try {
+    const rawMutators = sessionStorage.getItem("mathinik_active_mutators");
+    if (rawMutators) {
+      activeMutators = JSON.parse(rawMutators);
+      if (!Array.isArray(activeMutators)) activeMutators = [];
+    }
+  } catch (e) {}
+
+  function syncDifficultyUI() {
+    document.querySelectorAll(".difficulty-pill-btn").forEach((btn) => {
+      if (btn.getAttribute("data-difficulty") === selectedDifficulty) {
+        btn.classList.add("active");
+      } else {
+        btn.classList.remove("active");
+      }
+    });
+  }
+
+  function syncMutatorsUI() {
+    const badge = document.getElementById("mutatorCountBadge");
+    if (badge) {
+      badge.textContent = activeMutators.length.toString();
+      badge.style.display = activeMutators.length > 0 ? "inline-block" : "none";
+    }
+    const chkAllNighter = document.getElementById("mutatorAllNighter");
+    if (chkAllNighter) chkAllNighter.checked = activeMutators.includes("all_nighter");
+    const chkFP = document.getElementById("mutatorFloatingPoint");
+    if (chkFP) chkFP.checked = activeMutators.includes("floating_point");
+  }
+
+  syncDifficultyUI();
+  syncMutatorsUI();
+
+  document.querySelectorAll(".difficulty-pill-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      selectedDifficulty = btn.getAttribute("data-difficulty");
+      try {
+        sessionStorage.setItem("mathinik_difficulty", selectedDifficulty);
+      } catch (e) {}
+      syncDifficultyUI();
+    });
+  });
+
+  const mutatorsModal = document.getElementById("mutatorsModal");
+  const btnOpenMutators = document.getElementById("btnOpenMutators");
+  const btnCloseMutators = document.getElementById("btnCloseMutators");
+  const btnSaveMutators = document.getElementById("btnSaveMutators");
+
+  if (btnOpenMutators && mutatorsModal) {
+    btnOpenMutators.addEventListener("click", () => {
+      syncMutatorsUI();
+      mutatorsModal.style.display = "flex";
+    });
+  }
+  if (btnCloseMutators && mutatorsModal) {
+    btnCloseMutators.addEventListener("click", () => {
+      mutatorsModal.style.display = "none";
+    });
+  }
+  if (btnSaveMutators && mutatorsModal) {
+    btnSaveMutators.addEventListener("click", () => {
+      const muts = [];
+      const chkAllNighter = document.getElementById("mutatorAllNighter");
+      if (chkAllNighter && chkAllNighter.checked) muts.push("all_nighter");
+      const chkFP = document.getElementById("mutatorFloatingPoint");
+      if (chkFP && chkFP.checked) muts.push("floating_point");
+      activeMutators = muts;
+      try {
+        sessionStorage.setItem("mathinik_active_mutators", JSON.stringify(activeMutators));
+      } catch (e) {}
+      syncMutatorsUI();
+      mutatorsModal.style.display = "none";
+    });
+  }
+  if (mutatorsModal) {
+    mutatorsModal.addEventListener("click", (e) => {
+      if (e.target === mutatorsModal) {
+        mutatorsModal.style.display = "none";
+      }
+    });
+  }
+
   document.getElementById("btnLaunch").addEventListener("click", () => {
     if (window.settingsManager && window.settingsManager.sfx) {
       window.settingsManager.sfx.ensureReady();
@@ -2063,7 +2280,7 @@ Roguelike{% endblock %} {% block extra_css %}
         window.settingsManager.sfx.playKeyClick();
       }
     }
-    window.location.href = `/battle?major=${selectedMajor}&realm=${selectedRealm}`;
+    window.location.href = `/battle?major=${selectedMajor}&realm=${selectedRealm}&difficulty=${selectedDifficulty}`;
   });
 </script>
 {% endblock %}

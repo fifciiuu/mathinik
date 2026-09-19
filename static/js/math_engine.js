@@ -19,16 +19,12 @@ class MathEngine {
 
     this.TIMERS = {
       OVERWORLD: {
-        EASY: 25,
-        MEDIUM: 32,
-        HARD: 40,
-        NIGHTMARE: 50,
+        STANDARD: 15,
+        SPIKE: 20,
       },
       NETHERCORE: {
-        EASY: 35,
-        MEDIUM: 50,
-        HARD: 65,
-        NIGHTMARE: 80,
+        STANDARD: 25,
+        SPIKE: 30,
       },
     };
   }
@@ -139,18 +135,76 @@ class MathEngine {
     };
   }
 
-  generateOverworld(tier, isSuperSpike) {
+  isTrivialSpikeProblem(problem) {
+    if (!problem || !problem.prompt) return false;
+    const prompt = String(problem.prompt);
+    if (/\b(\d)\1+\s*[÷/]\s*\1\b/.test(prompt)) {
+      return true;
+    }
+    const isBinaryOrLogic =
+      problem.inputType === "binary" ||
+      (problem.topic &&
+        [
+          "BIN2DEC",
+          "DEC2BIN",
+          "HEX2DEC",
+          "BIT_AND",
+          "BIT_OR",
+          "BIT_XOR",
+          "BIT_SHIFT",
+          "TWOS_COMP",
+          "COMPOUND_LOGIC",
+          "SUPER_LOGIC",
+        ].includes(problem.topic)) ||
+      /\b(BIN|HEX|0x|AND|OR|XOR|Two's)\b/i.test(prompt);
+
+    if (isBinaryOrLogic) {
+      if (
+        problem.correctAnswer === 0 ||
+        problem.correctAnswer === 1 ||
+        problem.correctAnswer === "0" ||
+        problem.correctAnswer === "1"
+      ) {
+        return true;
+      }
+      if (
+        typeof problem.correctAnswer === "string" &&
+        /^0+$/.test(problem.correctAnswer.replace(/\s+/g, ""))
+      ) {
+        return true;
+      }
+      return false;
+    }
+
+    const tokens = prompt.match(/\b\d+\b/g) || [];
+    for (let i = 0; i < tokens.length; i++) {
+      const num = parseInt(tokens[i], 10);
+      if (num >= 10 && num % 10 === 0) {
+        return true;
+      }
+      if (num === 0 || num === 1) {
+        return true;
+      }
+      if (num >= 11 && /^(\d)\1+$/.test(tokens[i])) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  generateOverworld(tier, isSuperSpike, isSpike = false, options = {}) {
     const availableTopics = [];
     if (tier === this.TIERS.EASY) {
       availableTopics.push("ADD", "SUB", "MUL", "DIV");
     } else if (tier === this.TIERS.MEDIUM) {
-      availableTopics.push("ADD", "SUB", "MUL", "DIV", "CHAIN");
+      availableTopics.push("ADD", "SUB", "MUL", "DIV", "MOD", "FRAC");
     } else if (tier === this.TIERS.HARD) {
-      availableTopics.push("ADD", "SUB", "MUL", "DIV", "CHAIN", "LINEAR");
+      availableTopics.push("HARD_CHAIN_MUL", "HARD_CHAIN_DIV", "HARD_CHAIN_ADD", "HARD_CHAIN_SUB");
     } else {
-      availableTopics.push("MUL", "DIV", "CHAIN", "LINEAR");
       if (isSuperSpike) {
-        availableTopics.push("SUPER_CHAIN");
+        availableTopics.push("SUPER_CHAIN_5");
+      } else {
+        availableTopics.push("NIGHTMARE_CHAIN_4");
       }
     }
 
@@ -158,11 +212,31 @@ class MathEngine {
     while (attempts < 15) {
       attempts += 1;
       const topic = this.pickRandom(availableTopics);
-      const problem = this.buildOverworldProblem(tier, topic, isSuperSpike);
+      const problem = this.buildOverworldProblem(tier, topic, isSuperSpike, options);
+      if (isSpike || isSuperSpike) {
+        if (this.isTrivialSpikeProblem(problem)) {
+          continue;
+        }
+      }
       if (!this.isRecent(problem.signature)) {
         this.pushHistory(problem.signature);
         return problem;
       }
+    }
+
+    if (isSpike || isSuperSpike) {
+      const fallbackSpike = {
+        topic: "MUL",
+        signature: `OVER:SPIKE:17*4`,
+        prompt: `17 × 4`,
+        displayHtml: `<span class="math-term">17</span> <span class="math-op">×</span> <span class="math-term">4</span>`,
+        correctAnswer: 68,
+        acceptedAnswers: ["68"],
+        inputType: "number",
+        hint: "Multi-step integer multiplication",
+      };
+      this.pushHistory(fallbackSpike.signature);
+      return fallbackSpike;
     }
 
     const fallbackTopic = this.pickRandom(availableTopics);
@@ -170,24 +244,64 @@ class MathEngine {
       tier,
       fallbackTopic,
       isSuperSpike,
+      options,
     );
     this.pushHistory(fallbackProblem.signature);
     return fallbackProblem;
   }
 
-  buildOverworldProblem(tier, topic, isSuperSpike) {
+  buildOverworldProblem(tier, topic, isSuperSpike, options = {}) {
+    const hasFloatingPoint = Boolean(
+      options.hasFloatingPoint ||
+      (options.mutators && options.mutators.includes("floating_point"))
+    );
+
+    if (hasFloatingPoint && Math.random() < 0.6) {
+      const fpMode = Math.random() < 0.5 ? "DIV" : "ADD";
+      if (fpMode === "DIV") {
+        const den = this.pickRandom([2, 4, 5, 8]);
+        const num = this.randomInt(3, 25);
+        const ans = Number((num / den).toFixed(1));
+        return {
+          topic: "DIV",
+          signature: `OVER:FP:DIV:${num}/${den}`,
+          prompt: `${num} ÷ ${den}`,
+          displayHtml: `<span class="math-term">${num}</span> <span class="math-op">÷</span> <span class="math-term">${den}</span>`,
+          correctAnswer: ans,
+          acceptedAnswers: [String(ans), ans.toFixed(1)],
+          inputType: "decimal",
+          hint: "Decimal answer rounded to tenths",
+        };
+      } else {
+        const aInt = this.randomInt(1, 15);
+        const aTenth = this.randomInt(1, 9);
+        const bInt = this.randomInt(1, 15);
+        const bTenth = this.randomInt(1, 9);
+        const a = Number(`${aInt}.${aTenth}`);
+        const b = Number(`${bInt}.${bTenth}`);
+        const ans = Number((a + b).toFixed(1));
+        return {
+          topic: "ADD",
+          signature: `OVER:FP:ADD:${a}+${b}`,
+          prompt: `${a} + ${b}`,
+          displayHtml: `<span class="math-term">${a}</span> <span class="math-op">+</span> <span class="math-term">${b}</span>`,
+          correctAnswer: ans,
+          acceptedAnswers: [String(ans), ans.toFixed(1)],
+          inputType: "decimal",
+          hint: "Decimal addition to tenths",
+        };
+      }
+    }
+
     if (topic === "ADD") {
       let a = 0;
       let b = 0;
       if (tier === this.TIERS.EASY) {
-        a = this.randomInt(1, 20);
-        b = this.randomInt(1, 20);
-      } else if (tier === this.TIERS.MEDIUM) {
-        a = this.randomInt(10, 45);
-        b = this.randomInt(5, 35);
+        a = this.randomInt(1, 9);
+        b = this.randomInt(1, 9);
       } else {
-        a = this.randomInt(50, 350);
-        b = this.randomInt(50, 350);
+        a = this.randomInt(10, 49);
+        b = this.randomInt(10, 49);
       }
       const sorted = [a, b].sort((x, y) => x - y);
       const ans = a + b;
@@ -207,14 +321,13 @@ class MathEngine {
       let a = 0;
       let b = 0;
       if (tier === this.TIERS.EASY) {
-        b = this.randomInt(1, 20);
-        a = b + this.randomInt(1, 20);
-      } else if (tier === this.TIERS.MEDIUM) {
-        b = this.randomInt(5, 35);
-        a = b + this.randomInt(5, 25);
+        b = this.randomInt(1, 9);
+        const diff = this.randomInt(0, 9);
+        a = b + diff;
+        if (a > 9) a = 9;
       } else {
-        b = this.randomInt(50, 300);
-        a = b + this.randomInt(10, 250);
+        b = this.randomInt(10, 45);
+        a = b + this.randomInt(5, 45);
       }
       const ans = a - b;
       return {
@@ -233,22 +346,11 @@ class MathEngine {
       let a = 0;
       let b = 0;
       if (tier === this.TIERS.EASY) {
-        a = this.randomInt(2, 9);
-        b = this.randomInt(2, 9);
-      } else if (tier === this.TIERS.MEDIUM) {
-        if (Math.random() < 0.65) {
-          a = this.randomInt(2, 10);
-          b = this.randomInt(2, 9);
-        } else {
-          a = this.randomInt(11, 12);
-          b = this.randomInt(2, 5);
-        }
-      } else if (tier === this.TIERS.HARD) {
-        a = this.randomInt(12, 25);
-        b = this.randomInt(4, 9);
+        a = this.randomInt(1, 9);
+        b = this.randomInt(1, 9);
       } else {
-        a = this.randomInt(14, 35);
-        b = this.randomInt(6, 15);
+        a = this.randomInt(3, 14);
+        b = this.randomInt(3, 12);
       }
       const sorted = [a, b].sort((x, y) => x - y);
       const ans = a * b;
@@ -268,17 +370,11 @@ class MathEngine {
       let divisor = 0;
       let quotient = 0;
       if (tier === this.TIERS.EASY) {
-        divisor = this.randomInt(2, 8);
-        quotient = this.randomInt(2, 8);
-      } else if (tier === this.TIERS.MEDIUM) {
-        divisor = this.randomInt(2, 9);
-        quotient = this.randomInt(2, 9);
-      } else if (tier === this.TIERS.HARD) {
-        divisor = this.randomInt(4, 15);
-        quotient = this.randomInt(6, 20);
+        divisor = this.randomInt(1, 9);
+        quotient = this.randomInt(1, 9);
       } else {
-        divisor = this.randomInt(6, 24);
-        quotient = this.randomInt(8, 25);
+        divisor = this.randomInt(2, 12);
+        quotient = this.randomInt(2, 14);
       }
       const dividend = divisor * quotient;
       return {
@@ -293,78 +389,171 @@ class MathEngine {
       };
     }
 
-    if (topic === "CHAIN") {
-      const a = this.randomInt(3, 9);
+    if (topic === "MOD") {
+      const b = this.randomInt(3, 9);
+      const q = this.randomInt(2, 11);
+      const r = this.randomInt(1, b - 1);
+      const a = b * q + r;
+      return {
+        topic: "MOD",
+        signature: `OVER:MOD:${a}%${b}`,
+        prompt: `${a} mod ${b}`,
+        displayHtml: `<span class="math-term">${a}</span> <span class="math-op">mod</span> <span class="math-term">${b}</span>`,
+        correctAnswer: r,
+        acceptedAnswers: [String(r)],
+        inputType: "number",
+        hint: "Remainder after integer division",
+      };
+    }
+
+    if (topic === "FRAC") {
+      const den = this.pickRandom([2, 3, 4, 5, 8]);
+      const num = this.randomInt(1, den - 1);
+      const q = this.randomInt(2, 10);
+      const val = den * q;
+      const ans = num * q;
+      return {
+        topic: "FRAC",
+        signature: `OVER:FRAC:${num}/${den}*${val}`,
+        prompt: `${num}/${den} × ${val}`,
+        displayHtml: `<span class="math-term">${num}/${den}</span> <span class="math-op">×</span> <span class="math-term">${val}</span>`,
+        correctAnswer: ans,
+        acceptedAnswers: [String(ans)],
+        inputType: "number",
+        hint: "Clean integer fraction product",
+      };
+    }
+
+    if (topic === "HARD_CHAIN_MUL") {
+      const a = this.randomInt(4, 25);
       const b = this.randomInt(2, 8);
-      const c = this.randomInt(2, 10);
-      const op = Math.random() > 0.5 ? "+" : "-";
+      const c = this.randomInt(2, 8);
+      const isSub = Math.random() < 0.5;
+      const prod = b * c;
       let ans = 0;
       let prompt = "";
       let displayHtml = "";
-      if (op === "+") {
-        ans = a * b + c;
-        prompt = `${a} × ${b} + ${c}`;
-        displayHtml = `<span class="math-term">${a}</span> <span class="math-op">×</span> <span class="math-term">${b}</span> <span class="math-op">+</span> <span class="math-term">${c}</span>`;
+      if (isSub) {
+        const biggerA = Math.max(a, prod + this.randomInt(2, 10));
+        ans = biggerA - prod;
+        prompt = `${biggerA} - ${b} × ${c}`;
+        displayHtml = `<span class="math-term">${biggerA}</span> <span class="math-op">-</span> <span class="math-term">${b}</span> <span class="math-op">×</span> <span class="math-term">${c}</span>`;
       } else {
-        const prod = a * b;
-        const safeC = Math.min(c, prod - 1);
-        ans = prod - safeC;
-        prompt = `${a} × ${b} - ${safeC}`;
-        displayHtml = `<span class="math-term">${a}</span> <span class="math-op">×</span> <span class="math-term">${b}</span> <span class="math-op">-</span> <span class="math-term">${safeC}</span>`;
+        ans = a + prod;
+        prompt = `${a} + ${b} × ${c}`;
+        displayHtml = `<span class="math-term">${a}</span> <span class="math-op">+</span> <span class="math-term">${b}</span> <span class="math-op">×</span> <span class="math-term">${c}</span>`;
       }
       return {
-        topic: "CHAIN",
-        signature: `OVER:CHAIN:${prompt}`,
+        topic: "MUL",
+        signature: `OVER:CHAIN3:${prompt}`,
         prompt: prompt,
         displayHtml: displayHtml,
         correctAnswer: ans,
         acceptedAnswers: [String(ans)],
         inputType: "number",
-        hint: "Multiplication before addition/subtraction",
+        hint: "Evaluate multiplication before addition or subtraction",
       };
     }
 
-    if (topic === "LINEAR") {
-      const x = this.randomInt(2, 10);
-      const a = this.randomInt(2, 8);
-      const b = this.randomInt(1, 20);
-      const c = a * x + b;
+    if (topic === "HARD_CHAIN_DIV") {
+      const c = this.randomInt(2, 7);
+      const q = this.randomInt(2, 8);
+      const b = c * q;
+      const a = this.randomInt(3, 25);
+      const isSub = Math.random() < 0.5;
+      let ans = 0;
+      let prompt = "";
+      let displayHtml = "";
+      if (isSub) {
+        const biggerA = a + q + 2;
+        ans = biggerA - q;
+        prompt = `${biggerA} - ${b} ÷ ${c}`;
+        displayHtml = `<span class="math-term">${biggerA}</span> <span class="math-op">-</span> <span class="math-term">${b}</span> <span class="math-op">÷</span> <span class="math-term">${c}</span>`;
+      } else {
+        ans = a + q;
+        prompt = `${a} + ${b} ÷ ${c}`;
+        displayHtml = `<span class="math-term">${a}</span> <span class="math-op">+</span> <span class="math-term">${b}</span> <span class="math-op">÷</span> <span class="math-term">${c}</span>`;
+      }
       return {
-        topic: "LINEAR",
-        signature: `OVER:LIN:${a}x+${b}=${c}`,
-        prompt: `Solve for x: ${a}x + ${b} = ${c}`,
-        displayHtml: `<span class="math-label">Solve for x:</span> <span class="math-term">${a}x</span> <span class="math-op">+</span> <span class="math-term">${b}</span> <span class="math-op">=</span> <span class="math-term">${c}</span>`,
-        correctAnswer: x,
-        acceptedAnswers: [String(x)],
+        topic: "DIV",
+        signature: `OVER:CHAIN3:${prompt}`,
+        prompt: prompt,
+        displayHtml: displayHtml,
+        correctAnswer: ans,
+        acceptedAnswers: [String(ans)],
         inputType: "number",
-        hint: `Subtract ${b}, then divide by ${a}`,
+        hint: "Evaluate division before addition or subtraction",
       };
     }
 
-    const a1 = this.randomInt(4, 10);
-    const a2 = this.randomInt(3, 8);
-    const a3 = this.randomInt(2, 6);
-    const a4 = this.randomInt(1, 15);
-    const ans = a1 * a2 + a3 * a4;
-    const prompt = `(${a1} × ${a2}) + (${a3} × ${a4})`;
+    if (topic === "HARD_CHAIN_ADD" || topic === "HARD_CHAIN_SUB") {
+      const a = this.randomInt(10, 45);
+      const b = this.randomInt(5, 30);
+      const c = this.randomInt(3, 20);
+      const ans = a + b - c;
+      const prompt = `${a} + ${b} - ${c}`;
+      return {
+        topic: "ADD",
+        signature: `OVER:CHAIN3:${prompt}`,
+        prompt: prompt,
+        displayHtml: `<span class="math-term">${a}</span> <span class="math-op">+</span> <span class="math-term">${b}</span> <span class="math-op">-</span> <span class="math-term">${c}</span>`,
+        correctAnswer: ans,
+        acceptedAnswers: [String(ans)],
+        inputType: "number",
+        hint: "Three-term linear chained arithmetic",
+      };
+    }
+
+    if (topic === "SUPER_CHAIN_5") {
+      const a = this.randomInt(2, 8);
+      const b = this.randomInt(2, 7);
+      const prod = a * b;
+      const e = this.randomInt(2, 6);
+      const q = this.randomInt(2, 7);
+      const d = e * q;
+      const c = this.randomInt(2, Math.min(15, prod));
+      const f = this.randomInt(2, 15);
+      const ans = prod - c + q + f;
+      const prompt = `${a} × ${b} - ${c} + ${d} ÷ ${e} + ${f}`;
+      return {
+        topic: "MUL",
+        signature: `OVER:CHAIN5:${prompt}`,
+        prompt: prompt,
+        displayHtml: `<span class="math-term">${a}</span> <span class="math-op">×</span> <span class="math-term">${b}</span> <span class="math-op">-</span> <span class="math-term">${c}</span> <span class="math-op">+</span> <span class="math-term">${d}</span> <span class="math-op">÷</span> <span class="math-term">${e}</span> <span class="math-op">+</span> <span class="math-term">${f}</span>`,
+        correctAnswer: ans,
+        acceptedAnswers: [String(ans)],
+        inputType: "number",
+        hint: "Five-term super spike with operator precedence",
+      };
+    }
+
+    const a = this.randomInt(3, 8);
+    const b = this.randomInt(2, 6);
+    const prod = a * b;
+    const e = this.randomInt(2, 6);
+    const q = this.randomInt(2, 6);
+    const d = e * q;
+    const c = this.randomInt(2, Math.min(18, prod));
+    const ans = prod - c + q;
+    const prompt = `${a} × ${b} - ${c} + ${d} ÷ ${e}`;
     return {
-      topic: "SUPER_CHAIN",
-      signature: `OVER:SUP:${prompt}`,
+      topic: "MUL",
+      signature: `OVER:CHAIN4:${prompt}`,
       prompt: prompt,
-      displayHtml: `<span class="math-group">(</span><span class="math-term">${a1}</span> <span class="math-op">×</span> <span class="math-term">${a2}</span><span class="math-group">)</span> <span class="math-op">+</span> <span class="math-group">(</span><span class="math-term">${a3}</span> <span class="math-op">×</span> <span class="math-term">${a4}</span><span class="math-group">)</span>`,
+      displayHtml: `<span class="math-term">${a}</span> <span class="math-op">×</span> <span class="math-term">${b}</span> <span class="math-op">-</span> <span class="math-term">${c}</span> <span class="math-op">+</span> <span class="math-term">${d}</span> <span class="math-op">÷</span> <span class="math-term">${e}</span>`,
       correctAnswer: ans,
       acceptedAnswers: [String(ans)],
       inputType: "number",
-      hint: "Compute each parenthesized product first",
+      hint: "Four-term chained arithmetic with clean precedence",
     };
   }
 
-  generateNethercore(tier, isSuperSpike) {
+  generateNethercore(tier, isSuperSpike, isSpike = false, options = {}) {
     const availableTopics = [];
     if (tier === this.TIERS.EASY) {
       availableTopics.push("BIN2DEC_4", "DEC2BIN_4");
     } else if (tier === this.TIERS.MEDIUM) {
-      availableTopics.push("BIN2DEC_5", "HEX2DEC_1", "BIT_AND_4", "BIT_OR_4");
+      availableTopics.push("BIN2DEC_5", "HEX2DEC_1", "BIT_AND_4", "BIT_OR_4", "MOD", "FRAC");
     } else if (tier === this.TIERS.HARD) {
       availableTopics.push(
         "BIN2DEC_8",
@@ -372,6 +561,8 @@ class MathEngine {
         "HEX2DEC_2",
         "BIT_XOR_4",
         "BIT_SHIFT",
+        "MOD",
+        "FRAC"
       );
     } else {
       availableTopics.push(
@@ -380,9 +571,11 @@ class MathEngine {
         "HEX2DEC_2",
         "TWOS_COMP",
         "COMPOUND_LOGIC",
+        "MOD",
+        "FRAC"
       );
       if (isSuperSpike) {
-        availableTopics.push("SUPER_LOGIC");
+        availableTopics.push("SUPER_LOGIC", "SUPER_CHAIN_5");
       }
     }
 
@@ -390,11 +583,31 @@ class MathEngine {
     while (attempts < 15) {
       attempts += 1;
       const topic = this.pickRandom(availableTopics);
-      const problem = this.buildNethercoreProblem(tier, topic, isSuperSpike);
+      const problem = this.buildNethercoreProblem(tier, topic, isSuperSpike, options);
+      if (isSpike || isSuperSpike) {
+        if (this.isTrivialSpikeProblem(problem)) {
+          continue;
+        }
+      }
       if (!this.isRecent(problem.signature)) {
         this.pushHistory(problem.signature);
         return problem;
       }
+    }
+
+    if (isSpike || isSuperSpike) {
+      const fallbackSpike = {
+        topic: "MOD",
+        signature: `NETH:SPIKE:37%7`,
+        prompt: `37 mod 7`,
+        displayHtml: `<span class="code-term">37</span> <span class="code-op">mod</span> <span class="code-term">7</span>`,
+        correctAnswer: 2,
+        acceptedAnswers: ["2"],
+        inputType: "number",
+        hint: "Remainder after integer division",
+      };
+      this.pushHistory(fallbackSpike.signature);
+      return fallbackSpike;
     }
 
     const fallbackTopic = this.pickRandom(availableTopics);
@@ -402,12 +615,71 @@ class MathEngine {
       tier,
       fallbackTopic,
       isSuperSpike,
+      options,
     );
     this.pushHistory(fallbackProblem.signature);
     return fallbackProblem;
   }
 
-  buildNethercoreProblem(tier, topic, isSuperSpike) {
+  buildNethercoreProblem(tier, topic, isSuperSpike, options = {}) {
+    if (topic === "MOD") {
+      const b = this.randomInt(3, 9);
+      const q = this.randomInt(2, 11);
+      const r = this.randomInt(1, b - 1);
+      const a = b * q + r;
+      return {
+        topic: "MOD",
+        signature: `NETH:MOD:${a}%${b}`,
+        prompt: `${a} mod ${b}`,
+        displayHtml: `<span class="code-term">${a}</span> <span class="code-op">mod</span> <span class="code-term">${b}</span>`,
+        correctAnswer: r,
+        acceptedAnswers: [String(r)],
+        inputType: "number",
+        hint: "Remainder after integer division",
+      };
+    }
+
+    if (topic === "FRAC") {
+      const den = this.pickRandom([2, 4, 8, 16]);
+      const num = this.randomInt(1, den - 1);
+      const q = this.randomInt(2, 8);
+      const val = den * q;
+      const ans = num * q;
+      return {
+        topic: "FRAC",
+        signature: `NETH:FRAC:${num}/${den}*${val}`,
+        prompt: `${num}/${den} × ${val}`,
+        displayHtml: `<span class="code-term">${num}/${den}</span> <span class="code-op">×</span> <span class="code-term">${val}</span>`,
+        correctAnswer: ans,
+        acceptedAnswers: [String(ans)],
+        inputType: "number",
+        hint: "Fixed-point scale fraction",
+      };
+    }
+
+    if (topic === "SUPER_CHAIN_5") {
+      const a = this.randomInt(2, 8);
+      const b = this.randomInt(2, 7);
+      const prod = a * b;
+      const e = this.randomInt(2, 6);
+      const q = this.randomInt(2, 7);
+      const d = e * q;
+      const c = this.randomInt(2, Math.min(15, prod));
+      const f = this.randomInt(2, 15);
+      const ans = prod - c + q + f;
+      const prompt = `${a} × ${b} - ${c} + ${d} ÷ ${e} + ${f}`;
+      return {
+        topic: "MUL",
+        signature: `NETH:CHAIN5:${prompt}`,
+        prompt: prompt,
+        displayHtml: `<span class="code-term">${a}</span> <span class="code-op">×</span> <span class="code-term">${b}</span> <span class="code-op">-</span> <span class="code-term">${c}</span> <span class="code-op">+</span> <span class="code-term">${d}</span> <span class="code-op">÷</span> <span class="code-term">${e}</span> <span class="code-op">+</span> <span class="code-term">${f}</span>`,
+        correctAnswer: ans,
+        acceptedAnswers: [String(ans)],
+        inputType: "number",
+        hint: "Five-term super spike with operator precedence",
+      };
+    }
+
     if (topic === "BIN2DEC_4") {
       const val = this.randomInt(1, 15);
       const binStr = this.padBinary(val, 4);
@@ -457,26 +729,6 @@ class MathEngine {
           weights: [16, 8, 4, 2, 1],
         },
         hint: "Weights: 16 8 4 2 1",
-      };
-    }
-
-    if (topic === "BIN2DEC_6") {
-      const val = this.randomInt(16, 63);
-      const binStr = this.padBinary(val, 6);
-      const formatted = this.formatBinaryDisplay(binStr);
-      return {
-        topic: "BIN2DEC",
-        signature: `NETH:B2D6:${binStr}`,
-        prompt: `Convert BIN ${formatted} to DEC`,
-        displayHtml: `<span class="code-label">BIN</span> <span class="code-term">${formatted}</span> <span class="code-op">→</span> <span class="code-label">DEC</span>`,
-        correctAnswer: val,
-        acceptedAnswers: [String(val)],
-        inputType: "number",
-        scratchpadHelper: {
-          type: "NIBBLE_RULER",
-          weights: [32, 16, 8, 4, 2, 1],
-        },
-        hint: "Weights: 32 16 8 4 2 1",
       };
     }
 
@@ -724,13 +976,26 @@ class MathEngine {
 
     let problemData = null;
     if (realm === this.REALMS.NETHERCORE) {
-      problemData = this.generateNethercore(effectiveTier, isSuperSpike);
+      problemData = this.generateNethercore(effectiveTier, isSuperSpike, isSpike, options);
     } else {
-      problemData = this.generateOverworld(effectiveTier, isSuperSpike);
+      problemData = this.generateOverworld(effectiveTier, isSuperSpike, isSpike, options);
     }
 
-    const baseTimer = this.TIMERS[realm][effectiveTier] || 30;
-    const timeLimit = Math.max(10, baseTimer + (options.timerOffset || 0));
+    const isBufferTime = isSpike || isSuperSpike;
+    let baseTimer = 15;
+    if (realm === this.REALMS.NETHERCORE) {
+      baseTimer = isBufferTime ? 30 : 25;
+    } else {
+      baseTimer = isBufferTime ? 20 : 15;
+    }
+
+    const hasFloatingPoint = Boolean(
+      options.hasFloatingPoint ||
+      (options.mutators && options.mutators.includes("floating_point"))
+    );
+    const mutatorOffset = hasFloatingPoint ? 10 : 0;
+    const totalOffset = (options.timerOffset || 0) + mutatorOffset;
+    const timeLimit = Math.max(10, baseTimer + totalOffset);
 
     const damageMultiplier = isSuperSpike ? 2.0 : isSpike ? 1.5 : 1.0;
     const goldMultiplier = isSuperSpike ? 2.0 : isSpike ? 1.5 : 1.0;
@@ -784,13 +1049,23 @@ class MathEngine {
     )
       .trim()
       .replace(/\s+/g, "");
-    const isAccepted = problem.acceptedAnswers.some((ans) => {
+    let isAccepted = problem.acceptedAnswers.some((ans) => {
       const cleanTarget = String(ans).trim().replace(/\s+/g, "");
       if (problem.inputType === "hex") {
         return cleanInput.toUpperCase() === cleanTarget.toUpperCase();
       }
       return cleanInput.toLowerCase() === cleanTarget.toLowerCase();
     });
+
+    if (!isAccepted && (problem.inputType === "decimal" || !Number.isInteger(Number(problem.correctAnswer)))) {
+      const inputNum = parseFloat(cleanInput);
+      const targetNum = parseFloat(problem.correctAnswer);
+      if (!isNaN(inputNum) && !isNaN(targetNum)) {
+        if (Math.abs(inputNum - targetNum) < 0.05 || inputNum.toFixed(1) === targetNum.toFixed(1)) {
+          isAccepted = true;
+        }
+      }
+    }
 
     const timeLimit = problem.timeLimit || 30;
     const boundedElapsed = Math.max(0, elapsedSeconds);
