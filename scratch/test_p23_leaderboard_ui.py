@@ -50,7 +50,7 @@ def test_leaderboard_default_route():
     assert_eq(res.status_code, 200)
     html = res.get_data(as_text=True)
     assert_true("ACADEMIC LEADERBOARD" in html)
-    assert_true("CASUAL SELF-REPORTED TELEMETRY" in html)
+    assert_true("CASUAL SELF-REPORTED TELEMETRY" not in html)
     assert_true("SEASON" in html)
     assert_true("STANDARD EXAMINATION (30 ROUNDS)" in html)
     assert_true("ENDLESS CORRIDOR" in html)
@@ -192,7 +192,8 @@ def test_p23_1_contrast_and_alignment():
         assert_true("border-radius: 9999px" in html)
         assert_true("border: 1px dashed rgba(56, 189, 248, 0.3)" in html)
         assert_true("ACADEMIC LEADERBOARDS" in html)
-        assert_true("&lt; HOME ARENA" in html)
+        assert_true("HOME ARENA" in html)
+        assert_true("&lt; HOME ARENA" not in html)
         assert_true("SETTINGS" in html)
 
 def run_all_tests():

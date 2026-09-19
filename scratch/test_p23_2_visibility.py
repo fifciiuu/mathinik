@@ -142,3 +142,4 @@ if __name__ == "__main__":
         os.remove(temp_db_path)
     except Exception:
         pass
+

@@ -90,14 +90,6 @@ endblock %} {% block extra_css %}
     gap: 8px;
   }
 
-  .leaderboard-meta-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
   .season-banner-tag {
     display: inline-flex;
     align-items: center;
@@ -110,21 +102,6 @@ endblock %} {% block extra_css %}
     font-weight: 700;
     letter-spacing: 1px;
     padding: 4px 10px;
-    border-radius: 6px;
-  }
-
-  .telemetry-disclosure-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background: rgba(15, 23, 42, 0.9);
-    border: 1px solid rgba(250, 204, 21, 0.4);
-    color: #f8fafc;
-    font-family: var(--font-mono);
-    font-size: 9.5px;
-    font-weight: 600;
-    letter-spacing: 0.8px;
-    padding: 4px 8px;
     border-radius: 6px;
   }
 
@@ -284,7 +261,7 @@ endblock %} {% block extra_css %}
   }
 
   .leaderboard-table tbody tr {
-    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    border-bottom: 1px solid rgba(56, 189, 248, 0.08);
     transition: background 0.15s ease;
   }
 
@@ -299,49 +276,74 @@ endblock %} {% block extra_css %}
 
   .rank-badge {
     font-family: var(--font-mono);
-    font-weight: 900;
+    font-weight: 700;
     font-size: 11px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     width: 26px;
     height: 26px;
-    border-radius: 6px;
-    background: rgba(255, 255, 255, 0.04);
-    color: var(--text-muted);
+    border-radius: 4px;
+    color: #94a3b8;
+    background: rgba(30, 41, 59, 0.8);
+    border: 1px solid rgba(148, 163, 184, 0.2);
   }
 
-  .rank-1 .rank-badge {
-    background: rgba(250, 204, 21, 0.2);
-    color: var(--accent-gold);
-    border: 1px solid rgba(250, 204, 21, 0.5);
-    box-shadow: 0 0 8px rgba(250, 204, 21, 0.3);
+  .leaderboard-table tr.rank-1 .rank-badge {
+    color: #0f172a !important;
+    background: #facc15 !important;
+    font-weight: 700 !important;
+    border-radius: 4px !important;
+    border: none !important;
+    box-shadow: 0 0 10px rgba(250, 204, 21, 0.4) !important;
   }
 
-  .rank-2 .rank-badge {
-    background: rgba(226, 232, 240, 0.18);
-    color: #f1f5f9;
-    border: 1px solid rgba(226, 232, 240, 0.5);
-    box-shadow: 0 0 8px rgba(226, 232, 240, 0.25);
+  .leaderboard-table tr.rank-1 .candidate-name,
+  .leaderboard-table tr.rank-1 .metric-value {
+    color: #facc15 !important;
+    font-weight: 600 !important;
   }
 
-  .rank-3 .rank-badge {
-    background: rgba(217, 119, 6, 0.2);
-    color: #f59e0b;
-    border: 1px solid rgba(217, 119, 6, 0.5);
-    box-shadow: 0 0 8px rgba(217, 119, 6, 0.25);
+  .leaderboard-table tr.rank-1:hover {
+    background: rgba(250, 204, 21, 0.04) !important;
   }
 
-  .rank-1 td {
-    border-left: 2px solid var(--accent-gold);
+  .leaderboard-table tr.rank-2 .rank-badge {
+    color: #0f172a !important;
+    background: #e2e8f0 !important;
+    font-weight: 700 !important;
+    border-radius: 4px !important;
+    border: none !important;
+    box-shadow: 0 0 8px rgba(226, 232, 240, 0.3) !important;
   }
 
-  .rank-2 td {
-    border-left: 2px solid #cbd5e1;
+  .leaderboard-table tr.rank-2 .candidate-name,
+  .leaderboard-table tr.rank-2 .metric-value {
+    color: #e2e8f0 !important;
+    font-weight: 600 !important;
   }
 
-  .rank-3 td {
-    border-left: 2px solid #f59e0b;
+  .leaderboard-table tr.rank-2:hover {
+    background: rgba(226, 232, 240, 0.04) !important;
+  }
+
+  .leaderboard-table tr.rank-3 .rank-badge {
+    color: #0f172a !important;
+    background: #f59e0b !important;
+    font-weight: 700 !important;
+    border-radius: 4px !important;
+    border: none !important;
+    box-shadow: 0 0 8px rgba(245, 158, 11, 0.3) !important;
+  }
+
+  .leaderboard-table tr.rank-3 .candidate-name,
+  .leaderboard-table tr.rank-3 .metric-value {
+    color: #f59e0b !important;
+    font-weight: 600 !important;
+  }
+
+  .leaderboard-table tr.rank-3:hover {
+    background: rgba(245, 158, 11, 0.04) !important;
   }
 
   .active-player-row {
@@ -362,7 +364,7 @@ endblock %} {% block extra_css %}
 
   .candidate-name {
     font-weight: 700;
-    color: #ffffff;
+    color: #f8fafc;
   }
 
   .badge-major-pill {
@@ -391,7 +393,7 @@ endblock %} {% block extra_css %}
   .metric-value {
     font-family: var(--font-mono);
     font-weight: 800;
-    color: var(--accent-cyan);
+    color: #f8fafc;
   }
 
   .solves-value {
@@ -400,28 +402,30 @@ endblock %} {% block extra_css %}
   }
 
   .leaderboard-perks-cell {
-    max-width: 240px;
-    max-height: 46px;
-    overflow-y: auto;
-    scrollbar-width: none;
-  }
-
-  .perk-tags-wrap {
     display: flex;
     flex-wrap: wrap;
     gap: 4px;
+    max-width: 240px;
+    max-height: 48px;
+    overflow-y: auto;
+    scrollbar-width: thin;
   }
 
-  .badge-perk-tag {
-    font-family: var(--font-mono);
-    font-size: 9.5px;
-    font-weight: 600;
-    padding: 1.5px 5px;
+  .leaderboard-perk-chip {
+    font-size: 10px;
+    font-family: var(--font-mono, monospace);
+    padding: 2px 7px;
     border-radius: 4px;
-    background: rgba(15, 23, 42, 0.85);
-    border: 1px solid rgba(56, 189, 248, 0.2);
-    color: #94a3b8;
+    background: rgba(56, 189, 248, 0.1);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    color: #93c5fd;
     white-space: nowrap;
+  }
+
+  .empty-perk-dash {
+    color: #64748b;
+    font-family: var(--font-mono, monospace);
+    font-size: 11px;
   }
 
   .date-value {
@@ -492,7 +496,7 @@ endblock %} {% block extra_css %}
         <line x1="19" y1="12" x2="5" y2="12"></line>
         <polyline points="12 19 5 12 12 5"></polyline>
       </svg>
-      <span>&lt; HOME ARENA</span>
+      <span>HOME ARENA</span>
     </a>
     <button
       type="button"
@@ -559,23 +563,6 @@ endblock %} {% block extra_css %}
           <polyline points="12 6 12 12 16 14"></polyline>
         </svg>
         <span>SEASON {{ season }} • {{ season_countdown }}</span>
-      </div>
-    </div>
-    <div class="leaderboard-meta-row">
-      <div class="telemetry-disclosure-badge">
-        <svg
-          style="width: 12px; height: 12px; stroke: var(--accent-cyan)"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-        </svg>
-        <span>CASUAL SELF-REPORTED TELEMETRY • VERIFIED RUNS ONLY</span>
       </div>
     </div>
   </div>
@@ -705,17 +692,16 @@ endblock %} {% block extra_css %}
             <span class="solves-value">{{ r.total_solves }} solves</span>
           </td>
           <td>
+            {% if (r.perks and r.perks|length > 0) or (r.parsed_perks and r.parsed_perks|length > 0) %}
+            {% set perks_list = r.perks if (r.perks and r.perks|length > 0) else r.parsed_perks %}
             <div class="leaderboard-perks-cell">
-              {% if r.parsed_perks and r.parsed_perks|length > 0 %}
-              <div class="perk-tags-wrap">
-                {% for p in r.parsed_perks %}
-                <span class="badge-perk-tag">{{ p }}</span>
-                {% endfor %}
-              </div>
-              {% else %}
-              <span style="color: var(--text-dim); font-size: 10px">None</span>
-              {% endif %}
+              {% for p in perks_list %}
+              <span class="leaderboard-perk-chip" title="{{ p }}">{{ p }}</span>
+              {% endfor %}
             </div>
+            {% else %}
+            <span class="empty-perk-dash" style="color: #64748b;">—</span>
+            {% endif %}
           </td>
           <td style="text-align: right">
             <span class="date-value">{{ r.date_str }}</span>

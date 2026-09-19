@@ -185,20 +185,28 @@ def parse_perks(raw_perks):
     if isinstance(raw_perks, list):
         items = raw_perks
     else:
+        str_val = str(raw_perks).strip()
+        if not str_val or str_val.lower() in ['none', 'null', '[]', '()']:
+            return []
         try:
             items = json.loads(raw_perks)
             if not isinstance(items, list):
                 items = [items]
         except Exception:
-            items = [p.strip() for p in str(raw_perks).split(',') if p.strip()]
+            return []
     cleaned = []
     for it in items:
+        if not it:
+            continue
         if isinstance(it, dict):
             name = it.get('name') or it.get('id', '')
         else:
             name = str(it)
+        name = str(name).strip()
+        if not name or name.lower() in ['none', 'null', '[]']:
+            continue
         name = name.replace('thesis_', '').replace('perk_', '').replace('_', ' ').title()
-        if name:
+        if name and name.lower() not in ['none', 'null']:
             cleaned.append(name)
     return cleaned
 
@@ -246,6 +254,7 @@ def leaderboard():
         r['formatted_think_time'] = format_think_time(r.get('think_ms'))
         r['formatted_standard_think_time'] = format_think_time(r.get('standard_run_think_ms'))
         r['parsed_perks'] = parse_perks(r.get('perks'))
+        r['perks'] = r['parsed_perks']
         r['date_str'] = str(r.get('ended_at', ''))[:10]
 
     return render_template(
