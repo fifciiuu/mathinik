@@ -101,6 +101,8 @@ body {
 }
 
 .main-content {
+  position: relative;
+  z-index: var(--z-content, 10);
   width: 100%;
   flex: 1 1 auto;
   display: flex;

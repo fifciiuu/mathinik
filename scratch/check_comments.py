@@ -28,6 +28,8 @@ files = [
     "scratch/test_p22_7_syllabus_matrix.js",
     "templates/leaderboard.html",
     "scratch/test_p23_leaderboard_ui.py",
+    "scratch/diagnose_p23.py",
+    "scratch/test_p23_2_visibility.py",
 ]
 
 total_comments = 0
