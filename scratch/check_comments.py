@@ -40,6 +40,7 @@ files = [
     "scratch/test_p27_audio_lifecycle.js",
     "scratch/test_p28_mobile_layout.js",
     "scratch/test_p29_pfp_backend.py",
+    "scratch/test_p29_5_profile_polish.py",
 ]
 
 total_comments = 0

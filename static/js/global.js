@@ -7111,5 +7111,25 @@ if (typeof document !== "undefined") {
         } catch (e) {}
       });
     }
+
+    const btnTabHonors = document.getElementById("btnTabHonors");
+    const btnTabRecent = document.getElementById("btnTabRecent");
+    const honorsTable = document.getElementById("honorsTable");
+    const recentTable = document.getElementById("recentTable");
+
+    if (btnTabHonors && btnTabRecent && honorsTable && recentTable) {
+      btnTabHonors.addEventListener("click", () => {
+        btnTabHonors.classList.add("active");
+        btnTabRecent.classList.remove("active");
+        honorsTable.classList.remove("hidden");
+        recentTable.classList.add("hidden");
+      });
+      btnTabRecent.addEventListener("click", () => {
+        btnTabRecent.classList.add("active");
+        btnTabHonors.classList.remove("active");
+        recentTable.classList.remove("hidden");
+        honorsTable.classList.add("hidden");
+      });
+    }
   });
 }

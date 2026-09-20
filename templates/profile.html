@@ -2,14 +2,22 @@
 endblock %} {% block extra_css %}
 <style>
   .profile-container {
-    max-width: 960px;
-    margin: 28px auto 48px;
-    padding: 0 20px;
+    max-width: 1060px;
+    margin: 0 auto;
+    padding: 16px 24px;
+    width: 100%;
+    box-sizing: border-box;
     position: relative;
     z-index: var(--z-content);
     display: flex;
     flex-direction: column;
     gap: 24px;
+  }
+
+  @media (max-width: 768px) {
+    .profile-container {
+      padding: 12px;
+    }
   }
 
   .profile-top-nav {
@@ -295,10 +303,11 @@ endblock %} {% block extra_css %}
   <div class="profile-top-nav">
     <button
       type="button"
-      class="nav-action-btn"
+      class="nav-action-btn nav-settings-btn"
       id="btnProfileSettings"
       data-action="open-settings"
       title="Settings"
+      aria-label="Settings"
     >
       <svg
         class="nav-icon-svg"
@@ -315,7 +324,6 @@ endblock %} {% block extra_css %}
           d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"
         ></path>
       </svg>
-      <span>SETTINGS</span>
     </button>
     <a href="/" class="nav-close-btn" id="btnProfileHome" title="Close" aria-label="Close">
       <svg
@@ -475,12 +483,7 @@ endblock %} {% block extra_css %}
   </div>
 
   <div>
-    <div class="section-header">
-      <div class="section-title">
-        <span>Career Exam Analytics</span>
-      </div>
-      <span class="section-title-tag">Cumulative Academic Records</span>
-    </div>
+    <div class="profile-section-title">CAREER TELEMETRY</div>
 
     <div class="profile-telemetry-grid analytics-grid">
       <div class="stat-card">
@@ -543,7 +546,7 @@ endblock %} {% block extra_css %}
         <div class="stat-card-val" style="color: var(--accent-gold)">
           {{ stats.career.forfeit_count if stats.career else 0 }}
         </div>
-        <div class="stat-card-lbl">Withdrawals (Forfeits)</div>
+        <div class="stat-card-lbl">Withdrawals</div>
       </div>
     </div>
   </div>
@@ -578,22 +581,22 @@ endblock %} {% block extra_css %}
           style="background: var(--accent-emerald)"
         ></span>
         <span
-          >Victories: <b>{{ stats.career.victory_count or 0 }}</b> ({{ vic_pct
-          }}%)</span
+          >Victories: <b>{{ stats.career.victory_count or 0 }}</b> • {{ vic_pct
+          }}%</span
         >
       </div>
       <div class="outcome-legend-item">
         <span class="legend-dot" style="background: var(--accent-gold)"></span>
         <span
-          >Withdrawals: <b>{{ stats.career.forfeit_count or 0 }}</b> ({{ for_pct
-          }}%)</span
+          >Withdrawals: <b>{{ stats.career.forfeit_count or 0 }}</b> • {{
+          for_pct }}%</span
         >
       </div>
       <div class="outcome-legend-item">
         <span class="legend-dot" style="background: var(--accent-rose)"></span>
         <span
-          >Probations: <b>{{ stats.career.defeat_count or 0 }}</b> ({{ def_pct
-          }}%)</span
+          >Probations: <b>{{ stats.career.defeat_count or 0 }}</b> • {{ def_pct
+          }}%</span
         >
       </div>
     </div>
@@ -601,124 +604,149 @@ endblock %} {% block extra_css %}
   {% endif %}
 
   <div>
-    <div class="section-header">
-      <div class="section-title">
-        <span>Top Honors (Personal Bests)</span>
+    <div class="profile-section-header">
+      <div class="profile-section-title" style="margin-bottom: 0">
+        EXAMINATION HISTORY
       </div>
-      <span class="section-title-tag">Top 5 All-Time Records</span>
-    </div>
-    <div class="transcript-table-card">
-      {% if stats.personal_bests and stats.personal_bests|length > 0 %}
-      <div class="transcript-table-header">
-        <span>Realm</span>
-        <span>Round</span>
-        <span>Outcome</span>
-        <span>Max Combo</span>
-        <span>Fast Solves</span>
-        <span>Total Solves</span>
-        <span>Ended At</span>
-      </div>
-      <div class="transcript-rows">
-        {% for r in stats.personal_bests %}
-        <div class="transcript-row">
-          <span>
-            <span
-              class="badge badge-realm"
-              style="font-size: 10px; padding: 2px 8px"
-              >{{ r.realm }}</span
-            >
-          </span>
-          <span style="font-weight: 700; color: var(--accent-gold)">
-            Round {{ r.round_reached or 1 }}
-          </span>
-          <span>
-            <span
-              class="badge {{ 'badge-rose' if r.outcome == 'DEFEAT' else ('badge-gold' if r.outcome == 'FORFEIT' else 'badge-emerald') }}"
-              style="font-size: 10px; padding: 2px 8px"
-            >
-              {{ r.outcome or 'DEFEAT' }}
-            </span>
-          </span>
-          <span style="color: var(--accent-gold); font-weight: 600"
-            >x{{ r.max_combo }}</span
-          >
-          <span style="color: var(--accent-emerald)">{{ r.fast_solves }}</span>
-          <span style="color: var(--text-main)">{{ r.total_solves }}</span>
-          <span style="color: var(--text-muted); font-size: 11px"
-            >{{ r.ended_at }}</span
-          >
-        </div>
-        {% endfor %}
-      </div>
-      {% else %}
-      <div class="transcript-empty-state">
-        <span>No personal best records achieved yet.</span>
-      </div>
-      {% endif %}
-    </div>
-  </div>
-
-  <div>
-    <div class="section-header">
-      <div class="section-title">
-        <span>Recent Examinations</span>
-      </div>
-      <span class="section-title-tag">Last 10 Examination Transcripts</span>
-    </div>
-    <div class="transcript-table-card">
-      {% if stats.recent_runs and stats.recent_runs|length > 0 %}
-      <div class="transcript-table-header">
-        <span>Realm</span>
-        <span>Round</span>
-        <span>Outcome</span>
-        <span>Max Combo</span>
-        <span>Fast Solves</span>
-        <span>Total Solves</span>
-        <span>Ended At</span>
-      </div>
-      <div class="transcript-rows">
-        {% for r in stats.recent_runs %}
-        <div class="transcript-row">
-          <span>
-            <span
-              class="badge badge-realm"
-              style="font-size: 10px; padding: 2px 8px"
-              >{{ r.realm }}</span
-            >
-          </span>
-          <span style="font-weight: 700; color: var(--accent-cyan)">
-            Round {{ r.round_reached or 1 }}
-          </span>
-          <span>
-            <span
-              class="badge {{ 'badge-rose' if r.outcome == 'DEFEAT' else ('badge-gold' if r.outcome == 'FORFEIT' else 'badge-emerald') }}"
-              style="font-size: 10px; padding: 2px 8px"
-            >
-              {{ r.outcome or 'DEFEAT' }}
-            </span>
-          </span>
-          <span style="color: var(--accent-gold); font-weight: 600"
-            >x{{ r.max_combo }}</span
-          >
-          <span style="color: var(--accent-emerald)">{{ r.fast_solves }}</span>
-          <span style="color: var(--text-main)">{{ r.total_solves }}</span>
-          <span style="color: var(--text-muted); font-size: 11px"
-            >{{ r.ended_at }}</span
-          >
-        </div>
-        {% endfor %}
-      </div>
-      {% else %}
-      <div class="transcript-empty-state">
-        <span>No examination records found for this student.</span>
-        <a
-          href="/"
-          class="btn-submit"
-          style="text-decoration: none; padding: 8px 18px; font-size: 12px"
-          >COMMENCE FIRST EXAM</a
+      <div class="history-tab-group">
+        <button
+          type="button"
+          class="history-tab-btn active"
+          id="btnTabHonors"
+          data-target="honorsTable"
         >
+          TOP HONORS
+        </button>
+        <button
+          type="button"
+          class="history-tab-btn"
+          id="btnTabRecent"
+          data-target="recentTable"
+        >
+          RECENT RUNS
+        </button>
       </div>
-      {% endif %}
+    </div>
+    <div class="transcript-table-card">
+      <div class="history-tables-wrap">
+        <table id="honorsTable" class="history-table">
+          <thead>
+            <tr>
+              <th>REALM</th>
+              <th>ROUND</th>
+              <th>OUTCOME</th>
+              <th>MAX COMBO</th>
+              <th>FAST SOLVES</th>
+              <th>TOTAL SOLVES</th>
+              <th>DATE</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if stats.personal_bests and stats.personal_bests|length > 0 %}
+            {% for r in stats.personal_bests %}
+            <tr>
+              <td>
+                <span
+                  class="badge badge-realm"
+                  style="font-size: 10px; padding: 2px 8px"
+                  >{{ r.realm }}</span
+                >
+              </td>
+              <td style="font-weight: 700; color: var(--accent-gold)">
+                Round {{ r.round_reached or 1 }}
+              </td>
+              <td>
+                <span
+                  class="badge {{ 'badge-rose' if r.outcome == 'DEFEAT' else ('badge-gold' if r.outcome == 'FORFEIT' else 'badge-emerald') }}"
+                  style="font-size: 10px; padding: 2px 8px"
+                >
+                  {{ r.outcome or 'DEFEAT' }}
+                </span>
+              </td>
+              <td style="color: var(--accent-gold); font-weight: 600">
+                x{{ r.max_combo }}
+              </td>
+              <td style="color: var(--accent-emerald)">{{ r.fast_solves }}</td>
+              <td style="color: var(--text-main)">{{ r.total_solves }}</td>
+              <td style="color: var(--text-muted); font-size: 11px">
+                {{ r.ended_at }}
+              </td>
+            </tr>
+            {% endfor %}
+            {% else %}
+            <tr>
+              <td colspan="7">
+                <div class="transcript-empty-state">
+                  <span>No personal best records achieved yet.</span>
+                </div>
+              </td>
+            </tr>
+            {% endif %}
+          </tbody>
+        </table>
+
+        <table id="recentTable" class="history-table hidden">
+          <thead>
+            <tr>
+              <th>REALM</th>
+              <th>ROUND</th>
+              <th>OUTCOME</th>
+              <th>MAX COMBO</th>
+              <th>FAST SOLVES</th>
+              <th>TOTAL SOLVES</th>
+              <th>DATE</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if stats.recent_runs and stats.recent_runs|length > 0 %}
+            {% for r in stats.recent_runs %}
+            <tr>
+              <td>
+                <span
+                  class="badge badge-realm"
+                  style="font-size: 10px; padding: 2px 8px"
+                  >{{ r.realm }}</span
+                >
+              </td>
+              <td style="font-weight: 700; color: var(--accent-cyan)">
+                Round {{ r.round_reached or 1 }}
+              </td>
+              <td>
+                <span
+                  class="badge {{ 'badge-rose' if r.outcome == 'DEFEAT' else ('badge-gold' if r.outcome == 'FORFEIT' else 'badge-emerald') }}"
+                  style="font-size: 10px; padding: 2px 8px"
+                >
+                  {{ r.outcome or 'DEFEAT' }}
+                </span>
+              </td>
+              <td style="color: var(--accent-gold); font-weight: 600">
+                x{{ r.max_combo }}
+              </td>
+              <td style="color: var(--accent-emerald)">{{ r.fast_solves }}</td>
+              <td style="color: var(--text-main)">{{ r.total_solves }}</td>
+              <td style="color: var(--text-muted); font-size: 11px">
+                {{ r.ended_at }}
+              </td>
+            </tr>
+            {% endfor %}
+            {% else %}
+            <tr>
+              <td colspan="7">
+                <div class="transcript-empty-state">
+                  <span>No examination records found for this student.</span>
+                  <a
+                    href="/"
+                    class="btn-submit"
+                    style="text-decoration: none; padding: 8px 18px; font-size: 12px"
+                    >COMMENCE FIRST EXAM</a
+                  >
+                </div>
+              </td>
+            </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
     </div>
   </div>
 </div>
