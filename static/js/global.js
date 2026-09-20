@@ -229,6 +229,16 @@ if (typeof document !== "undefined") {
       onBlunderPressurePulse: triggerBlunderPressurePulse,
       onActionAdvance: handleActionAdvanceAnimation,
       onSetActivated: triggerSetBannerToast,
+      onBgmTempoAccelerate: () => {
+        if (sfx && typeof sfx.setAcceleratedBgmTempo === "function") {
+          sfx.setAcceleratedBgmTempo();
+        }
+      },
+      onBgmTempoReset: () => {
+        if (sfx && typeof sfx.resetBgmTempo === "function") {
+          sfx.resetBgmTempo();
+        }
+      },
     });
 
     combatEngine.onBlunderPressurePulse = triggerBlunderPressurePulse;
@@ -4838,6 +4848,9 @@ if (typeof document !== "undefined") {
     }
 
     function handleRoundTransition(done) {
+      if (sfx && typeof sfx.resetBgmTempo === "function") {
+        sfx.resetBgmTempo();
+      }
       updateGhostPacingHud();
       if (dom.spellLane) {
         dom.spellLane.replaceChildren();
@@ -5059,6 +5072,9 @@ if (typeof document !== "undefined") {
     let activeGraduateDoneCallback = null;
 
     function handleGraduatePrompt(data, done) {
+      if (sfx && typeof sfx.resetBgmTempo === "function") {
+        sfx.resetBgmTempo();
+      }
       checkAndSavePbSplits();
       updateGhostPacingHud();
       activeGraduateDoneCallback = done;
@@ -5140,6 +5156,9 @@ if (typeof document !== "undefined") {
       quotaOrCallback,
       maybeCallback,
     ) {
+      if (sfx && typeof sfx.resetBgmTempo === "function") {
+        sfx.resetBgmTempo();
+      }
       let quota = 1;
       let callback = null;
       if (typeof quotaOrCallback === "function") {
@@ -5805,6 +5824,9 @@ if (typeof document !== "undefined") {
     }
 
     function showRunEndSummary(stats, outcome) {
+      if (sfx && typeof sfx.resetBgmTempo === "function") {
+        sfx.resetBgmTempo();
+      }
       const roundVal =
         stats.round ||
         stats.floor ||
@@ -5971,6 +5993,9 @@ if (typeof document !== "undefined") {
     }
 
     function handleDefeatEvent(stats) {
+      if (sfx && typeof sfx.resetBgmTempo === "function") {
+        sfx.resetBgmTempo();
+      }
       showRunEndSummary(stats, "DEFEAT");
     }
 
@@ -6115,6 +6140,9 @@ if (typeof document !== "undefined") {
         dom.btnPauseForfeit.addEventListener("click", (e) => {
           e.preventDefault();
           sfx.playKeyClick();
+          if (sfx && typeof sfx.teardownAudioContext === "function") {
+            sfx.teardownAudioContext();
+          }
           const isEndlessRetire =
             combatEngine &&
             (combatEngine.isEndlessMode ||
@@ -6402,6 +6430,9 @@ if (typeof document !== "undefined") {
       });
 
       dom.btnRestartRun.addEventListener("click", () => {
+        if (sfx && typeof sfx.teardownAudioContext === "function") {
+          sfx.teardownAudioContext();
+        }
         window.location.reload();
       });
 
@@ -6540,6 +6571,9 @@ if (typeof document !== "undefined") {
       if (dom.btnTranscriptRestart) {
         dom.btnTranscriptRestart.addEventListener("click", () => {
           sfx.playKeyClick();
+          if (sfx && typeof sfx.teardownAudioContext === "function") {
+            sfx.teardownAudioContext();
+          }
           window.location.reload();
         });
       }
@@ -6725,6 +6759,18 @@ if (typeof document !== "undefined") {
           !dom.answerInput.disabled
         ) {
           dom.answerInput.focus();
+        }
+      });
+
+      window.addEventListener("beforeunload", () => {
+        if (sfx && typeof sfx.teardownAudioContext === "function") {
+          sfx.teardownAudioContext();
+        }
+      });
+
+      window.addEventListener("pagehide", () => {
+        if (sfx && typeof sfx.teardownAudioContext === "function") {
+          sfx.teardownAudioContext();
         }
       });
 

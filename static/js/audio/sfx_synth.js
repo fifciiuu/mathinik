@@ -24,6 +24,11 @@ class SfxSynth {
     this.bgmFilter = null;
     this.isMuffled = false;
     this.bgmMode = "battle";
+
+    this.baseStepDuration = 0.125;
+    this.acceleratedStepDuration = 0.10417;
+    this.targetStepDuration = 0.125;
+    this.activeStepDuration = 0.125;
   }
 
   init() {
@@ -33,7 +38,12 @@ class SfxSynth {
       }
       return;
     }
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    const AudioContextClass =
+      typeof window !== "undefined"
+        ? window.AudioContext || window.webkitAudioContext
+        : typeof AudioContext !== "undefined"
+          ? AudioContext
+          : null;
     if (!AudioContextClass) {
       return;
     }
@@ -1476,19 +1486,32 @@ class SfxSynth {
     }
   }
 
+  setAcceleratedBgmTempo() {
+    this.targetStepDuration = this.acceleratedStepDuration;
+  }
+
+  resetBgmTempo() {
+    this.targetStepDuration = this.baseStepDuration;
+    this.activeStepDuration = this.baseStepDuration;
+  }
+
   scheduleNextNotes() {
     if (!this.isBgmPlaying || !this.ctx || !this.bgmGain) return;
     const horizon = this.ctx.currentTime + 0.15;
-    let stepDuration = 0.125;
-    if (this.bgmMode === "calm") {
-      stepDuration = 0.185;
-    } else if (this.bgmMode === "defeat") {
-      stepDuration = 0.22;
-    } else if (this.bgmMode === "victory") {
-      stepDuration = 0.115;
-    }
 
     while (this.nextNoteTime < horizon) {
+      if (this.bgmStep % 16 === 0) {
+        this.activeStepDuration = this.targetStepDuration;
+      }
+      let stepDuration = this.activeStepDuration;
+      if (this.bgmMode === "calm") {
+        stepDuration = 0.185;
+      } else if (this.bgmMode === "defeat") {
+        stepDuration = 0.22;
+      } else if (this.bgmMode === "victory") {
+        stepDuration = 0.115;
+      }
+
       this.scheduleBgmStep(this.bgmStep, this.nextNoteTime);
       this.nextNoteTime += stepDuration;
       this.bgmStep++;
@@ -1530,6 +1553,45 @@ class SfxSynth {
       clearInterval(this.bgmInterval);
       this.bgmInterval = null;
     }
+  }
+
+  teardownAudioContext() {
+    this.stopBgm();
+    this.resetBgmTempo();
+    const nodes = [
+      this.bgmGain,
+      this.bgmFilter,
+      this.sfxGain,
+      this.masterGain,
+      this.compressor,
+    ];
+    for (let i = 0; i < nodes.length; i++) {
+      const node = nodes[i];
+      if (node && typeof node.disconnect === "function") {
+        try {
+          node.disconnect();
+        } catch (_) {}
+      }
+    }
+    this.masterGain = null;
+    this.bgmGain = null;
+    this.sfxGain = null;
+    this.bgmFilter = null;
+    this.compressor = null;
+    if (
+      this.ctx &&
+      typeof this.ctx.close === "function" &&
+      this.ctx.state !== "closed"
+    ) {
+      try {
+        const closePromise = this.ctx.close();
+        if (closePromise && typeof closePromise.catch === "function") {
+          closePromise.catch(() => {});
+        }
+      } catch (_) {}
+    }
+    this.ctx = null;
+    this.isBgmPlaying = false;
   }
 }
 

@@ -37,6 +37,7 @@ files = [
     "static/css/codex.css",
     "scratch/test_p25_6_polish.py",
     "scratch/test_p26_hotkeys.js",
+    "scratch/test_p27_audio_lifecycle.js",
 ]
 
 total_comments = 0

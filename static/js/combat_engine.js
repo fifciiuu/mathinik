@@ -641,6 +641,10 @@ class CombatEngine {
     this.onBlunderPressurePulse = options.onBlunderPressurePulse || (() => {});
     this.onActionAdvance = options.onActionAdvance || (() => {});
     this.onSetActivated = options.onSetActivated || (() => {});
+    this.onBgmTempoAccelerate = options.onBgmTempoAccelerate || (() => {});
+    this.onBgmTempoReset = options.onBgmTempoReset || (() => {});
+    this.isBgmAccelerated = false;
+    this.isPlayerCriticalAccelerated = false;
     this.isTurnResolving = false;
     this.isEndlessMode = false;
     this.animationPacing = options.animationPacing || "normal";
@@ -1065,6 +1069,48 @@ class CombatEngine {
     return nextStyle;
   }
 
+  checkAdaptiveBgmTempo() {
+    const bossDesperate = Boolean(
+      this.enemy &&
+      (this.enemy.isBoss || this.enemy.isMiniBoss) &&
+      this.enemy.isDesperate,
+    );
+    const playerCritical = Boolean(
+      this.player &&
+      this.player.maxHp > 0 &&
+      this.player.hp / this.player.maxHp <= 0.25,
+    );
+    const playerRecovered = Boolean(
+      this.player &&
+      this.player.maxHp > 0 &&
+      this.player.hp / this.player.maxHp >= 0.35,
+    );
+
+    if (playerCritical) {
+      this.isPlayerCriticalAccelerated = true;
+    } else if (playerRecovered) {
+      this.isPlayerCriticalAccelerated = false;
+    }
+
+    if ((bossDesperate || playerCritical) && !this.isBgmAccelerated) {
+      this.isBgmAccelerated = true;
+      this.onBgmTempoAccelerate();
+    } else if (
+      !bossDesperate &&
+      (this.isPlayerCriticalAccelerated
+        ? playerRecovered
+        : playerRecovered ||
+          (this.player &&
+            this.player.hp / this.player.maxHp > 0.25 &&
+            !playerCritical)) &&
+      this.isBgmAccelerated
+    ) {
+      this.isBgmAccelerated = false;
+      this.isPlayerCriticalAccelerated = false;
+      this.onBgmTempoReset();
+    }
+  }
+
   startBattle(enemyTemplateKey) {
     const catalog =
       typeof ENEMIES_CATALOG !== "undefined"
@@ -1241,6 +1287,7 @@ class CombatEngine {
       });
     }
 
+    this.checkAdaptiveBgmTempo();
     this.notifyState();
     this.stepTimeline();
   }
@@ -4494,6 +4541,7 @@ class CombatEngine {
         unblockedHpDamage,
       });
     }
+    this.checkAdaptiveBgmTempo();
     return mitigatedDamage;
   }
 
@@ -4505,6 +4553,7 @@ class CombatEngine {
     if (diff > 0) {
       this.onDamageText(`+${diff}`, false, "player", "HEAL");
     }
+    this.checkAdaptiveBgmTempo();
   }
 
   calculateRoundClearHeal() {
@@ -5205,6 +5254,9 @@ class CombatEngine {
   }
 
   handleVictory() {
+    this.isBgmAccelerated = false;
+    this.isPlayerCriticalAccelerated = false;
+    this.onBgmTempoReset();
     this.state = "VICTORY";
     this.clearTurnCountdown();
     if (
@@ -5370,8 +5422,7 @@ class CombatEngine {
                   !Array.isArray(parsedPrior) ||
                   parsedPrior.length < STANDARD_RUN_LENGTH ||
                   typeof parsedPrior[STANDARD_RUN_LENGTH - 1] !== "number" ||
-                  (this.runThinkMs || 0) <
-                    parsedPrior[STANDARD_RUN_LENGTH - 1]
+                  (this.runThinkMs || 0) < parsedPrior[STANDARD_RUN_LENGTH - 1]
                 ) {
                   shouldPersist = true;
                 }
@@ -5451,6 +5502,9 @@ class CombatEngine {
   }
 
   advanceRound() {
+    this.isBgmAccelerated = false;
+    this.isPlayerCriticalAccelerated = false;
+    this.onBgmTempoReset();
     if (
       this.roundSplitCumulativeThinkMs.length < this.round &&
       this.roundSplitCumulativeThinkMs.length < STANDARD_RUN_LENGTH
@@ -5649,6 +5703,9 @@ class CombatEngine {
   }
 
   handleDefeat() {
+    this.isBgmAccelerated = false;
+    this.isPlayerCriticalAccelerated = false;
+    this.onBgmTempoReset();
     this.state = "DEFEAT";
     this.clearTurnCountdown();
     if (this.sfx) this.sfx.playDefeat();
