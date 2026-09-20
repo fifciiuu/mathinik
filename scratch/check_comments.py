@@ -41,6 +41,7 @@ files = [
     "scratch/test_p28_mobile_layout.js",
     "scratch/test_p29_pfp_backend.py",
     "scratch/test_p29_5_profile_polish.py",
+    "scratch/test_p30_codex_triad.py",
 ]
 
 total_comments = 0

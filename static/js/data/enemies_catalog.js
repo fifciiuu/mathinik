@@ -164,40 +164,6 @@ const ENEMIES_CATALOG = {
     "academicMoniker": "",
     "moniker": ""
   },
-  "robot_ta": {
-    "id": "robot_ta",
-    "name": "Automated TA",
-    "realm": "NETHERCORE",
-    "tier": "MEDIUM",
-    "hp": 135,
-    "atk": 20,
-    "spd": 105,
-    "assetKey": "robot_ta",
-    "intents": [
-      {
-        "type": "ATTACK",
-        "damageType": "PHYSICAL",
-        "value": 20,
-        "label": "Syntax Checker",
-        "desc": "Deals 20 damage",
-        "attackStyle": "RANGED"
-      },
-      {
-        "type": "DEBUFF_POISON",
-        "damageType": "PHYSICAL",
-        "value": 8,
-        "duration": 3,
-        "label": "Memory Leak",
-        "desc": "Inflicts 8 Poison per turn for 3 turns",
-        "attackStyle": "RANGED"
-      }
-    ],
-    "combatClass": "RANGED",
-    "attackStyle": "RANGED",
-    "composureStacks": 1,
-    "academicMoniker": "",
-    "moniker": ""
-  },
   "boss_pythagoras": {
     "id": "boss_pythagoras",
     "name": "Pythagoras of Samos",
@@ -243,41 +209,6 @@ const ENEMIES_CATALOG = {
     "moniker": "The Patriarch of Harmonic Ratio",
     "def": 5,
     "res": 5
-  },
-  "pop_quiz_terror": {
-    "id": "pop_quiz_terror",
-    "name": "Pop-Quiz Terror",
-    "realm": "OVERWORLD",
-    "tier": "MEDIUM",
-    "hp": 170,
-    "atk": 22,
-    "spd": 130,
-    "assetKey": "pop_quiz_terror",
-    "intents": [
-      {
-        "type": "ATTACK_DEBUFF",
-        "damageType": "PHYSICAL",
-        "value": 20,
-        "debuff": "SLOW",
-        "debuffVal": 35,
-        "label": "Unannounced Exam",
-        "desc": "Deals 20 damage and delays player by 35 AV",
-        "attackStyle": "RANGED"
-      },
-      {
-        "type": "SHIELD",
-        "damageType": "PHYSICAL",
-        "value": 30,
-        "label": "Time Pressure",
-        "desc": "Grants 30 shield",
-        "attackStyle": "RANGED"
-      }
-    ],
-    "combatClass": "RANGED",
-    "attackStyle": "RANGED",
-    "composureStacks": 1,
-    "academicMoniker": "",
-    "moniker": ""
   },
   "red_pen_perfectionist": {
     "id": "red_pen_perfectionist",
@@ -370,72 +301,6 @@ const ENEMIES_CATALOG = {
         "value": 26,
         "label": "Peer Review Fortress",
         "desc": "Grants 26 rigorous shield",
-        "attackStyle": "RANGED"
-      }
-    ],
-    "combatClass": "RANGED",
-    "attackStyle": "RANGED",
-    "composureStacks": 1,
-    "academicMoniker": "",
-    "moniker": ""
-  },
-  "department_chair": {
-    "id": "department_chair",
-    "name": "Department Chair",
-    "realm": "NETHERCORE",
-    "tier": "HARD",
-    "hp": 240,
-    "atk": 26,
-    "spd": 95,
-    "assetKey": "department_chair",
-    "intents": [
-      {
-        "type": "ATTACK",
-        "damageType": "PHYSICAL",
-        "value": 28,
-        "label": "Curriculum Revocation",
-        "desc": "Deals 28 damage",
-        "attackStyle": "RANGED"
-      },
-      {
-        "type": "DEBUFF_SLOW",
-        "damageType": "PHYSICAL",
-        "value": 40,
-        "label": "Bureaucratic Hold",
-        "desc": "Delays player by 40 AV",
-        "attackStyle": "RANGED"
-      }
-    ],
-    "combatClass": "RANGED",
-    "attackStyle": "RANGED",
-    "composureStacks": 1,
-    "academicMoniker": "",
-    "moniker": ""
-  },
-  "thesis_panelist": {
-    "id": "thesis_panelist",
-    "name": "Thesis Defense Panelist",
-    "realm": "NETHERCORE",
-    "tier": "HARD",
-    "hp": 280,
-    "atk": 30,
-    "spd": 110,
-    "assetKey": "thesis_panelist",
-    "intents": [
-      {
-        "type": "ATTACK",
-        "damageType": "PHYSICAL",
-        "value": 32,
-        "label": "Rebuttal Interrogation",
-        "desc": "Deals 32 heavy damage",
-        "attackStyle": "RANGED"
-      },
-      {
-        "type": "SHIELD",
-        "damageType": "PHYSICAL",
-        "value": 50,
-        "label": "Statistical Defense",
-        "desc": "Grants 50 shield",
         "attackStyle": "RANGED"
       }
     ],
