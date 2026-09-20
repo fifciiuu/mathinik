@@ -297,6 +297,188 @@ endblock %} {% block extra_css %}
     color: #34d399;
     border: 1px solid rgba(16, 185, 129, 0.35);
   }
+
+  .transcript-card {
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.95) 0%, rgba(30, 41, 59, 0.85) 100%);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  }
+
+  .transcript-body {
+    position: relative;
+    width: 100%;
+    min-height: 320px;
+  }
+
+  .transcript-radar-view {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+  }
+
+  .transcript-details-view {
+    width: 100%;
+  }
+
+  .radar-svg {
+    max-width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .radar-ring-marker {
+    font-family: var(--font-mono, monospace);
+    font-size: 9px;
+    fill: var(--text-muted, #94a3b8);
+    opacity: 0.6;
+  }
+
+  .radar-axis-label {
+    font-family: var(--font-mono, monospace);
+    font-size: 11px;
+    font-weight: 700;
+    fill: var(--text-muted, #94a3b8);
+    letter-spacing: 0.5px;
+  }
+
+  .radar-axis-label.evaluated {
+    fill: var(--accent-cyan, #38bdf8);
+  }
+
+  .radar-vertex-node {
+    cursor: pointer;
+    transition: r 0.2s ease, fill 0.2s ease;
+  }
+
+  .radar-vertex-node:hover {
+    r: 6px;
+    fill: #ffffff;
+    stroke: var(--accent-cyan, #38bdf8);
+  }
+
+  .radar-vertex-node-muted {
+    pointer-events: none;
+  }
+
+  .radar-legend-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 8px;
+    font-size: 11px;
+    font-family: var(--font-mono, monospace);
+    color: var(--text-muted, #94a3b8);
+  }
+
+  .transcript-metrics-banner {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+    background: rgba(11, 18, 32, 0.7);
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    padding: 12px 16px;
+  }
+
+  .transcript-metric-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 4px;
+  }
+
+  .transcript-metric-item .metric-lbl {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: var(--text-muted, #94a3b8);
+    text-transform: uppercase;
+  }
+
+  .transcript-metric-item .metric-val {
+    font-family: var(--font-mono, monospace);
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--accent-cyan, #38bdf8);
+  }
+
+  .transcript-operations-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  @media (max-width: 650px) {
+    .transcript-operations-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .transcript-op-card {
+    background: rgba(15, 23, 42, 0.7);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    border-radius: 8px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 6px;
+    position: relative;
+  }
+
+  .transcript-op-title {
+    font-family: var(--font-mono, monospace);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent-cyan, #38bdf8);
+    letter-spacing: 0.8px;
+  }
+
+  .transcript-op-time {
+    font-family: var(--font-mono, monospace);
+    font-size: 18px;
+    font-weight: 800;
+    color: #f8fafc;
+  }
+
+  .transcript-op-count {
+    font-size: 11px;
+    color: var(--text-muted, #94a3b8);
+    font-family: var(--font-mono, monospace);
+  }
+
+  .badge-honor-roll {
+    color: #10b981;
+    border: 1px solid rgba(16, 185, 129, 0.5);
+    box-shadow: 0 0 8px rgba(16, 185, 129, 0.3);
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 700;
+    font-family: var(--font-mono, monospace);
+  }
+
+  .badge-remediation {
+    color: #f59e0b;
+    border: 1px solid rgba(245, 158, 11, 0.5);
+    box-shadow: 0 0 8px rgba(245, 158, 11, 0.3);
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 700;
+    font-family: var(--font-mono, monospace);
+  }
 </style>
 {% endblock %} {% block content %}
 <div class="profile-container">
@@ -609,6 +791,17 @@ endblock %} {% block extra_css %}
   </div>
   {% endif %}
 
+  <div class="transcript-card" id="transcriptCard">
+    <div class="profile-section-header">
+      <div class="profile-section-title">ACADEMIC CAPABILITY TRANSCRIPT</div>
+      <button type="button" class="history-tab-btn" id="btnToggleTranscriptView">NUMERICAL DETAILS</button>
+    </div>
+    <div class="transcript-body" id="transcriptBody">
+      <div class="transcript-radar-view" id="transcriptRadarView"></div>
+      <div class="transcript-details-view hidden" id="transcriptDetailsView"></div>
+    </div>
+  </div>
+
   <div>
     <div class="profile-section-header">
       <div class="profile-section-title" style="margin-bottom: 0">
@@ -759,7 +952,13 @@ endblock %} {% block extra_css %}
   </div>
 </div>
 {% endblock %} {% block scripts %}
+<script src="{{ url_for('static', filename='js/render/geometry_factory.js') }}"></script>
+<script src="{{ url_for('static', filename='js/global.js') }}"></script>
 <script>
+  if (typeof initProfileTranscript === "function") {
+    initProfileTranscript();
+  }
+
   const btnEditName = document.getElementById("btnEditName");
   const nameEditForm = document.getElementById("nameEditForm");
   const profileNameDisplay = document.getElementById("profileNameDisplay");

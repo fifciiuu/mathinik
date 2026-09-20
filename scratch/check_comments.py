@@ -52,6 +52,8 @@ files = [
     "scratch/test_p31_5_briefing_flow.py",
     "scratch/test_p32_boss_vfx.py",
     "scratch/test_p32_5_cohesion.py",
+    "scratch/test_p33_radar_math.js",
+    "scratch/test_p33_transcript_radar.py",
 ]
 
 total_comments = 0

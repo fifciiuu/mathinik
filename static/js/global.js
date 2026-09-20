@@ -124,13 +124,321 @@ function formatSplitDelta(deltaMs) {
   }
 }
 
+function computeRadarRadius(t) {
+  if (typeof t !== "number" || isNaN(t)) return 0.15;
+  const clamped = Math.min(9000, Math.max(0, t - 1000));
+  const r = 0.15 + 0.85 * (1 - clamped / 9000);
+  return Number(r.toFixed(4));
+}
+
+function renderAcademicRadarSvg(operationStats, options = {}) {
+  const ops = ["ADD", "SUB", "MUL", "DIV", "FRAC", "MOD"];
+  const safeStats = operationStats || {};
+  const cx = options.cx || 230;
+  const cy = options.cy || 155;
+  const R_max = options.radius || 105;
+  const R_label = R_max + 18;
+
+  const rings = [0.25, 0.50, 0.75, 1.00];
+  let ringsHtml = "";
+  rings.forEach((k) => {
+    const pts = [];
+    for (let j = 0; j < 6; j++) {
+      const a = -Math.PI / 2 + j * (Math.PI / 3);
+      pts.push(`${(cx + k * R_max * Math.cos(a)).toFixed(1)},${(cy + k * R_max * Math.sin(a)).toFixed(1)}`);
+    }
+    ringsHtml += `<polygon points="${pts.join(' ')}" fill="none" stroke="rgba(148, 163, 184, 0.15)" stroke-width="1" />`;
+  });
+
+  let spokesHtml = "";
+  for (let j = 0; j < 6; j++) {
+    const a = -Math.PI / 2 + j * (Math.PI / 3);
+    const sx = (cx + R_max * Math.cos(a)).toFixed(1);
+    const sy = (cy + R_max * Math.sin(a)).toFixed(1);
+    spokesHtml += `<line x1="${cx}" y1="${cy}" x2="${sx}" y2="${sy}" stroke="rgba(148, 163, 184, 0.18)" stroke-width="1" stroke-dasharray="3,3" />`;
+  }
+
+  const polyPoints = [];
+  let nodesHtml = "";
+  let labelsHtml = "";
+
+  ops.forEach((op, i) => {
+    const a = -Math.PI / 2 + i * (Math.PI / 3);
+    let stat = safeStats[op];
+    let count = (stat && stat.count) || 0;
+    let avgMs = (stat && typeof stat.avgMs === "number") ? stat.avgMs : ((stat && typeof stat.medianMs === "number") ? stat.medianMs : null);
+    const isEval = count > 0 && avgMs !== null && avgMs > 0;
+    const rNorm = isEval ? computeRadarRadius(avgMs) : 0.15;
+    const px = (cx + rNorm * R_max * Math.cos(a)).toFixed(1);
+    const py = (cy + rNorm * R_max * Math.sin(a)).toFixed(1);
+
+    polyPoints.push(`${px},${py}`);
+
+    if (isEval) {
+      nodesHtml += `<circle cx="${px}" cy="${py}" r="4.5" fill="#38bdf8" stroke="#0f172a" stroke-width="2" class="radar-vertex-node" data-op="${op}" data-count="${count}" data-avg="${avgMs}"><title>${op}: ${avgMs.toLocaleString()}ms (${count} solves)</title></circle>`;
+    } else {
+      nodesHtml += `<circle cx="${px}" cy="${py}" r="3.5" fill="none" stroke="rgba(148, 163, 184, 0.4)" stroke-width="1.5" stroke-dasharray="2,2" class="radar-vertex-node-muted" data-op="${op}"><title>${op}: UNEVALUATED</title></circle>`;
+    }
+
+    const lx = (cx + R_label * Math.cos(a)).toFixed(1);
+    const ly = (cy + R_label * Math.sin(a)).toFixed(1);
+    let anchor = "middle";
+    let yAdj = 0;
+
+    if (i === 0) {
+      anchor = "middle";
+      yAdj = -6;
+    } else if (i === 3) {
+      anchor = "middle";
+      yAdj = 14;
+    } else if (i === 1 || i === 2) {
+      anchor = "start";
+      yAdj = 4;
+    } else {
+      anchor = "end";
+      yAdj = 4;
+    }
+
+    labelsHtml += `<text x="${lx}" y="${Number(ly) + yAdj}" text-anchor="${anchor}" class="radar-axis-label ${isEval ? 'evaluated' : 'muted'}">${op}</text>`;
+  });
+
+  const polyHtml = `<polygon points="${polyPoints.join(' ')}" fill="rgba(56, 189, 248, 0.22)" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round" />`;
+
+  return `
+    <svg viewBox="0 0 460 320" class="radar-svg" width="100%" height="100%">
+      <g class="radar-rings">${ringsHtml}</g>
+      <g class="radar-spokes">${spokesHtml}</g>
+      <g class="radar-poly">${polyHtml}</g>
+      <g class="radar-nodes">${nodesHtml}</g>
+      <g class="radar-labels">${labelsHtml}</g>
+    </svg>
+    <div class="radar-legend-bar">
+      <span>Perimeter: 100% (≤1.0s)</span>
+      <span>•</span>
+      <span>Floor: 15% (≥10.0s / Unevaluated)</span>
+    </div>
+  `;
+}
+
+function renderOperationStatsGrid(data, container, options = {}) {
+  if (!container) return "";
+  const ops = ["ADD", "SUB", "MUL", "DIV", "FRAC", "MOD"];
+  const opLabels = {
+    ADD: "ADDITION",
+    SUB: "SUBTRACTION",
+    MUL: "MULTIPLICATION",
+    DIV: "DIVISION",
+    FRAC: "FRACTIONS",
+    MOD: "MODULO",
+  };
+
+  const safeData = data || {};
+  let fastestOp = safeData.honorRoll || (options.summary && options.summary.honorRoll) || null;
+  let slowestOp = safeData.remediation || (options.summary && options.summary.remediation) || null;
+
+  const normalized = ops.map((op) => {
+    let count = 0;
+    let latencyMs = 0;
+
+    if (safeData.operationStats && safeData.operationStats[op]) {
+      count = safeData.operationStats[op].count || 0;
+      latencyMs = safeData.operationStats[op].avgMs || 0;
+      if (!latencyMs && safeData.operationStats[op].totalMs && count > 0) {
+        latencyMs = Math.round(safeData.operationStats[op].totalMs / count);
+      }
+    } else if (safeData.medians) {
+      latencyMs = safeData.medians[op] !== null && safeData.medians[op] !== undefined ? safeData.medians[op] : 0;
+      count = (safeData.counts && safeData.counts[op]) || 0;
+    } else if (safeData[op]) {
+      count = safeData[op].count || 0;
+      latencyMs = safeData[op].avgMs || safeData[op].medianMs || 0;
+    }
+
+    return { op, count, latencyMs };
+  });
+
+  if (!fastestOp && !slowestOp) {
+    const evaluated = normalized.filter((item) => item.count > 0 && item.latencyMs > 0);
+    if (evaluated.length >= 2) {
+      evaluated.sort((a, b) => a.latencyMs - b.latencyMs);
+      fastestOp = evaluated[0].op;
+      slowestOp = evaluated[evaluated.length - 1].op;
+    }
+  }
+
+  let bannerHtml = "";
+  if (options.showOverallHeader || options.isCareer) {
+    let accuracyText = "—";
+    let globalAvgText = "—";
+    if (typeof options.overallAccuracy === "number") {
+      accuracyText = options.overallAccuracy.toFixed(1) + "%";
+    } else if (safeData.accuracy !== undefined) {
+      accuracyText = Number(safeData.accuracy).toFixed(1) + "%";
+    } else if (safeData.totalSolves && safeData.totalSolves > 0) {
+      const correct = safeData.totalCorrect || 0;
+      accuracyText = ((correct / safeData.totalSolves) * 100).toFixed(1) + "%";
+    }
+
+    const totalMs = normalized.reduce((sum, item) => sum + item.latencyMs * item.count, 0);
+    const totalCount = normalized.reduce((sum, item) => sum + item.count, 0);
+    if (totalCount > 0 && totalMs > 0) {
+      globalAvgText = (totalMs / totalCount / 1000).toFixed(2) + "s";
+    } else if (typeof options.overallAvgTime === "string") {
+      globalAvgText = options.overallAvgTime;
+    } else if (typeof safeData.overallMedianThinkMs === "number") {
+      globalAvgText = (safeData.overallMedianThinkMs / 1000).toFixed(2) + "s";
+    }
+
+    bannerHtml = `
+      <div class="transcript-metrics-banner">
+        <div class="transcript-metric-item">
+          <span class="metric-lbl">CAREER ACCURACY</span>
+          <span class="metric-val">${accuracyText}</span>
+        </div>
+        <div class="transcript-metric-item">
+          <span class="metric-lbl">GLOBAL AVG THINK-TIME</span>
+          <span class="metric-val">${globalAvgText}</span>
+        </div>
+        <div class="transcript-metric-item">
+          <span class="metric-lbl">TOTAL SOLVES EVALUATED</span>
+          <span class="metric-val">${totalCount}</span>
+        </div>
+      </div>
+    `;
+  }
+
+  let cardsHtml = "";
+  normalized.forEach(({ op, count, latencyMs }) => {
+    const timeDisplay = latencyMs > 0 ? (latencyMs / 1000).toFixed(2) + "s" : "—";
+    const countDisplay = `${count} solves`;
+
+    let badgeHtml = "";
+    if (fastestOp === op) {
+      badgeHtml = '<div class="badge-honor-roll">[ HONOR ROLL • FASTEST ]</div>';
+    } else if (slowestOp === op) {
+      badgeHtml = '<div class="badge-remediation">[ REMEDIATION REQUIRED ]</div>';
+    }
+
+    cardsHtml += `
+      <div class="transcript-op-card">
+        <div class="transcript-op-title">${op} • ${opLabels[op] || op}</div>
+        <div class="transcript-op-time">${timeDisplay}</div>
+        <div class="transcript-op-count">${countDisplay}</div>
+        ${badgeHtml}
+      </div>
+    `;
+  });
+
+  const isAlreadyGrid = container.classList && container.classList.contains("transcript-operations-grid");
+  if (isAlreadyGrid) {
+    container.innerHTML = cardsHtml;
+  } else {
+    container.innerHTML = bannerHtml + `<div class="transcript-operations-grid">${cardsHtml}</div>`;
+  }
+
+  return isAlreadyGrid ? cardsHtml : bannerHtml + `<div class="transcript-operations-grid">${cardsHtml}</div>`;
+}
+
+function initProfileTranscript() {
+  const transcriptCard = document.getElementById("transcriptCard");
+  if (!transcriptCard) return;
+
+  const btnToggle = document.getElementById("btnToggleTranscriptView");
+  const radarView = document.getElementById("transcriptRadarView");
+  const detailsView = document.getElementById("transcriptDetailsView");
+
+  let career = null;
+  try {
+    const raw = localStorage.getItem("mathinik_career_analytics");
+    if (raw) career = JSON.parse(raw);
+  } catch (e) {
+    career = null;
+  }
+  if (!career || typeof career !== "object") {
+    career = {
+      totalExamsCompleted: 0,
+      totalSolves: 0,
+      totalCorrect: 0,
+      operationStats: {},
+    };
+  }
+  if (!career.operationStats || typeof career.operationStats !== "object") {
+    career.operationStats = {};
+  }
+  const ops = ["ADD", "SUB", "MUL", "DIV", "FRAC", "MOD"];
+  ops.forEach((op) => {
+    if (!career.operationStats[op]) {
+      career.operationStats[op] = { count: 0, totalMs: 0, avgMs: null };
+    }
+  });
+
+  if (radarView) {
+    radarView.innerHTML = renderAcademicRadarSvg(career.operationStats);
+  }
+
+  if (detailsView) {
+    renderOperationStatsGrid(career, detailsView, { isCareer: true, showOverallHeader: true });
+  }
+
+  if (btnToggle && radarView && detailsView) {
+    btnToggle.addEventListener("click", () => {
+      const isRadar = !radarView.classList.contains("hidden");
+      if (isRadar) {
+        radarView.classList.add("hidden");
+        detailsView.classList.remove("hidden");
+        btnToggle.textContent = "CAPABILITY GRAPH";
+      } else {
+        detailsView.classList.add("hidden");
+        radarView.classList.remove("hidden");
+        btnToggle.textContent = "NUMERICAL DETAILS";
+      }
+    });
+  }
+
+  const btnTabHonors = document.getElementById("btnTabHonors");
+  const btnTabRecent = document.getElementById("btnTabRecent");
+  const honorsTable = document.getElementById("honorsTable");
+  const recentTable = document.getElementById("recentTable");
+
+  if (btnTabHonors && btnTabRecent && honorsTable && recentTable) {
+    btnTabHonors.addEventListener("click", () => {
+      btnTabHonors.classList.add("active");
+      btnTabRecent.classList.remove("active");
+      honorsTable.classList.remove("hidden");
+      recentTable.classList.add("hidden");
+    });
+    btnTabRecent.addEventListener("click", () => {
+      btnTabRecent.classList.add("active");
+      btnTabHonors.classList.remove("active");
+      recentTable.classList.remove("hidden");
+      honorsTable.classList.add("hidden");
+    });
+  }
+}
+
 if (typeof window !== "undefined") {
   window.updateCareerAnalytics = updateCareerAnalytics;
   window.formatSplitDelta = formatSplitDelta;
+  window.computeRadarRadius = computeRadarRadius;
+  window.renderAcademicRadarSvg = renderAcademicRadarSvg;
+  window.renderOperationStatsGrid = renderOperationStatsGrid;
+  window.initProfileTranscript = initProfileTranscript;
 }
 if (typeof module !== "undefined" && module.exports) {
   module.exports.updateCareerAnalytics = updateCareerAnalytics;
   module.exports.formatSplitDelta = formatSplitDelta;
+  module.exports.computeRadarRadius = computeRadarRadius;
+  module.exports.renderAcademicRadarSvg = renderAcademicRadarSvg;
+  module.exports.renderOperationStatsGrid = renderOperationStatsGrid;
+  module.exports.initProfileTranscript = initProfileTranscript;
+}
+
+if (typeof document !== "undefined") {
+  document.addEventListener("DOMContentLoaded", () => {
+    if (document.querySelector(".profile-container")) {
+      initProfileTranscript();
+    }
+  });
 }
 
 if (typeof document !== "undefined") {
@@ -3951,29 +4259,154 @@ if (typeof document !== "undefined") {
     }
 
     const STATUS_DESCRIPTIONS = {
-      BURN: { name: "Thermal Burn", type: "DEBUFF", stackCap: 3, decay: "1/turn", cleanse: true, desc: "Deals fire damage each turn. Melts shields." },
-      BLEED: { name: "Hemorrhage", type: "DEBUFF", stackCap: 5, decay: "1/turn", cleanse: true, desc: "Deals bleed damage each turn. Ruptures on action." },
-      POISON: { name: "Neurotoxin", type: "DEBUFF", stackCap: 5, decay: "1/turn", cleanse: true, desc: "Deals toxic damage each turn." },
-      SEPSIS: { name: "Chemical Sepsis", type: "DEBUFF", stackCap: 5, decay: "1/turn", cleanse: true, desc: "Inflicts escalating toxic damage per stack skipping mitigation." },
-      DISGRACED: { name: "Academic Probation", type: "DEBUFF", stackCap: 1, decay: "1/turn", cleanse: false, desc: "Candidate academic standing compromised; defense and resistance shredded by 25%." },
-      SLOW: { name: "Temporal Drag", type: "DEBUFF", stackCap: 3, decay: "1/turn", cleanse: true, desc: "Reduces speed by 20%." },
-      WEAK: { name: "Enfeeble", type: "DEBUFF", stackCap: 3, decay: "1/turn", cleanse: true, desc: "Reduces attack damage." },
-      ARMOR_BREAK: { name: "Armor Fracture", type: "DEBUFF", stackCap: 3, decay: "1/turn", cleanse: true, desc: "Reduces physical defense and magic resistance." },
-      VULNERABLE: { name: "Structural Vulnerability", type: "DEBUFF", stackCap: 3, decay: "1/turn", cleanse: true, desc: "Increases damage taken." },
-      SLEEP: { name: "Comatose", type: "DEBUFF", stackCap: 1, decay: "1/turn", cleanse: true, desc: "Skips action. Breaks on damage." },
-      STUN: { name: "Neural Stun", type: "DEBUFF", stackCap: 1, decay: "1/turn", cleanse: true, desc: "Skips action for 1 turn." },
-      SHIELD: { name: "Energy Barrier", type: "BUFF", stackCap: 1, decay: "Damage", cleanse: false, desc: "Absorbs incoming damage." },
-      HASTE: { name: "Hypervelocity", type: "BUFF", stackCap: 3, decay: "1/turn", cleanse: false, desc: "Increases speed." },
-      EMPOWER: { name: "Cognitive Surge", type: "BUFF", stackCap: 3, decay: "1/turn", cleanse: false, desc: "Increases attack damage potency." },
-      FORTIFY: { name: "Aegis Matrix", type: "BUFF", stackCap: 3, decay: "1/turn", cleanse: false, desc: "Increases physical defense (DEF)." },
-      WARD: { name: "Prismatic Ward", type: "BUFF", stackCap: 3, decay: "1/turn", cleanse: false, desc: "Increases magic resistance (RES)." },
-      PIERCE: { name: "Asymptotic Focus", type: "BUFF", stackCap: 3, decay: "1/turn", cleanse: false, desc: "Increases penetration (PEN), ignoring target DEF and RES." },
+      BURN: {
+        name: "Thermal Burn",
+        type: "DEBUFF",
+        stackCap: 3,
+        decay: "1/turn",
+        cleanse: true,
+        desc: "Deals fire damage each turn. Melts shields.",
+      },
+      BLEED: {
+        name: "Hemorrhage",
+        type: "DEBUFF",
+        stackCap: 5,
+        decay: "1/turn",
+        cleanse: true,
+        desc: "Deals bleed damage each turn. Ruptures on action.",
+      },
+      POISON: {
+        name: "Neurotoxin",
+        type: "DEBUFF",
+        stackCap: 5,
+        decay: "1/turn",
+        cleanse: true,
+        desc: "Deals toxic damage each turn.",
+      },
+      SEPSIS: {
+        name: "Chemical Sepsis",
+        type: "DEBUFF",
+        stackCap: 5,
+        decay: "1/turn",
+        cleanse: true,
+        desc: "Inflicts escalating toxic damage per stack skipping mitigation.",
+      },
+      DISGRACED: {
+        name: "Academic Probation",
+        type: "DEBUFF",
+        stackCap: 1,
+        decay: "1/turn",
+        cleanse: false,
+        desc: "Candidate academic standing compromised; defense and resistance shredded by 25%.",
+      },
+      SLOW: {
+        name: "Temporal Drag",
+        type: "DEBUFF",
+        stackCap: 3,
+        decay: "1/turn",
+        cleanse: true,
+        desc: "Reduces speed by 20%.",
+      },
+      WEAK: {
+        name: "Enfeeble",
+        type: "DEBUFF",
+        stackCap: 3,
+        decay: "1/turn",
+        cleanse: true,
+        desc: "Reduces attack damage.",
+      },
+      ARMOR_BREAK: {
+        name: "Armor Fracture",
+        type: "DEBUFF",
+        stackCap: 3,
+        decay: "1/turn",
+        cleanse: true,
+        desc: "Reduces physical defense and magic resistance.",
+      },
+      VULNERABLE: {
+        name: "Structural Vulnerability",
+        type: "DEBUFF",
+        stackCap: 3,
+        decay: "1/turn",
+        cleanse: true,
+        desc: "Increases damage taken.",
+      },
+      SLEEP: {
+        name: "Comatose",
+        type: "DEBUFF",
+        stackCap: 1,
+        decay: "1/turn",
+        cleanse: true,
+        desc: "Skips action. Breaks on damage.",
+      },
+      STUN: {
+        name: "Neural Stun",
+        type: "DEBUFF",
+        stackCap: 1,
+        decay: "1/turn",
+        cleanse: true,
+        desc: "Skips action for 1 turn.",
+      },
+      SHIELD: {
+        name: "Energy Barrier",
+        type: "BUFF",
+        stackCap: 1,
+        decay: "Damage",
+        cleanse: false,
+        desc: "Absorbs incoming damage.",
+      },
+      HASTE: {
+        name: "Hypervelocity",
+        type: "BUFF",
+        stackCap: 3,
+        decay: "1/turn",
+        cleanse: false,
+        desc: "Increases speed.",
+      },
+      EMPOWER: {
+        name: "Cognitive Surge",
+        type: "BUFF",
+        stackCap: 3,
+        decay: "1/turn",
+        cleanse: false,
+        desc: "Increases attack damage potency.",
+      },
+      FORTIFY: {
+        name: "Aegis Matrix",
+        type: "BUFF",
+        stackCap: 3,
+        decay: "1/turn",
+        cleanse: false,
+        desc: "Increases physical defense (DEF).",
+      },
+      WARD: {
+        name: "Prismatic Ward",
+        type: "BUFF",
+        stackCap: 3,
+        decay: "1/turn",
+        cleanse: false,
+        desc: "Increases magic resistance (RES).",
+      },
+      PIERCE: {
+        name: "Asymptotic Focus",
+        type: "BUFF",
+        stackCap: 3,
+        decay: "1/turn",
+        cleanse: false,
+        desc: "Increases penetration (PEN), ignoring target DEF and RES.",
+      },
     };
 
     function getStatusDescription(type) {
-      if (typeof STATUS_DESCRIPTIONS === "undefined" || !STATUS_DESCRIPTIONS[type]) return "Active status effect.";
+      if (
+        typeof STATUS_DESCRIPTIONS === "undefined" ||
+        !STATUS_DESCRIPTIONS[type]
+      )
+        return "Active status effect.";
       const entry = STATUS_DESCRIPTIONS[type];
-      return typeof entry === "object" ? (entry.desc || entry.description || "") : entry;
+      return typeof entry === "object"
+        ? entry.desc || entry.description || ""
+        : entry;
     }
 
     const STAT_ROW_DEFINITIONS = [
@@ -6188,10 +6621,13 @@ if (typeof document !== "undefined") {
           fastSolves: fastSolves,
           totalSolves: totalSolves,
           accuracy: fastRate,
-          major: combatEngine && combatEngine.player ? combatEngine.player.major : (localStorage.getItem("mathinik_selected_major") || "CRAM"),
+          major:
+            combatEngine && combatEngine.player
+              ? combatEngine.player.major
+              : localStorage.getItem("mathinik_selected_major") || "CRAM",
           realm: combatEngine ? combatEngine.realm : "OVERWORLD",
           difficulty: combatEngine ? combatEngine.difficulty : "STANDARD",
-          timestamp: Date.now()
+          timestamp: Date.now(),
         };
         localStorage.setItem("mathinik_last_run", JSON.stringify(lastRunData));
       } catch (e) {}
@@ -6849,43 +7285,9 @@ if (typeof document !== "undefined") {
         }
 
         if (dom.transcriptOperationsGrid) {
-          dom.transcriptOperationsGrid.innerHTML = "";
-          const ops = ["ADD", "SUB", "MUL", "DIV", "FRAC", "MOD"];
-          const opLabels = {
-            ADD: "ADDITION",
-            SUB: "SUBTRACTION",
-            MUL: "MULTIPLICATION",
-            DIV: "DIVISION",
-            FRAC: "FRACTIONS",
-            MOD: "MODULO",
-          };
-
-          ops.forEach((op) => {
-            const card = document.createElement("div");
-            card.className = "transcript-op-card";
-            const medianVal =
-              summary && summary.medians && summary.medians[op] !== null
-                ? (summary.medians[op] / 1000).toFixed(2) + "s"
-                : "—";
-            const countVal =
-              summary && summary.counts ? summary.counts[op] || 0 : 0;
-
-            let badgeHtml = "";
-            if (summary && summary.honorRoll === op) {
-              badgeHtml =
-                '<div class="badge-honor-roll">[ HONOR ROLL • FASTEST ]</div>';
-            } else if (summary && summary.remediation === op) {
-              badgeHtml =
-                '<div class="badge-remediation">[ REMEDIATION RECOMMENDED ]</div>';
-            }
-
-            card.innerHTML = `
-            <div class="transcript-op-title">${op} • ${opLabels[op] || op}</div>
-            <div class="transcript-op-time">${medianVal}</div>
-            <div class="transcript-op-count">${countVal} solves</div>
-            ${badgeHtml}
-          `;
-            dom.transcriptOperationsGrid.appendChild(card);
+          renderOperationStatsGrid(summary, dom.transcriptOperationsGrid, {
+            isBattleSummary: true,
+            summary,
           });
         }
 
