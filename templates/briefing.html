@@ -431,27 +431,31 @@ endblock %} {% block extra_css %}
           <div class="milestones-track-box">
             <div class="milestones-header">Curriculum Boss Milestones</div>
             <div class="milestones-grid" id="milestonesGrid">
-              <div class="milestone-chip">
+              <div class="milestone-chip selected" data-round="1" aria-selected="true" tabindex="0" role="button">
+                <span class="milestone-round">R01 STARTER</span>
+                <span class="milestone-name" id="msR01">Slacker Jock</span>
+              </div>
+              <div class="milestone-chip" data-round="5" aria-selected="false" tabindex="0" role="button">
                 <span class="milestone-round">R05 MINIBOSS</span>
                 <span class="milestone-name" id="msR05">Pythagoras</span>
               </div>
-              <div class="milestone-chip">
+              <div class="milestone-chip" data-round="10" aria-selected="false" tabindex="0" role="button">
                 <span class="milestone-round">R10 BOSS</span>
                 <span class="milestone-name" id="msR10">Newton</span>
               </div>
-              <div class="milestone-chip">
+              <div class="milestone-chip" data-round="15" aria-selected="false" tabindex="0" role="button">
                 <span class="milestone-round">R15 MINIBOSS</span>
                 <span class="milestone-name" id="msR15">Gauss</span>
               </div>
-              <div class="milestone-chip">
+              <div class="milestone-chip" data-round="20" aria-selected="false" tabindex="0" role="button">
                 <span class="milestone-round">R20 BOSS</span>
                 <span class="milestone-name" id="msR20">Euler</span>
               </div>
-              <div class="milestone-chip">
+              <div class="milestone-chip" data-round="25" aria-selected="false" tabindex="0" role="button">
                 <span class="milestone-round">R25 MINIBOSS</span>
                 <span class="milestone-name" id="msR25">Descartes</span>
               </div>
-              <div class="milestone-chip">
+              <div class="milestone-chip" data-round="30" aria-selected="false" tabindex="0" role="button">
                 <span class="milestone-round">R30 TITAN</span>
                 <span class="milestone-name" id="msR30">Einstein</span>
               </div>
@@ -574,6 +578,7 @@ endblock %} {% block extra_css %}
 </div>
 {% endblock %} {% block scripts %}
 <script src="{{ url_for('static', filename='js/render/geometry_factory.js') }}"></script>
+<script src="{{ url_for('static', filename='js/data/enemies_catalog.js') }}"></script>
 <script src="{{ url_for('static', filename='js/data/majors_catalog.js') }}"></script>
 <script src="{{ url_for('static', filename='js/data/mutators_catalog.js') }}"></script>
 <script>
@@ -612,40 +617,17 @@ endblock %} {% block extra_css %}
   let tab2Unlocked = true;
   let tab3Unlocked = false;
 
-  const BOSS_MILESTONES = {
-    OVERWORLD: {
-      round1: {
-        name: "Slacker Jock",
-        hp: 45,
-        atk: 8,
-        spd: 90,
-        lore: "Campus loiterer relying on basic athletic stamina.",
-        heroKey: "slacker_jock",
-      },
-      r05: "Pythagoras",
-      r10: "Sir Isaac Newton",
-      r15: "Carl Friedrich Gauss",
-      r20: "Leonhard Euler",
-      r25: "René Descartes",
-      r30: "Albert Einstein",
-    },
-    NETHERCORE: {
-      round1: {
-        name: "Freshman Procrastinator",
-        hp: 50,
-        atk: 9,
-        spd: 92,
-        lore: "Subterranean terminal sleeper lost in infinite loops.",
-        heroKey: "freshman_procrastinator",
-      },
-      r05: "Charles Babbage",
-      r10: "Nikola Tesla",
-      r15: "Ada Lovelace",
-      r20: "John von Neumann",
-      r25: "Claude Shannon",
-      r30: "Alan Turing",
-    },
-  };
+  let selectedMilestoneRound = 1;
+
+  const MILESTONE_CONFIG = [
+    { round: 1, label: "R01 STARTER", spanId: "msR01", overworldId: "slacker_jock", nethercoreId: "silicon_freshman", defaultLore: "First-year campus loiterer relying on basic stamina. Fast strikes but zero mathematical composure." },
+    { round: 5, label: "R05 MINIBOSS", spanId: "msR05", overworldId: "boss_pythagoras", nethercoreId: "boss_babbage", defaultLore: "First major milestone testing foundational geometric and mechanical computing theorems." },
+    { round: 10, label: "R10 BOSS", spanId: "msR10", overworldId: "boss_newton", nethercoreId: "boss_tesla", defaultLore: "Academy gatekeeper wielding classical mechanics and electromagnetic field cascades." },
+    { round: 15, label: "R15 MINIBOSS", spanId: "msR15", overworldId: "boss_gauss", nethercoreId: "boss_lovelace", defaultLore: "Intermediate checkpoint demanding rapid modular arithmetic and analytical engine mastery." },
+    { round: 20, label: "R20 BOSS", spanId: "msR20", overworldId: "boss_euler", nethercoreId: "boss_neumann", defaultLore: "High-tier curriculum master executing topological network flow and architecture synthesis." },
+    { round: 25, label: "R25 MINIBOSS", spanId: "msR25", overworldId: "boss_descartes", nethercoreId: "boss_shannon", defaultLore: "Penultimate milestone evaluating Cartesian coordinate systems and information entropy limiters." },
+    { round: 30, label: "R30 TITAN", spanId: "msR30", overworldId: "boss_einstein", nethercoreId: "boss_turing", defaultLore: "Pinnacle curriculum titan demanding comprehensive relativistic metric collapse or halting state resolution." }
+  ];
 
   const MUTATOR_ICONS_SVG = {
     CLOCK:
@@ -678,15 +660,6 @@ endblock %} {% block extra_css %}
       '<polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="16" x2="12.01" y2="16"></line>',
   };
 
-  function getMajorIconSvg(combatType) {
-    if (combatType === "RANGED") {
-      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"></polygon></svg>';
-    } else if (combatType === "MELEE") {
-      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"></path><path d="m13 19 6-6"></path><path d="m16 16 5 5"></path><path d="m19 21 2-2"></path></svg>';
-    }
-    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polygon points="12 6 12 12 16 14"></polygon></svg>';
-  }
-
   function renderMajorsGrid() {
     const container = document.getElementById("majorsGridContainer");
     if (!container || typeof MAJORS_CATALOG === "undefined") return;
@@ -716,10 +689,14 @@ endblock %} {% block extra_css %}
         dmgBadges += `<span class="badge-damage ${cls}">${dt}</span>`;
       });
 
+      const iconSvg = typeof GeometryFactory !== "undefined"
+        ? GeometryFactory.getMajorSvg(key)
+        : "";
+
       card.innerHTML = `
         <div class="major-card-compact-head">
           <div class="major-card-compact-icon">
-            ${getMajorIconSvg(m.combatType)}
+            ${iconSvg}
           </div>
           <span class="major-combat-badge ${combatBadgeCls}">${m.combatType}</span>
         </div>
@@ -804,39 +781,71 @@ endblock %} {% block extra_css %}
   }
 
   function renderReconAndMilestones() {
-    const track = BOSS_MILESTONES[activeRealm] || BOSS_MILESTONES.OVERWORLD;
-    const r1 = track.round1;
-    document.getElementById("reconEnemyName").textContent = r1.name;
-    document.getElementById("reconEnemyStats").innerHTML =
-      `<span>HP <b>${r1.hp}</b></span> <span>ATK <b>${r1.atk}</b></span> <span>SPD <b>${r1.spd}</b></span>`;
-    document.getElementById("reconLoreText").textContent = r1.lore;
+    MILESTONE_CONFIG.forEach((cfg) => {
+      const eid = activeRealm === "OVERWORLD" ? cfg.overworldId : cfg.nethercoreId;
+      const enemy = typeof ENEMIES_CATALOG !== "undefined" ? ENEMIES_CATALOG[eid] : null;
+      const span = document.getElementById(cfg.spanId);
+      if (span) {
+        span.textContent = enemy ? enemy.name : eid;
+      }
+    });
+
+    const activeCfg = MILESTONE_CONFIG.find((c) => c.round === selectedMilestoneRound) || MILESTONE_CONFIG[0];
+    const enemyId = activeRealm === "OVERWORLD" ? activeCfg.overworldId : activeCfg.nethercoreId;
+    const enemy = typeof ENEMIES_CATALOG !== "undefined" ? ENEMIES_CATALOG[enemyId] : null;
+
+    const roundTag = document.getElementById("reconRoundTag");
+    if (roundTag) {
+      roundTag.textContent = `ROUND ${activeCfg.round} ENCOUNTER • ${activeCfg.label.split(" ")[1]}`;
+    }
+
+    const enemyNameEl = document.getElementById("reconEnemyName");
+    if (enemyNameEl) {
+      enemyNameEl.textContent = enemy ? enemy.name : enemyId;
+    }
+
+    const statsEl = document.getElementById("reconEnemyStats");
+    if (statsEl) {
+      const hp = enemy ? enemy.hp : 50;
+      const atk = enemy ? enemy.atk : 10;
+      const spd = enemy ? enemy.spd : 90;
+      statsEl.innerHTML = `<span>HP <b>${hp}</b></span> <span>ATK <b>${atk}</b></span> <span>SPD <b>${spd}</b></span>`;
+    }
+
+    const loreEl = document.getElementById("reconLoreText");
+    if (loreEl) {
+      loreEl.textContent = (enemy && (enemy.lore || enemy.desc)) || activeCfg.defaultLore;
+    }
 
     const reconAvatarBox = document.getElementById("reconAvatarBox");
     if (reconAvatarBox && typeof GeometryFactory !== "undefined") {
+      const assetKey = (enemy && enemy.assetKey) || enemyId;
       reconAvatarBox.innerHTML = GeometryFactory.renderHumanoidCharacter(
-        r1.heroKey,
+        assetKey,
         70,
-        "enemy",
+        "enemy"
       );
     }
 
-    document.getElementById("msR05").textContent = track.r05;
-    document.getElementById("msR10").textContent = track.r10;
-    document.getElementById("msR15").textContent = track.r15;
-    document.getElementById("msR20").textContent = track.r20;
-    document.getElementById("msR25").textContent = track.r25;
-    document.getElementById("msR30").textContent = track.r30;
+    document.querySelectorAll("#milestonesGrid .milestone-chip").forEach((chip) => {
+      const r = parseInt(chip.getAttribute("data-round"), 10);
+      const isSel = r === activeCfg.round;
+      chip.classList.toggle("selected", isSel);
+      chip.setAttribute("aria-selected", isSel ? "true" : "false");
+    });
 
     const intelTitle = document.getElementById("realmIntelTitle");
     const intelBody = document.getElementById("realmIntelBody");
-    if (activeRealm === "OVERWORLD") {
-      intelTitle.textContent = "OVERWORLD CURRICULUM SPECIFICATION";
-      intelBody.textContent =
-        "Standard academic floor featuring rapid-fire mental arithmetic (Addition, Subtraction, Multiplication, Division). Standard critical solve envelope of 20% applies across all rounds. Boss milestone pacing scales every 5 rounds.";
-    } else {
-      intelTitle.textContent = "NETHERCORE TERMINAL SPECIFICATION";
-      intelBody.textContent =
-        "Subterranean systems floor featuring computing logic problems (Binary, Hexadecimal, Bitwise Logic Gates, Two's Complement). Timers are widened to 25s baseline to accommodate radix conversions. Composure bar defenses are heightened.";
+    if (intelTitle && intelBody) {
+      if (activeRealm === "OVERWORLD") {
+        intelTitle.textContent = "OVERWORLD CURRICULUM SPECIFICATION";
+        intelBody.textContent =
+          "Standard academic floor featuring rapid-fire mental arithmetic (Addition, Subtraction, Multiplication, Division). Standard critical solve envelope of 20% applies across all rounds. Boss milestone pacing scales every 5 rounds.";
+      } else {
+        intelTitle.textContent = "NETHERCORE TERMINAL SPECIFICATION";
+        intelBody.textContent =
+          "Subterranean systems floor featuring computing logic problems (Binary, Hexadecimal, Bitwise Logic Gates, Two's Complement). Timers are widened to 25s baseline to accommodate radix conversions. Composure bar defenses are heightened.";
+      }
     }
   }
 
@@ -1196,6 +1205,26 @@ endblock %} {% block extra_css %}
       }
     });
   }
+
+  document.querySelectorAll("#milestonesGrid .milestone-chip").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      const r = parseInt(chip.getAttribute("data-round"), 10);
+      if (r) {
+        selectedMilestoneRound = r;
+        renderReconAndMilestones();
+      }
+    });
+    chip.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        const r = parseInt(chip.getAttribute("data-round"), 10);
+        if (r) {
+          selectedMilestoneRound = r;
+          renderReconAndMilestones();
+        }
+      }
+    });
+  });
 
   renderMajorsGrid();
   renderCandidateDossier();

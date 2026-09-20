@@ -722,6 +722,21 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  user-select: none;
+}
+
+.milestone-chip:hover {
+  border-color: rgba(6, 182, 212, 0.4);
+  background: rgba(6, 182, 212, 0.05);
+  transform: translateY(-1px);
+}
+
+.milestone-chip.selected {
+  border-color: var(--accent-cyan, #06b6d4);
+  background: rgba(6, 182, 212, 0.14);
+  box-shadow: 0 0 10px rgba(6, 182, 212, 0.25);
 }
 
 .milestone-round {

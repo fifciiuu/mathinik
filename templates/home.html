@@ -5,8 +5,8 @@
   href="{{ url_for('static', filename='css/home.css') }}"
 />
 {% endblock %} {% block content %}
-<div class="home-viewport">
-  <div class="home-top-nav">
+<div class="home-viewport shell-container">
+  <header class="home-top-nav">
     <div class="candidate-dossier-pill">
       {% if stats.player and stats.player.pfp_path %}
       <img
@@ -46,11 +46,15 @@
           >{{ stats.rank if stats.rank else 'Freshman Candidate' }}</span
         >
       </div>
+      <div class="candidate-discipline-tag" id="homeCandidateDiscipline">
+        <span class="candidate-discipline-icon" id="homeMajorIconWrap"></span>
+        <span class="candidate-discipline-title" id="homeMajorTitle">CRAMMER</span>
+      </div>
     </div>
     <div class="nav-links-cluster">
       <button
         type="button"
-        class="nav-action-btn"
+        class="nav-btn-icon nav-settings-btn"
         id="btnHomeSettings"
         data-action="open-settings"
         title="Settings"
@@ -70,7 +74,6 @@
             d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"
           ></path>
         </svg>
-        <span>SETTINGS</span>
       </button>
       <a
         href="/leaderboard"
@@ -136,1295 +139,150 @@
         <span>PROFILE</span>
       </a>
     </div>
-  </div>
+  </header>
 
   <div class="home-hero-strip">
-    <h1 class="title-logo-sm">MATHINIK</h1>
-    <div class="hero-subtitle">
-      TACTICAL ACADEMIC ROGUELIKE :: DISCIPLINE SELECTION RIG
+    <div class="hero-brand-col">
+      <h1 class="title-logo-sm">MATHINIK</h1>
+      <div class="hero-subtitle">
+        ACADEMY COMMAND HUB :: CANDIDATE READINESS MATRIX
+      </div>
     </div>
+    <div class="hero-status-tag">ACTIVE TERM 2026</div>
   </div>
 
-  <div class="catalog-control-strip">
-    <div class="major-filter-tabs" id="majorFilterTabs">
-      <button type="button" class="filter-tab active" data-filter="ALL">
-        ALL MAJORS
-      </button>
-      <button type="button" class="filter-tab" data-filter="RANGED">
-        RANGED
-      </button>
-      <button type="button" class="filter-tab" data-filter="MELEE">
-        MELEE
-      </button>
-      <button type="button" class="filter-tab" data-filter="HYBRID">
-        HYBRID
-      </button>
-    </div>
-    <span class="filter-guide-text"
-      >Select discipline to review syllabus loadout and commence briefing</span
-    >
-  </div>
+  <main class="hub-center-grid">
+    <section class="hub-card" id="cardLastRunDebrief">
+      <div class="hub-card-header">
+        <span class="hub-card-tag">EXAMINATION DEBRIEF</span>
+        <h2 class="hub-card-title">PREVIOUS ACADEMIC PERFORMANCE</h2>
+      </div>
+      <div class="hub-card-content" id="lastRunDebriefContent">
+        <div class="hub-empty-state" id="lastRunEmptyState">
+          <div class="empty-icon-wrap">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="8" x2="12" y2="12"></line>
+              <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+          </div>
+          <div class="empty-title">NO PRIOR EXAM LOGGED</div>
+          <p class="empty-desc">
+            Complete an examination in the Combat Arena to generate an academic diagnostic record.
+          </p>
+        </div>
+        <div class="debrief-metrics-panel" id="lastRunMetricsPanel" style="display: none;">
+          <div class="debrief-outcome-row">
+            <span class="debrief-outcome-badge" id="debriefOutcomeBadge">EVALUATION CONCLUDED</span>
+            <span class="debrief-timestamp" id="debriefTimestamp">RECENT</span>
+          </div>
+          <div class="debrief-major-row">
+            <div class="debrief-major-icon" id="debriefMajorIcon"></div>
+            <div class="debrief-major-info">
+              <span class="debrief-major-name" id="debriefMajorName">Crammer</span>
+              <div class="debrief-meta-pills">
+                <span class="debrief-realm-pill" id="debriefRealmPill">OVERWORLD</span>
+                <span class="debrief-diff-pill" id="debriefDiffPill">STANDARD</span>
+              </div>
+            </div>
+          </div>
+          <div class="debrief-stats-grid">
+            <div class="debrief-stat-cell">
+              <span class="debrief-stat-label">ROUND REACHED</span>
+              <span class="debrief-stat-val" id="debriefStatRound">1 / 30</span>
+            </div>
+            <div class="debrief-stat-cell">
+              <span class="debrief-stat-label">ACCURACY</span>
+              <span class="debrief-stat-val" id="debriefStatAccuracy">0%</span>
+            </div>
+            <div class="debrief-stat-cell">
+              <span class="debrief-stat-label">MAX COMBO</span>
+              <span class="debrief-stat-val" id="debriefStatCombo">0</span>
+            </div>
+            <div class="debrief-stat-cell">
+              <span class="debrief-stat-label">PROBLEMS SOLVED</span>
+              <span class="debrief-stat-val" id="debriefStatSolves">0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
 
-  <div class="major-selection-grid" id="majorGrid">
-    <div
-      class="major-card selected"
-      data-major="CRAM"
-      data-combat-type="RANGED"
-      data-combat-role="ADAPTIVE_SURVIVOR"
-      data-damage-types='["MAGIC", "TRUE"]'
-    >
-      <div class="major-card-top">
-        <div class="major-icon-wrap">
-          <svg
-            viewBox="0 0 24 24"
-            class="major-icon-svg"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-            <path
-              d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"
-            ></path>
-          </svg>
-        </div>
-        <span class="major-combat-badge badge-ranged">RANGED</span>
-      </div>
-      <div class="major-info">
-        <div class="major-name">Crammer</div>
-        <div class="tactical-badges-row">
-          <span class="badge-role">ADAPTIVE SURVIVOR</span>
-          <span class="badge-damage badge-damage-magic">MAGIC</span>
-          <span class="badge-damage badge-damage-true">TRUE</span>
-        </div>
-      </div>
-      <div class="major-stats-mini">
-        <span>HP <b>100</b></span>
-        <span>ATK <b>15</b></span>
-        <span>SPD <b>100</b></span>
-      </div>
-    </div>
-
-    <div
-      class="major-card"
-      data-major="CS"
-      data-combat-type="RANGED"
-      data-combat-role="PIPELINE_SPEEDSTER"
-      data-damage-types='["MAGIC"]'
-    >
-      <div class="major-card-top">
-        <div class="major-icon-wrap">
-          <svg
-            viewBox="0 0 24 24"
-            class="major-icon-svg"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <polyline points="4 17 10 11 4 5"></polyline>
-            <line x1="12" y1="19" x2="20" y2="19"></line>
-          </svg>
-        </div>
-        <span class="major-combat-badge badge-ranged">RANGED</span>
-      </div>
-      <div class="major-info">
-        <div class="major-name">Computer Science</div>
-        <div class="tactical-badges-row">
-          <span class="badge-role">PIPELINE SPEEDSTER</span>
-          <span class="badge-damage badge-damage-magic">MAGIC</span>
-        </div>
-      </div>
-      <div class="major-stats-mini">
-        <span>HP <b>95</b></span>
-        <span>ATK <b>16</b></span>
-        <span>SPD <b>110</b></span>
-      </div>
-    </div>
-
-    <div
-      class="major-card"
-      data-major="ENG"
-      data-combat-type="RANGED"
-      data-combat-role="BARRIER_BREAKER"
-      data-damage-types='["PHYSICAL"]'
-    >
-      <div class="major-card-top">
-        <div class="major-icon-wrap">
-          <svg
-            viewBox="0 0 24 24"
-            class="major-icon-svg"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <circle cx="12" cy="12" r="3"></circle>
-            <path
-              d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"
-            ></path>
-          </svg>
-        </div>
-        <span class="major-combat-badge badge-ranged">RANGED</span>
-      </div>
-      <div class="major-info">
-        <div class="major-name">Engineering</div>
-        <div class="tactical-badges-row">
-          <span class="badge-role">BARRIER BREAKER</span>
-          <span class="badge-damage badge-damage-physical">PHYSICAL</span>
-        </div>
-      </div>
-      <div class="major-stats-mini">
-        <span>HP <b>110</b></span>
-        <span>ATK <b>17</b></span>
-        <span>SPD <b>90</b></span>
-      </div>
-    </div>
-
-    <div
-      class="major-card"
-      data-major="ACCT"
-      data-combat-type="RANGED"
-      data-combat-role="AUDIT_SNIPER"
-      data-damage-types='["MAGIC"]'
-    >
-      <div class="major-card-top">
-        <div class="major-icon-wrap">
-          <svg
-            viewBox="0 0 24 24"
-            class="major-icon-svg"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <line x1="18" y1="20" x2="18" y2="10"></line>
-            <line x1="12" y1="20" x2="12" y2="4"></line>
-            <line x1="6" y1="20" x2="6" y2="14"></line>
-          </svg>
-        </div>
-        <span class="major-combat-badge badge-ranged">RANGED</span>
-      </div>
-      <div class="major-info">
-        <div class="major-name">Accountancy</div>
-        <div class="tactical-badges-row">
-          <span class="badge-role">AUDIT SNIPER</span>
-          <span class="badge-damage badge-damage-magic">MAGIC</span>
-        </div>
-      </div>
-      <div class="major-stats-mini">
-        <span>HP <b>105</b></span>
-        <span>ATK <b>14</b></span>
-        <span>SPD <b>105</b></span>
-      </div>
-    </div>
-
-    <div
-      class="major-card"
-      data-major="PHYS"
-      data-combat-type="RANGED"
-      data-combat-role="RELATIVISTIC_CANNON"
-      data-damage-types='["MAGIC"]'
-    >
-      <div class="major-card-top">
-        <div class="major-icon-wrap">
-          <svg
-            viewBox="0 0 24 24"
-            class="major-icon-svg"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <circle cx="12" cy="12" r="2"></circle>
-            <ellipse
-              cx="12"
-              cy="12"
-              rx="10"
-              ry="4"
-              transform="rotate(30 12 12)"
-            ></ellipse>
-            <ellipse
-              cx="12"
-              cy="12"
-              rx="10"
-              ry="4"
-              transform="rotate(-30 12 12)"
-            ></ellipse>
-          </svg>
-        </div>
-        <span class="major-combat-badge badge-ranged">RANGED</span>
-      </div>
-      <div class="major-info">
-        <div class="major-name">Theoretical Physics</div>
-        <div class="tactical-badges-row">
-          <span class="badge-role">RELATIVISTIC CANNON</span>
-          <span class="badge-damage badge-damage-magic">MAGIC</span>
-        </div>
-      </div>
-      <div class="major-stats-mini">
-        <span>HP <b>85</b></span>
-        <span>ATK <b>19</b></span>
-        <span>SPD <b>112</b></span>
-      </div>
-    </div>
-
-    <div
-      class="major-card"
-      data-major="MED"
-      data-combat-type="RANGED"
-      data-combat-role="BIO_SUSTAIN"
-      data-damage-types='["MAGIC"]'
-    >
-      <div class="major-card-top">
-        <div class="major-icon-wrap">
-          <svg
-            viewBox="0 0 24 24"
-            class="major-icon-svg"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path
-              d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"
-            ></path>
-          </svg>
-        </div>
-        <span class="major-combat-badge badge-ranged">RANGED</span>
-      </div>
-      <div class="major-info">
-        <div class="major-name">Medical Sciences</div>
-        <div class="tactical-badges-row">
-          <span class="badge-role">BIO SUSTAIN</span>
-          <span class="badge-damage badge-damage-magic">MAGIC</span>
-        </div>
-      </div>
-      <div class="major-stats-mini">
-        <span>HP <b>110</b></span>
-        <span>ATK <b>14</b></span>
-        <span>SPD <b>96</b></span>
-      </div>
-    </div>
-
-    <div
-      class="major-card"
-      data-major="ARCH"
-      data-combat-type="RANGED"
-      data-combat-role="PERSPECTIVE_COLLAPSER"
-      data-damage-types='["PHYSICAL"]'
-    >
-      <div class="major-card-top">
-        <div class="major-icon-wrap">
-          <svg
-            viewBox="0 0 24 24"
-            class="major-icon-svg"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path
-              d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"
-            ></path>
-            <line x1="12" y1="9" x2="12" y2="13"></line>
-          </svg>
-        </div>
-        <span class="major-combat-badge badge-ranged">RANGED</span>
-      </div>
-      <div class="major-info">
-        <div class="major-name">Architecture</div>
-        <div class="tactical-badges-row">
-          <span class="badge-role">PERSPECTIVE COLLAPSER</span>
-          <span class="badge-damage badge-damage-physical">PHYSICAL</span>
-        </div>
-      </div>
-      <div class="major-stats-mini">
-        <span>HP <b>95</b></span>
-        <span>ATK <b>16</b></span>
-        <span>SPD <b>105</b></span>
-      </div>
-    </div>
-
-    <div
-      class="major-card"
-      data-major="PHIL"
-      data-combat-type="RANGED"
-      data-combat-role="SOCRATIC_MIND"
-      data-damage-types='["MAGIC"]'
-    >
-      <div class="major-card-top">
-        <div class="major-icon-wrap">
-          <svg
-            viewBox="0 0 24 24"
-            class="major-icon-svg"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path
-              d="M8 2h8a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4Z"
-            ></path>
-            <line x1="8" y1="6" x2="16" y2="6"></line>
-            <line x1="8" y1="10" x2="16" y2="10"></line>
-            <line x1="8" y1="14" x2="12" y2="14"></line>
-          </svg>
-        </div>
-        <span class="major-combat-badge badge-ranged">RANGED</span>
-      </div>
-      <div class="major-info">
-        <div class="major-name">Philosophy</div>
-        <div class="tactical-badges-row">
-          <span class="badge-role">SOCRATIC MIND</span>
-          <span class="badge-damage badge-damage-magic">MAGIC</span>
-        </div>
-      </div>
-      <div class="major-stats-mini">
-        <span>HP <b>95</b></span>
-        <span>ATK <b>13</b></span>
-        <span>SPD <b>115</b></span>
-      </div>
-    </div>
-
-    <div
-      class="major-card"
-      data-major="CHEM"
-      data-combat-type="RANGED"
-      data-combat-role="ELEMENTAL_CATALYST"
-      data-damage-types='["MAGIC"]'
-    >
-      <div class="major-card-top">
-        <div class="major-icon-wrap">
-          <svg
-            viewBox="0 0 24 24"
-            class="major-icon-svg"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path
-              d="M10 2v7.31L4.15 19.3A2 2 0 0 0 5.86 22h12.28a2 2 0 0 0 1.71-2.7L14 9.31V2"
-            ></path>
-            <line x1="8.5" y1="2" x2="15.5" y2="2"></line>
-            <line x1="7" y1="15" x2="17" y2="15"></line>
-          </svg>
-        </div>
-        <span class="major-combat-badge badge-ranged">RANGED</span>
-      </div>
-      <div class="major-info">
-        <div class="major-name">Chemistry</div>
-        <div class="tactical-badges-row">
-          <span class="badge-role">ELEMENTAL CATALYST</span>
-          <span class="badge-damage badge-damage-magic">MAGIC</span>
-        </div>
-      </div>
-      <div class="major-stats-mini">
-        <span>HP <b>90</b></span>
-        <span>ATK <b>17</b></span>
-        <span>SPD <b>106</b></span>
-      </div>
-    </div>
-
-    <div
-      class="major-card"
-      data-major="PHARM"
-      data-combat-type="RANGED"
-      data-combat-role="SEPSIS_AFFLICTOR"
-      data-damage-types='["MAGIC"]'
-    >
-      <div class="major-card-top">
-        <div class="major-icon-wrap">
-          <svg
-            viewBox="0 0 24 24"
-            class="major-icon-svg"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <rect
-              x="3"
-              y="8"
-              width="18"
-              height="8"
-              rx="4"
-              transform="rotate(-45 12 12)"
-            ></rect>
-            <line
-              x1="12"
-              y1="6"
-              x2="12"
-              y2="18"
-              transform="rotate(-45 12 12)"
-            ></line>
-          </svg>
-        </div>
-        <span class="major-combat-badge badge-ranged">RANGED</span>
-      </div>
-      <div class="major-info">
-        <div class="major-name">Pharmacology</div>
-        <div class="tactical-badges-row">
-          <span class="badge-role">SEPSIS AFFLICTOR</span>
-          <span class="badge-damage badge-damage-magic">MAGIC</span>
-        </div>
-      </div>
-      <div class="major-stats-mini">
-        <span>HP <b>90</b></span>
-        <span>ATK <b>17</b></span>
-        <span>SPD <b>108</b></span>
-      </div>
-    </div>
-
-    <div
-      class="major-card"
-      data-major="CIVIL"
-      data-combat-type="MELEE"
-      data-combat-role="FORTIFIED_BASTION"
-      data-damage-types='["PHYSICAL"]'
-    >
-      <div class="major-card-top">
-        <div class="major-icon-wrap">
-          <svg
-            viewBox="0 0 24 24"
-            class="major-icon-svg"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-          </svg>
-        </div>
-        <span class="major-combat-badge badge-melee">MELEE</span>
-      </div>
-      <div class="major-info">
-        <div class="major-name">Civil Engineering</div>
-        <div class="tactical-badges-row">
-          <span class="badge-role">FORTIFIED BASTION</span>
-          <span class="badge-damage badge-damage-physical">PHYSICAL</span>
-        </div>
-      </div>
-      <div class="major-stats-mini">
-        <span>HP <b>120</b></span>
-        <span>ATK <b>14</b></span>
-        <span>SPD <b>90</b></span>
-      </div>
-    </div>
-
-    <div
-      class="major-card"
-      data-major="CRIM"
-      data-combat-type="MELEE"
-      data-combat-role="EXECUTIONER"
-      data-damage-types='["PHYSICAL"]'
-    >
-      <div class="major-card-top">
-        <div class="major-icon-wrap">
-          <svg
-            viewBox="0 0 24 24"
-            class="major-icon-svg"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M14 12v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8"></path>
-            <path d="M4 10a4 4 0 0 1 8 0v2H4Z"></path>
-            <path d="M18 14h2a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-4"></path>
-            <path d="M14 14a3 3 0 0 1 6 0v2h-6Z"></path>
-          </svg>
-        </div>
-        <span class="major-combat-badge badge-melee">MELEE</span>
-      </div>
-      <div class="major-info">
-        <div class="major-name">Criminology</div>
-        <div class="tactical-badges-row">
-          <span class="badge-role">EXECUTIONER</span>
-          <span class="badge-damage badge-damage-physical">PHYSICAL</span>
-        </div>
-      </div>
-      <div class="major-stats-mini">
-        <span>HP <b>105</b></span>
-        <span>ATK <b>15</b></span>
-        <span>SPD <b>100</b></span>
-      </div>
-    </div>
-
-    <div
-      class="major-card"
-      data-major="KINES"
-      data-combat-type="MELEE"
-      data-combat-role="MOMENTUM_STRIKER"
-      data-damage-types='["PHYSICAL"]'
-    >
-      <div class="major-card-top">
-        <div class="major-icon-wrap">
-          <svg
-            viewBox="0 0 24 24"
-            class="major-icon-svg"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="m6.5 6.5 11 11"></path>
-            <path d="m21 21-1-1"></path>
-            <path d="m3 3 1 1"></path>
-            <path d="m18 22 4-4"></path>
-            <path d="m2 6 4-4"></path>
-            <path d="m3 10 7-7"></path>
-            <path d="m14 21 7-7"></path>
-          </svg>
-        </div>
-        <span class="major-combat-badge badge-melee">MELEE</span>
-      </div>
-      <div class="major-info">
-        <div class="major-name">Sports Science</div>
-        <div class="tactical-badges-row">
-          <span class="badge-role">MOMENTUM STRIKER</span>
-          <span class="badge-damage badge-damage-physical">PHYSICAL</span>
-        </div>
-      </div>
-      <div class="major-stats-mini">
-        <span>HP <b>100</b></span>
-        <span>ATK <b>16</b></span>
-        <span>SPD <b>108</b></span>
-      </div>
-    </div>
-
-    <div
-      class="major-card"
-      data-major="CHEF"
-      data-combat-type="MELEE"
-      data-combat-role="SUSTAINED_FEASTER"
-      data-damage-types='["PHYSICAL"]'
-    >
-      <div class="major-card-top">
-        <div class="major-icon-wrap">
-          <svg
-            viewBox="0 0 24 24"
-            class="major-icon-svg"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path
-              d="M6 13.8a4.5 4.5 0 1 1 2.6-8.2 4.5 4.5 0 0 1 6.8 0 4.5 4.5 0 1 1 2.6 8.2"
-            ></path>
-            <path d="M6 17h12"></path>
-            <path d="M6 21h12"></path>
-          </svg>
-        </div>
-        <span class="major-combat-badge badge-melee">MELEE</span>
-      </div>
-      <div class="major-info">
-        <div class="major-name">Culinary Arts</div>
-        <div class="tactical-badges-row">
-          <span class="badge-role">SUSTAINED FEASTER</span>
-          <span class="badge-damage badge-damage-physical">PHYSICAL</span>
-        </div>
-      </div>
-      <div class="major-stats-mini">
-        <span>HP <b>115</b></span>
-        <span>ATK <b>14</b></span>
-        <span>SPD <b>95</b></span>
-      </div>
-    </div>
-
-    <div
-      class="major-card"
-      data-major="ARCHAE"
-      data-combat-type="MELEE"
-      data-combat-role="RELIC_EXCAVATOR"
-      data-damage-types='["PHYSICAL"]'
-    >
-      <div class="major-card-top">
-        <div class="major-icon-wrap">
-          <svg
-            viewBox="0 0 24 24"
-            class="major-icon-svg"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="m14 2 8 8-4 4-8-8Z"></path>
-            <path d="m6 14-4 4 4 4 4-4"></path>
-            <line x1="8.5" y1="8.5" x2="15.5" y2="15.5"></line>
-          </svg>
-        </div>
-        <span class="major-combat-badge badge-melee">MELEE</span>
-      </div>
-      <div class="major-info">
-        <div class="major-name">Archaeology</div>
-        <div class="tactical-badges-row">
-          <span class="badge-role">RELIC EXCAVATOR</span>
-          <span class="badge-damage badge-damage-physical">PHYSICAL</span>
-        </div>
-      </div>
-      <div class="major-stats-mini">
-        <span>HP <b>95</b></span>
-        <span>ATK <b>17</b></span>
-        <span>SPD <b>102</b></span>
-      </div>
-    </div>
-
-    <div
-      class="major-card"
-      data-major="FINE_ARTS"
-      data-combat-type="MELEE"
-      data-combat-role="COMPOSURE_CHISELER"
-      data-damage-types='["PHYSICAL"]'
-    >
-      <div class="major-card-top">
-        <div class="major-icon-wrap">
-          <svg
-            viewBox="0 0 24 24"
-            class="major-icon-svg"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <circle cx="13.5" cy="6.5" r=".5"></circle>
-            <circle cx="17.5" cy="10.5" r=".5"></circle>
-            <circle cx="8.5" cy="7.5" r=".5"></circle>
-            <circle cx="6.5" cy="12.5" r=".5"></circle>
-            <path
-              d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.5-.68 1.5-1.5 0-.38-.15-.74-.39-1.01-.24-.28-.38-.64-.38-1.02 0-.9.7-1.5 1.6-1.5h1.9c3.2 0 5.77-2.6 5.77-5.8 0-4.96-4.49-9.17-9.4-9.17Z"
-            ></path>
-          </svg>
-        </div>
-        <span class="major-combat-badge badge-melee">MELEE</span>
-      </div>
-      <div class="major-info">
-        <div class="major-name">Fine Arts</div>
-        <div class="tactical-badges-row">
-          <span class="badge-role">COMPOSURE CHISELER</span>
-          <span class="badge-damage badge-damage-physical">PHYSICAL</span>
-        </div>
-      </div>
-      <div class="major-stats-mini">
-        <span>HP <b>110</b></span>
-        <span>ATK <b>15</b></span>
-        <span>SPD <b>92</b></span>
-      </div>
-    </div>
-
-    <div
-      class="major-card"
-      data-major="DENT"
-      data-combat-type="MELEE"
-      data-combat-role="ARMOR_EXTRACTOR"
-      data-damage-types='["PHYSICAL"]'
-    >
-      <div class="major-card-top">
-        <div class="major-icon-wrap">
-          <svg
-            viewBox="0 0 24 24"
-            class="major-icon-svg"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path
-              d="M7 3C4 3 3 6 3 9c0 4 2 8 3 12 1 0 2-3 3-5 1 2 2 5 3 5 1-4 3-8 3-12 0-3-1-6-4-6-1.5 0-2.5 1-3 2-.5-1-1.5-2-3-2Z"
-            ></path>
-          </svg>
-        </div>
-        <span class="major-combat-badge badge-melee">MELEE</span>
-      </div>
-      <div class="major-info">
-        <div class="major-name">Dentistry</div>
-        <div class="tactical-badges-row">
-          <span class="badge-role">ARMOR EXTRACTOR</span>
-          <span class="badge-damage badge-damage-physical">PHYSICAL</span>
-        </div>
-      </div>
-      <div class="major-stats-mini">
-        <span>HP <b>95</b></span>
-        <span>ATK <b>18</b></span>
-        <span>SPD <b>104</b></span>
-      </div>
-    </div>
-
-    <div
-      class="major-card"
-      data-major="AGRI"
-      data-combat-type="MELEE"
-      data-combat-role="HARVEST_RAMPER"
-      data-damage-types='["PHYSICAL"]'
-    >
-      <div class="major-card-top">
-        <div class="major-icon-wrap">
-          <svg
-            viewBox="0 0 24 24"
-            class="major-icon-svg"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M2 22 16 8"></path>
-            <path
-              d="M3.47 12.53 5 11l1.53 1.53a3.5 3.5 0 0 1 0 4.94L5 19l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"
-            ></path>
-            <path
-              d="M7.47 8.53 9 7l1.53 1.53a3.5 3.5 0 0 1 0 4.94L9 15l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"
-            ></path>
-            <path
-              d="M11.47 4.53 13 3l1.53 1.53a3.5 3.5 0 0 1 0 4.94L13 11l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"
-            ></path>
-            <path d="M20 2h2v2a4 4 0 0 1-4 4h-2V6a4 4 0 0 1 4-4Z"></path>
-          </svg>
-        </div>
-        <span class="major-combat-badge badge-melee">MELEE</span>
-      </div>
-      <div class="major-info">
-        <div class="major-name">Agriculture</div>
-        <div class="tactical-badges-row">
-          <span class="badge-role">HARVEST RAMPER</span>
-          <span class="badge-damage badge-damage-physical">PHYSICAL</span>
-        </div>
-      </div>
-      <div class="major-stats-mini">
-        <span>HP <b>115</b></span>
-        <span>ATK <b>15</b></span>
-        <span>SPD <b>94</b></span>
-      </div>
-    </div>
-
-    <div
-      class="major-card"
-      data-major="GEO"
-      data-combat-type="MELEE"
-      data-combat-role="BEDROCK_CRUSHER"
-      data-damage-types='["PHYSICAL"]'
-    >
-      <div class="major-card-top">
-        <div class="major-icon-wrap">
-          <svg
-            viewBox="0 0 24 24"
-            class="major-icon-svg"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="m8 3 4 8 5-5 5 15H2L8 3z"></path>
-          </svg>
-        </div>
-        <span class="major-combat-badge badge-melee">MELEE</span>
-      </div>
-      <div class="major-info">
-        <div class="major-name">Geology</div>
-        <div class="tactical-badges-row">
-          <span class="badge-role">BEDROCK CRUSHER</span>
-          <span class="badge-damage badge-damage-physical">PHYSICAL</span>
-        </div>
-      </div>
-      <div class="major-stats-mini">
-        <span>HP <b>110</b></span>
-        <span>ATK <b>16</b></span>
-        <span>SPD <b>96</b></span>
-      </div>
-    </div>
-
-    <div
-      class="major-card"
-      data-major="LAW"
-      data-combat-type="MELEE"
-      data-combat-role="RETALIATION_BRUISER"
-      data-damage-types='["PHYSICAL"]'
-    >
-      <div class="major-card-top">
-        <div class="major-icon-wrap">
-          <svg
-            viewBox="0 0 24 24"
-            class="major-icon-svg"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"></path>
-            <path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"></path>
-            <path d="M7 21h10"></path>
-            <path d="M12 3v18"></path>
-            <path d="M3 7h18"></path>
-          </svg>
-        </div>
-        <span class="major-combat-badge badge-melee">MELEE</span>
-      </div>
-      <div class="major-info">
-        <div class="major-name">Constitutional Law</div>
-        <div class="tactical-badges-row">
-          <span class="badge-role">RETALIATION BRUISER</span>
-          <span class="badge-damage badge-damage-physical">PHYSICAL</span>
-        </div>
-      </div>
-      <div class="major-stats-mini">
-        <span>HP <b>115</b></span>
-        <span>ATK <b>15</b></span>
-        <span>SPD <b>96</b></span>
-      </div>
-    </div>
-
-    <div
-      class="major-card"
-      data-major="BIOCHEM"
-      data-combat-type="HYBRID"
-      data-combat-role="ENZYMATIC_SHIFTER"
-      data-damage-types='["PHYSICAL", "MAGIC"]'
-    >
-      <div class="major-card-top">
-        <div class="major-icon-wrap">
-          <svg
-            viewBox="0 0 24 24"
-            class="major-icon-svg"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path
-              d="M9 3v4.5L5 15a3 3 0 0 0 2.5 4.5h9a3 3 0 0 0 2.5-4.5L15 7.5V3"
-            ></path>
-            <line x1="8" y1="3" x2="16" y2="3"></line>
-          </svg>
-        </div>
-        <span class="major-combat-badge badge-hybrid">HYBRID</span>
-      </div>
-      <div class="major-info">
-        <div class="major-name">Biochemistry</div>
-        <div class="tactical-badges-row">
-          <span class="badge-role">ENZYMATIC SHIFTER</span>
-          <span class="badge-damage badge-damage-physical">PHYSICAL</span>
-          <span class="badge-damage badge-damage-magic">MAGIC</span>
-        </div>
-      </div>
-      <div class="major-stats-mini">
-        <span>HP <b>105</b></span>
-        <span>ATK <b>16</b></span>
-        <span>SPD <b>102</b></span>
-      </div>
-    </div>
-
-    <div
-      class="major-card"
-      data-major="DATA_SCI"
-      data-combat-type="HYBRID"
-      data-combat-role="GRADIENT_WEAVER"
-      data-damage-types='["PHYSICAL", "MAGIC"]'
-    >
-      <div class="major-card-top">
-        <div class="major-icon-wrap">
-          <svg
-            viewBox="0 0 24 24"
-            class="major-icon-svg"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <circle cx="18" cy="5" r="3"></circle>
-            <circle cx="6" cy="12" r="3"></circle>
-            <circle cx="18" cy="19" r="3"></circle>
-            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
-            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
-          </svg>
-        </div>
-        <span class="major-combat-badge badge-hybrid">HYBRID</span>
-      </div>
-      <div class="major-info">
-        <div class="major-name">Data Science</div>
-        <div class="tactical-badges-row">
-          <span class="badge-role">GRADIENT WEAVER</span>
-          <span class="badge-damage badge-damage-physical">PHYSICAL</span>
-          <span class="badge-damage badge-damage-magic">MAGIC</span>
-        </div>
-      </div>
-      <div class="major-stats-mini">
-        <span>HP <b>95</b></span>
-        <span>ATK <b>17</b></span>
-        <span>SPD <b>108</b></span>
-      </div>
-    </div>
-
-    <div
-      class="major-card"
-      data-major="ROBOTICS"
-      data-combat-type="HYBRID"
-      data-combat-role="EMP_HYDRAULIC"
-      data-damage-types='["PHYSICAL", "MAGIC"]'
-    >
-      <div class="major-card-top">
-        <div class="major-icon-wrap">
-          <svg
-            viewBox="0 0 24 24"
-            class="major-icon-svg"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <rect x="3" y="11" width="18" height="10" rx="2"></rect>
-            <circle cx="12" cy="5" r="2"></circle>
-            <path d="M12 7v4"></path>
-            <line x1="8" y1="16" x2="8.01" y2="16"></line>
-            <line x1="16" y1="16" x2="16.01" y2="16"></line>
-          </svg>
-        </div>
-        <span class="major-combat-badge badge-hybrid">HYBRID</span>
-      </div>
-      <div class="major-info">
-        <div class="major-name">Robotics</div>
-        <div class="tactical-badges-row">
-          <span class="badge-role">EMP HYDRAULIC</span>
-          <span class="badge-damage badge-damage-physical">PHYSICAL</span>
-          <span class="badge-damage badge-damage-magic">MAGIC</span>
-        </div>
-      </div>
-      <div class="major-stats-mini">
-        <span>HP <b>110</b></span>
-        <span>ATK <b>16</b></span>
-        <span>SPD <b>96</b></span>
-      </div>
-    </div>
-
-    <div
-      class="major-card"
-      data-major="ASTRO"
-      data-combat-type="HYBRID"
-      data-combat-role="COSMIC_LENS"
-      data-damage-types='["MAGIC"]'
-    >
-      <div class="major-card-top">
-        <div class="major-icon-wrap">
-          <svg
-            viewBox="0 0 24 24"
-            class="major-icon-svg"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path
-              d="m10 10-6.15 6.15a2 2 0 0 0 0 2.83l1.17 1.17a2 2 0 0 0 2.83 0L14 14"
-            ></path>
-            <path d="m14 14 5.5-5.5"></path>
-            <path d="m17 3 4 4-2 2-4-4Z"></path>
-          </svg>
-        </div>
-        <span class="major-combat-badge badge-hybrid">HYBRID</span>
-      </div>
-      <div class="major-info">
-        <div class="major-name">Astrophysics</div>
-        <div class="tactical-badges-row">
-          <span class="badge-role">COSMIC LENS</span>
-          <span class="badge-damage badge-damage-magic">MAGIC</span>
-        </div>
-      </div>
-      <div class="major-stats-mini">
-        <span>HP <b>90</b></span>
-        <span>ATK <b>20</b></span>
-        <span>SPD <b>108</b></span>
-      </div>
-    </div>
-
-    <div
-      class="major-card"
-      data-major="NEURO"
-      data-combat-type="HYBRID"
-      data-combat-role="SYNAPTIC_PROBE"
-      data-damage-types='["MAGIC"]'
-    >
-      <div class="major-card-top">
-        <div class="major-icon-wrap">
-          <svg
-            viewBox="0 0 24 24"
-            class="major-icon-svg"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path
-              d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-2.04Z"
-            ></path>
-            <path
-              d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-2.04Z"
-            ></path>
-          </svg>
-        </div>
-        <span class="major-combat-badge badge-hybrid">HYBRID</span>
-      </div>
-      <div class="major-info">
-        <div class="major-name">Neuroscience</div>
-        <div class="tactical-badges-row">
-          <span class="badge-role">SYNAPTIC PROBE</span>
-          <span class="badge-damage badge-damage-magic">MAGIC</span>
-        </div>
-      </div>
-      <div class="major-stats-mini">
-        <span>HP <b>95</b></span>
-        <span>ATK <b>19</b></span>
-        <span>SPD <b>112</b></span>
-      </div>
-    </div>
-
-    <div
-      class="major-card"
-      data-major="MATERIALS"
-      data-combat-type="HYBRID"
-      data-combat-role="WORK_HARDENER"
-      data-damage-types='["PHYSICAL", "MAGIC"]'
-    >
-      <div class="major-card-top">
-        <div class="major-icon-wrap">
-          <svg
-            viewBox="0 0 24 24"
-            class="major-icon-svg"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
-            <polyline points="2 17 12 22 22 17"></polyline>
-            <polyline points="2 12 12 17 22 12"></polyline>
-          </svg>
-        </div>
-        <span class="major-combat-badge badge-hybrid">HYBRID</span>
-      </div>
-      <div class="major-info">
-        <div class="major-name">Materials Science</div>
-        <div class="tactical-badges-row">
-          <span class="badge-role">WORK HARDENER</span>
-          <span class="badge-damage badge-damage-physical">PHYSICAL</span>
-          <span class="badge-damage badge-damage-magic">MAGIC</span>
-        </div>
-      </div>
-      <div class="major-stats-mini">
-        <span>HP <b>120</b></span>
-        <span>ATK <b>18</b></span>
-        <span>SPD <b>94</b></span>
-      </div>
-    </div>
-
-    <div
-      class="major-card"
-      data-major="CYBER"
-      data-combat-type="HYBRID"
-      data-combat-role="KERNEL_INJECTOR"
-      data-damage-types='["MAGIC", "TRUE"]'
-    >
-      <div class="major-card-top">
-        <div class="major-icon-wrap">
-          <svg
-            viewBox="0 0 24 24"
-            class="major-icon-svg"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <circle cx="7.5" cy="15.5" r="5.5"></circle>
-            <path d="m21 2-9.6 9.6"></path>
-            <path d="m15.5 7.5 3 3L22 7l-3-3"></path>
-          </svg>
-        </div>
-        <span class="major-combat-badge badge-hybrid">HYBRID</span>
-      </div>
-      <div class="major-info">
-        <div class="major-name">Cybersecurity</div>
-        <div class="tactical-badges-row">
-          <span class="badge-role">KERNEL INJECTOR</span>
-          <span class="badge-damage badge-damage-magic">MAGIC</span>
-          <span class="badge-damage badge-damage-true">TRUE</span>
-        </div>
-      </div>
-      <div class="major-stats-mini">
-        <span>HP <b>95</b></span>
-        <span>ATK <b>17</b></span>
-        <span>SPD <b>106</b></span>
-      </div>
-    </div>
-
-    <div
-      class="major-card"
-      data-major="FORENSICS"
-      data-combat-type="HYBRID"
-      data-combat-role="AUTOPSY_EXECUTIONER"
-      data-damage-types='["PHYSICAL", "MAGIC"]'
-    >
-      <div class="major-card-top">
-        <div class="major-icon-wrap">
-          <svg
-            viewBox="0 0 24 24"
-            class="major-icon-svg"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <circle cx="11" cy="11" r="8"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            <line x1="11" y1="8" x2="11" y2="14"></line>
-            <line x1="8" y1="11" x2="14" y2="11"></line>
-          </svg>
-        </div>
-        <span class="major-combat-badge badge-hybrid">HYBRID</span>
-      </div>
-      <div class="major-info">
-        <div class="major-name">Forensics</div>
-        <div class="tactical-badges-row">
-          <span class="badge-role">AUTOPSY EXECUTIONER</span>
-          <span class="badge-damage badge-damage-physical">PHYSICAL</span>
-          <span class="badge-damage badge-damage-magic">MAGIC</span>
-        </div>
-      </div>
-      <div class="major-stats-mini">
-        <span>HP <b>105</b></span>
-        <span>ATK <b>17</b></span>
-        <span>SPD <b>100</b></span>
-      </div>
-    </div>
-
-    <div
-      class="major-card"
-      data-major="QUANT"
-      data-combat-type="HYBRID"
-      data-combat-role="ARBITRAGE_STRIKER"
-      data-damage-types='["MAGIC", "TRUE"]'
-    >
-      <div class="major-card-top">
-        <div class="major-icon-wrap">
-          <svg
-            viewBox="0 0 24 24"
-            class="major-icon-svg"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path
-              d="M12 12c-2-2.5-4-4-6.5-4A4.5 4.5 0 0 0 1 12.5a4.5 4.5 0 0 0 4.5 4.5c2.5 0 4.5-1.5 6.5-5 2 3.5 4 5 6.5 5a4.5 4.5 0 0 0 4.5-4.5 4.5 4.5 0 0 0-4.5-4.5c-2.5 0-4.5 1.5-6.5 4Z"
-            ></path>
-          </svg>
-        </div>
-        <span class="major-combat-badge badge-hybrid">HYBRID</span>
-      </div>
-      <div class="major-info">
-        <div class="major-name">Quantitative Finance</div>
-        <div class="tactical-badges-row">
-          <span class="badge-role">ARBITRAGE STRIKER</span>
-          <span class="badge-damage badge-damage-magic">MAGIC</span>
-          <span class="badge-damage badge-damage-true">TRUE</span>
-        </div>
-      </div>
-      <div class="major-stats-mini">
-        <span>HP <b>100</b></span>
-        <span>ATK <b>18</b></span>
-        <span>SPD <b>104</b></span>
-      </div>
-    </div>
-
-    <div
-      class="major-card"
-      data-major="GENETICS"
-      data-combat-type="HYBRID"
-      data-combat-role="CODON_SPLICER"
-      data-damage-types='["PHYSICAL", "MAGIC"]'
-    >
-      <div class="major-card-top">
-        <div class="major-icon-wrap">
-          <svg
-            viewBox="0 0 24 24"
-            class="major-icon-svg"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="m2 15 5-5"></path>
-            <path d="m9 22 10-10"></path>
-            <path d="m17 7 5-5"></path>
-            <path d="m15 2 7 7"></path>
-            <path d="m2 9 10 10"></path>
-            <path d="m2 2 20 20"></path>
-          </svg>
-        </div>
-        <span class="major-combat-badge badge-hybrid">HYBRID</span>
-      </div>
-      <div class="major-info">
-        <div class="major-name">Molecular Genetics</div>
-        <div class="tactical-badges-row">
-          <span class="badge-role">CODON SPLICER</span>
-          <span class="badge-damage badge-damage-physical">PHYSICAL</span>
-          <span class="badge-damage badge-damage-magic">MAGIC</span>
-        </div>
-      </div>
-      <div class="major-stats-mini">
-        <span>HP <b>100</b></span>
-        <span>ATK <b>18</b></span>
-        <span>SPD <b>102</b></span>
-      </div>
-    </div>
-  </div>
-
-  <div class="home-bottom-dock">
-    <div class="dock-selected-info">
-      <span class="dock-selected-label">SELECTED:</span>
-      <span class="dock-major-title" id="dockMajorTitle">Crammer</span>
-      <div class="dock-badges" id="dockBadges">
-        <span class="major-combat-badge badge-ranged" id="dockCombatBadge"
-          >RANGED</span
+    <section class="hub-card" id="cardModeSelection">
+      <div class="hub-card-header">
+        <span class="hub-card-tag">GATEWAY DIRECTIVE</span>
+        <h2 class="hub-card-title">OPERATIONAL EXAMINATION MODE</h2>
+      </div>
+      <div class="hub-card-content mode-options-cluster">
+        <div
+          class="mode-choice-card selected"
+          id="modeCardStandard"
+          data-mode="STANDARD"
+          tabindex="0"
+          role="button"
+          aria-pressed="true"
         >
-        <span class="badge-role" id="dockRoleBadge">ADAPTIVE SURVIVOR</span>
-        <span id="dockDamageBadges">
-          <span class="badge-damage badge-damage-magic">MAGIC</span>
-          <span class="badge-damage badge-damage-true">TRUE</span>
-        </span>
+          <div class="mode-card-top">
+            <div class="mode-icon-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+              </svg>
+            </div>
+            <div class="mode-meta-col">
+              <span class="mode-name">STANDARD EXAMINATION</span>
+              <span class="mode-rounds-tag">30 ROUNDS • CURRICULUM</span>
+            </div>
+            <span class="mode-select-indicator">ACTIVE</span>
+          </div>
+          <p class="mode-card-desc">
+            Structured academic progression across 30 rounds with scheduled milestone minibosses and pinnacle titans.
+          </p>
+        </div>
+
+        <div
+          class="mode-choice-card"
+          id="modeCardEndless"
+          data-mode="ENDLESS"
+          tabindex="0"
+          role="button"
+          aria-pressed="false"
+        >
+          <div class="mode-card-top">
+            <div class="mode-icon-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 14 14"></polyline>
+              </svg>
+            </div>
+            <div class="mode-meta-col">
+              <span class="mode-name">ENDLESS CORRIDOR</span>
+              <span class="mode-rounds-tag">POST-GRADUATE GAUNTLET</span>
+            </div>
+            <span class="mode-select-indicator">STANDBY</span>
+          </div>
+          <p class="mode-card-desc">
+            Continuous mathematical trial with infinitely escalating difficulty, scaling titan composure and velocity until candidate collapse.
+          </p>
+        </div>
       </div>
+    </section>
+  </main>
+
+  <footer class="hub-bottom-cta">
+    <div class="cta-status-col">
+      <span class="cta-status-label">CANDIDATE DISCIPLINE READY:</span>
+      <span class="cta-status-major" id="ctaStatusMajor">CRAMMER (ADAPTIVE SURVIVOR)</span>
     </div>
-    <a href="/briefing?major=CRAM" class="btn-exam-briefing" id="btnLaunch">
-      <span>EXAM BRIEFING</span>
+    <a href="/briefing?major=CRAM" class="btn-primary-briefing" id="btnReportBriefing">
+      <span>REPORT FOR BRIEFING</span>
       <svg
         viewBox="0 0 24 24"
         fill="none"
@@ -1437,94 +295,162 @@
         <polyline points="12 5 19 12 12 19"></polyline>
       </svg>
     </a>
-  </div>
+  </footer>
 </div>
 {% endblock %} {% block scripts %}
+<script src="{{ url_for('static', filename='js/render/geometry_factory.js') }}"></script>
 <script src="{{ url_for('static', filename='js/data/majors_catalog.js') }}"></script>
 <script>
   let selectedMajor =
     "{{ stats.player.major if stats.player and stats.player.major else 'CRAM' }}";
-  if (selectedMajor === "CRAMMER") {
-    selectedMajor = "CRAM";
-  }
+  if (selectedMajor === "CRAMMER") selectedMajor = "CRAM";
   if (typeof MAJORS_CATALOG !== "undefined" && !MAJORS_CATALOG[selectedMajor]) {
     selectedMajor = "CRAM";
   }
 
-  const majorGrid = document.getElementById("majorGrid");
-  const filterTabs = document.querySelectorAll("#majorFilterTabs .filter-tab");
-  const dockMajorTitle = document.getElementById("dockMajorTitle");
-  const dockCombatBadge = document.getElementById("dockCombatBadge");
-  const dockRoleBadge = document.getElementById("dockRoleBadge");
-  const dockDamageBadges = document.getElementById("dockDamageBadges");
-  const btnLaunch = document.getElementById("btnLaunch");
+  let selectedMode = "STANDARD";
 
-  function syncDockUI(majorKey) {
-    const card = document.querySelector(
-      `.major-card[data-major="${majorKey}"]`,
-    );
-    if (!card) return;
-    const name = card.querySelector(".major-name").textContent;
-    const combatType = card.getAttribute("data-combat-type");
-    const combatRole = card.getAttribute("data-combat-role") || "";
-    let damageTypes = [];
+  const homeCandidateDiscipline = document.getElementById("homeCandidateDiscipline");
+  const homeMajorIconWrap = document.getElementById("homeMajorIconWrap");
+  const homeMajorTitle = document.getElementById("homeMajorTitle");
+  const ctaStatusMajor = document.getElementById("ctaStatusMajor");
+  const btnReportBriefing = document.getElementById("btnReportBriefing");
+
+  function updateDisciplineUI() {
+    const m = (typeof MAJORS_CATALOG !== "undefined" && MAJORS_CATALOG[selectedMajor]) || {
+      name: "Crammer",
+      combatRole: "ADAPTIVE_SURVIVOR",
+    };
+    if (homeMajorTitle) homeMajorTitle.textContent = (m.name || m.title || "CRAMMER").toUpperCase();
+    if (homeMajorIconWrap && typeof GeometryFactory !== "undefined") {
+      homeMajorIconWrap.innerHTML = GeometryFactory.getMajorSvg(selectedMajor, { width: 16, height: 16 });
+    }
+    if (ctaStatusMajor) {
+      const roleStr = (m.combatRole || m.role || "").replace(/_/g, " ");
+      ctaStatusMajor.textContent = `${(m.name || m.title || "CRAMMER").toUpperCase()} (${roleStr})`;
+    }
+    if (btnReportBriefing) {
+      btnReportBriefing.href = `/briefing?major=${selectedMajor}&mode=${selectedMode}`;
+    }
+  }
+
+  function renderLastRunDebrief() {
+    const emptyState = document.getElementById("lastRunEmptyState");
+    const panel = document.getElementById("lastRunMetricsPanel");
+    if (!emptyState || !panel) return;
+
+    let raw = null;
     try {
-      damageTypes = JSON.parse(card.getAttribute("data-damage-types") || "[]");
+      raw = localStorage.getItem("mathinik_last_run");
     } catch (e) {}
 
-    dockMajorTitle.textContent = name;
-    dockCombatBadge.textContent = combatType;
-    dockCombatBadge.className = `major-combat-badge ${combatType === "MELEE" ? "badge-melee" : combatType === "HYBRID" ? "badge-hybrid" : "badge-ranged"}`;
-    dockRoleBadge.textContent = combatRole.replace(/_/g, " ");
+    if (!raw) {
+      emptyState.style.display = "flex";
+      panel.style.display = "none";
+      return;
+    }
 
-    let dmgHtml = "";
-    damageTypes.forEach((dt) => {
-      const cls =
-        dt === "PHYSICAL"
-          ? "badge-damage-physical"
-          : dt === "MAGIC"
-            ? "badge-damage-magic"
-            : "badge-damage-true";
-      dmgHtml += `<span class="badge-damage ${cls}">${dt}</span> `;
-    });
-    dockDamageBadges.innerHTML = dmgHtml;
-    btnLaunch.href = `/briefing?major=${majorKey}`;
+    try {
+      const run = JSON.parse(raw);
+      if (!run || typeof run !== "object") throw new Error("Invalid run object");
+
+      emptyState.style.display = "none";
+      panel.style.display = "flex";
+
+      const outcomeBadge = document.getElementById("debriefOutcomeBadge");
+      if (outcomeBadge) {
+        if (run.outcome === "GRADUATE") {
+          outcomeBadge.textContent = "VALEDICTORIAN GRADUATION";
+          outcomeBadge.className = "debrief-outcome-badge badge-graduate";
+        } else if (run.outcome === "WITHDRAW") {
+          outcomeBadge.textContent = "EXAM WITHDRAWAL";
+          outcomeBadge.className = "debrief-outcome-badge badge-withdraw";
+        } else {
+          outcomeBadge.textContent = "ACADEMIC PROBATION";
+          outcomeBadge.className = "debrief-outcome-badge badge-defeat";
+        }
+      }
+
+      const tsEl = document.getElementById("debriefTimestamp");
+      if (tsEl && run.timestamp) {
+        const d = new Date(run.timestamp);
+        tsEl.textContent = d.toLocaleDateString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+      }
+
+      const majorKey = run.major || selectedMajor;
+      const mInfo = (typeof MAJORS_CATALOG !== "undefined" && MAJORS_CATALOG[majorKey]) || {};
+      const mNameEl = document.getElementById("debriefMajorName");
+      if (mNameEl) mNameEl.textContent = mInfo.name || mInfo.title || majorKey;
+
+      const iconEl = document.getElementById("debriefMajorIcon");
+      if (iconEl && typeof GeometryFactory !== "undefined") {
+        iconEl.innerHTML = GeometryFactory.getMajorSvg(majorKey, { width: 28, height: 28 });
+      }
+
+      const realmEl = document.getElementById("debriefRealmPill");
+      if (realmEl) realmEl.textContent = run.realm || "OVERWORLD";
+
+      const diffEl = document.getElementById("debriefDiffPill");
+      if (diffEl) diffEl.textContent = run.difficulty || "STANDARD";
+
+      const roundEl = document.getElementById("debriefStatRound");
+      if (roundEl) roundEl.textContent = `${run.round || 1} / 30`;
+
+      const accEl = document.getElementById("debriefStatAccuracy");
+      if (accEl) accEl.textContent = `${run.accuracy !== undefined ? run.accuracy : 0}%`;
+
+      const comboEl = document.getElementById("debriefStatCombo");
+      if (comboEl) comboEl.textContent = `${run.maxCombo || 0}x`;
+
+      const solvesEl = document.getElementById("debriefStatSolves");
+      if (solvesEl) solvesEl.textContent = run.totalSolves || 0;
+    } catch (e) {
+      emptyState.style.display = "flex";
+      panel.style.display = "none";
+    }
   }
 
-  function selectMajor(majorKey) {
-    selectedMajor = majorKey;
-    document.querySelectorAll(".major-card").forEach((c) => {
-      if (c.getAttribute("data-major") === majorKey) {
-        c.classList.add("selected");
-      } else {
-        c.classList.remove("selected");
+  const modeCardStandard = document.getElementById("modeCardStandard");
+  const modeCardEndless = document.getElementById("modeCardEndless");
+
+  function setMode(mode) {
+    selectedMode = mode;
+    if (modeCardStandard) {
+      const active = mode === "STANDARD";
+      modeCardStandard.classList.toggle("selected", active);
+      modeCardStandard.setAttribute("aria-pressed", active ? "true" : "false");
+      const ind = modeCardStandard.querySelector(".mode-select-indicator");
+      if (ind) ind.textContent = active ? "ACTIVE" : "STANDBY";
+    }
+    if (modeCardEndless) {
+      const active = mode === "ENDLESS";
+      modeCardEndless.classList.toggle("selected", active);
+      modeCardEndless.setAttribute("aria-pressed", active ? "true" : "false");
+      const ind = modeCardEndless.querySelector(".mode-select-indicator");
+      if (ind) ind.textContent = active ? "ACTIVE" : "STANDBY";
+    }
+    updateDisciplineUI();
+  }
+
+  if (modeCardStandard) {
+    modeCardStandard.addEventListener("click", () => setMode("STANDARD"));
+    modeCardStandard.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        setMode("STANDARD");
       }
     });
-    syncDockUI(majorKey);
   }
 
-  document.querySelectorAll(".major-card").forEach((card) => {
-    card.addEventListener("click", () => {
-      const m = card.getAttribute("data-major");
-      selectMajor(m);
+  if (modeCardEndless) {
+    modeCardEndless.addEventListener("click", () => setMode("ENDLESS"));
+    modeCardEndless.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        setMode("ENDLESS");
+      }
     });
-  });
-
-  filterTabs.forEach((tab) => {
-    tab.addEventListener("click", () => {
-      filterTabs.forEach((t) => t.classList.remove("active"));
-      tab.classList.add("active");
-      const f = tab.getAttribute("data-filter");
-      document.querySelectorAll(".major-card").forEach((card) => {
-        const ct = card.getAttribute("data-combat-type");
-        if (f === "ALL" || ct === f) {
-          card.classList.remove("card-filtered-out");
-        } else {
-          card.classList.add("card-filtered-out");
-        }
-      });
-    });
-  });
+  }
 
   const btnHomeSettings = document.getElementById("btnHomeSettings");
   if (btnHomeSettings) {
@@ -1535,6 +461,7 @@
     });
   }
 
-  selectMajor(selectedMajor);
+  updateDisciplineUI();
+  renderLastRunDebrief();
 </script>
 {% endblock %}

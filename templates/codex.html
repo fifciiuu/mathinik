@@ -560,11 +560,14 @@
   </div>
 
   <div class="codex-tabs-bar">
-    <button type="button" class="codex-tab-btn active" id="tabCodexTitans">
+    <button type="button" class="codex-tab-btn active" id="tabCodexTitans" data-tab="TITANS">
       TITANS
     </button>
-    <button type="button" class="codex-tab-btn" id="tabCodexMajors">
+    <button type="button" class="codex-tab-btn" id="tabCodexMajors" data-tab="MAJORS">
       DISCIPLINES
+    </button>
+    <button type="button" class="codex-tab-btn" id="tabCodexManual" data-tab="MANUAL">
+      FIELD MANUAL
     </button>
   </div>
 
@@ -616,6 +619,16 @@
       </div>
     </div>
     <div class="codex-inspect-pane" id="codexInspectPane"></div>
+    <div class="codex-manual-viewport" id="codexManualViewport" style="display: none;">
+      <div class="manual-subtabs-bar" id="manualSubtabsBar">
+        <button type="button" class="manual-subtab-btn active" data-subtab="AV">TIMELINE & AV</button>
+        <button type="button" class="manual-subtab-btn" data-subtab="SOLVE">SOLVE ENGINE</button>
+        <button type="button" class="manual-subtab-btn" data-subtab="STATS">MITIGATION & STATS</button>
+        <button type="button" class="manual-subtab-btn" data-subtab="AFFLICTIONS">AFFLICTIONS</button>
+        <button type="button" class="manual-subtab-btn" data-subtab="CURRICULUM">CURRICULUM</button>
+      </div>
+      <div class="manual-content-container" id="manualContentContainer"></div>
+    </div>
   </div>
 </div>
 {% endblock %} {% block scripts %}
@@ -626,6 +639,9 @@
 <script src="{{ url_for('static', filename='js/data/enemy_dialogue_catalog.js') }}"></script>
 <script src="{{ url_for('static', filename='js/data/majors_catalog.js') }}"></script>
 <script>
+  const LOCK_SVG = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>';
+  const LOCK_SVG_LG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>';
+
   const majorProfiles =
     typeof MAJORS_CATALOG !== "undefined"
       ? { ...MAJORS_CATALOG, CRAMMER: MAJORS_CATALOG.CRAM }
@@ -1098,10 +1114,14 @@
     };
   }
 
+  const tabCodexManual = document.getElementById("tabCodexManual");
+  let activeManualSubtab = "AV";
+
   tabCodexTitans.addEventListener("click", () => {
     activeCodexTab = "TITANS";
     tabCodexTitans.classList.add("active");
     tabCodexMajors.classList.remove("active");
+    if (tabCodexManual) tabCodexManual.classList.remove("active");
     selectedCodexId = null;
     renderCodex();
   });
@@ -1110,8 +1130,27 @@
     activeCodexTab = "MAJORS";
     tabCodexMajors.classList.add("active");
     tabCodexTitans.classList.remove("active");
+    if (tabCodexManual) tabCodexManual.classList.remove("active");
     selectedCodexId = null;
     renderCodex();
+  });
+
+  if (tabCodexManual) {
+    tabCodexManual.addEventListener("click", () => {
+      activeCodexTab = "MANUAL";
+      tabCodexManual.classList.add("active");
+      tabCodexTitans.classList.remove("active");
+      tabCodexMajors.classList.remove("active");
+      selectedCodexId = null;
+      renderCodex();
+    });
+  }
+
+  document.querySelectorAll("#manualSubtabsBar .manual-subtab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activeManualSubtab = btn.getAttribute("data-subtab") || "AV";
+      renderFieldManual();
+    });
   });
 
   const btnCodexSettings = document.getElementById("btnCodexSettings");
@@ -1125,13 +1164,30 @@
 
   function renderCodex() {
     renderCodexTabs();
-    renderCodexFilters();
-    renderCodexList();
+    const manualVp = document.getElementById("codexManualViewport");
+    const listPane = document.getElementById("codexListPane");
+    const inspectPane = document.getElementById("codexInspectPane");
+
+    if (activeCodexTab === "MANUAL") {
+      if (codexFiltersBar) codexFiltersBar.style.display = "none";
+      if (listPane) listPane.style.display = "none";
+      if (inspectPane) inspectPane.style.display = "none";
+      if (manualVp) manualVp.style.display = "flex";
+      renderFieldManual();
+    } else {
+      if (codexFiltersBar) codexFiltersBar.style.display = "flex";
+      if (listPane) listPane.style.display = "";
+      if (inspectPane) inspectPane.style.display = "";
+      if (manualVp) manualVp.style.display = "none";
+      renderCodexFilters();
+      renderCodexList();
+    }
   }
 
   function renderCodexTabs() {
     tabCodexTitans.textContent = "TITANS";
     tabCodexMajors.textContent = "DISCIPLINES";
+    if (tabCodexManual) tabCodexManual.textContent = "FIELD MANUAL";
   }
 
   function renderCodexFilters() {
@@ -1284,7 +1340,7 @@
         thumbHtml = `
           <div class="codex-card-thumb">
             <div class="${silClass}">${renderedModel}</div>
-            ${!item.isUnlocked ? '<span class="codex-card-lock-badge">🔒</span>' : ""}
+            ${!item.isUnlocked ? '<span class="codex-card-lock-badge">' + LOCK_SVG + '</span>' : ""}
           </div>
         `;
         nameText = item.isUnlocked ? item.enemy.name : "???";
@@ -1298,7 +1354,7 @@
         thumbHtml = `
           <div class="codex-card-thumb">
             <div class="${silClass}">${renderedModel}</div>
-            ${!item.isUnlocked ? '<span class="codex-card-lock-badge">🔒</span>' : ""}
+            ${!item.isUnlocked ? '<span class="codex-card-lock-badge">' + LOCK_SVG + '</span>' : ""}
           </div>
         `;
         nameText = item.isUnlocked ? item.prof.title : "???";
@@ -1387,7 +1443,7 @@
       } else if (!isUnlocked) {
         abilitiesHtml = `
           <div class="codex-ability-row" style="opacity: 0.6; text-align: center; padding: 16px;">
-            <div style="font-size: 12px; color: var(--text-muted);">🔒 Classified Combat Dossier</div>
+            <div style="font-size: 12px; color: var(--text-muted);">${LOCK_SVG} Classified Combat Dossier</div>
             <div style="font-size: 10px; color: var(--text-muted); margin-top: 4px;">Defeat this Academic Titan in battle to unlock intent telemetry and abilities.</div>
           </div>
         `;
@@ -1404,7 +1460,7 @@
         <div class="codex-inspect-header">
           <div class="codex-inspect-model-box">
             <div class="${isUnlocked ? "" : "codex-silhouette"}">${modelHtml}</div>
-            ${!isUnlocked ? '<span class="codex-card-lock-badge" style="width: 26px; height: 26px; font-size: 14px;">🔒</span>' : ""}
+            ${!isUnlocked ? '<span class="codex-card-lock-badge" style="width: 26px; height: 26px;">' + LOCK_SVG_LG + '</span>' : ""}
           </div>
           <div class="codex-inspect-titles">
             <div class="codex-inspect-name">${isUnlocked ? enemy.name : "??? (Undiscovered)"}</div>
@@ -1497,7 +1553,7 @@
         <div class="codex-inspect-header">
           <div class="codex-inspect-model-box">
             <div class="${isUnlocked ? "" : "codex-silhouette"}">${modelHtml}</div>
-            ${!isUnlocked ? '<span class="codex-card-lock-badge" style="width: 26px; height: 26px; font-size: 14px;">🔒</span>' : ""}
+            ${!isUnlocked ? '<span class="codex-card-lock-badge" style="width: 26px; height: 26px;">' + LOCK_SVG_LG + '</span>' : ""}
           </div>
           <div class="codex-inspect-titles">
             <div class="codex-inspect-name">${isUnlocked ? prof.title : "??? (Undiscovered)"}</div>
@@ -1534,10 +1590,205 @@
 
         <div class="codex-inspect-abilities">
           <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: var(--accent-cyan);">SKILLSETS & SPECIFICITIES</div>
-          ${isUnlocked ? skillsHtml : '<div class="codex-ability-row" style="opacity: 0.6; text-align: center; padding: 16px;"><div style="font-size: 12px; color: var(--text-muted);">🔒 Classified Discipline Syllabus</div></div>'}
+          ${isUnlocked ? skillsHtml : '<div class="codex-ability-row" style="opacity: 0.6; text-align: center; padding: 16px;"><div style="font-size: 12px; color: var(--text-muted);">' + LOCK_SVG + ' Classified Discipline Syllabus</div></div>'}
         </div>
       `;
     }
+  }
+
+  const MANUAL_PAGES = {
+    AV: `
+      <div class="manual-section">
+        <div class="manual-section-head">
+          <span class="manual-tag">ENGINE TIMELINE SPECIFICATION</span>
+          <h3 class="manual-heading">ACTION VALUE (AV) & TURN TIMELINE</h3>
+        </div>
+        <p class="manual-text">
+          The combat timeline operates on a continuous Action Value (AV) queue derived from combatant Speed (SPD). Combatants execute actions when their accumulated Action Value counts down to 0.
+        </p>
+        <div class="manual-formula-card">
+          <div class="formula-label">BASE ACTION VALUE INTERVAL FORMULA</div>
+          <code class="formula-code">AV = 10,000 / Math.max(10, SPD)</code>
+          <div class="formula-note">
+            Engine truth (combat_engine.js:calculateBaseAv): Base action distance is calibrated to 10,000 ticks. Speed is strictly clamped with a floor of 10 SPD to prevent zero-division infinity traps.
+          </div>
+        </div>
+        <div class="manual-grid-2col">
+          <div class="manual-info-card">
+            <h4 class="card-title">ACTION ADVANCE</h4>
+            <p class="card-desc">
+              Direct percentage reduction applied to the target's current remaining Action Value. For example, a 20% Action Advance accelerates turn arrival by:
+            </p>
+            <code class="formula-code-sm">AV_remaining = AV_remaining * (1 - AdvanceRatio)</code>
+          </div>
+          <div class="manual-info-card">
+            <h4 class="card-title">ACTION DELAY</h4>
+            <p class="card-desc">
+              Flat additive penalty pushed onto the target's current remaining Action Value, postponing turn initiation and delaying ultimate execution:
+            </p>
+            <code class="formula-code-sm">AV_remaining = AV_remaining + DelayAmount</code>
+          </div>
+        </div>
+      </div>
+    `,
+    SOLVE: `
+      <div class="manual-section">
+        <div class="manual-section-head">
+          <span class="manual-tag">MATHEMATICAL EXECUTION ENGINE</span>
+          <h3 class="manual-heading">SOLVE THRESHOLDS, ENVELOPES & TURN TIMERS</h3>
+        </div>
+        <p class="manual-text">
+          Candidate damage potency and critical strike multipliers are evaluated against the dynamic turn timer envelope via math_engine.js:evaluateSubmission.
+        </p>
+        <div class="manual-grid-2col">
+          <div class="manual-info-card highlight-cyan">
+            <h4 class="card-title">FAST SOLVE THRESHOLD</h4>
+            <div class="stat-pill-row">
+              <span class="stat-pill">baseFastThreshold = 0.81</span>
+              <span class="stat-pill">Window: First 19% of Timer</span>
+            </div>
+            <p class="card-desc">
+              Submitting correct answers within the top 19% of the allotted time envelope triggers a FAST SOLVE. Grants a 1.5x score multiplier, guarantees a critical strike bonus, and activates discipline-specific fast solve perks.
+            </p>
+          </div>
+          <div class="manual-info-card highlight-rose">
+            <h4 class="card-title">DUD SOLVE PENALTY</h4>
+            <div class="stat-pill-row">
+              <span class="stat-pill">remainingRatio &le; 0.40</span>
+              <span class="stat-pill">Scaling: 0.10x &ndash; 0.80x</span>
+            </div>
+            <p class="card-desc">
+              Submitting late when remaining time ratio is 40% or less degrades strike effectiveness into a Dud Solve. Damage penalty scales down aggressively from 0.80x to 0.10x.
+            </p>
+          </div>
+        </div>
+        <div class="manual-table-card">
+          <div class="table-header">STANDARD COMBAT TIMERS (math_engine.js:TIMERS)</div>
+          <table class="manual-table">
+            <thead>
+              <tr><th>REALM</th><th>STANDARD ROUND</th><th>SPIKE / BOSS ROUND</th><th>OPERATIONAL FOCUS</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>OVERWORLD</td><td>15.0s</td><td>20.0s</td><td>Rapid mental arithmetic, 4 operations, working-memory chaining</td></tr>
+              <tr><td>NETHERCORE</td><td>25.0s</td><td>30.0s</td><td>Computing logic, binary/hex radix conversions, bitwise logic gates</td></tr>
+            </tbody>
+          </table>
+          <div class="formula-note">Discipline timer adjustments: Computer Science (+0.03 ratio bonus), Engineering (-0.02 ratio penalty).</div>
+        </div>
+      </div>
+    `,
+    STATS: `
+      <div class="manual-section">
+        <div class="manual-section-head">
+          <span class="manual-tag">DEFENSE, EVASION & DAMAGE MATHEMATICS</span>
+          <h3 class="manual-heading">MITIGATION CURVE, PENETRATION & AGILITY</h3>
+        </div>
+        <div class="manual-formula-card">
+          <div class="formula-label">K=100 DIMINISHING RETURNS MITIGATION CURVE (combat_engine.js:applyDamageTo)</div>
+          <code class="formula-code">stat_pen = stat * (100 / (100 + PEN))</code>
+          <code class="formula-code">Mitigation = 1 - (stat_pen / (stat_pen + 100))</code>
+          <div class="formula-note">
+            PEN directly reduces DEF (for physical damage) or RES (for magic damage) prior to curve evaluation. PEN never penetrates or reduces temporary shield barriers. TRUE damage completely bypasses both mitigation and shields.
+          </div>
+        </div>
+        <div class="manual-grid-2col">
+          <div class="manual-info-card">
+            <h4 class="card-title">ASYMMETRIC MITIGATION CAPS</h4>
+            <ul class="manual-bullet-list">
+              <li><b>Candidate (Player):</b> Maximum 75% mitigation (Math.max(0.25, mult)) ensuring lethal vulnerability to heavy boss burst.</li>
+              <li><b>Titan (Enemy):</b> Maximum 95% mitigation (Math.max(0.05, mult)) ensuring even ultra-high-defense bosses take at least 5% base damage.</li>
+            </ul>
+          </div>
+          <div class="manual-info-card">
+            <h4 class="card-title">AGILITY & EVASION CURVE</h4>
+            <ul class="manual-bullet-list">
+              <li><b>Pips 1 to 5:</b> 4.0% evasion per pip.</li>
+              <li><b>Pips 6 to 10:</b> +2.0% evasion per pip.</li>
+              <li><b>Ceiling:</b> Hard maximum evasion cap of 55%.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="manual-info-card" style="margin-top: 6px;">
+          <h4 class="card-title">BLUNDER PRESSURE & PENALTIES</h4>
+          <p class="card-desc">
+            Incorrect submissions immediately inflict enemy pressure counter-attacks. Damage is capped per strike (Minibosses: 25% standard, 45% enrage; Bosses: 15% standard, 35% enrage of Max HP). Agility suffers -2 pips on standard blunder (-3 pips on boss blunder), and combo count instantly wipes to 0.
+          </p>
+        </div>
+      </div>
+    `,
+    AFFLICTIONS: `
+      <div class="manual-section">
+        <div class="manual-section-head">
+          <span class="manual-tag">TACTICAL STATUS REGISTRY</span>
+          <h3 class="manual-heading">AFFLICTIONS, ENHANCEMENTS & CLEANSE PROTOCOLS</h3>
+        </div>
+        <div class="manual-table-card">
+          <table class="manual-table">
+            <thead>
+              <tr><th>STATUS</th><th>TYPE</th><th>STACK CAP</th><th>DECAY</th><th>CLEANSE</th><th>COMBAT EFFECT</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><b>SEPSIS</b></td><td><span class="tag-debuff">DEBUFF</span></td><td>5</td><td>1 / Turn</td><td>YES</td><td>Escalating toxic DoT per stack skipping standard mitigation.</td></tr>
+              <tr><td><b>DISGRACED</b></td><td><span class="tag-debuff">DEBUFF</span></td><td>1</td><td>1 / Turn</td><td>NO</td><td>Academic standing compromised; defense and resistance shredded by 25%.</td></tr>
+              <tr><td><b>BURN</b></td><td><span class="tag-debuff">DEBUFF</span></td><td>3</td><td>1 / Turn</td><td>YES</td><td>Thermal fire damage each turn. Melts temporary shields.</td></tr>
+              <tr><td><b>BLEED</b></td><td><span class="tag-debuff">DEBUFF</span></td><td>5</td><td>1 / Turn</td><td>YES</td><td>Physical hemorrhage damage each turn. Ruptures on target action.</td></tr>
+              <tr><td><b>POISON</b></td><td><span class="tag-debuff">DEBUFF</span></td><td>5</td><td>1 / Turn</td><td>YES</td><td>Toxic damage each turn scaling with duration.</td></tr>
+              <tr><td><b>SLOW</b></td><td><span class="tag-debuff">DEBUFF</span></td><td>3</td><td>1 / Turn</td><td>YES</td><td>Reduces combat speed (SPD) by 20% per stack.</td></tr>
+              <tr><td><b>WEAK</b></td><td><span class="tag-debuff">DEBUFF</span></td><td>3</td><td>1 / Turn</td><td>YES</td><td>Reduces outgoing attack damage potency.</td></tr>
+              <tr><td><b>ARMOR BREAK</b></td><td><span class="tag-debuff">DEBUFF</span></td><td>3</td><td>1 / Turn</td><td>YES</td><td>Reduces target physical defense (DEF) and magic resistance (RES).</td></tr>
+              <tr><td><b>VULNERABLE</b></td><td><span class="tag-debuff">DEBUFF</span></td><td>3</td><td>1 / Turn</td><td>YES</td><td>Amplifies all incoming damage taken by 30%.</td></tr>
+              <tr><td><b>SLEEP</b></td><td><span class="tag-debuff">DEBUFF</span></td><td>1</td><td>1 / Turn</td><td>YES</td><td>Skips target action completely. Breaks on taking direct damage.</td></tr>
+              <tr><td><b>STUN</b></td><td><span class="tag-debuff">DEBUFF</span></td><td>1</td><td>1 / Turn</td><td>YES</td><td>Completely skips target action for 1 turn.</td></tr>
+              <tr><td><b>SHIELD</b></td><td><span class="tag-buff">BUFF</span></td><td>1</td><td>Damage</td><td>NO</td><td>Absorbs incoming damage before hit points are depleted.</td></tr>
+              <tr><td><b>HASTE</b></td><td><span class="tag-buff">BUFF</span></td><td>3</td><td>1 / Turn</td><td>NO</td><td>Increases combat speed (SPD) and turn frequency.</td></tr>
+              <tr><td><b>EMPOWER</b></td><td><span class="tag-buff">BUFF</span></td><td>3</td><td>1 / Turn</td><td>NO</td><td>Increases outgoing attack damage potency.</td></tr>
+              <tr><td><b>FORTIFY</b></td><td><span class="tag-buff">BUFF</span></td><td>3</td><td>1 / Turn</td><td>NO</td><td>Increases physical defense (DEF).</td></tr>
+              <tr><td><b>WARD</b></td><td><span class="tag-buff">BUFF</span></td><td>3</td><td>1 / Turn</td><td>NO</td><td>Increases magic resistance (RES).</td></tr>
+              <tr><td><b>PIERCE</b></td><td><span class="tag-buff">BUFF</span></td><td>3</td><td>1 / Turn</td><td>NO</td><td>Increases penetration (PEN), bypassing target DEF and RES.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `,
+    CURRICULUM: `
+      <div class="manual-section">
+        <div class="manual-section-head">
+          <span class="manual-tag">OPERATIONAL EXAMINATION DOMAINS</span>
+          <h3 class="manual-heading">ACADEMIC CURRICULA: OVERWORLD VS NETHERCORE</h3>
+        </div>
+        <div class="manual-grid-2col">
+          <div class="manual-info-card">
+            <h4 class="card-title">OVERWORLD: WORKING-MEMORY CHAINING</h4>
+            <ul class="manual-bullet-list">
+              <li><b>Arithmetic Foundation:</b> Addition, subtraction, multiplication, and integer division.</li>
+              <li><b>Operator Precedence:</b> MDAS evaluation rules (Multiplication and Division preceding Addition and Subtraction).</li>
+              <li><b>Chaining Challenges:</b> Multi-operator sequences evaluating candidate working memory under pressure.</li>
+              <li><b>Fractions & Factors:</b> Rational simplification, prime factoring, and rapid mental estimation.</li>
+            </ul>
+          </div>
+          <div class="manual-info-card">
+            <h4 class="card-title">NETHERCORE: COMPUTATIONAL LOGIC GATES</h4>
+            <ul class="manual-bullet-list">
+              <li><b>Radix Conversions:</b> Binary (Base-2), Hexadecimal (Base-16), and Decimal (Base-10) conversions.</li>
+              <li><b>Bitwise Operators:</b> Bitwise AND (&), OR (|), XOR (^), and NOT (~) bit inversion.</li>
+              <li><b>Two's Complement:</b> Signed 8-bit integer arithmetic and boundary overflow diagnostics.</li>
+              <li><b>Modular Arithmetic:</b> Residue classes, congruence modulo m, and cyclic rings.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    `
+  };
+
+  function renderFieldManual() {
+    const container = document.getElementById("manualContentContainer");
+    if (!container) return;
+    container.innerHTML = MANUAL_PAGES[activeManualSubtab] || MANUAL_PAGES.AV;
+
+    document.querySelectorAll("#manualSubtabsBar .manual-subtab-btn").forEach((btn) => {
+      const st = btn.getAttribute("data-subtab");
+      btn.classList.toggle("active", st === activeManualSubtab);
+    });
   }
 
   renderCodex();

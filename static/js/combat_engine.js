@@ -2711,7 +2711,7 @@ class CombatEngine {
         isFastSolve: evalResult.isFastSolve,
         currentHp: this.enemy ? this.enemy.hp : 0,
         maxHp: this.enemy ? this.enemy.maxHp : 100,
-        shield: this.enemy ? (this.enemy.shield || 0) : 0,
+        shield: this.enemy ? this.enemy.shield || 0 : 0,
         hitIndex: hIndex,
         totalHits: hits,
       });
@@ -4513,6 +4513,11 @@ class CombatEngine {
       ) {
         rawStat = 0;
       }
+      const disgraced =
+        target.statuses && target.statuses.find((s) => s.type === "DISGRACED");
+      if (disgraced) {
+        rawStat = Math.floor(rawStat * (1 - (disgraced.value || 0.25)));
+      }
       const effectiveStat = Math.max(0, rawStat || 0);
       const stat_after_pen = effectiveStat * (K / (K + effectivePen));
       const denom = stat_after_pen + K;
@@ -5060,6 +5065,11 @@ class CombatEngine {
           remaining.push(st);
         }
       } else if (st.type === "VULNERABLE") {
+        st.duration -= 1;
+        if (st.duration > 0) {
+          remaining.push(st);
+        }
+      } else if (st.type === "DISGRACED") {
         st.duration -= 1;
         if (st.duration > 0) {
           remaining.push(st);

@@ -70,15 +70,17 @@ def test_backend_sync():
 def test_home_and_codex_templates():
     with open(os.path.join("templates", "home.html"), "r", encoding="utf-8") as f:
         home_html = f.read()
-    assert 'data-filter="ALL"' in home_html
-    assert 'data-filter="RANGED"' in home_html
-    assert 'data-filter="MELEE"' in home_html
-    assert 'data-filter="HYBRID"' in home_html
-    assert not re.search(r'data-filter="[^"]*">\s*\w+\s*\(\d+\)', home_html)
-    assert 'data-major="CRAM"' in home_html
-    assert 'data-major="LAW"' in home_html
-    assert 'data-major="PHARM"' in home_html
-    assert 'data-major="GENETICS"' in home_html
+    assert 'candidate-dossier-pill' in home_html
+    assert 'id="homeCandidateDiscipline"' in home_html
+
+    with open(os.path.join("templates", "briefing.html"), "r", encoding="utf-8") as f:
+        briefing_html = f.read()
+    assert 'data-filter="ALL"' in briefing_html
+    assert 'data-filter="RANGED"' in briefing_html
+    assert 'data-filter="MELEE"' in briefing_html
+    assert 'data-filter="HYBRID"' in briefing_html
+    assert 'id="majorsGridContainer"' in briefing_html
+    assert 'renderMajorsGrid' in briefing_html
     
     with open(os.path.join("templates", "codex.html"), "r", encoding="utf-8") as f:
         codex_html = f.read()

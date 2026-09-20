@@ -618,8 +618,7 @@ if (typeof document !== "undefined") {
           ),
         );
         if (dom.enemyHpBar) dom.enemyHpBar.style.width = `${hpPct}%`;
-        if (dom.enemyHpGhostBar)
-          dom.enemyHpGhostBar.style.width = `${hpPct}%`;
+        if (dom.enemyHpGhostBar) dom.enemyHpGhostBar.style.width = `${hpPct}%`;
         const shieldPct = Math.min(
           100,
           ((combatEngine.enemy.shield || 0) / combatEngine.enemy.maxHp) * 100,
@@ -645,8 +644,7 @@ if (typeof document !== "undefined") {
           dom.playerHpGhostBar.style.width = `${hpPct}%`;
         const shieldPct = Math.min(
           100,
-          ((combatEngine.player.shield || 0) / combatEngine.player.maxHp) *
-            100,
+          ((combatEngine.player.shield || 0) / combatEngine.player.maxHp) * 100,
         );
         if (dom.playerShieldBar)
           dom.playerShieldBar.style.width = `${shieldPct}%`;
@@ -2955,15 +2953,18 @@ if (typeof document !== "undefined") {
             }
             if (dom.enemyAvatarSlot && typeof GeometryFactory !== "undefined") {
               const vfxEl = document.createElement("div");
-              vfxEl.innerHTML = GeometryFactory.renderRelativisticDistortionSvg({
-                size: 100,
-              });
+              vfxEl.innerHTML = GeometryFactory.renderRelativisticDistortionSvg(
+                {
+                  size: 100,
+                },
+              );
               dom.enemyAvatarSlot.appendChild(vfxEl);
               setTimeout(() => vfxEl.remove(), 800);
             }
           } else if (
             (enemyId === "boss_turing" ||
-              (spellData.enemyName && spellData.enemyName.includes("Turing"))) &&
+              (spellData.enemyName &&
+                spellData.enemyName.includes("Turing"))) &&
             spellData.label === "Parity Check"
           ) {
             if (sfx && typeof sfx.playParityCheck === "function") {
@@ -3062,10 +3063,7 @@ if (typeof document !== "undefined") {
                 const hInterval = spellData.hitIntervalMs || 120;
                 for (let i = 0; i < 9; i++) {
                   setTimeout(() => {
-                    if (
-                      sfx &&
-                      typeof sfx.playSingularityPulse === "function"
-                    ) {
+                    if (sfx && typeof sfx.playSingularityPulse === "function") {
                       sfx.playSingularityPulse();
                     }
                   }, i * hInterval);
@@ -3130,8 +3128,7 @@ if (typeof document !== "undefined") {
             ) {
               const overlay = document.createElement("div");
               overlay.className = "boss-ultimate-overlay turing-phase-a";
-              overlay.innerHTML =
-                GeometryFactory.renderHexTilesClusterSvg();
+              overlay.innerHTML = GeometryFactory.renderHexTilesClusterSvg();
               dom.container.appendChild(overlay);
               if (sfx && typeof sfx.playClockAcceleration === "function") {
                 sfx.playClockAcceleration();
@@ -3139,8 +3136,7 @@ if (typeof document !== "undefined") {
 
               setTimeout(() => {
                 overlay.className = "boss-ultimate-overlay turing-phase-b";
-                overlay.innerHTML =
-                  GeometryFactory.renderHexMemoryDumpSvg();
+                overlay.innerHTML = GeometryFactory.renderHexMemoryDumpSvg();
                 const hInterval = spellData.hitIntervalMs || 120;
                 for (let i = 0; i < 9; i++) {
                   setTimeout(() => {
@@ -3522,6 +3518,7 @@ if (typeof document !== "undefined") {
       "WARD",
       "PIERCE",
       "ARMOR_BREAK",
+      "DISGRACED",
     ]);
 
     function getIntentVisualMeta(intent) {
@@ -3954,22 +3951,30 @@ if (typeof document !== "undefined") {
     }
 
     const STATUS_DESCRIPTIONS = {
-      BURN: "Deals fire damage each turn. Melts shields.",
-      BLEED: "Deals bleed damage each turn. Ruptures on action.",
-      POISON: "Deals toxic damage each turn.",
-      SLOW: "Reduces speed by 20%.",
-      WEAK: "Reduces attack damage.",
-      ARMOR_BREAK: "Reduces physical defense and magic resistance.",
-      VULNERABLE: "Increases damage taken.",
-      SLEEP: "Skips action. Breaks on damage.",
-      STUN: "Skips action for 1 turn.",
-      SHIELD: "Absorbs incoming damage.",
-      HASTE: "Increases speed.",
-      EMPOWER: "Increases attack damage potency.",
-      FORTIFY: "Increases physical defense (DEF).",
-      WARD: "Increases magic resistance (RES).",
-      PIERCE: "Increases penetration (PEN), ignoring target DEF and RES.",
+      BURN: { name: "Thermal Burn", type: "DEBUFF", stackCap: 3, decay: "1/turn", cleanse: true, desc: "Deals fire damage each turn. Melts shields." },
+      BLEED: { name: "Hemorrhage", type: "DEBUFF", stackCap: 5, decay: "1/turn", cleanse: true, desc: "Deals bleed damage each turn. Ruptures on action." },
+      POISON: { name: "Neurotoxin", type: "DEBUFF", stackCap: 5, decay: "1/turn", cleanse: true, desc: "Deals toxic damage each turn." },
+      SEPSIS: { name: "Chemical Sepsis", type: "DEBUFF", stackCap: 5, decay: "1/turn", cleanse: true, desc: "Inflicts escalating toxic damage per stack skipping mitigation." },
+      DISGRACED: { name: "Academic Probation", type: "DEBUFF", stackCap: 1, decay: "1/turn", cleanse: false, desc: "Candidate academic standing compromised; defense and resistance shredded by 25%." },
+      SLOW: { name: "Temporal Drag", type: "DEBUFF", stackCap: 3, decay: "1/turn", cleanse: true, desc: "Reduces speed by 20%." },
+      WEAK: { name: "Enfeeble", type: "DEBUFF", stackCap: 3, decay: "1/turn", cleanse: true, desc: "Reduces attack damage." },
+      ARMOR_BREAK: { name: "Armor Fracture", type: "DEBUFF", stackCap: 3, decay: "1/turn", cleanse: true, desc: "Reduces physical defense and magic resistance." },
+      VULNERABLE: { name: "Structural Vulnerability", type: "DEBUFF", stackCap: 3, decay: "1/turn", cleanse: true, desc: "Increases damage taken." },
+      SLEEP: { name: "Comatose", type: "DEBUFF", stackCap: 1, decay: "1/turn", cleanse: true, desc: "Skips action. Breaks on damage." },
+      STUN: { name: "Neural Stun", type: "DEBUFF", stackCap: 1, decay: "1/turn", cleanse: true, desc: "Skips action for 1 turn." },
+      SHIELD: { name: "Energy Barrier", type: "BUFF", stackCap: 1, decay: "Damage", cleanse: false, desc: "Absorbs incoming damage." },
+      HASTE: { name: "Hypervelocity", type: "BUFF", stackCap: 3, decay: "1/turn", cleanse: false, desc: "Increases speed." },
+      EMPOWER: { name: "Cognitive Surge", type: "BUFF", stackCap: 3, decay: "1/turn", cleanse: false, desc: "Increases attack damage potency." },
+      FORTIFY: { name: "Aegis Matrix", type: "BUFF", stackCap: 3, decay: "1/turn", cleanse: false, desc: "Increases physical defense (DEF)." },
+      WARD: { name: "Prismatic Ward", type: "BUFF", stackCap: 3, decay: "1/turn", cleanse: false, desc: "Increases magic resistance (RES)." },
+      PIERCE: { name: "Asymptotic Focus", type: "BUFF", stackCap: 3, decay: "1/turn", cleanse: false, desc: "Increases penetration (PEN), ignoring target DEF and RES." },
     };
+
+    function getStatusDescription(type) {
+      if (typeof STATUS_DESCRIPTIONS === "undefined" || !STATUS_DESCRIPTIONS[type]) return "Active status effect.";
+      const entry = STATUS_DESCRIPTIONS[type];
+      return typeof entry === "object" ? (entry.desc || entry.description || "") : entry;
+    }
 
     const STAT_ROW_DEFINITIONS = [
       {
@@ -4266,10 +4271,7 @@ if (typeof document !== "undefined") {
               sttTip.appendChild(sttTitle);
               const sttDesc = document.createElement("div");
               sttDesc.className = "stt-desc";
-              sttDesc.textContent =
-                (typeof STATUS_DESCRIPTIONS !== "undefined" &&
-                  STATUS_DESCRIPTIONS[info.type]) ||
-                "Active status effect.";
+              sttDesc.textContent = getStatusDescription(info.type);
               sttTip.appendChild(sttDesc);
               badge.appendChild(sttTip);
 
@@ -5141,8 +5143,7 @@ if (typeof document !== "undefined") {
         tooltip.appendChild(titleDiv);
         const descDiv = document.createElement("div");
         descDiv.className = "stt-desc";
-        descDiv.textContent =
-          STATUS_DESCRIPTIONS[info.type] || "Active status effect.";
+        descDiv.textContent = getStatusDescription(info.type);
         tooltip.appendChild(descDiv);
         badge.appendChild(tooltip);
 
@@ -6178,6 +6179,22 @@ if (typeof document !== "undefined") {
       if (dom.defeatTotalSolvesCount) {
         dom.defeatTotalSolvesCount.textContent = `${totalSolves} problems solved`;
       }
+
+      try {
+        const lastRunData = {
+          outcome: outcome || "DEFEAT",
+          round: roundVal,
+          maxCombo: maxCombo,
+          fastSolves: fastSolves,
+          totalSolves: totalSolves,
+          accuracy: fastRate,
+          major: combatEngine && combatEngine.player ? combatEngine.player.major : (localStorage.getItem("mathinik_selected_major") || "CRAM"),
+          realm: combatEngine ? combatEngine.realm : "OVERWORLD",
+          difficulty: combatEngine ? combatEngine.difficulty : "STANDARD",
+          timestamp: Date.now()
+        };
+        localStorage.setItem("mathinik_last_run", JSON.stringify(lastRunData));
+      } catch (e) {}
 
       if (outcome === "GRADUATE") {
         if (dom.defeatModalTitle) {
