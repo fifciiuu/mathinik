@@ -48,6 +48,8 @@ files = [
     "static/css/briefing.css",
     "static/css/home.css",
     "scratch/test_p31_briefing_flow.py",
+    "static/js/data/mutators_catalog.js",
+    "scratch/test_p31_5_briefing_flow.py",
 ]
 
 total_comments = 0

@@ -2002,6 +2002,9 @@ class CombatEngine {
     if (this.hasMutator("all_nighter")) {
       additiveBonusSum += 0.5;
     }
+    if (isFastSolve && this.hasMutator("floating_point")) {
+      additiveBonusSum += 0.25;
+    }
     if (this.hasPerk("epic_double_major")) {
       additiveBonusSum += 0.2;
     }

@@ -157,10 +157,19 @@ if (typeof document !== "undefined") {
 
     let activeMutators = [];
     try {
-      const rawMut = sessionStorage.getItem("mathinik_active_mutators");
-      if (rawMut) {
-        activeMutators = JSON.parse(rawMut);
-        if (!Array.isArray(activeMutators)) activeMutators = [];
+      const urlParams = new URLSearchParams(window.location.search);
+      const urlMutators = urlParams.get("mutators");
+      if (urlMutators) {
+        activeMutators = urlMutators
+          .split(",")
+          .map((m) => m.trim())
+          .filter(Boolean);
+      } else {
+        const rawMut = sessionStorage.getItem("mathinik_active_mutators");
+        if (rawMut) {
+          activeMutators = JSON.parse(rawMut);
+          if (!Array.isArray(activeMutators)) activeMutators = [];
+        }
       }
     } catch (e) {}
 
@@ -7046,27 +7055,6 @@ if (
         p.startsWith("/briefing/")
       ) {
         window.location.href = "/";
-      }
-    } else if (e.key === " " || e.key === "Enter") {
-      const p = window.location.pathname;
-      if (p === "/briefing" || p.startsWith("/briefing")) {
-        const activeModal = document.querySelector(
-          ".settings-modal.active, .modal.active, #settingsModal.active",
-        );
-        if (activeModal) return;
-        if (
-          document.activeElement &&
-          (document.activeElement.tagName === "INPUT" ||
-            document.activeElement.tagName === "TEXTAREA" ||
-            document.activeElement.tagName === "BUTTON")
-        ) {
-          return;
-        }
-        e.preventDefault();
-        const launchBtn = document.getElementById("btnBriefingLaunch");
-        if (launchBtn) {
-          launchBtn.click();
-        }
       }
     }
   });

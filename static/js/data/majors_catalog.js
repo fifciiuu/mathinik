@@ -82,7 +82,8 @@ const MAJORS_CATALOG = {
     traitName: "Structural Integrity",
     traitDesc: "High baseline HP (110) and high base attack (17).",
     fastSolveName: "Kinetic Overload",
-    fastSolveDesc: "+50% bonus critical physical damage with heavy base attack scaling.",
+    fastSolveDesc:
+      "+50% bonus critical physical damage with heavy base attack scaling.",
     nicheName: "Shield Breaker",
     nicheDesc: "Crushes heavily armored hallway sentinels through raw force.",
     hp: 110,
@@ -116,7 +117,8 @@ const MAJORS_CATALOG = {
     fastSolveName: "Compounding Interest",
     fastSolveDesc: "Fast Solves accelerate combo magic damage accumulation.",
     nicheName: "Streak Multiplier",
-    nicheDesc: "Scales magic damage exponentially the longer you maintain accuracy.",
+    nicheDesc:
+      "Scales magic damage exponentially the longer you maintain accuracy.",
     hp: 105,
     atk: 14,
     spd: 105,
@@ -141,7 +143,8 @@ const MAJORS_CATALOG = {
     icon: "ATOM",
     desc: "Relativistic glass cannon. High base attack and swift speed. Fast Solves trigger Quantum Superposition: +25% burst magic damage and 25% action advance.",
     weaponName: "Relativistic Singular Wand",
-    weaponDesc: "Hurls condensed spacetime singularities that warp reality with magic damage.",
+    weaponDesc:
+      "Hurls condensed spacetime singularities that warp reality with magic damage.",
     traitName: "Quantum Superposition",
     traitDesc: "Extreme glass cannon attributes (85 HP, 19 ATK, 112 SPD).",
     fastSolveName: "Relativistic Burst",
@@ -274,7 +277,8 @@ const MAJORS_CATALOG = {
     icon: "DROP",
     desc: "Volatile reagent synthesizer. Alternates reagents to trigger exothermic blasts that melt enemy shields and detonate burns.",
     weaponName: "Catalytic Retort Wand",
-    weaponDesc: "Pressurizes volatile chemical reagents into elemental magic bursts.",
+    weaponDesc:
+      "Pressurizes volatile chemical reagents into elemental magic bursts.",
     traitName: "Exothermic Reaction",
     traitDesc: "Fast Solves trigger elemental chemical magic explosions.",
     fastSolveName: "Catalytic Burst",
@@ -339,9 +343,11 @@ const MAJORS_CATALOG = {
     icon: "SHIELD",
     desc: "Indomitable frontline engineer. Heavy concrete fortification converts incoming trauma into impenetrable structural barrier shields.",
     weaponName: "Reinforced Rebar Maul",
-    weaponDesc: "Forged from industrial structural rebar for massive physical impact.",
+    weaponDesc:
+      "Forged from industrial structural rebar for massive physical impact.",
     traitName: "Reinforced Concrete",
-    traitDesc: "Converts 50% of incoming physical damage into temporary shield.",
+    traitDesc:
+      "Converts 50% of incoming physical damage into temporary shield.",
     fastSolveName: "Bedrock Anchor",
     fastSolveDesc: "Fast Solves grant +15 Shield and immunity to stagger.",
     nicheName: "Frontline Tank",
@@ -376,7 +382,8 @@ const MAJORS_CATALOG = {
     traitName: "Subjugation Protocol",
     traitDesc: "Applies Vulnerable status on critical strikes.",
     fastSolveName: "Summary Arrest",
-    fastSolveDesc: "Deals +35% execution physical damage to enemies below 40% HP.",
+    fastSolveDesc:
+      "Deals +35% execution physical damage to enemies below 40% HP.",
     nicheName: "Execution Finisher",
     nicheDesc:
       "Rapidly eliminates weakened targets before they enter desperation.",
@@ -410,7 +417,8 @@ const MAJORS_CATALOG = {
     traitDesc:
       "Each strike builds momentum stacks that increase attack and speed.",
     fastSolveName: "Grand Slam",
-    fastSolveDesc: "Consumes momentum stacks for a massive home-run physical impact.",
+    fastSolveDesc:
+      "Consumes momentum stacks for a massive home-run physical impact.",
     nicheName: "Momentum Slugger",
     nicheDesc: "Ramps combat power continuously throughout the encounter.",
     hp: 100,
@@ -471,7 +479,8 @@ const MAJORS_CATALOG = {
     icon: "QUILL",
     desc: "Ancient relic seeker. Heavy pickaxe strikes unearth ancient combat artifacts that provide permanent buffs.",
     weaponName: "Excavation Mattock",
-    weaponDesc: "Hardened steel pickaxe built to break ancient bedrock with physical force.",
+    weaponDesc:
+      "Hardened steel pickaxe built to break ancient bedrock with physical force.",
     traitName: "Relic Excavation",
     traitDesc: "Unearths ancient relics providing combat enhancements.",
     fastSolveName: "Tectonic Discovery",
@@ -504,12 +513,14 @@ const MAJORS_CATALOG = {
     icon: "PENCIL",
     desc: "Precision marble sculptor. Delivers four rapid chisel strikes per solve while maintaining an unyielding artistic shield.",
     weaponName: "Sculptor's Mallet & Chisel",
-    weaponDesc: "Hardened tungsten chisel that chips through enemy defenses with physical strikes.",
+    weaponDesc:
+      "Hardened tungsten chisel that chips through enemy defenses with physical strikes.",
     traitName: "Masterpiece Cadence",
     traitDesc:
       "Strikes 4 times per solve, reducing physical damage taken while shielded by 4.",
     fastSolveName: "Chisel Crescendo",
-    fastSolveDesc: "Final chisel strike shatters target composure layers with physical force.",
+    fastSolveDesc:
+      "Final chisel strike shatters target composure layers with physical force.",
     nicheName: "Multi-Hit Maestro",
     nicheDesc: "Quickly breaks multi-layer composure bars through hit volume.",
     hp: 110,
@@ -670,14 +681,16 @@ const MAJORS_CATALOG = {
     icon: "HELIX",
     desc: "Dual-discipline biochemist. Switches between Titration Wand and Surgical Scalpel to deliver enzymatic burns and dissections.",
     weaponName: "Titration Wand & Scalpel",
-    weaponDesc: "Dual-wielded chemical magic wand and surgical physical micro-blade.",
+    weaponDesc:
+      "Dual-wielded chemical magic wand and surgical physical micro-blade.",
     traitName: "Enzymatic Synthesis",
     traitDesc:
       "Weaves between ranged chemical magic attacks and melee surgical physical strikes.",
     fastSolveName: "Catalytic Breakdown",
     fastSolveDesc: "Fast Solves trigger enzymatic corrosion on enemy defenses.",
     nicheName: "Dual Catalyst",
-    nicheDesc: "Seamlessly weaves physical and magic damage to exploit enemy weaknesses.",
+    nicheDesc:
+      "Seamlessly weaves physical and magic damage to exploit enemy weaknesses.",
     hp: 105,
     atk: 16,
     spd: 102,
@@ -702,7 +715,8 @@ const MAJORS_CATALOG = {
     icon: "TERMINAL",
     desc: "Predictive neural network engineer. Cycles between Terminal Deck and Tensor Fist, predicting enemy intents and striking with calculated certainty.",
     weaponName: "Terminal Deck & Tensor Fist",
-    weaponDesc: "Portable compiler magic deck and pneumatic physical matrix strike gauntlet.",
+    weaponDesc:
+      "Portable compiler magic deck and pneumatic physical matrix strike gauntlet.",
     traitName: "Predictive Descent",
     traitDesc:
       "Fast Solves grant +10% Action Value advance and calculate optimal lines.",
@@ -740,7 +754,8 @@ const MAJORS_CATALOG = {
     traitName: "Servo Overdrive",
     traitDesc: "+5 DEF baseline; disables enemy shields and crushes composure.",
     fastSolveName: "Pneumatic Cleave",
-    fastSolveDesc: "Deals heavy bonus physical damage to targets with disabled shields.",
+    fastSolveDesc:
+      "Deals heavy bonus physical damage to targets with disabled shields.",
     nicheName: "Shield & Composure Buster",
     nicheDesc: "Dismantles mechanized sentinels and robotic titan defenses.",
     hp: 110,
@@ -801,7 +816,8 @@ const MAJORS_CATALOG = {
     icon: "LIGHTNING",
     desc: "Cognitive neurologist. EEG Transmitter and Synapse Probe disrupt enemy neural pathways, inflicting disarray and delay.",
     weaponName: "EEG Transmitter & Synapse Probe",
-    weaponDesc: "Neural telemetry array and precision neuro-stimulation probe delivering magic pulses.",
+    weaponDesc:
+      "Neural telemetry array and precision neuro-stimulation probe delivering magic pulses.",
     traitName: "Synaptic Disarray",
     traitDesc: "Magic attacks with +12 penetration; delays enemy action value.",
     fastSolveName: "Neural Overload",
@@ -833,7 +849,8 @@ const MAJORS_CATALOG = {
     icon: "SHIELD",
     desc: "Crystalline metallurgist. Ballistic Accelerator and Forge Maul forge +2 permanent DEF upon each successful solve.",
     weaponName: "Ballistic Accelerator & Forge Maul",
-    weaponDesc: "Kinetic particle accelerator and industrial forging sledge delivering physical impact.",
+    weaponDesc:
+      "Kinetic particle accelerator and industrial forging sledge delivering physical impact.",
     traitName: "Work Hardening",
     traitDesc: "Correct solves increase permanent armor DEF by +2.",
     fastSolveName: "Lattice Fracture",
@@ -866,7 +883,8 @@ const MAJORS_CATALOG = {
     icon: "KEY",
     desc: "Kernel exploit specialist. Injects malware payloads and strikes with Zero-Day Shank for True Damage on Fast Solves.",
     weaponName: "Payload Injector & Zero-Day Shank",
-    weaponDesc: "Tactical data magic injector and hardened cryptographic stylus delivering True Damage.",
+    weaponDesc:
+      "Tactical data magic injector and hardened cryptographic stylus delivering True Damage.",
     traitName: "Zero-Day Vulnerability",
     traitDesc: "Fast Solves deal direct True Damage bypassing all defenses.",
     fastSolveName: "Rootkit Infiltration",
@@ -899,7 +917,8 @@ const MAJORS_CATALOG = {
     icon: "SKULL",
     desc: "Crime scene investigator. Spectroscopy Lamp reveals structural weaknesses; Autopsy Blade inflicts True Damage on vulnerable targets.",
     weaponName: "Spectroscopy Lamp & Autopsy Blade",
-    weaponDesc: "Ultraviolet forensic magic lamp and surgical pathology physical scalpel.",
+    weaponDesc:
+      "Ultraviolet forensic magic lamp and surgical pathology physical scalpel.",
     traitName: "Forensic Analysis",
     traitDesc: "Fast Solves deal True Damage; executes compromised targets.",
     fastSolveName: "Incontrovertible Clue",
@@ -932,7 +951,8 @@ const MAJORS_CATALOG = {
     icon: "INFINITY",
     desc: "Algorithmic market maker. Algorithmic Ticker and Bullion Cestus execute microsecond arbitrage for True Damage and AV advance.",
     weaponName: "Algorithmic Ticker & Bullion Cestus",
-    weaponDesc: "High-frequency stock ticker and gold-weighted strike cestus channeling True Damage.",
+    weaponDesc:
+      "High-frequency stock ticker and gold-weighted strike cestus channeling True Damage.",
     traitName: "Microsecond Arbitrage",
     traitDesc:
       "Fast Solves deal True Damage and grant immediate Action Value advance.",
