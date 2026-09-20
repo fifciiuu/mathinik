@@ -15,3 +15,6 @@ instance/
 # Operating system files
 .DS_Store
 Thumbs.db
+
+# User uploads
+static/uploads/

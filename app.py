@@ -329,11 +329,24 @@ def update_profile():
     updated = db_helper.update_player_profile(player_id, name=name, major=major)
     return jsonify({'success': True, 'player': updated})
 
-@app.route('/api/profile/pfp', methods=['POST'])
+@app.route('/api/profile/pfp', methods=['POST', 'DELETE'])
 def upload_profile_picture():
     player_id = session.get('player_id')
     if not player_id:
         return jsonify({'error': 'Unauthorized session'}), 401
+    if request.method == 'DELETE':
+        player = db_helper.get_player_by_id(player_id)
+        old_pfp = player.get('pfp_path') if player else None
+        if old_pfp:
+            upload_dir = os.path.abspath(os.path.join(app.static_folder, 'uploads', 'pfp'))
+            resolved_old = os.path.abspath(os.path.join(app.static_folder, old_pfp))
+            if resolved_old.startswith(upload_dir) and os.path.isfile(resolved_old):
+                try:
+                    os.remove(resolved_old)
+                except OSError:
+                    pass
+        db_helper.update_player_pfp(player_id, None)
+        return jsonify({'success': True, 'pfp_url': None})
     if 'pfp' not in request.files:
         return jsonify({'error': 'No image file provided'}), 400
     file = request.files['pfp']

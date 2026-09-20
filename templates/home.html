@@ -7,7 +7,7 @@
 {% endblock %} {% block content %}
 <div class="home-viewport shell-container">
   <header class="home-top-nav">
-    <div class="candidate-dossier-pill">
+    <div class="candidate-dossier-pill" id="dossierCandidatePfp">
       {% if stats.player and stats.player.pfp_path %}
       <img
         src="{{ url_for('static', filename=stats.player.pfp_path) }}"
@@ -38,7 +38,7 @@
             'Candidate' }}</span
           >
           <span class="candidate-id-chip"
-            >#{{ stats.player.id if stats.player and stats.player.id else
+            >CADET #{{ stats.player.id if stats.player and stats.player.id else
             'STUDENT' }}</span
           >
         </div>
@@ -58,6 +58,7 @@
         id="btnHomeSettings"
         data-action="open-settings"
         title="Settings"
+        aria-label="Settings"
       >
         <svg
           class="nav-icon-svg"
@@ -80,6 +81,7 @@
         class="nav-action-btn"
         id="btnHomeLeaderboard"
         title="Leaderboards"
+        aria-label="Leaderboards"
       >
         <svg
           class="nav-icon-svg"
@@ -99,9 +101,14 @@
           ></path>
           <path d="M18 4H6v7a6 6 0 0 0 12 0V4z"></path>
         </svg>
-        <span>RANKS</span>
       </a>
-      <a href="/codex" class="nav-action-btn" id="btnHomeCodex" title="Codex">
+      <a
+        href="/codex"
+        class="nav-action-btn"
+        id="btnHomeCodex"
+        title="Codex"
+        aria-label="Codex"
+      >
         <svg
           class="nav-icon-svg"
           viewBox="0 0 24 24"
@@ -115,13 +122,13 @@
           <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
           <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
         </svg>
-        <span>CODEX</span>
       </a>
       <a
         href="/profile"
         class="nav-action-btn"
         id="btnHomeProfile"
         title="Candidate Profile"
+        aria-label="Candidate Profile"
       >
         <svg
           class="nav-icon-svg"
@@ -136,7 +143,6 @@
           <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
           <circle cx="12" cy="7" r="4"></circle>
         </svg>
-        <span>PROFILE</span>
       </a>
     </div>
   </header>
@@ -148,7 +154,6 @@
         ACADEMY COMMAND HUB :: CANDIDATE READINESS MATRIX
       </div>
     </div>
-    <div class="hero-status-tag">ACTIVE TERM 2026</div>
   </div>
 
   <main class="hub-center-grid">
@@ -216,62 +221,11 @@
     </section>
 
     <section class="hub-card" id="cardModeSelection">
-      <div class="hub-card-header">
-        <span class="hub-card-tag">GATEWAY DIRECTIVE</span>
-        <h2 class="hub-card-title">OPERATIONAL EXAMINATION MODE</h2>
+      <div class="hub-card-header" id="operationalCardHeader">
+        <span class="hub-card-tag" id="operationalCardTag">SYSTEM READINESS</span>
+        <h2 class="hub-card-title" id="operationalCardTitle">TACTICAL READINESS :: LOADOUT</h2>
       </div>
-      <div class="hub-card-content mode-options-cluster">
-        <div
-          class="mode-choice-card selected"
-          id="modeCardStandard"
-          data-mode="STANDARD"
-          tabindex="0"
-          role="button"
-          aria-pressed="true"
-        >
-          <div class="mode-card-top">
-            <div class="mode-icon-box">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-              </svg>
-            </div>
-            <div class="mode-meta-col">
-              <span class="mode-name">STANDARD EXAMINATION</span>
-              <span class="mode-rounds-tag">30 ROUNDS • CURRICULUM</span>
-            </div>
-            <span class="mode-select-indicator">ACTIVE</span>
-          </div>
-          <p class="mode-card-desc">
-            Structured academic progression across 30 rounds with scheduled milestone minibosses and pinnacle titans.
-          </p>
-        </div>
-
-        <div
-          class="mode-choice-card"
-          id="modeCardEndless"
-          data-mode="ENDLESS"
-          tabindex="0"
-          role="button"
-          aria-pressed="false"
-        >
-          <div class="mode-card-top">
-            <div class="mode-icon-box">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10"></circle>
-                <polyline points="12 6 12 12 14 14"></polyline>
-              </svg>
-            </div>
-            <div class="mode-meta-col">
-              <span class="mode-name">ENDLESS CORRIDOR</span>
-              <span class="mode-rounds-tag">POST-GRADUATE GAUNTLET</span>
-            </div>
-            <span class="mode-select-indicator">STANDBY</span>
-          </div>
-          <p class="mode-card-desc">
-            Continuous mathematical trial with infinitely escalating difficulty, scaling titan composure and velocity until candidate collapse.
-          </p>
-        </div>
+      <div class="hub-card-content" id="operationalCardContent">
       </div>
     </section>
   </main>
@@ -281,19 +235,8 @@
       <span class="cta-status-label">CANDIDATE DISCIPLINE READY:</span>
       <span class="cta-status-major" id="ctaStatusMajor">CRAMMER (ADAPTIVE SURVIVOR)</span>
     </div>
-    <a href="/briefing?major=CRAM" class="btn-primary-briefing" id="btnReportBriefing">
-      <span>REPORT FOR BRIEFING</span>
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2.5"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      >
-        <line x1="5" y1="12" x2="19" y2="12"></line>
-        <polyline points="12 5 19 12 12 19"></polyline>
-      </svg>
+    <a href="/briefing?major=CRAM" class="btn-primary-briefing" id="btnReportBriefing" title="REPORT FOR BRIEFING">
+      <span id="btnReportBriefingText">COMMENCE CURRICULUM</span>
     </a>
   </footer>
 </div>
@@ -304,6 +247,18 @@
   let selectedMajor =
     "{{ stats.player.major if stats.player and stats.player.major else 'CRAM' }}";
   if (selectedMajor === "CRAMMER") selectedMajor = "CRAM";
+  try {
+    const lastRunRaw = localStorage.getItem("mathinik_last_run");
+    if (lastRunRaw) {
+      const lastRun = JSON.parse(lastRunRaw);
+      if (lastRun && lastRun.major) {
+        const checkMajor = lastRun.major === "CRAMMER" ? "CRAM" : lastRun.major;
+        if (typeof MAJORS_CATALOG !== "undefined" && MAJORS_CATALOG[checkMajor]) {
+          selectedMajor = checkMajor;
+        }
+      }
+    }
+  } catch (e) {}
   if (typeof MAJORS_CATALOG !== "undefined" && !MAJORS_CATALOG[selectedMajor]) {
     selectedMajor = "CRAM";
   }
@@ -410,46 +365,186 @@
     }
   }
 
-  const modeCardStandard = document.getElementById("modeCardStandard");
-  const modeCardEndless = document.getElementById("modeCardEndless");
+  function initHomeOperationalCard() {
+    const card = document.getElementById("cardModeSelection");
+    const tagEl = document.getElementById("operationalCardTag");
+    const titleEl = document.getElementById("operationalCardTitle");
+    const content = document.getElementById("operationalCardContent");
+    const btnReport = document.getElementById("btnReportBriefing");
+    const btnReportText = document.getElementById("btnReportBriefingText");
+    if (!card || !content) return;
 
-  function setMode(mode) {
-    selectedMode = mode;
-    if (modeCardStandard) {
-      const active = mode === "STANDARD";
-      modeCardStandard.classList.toggle("selected", active);
-      modeCardStandard.setAttribute("aria-pressed", active ? "true" : "false");
-      const ind = modeCardStandard.querySelector(".mode-select-indicator");
-      if (ind) ind.textContent = active ? "ACTIVE" : "STANDBY";
+    let battleSession = null;
+    try {
+      const raw = sessionStorage.getItem("mathinik_battle_session");
+      if (raw) battleSession = JSON.parse(raw);
+    } catch (e) {
+      battleSession = null;
     }
-    if (modeCardEndless) {
-      const active = mode === "ENDLESS";
-      modeCardEndless.classList.toggle("selected", active);
-      modeCardEndless.setAttribute("aria-pressed", active ? "true" : "false");
-      const ind = modeCardEndless.querySelector(".mode-select-indicator");
-      if (ind) ind.textContent = active ? "ACTIVE" : "STANDBY";
+
+    if (battleSession && battleSession.round) {
+      const round = battleSession.round || 1;
+      const realm = battleSession.realm || "OVERWORLD";
+      const titan = (battleSession.enemy && battleSession.enemy.name) || "Unknown Adversary";
+      const p = battleSession.player || {};
+      const hp = p.hp !== undefined ? p.hp : 100;
+      const maxHp = p.maxHp || 100;
+      const shield = p.shield || 0;
+      const agi = p.agi || 0;
+      const perks = p.ownedPerks || [];
+
+      if (tagEl) tagEl.textContent = "CRASH RECOVERY :: ACTIVE GAUNTLET";
+      if (titleEl) {
+        titleEl.innerHTML = '<span class="operational-pulse-dot amber"></span> ACTIVE GAUNTLET IN PROGRESS';
+      }
+
+      let perksHtml = "";
+      if (perks.length > 0) {
+        perksHtml = perks.slice(0, 4).map(pk => {
+          const name = typeof pk === "string" ? pk : (pk.name || pk.id || "Perk");
+          return `<span class="operational-perk-pill">${name}</span>`;
+        }).join("");
+        if (perks.length > 4) {
+          perksHtml += `<span class="operational-perk-pill">+${perks.length - 4}</span>`;
+        }
+      } else {
+        perksHtml = '<span class="operational-no-perks">NO FIELD PERKS DRAFTED</span>';
+      }
+
+      content.innerHTML = `
+        <div class="operational-state-a">
+          <div class="operational-recon-banner">
+            <div class="operational-round-col">
+              <span class="op-stat-lbl">EXAMINATION ROUND</span>
+              <span class="op-round-val">ROUND ${round}</span>
+            </div>
+            <div class="operational-realm-col">
+              <span class="op-stat-lbl">OPERATIONAL THEATER</span>
+              <span class="op-realm-val">${realm}</span>
+            </div>
+          </div>
+          <div class="operational-adversary-box">
+            <span class="op-stat-lbl">TARGET ADVERSARY</span>
+            <span class="op-titan-name">${titan}</span>
+          </div>
+          <div class="operational-telemetry-row">
+            <div class="op-tel-cell">
+              <span class="op-stat-lbl">HP</span>
+              <span class="op-stat-num" style="color: var(--accent-emerald, #10b981)">${hp} / ${maxHp}</span>
+            </div>
+            <div class="op-tel-cell">
+              <span class="op-stat-lbl">SHIELD</span>
+              <span class="op-stat-num" style="color: var(--accent-cyan, #06b6d4)">${shield}</span>
+            </div>
+            <div class="op-tel-cell">
+              <span class="op-stat-lbl">AGI</span>
+              <span class="op-stat-num" style="color: var(--accent-gold, #f59e0b)">${agi}</span>
+            </div>
+          </div>
+          <div class="operational-perks-row">
+            <span class="op-stat-lbl">DRAFTED LOADOUT</span>
+            <div class="operational-perks-list">${perksHtml}</div>
+          </div>
+          <div class="operational-actions-cluster">
+            <a href="/battle" class="btn-primary-briefing btn-operational-resume" id="btnResumeExam">
+              RESUME EXAMINATION (ROUND ${round})
+            </a>
+            <button type="button" class="btn-ghost-abandon" id="btnAbandonExam">ABANDON EXAM</button>
+          </div>
+        </div>
+      `;
+
+      if (btnReport) btnReport.href = "/battle";
+      if (btnReportText) btnReportText.textContent = `RESUME EXAMINATION (ROUND ${round})`;
+
+      const btnAbandon = document.getElementById("btnAbandonExam");
+      if (btnAbandon) {
+        btnAbandon.addEventListener("click", () => {
+          try {
+            sessionStorage.removeItem("mathinik_battle_session");
+          } catch (e) {}
+          initHomeOperationalCard();
+          updateDisciplineUI();
+        });
+      }
+    } else {
+      const m = (typeof MAJORS_CATALOG !== "undefined" && MAJORS_CATALOG[selectedMajor]) || {
+        name: "Crammer",
+        title: "Adaptive Survivor",
+        combatRole: "ADAPTIVE_SURVIVOR",
+        description: "Specializes in rapid calculations under intense time pressure.",
+        baseStats: { hp: 100, atk: 12, spd: 12, def: 4, res: 4, pen: 0, agi: 1 },
+      };
+
+      const base = m.baseStats || { hp: 100, atk: 10, spd: 10, def: 0, res: 0, pen: 0, agi: 0 };
+      const roleStr = (m.combatRole || m.role || "GENERAL").replace(/_/g, " ");
+
+      if (tagEl) tagEl.textContent = "GATEWAY DIRECTIVE";
+      if (titleEl) titleEl.textContent = "TACTICAL READINESS :: LOADOUT";
+
+      function statSvg(key) {
+        if (typeof GeometryFactory !== "undefined" && typeof GeometryFactory.getStatSvg === "function") {
+          return GeometryFactory.getStatSvg(key, { width: 14, height: 14 });
+        }
+        return "";
+      }
+
+      content.innerHTML = `
+        <div class="operational-state-b">
+          <div class="readiness-major-card">
+            <div class="readiness-major-icon" id="readinessMajorIcon">
+              ${typeof GeometryFactory !== "undefined" ? GeometryFactory.getMajorSvg(selectedMajor, { width: 28, height: 28 }) : ""}
+            </div>
+            <div class="readiness-major-meta">
+              <div class="readiness-major-name">${(m.name || selectedMajor).toUpperCase()}</div>
+              <div class="readiness-major-role">${roleStr.toUpperCase()}</div>
+            </div>
+          </div>
+          <div class="readiness-stats-grid">
+            <div class="readiness-stat-cell">
+              <div class="rstat-label-wrap">${statSvg("HP")}<span class="rstat-lbl">HP</span></div>
+              <span class="rstat-val">${base.hp || 100}</span>
+            </div>
+            <div class="readiness-stat-cell">
+              <div class="rstat-label-wrap">${statSvg("ATK")}<span class="rstat-lbl">ATK</span></div>
+              <span class="rstat-val">${base.atk || 10}</span>
+            </div>
+            <div class="readiness-stat-cell">
+              <div class="rstat-label-wrap">${statSvg("SPD")}<span class="rstat-lbl">SPD</span></div>
+              <span class="rstat-val">${base.spd || 10}</span>
+            </div>
+            <div class="readiness-stat-cell">
+              <div class="rstat-label-wrap">${statSvg("DEF")}<span class="rstat-lbl">DEF</span></div>
+              <span class="rstat-val">${base.def || 0}</span>
+            </div>
+            <div class="readiness-stat-cell">
+              <div class="rstat-label-wrap">${statSvg("RES")}<span class="rstat-lbl">RES</span></div>
+              <span class="rstat-val">${base.res || 0}</span>
+            </div>
+            <div class="readiness-stat-cell">
+              <div class="rstat-label-wrap">${statSvg("PEN")}<span class="rstat-lbl">PEN</span></div>
+              <span class="rstat-val">${base.pen || 0}</span>
+            </div>
+            <div class="readiness-stat-cell">
+              <div class="rstat-label-wrap">${statSvg("AGI")}<span class="rstat-lbl">AGI</span></div>
+              <span class="rstat-val">${base.agi || 0}</span>
+            </div>
+          </div>
+          <div class="readiness-passive-summary">
+            <span class="op-stat-lbl">TACTICAL PROFILE</span>
+            <p class="readiness-passive-desc">${m.description || m.lore || "Candidate verified and calibrated for trial."}</p>
+          </div>
+          <div class="operational-actions-cluster">
+            <a href="/briefing?major=${selectedMajor}" class="btn-primary-briefing btn-operational-resume" title="REPORT FOR BRIEFING" id="btnCommenceCurriculum">
+              COMMENCE CURRICULUM
+            </a>
+          </div>
+        </div>
+      `;
+
+      if (btnReport) btnReport.href = `/briefing?major=${selectedMajor}&mode=${selectedMode}`;
+      if (btnReportText) btnReportText.textContent = "COMMENCE CURRICULUM";
     }
-    updateDisciplineUI();
-  }
-
-  if (modeCardStandard) {
-    modeCardStandard.addEventListener("click", () => setMode("STANDARD"));
-    modeCardStandard.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        setMode("STANDARD");
-      }
-    });
-  }
-
-  if (modeCardEndless) {
-    modeCardEndless.addEventListener("click", () => setMode("ENDLESS"));
-    modeCardEndless.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        setMode("ENDLESS");
-      }
-    });
   }
 
   const btnHomeSettings = document.getElementById("btnHomeSettings");
@@ -462,6 +557,7 @@
   }
 
   updateDisciplineUI();
+  initHomeOperationalCard();
   renderLastRunDebrief();
 </script>
 {% endblock %}

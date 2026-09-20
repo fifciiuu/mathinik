@@ -1786,6 +1786,17 @@ class GeometryFactory {
     return `<svg viewBox="0 0 24 24" width="${width}" height="${height}" fill="none" stroke="${stroke}" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round" class="${className}">${inner}</svg>`;
   }
 
+  static getStatSvg(statKey, options = {}) {
+    const key = (statKey || "HP").toString().toUpperCase();
+    const className = options.className !== undefined ? options.className : "stat-rune-svg";
+    const width = options.width || 20;
+    const height = options.height || 20;
+    const stroke = options.stroke || "currentColor";
+    const strokeWidth = options.strokeWidth !== undefined ? options.strokeWidth : 2;
+    const inner = (this.STAT_SVGS && this.STAT_SVGS[key]) || (this.STAT_SVGS && this.STAT_SVGS["HP"]) || "";
+    return `<svg viewBox="0 0 24 24" width="${width}" height="${height}" fill="none" stroke="${stroke}" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round" class="${className}">${inner}</svg>`;
+  }
+
 }
 
 GeometryFactory.MAJOR_SVGS = {
@@ -1830,6 +1841,23 @@ GeometryFactory.NAV_SVGS = {
   "LEFT": "<polyline points=\"15 18 9 12 15 6\"></polyline>",
   "CHEVRON_RIGHT": "<polyline points=\"9 18 15 12 9 6\"></polyline>",
   "RIGHT": "<polyline points=\"9 18 15 12 9 6\"></polyline>"
+};
+
+GeometryFactory.STAT_SVGS = {
+  "HP": "<path d=\"M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z\"></path>",
+  "HEALTH": "<path d=\"M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z\"></path>",
+  "ATK": "<path d=\"M14.5 17.5 3 6V3h3l11.5 11.5\"></path><path d=\"m13 19 6-6\"></path><path d=\"m16 16 5 5\"></path><path d=\"m19 21 2-2\"></path>",
+  "ATTACK": "<path d=\"M14.5 17.5 3 6V3h3l11.5 11.5\"></path><path d=\"m13 19 6-6\"></path><path d=\"m16 16 5 5\"></path><path d=\"m19 21 2-2\"></path>",
+  "DEF": "<path d=\"M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z\"></path>",
+  "DEFENSE": "<path d=\"M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z\"></path>",
+  "RES": "<polygon points=\"12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2\"></polygon>",
+  "RESISTANCE": "<polygon points=\"12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2\"></polygon>",
+  "PEN": "<path d=\"M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z\"></path><path d=\"M12 2l-2 7 4 3-3 6 2 4\"></path>",
+  "PENETRATION": "<path d=\"M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z\"></path><path d=\"M12 2l-2 7 4 3-3 6 2 4\"></path>",
+  "SPD": "<path d=\"M4 16l4-8 4 2-2 4 6 2 2 4H6l-2-4z\"></path><path d=\"M6 10l-4-2 2-3 4 2\"></path><path d=\"M8 7l-3-3 2-2 4 2\"></path>",
+  "SPEED": "<path d=\"M4 16l4-8 4 2-2 4 6 2 2 4H6l-2-4z\"></path><path d=\"M6 10l-4-2 2-3 4 2\"></path><path d=\"M8 7l-3-3 2-2 4 2\"></path>",
+  "AGI": "<path d=\"M16 4a2 2 0 1 0 0-4 2 2 0 0 0 0 4z\"></path><path d=\"M7 13l3-3 4 2 3-5\"></path><path d=\"M10 10l-4 6 3 5\"></path><line x1=\"2\" y1=\"8\" x2=\"6\" y2=\"8\"></line><line x1=\"3\" y1=\"12\" x2=\"5\" y2=\"12\"></line>",
+  "AGILITY": "<path d=\"M16 4a2 2 0 1 0 0-4 2 2 0 0 0 0 4z\"></path><path d=\"M7 13l3-3 4 2 3-5\"></path><path d=\"M10 10l-4 6 3 5\"></path><line x1=\"2\" y1=\"8\" x2=\"6\" y2=\"8\"></line><line x1=\"3\" y1=\"12\" x2=\"5\" y2=\"12\"></line>"
 };
 
 

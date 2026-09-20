@@ -28,13 +28,23 @@
   --accent-purple: #c084fc;
   --accent-gold: #facc15;
 
-  --dmg-physical: #f8fafc;
-  --dmg-magic: #38bdf8;
-  --dmg-true: #e879f9;
+  --dmg-physical: #b08968;
+  --dmg-physical-bg: rgba(176, 137, 104, 0.15);
+  --dmg-magic: #00e5ff;
+  --dmg-magic-bg: rgba(0, 229, 255, 0.15);
+  --dmg-true: #ffffff;
+  --dmg-true-bg: rgba(255, 255, 255, 0.18);
   --dmg-heal: #34d399;
   --dmg-dot-poison: #a3e635;
   --dmg-dot-burn: #fb923c;
   --dmg-dot-bleed: #f43f5e;
+
+  --class-melee: #f87171;
+  --class-melee-bg: rgba(248, 113, 113, 0.15);
+  --class-ranged: #3b82f6;
+  --class-ranged-bg: rgba(59, 130, 246, 0.15);
+  --class-hybrid: #a855f7;
+  --class-hybrid-bg: rgba(168, 85, 247, 0.15);
 
   --font-mono: "JetBrains Mono", "Fira Code", "Courier New", monospace;
   --font-sans:
@@ -1112,7 +1122,9 @@ body.particles-off .dynamic-spark-particle {
 .nav-settings-btn,
 .nav-close-btn,
 .briefing-nav-btn-icon,
-.btn-nav-action {
+.btn-nav-action,
+.nav-action-btn,
+.btn-interactive {
   width: 36px;
   height: 36px;
   min-width: 36px;
@@ -1125,17 +1137,21 @@ body.particles-off .dynamic-spark-particle {
   background: rgba(19, 27, 46, 0.7);
   color: var(--text-muted, #94a3b8);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
   padding: 0;
   text-decoration: none;
+  box-sizing: border-box;
 }
 
 .nav-btn-icon:hover,
 .nav-settings-btn:hover,
-.briefing-nav-btn-icon:hover {
+.briefing-nav-btn-icon:hover,
+.nav-action-btn:hover,
+.btn-interactive:hover {
   border-color: var(--accent-cyan, #38bdf8);
   color: var(--accent-cyan, #38bdf8);
   background: rgba(56, 189, 248, 0.1);
+  transform: translateY(-1px);
 }
 
 .nav-close-btn:hover,
@@ -1143,6 +1159,23 @@ body.particles-off .dynamic-spark-particle {
   border-color: var(--accent-rose, #f43f5e);
   color: var(--accent-rose, #f43f5e);
   background: rgba(244, 63, 94, 0.12);
+  transform: translateY(-1px);
+}
+
+.shell-header,
+.shell-top-nav,
+.home-top-nav,
+.briefing-top-nav,
+.codex-top-nav,
+.profile-top-nav,
+.leaderboard-top-nav {
+  overflow: visible;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  flex-shrink: 0;
 }
 
 .badge-honor-roll {
@@ -1165,4 +1198,60 @@ body.particles-off .dynamic-spark-particle {
   border-radius: 4px;
   font-weight: 700;
   font-family: var(--font-mono, monospace);
+}
+
+.badge-melee {
+  color: var(--class-melee);
+  background: var(--class-melee-bg);
+  border: 1px solid rgba(248, 113, 113, 0.3);
+}
+
+.badge-ranged {
+  color: var(--class-ranged);
+  background: var(--class-ranged-bg);
+  border: 1px solid rgba(59, 130, 246, 0.3);
+}
+
+.badge-hybrid {
+  color: var(--class-hybrid);
+  background: var(--class-hybrid-bg);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+}
+
+.badge-damage-physical {
+  color: var(--dmg-physical);
+  background: var(--dmg-physical-bg);
+  border: 1px solid rgba(176, 137, 104, 0.3);
+}
+
+.badge-damage-magic {
+  color: var(--dmg-magic);
+  background: var(--dmg-magic-bg);
+  border: 1px solid rgba(0, 229, 255, 0.3);
+}
+
+.badge-damage-true {
+  color: var(--dmg-true);
+  background: var(--dmg-true-bg);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.badge-melee,
+.badge-ranged,
+.badge-hybrid,
+.badge-damage,
+.badge-damage-physical,
+.badge-damage-magic,
+.badge-damage-true,
+.badge-pill,
+.type-badge,
+.major-combat-badge,
+.badge-role {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 20px;
+  line-height: 1;
+  vertical-align: middle;
+  box-sizing: border-box;
 }

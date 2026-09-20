@@ -109,16 +109,16 @@ endblock %} {% block extra_css %}
               class="role-filter-btn active"
               data-filter="ALL"
             >
-              ALL MAJORS (30)
+              ALL MAJORS
             </button>
             <button type="button" class="role-filter-btn" data-filter="RANGED">
-              RANGED (10)
+              RANGED
             </button>
             <button type="button" class="role-filter-btn" data-filter="MELEE">
-              MELEE (10)
+              MELEE
             </button>
             <button type="button" class="role-filter-btn" data-filter="HYBRID">
-              HYBRID (10)
+              HYBRID
             </button>
           </div>
         </div>
@@ -127,7 +127,7 @@ endblock %} {% block extra_css %}
       <div class="discipline-content-split">
         <div class="majors-grid-scroll" id="majorsGridContainer"></div>
 
-        <aside class="discipline-dossier-drawer" id="disciplineDossierDrawer">
+        <aside class="discipline-dossier-drawer briefing-inspect-card" id="disciplineDossierDrawer">
           <div class="dossier-header-card">
             <div class="briefing-avatar-box" id="briefingAvatarContainer"></div>
             <div class="briefing-candidate-info">
@@ -366,43 +366,50 @@ endblock %} {% block extra_css %}
             <div class="difficulty-pill-row">
               <button
                 type="button"
-                class="diff-pill-btn"
+                class="diff-pill-btn diff-easy"
                 data-difficulty="easy"
               >
                 Easy
               </button>
               <button
                 type="button"
-                class="diff-pill-btn active"
+                class="diff-pill-btn diff-medium active"
                 data-difficulty="medium"
               >
                 Medium
               </button>
               <button
                 type="button"
-                class="diff-pill-btn"
+                class="diff-pill-btn diff-hard"
                 data-difficulty="hard"
               >
                 Hard
               </button>
               <button
                 type="button"
-                class="diff-pill-btn"
+                class="diff-pill-btn diff-nightmare"
                 data-difficulty="nightmare"
               >
                 Nightmare
               </button>
             </div>
+            <div class="difficulty-expectation-hud" id="difficultyExpectationHud"></div>
           </div>
 
-          <div class="realm-intel-box" id="realmIntelBox">
+          <div class="realm-intel-box tactical-recon-dossier" id="realmIntelBox">
+            <div class="intel-header-row">
+              <span class="intel-tag" id="reconCallsignTag">TACTICAL RECON DOSSIER</span>
+              <span class="intel-callsign" id="reconCallsign">CALL-SIGN: THE SLACKER</span>
+            </div>
             <div class="intel-title" id="realmIntelTitle">
-              OVERWORLD CURRICULUM SPECIFICATION
+              TACTICAL THREAT ASSESSMENT
             </div>
             <div class="intel-body" id="realmIntelBody">
-              Standard academic floor featuring rapid-fire mental arithmetic.
-              Standard critical solve envelope of 20% applies across all rounds.
-              Boss milestone pacing scales every 5 rounds.
+              Campus loiterer relying on basic stamina. Fast strikes but zero mathematical composure.
+            </div>
+            <div class="telegraphed-hazards-wrap" id="reconHazardsWrap">
+              <div class="hazards-heading">TELEGRAPHED OPERATIONAL HAZARDS</div>
+              <div class="hazards-list" id="reconHazardsList"></div>
             </div>
           </div>
         </div>
@@ -478,24 +485,24 @@ endblock %} {% block extra_css %}
               class="scope-filter-btn active"
               data-scope="ALL"
             >
-              ALL (15)
+              ALL MUTATORS
             </button>
             <button type="button" class="scope-filter-btn" data-scope="GENERAL">
-              GENERAL (5)
+              GENERAL
             </button>
             <button
               type="button"
               class="scope-filter-btn"
               data-scope="OVERWORLD"
             >
-              OVERWORLD (5)
+              OVERWORLD
             </button>
             <button
               type="button"
               class="scope-filter-btn"
               data-scope="NETHERCORE"
             >
-              NETHERCORE (5)
+              NETHERCORE
             </button>
           </div>
         </div>
@@ -834,19 +841,90 @@ endblock %} {% block extra_css %}
       chip.setAttribute("aria-selected", isSel ? "true" : "false");
     });
 
+    const callsign = (enemy && (enemy.moniker || enemy.academicMoniker)) || TITAN_CALLSIGNS[enemyId] || (enemy ? enemy.name.toUpperCase() : "UNKNOWN HOSTILE");
+    const callsignEl = document.getElementById("reconCallsign");
+    if (callsignEl) {
+      callsignEl.textContent = `CALL-SIGN: ${callsign}`;
+    }
+
     const intelTitle = document.getElementById("realmIntelTitle");
     const intelBody = document.getElementById("realmIntelBody");
     if (intelTitle && intelBody) {
-      if (activeRealm === "OVERWORLD") {
-        intelTitle.textContent = "OVERWORLD CURRICULUM SPECIFICATION";
-        intelBody.textContent =
-          "Standard academic floor featuring rapid-fire mental arithmetic (Addition, Subtraction, Multiplication, Division). Standard critical solve envelope of 20% applies across all rounds. Boss milestone pacing scales every 5 rounds.";
+      intelTitle.textContent = `${(enemy ? enemy.name : enemyId).toUpperCase()} :: TACTICAL THREAT ASSESSMENT`;
+      intelBody.textContent = (enemy && (enemy.lore || enemy.desc)) || activeCfg.defaultLore;
+    }
+
+    const hazardsList = document.getElementById("reconHazardsList");
+    if (hazardsList) {
+      const intents = (enemy && enemy.intents) || [];
+      if (intents.length === 0) {
+        hazardsList.innerHTML = '<span class="hazards-empty" style="font-size: 11px; color: var(--text-muted);">Standard direct arithmetic strikes telegraphed.</span>';
       } else {
-        intelTitle.textContent = "NETHERCORE TERMINAL SPECIFICATION";
-        intelBody.textContent =
-          "Subterranean systems floor featuring computing logic problems (Binary, Hexadecimal, Bitwise Logic Gates, Two's Complement). Timers are widened to 25s baseline to accommodate radix conversions. Composure bar defenses are heightened.";
+        hazardsList.innerHTML = intents.map((it) => {
+          const dmgCls = it.damageType ? `badge-damage-${it.damageType.toLowerCase()}` : "badge-damage-physical";
+          return `<div class="recon-hazard-item"><span class="badge-damage ${dmgCls}">${it.damageType || it.type}</span> <strong>${it.label || it.type}</strong>: ${it.desc || "Hostile operational strike telegraphed."}</div>`;
+        }).join("");
       }
     }
+  }
+
+  const TITAN_CALLSIGNS = {
+    slacker_jock: "THE CAMPUS LOITERER",
+    silicon_freshman: "THE CORRUPTED DAEMON",
+    boss_pythagoras: "ARCHITECT OF THE HYPOTENUSE",
+    boss_babbage: "THE MECHANICAL PRIME",
+    boss_newton: "THE GRAVITATIONAL ORBITER",
+    boss_tesla: "THE INDUCTION TEMPEST",
+    boss_gauss: "THE MODULAR PRINCE",
+    boss_lovelace: "THE ALGORITHMIC WEAVER",
+    boss_euler: "THE TOPOLOGICAL SOVEREIGN",
+    boss_neumann: "ARCHITECT OF THE MATRIX",
+    boss_descartes: "THE DUALITY ENGINE",
+    boss_shannon: "THE ENTROPY CIPHER",
+    boss_einstein: "THE RELATIVISTIC PINNACLE",
+    boss_turing: "THE ORACLE OF THE HALTING STATE"
+  };
+
+  function updateExpectationHud() {
+    const hud = document.getElementById("difficultyExpectationHud");
+    if (!hud) return;
+    const HUD_DATA = {
+      easy: {
+        protocol: "CADET INDUCTION PROTOCOL",
+        terms: "2 Terms (Simple Monomials)",
+        timer: "12.0s Response Envelope",
+        blunder: "-15 HP Composure Friction"
+      },
+      medium: {
+        protocol: "STANDARD GAUNTLET PROTOCOL",
+        terms: "2-3 Terms (Tactical Polynomials)",
+        timer: "10.0s Response Envelope",
+        blunder: "-25 HP Neural Shock"
+      },
+      hard: {
+        protocol: "ADVANCED HONORS PROTOCOL",
+        terms: "3-4 Terms (Complex Cascades)",
+        timer: "7.0s Response Envelope",
+        blunder: "-40 HP Cognitive Overload"
+      },
+      nightmare: {
+        protocol: "CATACLYSM PROTOCOL",
+        terms: "4+ Terms (Spike Singularities)",
+        timer: "5.0s Razor Window",
+        blunder: "-60 HP & Composure Shatter"
+      }
+    };
+    const d = HUD_DATA[activeDifficulty] || HUD_DATA.medium;
+    hud.innerHTML = `
+      <div class="hud-narrative-tag">${d.protocol}</div>
+      <div class="hud-metrics-row">
+        <span class="hud-metric"><strong>DEPTH:</strong> ${d.terms}</span>
+        <span class="hud-sep">•</span>
+        <span class="hud-metric"><strong>TIMER:</strong> ${d.timer}</span>
+        <span class="hud-sep">•</span>
+        <span class="hud-metric"><strong>PENALTY:</strong> ${d.blunder}</span>
+      </div>
+    `;
   }
 
   function renderMutatorsGrid() {
@@ -994,6 +1072,7 @@ endblock %} {% block extra_css %}
     });
 
     renderReconAndMilestones();
+    updateExpectationHud();
     updateBottomDock();
   }
 

@@ -134,10 +134,12 @@ function computeRadarRadius(t) {
 function renderAcademicRadarSvg(operationStats, options = {}) {
   const ops = ["ADD", "SUB", "MUL", "DIV", "FRAC", "MOD"];
   const safeStats = operationStats || {};
-  const cx = options.cx || 230;
-  const cy = options.cy || 155;
-  const R_max = options.radius || 105;
-  const R_label = R_max + 18;
+  const isCompact = Boolean(options.compact);
+  const viewBox = options.viewBox || (isCompact ? "0 0 320 260" : "0 0 460 320");
+  const cx = options.cx || (isCompact ? 160 : 230);
+  const cy = options.cy || (isCompact ? 125 : 155);
+  const R_max = options.radius || (isCompact ? 80 : 105);
+  const R_label = R_max + (isCompact ? 14 : 18);
 
   const rings = [0.25, 0.50, 0.75, 1.00];
   let ringsHtml = "";
@@ -205,7 +207,7 @@ function renderAcademicRadarSvg(operationStats, options = {}) {
   const polyHtml = `<polygon points="${polyPoints.join(' ')}" fill="rgba(56, 189, 248, 0.22)" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round" />`;
 
   return `
-    <svg viewBox="0 0 460 320" class="radar-svg" width="100%" height="100%">
+    <svg viewBox="${viewBox}" class="radar-svg" width="100%" height="100%">
       <g class="radar-rings">${ringsHtml}</g>
       <g class="radar-spokes">${spokesHtml}</g>
       <g class="radar-poly">${polyHtml}</g>
@@ -373,11 +375,12 @@ function initProfileTranscript() {
   });
 
   if (radarView) {
-    radarView.innerHTML = renderAcademicRadarSvg(career.operationStats);
+    radarView.innerHTML = renderAcademicRadarSvg(career.operationStats, { compact: true });
   }
 
   if (detailsView) {
     renderOperationStatsGrid(career, detailsView, { isCareer: true, showOverallHeader: true });
+    detailsView.classList.remove("hidden");
   }
 
   if (btnToggle && radarView && detailsView) {
@@ -416,6 +419,24 @@ function initProfileTranscript() {
   }
 }
 
+function restoreBattleSession(sessionData, engineOptions = {}) {
+  if (!sessionData) return null;
+  const restored = JSON.parse(JSON.stringify(sessionData));
+  const mathEngine = engineOptions.mathEngine || (typeof MathEngine !== "undefined" ? new MathEngine() : null);
+  if (restored.currentProblem && mathEngine) {
+    const orig = restored.currentProblem;
+    const newProb = mathEngine.generateProblem(orig.tier || 1, orig.op || "ADD");
+    if (orig.isSpike) {
+      newProb.isSpike = true;
+      newProb.damageMultiplier = 1.5;
+      newProb.goldMultiplier = 1.5;
+    }
+    restored.currentProblem = newProb;
+    restored.remainingTurnSeconds = newProb.timeLimit || 30;
+  }
+  return restored;
+}
+
 if (typeof window !== "undefined") {
   window.updateCareerAnalytics = updateCareerAnalytics;
   window.formatSplitDelta = formatSplitDelta;
@@ -423,6 +444,7 @@ if (typeof window !== "undefined") {
   window.renderAcademicRadarSvg = renderAcademicRadarSvg;
   window.renderOperationStatsGrid = renderOperationStatsGrid;
   window.initProfileTranscript = initProfileTranscript;
+  window.restoreBattleSession = restoreBattleSession;
 }
 if (typeof module !== "undefined" && module.exports) {
   module.exports.updateCareerAnalytics = updateCareerAnalytics;
@@ -431,6 +453,7 @@ if (typeof module !== "undefined" && module.exports) {
   module.exports.renderAcademicRadarSvg = renderAcademicRadarSvg;
   module.exports.renderOperationStatsGrid = renderOperationStatsGrid;
   module.exports.initProfileTranscript = initProfileTranscript;
+  module.exports.restoreBattleSession = restoreBattleSession;
 }
 
 if (typeof document !== "undefined") {
@@ -1392,6 +1415,47 @@ if (typeof document !== "undefined") {
           }
         }
       }
+
+      try {
+        if (typeof sessionStorage !== "undefined" && combatEngine && data.state !== "DEFEAT" && data.state !== "VICTORY" && data.state !== "GRADUATED") {
+          const sessionPayload = {
+            round: combatEngine.round || data.round || 1,
+            realm: combatEngine.realm || data.realm || "OVERWORLD",
+            tier: combatEngine.tier || data.tier || "STANDARD",
+            difficulty: combatEngine.difficulty || "medium",
+            major: combatEngine.major || (player ? player.major : "CRAM"),
+            player: player ? {
+              name: player.name || "Cadet",
+              major: player.major || "CRAM",
+              hp: player.hp || 100,
+              maxHp: player.maxHp || 100,
+              shield: player.shield || 0,
+              atk: player.atk || 10,
+              spd: player.spd || 10,
+              def: player.def || 0,
+              res: player.res || 0,
+              pen: player.pen || 0,
+              agi: player.agi || 0,
+              ownedPerks: player.ownedPerks || [],
+            } : null,
+            enemy: data.enemy ? {
+              name: data.enemy.name,
+              hp: data.enemy.hp,
+              maxHp: data.enemy.maxHp,
+              shield: data.enemy.shield || 0,
+            } : null,
+            currentProblem: data.currentProblem ? {
+              op: data.currentProblem.op,
+              tier: data.currentProblem.tier,
+              isSpike: Boolean(data.currentProblem.isSpike),
+              timeLimit: data.currentProblem.timeLimit,
+            } : null,
+            activeMutators: combatEngine.mutators || [],
+            timestamp: Date.now(),
+          };
+          sessionStorage.setItem("mathinik_battle_session", JSON.stringify(sessionPayload));
+        }
+      } catch (err) {}
     }
 
     function updateTimelineFit() {
@@ -6630,6 +6694,9 @@ if (typeof document !== "undefined") {
           timestamp: Date.now(),
         };
         localStorage.setItem("mathinik_last_run", JSON.stringify(lastRunData));
+        if (typeof sessionStorage !== "undefined") {
+          sessionStorage.removeItem("mathinik_battle_session");
+        }
       } catch (e) {}
 
       if (outcome === "GRADUATE") {
@@ -7742,13 +7809,61 @@ if (typeof document !== "undefined") {
     );
     const pfpFileInput = document.getElementById("pfpFileInput");
     const btnCopyPlayerId = document.getElementById("btnCopyPlayerId");
+    const pfpCropModal = document.getElementById("pfpCropModal");
+    const cropZoomSlider = document.getElementById("cropZoomSlider");
+    const btnCancelCrop = document.getElementById("btnCancelCrop");
+    const btnApplyCrop = document.getElementById("btnApplyCrop");
+    const btnCropModalClose = document.getElementById("btnCropModalClose");
+    const pfpCropCanvas = document.getElementById("pfpCropCanvas");
+    const btnRemovePfp = document.getElementById("btnRemovePfp");
+
+    let loadedCropImage = null;
+
+    function renderCropPreview() {
+      if (!pfpCropCanvas || !loadedCropImage) return;
+      const ctx = pfpCropCanvas.getContext("2d");
+      const w = pfpCropCanvas.width;
+      const h = pfpCropCanvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const zoom = cropZoomSlider ? parseFloat(cropZoomSlider.value) || 1 : 1;
+      const imgW = loadedCropImage.naturalWidth || loadedCropImage.width;
+      const imgH = loadedCropImage.naturalHeight || loadedCropImage.height;
+      const baseScale = Math.max(w / imgW, h / imgH);
+      const scale = baseScale * zoom;
+
+      const drawW = imgW * scale;
+      const drawH = imgH * scale;
+      const dx = (w - drawW) / 2;
+      const dy = (h - drawH) / 2;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(w / 2, h / 2, w / 2, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.drawImage(loadedCropImage, dx, dy, drawW, drawH);
+      ctx.restore();
+    }
+
+    function closeCropModal() {
+      if (pfpCropModal) pfpCropModal.classList.add("hidden");
+      if (pfpFileInput) pfpFileInput.value = "";
+      loadedCropImage = null;
+    }
+
+    if (btnCancelCrop) btnCancelCrop.addEventListener("click", closeCropModal);
+    if (btnCropModalClose) btnCropModalClose.addEventListener("click", closeCropModal);
+
+    if (cropZoomSlider) {
+      cropZoomSlider.addEventListener("input", renderCropPreview);
+    }
 
     if (profileAvatarWrapper && pfpFileInput) {
       profileAvatarWrapper.addEventListener("click", () => {
         pfpFileInput.click();
       });
 
-      pfpFileInput.addEventListener("change", async () => {
+      pfpFileInput.addEventListener("change", () => {
         if (!pfpFileInput.files || pfpFileInput.files.length === 0) return;
         const file = pfpFileInput.files[0];
         if (file.size > 2 * 1024 * 1024) {
@@ -7763,45 +7878,101 @@ if (typeof document !== "undefined") {
           return;
         }
 
-        const formData = new FormData();
-        formData.append("pfp", file);
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            loadedCropImage = img;
+            if (cropZoomSlider) cropZoomSlider.value = 1;
+            if (pfpCropModal) pfpCropModal.classList.remove("hidden");
+            renderCropPreview();
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
 
+    if (btnApplyCrop && pfpCropCanvas) {
+      btnApplyCrop.addEventListener("click", () => {
+        pfpCropCanvas.toBlob(async (blob) => {
+          if (!blob) return;
+          const formData = new FormData();
+          formData.append("pfp", blob, "avatar.png");
+          try {
+            const res = await fetch("/api/profile/pfp", {
+              method: "POST",
+              body: formData,
+            });
+            const data = await res.json();
+            if (res.ok && data.success && data.pfp_url) {
+              const avatarBox = document.getElementById("profileAvatar");
+              if (avatarBox) {
+                avatarBox.innerHTML = `<img src="${data.pfp_url}" alt="Student Avatar" class="profile-avatar-img" id="profileAvatarImg">`;
+              }
+              if (btnRemovePfp) {
+                btnRemovePfp.classList.remove("hidden");
+              }
+              const homePfpImgs = document.querySelectorAll(
+                "#homePfpPreview, #dossierPfpImage, .nav-pfp-img, .dossier-pfp-img",
+              );
+              homePfpImgs.forEach((img) => {
+                img.src = data.pfp_url;
+              });
+              const fallbacks = document.querySelectorAll(
+                "#homePfpFallback, #dossierPfpFallback",
+              );
+              fallbacks.forEach((svg) => {
+                const img = document.createElement("img");
+                img.src = data.pfp_url;
+                img.className =
+                  svg.id === "homePfpFallback"
+                    ? "nav-pfp-img"
+                    : "dossier-pfp-img";
+                svg.replaceWith(img);
+              });
+              closeCropModal();
+            } else {
+              alert(data.error || "Failed to upload avatar.");
+            }
+          } catch (err) {
+            alert("Failed to upload avatar.");
+          }
+        }, "image/png");
+      });
+    }
+
+    if (btnRemovePfp) {
+      btnRemovePfp.addEventListener("click", async (e) => {
+        e.stopPropagation();
         try {
-          const res = await fetch("/api/profile/pfp", {
-            method: "POST",
-            body: formData,
-          });
+          const res = await fetch("/api/profile/pfp", { method: "DELETE" });
           const data = await res.json();
-          if (res.ok && data.success && data.pfp_url) {
+          if (res.ok && data.success) {
+            btnRemovePfp.classList.add("hidden");
             const avatarBox = document.getElementById("profileAvatar");
             if (avatarBox) {
-              avatarBox.innerHTML = `<img src="${data.pfp_url}" alt="Student Avatar" class="profile-avatar-img" id="profileAvatarImg">`;
+              const majorEl = document.querySelector(".major-pill-name");
+              const majorKey = (majorEl && majorEl.textContent.trim()) || "CRAM";
+              if (typeof GeometryFactory !== "undefined" && typeof GeometryFactory.getMajorSvg === "function") {
+                avatarBox.innerHTML = GeometryFactory.getMajorSvg(majorKey, { width: 44, height: 44, className: "profile-avatar-svg" });
+              } else {
+                avatarBox.innerHTML = `<svg class="profile-avatar-svg" id="profileAvatarSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>`;
+              }
             }
-            const homePfpImgs = document.querySelectorAll(
-              "#homePfpPreview, #dossierPfpImage, .nav-pfp-img, .dossier-pfp-img",
-            );
-            homePfpImgs.forEach((img) => {
-              img.src = data.pfp_url;
-            });
-            const fallbacks = document.querySelectorAll(
-              "#homePfpFallback, #dossierPfpFallback",
-            );
-            fallbacks.forEach((svg) => {
-              const img = document.createElement("img");
-              img.src = data.pfp_url;
-              img.className =
-                svg.id === "homePfpFallback"
-                  ? "nav-pfp-img"
-                  : "dossier-pfp-img";
-              svg.replaceWith(img);
+            const homeImgs = document.querySelectorAll("#homePfpPreview, #dossierPfpImage, .nav-pfp-img, .dossier-pfp-img");
+            homeImgs.forEach((img) => {
+              const fallback = document.createElement("div");
+              fallback.className = "candidate-avatar-thumb";
+              fallback.id = "homePfpFallback";
+              fallback.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>`;
+              img.replaceWith(fallback);
             });
           } else {
-            alert(data.error || "Failed to upload avatar.");
+            alert(data.error || "Failed to remove photo.");
           }
         } catch (err) {
-          alert("Failed to upload avatar.");
-        } finally {
-          pfpFileInput.value = "";
+          alert("Failed to remove photo.");
         }
       });
     }
