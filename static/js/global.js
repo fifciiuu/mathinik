@@ -393,8 +393,13 @@ if (typeof document !== "undefined") {
       btnGraduateStudies: document.getElementById("btnGraduateStudies"),
       answerForm: document.getElementById("answerForm"),
       answerInput: document.getElementById("answerInput"),
-      btnSubmit: document.getElementById("btnSubmit"),
-      virtualKeypad: document.getElementById("virtualKeypad"),
+      btnSubmit:
+        document.getElementById("btnSubmitAnswer") ||
+        document.getElementById("btnSubmit"),
+      virtualNumpad: document.getElementById("virtualNumpad"),
+      virtualKeypad:
+        document.getElementById("virtualNumpad") ||
+        document.getElementById("virtualKeypad"),
       btnToggleScratchpad: document.getElementById("btnToggleScratchpad"),
       btnVerbReroll: document.getElementById("btnVerbReroll"),
       rerollCount: document.getElementById("rerollCount"),
@@ -1331,33 +1336,39 @@ if (typeof document !== "undefined") {
 
     let castButtonFlashTimer = null;
     function flashCastButton(label, toneClass, durationMs = 700) {
-      if (!dom.btnSubmit) return;
+      const numpadCastBtn = dom.virtualNumpad
+        ? dom.virtualNumpad.querySelector(".numpad-cast-btn")
+        : null;
+      if (!dom.btnSubmit && !numpadCastBtn) return;
       if (castButtonFlashTimer) {
         clearTimeout(castButtonFlashTimer);
         castButtonFlashTimer = null;
       }
       const defaultText = "CAST";
-      dom.btnSubmit.classList.remove(
-        "cast-crit",
-        "cast-hit",
-        "cast-dud",
-        "cast-fizzle",
-        "cast-backfire",
-      );
-      dom.btnSubmit.classList.add(toneClass);
-      dom.btnSubmit.textContent = label;
+      const targetBtns = [dom.btnSubmit, numpadCastBtn].filter(Boolean);
+      targetBtns.forEach((btn) => {
+        btn.classList.remove(
+          "cast-crit",
+          "cast-hit",
+          "cast-dud",
+          "cast-fizzle",
+          "cast-backfire",
+        );
+        btn.classList.add(toneClass);
+        btn.textContent = label;
+      });
 
       castButtonFlashTimer = setTimeout(() => {
-        if (dom.btnSubmit) {
-          dom.btnSubmit.classList.remove(
+        targetBtns.forEach((btn) => {
+          btn.classList.remove(
             "cast-crit",
             "cast-hit",
             "cast-dud",
             "cast-fizzle",
             "cast-backfire",
           );
-          dom.btnSubmit.textContent = defaultText;
-        }
+          btn.textContent = defaultText;
+        });
         castButtonFlashTimer = null;
       }, durationMs);
     }
@@ -2106,7 +2117,7 @@ if (typeof document !== "undefined") {
             const pRect = dom.playerAvatarSlot.getBoundingClientRect();
             const eRect = dom.enemyAvatarSlot.getBoundingClientRect();
             const reachDist = Math.max(
-              180,
+              30,
               Math.round(eRect.left - pRect.left - eRect.width * 0.5 + 25),
             );
             dom.playerAvatarSlot.style.setProperty(
@@ -2883,7 +2894,7 @@ if (typeof document !== "undefined") {
           const eRect = dom.enemyAvatarSlot.getBoundingClientRect();
           const pRect = dom.playerAvatarSlot.getBoundingClientRect();
           const rushDist = Math.max(
-            200,
+            30,
             Math.round(
               eRect.left +
                 eRect.width / 2 -
@@ -6024,6 +6035,40 @@ if (typeof document !== "undefined") {
           submitCurrentInput();
         }
       });
+
+      if (dom.virtualNumpad) {
+        dom.virtualNumpad.addEventListener("pointerdown", (e) => {
+          e.preventDefault();
+        });
+        dom.virtualNumpad.addEventListener("mousedown", (e) => {
+          e.preventDefault();
+        });
+        dom.virtualNumpad.addEventListener("click", (e) => {
+          const btn = e.target.closest("button");
+          if (!btn || !dom.answerInput) return;
+          if (dom.answerInput.disabled) return;
+          const key = btn.getAttribute("data-key");
+          const action = btn.getAttribute("data-action");
+          if (key) {
+            if (key === "-" && dom.answerInput.value !== "") return;
+            if (key === "." && dom.answerInput.value.includes(".")) return;
+            if (dom.answerInput.value.length >= 7) return;
+            dom.answerInput.value += key;
+            dom.answerInput.dispatchEvent(new Event("input", { bubbles: true }));
+            if (sfx && sfx.playKeyClick) sfx.playKeyClick();
+          } else if (action === "delete") {
+            if (dom.answerInput.value.length > 0) {
+              dom.answerInput.value = dom.answerInput.value.slice(0, -1);
+              dom.answerInput.dispatchEvent(
+                new Event("input", { bubbles: true }),
+              );
+              if (sfx && sfx.playKeyClick) sfx.playKeyClick();
+            }
+          } else if (action === "submit") {
+            submitCurrentInput();
+          }
+        });
+      }
 
       let countdownTimer = null;
       let isCountingDown = false;

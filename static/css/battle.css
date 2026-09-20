@@ -9251,3 +9251,230 @@ body.vfx-off .glass-fracture-shard {
   color: #ffffff;
   margin-top: 4px;
 }
+
+.virtual-numpad {
+  width: 100%;
+  max-width: 320px;
+  margin: 6px auto 0 auto;
+  box-sizing: border-box;
+  z-index: 10;
+}
+
+.virtual-numpad.hidden {
+  display: none !important;
+}
+
+.numpad-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.numpad-btn {
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  color: #ffffff;
+  font-family: var(--font-mono, monospace);
+  font-size: 18px;
+  font-weight: 700;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  transition:
+    background 0.1s ease,
+    border-color 0.1s ease,
+    transform 0.05s ease,
+    box-shadow 0.1s ease;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+}
+
+.numpad-btn:hover {
+  background: rgba(30, 41, 59, 0.95);
+  border-color: var(--accent-cyan);
+}
+
+.numpad-btn:active {
+  transform: scale(0.96);
+  background: rgba(56, 189, 248, 0.2);
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.4);
+}
+
+.numpad-sym-btn {
+  color: #94a3b8;
+  font-size: 20px;
+}
+
+.numpad-del-btn {
+  background: rgba(244, 63, 94, 0.15);
+  border-color: rgba(244, 63, 94, 0.35);
+  color: #fecdd3;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+
+.numpad-del-btn:hover {
+  background: rgba(244, 63, 94, 0.25);
+  border-color: var(--accent-rose);
+}
+
+.numpad-del-btn:active {
+  background: rgba(244, 63, 94, 0.4);
+  border-color: var(--accent-rose);
+  box-shadow: 0 0 8px rgba(244, 63, 94, 0.5);
+}
+
+.numpad-cast-btn {
+  grid-column: span 2;
+  background: var(--accent-cyan);
+  border-color: var(--accent-cyan);
+  color: #04101e;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.numpad-cast-btn:hover {
+  filter: brightness(1.15);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.5);
+}
+
+.numpad-cast-btn:active {
+  transform: scale(0.97);
+  filter: brightness(0.9);
+}
+
+body:has(#battleContainer.has-virtual-keyboard),
+body:has(.battle-container.has-virtual-keyboard) {
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  height: auto !important;
+  min-height: 100vh;
+}
+
+.battle-container.has-virtual-keyboard {
+  height: auto !important;
+  min-height: 100vh;
+  max-height: none !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+}
+
+.battle-viewport.has-virtual-keyboard {
+  height: auto !important;
+  min-height: 100vh;
+  max-height: none !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+}
+
+.has-virtual-keyboard #btnSubmitAnswer,
+.has-virtual-keyboard #btnSubmit,
+.has-virtual-keyboard .btn-submit,
+#battleContainer.has-virtual-keyboard #btnSubmitAnswer,
+#battleContainer.has-virtual-keyboard #btnSubmit,
+#battleContainer.has-virtual-keyboard .btn-submit {
+  display: none !important;
+}
+
+.has-virtual-keyboard .input-control-row {
+  max-width: 320px;
+  width: 100%;
+  margin: 0 auto;
+  justify-content: center;
+}
+
+.has-virtual-keyboard .answer-input-wrapper {
+  max-width: 320px;
+  width: 100%;
+  margin: 0 auto;
+  justify-content: center;
+}
+
+.has-virtual-keyboard #answerInput {
+  margin: 0 auto;
+}
+
+@media (max-width: 768px) and (orientation: portrait) {
+  body:has(#battleContainer) {
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    height: auto !important;
+    min-height: 100vh;
+  }
+
+  .battle-container {
+    overflow-y: visible !important;
+    overflow-x: hidden !important;
+    height: auto !important;
+    min-height: 100vh;
+    max-height: none !important;
+    padding: 6px 8px 12px 8px;
+    gap: 8px;
+  }
+
+  .battle-viewport {
+    height: auto !important;
+    min-height: auto !important;
+    overflow: visible !important;
+  }
+
+  .hallway-duel-stage {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    height: auto !important;
+    min-height: 240px !important;
+  }
+
+  .fighter-pod.player-pod {
+    order: 1;
+    width: 48%;
+    min-width: 0;
+  }
+
+  .fighter-pod.enemy-pod {
+    order: 2;
+    width: 48%;
+    min-width: 0;
+  }
+
+  .duel-center-console {
+    order: 3;
+    width: 100%;
+    max-width: 100%;
+    min-height: 0;
+    margin: 6px 0 0 0;
+  }
+
+  .combat-docked-deck {
+    width: 100%;
+  }
+
+  .input-control-row {
+    max-width: 320px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .virtual-numpad {
+    display: block;
+  }
+
+  .tactical-feed-wrapper {
+    order: 4;
+    width: 100%;
+    max-height: 180px;
+    margin-top: 8px;
+  }
+}
+
