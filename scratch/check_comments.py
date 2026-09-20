@@ -36,6 +36,7 @@ files = [
     "scratch/test_p25_5_nav_debloat.py",
     "static/css/codex.css",
     "scratch/test_p25_6_polish.py",
+    "scratch/test_p26_hotkeys.js",
 ]
 
 total_comments = 0

@@ -1,6 +1,9 @@
 {% extends "base.html" %} {% block title %}MATHINIK - Academic Codex{% endblock
 %} {% block extra_css %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/codex.css') }}">
+<link
+  rel="stylesheet"
+  href="{{ url_for('static', filename='css/codex.css') }}"
+/>
 <style>
   .codex-page-container {
     max-width: 1100px;
@@ -220,7 +223,6 @@
     border-radius: 4px;
     background: rgba(56, 189, 248, 0.08);
   }
-
 
   .codex-card:hover {
     border-color: var(--accent-cyan);
@@ -514,7 +516,13 @@
       </svg>
       <span>SETTINGS</span>
     </button>
-    <a href="/" class="nav-close-btn" id="btnCodexHome" title="Close" aria-label="Close">
+    <a
+      href="/"
+      class="nav-close-btn"
+      id="btnCodexHome"
+      title="Close"
+      aria-label="Close"
+    >
       <svg
         viewBox="0 0 24 24"
         fill="none"
@@ -564,7 +572,7 @@
 
   <div class="codex-body">
     <div class="codex-list-pane" id="codexListPane">
-      <div id="titansList" style="display: contents;">
+      <div id="titansList" style="display: contents">
         <div class="titan-skeleton-card">
           <div class="skeleton-avatar"></div>
           <div class="skeleton-line-title"></div>

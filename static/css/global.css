@@ -688,7 +688,8 @@ body.particles-off .dynamic-spark-particle {
 }
 
 @keyframes skeletonShimmer {
-  0%, 100% {
+  0%,
+  100% {
     opacity: 0.35;
   }
   50% {
@@ -735,4 +736,3 @@ body.particles-off .dynamic-spark-particle {
   border-radius: 4px;
   background: rgba(56, 189, 248, 0.08);
 }
-

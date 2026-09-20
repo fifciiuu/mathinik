@@ -1483,6 +1483,11 @@ class CombatEngine {
       clearInterval(this.turnTimerId);
       this.turnTimerId = null;
     }
+    if (this.victoryProceedTimer) {
+      clearTimeout(this.victoryProceedTimer);
+      this.victoryProceedTimer = null;
+      this._pendingVictoryProceed = null;
+    }
   }
 
   submitAnswer(rawInput, options = {}) {
@@ -5420,10 +5425,29 @@ class CombatEngine {
     if (totalWait === 0) {
       checkBossRelicAndProceed();
     } else {
-      setTimeout(() => {
+      this._pendingVictoryProceed = checkBossRelicAndProceed;
+      this.victoryProceedTimer = setTimeout(() => {
+        this.victoryProceedTimer = null;
+        this._pendingVictoryProceed = null;
         checkBossRelicAndProceed();
       }, totalWait);
     }
+  }
+
+  dismissVictory() {
+    if (
+      this.state === "VICTORY" &&
+      this.victoryProceedTimer &&
+      this._pendingVictoryProceed
+    ) {
+      clearTimeout(this.victoryProceedTimer);
+      const proceed = this._pendingVictoryProceed;
+      this.victoryProceedTimer = null;
+      this._pendingVictoryProceed = null;
+      proceed();
+      return true;
+    }
+    return false;
   }
 
   advanceRound() {

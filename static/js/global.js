@@ -6002,6 +6002,7 @@ if (typeof document !== "undefined") {
 
       let countdownTimer = null;
       let isCountingDown = false;
+      let lastSpacebarPressTime = 0;
 
       function startResumeCountdown() {
         if (isCountingDown) return;
@@ -6188,7 +6189,148 @@ if (typeof document !== "undefined") {
       }
 
       window.addEventListener("keydown", (e) => {
+        const activeEl = document.activeElement;
+        const isTyping =
+          activeEl &&
+          (activeEl.tagName === "INPUT" ||
+            activeEl.tagName === "TEXTAREA" ||
+            activeEl.isContentEditable);
+
+        if (isTyping) {
+          if (e.key === "Escape") {
+            activeEl.blur();
+          } else {
+            return;
+          }
+        }
+
+        if (!isTyping && (e.key === " " || e.code === "Space")) {
+          e.preventDefault();
+          const now = Date.now();
+          if (now - lastSpacebarPressTime < 150) {
+            return;
+          }
+          lastSpacebarPressTime = now;
+
+          const hasPlayerBubble =
+            dom.playerBubble && dom.playerBubble.classList.contains("visible");
+          const hasEnemyBubble =
+            dom.enemyBubble && dom.enemyBubble.classList.contains("visible");
+          if (hasPlayerBubble || hasEnemyBubble) {
+            clearPlayerBubble();
+            if (
+              dom.enemyBubble &&
+              dom.enemyBubble.classList.contains("visible")
+            ) {
+              dom.enemyBubble.classList.remove("visible");
+              dom.enemyBubble.classList.add("hidden");
+            }
+            return;
+          }
+
+          if (
+            dom.relicAwardModal &&
+            !dom.relicAwardModal.classList.contains("hidden")
+          ) {
+            if (dom.btnClaimRelic) {
+              dom.btnClaimRelic.click();
+              return;
+            }
+          }
+
+          if (
+            combatEngine &&
+            typeof combatEngine.dismissVictory === "function"
+          ) {
+            if (combatEngine.dismissVictory()) {
+              return;
+            }
+          }
+
+          const toastSetBanner = document.getElementById("toastSetBanner");
+          if (
+            toastSetBanner &&
+            toastSetBanner.classList.contains("banner-active")
+          ) {
+            toastSetBanner.classList.add("hidden");
+            toastSetBanner.classList.remove("banner-active");
+            return;
+          }
+          return;
+        }
+
+        const isDraftOpen =
+          (dom.draftModal && dom.draftModal.classList.contains("active")) ||
+          Boolean(
+            document
+              .getElementById("perkDraftModal")
+              ?.classList.contains("active"),
+          );
+
+        if (isDraftOpen) {
+          const cards = dom.draftChoicesGrid
+            ? Array.from(
+                dom.draftChoicesGrid.querySelectorAll(".perk-draft-card"),
+              )
+            : [];
+          const quotaVal = dom.draftBasketQuota
+            ? parseInt(dom.draftBasketQuota.textContent, 10) || 1
+            : 1;
+
+          if (["1", "2", "3", "4"].includes(e.key)) {
+            e.preventDefault();
+            const cardIndex = parseInt(e.key, 10) - 1;
+            const targetCard = cards[cardIndex];
+            if (targetCard) {
+              if (quotaVal === 1) {
+                if (targetCard.classList.contains("selected")) {
+                  if (dom.btnDraftConfirm && !dom.btnDraftConfirm.disabled) {
+                    dom.btnDraftConfirm.click();
+                  }
+                } else {
+                  targetCard.click();
+                }
+              } else {
+                targetCard.click();
+              }
+            }
+            return;
+          }
+
+          if (e.key === "Enter") {
+            e.preventDefault();
+            if (dom.btnDraftConfirm && !dom.btnDraftConfirm.disabled) {
+              dom.btnDraftConfirm.click();
+            }
+            return;
+          }
+        }
+
+        if (e.key === "p" || e.key === "P") {
+          e.preventDefault();
+          if (isCountingDown) {
+            cancelResumeCountdown();
+            openModal(dom.pauseModal);
+            return;
+          }
+          if (dom.pauseModal && dom.pauseModal.classList.contains("active")) {
+            sfx.playKeyClick();
+            startResumeCountdown();
+            return;
+          }
+          if (
+            combatEngine &&
+            combatEngine.state !== "VICTORY" &&
+            combatEngine.state !== "DEFEAT"
+          ) {
+            sfx.playKeyClick();
+            combatEngine.togglePauseQueue();
+            return;
+          }
+        }
+
         if (e.key === "Escape") {
+          e.preventDefault();
           if (
             dom.scratchpadModal &&
             dom.scratchpadModal.classList.contains("active")
@@ -6197,6 +6339,28 @@ if (typeof document !== "undefined") {
             if (dom.answerInput && !dom.answerInput.disabled) {
               dom.answerInput.focus();
             }
+            return;
+          }
+          if (
+            dom.modalAcademicTranscript &&
+            dom.modalAcademicTranscript.classList.contains("active")
+          ) {
+            closeTranscriptModal();
+            return;
+          }
+          const settingsModal = document.getElementById("settingsModal");
+          if (settingsModal && settingsModal.classList.contains("active")) {
+            closeModal(settingsModal);
+            return;
+          }
+          const mutatorsModal = document.getElementById("mutatorsModal");
+          if (
+            mutatorsModal &&
+            (mutatorsModal.classList.contains("active") ||
+              mutatorsModal.style.display === "flex")
+          ) {
+            mutatorsModal.style.display = "none";
+            closeModal(mutatorsModal);
             return;
           }
           if (isCountingDown) {
@@ -6215,6 +6379,7 @@ if (typeof document !== "undefined") {
           ) {
             sfx.playKeyClick();
             combatEngine.togglePauseQueue();
+            return;
           }
         }
       });
@@ -6347,7 +6512,7 @@ if (typeof document !== "undefined") {
         });
       }
 
-      const closeTranscriptModal = () => {
+      function closeTranscriptModal() {
         sfx.playKeyClick();
         if (dom.modalAcademicTranscript) {
           closeModal(dom.modalAcademicTranscript);
@@ -6362,7 +6527,7 @@ if (typeof document !== "undefined") {
             openModal(transcriptReturnModal);
           }
         }
-      };
+      }
 
       if (dom.btnTranscriptBack) {
         dom.btnTranscriptBack.addEventListener("click", closeTranscriptModal);
@@ -6407,7 +6572,10 @@ if (typeof document !== "undefined") {
       document.addEventListener("click", (e) => {
         const closeBtn = e.target.closest('[data-action="close-modal"]');
         if (!closeBtn) return;
-        if (closeBtn.id === "btnClosePause" || closeBtn.closest("#pauseModal")) {
+        if (
+          closeBtn.id === "btnClosePause" ||
+          closeBtn.closest("#pauseModal")
+        ) {
           sfx.playKeyClick();
           startResumeCountdown();
           return;
@@ -6719,10 +6887,15 @@ if (typeof document !== "undefined") {
   });
 }
 
-if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+if (
+  typeof window !== "undefined" &&
+  typeof window.addEventListener === "function"
+) {
   window.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
-      const activeModal = document.querySelector(".settings-modal.active, .modal.active, #settingsModal.active");
+      const activeModal = document.querySelector(
+        ".settings-modal.active, .modal.active, #settingsModal.active",
+      );
       if (activeModal) return;
       if (
         document.activeElement &&
@@ -6746,4 +6919,3 @@ if (typeof window !== "undefined" && typeof window.addEventListener === "functio
     }
   });
 }
-
