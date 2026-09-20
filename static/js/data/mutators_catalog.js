@@ -5,7 +5,8 @@ const MUTATORS_CATALOG = {
     scope: "GENERAL",
     tag: "STAT TRADE",
     descPositive: "Gain +50% attack damage bonus and +25 Action Speed.",
-    descNegative: "Between-round health recovery is disabled (0 HP restored after victory).",
+    descNegative:
+      "Between-round health recovery is disabled (0 HP restored after victory).",
     icon: "CLOCK",
     modifiers: {
       disableRoundHeal: true,
@@ -18,8 +19,10 @@ const MUTATORS_CATALOG = {
     name: "FLOATING-POINT",
     scope: "GENERAL",
     tag: "RULE TWIST",
-    descPositive: "Grants +10s solve time and Fast Solve critical hits deal +25% bonus critical damage.",
-    descNegative: "Equation generator introduces decimal operands and fractions.",
+    descPositive:
+      "Grants +10s solve time and Fast Solve critical hits deal +25% bonus critical damage.",
+    descNegative:
+      "Equation generator introduces decimal operands and fractions.",
     icon: "GRID",
     modifiers: {
       hasFloatingPoint: true,
@@ -33,7 +36,8 @@ const MUTATORS_CATALOG = {
     scope: "GENERAL",
     tag: "TACTICAL BLIND",
     descPositive: "Fast Solve critical timer window is widened by +25%.",
-    descNegative: "Enemy intent magnitudes and Action Value timeline counters are hidden.",
+    descNegative:
+      "Enemy intent magnitudes and Action Value timeline counters are hidden.",
     icon: "EYE_OFF",
     modifiers: {
       hideEnemyIntents: true,
@@ -45,8 +49,10 @@ const MUTATORS_CATALOG = {
     name: "POP QUIZ",
     scope: "GENERAL",
     tag: "ARITHMETIC STRAIN",
-    descPositive: "Correct answers grant an immediate +15% player Action Value advance.",
-    descNegative: "Equations feature +1 additional chained arithmetic operational term.",
+    descPositive:
+      "Correct answers grant an immediate +15% player Action Value advance.",
+    descNegative:
+      "Equations feature +1 additional chained arithmetic operational term.",
     icon: "LIST_PLUS",
     modifiers: {
       chainedTerms: 1,
@@ -59,7 +65,8 @@ const MUTATORS_CATALOG = {
     scope: "GENERAL",
     tag: "RISK / REWARD",
     descPositive: "Base player attack power is increased by +20%.",
-    descNegative: "Blunder damage taken is increased by 50% and composure immediately breaks to 0.",
+    descNegative:
+      "Blunder damage taken is increased by 50% and composure immediately breaks to 0.",
     icon: "SHIELD_ALERT",
     modifiers: {
       atkMultiplier: 1.2,
@@ -86,7 +93,8 @@ const MUTATORS_CATALOG = {
     scope: "OVERWORLD",
     tag: "ENEMY SCALING",
     descPositive: "Milestone drafts offer +1 additional perk choice.",
-    descNegative: "Enemies scale +2% ATK and +1 SPD for every consecutive round cleared.",
+    descNegative:
+      "Enemies scale +2% ATK and +1 SPD for every consecutive round cleared.",
     icon: "TRENDING_UP",
     modifiers: {
       extraDraftChoice: 1,
@@ -100,7 +108,8 @@ const MUTATORS_CATALOG = {
     scope: "OVERWORLD",
     tag: "RULE TWIST",
     descPositive: "Generates +10 temporary Shield on every correct solve.",
-    descNegative: "20% of equations feature a masked operator [ ? ] that must be deduced.",
+    descNegative:
+      "20% of equations feature a masked operator [ ? ] that must be deduced.",
     icon: "HELP_CIRCLE",
     modifiers: {
       shieldPerSolve: 10,
@@ -112,7 +121,8 @@ const MUTATORS_CATALOG = {
     name: "MANDATORY ATTENDANCE",
     scope: "OVERWORLD",
     tag: "STAT DRAIN",
-    descPositive: "Candidate starts every combat encounter with +10 Agility evasion pips.",
+    descPositive:
+      "Candidate starts every combat encounter with +10 Agility evasion pips.",
     descNegative: "Player healing and shield generation are reduced by 35%.",
     icon: "USER_CHECK",
     modifiers: {
@@ -126,8 +136,10 @@ const MUTATORS_CATALOG = {
     name: "TENURE REVIEW",
     scope: "OVERWORLD",
     tag: "BOSS STEROID",
-    descPositive: "Breaking boss composure deals 25% of boss max HP as immediate True Damage.",
-    descNegative: "Minibosses and Bosses gain +25% max HP and +1 Composure bar.",
+    descPositive:
+      "Breaking boss composure deals 25% of boss max HP as immediate True Damage.",
+    descNegative:
+      "Minibosses and Bosses gain +25% max HP and +1 Composure bar.",
     icon: "AWARD",
     modifiers: {
       bossHpMultiplier: 1.25,
@@ -141,7 +153,8 @@ const MUTATORS_CATALOG = {
     scope: "NETHERCORE",
     tag: "INTERFACE BLIND",
     descPositive: "All candidate attacks gain +12 baseline Penetration.",
-    descNegative: "Fraction reduction hints and operand simplification previews are disabled.",
+    descNegative:
+      "Fraction reduction hints and operand simplification previews are disabled.",
     icon: "TERMINAL_OFF",
     modifiers: {
       penBonus: 12,
@@ -153,8 +166,10 @@ const MUTATORS_CATALOG = {
     name: "ENTROPY LEAK",
     scope: "NETHERCORE",
     tag: "ATTRITION",
-    descPositive: "Correct answers discharge a 15 True Damage shockwave to the enemy.",
-    descNegative: "Candidate drains 1 HP every 2 seconds while a problem is unresolved.",
+    descPositive:
+      "Correct answers discharge a 15 True Damage shockwave to the enemy.",
+    descNegative:
+      "Candidate drains 1 HP every 2 seconds while a problem is unresolved.",
     icon: "ACTIVITY",
     modifiers: {
       tickDrainHp: 1,
@@ -167,8 +182,10 @@ const MUTATORS_CATALOG = {
     name: "RECURSION DEPTH",
     scope: "NETHERCORE",
     tag: "ARITHMETIC STRAIN",
-    descPositive: "Candidate Magic damage ignores 25% of enemy Magic Resistance.",
-    descNegative: "Modular arithmetic problems use double-digit composite moduli.",
+    descPositive:
+      "Candidate Magic damage ignores 25% of enemy Magic Resistance.",
+    descNegative:
+      "Modular arithmetic problems use double-digit composite moduli.",
     icon: "REFRESH_CW",
     modifiers: {
       resBypassPct: 0.25,
@@ -181,7 +198,8 @@ const MUTATORS_CATALOG = {
     scope: "NETHERCORE",
     tag: "INPUT DECAY",
     descPositive: "Solves completed under 3 seconds gain +25% bonus damage.",
-    descNegative: "Input field clears automatically if idle for more than 4 seconds.",
+    descNegative:
+      "Input field clears automatically if idle for more than 4 seconds.",
     icon: "ALERT_OCTAGON",
     modifiers: {
       inputTimeoutSeconds: 4,
@@ -194,8 +212,10 @@ const MUTATORS_CATALOG = {
     name: "NULL POINTER",
     scope: "NETHERCORE",
     tag: "ENEMY CORRUPTION",
-    descPositive: "Physical attacks gain a 25% chance to inflict Armor Break on the enemy.",
-    descNegative: "Enemy attacks penetrate 20% of player Defense and Magic Resistance.",
+    descPositive:
+      "Physical attacks gain a 25% chance to inflict Armor Break on the enemy.",
+    descNegative:
+      "Enemy attacks penetrate 20% of player Defense and Magic Resistance.",
     icon: "CODE_ERROR",
     modifiers: {
       enemyPenPct: 0.2,

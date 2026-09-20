@@ -1623,6 +1623,145 @@ class GeometryFactory {
       <circle cx="12" cy="12" r="8" fill="currentColor" opacity="0.85" />
     </svg>`;
   }
+
+  static renderTensorPierceSvg(options = {}) {
+    const s = options.size || 140;
+    return `<svg width="${s}" height="${s}" viewBox="0 0 100 100" class="boss-vfx-svg boss-vfx-tensor-pierce">
+      <defs>
+        <linearGradient id="tensorBeamGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#38bdf8" stop-opacity="1" />
+          <stop offset="50%" stop-color="#818cf8" stop-opacity="0.8" />
+          <stop offset="100%" stop-color="#c084fc" stop-opacity="0.2" />
+        </linearGradient>
+      </defs>
+      <polygon points="50,5 60,40 95,50 60,60 50,95 40,60 5,50 40,40" fill="url(#tensorBeamGrad)" stroke="#38bdf8" stroke-width="1.5" />
+      <polygon points="50,22 57,44 78,50 57,56 50,78 43,56 22,50 43,44" fill="rgba(255,255,255,0.7)" />
+      <line x1="10" y1="10" x2="90" y2="90" stroke="#60a5fa" stroke-width="1.5" stroke-dasharray="3 3" />
+      <line x1="90" y1="10" x2="10" y2="90" stroke="#60a5fa" stroke-width="1.5" stroke-dasharray="3 3" />
+      <circle cx="50" cy="50" r="8" fill="#ffffff" />
+    </svg>`;
+  }
+
+  static renderRelativisticDistortionSvg(options = {}) {
+    const s = options.size || 160;
+    return `<svg width="${s}" height="${s}" viewBox="0 0 100 100" class="boss-vfx-svg boss-vfx-relativistic-distortion">
+      <ellipse cx="50" cy="50" rx="44" ry="18" fill="none" stroke="#818cf8" stroke-width="1.5" stroke-dasharray="4 3" transform="rotate(-25 50 50)" />
+      <ellipse cx="50" cy="50" rx="34" ry="14" fill="none" stroke="#a78bfa" stroke-width="1.5" transform="rotate(15 50 50)" />
+      <ellipse cx="50" cy="50" rx="22" ry="9" fill="none" stroke="#c084fc" stroke-width="2" transform="rotate(-10 50 50)" />
+      <circle cx="50" cy="50" r="12" fill="rgba(99,102,241,0.25)" stroke="#6366f1" stroke-width="2" />
+      <circle cx="50" cy="50" r="4" fill="#ffffff" />
+    </svg>`;
+  }
+
+  static renderBrownianShearSvg(options = {}) {
+    const s = options.size || 140;
+    return `<svg width="${s}" height="${s}" viewBox="0 0 100 100" class="boss-vfx-svg boss-vfx-brownian-shear">
+      <polyline points="15,25 38,62 55,30 82,75 92,45" fill="none" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+      <circle cx="15" cy="25" r="4" fill="#fbbf24" />
+      <circle cx="38" cy="62" r="5" fill="#f59e0b" />
+      <circle cx="55" cy="30" r="4" fill="#fbbf24" />
+      <circle cx="82" cy="75" r="6" fill="#ef4444" />
+      <circle cx="92" cy="45" r="3" fill="#fbbf24" />
+      <line x1="25" y1="70" x2="75" y2="20" stroke="rgba(245,158,11,0.4)" stroke-width="1.5" stroke-dasharray="2 4" />
+    </svg>`;
+  }
+
+  static renderSingularityAccretionSvg(options = {}) {
+    const s = options.size || 220;
+    return `<svg width="${s}" height="${s}" viewBox="0 0 100 100" class="boss-vfx-svg boss-vfx-singularity-accretion">
+      <defs>
+        <radialGradient id="singularityGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#000000" stop-opacity="1" />
+          <stop offset="40%" stop-color="#1e1b4b" stop-opacity="0.9" />
+          <stop offset="70%" stop-color="#f59e0b" stop-opacity="0.7" />
+          <stop offset="90%" stop-color="#ef4444" stop-opacity="0.4" />
+          <stop offset="100%" stop-color="#000000" stop-opacity="0" />
+        </radialGradient>
+      </defs>
+      <circle cx="50" cy="50" r="48" fill="url(#singularityGlow)" />
+      <ellipse cx="50" cy="50" rx="44" ry="16" fill="none" stroke="#f59e0b" stroke-width="3" transform="rotate(-15 50 50)" opacity="0.85" />
+      <ellipse cx="50" cy="50" rx="38" ry="11" fill="none" stroke="#ef4444" stroke-width="2" stroke-dasharray="8 4" transform="rotate(-15 50 50)" />
+      <circle cx="50" cy="50" r="18" fill="#030712" stroke="#fbbf24" stroke-width="2" />
+      <circle cx="50" cy="50" r="14" fill="#000000" />
+    </svg>`;
+  }
+
+  static renderBitwiseScanlineSvg(options = {}) {
+    const s = options.size || 150;
+    return `<svg width="${s}" height="${s}" viewBox="0 0 100 100" class="boss-vfx-svg boss-vfx-bitwise-scanline">
+      <rect x="5" y="15" width="90" height="70" rx="4" fill="rgba(15,23,42,0.7)" stroke="#22c55e" stroke-width="1.5" />
+      <line x1="5" y1="35" x2="95" y2="35" stroke="rgba(34,197,94,0.4)" stroke-width="1" />
+      <line x1="5" y1="55" x2="95" y2="55" stroke="rgba(34,197,94,0.4)" stroke-width="1" />
+      <line x1="5" y1="75" x2="95" y2="75" stroke="rgba(34,197,94,0.4)" stroke-width="1" />
+      <text x="12" y="30" fill="#22c55e" font-family="monospace" font-size="9" letter-spacing="2">01101001</text>
+      <text x="12" y="50" fill="#4ade80" font-family="monospace" font-size="9" letter-spacing="2">11010010</text>
+      <text x="12" y="70" fill="#86efac" font-family="monospace" font-size="9" letter-spacing="2">&gt;&gt; 0x04 SHIFT</text>
+      <rect x="5" y="44" width="90" height="12" fill="rgba(34,197,94,0.2)" />
+    </svg>`;
+  }
+
+  static renderRegisterOverwriteSvg(options = {}) {
+    const s = options.size || 150;
+    return `<svg width="${s}" height="${s}" viewBox="0 0 100 100" class="boss-vfx-svg boss-vfx-register-overwrite">
+      <rect x="10" y="15" width="80" height="70" rx="3" fill="rgba(15,23,42,0.85)" stroke="#ef4444" stroke-width="2" />
+      <rect x="15" y="22" width="22" height="18" fill="#ef4444" opacity="0.3" stroke="#f87171" stroke-width="1" />
+      <rect x="40" y="22" width="22" height="18" fill="#0f172a" stroke="#64748b" stroke-width="1" />
+      <rect x="65" y="22" width="20" height="18" fill="#ef4444" opacity="0.6" stroke="#f87171" stroke-width="1" />
+      <rect x="15" y="44" width="22" height="18" fill="#0f172a" stroke="#64748b" stroke-width="1" />
+      <rect x="40" y="44" width="22" height="18" fill="#ef4444" opacity="0.8" stroke="#f87171" stroke-width="1" />
+      <rect x="65" y="44" width="20" height="18" fill="#0f172a" stroke="#64748b" stroke-width="1" />
+      <text x="18" y="34" fill="#ffffff" font-family="monospace" font-size="8">FF</text>
+      <text x="44" y="34" fill="#94a3b8" font-family="monospace" font-size="8">00</text>
+      <text x="68" y="34" fill="#ffffff" font-family="monospace" font-size="8">E2</text>
+      <text x="44" y="56" fill="#ffffff" font-family="monospace" font-size="8">CR</text>
+      <line x1="10" y1="72" x2="90" y2="72" stroke="#ef4444" stroke-width="1" />
+      <text x="14" y="80" fill="#f87171" font-family="monospace" font-size="7">SEGFAULT_OVERFLOW</text>
+    </svg>`;
+  }
+
+  static renderParityCheckReticleSvg(options = {}) {
+    const s = options.size || 150;
+    return `<svg width="${s}" height="${s}" viewBox="0 0 100 100" class="boss-vfx-svg boss-vfx-parity-check">
+      <circle cx="50" cy="50" r="42" fill="none" stroke="#06b6d4" stroke-width="1.5" stroke-dasharray="6 3" />
+      <circle cx="50" cy="50" r="30" fill="none" stroke="#22d3ee" stroke-width="2" />
+      <line x1="50" y1="6" x2="50" y2="24" stroke="#06b6d4" stroke-width="2" />
+      <line x1="50" y1="76" x2="50" y2="94" stroke="#06b6d4" stroke-width="2" />
+      <line x1="6" y1="50" x2="24" y2="50" stroke="#06b6d4" stroke-width="2" />
+      <line x1="76" y1="50" x2="94" y2="50" stroke="#06b6d4" stroke-width="2" />
+      <circle cx="50" cy="50" r="6" fill="#0891b2" />
+      <circle cx="50" cy="50" r="2" fill="#ffffff" />
+      <text x="36" y="46" fill="#67e8f9" font-family="monospace" font-size="7">PARITY: OK</text>
+    </svg>`;
+  }
+
+  static renderHexTilesClusterSvg(options = {}) {
+    const s = options.size || 160;
+    return `<svg width="${s}" height="${s}" viewBox="0 0 100 100" class="boss-vfx-svg boss-vfx-hex-tiles">
+      <polygon points="50,15 65,24 65,41 50,50 35,41 35,24" fill="rgba(6,182,212,0.25)" stroke="#06b6d4" stroke-width="1.5" />
+      <polygon points="76,30 91,39 91,56 76,65 61,56 61,39" fill="rgba(16,185,129,0.25)" stroke="#10b981" stroke-width="1.5" />
+      <polygon points="24,30 39,39 39,56 24,65 9,56 9,39" fill="rgba(59,130,246,0.25)" stroke="#3b82f6" stroke-width="1.5" />
+      <polygon points="50,55 65,64 65,81 50,90 35,81 35,64" fill="rgba(168,85,247,0.25)" stroke="#a855f7" stroke-width="1.5" />
+      <text x="44" y="34" fill="#ffffff" font-family="monospace" font-size="6">0x00</text>
+      <text x="70" y="49" fill="#ffffff" font-family="monospace" font-size="6">0x1F</text>
+      <text x="18" y="49" fill="#ffffff" font-family="monospace" font-size="6">0x8A</text>
+      <text x="44" y="74" fill="#ffffff" font-family="monospace" font-size="6">0xFF</text>
+    </svg>`;
+  }
+
+  static renderHexMemoryDumpSvg(options = {}) {
+    const s = options.size || 180;
+    return `<svg width="${s}" height="${s}" viewBox="0 0 120 120" class="boss-vfx-svg boss-vfx-hex-memory-dump">
+      <rect x="5" y="5" width="110" height="110" rx="4" fill="rgba(3,7,18,0.9)" stroke="#ef4444" stroke-width="1.5" />
+      <text x="10" y="20" fill="#f87171" font-family="monospace" font-size="7">0x0000: 48 65 78 44 75 6d 70 21</text>
+      <text x="10" y="35" fill="#fca5a5" font-family="monospace" font-size="7">0x0008: 54 55 52 49 4e 47 5f 48</text>
+      <text x="10" y="50" fill="#ef4444" font-family="monospace" font-size="7">0x0010: 41 4c 54 49 4e 47 5f 53</text>
+      <text x="10" y="65" fill="#f87171" font-family="monospace" font-size="7">0x0018: 54 41 54 45 5f 43 41 53</text>
+      <text x="10" y="80" fill="#fca5a5" font-family="monospace" font-size="7">0x0020: 43 41 44 45 5f 4f 56 46</text>
+      <text x="10" y="95" fill="#ef4444" font-family="monospace" font-size="7">0x0028: FF FF FF FF 00 00 00 00</text>
+      <rect x="8" y="102" width="104" height="10" fill="#ef4444" />
+      <text x="12" y="110" fill="#000000" font-family="monospace" font-size="7" font-weight="bold">HALTING STATE CASCADE</text>
+    </svg>`;
+  }
 }
 
 if (typeof module !== "undefined" && module.exports) {

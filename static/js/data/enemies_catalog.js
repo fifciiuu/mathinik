@@ -577,44 +577,53 @@ const ENEMIES_CATALOG = {
         "damageType": "PHYSICAL",
         "attackStyle": "MELEE",
         "value": 72,
-        "label": "Turing Machine State Cleave",
-        "desc": "Mechanical tape head cleave dealing 72 physical damage"
+        "label": "Bitwise Shift",
+        "desc": "Horizontal digital scanline slice shifting target sprite along X-axis for 72 physical damage"
       },
       {
         "type": "ATTACK",
         "damageType": "MAGIC",
         "attackStyle": "RANGED",
-        "value": 70,
-        "hits": 3,
-        "damageDistribution": [
-          0.3,
-          0.3,
-          0.4
-        ],
-        "hitIntervalMs": 120,
-        "finisherDelayMs": 240,
-        "label": "Universal Enigma Barrage",
-        "desc": "Cryptographic permutation stream dealing 70 magic damage across 3 hits"
+        "value": 35,
+        "debuff": "WEAK",
+        "debuffVal": 0.25,
+        "label": "Register Overwrite",
+        "desc": "Hexadecimal code glyphs cascading down target avatar dealing 35 magic damage and inflicting Weak"
       },
       {
-        "type": "ATTACK",
+        "type": "BUFF_DEF",
         "damageType": "MAGIC",
         "attackStyle": "RANGED",
-        "value": 32,
         "shield": 130,
+        "advanceVal": 20,
         "isBuff": true,
-        "label": "Morphogenetic Synthesis",
-        "desc": "Biological reaction-diffusion pattern: deals 32 magic damage and gains 130 shield"
+        "label": "Parity Check",
+        "desc": "Logic gate counter-routine granting 130 Shield and advancing Turing action by 20 AV"
       },
       {
         "type": "ATTACK",
         "damageType": "TRUE",
         "attackStyle": "RANGED",
         "value": 98,
+        "hits": 10,
+        "damageDistribution": [
+          0.05,
+          0.05,
+          0.05,
+          0.05,
+          0.05,
+          0.05,
+          0.05,
+          0.05,
+          0.05,
+          0.55
+        ],
+        "hitIntervalMs": 180,
+        "finisherDelayMs": 300,
         "isUltimate": true,
         "undodgeable": true,
-        "label": "Halting Problem Non-Termination",
-        "desc": "🚨 Infinite non-halting recursion! Dealt 98 True Damage. Undodgeable, must be Stagger-broken!"
+        "label": "Halting State Cascade",
+        "desc": "Phased decryption cascade delivering 9 recursive glitch ticks (5% each) and 1 terminal kernel panic climax (55%) dealing 98 True Damage total. Undodgeable, must be Stagger-broken!"
       }
     ],
     "combatClass": "HYBRID",
@@ -814,9 +823,17 @@ const ENEMIES_CATALOG = {
     "intents": [
       {
         "type": "ATTACK",
+        "damageType": "MAGIC",
+        "attackStyle": "RANGED",
+        "value": 70,
+        "label": "Tensor Pierce",
+        "desc": "High-velocity space-warping linear laser dealing 70 magic damage"
+      },
+      {
+        "type": "ATTACK",
         "damageType": "PHYSICAL",
         "attackStyle": "MELEE",
-        "value": 70,
+        "value": 75,
         "hits": 3,
         "hitPattern": "LIGHT-LIGHT-HEAVY",
         "damageDistribution": [
@@ -826,36 +843,44 @@ const ENEMIES_CATALOG = {
         ],
         "hitIntervalMs": 120,
         "finisherDelayMs": 240,
-        "label": "Relativistic Flurry",
-        "desc": "High-velocity relativistic strikes chip through defenses for 70 physical damage across 3 hits"
+        "label": "Brownian Flurry",
+        "desc": "3 rapid spatial shears jittering across bounding box dealing 75 physical damage"
       },
       {
-        "type": "ATTACK",
+        "type": "BUFF_DEF",
         "damageType": "MAGIC",
         "attackStyle": "RANGED",
-        "value": 65,
-        "label": "Geodesic Spacetime Cleave",
-        "desc": "Curved spacetime geometry cleaves through defenses for 65 magic damage"
-      },
-      {
-        "type": "ATTACK",
-        "damageType": "MAGIC",
-        "attackStyle": "RANGED",
-        "value": 30,
         "shield": 120,
+        "debuff": "SLOW",
+        "debuffVal": 25,
         "isBuff": true,
-        "label": "Mass-Energy Concentration",
-        "desc": "E=mc² active mass conversion: deals 30 magic damage and gains 120 curvature shield"
+        "label": "Relativistic Distortion",
+        "desc": "Concentric spacetime contour rings pulsing outward granting 120 Shield and delaying candidate action by 25 AV"
       },
       {
         "type": "ATTACK",
         "damageType": "TRUE",
         "attackStyle": "RANGED",
         "value": 95,
+        "hits": 10,
+        "damageDistribution": [
+          0.05,
+          0.05,
+          0.05,
+          0.05,
+          0.05,
+          0.05,
+          0.05,
+          0.05,
+          0.05,
+          0.55
+        ],
+        "hitIntervalMs": 180,
+        "finisherDelayMs": 300,
         "isUltimate": true,
         "undodgeable": true,
-        "label": "Singularity Collapse",
-        "desc": "🚨 Spacetime collapses into an inescapable gravitational singularity! Dealt 95 True Damage. Undodgeable, must be Stagger-broken!"
+        "label": "General Metric Collapse",
+        "desc": "Phased singularity collapse delivering 9 rapid gravitational ticks (5% each) and 1 terminal singularity detonation (55%) dealing 95 True Damage total. Undodgeable, must be Stagger-broken!"
       }
     ],
     "combatClass": "HYBRID",

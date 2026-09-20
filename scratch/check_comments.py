@@ -50,6 +50,7 @@ files = [
     "scratch/test_p31_briefing_flow.py",
     "static/js/data/mutators_catalog.js",
     "scratch/test_p31_5_briefing_flow.py",
+    "scratch/test_p32_boss_vfx.py",
 ]
 
 total_comments = 0

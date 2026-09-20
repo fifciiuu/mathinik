@@ -690,6 +690,7 @@ class CombatEngine {
     this.pinnacleCleared = false;
 
     this.onStateChange = options.onStateChange || (() => {});
+    this.onImpact = options.onImpact || (() => {});
     this.onCombatLog = options.onCombatLog || (() => {});
     this.onDamageText = options.onDamageText || (() => {});
     this.onDraftPrompt = options.onDraftPrompt || (() => {});
@@ -2694,7 +2695,7 @@ class CombatEngine {
       ),
     });
 
-    const executePlayerDamage = (hDmg) => {
+    const executePlayerDamage = (hDmg, hIndex = 0) => {
       this.applyDamageTo(this.enemy, hDmg, playerDamageType, this.player);
       this.onDamageText(
         hDmg,
@@ -2703,11 +2704,22 @@ class CombatEngine {
         playerDamageType,
         0,
       );
+      this.triggerImpactSync({
+        target: "enemy",
+        damage: hDmg,
+        damageType: playerDamageType,
+        isFastSolve: evalResult.isFastSolve,
+        currentHp: this.enemy ? this.enemy.hp : 0,
+        maxHp: this.enemy ? this.enemy.maxHp : 100,
+        shield: this.enemy ? (this.enemy.shield || 0) : 0,
+        hitIndex: hIndex,
+        totalHits: hits,
+      });
     };
 
     if (this.isSync || pacing === "off") {
       for (let h = 0; h < hits; h++) {
-        executePlayerDamage(hitDamages[h]);
+        executePlayerDamage(hitDamages[h], h);
       }
     } else {
       for (let h = 0; h < hits; h++) {
@@ -2719,10 +2731,10 @@ class CombatEngine {
               ? impactDelay + h * hitIntervalMs
               : impactDelay + (hits - 2) * hitIntervalMs + finisherDelayMs;
         if (hDelay === 0) {
-          executePlayerDamage(hDmg);
+          executePlayerDamage(hDmg, h);
         } else {
           setTimeout(() => {
-            executePlayerDamage(hDmg);
+            executePlayerDamage(hDmg, h);
           }, hDelay);
         }
       }
@@ -4256,7 +4268,17 @@ class CombatEngine {
             duration: intent.duration || 2,
           });
         }
-        this.notifyState();
+        this.triggerImpactSync({
+          target: "player",
+          damage: rawDamage,
+          damageType: intent.damageType || DAMAGE_TYPES.PHYSICAL,
+          isEnemyCrit: isEnemyCrit,
+          currentHp: this.player.hp,
+          maxHp: this.player.maxHp,
+          shield: this.player.shield || 0,
+          hitIndex: 0,
+          totalHits: 1,
+        });
       };
 
       if (enemyImpactDelay === 0) {
@@ -4332,6 +4354,17 @@ class CombatEngine {
           if (this.sfx) this.sfx.playDodge();
           this.log(`Dodged: strike ${hIndex + 1}/${hits} missed!`);
           this.onDamageText("DODGE!", true, "player");
+          this.triggerImpactSync({
+            target: "player",
+            damage: 0,
+            damageType: intent.damageType || DAMAGE_TYPES.PHYSICAL,
+            isDodged: true,
+            currentHp: this.player.hp,
+            maxHp: this.player.maxHp,
+            shield: this.player.shield || 0,
+            hitIndex: hIndex,
+            totalHits: hits,
+          });
         } else {
           this.applyDamageTo(
             this.player,
@@ -4347,6 +4380,17 @@ class CombatEngine {
             intent.damageType || DAMAGE_TYPES.PHYSICAL,
             0,
           );
+          this.triggerImpactSync({
+            target: "player",
+            damage: hDmg,
+            damageType: intent.damageType || DAMAGE_TYPES.PHYSICAL,
+            isEnemyCrit: isEnemyCrit,
+            currentHp: this.player.hp,
+            maxHp: this.player.maxHp,
+            shield: this.player.shield || 0,
+            hitIndex: hIndex,
+            totalHits: hits,
+          });
         }
 
         if (hIndex === hits - 1) {
@@ -4363,7 +4407,6 @@ class CombatEngine {
               duration: intent.duration || 2,
             });
           }
-          this.notifyState();
         }
       };
 
@@ -4680,6 +4723,14 @@ class CombatEngine {
     const diff = this.player.hp - prev;
     if (diff > 0) {
       this.onDamageText(`+${diff}`, false, "player", "HEAL");
+      this.triggerImpactSync({
+        target: "player",
+        isHeal: true,
+        amount: diff,
+        currentHp: this.player.hp,
+        maxHp: this.player.maxHp,
+        shield: this.player.shield || 0,
+      });
     }
     this.checkAdaptiveBgmTempo();
   }
@@ -5036,6 +5087,33 @@ class CombatEngine {
     ticks.forEach((tick, idx) => {
       setTimeout(() => {
         this.onStatusTick(tick);
+        this.triggerImpactSync({
+          target: tick.targetSide,
+          damage: tick.damage || 0,
+          damageType: "TRUE",
+          isDotTick: true,
+          statusType: tick.type,
+          currentHp:
+            tick.remainingHp !== undefined
+              ? tick.remainingHp
+              : tick.targetSide === "player"
+                ? this.player.hp
+                : this.enemy
+                  ? this.enemy.hp
+                  : 0,
+          maxHp:
+            tick.targetSide === "player"
+              ? this.player.maxHp
+              : this.enemy
+                ? this.enemy.maxHp
+                : 100,
+          shield:
+            tick.targetSide === "player"
+              ? this.player.shield || 0
+              : this.enemy
+                ? this.enemy.shield || 0
+                : 0,
+        });
         if (
           tick.quote &&
           tick.targetSide === "enemy" &&
@@ -5958,6 +6036,13 @@ class CombatEngine {
     ) {
       this.enemy.isDesperate = true;
     }
+  }
+
+  triggerImpactSync(payload = {}) {
+    if (this.onImpact) {
+      this.onImpact(payload);
+    }
+    this.notifyState();
   }
 
   notifyState() {

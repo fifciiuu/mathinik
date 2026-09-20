@@ -541,7 +541,7 @@ body:has(#battleContainer) {
   bottom: 0;
   background: rgba(239, 68, 68, 0.75);
   border-radius: 0;
-  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.25s;
+  transition: width 0.4s ease-out 0.3s;
   z-index: 1;
   pointer-events: none;
 }
@@ -557,7 +557,7 @@ body:has(#battleContainer) {
   bottom: 0;
   background: linear-gradient(90deg, #10b981 0%, #059669 100%);
   border-radius: 0;
-  transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: width 0.08s ease-out;
   z-index: 2;
   pointer-events: none;
 }
@@ -9485,4 +9485,325 @@ body:has(.battle-container.has-virtual-keyboard) {
     max-height: 180px;
     margin-top: 8px;
   }
+}
+
+.boss-ultimate-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.boss-ultimate-overlay.einstein-phase-a {
+  background: radial-gradient(
+    circle at center,
+    rgba(30, 27, 75, 0.85) 0%,
+    rgba(3, 7, 18, 0.95) 100%
+  );
+  animation: einsteinAccretionSpin 1.4s ease-in forwards;
+}
+
+.boss-ultimate-overlay.einstein-phase-b {
+  background: radial-gradient(
+    circle at center,
+    rgba(17, 24, 39, 0.9) 0%,
+    rgba(2, 6, 23, 0.98) 100%
+  );
+}
+
+.boss-ultimate-overlay.einstein-phase-c {
+  background: radial-gradient(
+    circle at center,
+    rgba(254, 240, 138, 0.95) 0%,
+    rgba(245, 158, 11, 0.9) 30%,
+    rgba(15, 23, 42, 0.98) 100%
+  );
+  animation: einsteinDetonationFlash 0.9s cubic-bezier(0.1, 1, 0.2, 1) forwards;
+}
+
+.boss-ultimate-overlay.turing-phase-a {
+  background: radial-gradient(
+    circle at center,
+    rgba(6, 78, 59, 0.75) 0%,
+    rgba(2, 44, 34, 0.95) 100%
+  );
+  animation: turingClockPulse 1.4s linear forwards;
+}
+
+.boss-ultimate-overlay.turing-phase-b {
+  background: radial-gradient(
+    circle at center,
+    rgba(15, 23, 42, 0.85) 0%,
+    rgba(3, 7, 18, 0.95) 100%
+  );
+}
+
+.boss-ultimate-overlay.turing-phase-c {
+  background: radial-gradient(
+    circle at center,
+    rgba(239, 68, 68, 0.8) 0%,
+    rgba(127, 29, 29, 0.95) 100%
+  );
+  animation: turingKernelFreeze 0.9s steps(4, jump-none) forwards;
+}
+
+.boss-vfx-svg {
+  display: block;
+  pointer-events: none;
+  filter: drop-shadow(0 0 12px currentColor);
+}
+
+.boss-vfx-tensor-pierce {
+  animation: tensorPierceAnim 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.boss-vfx-relativistic-distortion {
+  animation: relativisticWarpAnim 0.8s ease-out forwards;
+}
+
+.boss-vfx-brownian-shear {
+  animation: brownianShearAnim 0.55s ease-out forwards;
+}
+
+.boss-vfx-singularity-accretion {
+  animation: singularitySpinAnim 1.4s linear infinite;
+}
+
+.boss-vfx-bitwise-scanline {
+  animation: bitwiseScanAnim 0.5s ease-out forwards;
+}
+
+.boss-vfx-register-overwrite {
+  animation: registerOverwriteAnim 0.6s steps(3, jump-none) forwards;
+}
+
+.boss-vfx-parity-check {
+  animation: parityCheckSpin 0.7s cubic-bezier(0.2, 1, 0.3, 1) forwards;
+}
+
+.boss-vfx-hex-tiles {
+  animation: hexTilesPulse 0.65s ease-out forwards;
+}
+
+.boss-vfx-hex-memory-dump {
+  animation: hexMemoryDumpAnim 0.8s ease-in-out forwards;
+}
+
+@keyframes einsteinAccretionSpin {
+  0% {
+    transform: scale(0.6) rotate(0deg);
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.15) rotate(360deg);
+    opacity: 1;
+  }
+}
+
+@keyframes einsteinDetonationFlash {
+  0% {
+    opacity: 1;
+    transform: scale(1.3);
+  }
+  40% {
+    opacity: 0.8;
+    transform: scale(1.05);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+@keyframes turingClockPulse {
+  0% {
+    opacity: 0.2;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.05);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes turingKernelFreeze {
+  0% {
+    opacity: 1;
+    filter: contrast(200%) invert(20%);
+  }
+  50% {
+    opacity: 0.9;
+    filter: contrast(150%);
+  }
+  100% {
+    opacity: 0;
+    filter: none;
+  }
+}
+
+@keyframes tensorPierceAnim {
+  0% {
+    transform: scale(0.3) rotate(0deg);
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.2) rotate(45deg);
+  }
+  100% {
+    transform: scale(1) rotate(90deg);
+    opacity: 0;
+  }
+}
+
+@keyframes relativisticWarpAnim {
+  0% {
+    transform: scale(0.5) rotate(0deg);
+    opacity: 0.2;
+  }
+  60% {
+    transform: scale(1.2) rotate(180deg);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scale(1) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+@keyframes brownianShearAnim {
+  0% {
+    transform: translate(0, 0) scale(0.8);
+    opacity: 1;
+  }
+  33% {
+    transform: translate(-10px, 8px) scale(1.1);
+  }
+  66% {
+    transform: translate(8px, -10px) scale(0.95);
+  }
+  100% {
+    transform: translate(0, 0) scale(1.15);
+    opacity: 0;
+  }
+}
+
+@keyframes singularitySpinAnim {
+  0% {
+    transform: rotate(0deg) scale(0.9);
+  }
+  50% {
+    transform: rotate(180deg) scale(1.1);
+  }
+  100% {
+    transform: rotate(360deg) scale(0.9);
+  }
+}
+
+@keyframes bitwiseScanAnim {
+  0% {
+    transform: translateY(-12px);
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+}
+
+@keyframes registerOverwriteAnim {
+  0% {
+    transform: scale(0.9);
+    filter: hue-rotate(0deg);
+  }
+  50% {
+    transform: scale(1.08);
+    filter: hue-rotate(90deg);
+  }
+  100% {
+    transform: scale(1);
+    filter: hue-rotate(0deg);
+  }
+}
+
+@keyframes parityCheckSpin {
+  0% {
+    transform: rotate(0deg) scale(0.6);
+    opacity: 0.2;
+  }
+  60% {
+    transform: rotate(180deg) scale(1.15);
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(360deg) scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes hexTilesPulse {
+  0% {
+    opacity: 0.2;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.2);
+  }
+}
+
+@keyframes hexMemoryDumpAnim {
+  0% {
+    opacity: 0;
+    transform: translateY(-18px);
+  }
+  30% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+.anim-off .boss-ultimate-overlay,
+body.anim-off .boss-ultimate-overlay,
+.anim-off .boss-vfx-svg,
+body.anim-off .boss-vfx-svg,
+.anim-pacing-off .boss-ultimate-overlay,
+body.anim-pacing-off .boss-ultimate-overlay,
+.anim-pacing-off .boss-vfx-svg,
+body.anim-pacing-off .boss-vfx-svg {
+  animation: none !important;
+  transition: none !important;
+}
+
+.vfx-off .boss-ultimate-overlay,
+body.vfx-off .boss-ultimate-overlay,
+.vfx-off .boss-vfx-svg,
+body.vfx-off .boss-vfx-svg {
+  filter: none !important;
+  background: transparent !important;
+  opacity: 0.1 !important;
 }

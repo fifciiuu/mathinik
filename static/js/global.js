@@ -212,6 +212,7 @@ if (typeof document !== "undefined") {
         ? window.settingsManager.animPacing
         : "normal",
       onStateChange: handleEngineStateChange,
+      onImpact: handlePointOfImpactSync,
       onCombatLog: addCombatLogEntry,
       onDamageText: spawnDamageNumber,
       onDraftPrompt: handleDraftPrompt,
@@ -602,6 +603,58 @@ if (typeof document !== "undefined") {
           } else {
             pip.classList.remove("overdrive");
           }
+        }
+      }
+    }
+
+    function handlePointOfImpactSync(payload) {
+      if (!payload) return;
+      if (payload.target === "enemy" && combatEngine.enemy) {
+        const hpPct = Math.max(
+          0,
+          Math.min(
+            100,
+            (combatEngine.enemy.hp / combatEngine.enemy.maxHp) * 100,
+          ),
+        );
+        if (dom.enemyHpBar) dom.enemyHpBar.style.width = `${hpPct}%`;
+        if (dom.enemyHpGhostBar)
+          dom.enemyHpGhostBar.style.width = `${hpPct}%`;
+        const shieldPct = Math.min(
+          100,
+          ((combatEngine.enemy.shield || 0) / combatEngine.enemy.maxHp) * 100,
+        );
+        if (dom.enemyShieldBar)
+          dom.enemyShieldBar.style.width = `${shieldPct}%`;
+        if (dom.enemyHpText) {
+          dom.enemyHpText.textContent =
+            (combatEngine.enemy.shield || 0) > 0
+              ? `${combatEngine.enemy.hp} (+${combatEngine.enemy.shield}) / ${combatEngine.enemy.maxHp}`
+              : `${combatEngine.enemy.hp} / ${combatEngine.enemy.maxHp}`;
+        }
+      } else if (payload.target === "player" && combatEngine.player) {
+        const hpPct = Math.max(
+          0,
+          Math.min(
+            100,
+            (combatEngine.player.hp / combatEngine.player.maxHp) * 100,
+          ),
+        );
+        if (dom.playerHpBar) dom.playerHpBar.style.width = `${hpPct}%`;
+        if (dom.playerHpGhostBar)
+          dom.playerHpGhostBar.style.width = `${hpPct}%`;
+        const shieldPct = Math.min(
+          100,
+          ((combatEngine.player.shield || 0) / combatEngine.player.maxHp) *
+            100,
+        );
+        if (dom.playerShieldBar)
+          dom.playerShieldBar.style.width = `${shieldPct}%`;
+        if (dom.playerHpText) {
+          dom.playerHpText.textContent =
+            (combatEngine.player.shield || 0) > 0
+              ? `${combatEngine.player.hp} (+${combatEngine.player.shield}) / ${combatEngine.player.maxHp}`
+              : `${combatEngine.player.hp} / ${combatEngine.player.maxHp}`;
         }
       }
     }
@@ -2889,6 +2942,42 @@ if (typeof document !== "undefined") {
             "RANGED") === "MELEE";
 
         if (isSelfBuff) {
+          const enemyId =
+            (combatEngine && combatEngine.enemy && combatEngine.enemy.id) || "";
+          if (
+            (enemyId === "boss_einstein" ||
+              (spellData.enemyName &&
+                spellData.enemyName.includes("Einstein"))) &&
+            spellData.label === "Relativistic Distortion"
+          ) {
+            if (sfx && typeof sfx.playRelativisticDistortion === "function") {
+              sfx.playRelativisticDistortion();
+            }
+            if (dom.enemyAvatarSlot && typeof GeometryFactory !== "undefined") {
+              const vfxEl = document.createElement("div");
+              vfxEl.innerHTML = GeometryFactory.renderRelativisticDistortionSvg({
+                size: 100,
+              });
+              dom.enemyAvatarSlot.appendChild(vfxEl);
+              setTimeout(() => vfxEl.remove(), 800);
+            }
+          } else if (
+            (enemyId === "boss_turing" ||
+              (spellData.enemyName && spellData.enemyName.includes("Turing"))) &&
+            spellData.label === "Parity Check"
+          ) {
+            if (sfx && typeof sfx.playParityCheck === "function") {
+              sfx.playParityCheck();
+            }
+            if (dom.enemyAvatarSlot && typeof GeometryFactory !== "undefined") {
+              const vfxEl = document.createElement("div");
+              vfxEl.innerHTML = GeometryFactory.renderParityCheckReticleSvg({
+                size: 100,
+              });
+              dom.enemyAvatarSlot.appendChild(vfxEl);
+              setTimeout(() => vfxEl.remove(), 700);
+            }
+          }
           const buffAnimClass = isMeleeAttack
             ? "powerup-charge-pose"
             : "aura-flare-upward";
@@ -2914,6 +3003,173 @@ if (typeof document !== "undefined") {
             setTimeout(finishSelfBuff, buffDuration);
           }
           return;
+        }
+
+        const bossEnemyId =
+          (combatEngine && combatEngine.enemy && combatEngine.enemy.id) || "";
+        const isEinsteinBoss =
+          bossEnemyId === "boss_einstein" ||
+          (spellData.enemyName && spellData.enemyName.includes("Einstein"));
+        const isTuringBoss =
+          bossEnemyId === "boss_turing" ||
+          (spellData.enemyName && spellData.enemyName.includes("Turing"));
+
+        if (isEinsteinBoss) {
+          if (spellData.label === "Tensor Pierce") {
+            if (sfx && typeof sfx.playTensorPierce === "function") {
+              sfx.playTensorPierce();
+            }
+            if (dom.spellLane && typeof GeometryFactory !== "undefined") {
+              const vfxEl = document.createElement("div");
+              vfxEl.innerHTML = GeometryFactory.renderTensorPierceSvg({
+                size: 130,
+              });
+              dom.spellLane.appendChild(vfxEl);
+              setTimeout(() => vfxEl.remove(), 650);
+            }
+          } else if (spellData.label === "Brownian Flurry") {
+            if (sfx && typeof sfx.playBrownianFlurry === "function") {
+              sfx.playBrownianFlurry();
+            }
+            if (dom.spellLane && typeof GeometryFactory !== "undefined") {
+              const vfxEl = document.createElement("div");
+              vfxEl.innerHTML = GeometryFactory.renderBrownianShearSvg({
+                size: 130,
+              });
+              dom.spellLane.appendChild(vfxEl);
+              setTimeout(() => vfxEl.remove(), 600);
+            }
+          } else if (
+            spellData.isUltimate ||
+            spellData.label === "General Metric Collapse"
+          ) {
+            if (
+              dom.container &&
+              typeof GeometryFactory !== "undefined" &&
+              pacing !== "off"
+            ) {
+              const overlay = document.createElement("div");
+              overlay.className = "boss-ultimate-overlay einstein-phase-a";
+              overlay.innerHTML =
+                GeometryFactory.renderSingularityAccretionSvg();
+              dom.container.appendChild(overlay);
+              if (sfx && typeof sfx.playSubBassDrone === "function") {
+                sfx.playSubBassDrone(1.4, 55);
+              }
+
+              setTimeout(() => {
+                overlay.className = "boss-ultimate-overlay einstein-phase-b";
+                const hInterval = spellData.hitIntervalMs || 120;
+                for (let i = 0; i < 9; i++) {
+                  setTimeout(() => {
+                    if (
+                      sfx &&
+                      typeof sfx.playSingularityPulse === "function"
+                    ) {
+                      sfx.playSingularityPulse();
+                    }
+                  }, i * hInterval);
+                }
+                const climaxDelay =
+                  (spellData.hits - 1) * hInterval +
+                  (spellData.finisherDelayMs || 240);
+                setTimeout(() => {
+                  overlay.className = "boss-ultimate-overlay einstein-phase-c";
+                  if (
+                    sfx &&
+                    typeof sfx.playSingularityDetonation === "function"
+                  ) {
+                    sfx.playSingularityDetonation();
+                  }
+                  if (dom.container) {
+                    dom.container.classList.add("violent-screen-rumble");
+                  }
+                  setTimeout(() => {
+                    if (dom.container) {
+                      dom.container.classList.remove("violent-screen-rumble");
+                    }
+                    overlay.remove();
+                  }, 900);
+                }, climaxDelay);
+              }, 1400);
+            }
+          }
+        } else if (isTuringBoss) {
+          if (spellData.label === "Bitwise Shift") {
+            if (sfx && typeof sfx.playBitwiseShift === "function") {
+              sfx.playBitwiseShift();
+            }
+            if (dom.spellLane && typeof GeometryFactory !== "undefined") {
+              const vfxEl = document.createElement("div");
+              vfxEl.innerHTML = GeometryFactory.renderBitwiseScanlineSvg({
+                size: 130,
+              });
+              dom.spellLane.appendChild(vfxEl);
+              setTimeout(() => vfxEl.remove(), 550);
+            }
+          } else if (spellData.label === "Register Overwrite") {
+            if (sfx && typeof sfx.playRegisterOverwrite === "function") {
+              sfx.playRegisterOverwrite();
+            }
+            if (dom.spellLane && typeof GeometryFactory !== "undefined") {
+              const vfxEl = document.createElement("div");
+              vfxEl.innerHTML = GeometryFactory.renderRegisterOverwriteSvg({
+                size: 130,
+              });
+              dom.spellLane.appendChild(vfxEl);
+              setTimeout(() => vfxEl.remove(), 650);
+            }
+          } else if (
+            spellData.isUltimate ||
+            spellData.label === "Halting State Cascade"
+          ) {
+            if (
+              dom.container &&
+              typeof GeometryFactory !== "undefined" &&
+              pacing !== "off"
+            ) {
+              const overlay = document.createElement("div");
+              overlay.className = "boss-ultimate-overlay turing-phase-a";
+              overlay.innerHTML =
+                GeometryFactory.renderHexTilesClusterSvg();
+              dom.container.appendChild(overlay);
+              if (sfx && typeof sfx.playClockAcceleration === "function") {
+                sfx.playClockAcceleration();
+              }
+
+              setTimeout(() => {
+                overlay.className = "boss-ultimate-overlay turing-phase-b";
+                overlay.innerHTML =
+                  GeometryFactory.renderHexMemoryDumpSvg();
+                const hInterval = spellData.hitIntervalMs || 120;
+                for (let i = 0; i < 9; i++) {
+                  setTimeout(() => {
+                    if (sfx && typeof sfx.playGlitchBurst === "function") {
+                      sfx.playGlitchBurst();
+                    }
+                  }, i * hInterval);
+                }
+                const climaxDelay =
+                  (spellData.hits - 1) * hInterval +
+                  (spellData.finisherDelayMs || 240);
+                setTimeout(() => {
+                  overlay.className = "boss-ultimate-overlay turing-phase-c";
+                  if (sfx && typeof sfx.playKernelPanic === "function") {
+                    sfx.playKernelPanic();
+                  }
+                  if (dom.container) {
+                    dom.container.classList.add("violent-screen-rumble");
+                  }
+                  setTimeout(() => {
+                    if (dom.container) {
+                      dom.container.classList.remove("violent-screen-rumble");
+                    }
+                    overlay.remove();
+                  }, 900);
+                }, climaxDelay);
+              }, 1400);
+            }
+          }
         }
 
         const isPhysicalRush = isMeleeAttack;
