@@ -107,13 +107,15 @@ endblock %} {% block extra_css %}
     font-size: 11px;
   }
 
+  .profile-telemetry-grid,
   .analytics-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 14px;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
   }
 
   @media (max-width: 768px) {
+    .profile-telemetry-grid,
     .analytics-grid {
       grid-template-columns: repeat(2, 1fr);
     }
@@ -333,17 +335,59 @@ endblock %} {% block extra_css %}
 
   <div class="profile-hero-card">
     <div
-      class="profile-avatar-box"
-      id="profileAvatar"
-      style="
-        font-size: 15px;
-        font-weight: 900;
-        color: var(--accent-cyan);
-        text-align: center;
-        letter-spacing: 0.5px;
-      "
+      class="profile-avatar-wrapper"
+      id="profileAvatarWrapper"
+      title="Change Profile Picture"
     >
-      {{ stats.player.major if stats.player else 'CRAMMER' }}
+      <div class="profile-avatar-box" id="profileAvatar">
+        {% if stats.player and stats.player.pfp_path %}
+        <img
+          src="{{ url_for('static', filename=stats.player.pfp_path) }}"
+          alt="Student Avatar"
+          class="profile-avatar-img"
+          id="profileAvatarImg"
+        />
+        {% else %}
+        <svg
+          class="profile-avatar-svg"
+          id="profileAvatarSvg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+          <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+        {% endif %}
+      </div>
+      <div class="avatar-upload-overlay" id="avatarUploadOverlay">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="upload-icon-svg"
+          aria-hidden="true"
+        >
+          <path
+            d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"
+          ></path>
+          <circle cx="12" cy="13" r="4"></circle>
+        </svg>
+        <span class="upload-hint-text">CHANGE</span>
+      </div>
+      <input
+        type="file"
+        id="pfpFileInput"
+        accept=".png,.jpg,.jpeg,.webp"
+        style="display: none"
+      />
     </div>
 
     <div class="profile-info">
@@ -387,21 +431,45 @@ endblock %} {% block extra_css %}
       </div>
 
       <div class="profile-meta-row">
-        <span
-          >ID:
-          <span class="meta-tag"
+        <button
+          type="button"
+          class="meta-id-chip"
+          id="btnCopyPlayerId"
+          data-player-id="{{ stats.player.id if stats.player else '' }}"
+          title="Click to copy Player ID"
+        >
+          <span class="meta-id-label">ID:</span>
+          <span class="meta-id-val" id="playerIdVal"
             >{{ stats.player.id if stats.player else 'N/A' }}</span
-          ></span
-        >
-        <span
-          >MAJOR:
-          <span class="badge badge-tier"
+          >
+          <svg
+            class="meta-copy-svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path
+              d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"
+            ></path>
+          </svg>
+        </button>
+
+        <span class="meta-major-pill">
+          <span class="major-pill-label">MAJOR:</span>
+          <span class="major-pill-name"
             >{{ stats.player.major if stats.player else 'CRAMMER' }}</span
-          ></span
-        >
-        <span
-          >STATUS: <span class="badge badge-realm">ACTIVE CANDIDATE</span></span
-        >
+          >
+        </span>
+
+        <span class="meta-status-badge">
+          <span class="status-glowing-dot">●</span>
+          <span>ACTIVE CANDIDATE</span>
+        </span>
       </div>
     </div>
   </div>
@@ -414,7 +482,7 @@ endblock %} {% block extra_css %}
       <span class="section-title-tag">Cumulative Academic Records</span>
     </div>
 
-    <div class="analytics-grid">
+    <div class="profile-telemetry-grid analytics-grid">
       <div class="stat-card">
         <div class="stat-card-val" style="color: var(--accent-gold)">
           {{ (stats.player and stats.player.pinnacle_clears) or 0 }}

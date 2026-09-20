@@ -29,6 +29,9 @@ def init_db():
         if 'pinnacle_clears' not in player_cols:
             cursor.execute("ALTER TABLE players ADD COLUMN pinnacle_clears INTEGER DEFAULT 0")
             conn.commit()
+        if 'pfp_path' not in player_cols:
+            cursor.execute("ALTER TABLE players ADD COLUMN pfp_path TEXT DEFAULT NULL")
+            conn.commit()
 
         cursor.execute("PRAGMA table_info(run_history)")
         run_cols = [row[1] for row in cursor.fetchall()]
@@ -255,6 +258,28 @@ def update_player_profile(player_id, name=None, major=None):
             sql = f"UPDATE players SET {', '.join(updates)} WHERE id = ?"
             cursor.execute(sql, tuple(params))
             conn.commit()
+        cursor.execute("SELECT * FROM players WHERE id = ?", (player_id,))
+        row = cursor.fetchone()
+        return dict(row) if row else None
+    finally:
+        conn.close()
+
+def get_player_by_id(player_id):
+    conn = get_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute("SELECT * FROM players WHERE id = ?", (player_id,))
+        row = cursor.fetchone()
+        return dict(row) if row else None
+    finally:
+        conn.close()
+
+def update_player_pfp(player_id, pfp_path):
+    conn = get_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute("UPDATE players SET pfp_path = ? WHERE id = ?", (pfp_path, player_id))
+        conn.commit()
         cursor.execute("SELECT * FROM players WHERE id = ?", (player_id,))
         row = cursor.fetchone()
         return dict(row) if row else None

@@ -860,8 +860,17 @@ Roguelike{% endblock %} {% block extra_css %}
         id="btnHomeProfile"
         title="Profile"
       >
+        {% if stats.player and stats.player.pfp_path %}
+        <img
+          src="{{ url_for('static', filename=stats.player.pfp_path) }}"
+          alt="Profile Avatar"
+          class="nav-pfp-img"
+          id="homePfpPreview"
+        />
+        {% else %}
         <svg
           class="nav-icon-svg"
+          id="homePfpFallback"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -873,6 +882,7 @@ Roguelike{% endblock %} {% block extra_css %}
           <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
           <circle cx="12" cy="7" r="4"></circle>
         </svg>
+        {% endif %}
       </a>
     </div>
   </div>
@@ -1227,6 +1237,31 @@ Roguelike{% endblock %} {% block extra_css %}
   <div class="dossier-panel" id="dossierPanel">
     <div class="dossier-main-col">
       <div class="dossier-header-row">
+        <div class="dossier-candidate-pfp-wrap" id="dossierCandidatePfp">
+          {% if stats.player and stats.player.pfp_path %}
+          <img
+            src="{{ url_for('static', filename=stats.player.pfp_path) }}"
+            alt="Candidate Avatar"
+            class="dossier-pfp-img"
+            id="dossierPfpImage"
+          />
+          {% else %}
+          <svg
+            class="dossier-pfp-svg"
+            id="dossierPfpFallback"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          {% endif %}
+        </div>
         <div class="dossier-title-wrap">
           <span class="dossier-kicker" id="dossierKicker"
             >ACADEMIC SYLLABUS</span

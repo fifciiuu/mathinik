@@ -11,6 +11,7 @@ app.config['TEMPLATES_AUTO_RELOAD'] = True
 app.config['SEND_FILE_MAX_AGE_DEFAULT'] = 0
 
 db_helper.init_db()
+os.makedirs(os.path.join(app.static_folder, 'uploads', 'pfp'), exist_ok=True)
 
 VALID_MAJORS = [
     'CRAMMER', 'CS', 'ENG', 'ACCT', 'PHYS', 'MED',
@@ -300,6 +301,53 @@ def update_profile():
             name = 'Student'
     updated = db_helper.update_player_profile(player_id, name=name, major=major)
     return jsonify({'success': True, 'player': updated})
+
+@app.route('/api/profile/pfp', methods=['POST'])
+def upload_profile_picture():
+    player_id = session.get('player_id')
+    if not player_id:
+        return jsonify({'error': 'Unauthorized session'}), 401
+    if 'pfp' not in request.files:
+        return jsonify({'error': 'No image file provided'}), 400
+    file = request.files['pfp']
+    if not file or not file.filename:
+        return jsonify({'error': 'Empty file selected'}), 400
+    content = file.read()
+    if not content or len(content) > 2 * 1024 * 1024:
+        return jsonify({'error': 'File size exceeds 2MB limit or is empty'}), 400
+
+    if content.startswith(b'\x89PNG\r\n\x1a\n'):
+        ext = '.png'
+    elif content.startswith(b'\xff\xd8\xff'):
+        ext = '.jpg'
+    elif content.startswith(b'RIFF') and len(content) >= 12 and content[8:12] == b'WEBP':
+        ext = '.webp'
+    else:
+        return jsonify({'error': 'Invalid image signature. Only PNG, JPEG, and WEBP files are allowed.'}), 400
+
+    upload_dir = os.path.abspath(os.path.join(app.static_folder, 'uploads', 'pfp'))
+    os.makedirs(upload_dir, exist_ok=True)
+    filename = f"{uuid.uuid4().hex}{ext}"
+    target_path = os.path.abspath(os.path.join(upload_dir, filename))
+    if not target_path.startswith(upload_dir):
+        return jsonify({'error': 'Invalid destination path'}), 400
+
+    with open(target_path, 'wb') as f:
+        f.write(content)
+
+    player = db_helper.get_player_by_id(player_id)
+    old_pfp = player.get('pfp_path') if player else None
+    if old_pfp:
+        resolved_old = os.path.abspath(os.path.join(app.static_folder, old_pfp))
+        if resolved_old.startswith(upload_dir) and os.path.isfile(resolved_old):
+            try:
+                os.remove(resolved_old)
+            except OSError:
+                pass
+
+    rel_path = f"uploads/pfp/{filename}"
+    db_helper.update_player_pfp(player_id, rel_path)
+    return jsonify({'success': True, 'pfp_url': url_for('static', filename=rel_path)})
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000, debug=True, use_reloader=True)

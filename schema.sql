@@ -5,6 +5,7 @@ CREATE TABLE IF NOT EXISTS players (
     highest_round INTEGER DEFAULT 1,
     total_runs INTEGER DEFAULT 0,
     pinnacle_clears INTEGER DEFAULT 0,
+    pfp_path TEXT DEFAULT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 

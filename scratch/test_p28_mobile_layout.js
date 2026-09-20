@@ -71,10 +71,7 @@ assert(
   battleCss.includes(".numpad-grid"),
   "battle.css must style .numpad-grid",
 );
-assert(
-  battleCss.includes(".numpad-btn"),
-  "battle.css must style .numpad-btn",
-);
+assert(battleCss.includes(".numpad-btn"), "battle.css must style .numpad-btn");
 assert(
   battleCss.includes(".has-virtual-keyboard #btnSubmitAnswer"),
   "battle.css must hide inline submit button when has-virtual-keyboard is active",

@@ -39,6 +39,7 @@ files = [
     "scratch/test_p26_hotkeys.js",
     "scratch/test_p27_audio_lifecycle.js",
     "scratch/test_p28_mobile_layout.js",
+    "scratch/test_p29_pfp_backend.py",
 ]
 
 total_comments = 0

@@ -6054,7 +6054,9 @@ if (typeof document !== "undefined") {
             if (key === "." && dom.answerInput.value.includes(".")) return;
             if (dom.answerInput.value.length >= 7) return;
             dom.answerInput.value += key;
-            dom.answerInput.dispatchEvent(new Event("input", { bubbles: true }));
+            dom.answerInput.dispatchEvent(
+              new Event("input", { bubbles: true }),
+            );
             if (sfx && sfx.playKeyClick) sfx.playKeyClick();
           } else if (action === "delete") {
             if (dom.answerInput.value.length > 0) {
@@ -7007,6 +7009,107 @@ if (
       ) {
         window.location.href = "/";
       }
+    }
+  });
+}
+
+if (typeof document !== "undefined") {
+  document.addEventListener("DOMContentLoaded", () => {
+    const profileAvatarWrapper = document.getElementById(
+      "profileAvatarWrapper",
+    );
+    const pfpFileInput = document.getElementById("pfpFileInput");
+    const btnCopyPlayerId = document.getElementById("btnCopyPlayerId");
+
+    if (profileAvatarWrapper && pfpFileInput) {
+      profileAvatarWrapper.addEventListener("click", () => {
+        pfpFileInput.click();
+      });
+
+      pfpFileInput.addEventListener("change", async () => {
+        if (!pfpFileInput.files || pfpFileInput.files.length === 0) return;
+        const file = pfpFileInput.files[0];
+        if (file.size > 2 * 1024 * 1024) {
+          alert("File size exceeds 2MB limit.");
+          pfpFileInput.value = "";
+          return;
+        }
+        const validMimes = ["image/png", "image/jpeg", "image/webp"];
+        if (file.type && !validMimes.includes(file.type)) {
+          alert("Only PNG, JPEG, and WEBP images are supported.");
+          pfpFileInput.value = "";
+          return;
+        }
+
+        const formData = new FormData();
+        formData.append("pfp", file);
+
+        try {
+          const res = await fetch("/api/profile/pfp", {
+            method: "POST",
+            body: formData,
+          });
+          const data = await res.json();
+          if (res.ok && data.success && data.pfp_url) {
+            const avatarBox = document.getElementById("profileAvatar");
+            if (avatarBox) {
+              avatarBox.innerHTML = `<img src="${data.pfp_url}" alt="Student Avatar" class="profile-avatar-img" id="profileAvatarImg">`;
+            }
+            const homePfpImgs = document.querySelectorAll(
+              "#homePfpPreview, #dossierPfpImage, .nav-pfp-img, .dossier-pfp-img",
+            );
+            homePfpImgs.forEach((img) => {
+              img.src = data.pfp_url;
+            });
+            const fallbacks = document.querySelectorAll(
+              "#homePfpFallback, #dossierPfpFallback",
+            );
+            fallbacks.forEach((svg) => {
+              const img = document.createElement("img");
+              img.src = data.pfp_url;
+              img.className =
+                svg.id === "homePfpFallback" ? "nav-pfp-img" : "dossier-pfp-img";
+              svg.replaceWith(img);
+            });
+          } else {
+            alert(data.error || "Failed to upload avatar.");
+          }
+        } catch (err) {
+          alert("Failed to upload avatar.");
+        } finally {
+          pfpFileInput.value = "";
+        }
+      });
+    }
+
+    if (btnCopyPlayerId) {
+      btnCopyPlayerId.addEventListener("click", async () => {
+        const idValEl = document.getElementById("playerIdVal");
+        const playerId =
+          btnCopyPlayerId.getAttribute("data-player-id") ||
+          (idValEl ? idValEl.textContent.trim() : "");
+        if (!playerId || playerId === "N/A") return;
+
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(playerId);
+          } else {
+            const temp = document.createElement("textarea");
+            temp.value = playerId;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand("copy");
+            document.body.removeChild(temp);
+          }
+          const origText = idValEl ? idValEl.textContent : "";
+          if (idValEl) idValEl.textContent = "COPIED!";
+          btnCopyPlayerId.classList.add("copied");
+          setTimeout(() => {
+            if (idValEl) idValEl.textContent = origText;
+            btnCopyPlayerId.classList.remove("copied");
+          }, 1200);
+        } catch (e) {}
+      });
     }
   });
 }
