@@ -215,19 +215,21 @@ Roguelike{% endblock %} {% block extra_css %}
 
   .major-selection-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 10px;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
   }
 
-  @media (max-width: 960px) {
+  @media (max-width: 1100px) {
     .major-selection-grid {
       grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
     }
   }
 
-  @media (max-width: 580px) {
+  @media (max-width: 680px) {
     .major-selection-grid {
       grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
     }
   }
 
@@ -918,11 +920,11 @@ Roguelike{% endblock %} {% block extra_css %}
       <button type="button" class="filter-tab active" data-filter="ALL">
         ALL MAJORS
       </button>
-      <button type="button" class="filter-tab" data-filter="MELEE">
-        MELEE
-      </button>
       <button type="button" class="filter-tab" data-filter="RANGED">
         RANGED
+      </button>
+      <button type="button" class="filter-tab" data-filter="MELEE">
+        MELEE
       </button>
       <button type="button" class="filter-tab" data-filter="HYBRID">
         HYBRID
@@ -931,7 +933,7 @@ Roguelike{% endblock %} {% block extra_css %}
     <div class="major-selection-grid" id="majorGrid">
       <div
         class="major-card selected"
-        data-major="CRAMMER"
+        data-major="CRAM"
         data-combat-type="RANGED"
       >
         <span class="major-combat-badge badge-ranged">RANGED</span>
@@ -1030,6 +1032,17 @@ Roguelike{% endblock %} {% block extra_css %}
           <span>HP <b>90</b></span>
           <span>ATK <b>17</b></span>
           <span>SPD <b>106</b></span>
+        </div>
+      </div>
+      <div class="major-card" data-major="PHARM" data-combat-type="RANGED">
+        <span class="major-combat-badge badge-ranged">RANGED</span>
+        <div class="major-badge-icon">💊</div>
+        <div class="major-name">Pharmacology</div>
+        <div class="major-role">Toxicology Specialist</div>
+        <div class="major-stats-mini">
+          <span>HP <b>90</b></span>
+          <span>ATK <b>17</b></span>
+          <span>SPD <b>108</b></span>
         </div>
       </div>
 
@@ -1132,6 +1145,17 @@ Roguelike{% endblock %} {% block extra_css %}
           <span>SPD <b>96</b></span>
         </div>
       </div>
+      <div class="major-card" data-major="LAW" data-combat-type="MELEE">
+        <span class="major-combat-badge badge-melee">MELEE</span>
+        <div class="major-badge-icon">⚖️</div>
+        <div class="major-name">Constitutional Law</div>
+        <div class="major-role">Constitutional Litigator</div>
+        <div class="major-stats-mini">
+          <span>HP <b>115</b></span>
+          <span>ATK <b>15</b></span>
+          <span>SPD <b>96</b></span>
+        </div>
+      </div>
       <div class="major-card" data-major="BIOCHEM" data-combat-type="HYBRID">
         <span class="major-combat-badge badge-hybrid">HYBRID</span>
         <div class="major-badge-icon">🧪</div>
@@ -1229,6 +1253,17 @@ Roguelike{% endblock %} {% block extra_css %}
           <span>HP <b>100</b></span>
           <span>ATK <b>18</b></span>
           <span>SPD <b>104</b></span>
+        </div>
+      </div>
+      <div class="major-card" data-major="GENETICS" data-combat-type="HYBRID">
+        <span class="major-combat-badge badge-hybrid">HYBRID</span>
+        <div class="major-badge-icon">🧬</div>
+        <div class="major-name">Molecular Genetics</div>
+        <div class="major-role">Adaptive Gene Splicer</div>
+        <div class="major-stats-mini">
+          <span>HP <b>100</b></span>
+          <span>ATK <b>18</b></span>
+          <span>SPD <b>102</b></span>
         </div>
       </div>
     </div>
@@ -1698,631 +1733,20 @@ Roguelike{% endblock %} {% block extra_css %}
 <script src="{{ url_for('static', filename='js/render/asset_resolver.js') }}"></script>
 <script src="{{ url_for('static', filename='js/data/enemies_catalog.js') }}"></script>
 <script src="{{ url_for('static', filename='js/data/enemy_dialogue_catalog.js') }}"></script>
+<script src="{{ url_for('static', filename='js/data/majors_catalog.js') }}"></script>
 <script>
-  const majorProfiles = {
-    CRAMMER: {
-      title: "CRAMMING STUDENT",
-      role: "All-Rounder Survivor",
-      combatType: "RANGED",
-      desc: "Balanced academic build. High adrenaline under exam panic unlocks wild card clutch saves and steady problem progression.",
-      weaponName: "Cramming Spell Wand",
-      weaponDesc:
-        "Standard projectile wand channeling unrefined arithmetic sparks.",
-      traitName: "Wild Card Clarity",
-      traitDesc: "Balanced baseline attributes with versatile draft options.",
-      fastSolveName: "Critical Surge",
-      fastSolveDesc: "+50% Critical Damage in standard 20% timer window.",
-      nicheName: "Tactical Adaptability",
-      nicheDesc:
-        "Clutch access to emergency rerolls and auto-solve cheat sheets.",
-      hp: 100,
-      atk: 15,
-      spd: 100,
-      hpPct: 80,
-      atkPct: 75,
-      spdPct: 78,
-    },
-    CS: {
-      title: "COMPUTER SCIENCE",
-      role: "Nimble Speedster",
-      combatType: "RANGED",
-      desc: "High speed infiltrator. Fast Solves trigger buffer advance and nimble clarity, seizing consecutive action turns.",
-      weaponName: "Algorithmic Logic Wand",
-      weaponDesc:
-        "Fires binary data packets compiled directly from rapid problem solutions.",
-      traitName: "Algorithm Optimization",
-      traitDesc: "+3% wider Fast Solve critical window (23% total timer).",
-      fastSolveName: "Pipelined Execution",
-      fastSolveDesc:
-        "Grants +15% Action Value advance immediately upon solving.",
-      nicheName: "Timeline Speedster",
-      nicheDesc:
-        "Highest baseline SPD in the ranged roster for consecutive turns.",
-      hp: 95,
-      atk: 16,
-      spd: 110,
-      hpPct: 76,
-      atkPct: 80,
-      spdPct: 88,
-    },
-    ENG: {
-      title: "ENGINEERING",
-      role: "Heavy Juggernaut",
-      combatType: "RANGED",
-      desc: "Durable mechanical juggernaut. High base hit points and heavy impact damage crush tough defense shields.",
-      weaponName: "Heavy Resonance Core",
-      weaponDesc:
-        "Channels high-torque harmonic waves that shatter opponent shields.",
-      traitName: "Structural Integrity",
-      traitDesc: "High baseline HP (110) and high base attack (17).",
-      fastSolveName: "Kinetic Overload",
-      fastSolveDesc:
-        "+50% bonus critical damage with heavy base attack scaling.",
-      nicheName: "Shield Breaker",
-      nicheDesc: "Crushes heavily armored hallway sentinels through raw force.",
-      hp: 110,
-      atk: 17,
-      spd: 90,
-      hpPct: 88,
-      atkPct: 85,
-      spdPct: 70,
-    },
-    ACCT: {
-      title: "ACCOUNTANCY",
-      role: "Precision Auditor",
-      combatType: "RANGED",
-      desc: "Tactical ledger auditor. Flawless answer streaks stack compounding combo multipliers that scale your damage exponentially.",
-      weaponName: "Balanced Ledger Wand",
-      weaponDesc:
-        "Projects balanced debit-credit beams that reward flawless calculation.",
-      traitName: "Double-Entry Audit",
-      traitDesc: "Flawless answers stack compounding streak multipliers.",
-      fastSolveName: "Compounding Interest",
-      fastSolveDesc: "Fast Solves accelerate combo damage accumulation.",
-      nicheName: "Streak Multiplier",
-      nicheDesc:
-        "Scales damage exponentially the longer you maintain accuracy.",
-      hp: 105,
-      atk: 14,
-      spd: 105,
-      hpPct: 84,
-      atkPct: 70,
-      spdPct: 82,
-    },
-    PHYS: {
-      title: "THEORETICAL PHYSICS",
-      role: "Quantum Disruptor",
-      combatType: "RANGED",
-      desc: "Relativistic glass cannon. High base attack and swift speed. Fast Solves trigger Quantum Superposition: +25% burst damage and 25% action advance.",
-      weaponName: "Relativistic Singular Wand",
-      weaponDesc: "Hurls condensed spacetime singularities that warp reality.",
-      traitName: "Quantum Superposition",
-      traitDesc: "Extreme glass cannon attributes (85 HP, 19 ATK, 112 SPD).",
-      fastSolveName: "Relativistic Burst",
-      fastSolveDesc:
-        "+75% Critical Damage (1.75x total) and +25% Action Value advance.",
-      nicheName: "Devastating Burst",
-      nicheDesc:
-        "Demolishes encounters before enemies can complete their first action.",
-      hp: 85,
-      atk: 19,
-      spd: 112,
-      hpPct: 68,
-      atkPct: 95,
-      spdPct: 90,
-    },
-    MED: {
-      title: "MEDICAL SCIENCES",
-      role: "Bio-Catalyst",
-      combatType: "RANGED",
-      desc: "Resilient cellular biologist. Enduring vitality. Every correct solve triggers Cellular Mitosis to restore +6 HP, doubled to +12 HP with debuff purge on Fast Solves.",
-      weaponName: "Cellular Catalyst Wand",
-      weaponDesc:
-        "Emits biomorphic restorative beams that re-knit cellular damage.",
-      traitName: "Cellular Mitosis",
-      traitDesc: "Regains +6 HP on every single correct solution.",
-      fastSolveName: "Bio-Regenerative Surge",
-      fastSolveDesc: "Heals +12 HP and immediately purges all active debuffs.",
-      nicheName: "Infinite Attrition",
-      nicheDesc:
-        "Outlasts attrition hallway encounters and bleed/burn hazards.",
-      hp: 110,
-      atk: 14,
-      spd: 96,
-      hpPct: 88,
-      atkPct: 70,
-      spdPct: 76,
-    },
-    ARCH: {
-      title: "ARCHITECTURE",
-      role: "Spatial Tactician",
-      combatType: "RANGED",
-      desc: "Spatial drafting tactician. Employs precision drafting T-squares and compasses. Correct answers build Perspective; on every 3rd solve, unleashes Blueprint Collapse True Damage that demolishes enemy armor and resistance.",
-      weaponName: "Drafting T-Square Wand",
-      weaponDesc:
-        "Fires acute drafting vectors that pinpoint structural stress points.",
-      traitName: "Perspective Stacking",
-      traitDesc:
-        "Every 3rd solve triggers Blueprint Collapse True Damage shredding defenses.",
-      fastSolveName: "Spatial Drafting",
-      fastSolveDesc: "Fast Solves refund 15 Action Value on the timeline.",
-      nicheName: "Armor Shredder",
-      nicheDesc: "Demolishes enemy DEF and RES on blueprint collapses.",
-      hp: 95,
-      atk: 16,
-      spd: 105,
-      hpPct: 76,
-      atkPct: 80,
-      spdPct: 82,
-    },
-    PHIL: {
-      title: "PHILOSOPHY",
-      role: "Socratic Mindbender",
-      combatType: "RANGED",
-      desc: "Socratic dialectic debater. Wields logic parchment scrolls and quills. Heavy dialectic tension inflicts +10% enemy blunder pressure and amplifies Red Equation backfire; Fast Solves inflict Doubt (-15 enemy Action Value delay).",
-      weaponName: "Socratic Dialectic Scroll",
-      weaponDesc: "Unrolls philosophical inquiries that confuse enemy intent.",
-      traitName: "Dialectic Tension",
-      traitDesc:
-        "+10% enemy blunder pressure and amplifies backfire self-damage.",
-      fastSolveName: "Socratic Doubt",
-      fastSolveDesc:
-        "Fast Solves inflict Doubt, pushing the enemy back +15 AV.",
-      nicheName: "Blunder Forcer",
-      nicheDesc:
-        "Forces enemies to self-damage and miss their primary attacks.",
-      hp: 95,
-      atk: 13,
-      spd: 115,
-      hpPct: 76,
-      atkPct: 65,
-      spdPct: 92,
-    },
-    CHEM: {
-      title: "CHEMISTRY",
-      role: "Reaction Catalyst",
-      combatType: "RANGED",
-      desc: "Reaction Catalyst. Ranged volatile flask spellcaster. Correct answers ignite enemy with Corrosive Acid; Fast Solves deal +25% explosive bonus damage and inflict Weak (-20% enemy damage).",
-      weaponName: "Volatile Reaction Flask",
-      weaponDesc:
-        "Hurls bubbling reagent flasks that explode into chemical clouds.",
-      traitName: "Corrosive Acid",
-      traitDesc: "Correct answers apply corrosive acid damage over time.",
-      fastSolveName: "Exothermic Blast",
-      fastSolveDesc:
-        "+25% explosive damage and inflicts Weak (-20% enemy ATK).",
-      nicheName: "DoT & Debuffer",
-      nicheDesc: "Melts armored health pools with stacking acid burns.",
-      hp: 90,
-      atk: 17,
-      spd: 106,
-      hpPct: 72,
-      atkPct: 85,
-      spdPct: 84,
-    },
-    CIVIL: {
-      title: "CIVIL ENGINEERING",
-      role: "Structural Brawler",
-      combatType: "MELEE",
-      desc: "Reinforced melee brawler. Rejects the wand to sprint directly into opponents with physical sledgehammer strikes. Solves grant +3 permanent Shield; Fast Solves grant Reinforced Concrete converting 50% incoming damage to barrier.",
-      weaponName: "Heavy Titanium Sledgehammer",
-      weaponDesc:
-        "Crushing industrial sledgehammer delivered via full-sprint melee rush.",
-      traitName: "Structural Brawler",
-      traitDesc:
-        "Generates +3 permanent Shield on every correct equation solved.",
-      fastSolveName: "Reinforced Concrete",
-      fastSolveDesc:
-        "Fast Solves convert 50% incoming hit damage to barrier shield.",
-      nicheName: "Unstoppable Tank",
-      nicheDesc: "Highest base HP (120) with permanent barrier accumulation.",
-      hp: 120,
-      atk: 14,
-      spd: 90,
-      hpPct: 96,
-      atkPct: 70,
-      spdPct: 70,
-    },
-    CRIM: {
-      title: "CRIMINOLOGY",
-      role: "Tactical Subjugator",
-      combatType: "MELEE",
-      desc: "Tactical Subjugator. Physical baton melee. Deals +25% bonus interception damage vs enemy attack charges; Fast Solves delay enemy by +10 AV and weaken next attack by -25%.",
-      weaponName: "Tactical Subjugation Baton",
-      weaponDesc:
-        "High-density polymer baton designed for rapid physical arrests.",
-      traitName: "Interception Tactics",
-      traitDesc:
-        "Deals +25% bonus damage when intercepting enemy attack intents.",
-      fastSolveName: "Subjugation Lock",
-      fastSolveDesc:
-        "Fast Solves delay enemy by +10 AV and reduce next hit by -25%.",
-      nicheName: "Counter-Striker",
-      nicheDesc:
-        "Neutralizes incoming boss ultimate attacks before they strike.",
-      hp: 105,
-      atk: 15,
-      spd: 100,
-      hpPct: 84,
-      atkPct: 75,
-      spdPct: 78,
-    },
-    KINES: {
-      title: "SPORTS SCIENCE",
-      role: "Kinetic Slugger",
-      combatType: "MELEE",
-      desc: "Kinetic Slugger. Physical baseball bat melee. Correct solves stack Kinetic Momentum (+3 SPD, +2 ATK, max 5); Fast Solves knock back enemy timeline by +20 AV.",
-      weaponName: "Heavy Aluminum Bat",
-      weaponDesc:
-        "Balanced athletic bat delivering high-velocity contact swings.",
-      traitName: "Kinetic Momentum",
-      traitDesc:
-        "Each correct solve grants +3 SPD and +2 ATK (stacks up to 5 times).",
-      fastSolveName: "Full-Swing Knockback",
-      fastSolveDesc:
-        "Knocks the enemy back on the timeline by +20 Action Value.",
-      nicheName: "Momentum Striker",
-      nicheDesc:
-        "Builds into an uncontrollable blitz of high-speed melee strikes.",
-      hp: 100,
-      atk: 16,
-      spd: 108,
-      hpPct: 80,
-      atkPct: 80,
-      spdPct: 85,
-    },
-    CHEF: {
-      title: "CULINARY ARTS",
-      role: "Iron Line Cook",
-      combatType: "MELEE",
-      desc: "Iron Line Cook. Physical skillet melee. Smashes permanently strip 4 enemy shield; Fast Solves ignite target with Burn and restore +6 HP.",
-      weaponName: "Cast Iron Skillet",
-      weaponDesc:
-        "Seasoned iron skillet slamming into targets with kitchen authority.",
-      traitName: "Searing Strip",
-      traitDesc: "Skillet strikes permanently strip 4 shield from the target.",
-      fastSolveName: "Flambé Sear",
-      fastSolveDesc:
-        "Ignites target with persistent Burn and restores +6 player HP.",
-      nicheName: "Armor Stripper",
-      nicheDesc:
-        "Permanently disarms defensive barriers and sustains vitality.",
-      hp: 115,
-      atk: 14,
-      spd: 95,
-      hpPct: 92,
-      atkPct: 70,
-      spdPct: 75,
-    },
-    ARCHAE: {
-      title: "ARCHAEOLOGY",
-      role: "Ruin Excavator",
-      combatType: "MELEE",
-      desc: "Ruin Excavator. Physical pickaxe melee. Deals +20% bonus damage vs bosses; Fast Solves have 40% chance to unearth temporary combat relics.",
-      weaponName: "Ancient Excavation Pickaxe",
-      weaponDesc:
-        "Hardened steel pickaxe unearthing antiquity with brutal cleaves.",
-      traitName: "Relic Excavator",
-      traitDesc: "Deals +20% bonus damage against boss and miniboss titans.",
-      fastSolveName: "Artifact Unearth",
-      fastSolveDesc:
-        "40% chance to unearth temporary combat relics upon fast solve.",
-      nicheName: "Boss Hunter",
-      nicheDesc: "Specialized in dismantling round 5, 10, 15, and 20 titans.",
-      hp: 95,
-      atk: 17,
-      spd: 102,
-      hpPct: 76,
-      atkPct: 85,
-      spdPct: 80,
-    },
-    FINE_ARTS: {
-      title: "FINE ARTS",
-      role: "Granite Sculptor",
-      combatType: "MELEE",
-      desc: "Granite Sculptor. Physical chisel melee. Flat 4 damage reduction while Shield is active; Fast Solves shatter 100% of enemy shield.",
-      weaponName: "Heavy Sculptor's Chisel",
-      weaponDesc: "Precision marble chisel carving through flawed defenses.",
-      traitName: "Granite Armor",
-      traitDesc: "Flat 4 damage reduction whenever shield barrier is active.",
-      fastSolveName: "Magnum Opus",
-      fastSolveDesc: "Fast Solves deal +30% bonus damage and grant +5 shield.",
-      nicheName: "Shield Fortification",
-      nicheDesc: "Turns defensive barriers into impenetrable marble armor.",
-      hp: 110,
-      atk: 15,
-      spd: 92,
-      hpPct: 88,
-      atkPct: 75,
-      spdPct: 72,
-    },
-    DENT: {
-      title: "DENTISTRY",
-      role: "Precision Orthodontist",
-      combatType: "MELEE",
-      desc: "Precision Orthodontist. Physical surgical drill melee. Critical hits convert to True Damage skipping enemy DEF/RES; Fast Solves reduce enemy Speed by -15 SPD.",
-      weaponName: "Precision Surgical Drill",
-      weaponDesc:
-        "High-RPM pneumatic drill striking nerve roots with unerring accuracy.",
-      traitName: "Nerve Extraction",
-      traitDesc:
-        "Critical Fast Solves deal True Damage, bypassing enemy armor and resistance.",
-      fastSolveName: "Anesthetic Shock",
-      fastSolveDesc: "Reduces enemy Speed by -15 SPD for consecutive turns.",
-      nicheName: "True Drill Piercing",
-      nicheDesc: "Cripples enemy speed while drilling through heavy armor.",
-      hp: 95,
-      atk: 18,
-      spd: 104,
-      hpPct: 76,
-      atkPct: 90,
-      spdPct: 82,
-    },
-    AGRI: {
-      title: "AGRICULTURE",
-      role: "Field Harvester",
-      combatType: "MELEE",
-      desc: "Field Harvester. Physical timber axe melee. Hits permanently reinforce +2 Max HP and +2 Shield; Fast Solves cleave for +30% damage and inflict Bleed.",
-      weaponName: "Heavy Timber Axe",
-      weaponDesc:
-        "Rugged felling axe cleaving through opposition like ripe crops.",
-      traitName: "Crop Cultivation",
-      traitDesc:
-        "Solves permanently cultivate +1 Max HP (up to +30) and +2 Shield.",
-      fastSolveName: "Harvest Cleave",
-      fastSolveDesc:
-        "Fast Solves deal +30% bonus damage and inflict deep Bleed.",
-      nicheName: "Infinite Scaling",
-      nicheDesc:
-        "Continuously expands maximum hit points as the run progresses.",
-      hp: 115,
-      atk: 15,
-      spd: 94,
-      hpPct: 92,
-      atkPct: 75,
-      spdPct: 74,
-    },
-    GEO: {
-      title: "GEOLOGY",
-      role: "Bedrock Striker",
-      combatType: "MELEE",
-      desc: "Bedrock Striker. Physical rock hammer melee. Correct solves forge +3 Shield via Mineral Armor; Fast Solves trigger Tectonic Tremor (+15 physical tremor damage and +15 AV delay).",
-      weaponName: "Hardened Rock Pick",
-      weaponDesc: "Geological hammer delivering high-impact tectonic shocks.",
-      traitName: "Mineral Armor",
-      traitDesc: "Forges +3 permanent Shield on every correct equation solved.",
-      fastSolveName: "Tectonic Tremor",
-      fastSolveDesc:
-        "Triggers +15 physical tremor damage and +15 Action Value delay.",
-      nicheName: "Seismic Disruptor",
-      nicheDesc:
-        "Pushes enemies back with earthquakes while stacking stone shield.",
-      hp: 110,
-      atk: 16,
-      spd: 96,
-      hpPct: 88,
-      atkPct: 80,
-      spdPct: 76,
-    },
-    BIOCHEM: {
-      title: "BIOCHEMISTRY",
-      role: "Catalytic Synthesizer",
-      combatType: "HYBRID",
-      desc: "Dual-stance enzymatic tactician. Alternates between titration wand projectile bursts and precise scalpel lacerations.",
-      weaponName: "Titration Wand & Dissection Scalpel",
-      weaponDesc:
-        "Ranged chemical reagent wand alternating with a surgical steel scalpel.",
-      traitName: "Catalytic Stance",
-      traitDesc:
-        "Swaps between Ranged Magic and Melee Physical attacks on each turn.",
-      fastSolveName: "Exothermic Reaction",
-      fastSolveDesc:
-        "Fast solves infuse the strike with chemical acceleration.",
-      nicheName: "Dual-Damage Generalist",
-      nicheDesc:
-        "Adapts damage typing across physical armor and magical resistance.",
-      hp: 105,
-      atk: 16,
-      spd: 102,
-      hpPct: 84,
-      atkPct: 80,
-      spdPct: 80,
-    },
-    DATA_SCI: {
-      title: "DATA SCIENCE",
-      role: "Gradient Optimizer",
-      combatType: "HYBRID",
-      desc: "High-dimensional tensor combatant. Deploys remote terminal data waves and strikes up close with tensor-weighted fists.",
-      weaponName: "Terminal Deck & Tensor Fist",
-      weaponDesc:
-        "Portable Linux terminal broadcaster paired with a high-density matrix gauntlet.",
-      traitName: "Gradient Descent",
-      traitDesc:
-        "Alternates between Ranged Magic code execution and Melee Physical impacts.",
-      fastSolveName: "Stochastic Convergence",
-      fastSolveDesc:
-        "Accelerates model convergence on rapid arithmetic evaluations.",
-      nicheName: "Statistical Burst",
-      nicheDesc:
-        "Builds solve count momentum toward devastating 3-solve threshold triggers.",
-      hp: 95,
-      atk: 17,
-      spd: 108,
-      hpPct: 76,
-      atkPct: 85,
-      spdPct: 85,
-    },
-    ROBOTICS: {
-      title: "ROBOTICS",
-      role: "Mechatronic Engineer",
-      combatType: "HYBRID",
-      desc: "Heavy mechanical generalist. Emits EMP disruptor waves from distance and crushes enemy defenses with a hydraulic claw.",
-      weaponName: "EMP Projector & Hydraulic Claw",
-      weaponDesc:
-        "Electromagnetic pulsed emitter alongside an industrial servo-driven steel claw.",
-      traitName: "Automated Assembly",
-      traitDesc:
-        "Ranged stance shreds enemy attack while Melee stance reinforces self-shielding.",
-      fastSolveName: "Overclocked Actuator",
-      fastSolveDesc:
-        "High-torque pulse maximizing impact and composure pressure.",
-      nicheName: "Armored Mechatronics",
-      nicheDesc: "Carries innate DEF and alternating defensive utility.",
-      hp: 110,
-      atk: 16,
-      spd: 96,
-      hpPct: 88,
-      atkPct: 80,
-      spdPct: 75,
-    },
-    ASTRO: {
-      title: "ASTROPHYSICS",
-      role: "Cosmic Specialist",
-      combatType: "HYBRID",
-      desc: "Pure Magic specialist wielding cosmic optical instruments. Pierces defenses with high innate PEN.",
-      weaponName: "Interferometer Lens & Cosmic Sextant",
-      weaponDesc:
-        "Sub-millimeter optical array and brass astral sextant channeling celestial energy.",
-      traitName: "Stellar Spectroscopy",
-      traitDesc:
-        "Deals 100% Magic Damage across both stances with massive baseline 14 PEN.",
-      fastSolveName: "Supernova Collapse",
-      fastSolveDesc:
-        "Triggers intense secondary magic nova and resistance shred.",
-      nicheName: "High-PEN Magic Cannon",
-      nicheDesc:
-        "Highest base PEN in the game for annihilating magic-resistant bosses.",
-      hp: 90,
-      atk: 20,
-      spd: 108,
-      hpPct: 72,
-      atkPct: 100,
-      spdPct: 85,
-    },
-    NEURO: {
-      title: "NEUROSCIENCE",
-      role: "Synaptic Specialist",
-      combatType: "HYBRID",
-      desc: "Pure Magic specialist tapping central nervous currents. Disrupts neural transmission and delays enemy actions.",
-      weaponName: "EEG Transmitter & Synapse Probe",
-      weaponDesc:
-        "Neural signal transmitter rod and micro-electrode probe focusing cranial voltage.",
-      traitName: "Action Potential",
-      traitDesc:
-        "Deals 100% Magic Damage across both stances with 12 PEN and elite base SPD.",
-      fastSolveName: "Synaptic Shock",
-      fastSolveDesc: "Fast solves deliver high-frequency neural feedback.",
-      nicheName: "High-Speed Magic Delayer",
-      nicheDesc: "Top-tier base SPD (112) with innate resistance penetration.",
-      hp: 95,
-      atk: 19,
-      spd: 112,
-      hpPct: 76,
-      atkPct: 95,
-      spdPct: 88,
-    },
-    MATERIALS: {
-      title: "MATERIALS SCIENCE",
-      role: "Lattice Specialist",
-      combatType: "HYBRID",
-      desc: "Pure Physical specialist fortified by crystalline metallics. Endures heavy hits and hammers through tough armor.",
-      weaponName: "Ballistic Accelerator & Forge Maul",
-      weaponDesc:
-        "High-velocity kinetic coilgun paired with a titanium alloy forging maul.",
-      traitName: "Work Hardening",
-      traitDesc:
-        "Deals 100% Physical Damage across both stances with 12 PEN and 10 base DEF.",
-      fastSolveName: "Brittle Fracture",
-      fastSolveDesc:
-        "Concentrated kinetic force exploiting structural lattice flaws.",
-      nicheName: "Armored Juggernaut",
-      nicheDesc:
-        "Massive base HP (120) and innate armor to outlast any slugfest.",
-      hp: 120,
-      atk: 18,
-      spd: 94,
-      hpPct: 96,
-      atkPct: 90,
-      spdPct: 74,
-    },
-    CYBER: {
-      title: "CYBERSECURITY",
-      role: "Zero-Day Exploit",
-      combatType: "HYBRID",
-      desc: "True Damage exploit specialist. Standard strikes deal Magic Damage while Fast Solves bypass all defenses as True Damage.",
-      weaponName: "Payload Injector & Zero-Day Shank",
-      weaponDesc:
-        "Hardware packet injector wand and carbon-fiber cryptographic shank.",
-      traitName: "Zero-Day Exploit",
-      traitDesc:
-        "Fast Solves deal 100% True Damage that completely bypasses enemy DEF and RES.",
-      fastSolveName: "Buffer Overflow",
-      fastSolveDesc:
-        "Converts attack into pure True Damage and delays target turn.",
-      nicheName: "Defense-Bypassing Hacker",
-      nicheDesc:
-        "True damage assassin rewarding fast precision under timed pressure.",
-      hp: 95,
-      atk: 17,
-      spd: 106,
-      hpPct: 76,
-      atkPct: 85,
-      spdPct: 83,
-    },
-    FORENSICS: {
-      title: "FORENSICS",
-      role: "Pathology Ballistician",
-      combatType: "HYBRID",
-      desc: "True Damage investigator. Standard strikes deal Physical Damage while Fast Solves pierce through target vulnerabilities.",
-      weaponName: "Spectroscopy Lamp & Autopsy Blade",
-      weaponDesc:
-        "Ultraviolet spectral illuminator and sterile precision surgical scalpel.",
-      traitName: "Forensic Analysis",
-      traitDesc:
-        "Fast Solves deal True Damage; executes compromised targets for bonus damage.",
-      fastSolveName: "Incontrovertible Clue",
-      fastSolveDesc:
-        "Direct defense-ignoring strike to vulnerable anatomical markers.",
-      nicheName: "Condition Punisher",
-      nicheDesc:
-        "Punishes debuffed or staggered foes with relentless True Damage.",
-      hp: 105,
-      atk: 17,
-      spd: 100,
-      hpPct: 84,
-      atkPct: 85,
-      spdPct: 78,
-    },
-    QUANT: {
-      title: "QUANTITATIVE FINANCE",
-      role: "High-Frequency Arbitrageur",
-      combatType: "HYBRID",
-      desc: "True Damage algorithmic trader. Standard strikes deal Physical Damage while Fast Solves execute arbitrage for True Damage.",
-      weaponName: "Algorithmic Ticker & Bullion Cestus",
-      weaponDesc:
-        "High-frequency fiber-optic stock ticker and gold-weighted strike cestus.",
-      traitName: "Microsecond Arbitrage",
-      traitDesc:
-        "Fast Solves deal True Damage and grant immediate Action Value advance.",
-      fastSolveName: "Liquidity Flash",
-      fastSolveDesc:
-        "Sub-millisecond trade execution yielding True Damage and timeline acceleration.",
-      nicheName: "Timeline & True Damage",
-      nicheDesc:
-        "Combines True Damage lethality with relentless turn-cycling speed.",
-      hp: 100,
-      atk: 18,
-      spd: 104,
-      hpPct: 80,
-      atkPct: 90,
-      spdPct: 81,
-    },
-  };
+  const majorProfiles =
+    typeof MAJORS_CATALOG !== "undefined"
+      ? { ...MAJORS_CATALOG, CRAMMER: MAJORS_CATALOG.CRAM }
+      : {};
 
   let selectedMajor =
-    "{{ stats.player.major if stats.player and stats.player.major else 'CRAMMER' }}";
+    "{{ stats.player.major if stats.player and stats.player.major else 'CRAM' }}";
+  if (selectedMajor === "CRAMMER") {
+    selectedMajor = "CRAM";
+  }
   if (!majorProfiles[selectedMajor]) {
-    selectedMajor = "CRAMMER";
+    selectedMajor = "CRAM";
   }
   let selectedRealm = "OVERWORLD";
 
@@ -2347,7 +1771,7 @@ Roguelike{% endblock %} {% block extra_css %}
   const valSpd = document.getElementById("valSpd");
 
   function updateDossier(majorKey) {
-    const p = majorProfiles[majorKey] || majorProfiles.CRAMMER;
+    const p = majorProfiles[majorKey] || majorProfiles.CRAM;
     dossierTitle.textContent = p.title;
     dossierRoleBadge.textContent = p.role;
     dossierCombatBadge.textContent = p.combatType;

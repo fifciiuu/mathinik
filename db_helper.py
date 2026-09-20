@@ -75,7 +75,9 @@ def init_db():
     finally:
         conn.close()
 
-def get_or_create_player(player_id, name='Student', major='CRAMMER'):
+def get_or_create_player(player_id, name='Student', major='CRAM'):
+    if major == 'CRAMMER':
+        major = 'CRAM'
     conn = get_connection()
     try:
         cursor = conn.cursor()
@@ -150,6 +152,8 @@ def get_player_personal_bests(player_id, limit=5):
         conn.close()
 
 def save_run_record(run_id, player_id, realm, round_reached, max_combo, fast_solves, total_solves, outcome='DEFEAT', pinnacle_cleared=False, think_ms=None, standard_run_think_ms=None, major=None, perks=None, season=None, mutators=None, difficulty='medium', is_verified=1):
+    if major == 'CRAMMER':
+        major = 'CRAM'
     conn = get_connection()
     try:
         cursor = conn.cursor()
@@ -242,6 +246,8 @@ def save_run_record(run_id, player_id, realm, round_reached, max_combo, fast_sol
         conn.close()
 
 def update_player_profile(player_id, name=None, major=None):
+    if major == 'CRAMMER':
+        major = 'CRAM'
     conn = get_connection()
     try:
         cursor = conn.cursor()

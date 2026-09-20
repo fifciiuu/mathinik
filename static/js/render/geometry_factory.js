@@ -59,6 +59,10 @@ class GeometryFactory {
         return `<circle cx="${hs}" cy="${hs * 0.9}" r="${s * 0.28}" fill="${fill}" /><rect x="${s * 0.35}" y="${s * 0.6}" width="${s * 0.3}" height="${s * 0.18}" rx="${s * 0.04}" fill="${fill}" /><circle cx="${s * 0.4}" cy="${hs * 0.85}" r="${s * 0.06}" fill="#0f172a" /><circle cx="${s * 0.6}" cy="${hs * 0.85}" r="${s * 0.06}" fill="#0f172a" />`;
       case "DIZZY":
         return `<path d="M ${s * 0.3} ${s * 0.3} L ${s * 0.42} ${s * 0.42} M ${s * 0.42} ${s * 0.3} L ${s * 0.3} ${s * 0.42} M ${s * 0.58} ${s * 0.3} L ${s * 0.7} ${s * 0.42} M ${s * 0.7} ${s * 0.3} L ${s * 0.58} ${s * 0.42} M ${s * 0.35} ${s * 0.65} Q ${hs} ${s * 0.55} ${s * 0.65} ${s * 0.65}" stroke="${fill}" stroke-width="${s * 0.07}" stroke-linecap="round" fill="none" />`;
+      case "HELIX":
+        return `<path d="M ${s * 0.3} ${s * 0.2} Q ${hs} ${hs} ${s * 0.7} ${s * 0.2} M ${s * 0.3} ${s * 0.8} Q ${hs} ${hs} ${s * 0.7} ${s * 0.8} M ${s * 0.35} ${s * 0.35} L ${s * 0.65} ${s * 0.35} M ${s * 0.35} ${s * 0.65} L ${s * 0.65} ${s * 0.65}" stroke="${fill}" stroke-width="${s * 0.08}" stroke-linecap="round" fill="none" />`;
+      case "PILL":
+        return `<rect x="${s * 0.25}" y="${s * 0.35}" width="${s * 0.5}" height="${s * 0.3}" rx="${s * 0.15}" stroke="${fill}" stroke-width="${s * 0.07}" fill="none" transform="rotate(-30 ${hs} ${hs})" /><line x1="${hs}" y1="${s * 0.35}" x2="${hs}" y2="${s * 0.65}" stroke="${fill}" stroke-width="${s * 0.07}" transform="rotate(-30 ${hs} ${hs})" />`;
       default:
         return `<circle cx="${hs}" cy="${hs}" r="${s * 0.25}" fill="${fill}" />`;
     }
@@ -157,7 +161,10 @@ class GeometryFactory {
     let faceDetails = ``;
     const eyeColor = "#0f172a";
 
-    if (characterKey === "student_crammer") {
+    if (
+      characterKey === "student_crammer" ||
+      characterKey === "student_cram"
+    ) {
       hairColor = "#78350f";
       outfitColor = "#1e3a8a";
       outfitAccent = "#ef4444";
@@ -340,6 +347,27 @@ class GeometryFactory {
       outfitAccent = "#eab308";
       wandTipColor = "#facc15";
       headAccessory = `<circle cx="43" cy="30" r="3" fill="none" stroke="#eab308" stroke-width="1" /><circle cx="53" cy="30" r="3" fill="none" stroke="#eab308" stroke-width="1" />`;
+    } else if (characterKey === "student_law") {
+      hairColor = "#1e293b";
+      outfitColor = "#172554";
+      outfitAccent = "#f59e0b";
+      wandTipColor = "#fbbf24";
+      wandShaftColor = "#78350f";
+      headAccessory = `<path d="M 36 26 L 60 26 M 48 22 L 48 26" stroke="#f59e0b" stroke-width="1.2" fill="none" />`;
+    } else if (characterKey === "student_pharm") {
+      hairColor = "#064e3b";
+      outfitColor = "#042f2e";
+      outfitAccent = "#10b981";
+      wandTipColor = "#34d399";
+      wandShaftColor = "#059669";
+      headAccessory = `<rect x="42" y="27" width="12" height="5" rx="1.5" fill="#10b981" opacity="0.85" />`;
+    } else if (characterKey === "student_genetics") {
+      hairColor = "#0e7490";
+      outfitColor = "#083344";
+      outfitAccent = "#06b6d4";
+      wandTipColor = "#22d3ee";
+      wandShaftColor = "#1e293b";
+      headAccessory = `<path d="M 38 24 Q 48 18 58 24" stroke="#06b6d4" stroke-width="1.5" fill="none" />`;
     } else if (characterKey.includes("jock") || characterKey.includes("gym")) {
       hairColor = "#1e293b";
       outfitColor = "#991b1b";
@@ -932,6 +960,42 @@ class GeometryFactory {
         <rect x="80" y="56" width="12" height="7" rx="1.5" fill="#eab308" stroke="#a16207" stroke-width="0.8" />
       `;
     }
+    if (weaponKey === "law_gavel_maul" || weaponKey === "student_law") {
+      return `
+        <line x1="70" y1="75" x2="96" y2="48" stroke="#78350f" stroke-width="4" stroke-linecap="round" />
+        <rect x="88" y="38" width="16" height="12" rx="2" fill="#451a03" stroke="#b45309" stroke-width="1.5" transform="rotate(-30 96 44)" />
+        <line x1="91" y1="42" x2="101" y2="46" stroke="#f59e0b" stroke-width="1.2" />
+      `;
+    }
+    if (
+      weaponKey === "pharm_titration_pipette" ||
+      weaponKey === "student_pharm"
+    ) {
+      return `
+        <line x1="72" y1="74" x2="94" y2="48" stroke="#047857" stroke-width="3" stroke-linecap="round" />
+        <path d="M 90 52 L 96 40 L 102 44 L 94 56 Z" fill="rgba(16, 185, 129, 0.45)" stroke="#10b981" stroke-width="1.2" />
+        <circle cx="98" cy="40" r="2.5" fill="#34d399" />
+        <circle cx="103" cy="35" r="1.5" fill="#a7f3d0" />
+      `;
+    }
+    if (
+      weaponKey === "genetics_crispr_emitter" ||
+      weaponKey === "student_genetics"
+    ) {
+      return `
+        <line x1="72" y1="74" x2="92" y2="52" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round" />
+        <circle cx="96" cy="46" r="8" fill="rgba(6, 182, 212, 0.2)" stroke="#06b6d4" stroke-width="1.5" />
+        <path d="M 91 46 Q 96 40 101 46 Q 96 52 91 46" stroke="#22d3ee" stroke-width="1.5" fill="none" />
+        <circle cx="96" cy="46" r="2" fill="#ffffff" />
+      `;
+    }
+    if (weaponKey === "genetics_helix_blade") {
+      return `
+        <line x1="70" y1="75" x2="88" y2="57" stroke="#334155" stroke-width="4" stroke-linecap="round" />
+        <path d="M 88 57 Q 96 45 104 43 Q 98 55 92 61 Z" fill="#0284c7" stroke="#38bdf8" stroke-width="1.2" />
+        <circle cx="92" cy="55" r="2" fill="#a5f3fc" />
+      `;
+    }
 
     if (
       weaponKey === "student_cs" ||
@@ -1239,6 +1303,15 @@ class GeometryFactory {
           <line x1="17" y1="11" x2="13" y2="14" stroke="#ef4444" stroke-width="1.2" stroke-linecap="round" />
         </g>
       </svg>`,
+      SEPSIS: `<svg width="${s}" height="${s}" viewBox="0 0 24 24">
+        <g>
+          <path d="M 8 10 L 8 4 L 16 4 L 16 10 L 20 18 Q 20 22 12 22 Q 4 22 4 18 Z" fill="rgba(16, 185, 129, 0.4)" stroke="#10b981" stroke-width="1.2" />
+          <line x1="7" y1="4" x2="17" y2="4" stroke="#059669" stroke-width="2" stroke-linecap="round" />
+          <circle cx="10" cy="16" r="2" fill="#34d399" opacity="0.8" />
+          <circle cx="14" cy="14" r="1.5" fill="#6ee7b7" opacity="0.9" />
+          <circle cx="12" cy="18" r="1" fill="#a7f3d0" />
+        </g>
+      </svg>`,
     };
     return (
       statusSvgs[type] ||
@@ -1301,7 +1374,7 @@ class GeometryFactory {
           </circle>
           <circle cx="60" cy="60" r="3" fill="rgba(74, 222, 128, 0.5)">
             <animate attributeName="r" dur="0.4s" values="3;25" fill="freeze" />
-            <animate attributeName="opacity" dur="0.4s" values="0.5;0" fill="freeze" />
+            <animate attributeName="opacity" dur="0.5s" values="0.5;0" fill="freeze" />
           </circle>
           <circle cx="45" cy="45" r="3.5" fill="#86efac" opacity="0">
             <animate attributeName="cy" dur="0.5s" values="55;30" fill="freeze" />
@@ -1314,6 +1387,26 @@ class GeometryFactory {
           <circle cx="55" cy="40" r="2.5" fill="#4ade80" opacity="0">
             <animate attributeName="cy" dur="0.45s" values="50;25" fill="freeze" />
             <animate attributeName="opacity" dur="0.45s" values="0.5;0" fill="freeze" />
+          </circle>
+        </g>
+      </svg>`,
+      SEPSIS: `<svg width="${s}" height="${s}" viewBox="0 0 120 120" class="dot-burst-svg dot-burst-sepsis">
+        <g opacity="0.85">
+          <circle cx="60" cy="60" r="5" fill="rgba(16, 185, 129, 0.6)">
+            <animate attributeName="r" dur="0.5s" values="5;35" fill="freeze" />
+            <animate attributeName="opacity" dur="0.7s" values="0.7;0" fill="freeze" />
+          </circle>
+          <circle cx="45" cy="45" r="3.5" fill="#34d399" opacity="0">
+            <animate attributeName="cy" dur="0.5s" values="55;28" fill="freeze" />
+            <animate attributeName="opacity" dur="0.5s" values="0.8;0" fill="freeze" />
+          </circle>
+          <circle cx="75" cy="50" r="3" fill="#10b981" opacity="0">
+            <animate attributeName="cy" dur="0.55s" values="58;32" fill="freeze" />
+            <animate attributeName="opacity" dur="0.7s" values="0.7;0" fill="freeze" />
+          </circle>
+          <circle cx="55" cy="40" r="2.5" fill="#6ee7b7" opacity="0">
+            <animate attributeName="cy" dur="0.45s" values="50;22" fill="freeze" />
+            <animate attributeName="opacity" dur="0.45s" values="0.6;0" fill="freeze" />
           </circle>
         </g>
       </svg>`,
@@ -1497,6 +1590,22 @@ class GeometryFactory {
           <line x1="36" y1="22" x2="36" y2="78" stroke="#22c55e" stroke-width="2" />
           <rect x="58" y="28" width="12" height="34" fill="#ef4444" />
           <line x1="64" y1="18" x2="64" y2="72" stroke="#ef4444" stroke-width="2" />`;
+      }
+    } else if (m === "LAW") {
+      innerContent = `<path d="M25 45 L75 45 M35 45 L25 70 L45 70 Z M65 45 L55 70 L75 70 Z M50 25 L50 75" fill="rgba(245,158,11,0.25)" stroke="#f59e0b" stroke-width="${strokeWidth}" />
+        <circle cx="50" cy="25" r="4" fill="#fbbf24" />`;
+    } else if (m === "PHARM") {
+      innerContent = `<circle cx="50" cy="50" r="30" fill="rgba(16,185,129,0.2)" stroke="#10b981" stroke-width="${strokeWidth}" stroke-dasharray="6 4" />
+        <ellipse cx="50" cy="50" rx="20" ry="10" fill="rgba(52,211,153,0.3)" stroke="#34d399" stroke-width="2" transform="rotate(-45 50 50)" />
+        <line x1="43" y1="43" x2="57" y2="57" stroke="#ffffff" stroke-width="2" />`;
+    } else if (m === "GENETICS") {
+      if (isMelee) {
+        innerContent = `<path d="M26 74 C44 56 56 44 74 26 L78 30 C60 48 48 60 30 78 Z" fill="#0284c7" stroke="#38bdf8" stroke-width="1.5" />
+          <circle cx="76" cy="28" r="4" fill="#a5f3fc" />`;
+      } else {
+        innerContent = `<path d="M30 25 Q50 50 70 25 M30 50 Q50 75 70 50 M30 75 Q50 100 70 75" fill="none" stroke="#06b6d4" stroke-width="${strokeWidth}" stroke-linecap="round" />
+          <line x1="38" y1="34" x2="62" y2="34" stroke="#22d3ee" stroke-width="2" />
+          <line x1="38" y1="59" x2="62" y2="59" stroke="#22d3ee" stroke-width="2" />`;
       }
     } else {
       innerContent = `<polygon points="50,15 62,38 88,38 66,54 74,80 50,64 26,80 34,54 12,38 38,38" fill="none" stroke="#facc15" stroke-width="${strokeWidth}" />

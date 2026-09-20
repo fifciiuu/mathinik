@@ -140,7 +140,7 @@ if (typeof document !== "undefined") {
     }
 
     const config = window.BATTLE_CONFIG || {
-      major: "CRAMMER",
+      major: "CRAM",
       realm: "OVERWORLD",
     };
     const sfx =
@@ -541,6 +541,9 @@ if (typeof document !== "undefined") {
       else if (config.major === "CYBER") heroKey = "student_cyber";
       else if (config.major === "FORENSICS") heroKey = "student_forensics";
       else if (config.major === "QUANT") heroKey = "student_quant";
+      else if (config.major === "LAW") heroKey = "student_law";
+      else if (config.major === "PHARM") heroKey = "student_pharm";
+      else if (config.major === "GENETICS") heroKey = "student_genetics";
 
       dom.playerAvatarSlot.innerHTML = assetResolver.render(
         "hero",
@@ -1965,7 +1968,11 @@ if (typeof document !== "undefined") {
         AGRI: ["#16a34a", "#22c55e", "#86efac", "#ffffff"],
         GEO: ["#d97706", "#78350f", "#fbbf24", "#ffffff"],
         CHEM: ["#34d399", "#065f46", "#6ee7b7", "#ffffff"],
+        CRAM: ["#facc15", "#f59e0b", "#fbbf24", "#ffffff"],
         CRAMMER: ["#facc15", "#f59e0b", "#fbbf24", "#ffffff"],
+        LAW: ["#f59e0b", "#d97706", "#fbbf24", "#ffffff"],
+        PHARM: ["#10b981", "#059669", "#34d399", "#ffffff"],
+        GENETICS: ["#06b6d4", "#0891b2", "#22d3ee", "#ffffff"],
         DARK: ["#ef4444", "#7f1d1d", "#dc2626", "#ffffff"],
         BIOCHEM: ["#10b981", "#059669", "#f43f5e", "#ffffff"],
         DATA_SCI: ["#0284c7", "#38bdf8", "#818cf8", "#ffffff"],
@@ -1977,7 +1984,7 @@ if (typeof document !== "undefined") {
         FORENSICS: ["#a855f7", "#c084fc", "#e9d5ff", "#ffffff"],
         QUANT: ["#eab308", "#facc15", "#fef08a", "#ffffff"],
       };
-      const palette = colors[major] || colors.CRAMMER;
+      const palette = colors[major] || colors.CRAM || colors.CRAMMER;
       const rect = parentEl.getBoundingClientRect();
       const stageRect = (
         dom.hallwayDuelStage || document.body
@@ -2260,8 +2267,13 @@ if (typeof document !== "undefined") {
           shout = "Evidence logged!";
         } else if (spellData.major === "QUANT") {
           shout = "Arbitraged!";
+        } else if (spellData.major === "PHARM") {
+          shout = "Lethal dose!";
+        } else if (spellData.major === "GENETICS") {
+          shout = isMelee ? "Helix cleaved!" : "CRISPR spliced!";
         } else if (isMelee) {
           if (spellData.major === "CRIM") shout = "Detained!";
+          else if (spellData.major === "LAW") shout = "Order in the court!";
           else if (spellData.major === "KINES") shout = "Batter up!";
           else if (spellData.major === "CHEF") shout = "Order up!";
           else if (spellData.major === "ARCHAE") shout = "Excavated!";
@@ -2418,7 +2430,7 @@ if (typeof document !== "undefined") {
           !document.body.classList.contains("vfx-off")
         ) {
           chargeTip = document.createElement("div");
-          const majorKey = (spellData.major || "crammer").toLowerCase();
+          const majorKey = (spellData.major === "CRAMMER" ? "cram" : (spellData.major || "cram")).toLowerCase();
           chargeTip.className = `projectile-charge-tip charge-${majorKey}${spellData.isCrit ? " charge-crit" : ""}`;
           chargeTip.style.right = "-4px";
           chargeTip.style.top = "calc(50% - 12px)";
@@ -2433,7 +2445,7 @@ if (typeof document !== "undefined") {
           if (spellData.isLateSolve) {
             proj.className = "spell-projectile spell-player-blunder";
           } else {
-            const courseClass = `spell-${(spellData.major || "crammer").toLowerCase()}`;
+            const courseClass = `spell-${(spellData.major === "CRAMMER" ? "cram" : (spellData.major || "cram")).toLowerCase()}`;
             proj.className = `spell-projectile ${courseClass}${spellData.isCrit ? " crit" : ""}`;
           }
           dom.spellLane.appendChild(proj);
@@ -2456,7 +2468,7 @@ if (typeof document !== "undefined") {
               const lRect = dom.spellLane.getBoundingClientRect();
               const trail = document.createElement("div");
               trail.className = "projectile-trail-particle";
-              const courseKey = (spellData.major || "crammer").toLowerCase();
+              const courseKey = (spellData.major === "CRAMMER" ? "cram" : (spellData.major || "cram")).toLowerCase();
               trail.style.background =
                 courseKey === "cs"
                   ? "#22d3ee"
@@ -3226,6 +3238,7 @@ if (typeof document !== "undefined") {
       "BURN",
       "BLEED",
       "POISON",
+      "SEPSIS",
       "SLOW",
       "WEAK",
       "VULNERABLE",
@@ -3237,6 +3250,7 @@ if (typeof document !== "undefined") {
       "FORTIFY",
       "WARD",
       "PIERCE",
+      "ARMOR_BREAK",
     ]);
 
     function getIntentVisualMeta(intent) {
@@ -4048,12 +4062,12 @@ if (typeof document !== "undefined") {
           (dom.playerName ? dom.playerName.textContent : "Student");
       }
       if (dom.pausePlayerMajorBadge) {
-        dom.pausePlayerMajorBadge.textContent = `[${player.major || "CRAMMER"}]`;
+        dom.pausePlayerMajorBadge.textContent = `[${player.major === "CRAMMER" ? "CRAM" : player.major || "CRAM"}]`;
       }
       updateRelicsShelf();
 
-      const major = player.major || "CRAMMER";
-      let majorLabel = "General Crammer";
+      const major = (player.major === "CRAMMER" ? "CRAM" : player.major) || "CRAM";
+      let majorLabel = "Crammer";
       let majorDesc =
         "Standard balanced profile: 100 HP, 15 ATK, 100 SPD, and a standard 20% fast solve critical window.";
       let critWindowPct = 20;
@@ -4187,6 +4201,21 @@ if (typeof document !== "undefined") {
         majorLabel = "Quantitative Finance";
         majorDesc =
           "Algorithmic Arbitrageur: 100 HP, 18 ATK, 104 SPD, 5 PEN. Hybrid ticker & bullion cestus. Fast Solves execute Microsecond Arbitrage dealing True Damage and advancing player timeline by +5% AV.";
+        critWindowPct = 20;
+      } else if (major === "LAW") {
+        majorLabel = "Jurisprudence";
+        majorDesc =
+          "Constitutional Defender: 115 HP, 15 ATK, 96 SPD, 6 DEF, 4 RES. Physical gavel maul melee. Tort Liability reflects 30% incoming damage back as True Damage; Fast Solves grant +14 Shield and suppress enemy next attack by 20%.";
+        critWindowPct = 20;
+      } else if (major === "PHARM") {
+        majorLabel = "Pharmacology";
+        majorDesc =
+          "Clinical Toxicologist: 90 HP, 17 ATK, 108 SPD, 4 RES, 8 PEN. Ranged titration pipette spellcaster. Attacks inflict compounding Chemical Sepsis; Fast Solves detonate 50% Sepsis toxicity for immediate True Damage.";
+        critWindowPct = 20;
+      } else if (major === "GENETICS") {
+        majorLabel = "Molecular Genetics";
+        majorDesc =
+          "Adaptive Gene-Weaver: 100 HP, 18 ATK, 102 SPD, 4 DEF, 4 RES, 6 PEN. Hybrid CRISPR emitter & helix blade. Stance swaps synthesize +15 Shield; Fast Solves restore 5 HP and amplify strike damage by +15%.";
         critWindowPct = 20;
       }
 

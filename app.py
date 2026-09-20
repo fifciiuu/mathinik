@@ -14,11 +14,12 @@ db_helper.init_db()
 os.makedirs(os.path.join(app.static_folder, 'uploads', 'pfp'), exist_ok=True)
 
 VALID_MAJORS = [
-    'CRAMMER', 'CS', 'ENG', 'ACCT', 'PHYS', 'MED',
-    'ARCH', 'PHIL', 'CIVIL', 'CRIM', 'KINES', 'CHEF',
-    'ARCHAE', 'FINE_ARTS', 'DENT', 'AGRI', 'GEO', 'CHEM',
+    'CRAM', 'CS', 'ENG', 'ACCT', 'PHYS', 'MED',
+    'ARCH', 'PHIL', 'CHEM', 'PHARM',
+    'CIVIL', 'CRIM', 'KINES', 'CHEF', 'ARCHAE',
+    'FINE_ARTS', 'DENT', 'AGRI', 'GEO', 'LAW',
     'BIOCHEM', 'DATA_SCI', 'ROBOTICS', 'ASTRO', 'NEURO',
-    'MATERIALS', 'CYBER', 'FORENSICS', 'QUANT'
+    'MATERIALS', 'CYBER', 'FORENSICS', 'QUANT', 'GENETICS'
 ]
 
 PHYSIOLOGICAL_THRESHOLDS = {
@@ -40,7 +41,7 @@ def safe_int(val, default=None):
 def ensure_session_identity():
     if 'player_id' not in session:
         session['player_id'] = f"ply_{uuid.uuid4().hex[:12]}"
-        db_helper.get_or_create_player(session['player_id'], 'Student', 'CRAMMER')
+        db_helper.get_or_create_player(session['player_id'], 'Student', 'CRAM')
 
 @app.route('/')
 def home():
@@ -49,15 +50,16 @@ def home():
 
 @app.route('/battle')
 def battle():
-    major = request.args.get('major', 'CRAMMER').upper()
+    raw_major = request.args.get('major', 'CRAM').upper()
+    if raw_major == 'CRAMMER':
+        raw_major = 'CRAM'
     realm = request.args.get('realm', 'OVERWORLD').upper()
     difficulty = request.args.get('difficulty', 'medium').lower()
     valid_majors = VALID_MAJORS
     valid_realms = ['OVERWORLD', 'NETHERCORE']
     valid_difficulties = ['easy', 'medium', 'hard', 'nightmare']
 
-    if major not in valid_majors:
-        major = 'CRAMMER'
+    major = raw_major if raw_major in valid_majors else 'CRAM'
     if realm not in valid_realms:
         realm = 'OVERWORLD'
     if difficulty not in valid_difficulties:
@@ -107,6 +109,8 @@ def record_run():
     major = data.get('major')
     if major:
         major = str(major).upper()
+        if major == 'CRAMMER':
+            major = 'CRAM'
         if major not in VALID_MAJORS:
             major = None
     perks = data.get('perks')
@@ -290,11 +294,12 @@ def update_profile():
     data = request.get_json() or {}
     name = data.get('name')
     major = data.get('major')
-    valid_majors = VALID_MAJORS
-    if major and str(major).upper() in valid_majors:
+    if major:
         major = str(major).upper()
-    else:
-        major = None
+        if major == 'CRAMMER':
+            major = 'CRAM'
+        if major not in VALID_MAJORS:
+            major = None
     if name is not None:
         name = str(name).strip()[:32]
         if not name:

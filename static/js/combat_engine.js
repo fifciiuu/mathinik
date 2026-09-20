@@ -43,6 +43,7 @@ class EffectRegistry {
     });
 
     this.register("ON_BEFORE_DAMAGE", (engine, ctx) => {
+      if (ctx.isReflect) return;
       if (
         ctx.target === engine.player &&
         engine.player.major === "FINE_ARTS" &&
@@ -62,11 +63,30 @@ class EffectRegistry {
           `Reinforced Concrete: Converted 50% incoming damage (${convertedShield}) into temporary Shield!`,
         );
       }
+      if (
+        ctx.target === engine.player &&
+        engine.player.major === "LAW" &&
+        !ctx.isReflect &&
+        ctx.amount > 0
+      ) {
+        const reflectDmg = Math.max(1, Math.round(ctx.amount * 0.3));
+        engine.applyDamageTo(
+          engine.enemy,
+          reflectDmg,
+          DAMAGE_TYPES.TRUE,
+          engine.player,
+          { isReflect: true },
+        );
+        engine.log(
+          `Tort Liability: Reflected 30% damage (${reflectDmg}) back to attacker as True Damage!`,
+        );
+        engine.onDamageText(reflectDmg, false, "enemy", DAMAGE_TYPES.TRUE);
+      }
     });
 
     this.register("ON_CORRECT_SOLVE", (engine, ctx) => {
       const major = engine.player.major;
-      if (major === "CRAMMER") {
+      if (major === "CRAM" || major === "CRAMMER") {
         if (engine.player.hp / engine.player.maxHp <= 0.35) {
           ctx.finalDamage = Math.round((ctx.finalDamage || 0) * 1.3);
           engine.log(
@@ -461,6 +481,66 @@ class EffectRegistry {
             "High-Frequency Arbitrage: Microsecond execution dealt True Damage & +5% AV advance!",
           );
         }
+      } else if (major === "LAW") {
+        if (ctx.isFastSolve) {
+          engine.player.shield = (engine.player.shield || 0) + 14;
+          if (engine.enemy) {
+            engine.enemy.atkBuffNext = -0.2;
+          }
+          engine.log(
+            "Summary Judgment: Injunction granted +14 Shield and suppressed enemy next attack by 20%!",
+          );
+        }
+      } else if (major === "PHARM") {
+        if (engine.enemy) {
+          engine.applyStatus(engine.enemy, {
+            type: "SEPSIS",
+            value: 8,
+            duration: 3,
+            stacks: 1,
+          });
+          engine.log(
+            "Chemical Sepsis: Injected compounding toxicity (8 damage / turn)!",
+          );
+          if (ctx.isFastSolve) {
+            const activeSepsis = (engine.enemy.statuses || []).find(
+              (s) => s.type === "SEPSIS",
+            );
+            if (activeSepsis) {
+              const totalRemaining =
+                (activeSepsis.value || 8) * (activeSepsis.duration || 1);
+              const shockDmg = Math.max(1, Math.round(totalRemaining * 0.5));
+              engine.applyDamageTo(
+                engine.enemy,
+                shockDmg,
+                DAMAGE_TYPES.TRUE,
+                engine.player,
+                { isReflect: true },
+              );
+              activeSepsis.duration = 3;
+              engine.log(
+                `Lethal Dosage Shock: Detonated 50% Sepsis toxicity for ${shockDmg} True Damage & refreshed duration!`,
+              );
+              engine.onDamageText(shockDmg, true, "enemy", DAMAGE_TYPES.TRUE);
+            }
+          }
+        }
+      } else if (major === "GENETICS") {
+        const h = engine.player.stanceHistory || [];
+        const swapped = h.length >= 2 && h[h.length - 1] !== h[h.length - 2];
+        if (swapped) {
+          engine.player.shield = (engine.player.shield || 0) + 15;
+          engine.log(
+            "Adaptive Codon Synthesis: Stance transition synthesized +15 Shield!",
+          );
+        }
+        if (ctx.isFastSolve) {
+          engine.healPlayer(5);
+          ctx.finalDamage = Math.round((ctx.finalDamage || 0) * 1.15);
+          engine.log(
+            "Telomere Rejuvenation: Restored +5 HP and spliced +15% bonus strike damage!",
+          );
+        }
       }
     });
 
@@ -547,7 +627,7 @@ class CombatEngine {
 
     this.player = {
       name: "Player",
-      major: options.major || "CRAMMER",
+      major: (options.major === "CRAMMER" ? "CRAM" : options.major) || "CRAM",
       combatClass: "RANGED",
       get isMelee() {
         if (this.combatClass === "HYBRID") {
@@ -775,7 +855,8 @@ class CombatEngine {
   }
 
   initPlayerMajor(majorKey) {
-    this.major = majorKey || "CRAMMER";
+    if (majorKey === "CRAMMER") majorKey = "CRAM";
+    this.major = majorKey || "CRAM";
     this.player.major = this.major;
     this.player.combatClass = "RANGED";
     Object.defineProperty(this.player, "isMelee", {
@@ -790,7 +871,16 @@ class CombatEngine {
       configurable: true,
       enumerable: true,
     });
-    if (majorKey === "CS") {
+    if (majorKey === "CRAM" || majorKey === "CRAMMER") {
+      this.player.maxHp = 100;
+      this.player.hp = 100;
+      this.player.atk = 15;
+      this.player.spd = 100;
+      this.player.def = 0;
+      this.player.res = 0;
+      this.player.pen = 0;
+      this.player.weapons = ["student_crammer"];
+    } else if (majorKey === "CS") {
       this.player.maxHp = 95;
       this.player.hp = 95;
       this.player.atk = 16;
@@ -881,11 +971,31 @@ class CombatEngine {
       this.player.atk = 16;
       this.player.spd = 96;
       this.player.combatClass = "MELEE";
+    } else if (majorKey === "LAW") {
+      this.player.maxHp = 115;
+      this.player.hp = 115;
+      this.player.atk = 15;
+      this.player.spd = 96;
+      this.player.def = 6;
+      this.player.res = 4;
+      this.player.pen = 0;
+      this.player.combatClass = "MELEE";
+      this.player.weapons = ["law_gavel_maul"];
     } else if (majorKey === "CHEM") {
       this.player.maxHp = 90;
       this.player.hp = 90;
       this.player.atk = 17;
       this.player.spd = 106;
+    } else if (majorKey === "PHARM") {
+      this.player.maxHp = 90;
+      this.player.hp = 90;
+      this.player.atk = 17;
+      this.player.spd = 108;
+      this.player.def = 0;
+      this.player.res = 4;
+      this.player.pen = 8;
+      this.player.combatClass = "RANGED";
+      this.player.weapons = ["pharm_titration_pipette"];
     } else if (majorKey === "BIOCHEM") {
       this.player.maxHp = 105;
       this.player.hp = 105;
@@ -990,6 +1100,19 @@ class CombatEngine {
       this.player.weapons = [
         "quant_algorithmic_ticker",
         "quant_bullion_cestus",
+      ];
+    } else if (majorKey === "GENETICS") {
+      this.player.maxHp = 100;
+      this.player.hp = 100;
+      this.player.atk = 18;
+      this.player.spd = 102;
+      this.player.def = 4;
+      this.player.res = 4;
+      this.player.pen = 6;
+      this.player.combatClass = "HYBRID";
+      this.player.weapons = [
+        "genetics_crispr_emitter",
+        "genetics_helix_blade",
       ];
     } else {
       this.player.maxHp = 100;
@@ -1134,7 +1257,7 @@ class CombatEngine {
         const storedMajors = JSON.parse(
           localStorage.getItem("mathinik_used_majors") || "[]",
         );
-        const currentMajor = this.player.major || "CRAMMER";
+        const currentMajor = this.player.major || "CRAM";
         if (!storedMajors.includes(currentMajor)) {
           storedMajors.push(currentMajor);
           localStorage.setItem(
@@ -1990,7 +2113,8 @@ class CombatEngine {
 
     setBonuses.forEach((b) => {
       if (
-        b.bonus.type === "CRAMMER_SYNERGY" &&
+        (b.bonus.type === "CRAM_SYNERGY" ||
+          b.bonus.type === "CRAMMER_SYNERGY") &&
         this.player.hp / this.player.maxHp <= 0.5
       ) {
         additiveBonusSum += 0.45;
@@ -2437,7 +2561,8 @@ class CombatEngine {
       } else if (
         this.player.major === "BIOCHEM" ||
         this.player.major === "DATA_SCI" ||
-        this.player.major === "ROBOTICS"
+        this.player.major === "ROBOTICS" ||
+        this.player.major === "GENETICS"
       ) {
         playerDamageType = this.player.isMelee
           ? DAMAGE_TYPES.PHYSICAL
@@ -2474,7 +2599,7 @@ class CombatEngine {
     let finisherDelayMs = 240;
     let damageDistribution = [1.0];
 
-    if (this.player.major === "CRAMMER") {
+    if (this.player.major === "CRAM" || this.player.major === "CRAMMER") {
       hits = 3;
       damageDistribution = [0.3, 0.3, 0.4];
       hitIntervalMs = 120;
@@ -3826,7 +3951,8 @@ class CombatEngine {
     const setBonusesForDodge = this.getActiveSetBonuses();
     setBonusesForDodge.forEach((b) => {
       if (
-        b.bonus.type === "CRAMMER_SYNERGY" &&
+        (b.bonus.type === "CRAM_SYNERGY" ||
+          b.bonus.type === "CRAMMER_SYNERGY") &&
         this.player.hp / this.player.maxHp <= 0.5
       ) {
         perkDodge += b.bonus.dodgeBoost || 0.15;
@@ -4272,17 +4398,19 @@ class CombatEngine {
     amount,
     damageType = DAMAGE_TYPES.PHYSICAL,
     attacker = null,
+    options = {},
   ) {
     if (!target) return 0;
     const resolvedAttacker =
       attacker || (target === this.player ? this.enemy : this.player) || {};
 
-    if (this.effectRegistry) {
+    if (this.effectRegistry && !(options && options.isReflect)) {
       const beforeDmgCtx = {
         target,
         amount,
         damageType,
         attacker: resolvedAttacker,
+        isReflect: Boolean(options && options.isReflect),
       };
       this.effectRegistry.triggerHook("ON_BEFORE_DAMAGE", beforeDmgCtx);
       amount = beforeDmgCtx.amount;
@@ -4695,6 +4823,17 @@ class CombatEngine {
       if (poisonCount >= 5) {
         return;
       }
+    } else if (statusObj.type === "SEPSIS") {
+      const existing = target.statuses.find((s) => s.type === "SEPSIS");
+      if (existing) {
+        existing.stacks = Math.min(5, (existing.stacks || 1) + 1);
+        existing.value = Math.min(40, existing.stacks * 8);
+        existing.duration = Math.max(
+          existing.duration || 0,
+          statusObj.duration || 3,
+        );
+        return;
+      }
     }
     target.statuses.push({ ...statusObj });
   }
@@ -4817,6 +4956,32 @@ class CombatEngine {
           ) {
             this.triggerBurnDetonation(target);
           }
+        }
+      } else if (st.type === "SEPSIS") {
+        const stacks = Math.max(1, Math.min(5, Number(st.stacks) || 1));
+        const dmg = Math.min(40, st.value || 8);
+        target.hp = Math.max(0, target.hp - dmg);
+        this.log(
+          `${targetName} took ${dmg} Chemical Sepsis damage (${stacks}x toxicity stack).`,
+        );
+        let tickQuote = "";
+        if (isTargetEnemy && target.hp > 0 && !enemyTickQuoteAttached) {
+          tickQuote = this.getEnemyDialogueQuote(
+            this.enemy ? this.enemy.id : "",
+            "tick_damage",
+          );
+          if (tickQuote) enemyTickQuoteAttached = true;
+        }
+        dotTicks.push({
+          type: "SEPSIS",
+          damage: dmg,
+          targetSide: targetSide,
+          remainingHp: target.hp,
+          quote: tickQuote,
+        });
+        st.duration -= 1;
+        if (st.duration > 0) {
+          remaining.push(st);
         }
       } else if (st.type === "SLEEP") {
         st.duration -= 1;
