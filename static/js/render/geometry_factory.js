@@ -161,10 +161,7 @@ class GeometryFactory {
     let faceDetails = ``;
     const eyeColor = "#0f172a";
 
-    if (
-      characterKey === "student_crammer" ||
-      characterKey === "student_cram"
-    ) {
+    if (characterKey === "student_crammer" || characterKey === "student_cram") {
       hairColor = "#78350f";
       outfitColor = "#1e3a8a";
       outfitAccent = "#ef4444";

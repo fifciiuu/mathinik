@@ -48,6 +48,28 @@ def home():
     stats = db_helper.get_player_stats(session['player_id'])
     return render_template('home.html', stats=stats)
 
+@app.route('/briefing')
+def briefing():
+    stats = db_helper.get_player_stats(session['player_id'])
+    player = stats.get('player') if stats else {}
+    session_major = player.get('major', 'CRAM') if player else 'CRAM'
+    raw_major = request.args.get('major', session_major).upper()
+    if raw_major == 'CRAMMER':
+        raw_major = 'CRAM'
+    major = raw_major if raw_major in VALID_MAJORS else 'CRAM'
+
+    realm = request.args.get('realm', 'OVERWORLD').upper()
+    if realm not in ['OVERWORLD', 'NETHERCORE']:
+        realm = 'OVERWORLD'
+
+    difficulty = request.args.get('difficulty', 'medium').lower()
+    if difficulty not in ['easy', 'medium', 'hard', 'nightmare']:
+        difficulty = 'medium'
+
+    player_name = player.get('name', 'Student') if player else 'Student'
+
+    return render_template('briefing.html', major=major, realm=realm, difficulty=difficulty, stats=stats, player_name=player_name)
+
 @app.route('/battle')
 def battle():
     raw_major = request.args.get('major', 'CRAM').upper()

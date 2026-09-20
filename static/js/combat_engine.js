@@ -1110,10 +1110,7 @@ class CombatEngine {
       this.player.res = 4;
       this.player.pen = 6;
       this.player.combatClass = "HYBRID";
-      this.player.weapons = [
-        "genetics_crispr_emitter",
-        "genetics_helix_blade",
-      ];
+      this.player.weapons = ["genetics_crispr_emitter", "genetics_helix_blade"];
     } else {
       this.player.maxHp = 100;
       this.player.hp = 100;

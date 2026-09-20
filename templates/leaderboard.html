@@ -67,7 +67,6 @@ endblock %} {% block extra_css %}
     transform: scale(1.05) !important;
   }
 
-
   .leaderboard-header {
     background: radial-gradient(
       ellipse at 50% 20%,
@@ -706,15 +705,16 @@ endblock %} {% block extra_css %}
             <span class="solves-value">{{ r.total_solves }} solves</span>
           </td>
           <td>
-            {% if (r.perks and r.perks|length > 0) or (r.parsed_perks and r.parsed_perks|length > 0) %}
-            {% set perks_list = r.perks if (r.perks and r.perks|length > 0) else r.parsed_perks %}
+            {% if (r.perks and r.perks|length > 0) or (r.parsed_perks and
+            r.parsed_perks|length > 0) %} {% set perks_list = r.perks if
+            (r.perks and r.perks|length > 0) else r.parsed_perks %}
             <div class="leaderboard-perks-cell">
               {% for p in perks_list %}
               <span class="leaderboard-perk-chip" title="{{ p }}">{{ p }}</span>
               {% endfor %}
             </div>
             {% else %}
-            <span class="empty-perk-dash" style="color: #64748b;">—</span>
+            <span class="empty-perk-dash" style="color: #64748b">—</span>
             {% endif %}
           </td>
           <td style="text-align: right">

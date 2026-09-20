@@ -44,6 +44,10 @@ files = [
     "scratch/test_p30_codex_triad.py",
     "static/js/data/majors_catalog.js",
     "scratch/test_p30_5_discipline_triad.py",
+    "templates/briefing.html",
+    "static/css/briefing.css",
+    "static/css/home.css",
+    "scratch/test_p31_briefing_flow.py",
 ]
 
 total_comments = 0

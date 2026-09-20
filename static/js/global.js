@@ -2430,7 +2430,9 @@ if (typeof document !== "undefined") {
           !document.body.classList.contains("vfx-off")
         ) {
           chargeTip = document.createElement("div");
-          const majorKey = (spellData.major === "CRAMMER" ? "cram" : (spellData.major || "cram")).toLowerCase();
+          const majorKey = (
+            spellData.major === "CRAMMER" ? "cram" : spellData.major || "cram"
+          ).toLowerCase();
           chargeTip.className = `projectile-charge-tip charge-${majorKey}${spellData.isCrit ? " charge-crit" : ""}`;
           chargeTip.style.right = "-4px";
           chargeTip.style.top = "calc(50% - 12px)";
@@ -2445,7 +2447,7 @@ if (typeof document !== "undefined") {
           if (spellData.isLateSolve) {
             proj.className = "spell-projectile spell-player-blunder";
           } else {
-            const courseClass = `spell-${(spellData.major === "CRAMMER" ? "cram" : (spellData.major || "cram")).toLowerCase()}`;
+            const courseClass = `spell-${(spellData.major === "CRAMMER" ? "cram" : spellData.major || "cram").toLowerCase()}`;
             proj.className = `spell-projectile ${courseClass}${spellData.isCrit ? " crit" : ""}`;
           }
           dom.spellLane.appendChild(proj);
@@ -2468,7 +2470,11 @@ if (typeof document !== "undefined") {
               const lRect = dom.spellLane.getBoundingClientRect();
               const trail = document.createElement("div");
               trail.className = "projectile-trail-particle";
-              const courseKey = (spellData.major === "CRAMMER" ? "cram" : (spellData.major || "cram")).toLowerCase();
+              const courseKey = (
+                spellData.major === "CRAMMER"
+                  ? "cram"
+                  : spellData.major || "cram"
+              ).toLowerCase();
               trail.style.background =
                 courseKey === "cs"
                   ? "#22d3ee"
@@ -4066,7 +4072,8 @@ if (typeof document !== "undefined") {
       }
       updateRelicsShelf();
 
-      const major = (player.major === "CRAMMER" ? "CRAM" : player.major) || "CRAM";
+      const major =
+        (player.major === "CRAMMER" ? "CRAM" : player.major) || "CRAM";
       let majorLabel = "Crammer";
       let majorDesc =
         "Standard balanced profile: 100 HP, 15 ATK, 100 SPD, and a standard 20% fast solve critical window.";
@@ -7032,11 +7039,34 @@ if (
         p === "/codex" ||
         p === "/profile" ||
         p === "/leaderboard" ||
+        p === "/briefing" ||
         p.startsWith("/codex/") ||
         p.startsWith("/profile/") ||
-        p.startsWith("/leaderboard/")
+        p.startsWith("/leaderboard/") ||
+        p.startsWith("/briefing/")
       ) {
         window.location.href = "/";
+      }
+    } else if (e.key === " " || e.key === "Enter") {
+      const p = window.location.pathname;
+      if (p === "/briefing" || p.startsWith("/briefing")) {
+        const activeModal = document.querySelector(
+          ".settings-modal.active, .modal.active, #settingsModal.active",
+        );
+        if (activeModal) return;
+        if (
+          document.activeElement &&
+          (document.activeElement.tagName === "INPUT" ||
+            document.activeElement.tagName === "TEXTAREA" ||
+            document.activeElement.tagName === "BUTTON")
+        ) {
+          return;
+        }
+        e.preventDefault();
+        const launchBtn = document.getElementById("btnBriefingLaunch");
+        if (launchBtn) {
+          launchBtn.click();
+        }
       }
     }
   });
@@ -7097,7 +7127,9 @@ if (typeof document !== "undefined") {
               const img = document.createElement("img");
               img.src = data.pfp_url;
               img.className =
-                svg.id === "homePfpFallback" ? "nav-pfp-img" : "dossier-pfp-img";
+                svg.id === "homePfpFallback"
+                  ? "nav-pfp-img"
+                  : "dossier-pfp-img";
               svg.replaceWith(img);
             });
           } else {
