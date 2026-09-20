@@ -299,7 +299,11 @@ endblock %} {% block extra_css %}
   }
 
   .transcript-card {
-    background: linear-gradient(135deg, rgba(15, 23, 42, 0.95) 0%, rgba(30, 41, 59, 0.85) 100%);
+    background: linear-gradient(
+      135deg,
+      rgba(15, 23, 42, 0.95) 0%,
+      rgba(30, 41, 59, 0.85) 100%
+    );
     border: 1px solid var(--border-subtle);
     border-radius: 14px;
     padding: 16px 20px;
@@ -522,7 +526,9 @@ endblock %} {% block extra_css %}
 
   .radar-vertex-node {
     cursor: pointer;
-    transition: r 0.2s ease, fill 0.2s ease;
+    transition:
+      r 0.2s ease,
+      fill 0.2s ease;
   }
 
   .radar-vertex-node:hover {
@@ -635,6 +641,8 @@ endblock %} {% block extra_css %}
     border-radius: 4px;
     font-weight: 700;
     font-family: var(--font-mono, monospace);
+    white-space: nowrap;
+    letter-spacing: 0.02em;
   }
 
   .badge-remediation {
@@ -646,6 +654,8 @@ endblock %} {% block extra_css %}
     border-radius: 4px;
     font-weight: 700;
     font-family: var(--font-mono, monospace);
+    white-space: nowrap;
+    letter-spacing: 0.02em;
   }
 </style>
 {% endblock %} {% block content %}
@@ -816,7 +826,8 @@ endblock %} {% block extra_css %}
         >
           <span class="meta-id-label">ID:</span>
           <span class="meta-id-val" id="playerIdVal"
-            >{{ stats.player.id if stats.player else 'N/A' }}</span
+            >CADET #{{ stats.player.id[-5:].upper() if stats.player and
+            stats.player.id else '00000' }}</span
           >
           <svg
             class="meta-copy-svg"
@@ -835,17 +846,20 @@ endblock %} {% block extra_css %}
           </svg>
         </button>
 
-        <span class="meta-major-pill">
-          <span class="major-pill-label">MAJOR:</span>
-          <span class="major-pill-name"
-            >{{ stats.player.major if stats.player else 'CRAM' }}</span
+        <button
+          type="button"
+          class="meta-status-badge presence-badge"
+          id="presenceBadge"
+          title="Configure Candidate Presence"
+        >
+          <span
+            class="presence-pulse-dot pulse"
+            id="presencePulseDot"
+            style="color: #10b981"
+            >●</span
           >
-        </span>
-
-        <span class="meta-status-badge">
-          <span class="status-glowing-dot">●</span>
-          <span>ACTIVE CANDIDATE</span>
-        </span>
+          <span id="presenceBadgeLabel">ONLINE</span>
+        </button>
       </div>
     </div>
   </div>
@@ -974,7 +988,15 @@ endblock %} {% block extra_css %}
   <div class="transcript-card" id="transcriptCard">
     <div class="profile-section-header">
       <div class="profile-section-title">ACADEMIC CAPABILITY TRANSCRIPT</div>
-      <button type="button" class="history-tab-btn hidden" id="btnToggleTranscriptView" style="display: none;" aria-hidden="true">NUMERICAL DETAILS</button>
+      <button
+        type="button"
+        class="history-tab-btn hidden"
+        id="btnToggleTranscriptView"
+        style="display: none"
+        aria-hidden="true"
+      >
+        NUMERICAL DETAILS
+      </button>
     </div>
     <div class="transcript-body" id="transcriptBody">
       <div class="transcript-radar-view" id="transcriptRadarView"></div>
@@ -1135,8 +1157,22 @@ endblock %} {% block extra_css %}
   <div class="crop-modal-dialog">
     <div class="crop-modal-header">
       <div class="crop-modal-title">CROP PROFILE PHOTO</div>
-      <button type="button" class="crop-close-btn" id="btnCropModalClose" aria-label="Close Crop Modal">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <button
+        type="button"
+        class="crop-close-btn"
+        id="btnCropModalClose"
+        aria-label="Close Crop Modal"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          width="16"
+          height="16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
           <line x1="18" y1="6" x2="6" y2="18"></line>
           <line x1="6" y1="6" x2="18" y2="18"></line>
         </svg>
@@ -1149,11 +1185,251 @@ endblock %} {% block extra_css %}
     </div>
     <div class="crop-controls-row">
       <span class="crop-slider-lbl">ZOOM</span>
-      <input type="range" class="crop-slider" id="cropZoomSlider" min="1" max="3" step="0.05" value="1" />
+      <input
+        type="range"
+        class="crop-slider"
+        id="cropZoomSlider"
+        min="1"
+        max="3"
+        step="0.05"
+        value="1"
+      />
     </div>
     <div class="crop-actions-row">
-      <button type="button" class="btn-secondary" id="btnCancelCrop" style="font-size: 11px; padding: 6px 12px">CANCEL</button>
-      <button type="button" class="btn-submit" id="btnApplyCrop" style="font-size: 11px; padding: 6px 14px">APPLY PHOTO</button>
+      <button
+        type="button"
+        class="btn-secondary"
+        id="btnCancelCrop"
+        style="font-size: 11px; padding: 6px 12px"
+      >
+        CANCEL
+      </button>
+      <button
+        type="button"
+        class="btn-submit"
+        id="btnApplyCrop"
+        style="font-size: 11px; padding: 6px 14px"
+      >
+        APPLY PHOTO
+      </button>
+    </div>
+  </div>
+</div>
+<div class="crop-modal-backdrop hidden" id="presenceModal">
+  <div class="crop-modal-dialog" style="max-width: 420px; width: 92%">
+    <div class="crop-modal-header">
+      <div class="crop-modal-title">CANDIDATE PRESENCE CONFIGURATION</div>
+      <button
+        type="button"
+        class="crop-close-btn"
+        id="btnPresenceModalClose"
+        aria-label="Close Presence Modal"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          width="16"
+          height="16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+    <div
+      style="
+        padding: 16px 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      "
+    >
+      <div style="font-size: 11px; color: var(--text-muted); line-height: 1.5">
+        Configure how candidate readiness and tactical status are evaluated
+        across terminal network nodes.
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <label
+          class="presence-option-row"
+          style="
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 10px 12px;
+            background: rgba(15, 23, 42, 0.7);
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            cursor: pointer;
+          "
+        >
+          <input
+            type="radio"
+            name="presencePrefRadio"
+            value="DEFAULT"
+            id="presencePrefDefault"
+            style="accent-color: var(--accent-cyan); margin-top: 2px"
+          />
+          <div>
+            <div
+              style="
+                font-size: 11px;
+                font-weight: 800;
+                color: #ffffff;
+                letter-spacing: 0.5px;
+              "
+            >
+              DEFAULT (DYNAMIC EVALUATION)
+            </div>
+            <div
+              style="font-size: 10px; color: var(--text-dim); margin-top: 2px"
+            >
+              Broadcasts ONLINE, IN EXAM, IDLE, or OFFLINE based on active
+              terminal interaction and exam gauntlet state.
+            </div>
+          </div>
+        </label>
+        <label
+          class="presence-option-row"
+          style="
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 10px 12px;
+            background: rgba(15, 23, 42, 0.7);
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            cursor: pointer;
+          "
+        >
+          <input
+            type="radio"
+            name="presencePrefRadio"
+            value="INVISIBLE"
+            id="presencePrefInvisible"
+            style="accent-color: var(--accent-cyan); margin-top: 2px"
+          />
+          <div>
+            <div
+              style="
+                font-size: 11px;
+                font-weight: 800;
+                color: #ffffff;
+                letter-spacing: 0.5px;
+              "
+            >
+              INVISIBLE (MANUAL OVERRIDE)
+            </div>
+            <div
+              style="font-size: 10px; color: var(--text-dim); margin-top: 2px"
+            >
+              Permanently displays OFFLINE status with muted gray telemetry
+              regardless of active sessions.
+            </div>
+          </div>
+        </label>
+      </div>
+      <div
+        style="
+          display: flex;
+          justify-content: flex-end;
+          gap: 10px;
+          margin-top: 4px;
+        "
+      >
+        <button
+          type="button"
+          class="btn-secondary"
+          id="btnCancelPresence"
+          style="font-size: 11px; padding: 6px 12px"
+        >
+          CANCEL
+        </button>
+        <button
+          type="button"
+          class="btn-submit"
+          id="btnSavePresence"
+          style="font-size: 11px; padding: 6px 14px"
+        >
+          APPLY PREFERENCE
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="crop-modal-backdrop hidden" id="pfpRemoveConfirmModal">
+  <div class="crop-modal-dialog" style="max-width: 400px; width: 92%">
+    <div class="crop-modal-header">
+      <div class="crop-modal-title" style="color: var(--accent-rose)">
+        CONFIRM AVATAR RESET
+      </div>
+      <button
+        type="button"
+        class="crop-close-btn"
+        id="btnConfirmResetClose"
+        aria-label="Close Confirmation Modal"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          width="16"
+          height="16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+    <div
+      style="
+        padding: 16px 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      "
+    >
+      <div style="font-size: 11px; color: var(--text-muted); line-height: 1.5">
+        Revert candidate dossier photo to the default discipline procedural
+        emblem? Custom photo assets will be purged from the server.
+      </div>
+      <div
+        style="
+          display: flex;
+          justify-content: flex-end;
+          gap: 10px;
+          margin-top: 4px;
+        "
+      >
+        <button
+          type="button"
+          class="btn-secondary"
+          id="btnCancelRemovePfp"
+          style="font-size: 11px; padding: 6px 12px"
+        >
+          CANCEL
+        </button>
+        <button
+          type="button"
+          class="btn-ghost-abandon"
+          id="btnExecuteRemovePfp"
+          style="
+            font-size: 11px;
+            padding: 6px 14px;
+            background: rgba(244, 63, 94, 0.2);
+            border: 1px solid var(--accent-rose);
+            color: #fb7185;
+          "
+        >
+          RESET AVATAR
+        </button>
+      </div>
     </div>
   </div>
 </div>

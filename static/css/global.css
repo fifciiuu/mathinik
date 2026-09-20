@@ -1187,6 +1187,8 @@ body.particles-off .dynamic-spark-particle {
   border-radius: 4px;
   font-weight: 700;
   font-family: var(--font-mono, monospace);
+  white-space: nowrap;
+  letter-spacing: 0.02em;
 }
 
 .badge-remediation {
@@ -1198,42 +1200,44 @@ body.particles-off .dynamic-spark-particle {
   border-radius: 4px;
   font-weight: 700;
   font-family: var(--font-mono, monospace);
+  white-space: nowrap;
+  letter-spacing: 0.02em;
 }
 
 .badge-melee {
   color: var(--class-melee);
   background: var(--class-melee-bg);
-  border: 1px solid rgba(248, 113, 113, 0.3);
+  border: 1px solid rgba(248, 113, 113, 0.35);
 }
 
 .badge-ranged {
   color: var(--class-ranged);
   background: var(--class-ranged-bg);
-  border: 1px solid rgba(59, 130, 246, 0.3);
+  border: 1px solid rgba(59, 130, 246, 0.35);
 }
 
 .badge-hybrid {
   color: var(--class-hybrid);
   background: var(--class-hybrid-bg);
-  border: 1px solid rgba(168, 85, 247, 0.3);
+  border: 1px solid rgba(168, 85, 247, 0.35);
 }
 
 .badge-damage-physical {
   color: var(--dmg-physical);
   background: var(--dmg-physical-bg);
-  border: 1px solid rgba(176, 137, 104, 0.3);
+  border: 1px solid rgba(176, 137, 104, 0.35);
 }
 
 .badge-damage-magic {
   color: var(--dmg-magic);
   background: var(--dmg-magic-bg);
-  border: 1px solid rgba(0, 229, 255, 0.3);
+  border: 1px solid rgba(0, 229, 255, 0.35);
 }
 
 .badge-damage-true {
   color: var(--dmg-true);
   background: var(--dmg-true-bg);
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.35);
 }
 
 .badge-melee,
@@ -1247,11 +1251,70 @@ body.particles-off .dynamic-spark-particle {
 .type-badge,
 .major-combat-badge,
 .badge-role {
+  border-radius: 9999px;
+  height: 18px;
+  padding: 0 8px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 1;
+  text-transform: uppercase;
+  margin: 0 4px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 20px;
-  line-height: 1;
   vertical-align: middle;
+  backdrop-filter: blur(4px);
   box-sizing: border-box;
+}
+
+.presence-badge {
+  cursor: pointer;
+  outline: none;
+  border: 1px solid var(--border-subtle);
+  background: rgba(30, 41, 59, 0.8);
+  transition: all 0.18s ease;
+}
+
+.presence-badge:hover {
+  border-color: var(--accent-cyan);
+  background: rgba(56, 189, 248, 0.12);
+  transform: translateY(-1px);
+}
+
+.presence-option-row {
+  transition: all 0.15s ease;
+}
+
+.presence-option-row:hover {
+  border-color: var(--accent-cyan);
+  background: rgba(56, 189, 248, 0.08) !important;
+}
+
+.presence-pulse-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: currentColor;
+  font-size: 0;
+  line-height: 0;
+  margin-right: 5px;
+  vertical-align: middle;
+}
+
+.presence-pulse-dot.pulse {
+  animation: presenceDotPulse 2s infinite ease-in-out;
+}
+
+@keyframes presenceDotPulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.4;
+    transform: scale(0.85);
+  }
 }

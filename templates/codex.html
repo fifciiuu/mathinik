@@ -560,13 +560,28 @@
   </div>
 
   <div class="codex-tabs-bar">
-    <button type="button" class="codex-tab-btn active" id="tabCodexTitans" data-tab="TITANS">
+    <button
+      type="button"
+      class="codex-tab-btn active"
+      id="tabCodexTitans"
+      data-tab="TITANS"
+    >
       TITANS
     </button>
-    <button type="button" class="codex-tab-btn" id="tabCodexMajors" data-tab="MAJORS">
+    <button
+      type="button"
+      class="codex-tab-btn"
+      id="tabCodexMajors"
+      data-tab="MAJORS"
+    >
       DISCIPLINES
     </button>
-    <button type="button" class="codex-tab-btn" id="tabCodexManual" data-tab="MANUAL">
+    <button
+      type="button"
+      class="codex-tab-btn"
+      id="tabCodexManual"
+      data-tab="MANUAL"
+    >
       FIELD MANUAL
     </button>
   </div>
@@ -619,13 +634,35 @@
       </div>
     </div>
     <div class="codex-inspect-pane" id="codexInspectPane"></div>
-    <div class="codex-manual-viewport" id="codexManualViewport" style="display: none;">
+    <div
+      class="codex-manual-viewport"
+      id="codexManualViewport"
+      style="display: none"
+    >
       <div class="manual-subtabs-bar" id="manualSubtabsBar">
-        <button type="button" class="manual-subtab-btn active" data-subtab="AV">TIMELINE & AV</button>
-        <button type="button" class="manual-subtab-btn" data-subtab="SOLVE">SOLVE ENGINE</button>
-        <button type="button" class="manual-subtab-btn" data-subtab="STATS">MITIGATION & STATS</button>
-        <button type="button" class="manual-subtab-btn" data-subtab="AFFLICTIONS">AFFLICTIONS</button>
-        <button type="button" class="manual-subtab-btn" data-subtab="CURRICULUM">CURRICULUM</button>
+        <button type="button" class="manual-subtab-btn active" data-subtab="AV">
+          TIMELINE & AV
+        </button>
+        <button type="button" class="manual-subtab-btn" data-subtab="SOLVE">
+          SOLVE ENGINE
+        </button>
+        <button type="button" class="manual-subtab-btn" data-subtab="STATS">
+          MITIGATION & STATS
+        </button>
+        <button
+          type="button"
+          class="manual-subtab-btn"
+          data-subtab="AFFLICTIONS"
+        >
+          AFFLICTIONS
+        </button>
+        <button
+          type="button"
+          class="manual-subtab-btn"
+          data-subtab="CURRICULUM"
+        >
+          CURRICULUM
+        </button>
       </div>
       <div class="manual-content-container" id="manualContentContainer"></div>
     </div>
@@ -639,8 +676,10 @@
 <script src="{{ url_for('static', filename='js/data/enemy_dialogue_catalog.js') }}"></script>
 <script src="{{ url_for('static', filename='js/data/majors_catalog.js') }}"></script>
 <script>
-  const LOCK_SVG = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>';
-  const LOCK_SVG_LG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>';
+  const LOCK_SVG =
+    '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>';
+  const LOCK_SVG_LG =
+    '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>';
 
   const majorProfiles =
     typeof MAJORS_CATALOG !== "undefined"
@@ -648,10 +687,10 @@
       : {};
 
   const DISCIPLINE_LORES = {
-    "CRAM": "Adaptive Survivor",
-    "LAW": "Litigation & Stat Shorter",
-    "PHARM": "Compound Synthesist",
-    "GENETICS": "Biological Architect"
+    CRAM: "Adaptive Survivor",
+    LAW: "Litigation & Stat Shorter",
+    PHARM: "Compound Synthesist",
+    GENETICS: "Biological Architect",
   };
 
   const TITANS_ORDER = [
@@ -1118,12 +1157,14 @@
     });
   }
 
-  document.querySelectorAll("#manualSubtabsBar .manual-subtab-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      activeManualSubtab = btn.getAttribute("data-subtab") || "AV";
-      renderFieldManual();
+  document
+    .querySelectorAll("#manualSubtabsBar .manual-subtab-btn")
+    .forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeManualSubtab = btn.getAttribute("data-subtab") || "AV";
+        renderFieldManual();
+      });
     });
-  });
 
   const btnCodexSettings = document.getElementById("btnCodexSettings");
   if (btnCodexSettings) {
@@ -1312,7 +1353,7 @@
         thumbHtml = `
           <div class="codex-card-thumb">
             <div class="${silClass}">${renderedModel}</div>
-            ${!item.isUnlocked ? '<span class="codex-card-lock-badge">' + LOCK_SVG + '</span>' : ""}
+            ${!item.isUnlocked ? '<span class="codex-card-lock-badge">' + LOCK_SVG + "</span>" : ""}
           </div>
         `;
         nameText = item.isUnlocked ? item.enemy.name : "???";
@@ -1326,7 +1367,7 @@
         thumbHtml = `
           <div class="codex-card-thumb">
             <div class="${silClass}">${renderedModel}</div>
-            ${!item.isUnlocked ? '<span class="codex-card-lock-badge">' + LOCK_SVG + '</span>' : ""}
+            ${!item.isUnlocked ? '<span class="codex-card-lock-badge">' + LOCK_SVG + "</span>" : ""}
           </div>
         `;
         nameText = item.isUnlocked ? item.prof.title : "???";
@@ -1428,11 +1469,34 @@
             .join("")
         : '<p class="codex-lore-p">Defeat this Academic Titan during an Overworld or Nethercore run to unlock their identity, combat intel, and curricular dossier.</p>';
 
+      const rawCombatClass =
+        (enemy && (enemy.combatClass || enemy.attackStyle)) || "MELEE";
+      const combatClass = rawCombatClass.toUpperCase();
+      let combatClassBadge = "badge-melee";
+      if (combatClass === "RANGED") combatClassBadge = "badge-ranged";
+      else if (combatClass === "HYBRID") combatClassBadge = "badge-hybrid";
+
+      let rawDamageType = enemy && enemy.damageType;
+      if (
+        !rawDamageType &&
+        enemy &&
+        enemy.intents &&
+        enemy.intents.length > 0
+      ) {
+        const firstWithDmg = enemy.intents.find((it) => it.damageType);
+        if (firstWithDmg) rawDamageType = firstWithDmg.damageType;
+      }
+      if (!rawDamageType) rawDamageType = "PHYSICAL";
+      const damageType = rawDamageType.toUpperCase();
+      let damageTypeBadge = "badge-damage-physical";
+      if (damageType === "MAGIC") damageTypeBadge = "badge-damage-magic";
+      else if (damageType === "TRUE") damageTypeBadge = "badge-damage-true";
+
       codexInspectPane.innerHTML = `
         <div class="codex-inspect-header">
           <div class="codex-inspect-model-box">
             <div class="${isUnlocked ? "" : "codex-silhouette"}">${modelHtml}</div>
-            ${!isUnlocked ? '<span class="codex-card-lock-badge" style="width: 26px; height: 26px;">' + LOCK_SVG_LG + '</span>' : ""}
+            ${!isUnlocked ? '<span class="codex-card-lock-badge" style="width: 26px; height: 26px;">' + LOCK_SVG_LG + "</span>" : ""}
           </div>
           <div class="codex-inspect-titles">
             <div class="codex-inspect-name">${isUnlocked ? enemy.name : "??? (Undiscovered)"}</div>
@@ -1464,6 +1528,14 @@
           <div class="codex-inspect-stat-card">
             <span class="codex-inspect-stat-lbl">STATUS</span>
             <span class="codex-inspect-stat-val" style="color: ${isUnlocked ? "var(--accent-gold)" : "var(--text-muted)"}">${isUnlocked ? "DEFEATED" : "LOCKED"}</span>
+          </div>
+          <div class="codex-inspect-stat-card">
+            <span class="codex-inspect-stat-lbl">COMBAT CLASS</span>
+            <span class="codex-inspect-stat-val">${isUnlocked ? `<span class="badge ${combatClassBadge}">${combatClass}</span>` : "???"}</span>
+          </div>
+          <div class="codex-inspect-stat-card">
+            <span class="codex-inspect-stat-lbl">DAMAGE TYPE</span>
+            <span class="codex-inspect-stat-val">${isUnlocked ? `<span class="badge ${damageTypeBadge}">${damageType}</span>` : "???"}</span>
           </div>
         </div>
 
@@ -1525,7 +1597,7 @@
         <div class="codex-inspect-header">
           <div class="codex-inspect-model-box">
             <div class="${isUnlocked ? "" : "codex-silhouette"}">${modelHtml}</div>
-            ${!isUnlocked ? '<span class="codex-card-lock-badge" style="width: 26px; height: 26px;">' + LOCK_SVG_LG + '</span>' : ""}
+            ${!isUnlocked ? '<span class="codex-card-lock-badge" style="width: 26px; height: 26px;">' + LOCK_SVG_LG + "</span>" : ""}
           </div>
           <div class="codex-inspect-titles">
             <div class="codex-inspect-name">${isUnlocked ? prof.title : "??? (Undiscovered)"}</div>
@@ -1562,7 +1634,7 @@
 
         <div class="codex-inspect-abilities">
           <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: var(--accent-cyan);">SKILLSETS & SPECIFICITIES</div>
-          ${isUnlocked ? skillsHtml : '<div class="codex-ability-row" style="opacity: 0.6; text-align: center; padding: 16px;"><div style="font-size: 12px; color: var(--text-muted);">' + LOCK_SVG + ' Classified Discipline Syllabus</div></div>'}
+          ${isUnlocked ? skillsHtml : '<div class="codex-ability-row" style="opacity: 0.6; text-align: center; padding: 16px;"><div style="font-size: 12px; color: var(--text-muted);">' + LOCK_SVG + " Classified Discipline Syllabus</div></div>"}
         </div>
       `;
     }
@@ -1589,9 +1661,12 @@
           <div class="manual-info-card">
             <h4 class="card-title">ACTION ADVANCE</h4>
             <p class="card-desc">
-              Direct percentage reduction applied to the target's current remaining Action Value. For example, a 20% Action Advance accelerates turn arrival by:
+              Direct percentage reduction applied to the target's current remaining Action Value. Accelerates turn arrival by reducing wait ticks:
             </p>
             <code class="formula-code-sm">AV_remaining = AV_remaining * (1 - AdvanceRatio)</code>
+            <p class="card-desc" style="margin-top: 6px;">
+              Worked Example: An operative has 80 AV remaining and triggers a 20% Action Advance perk. The operative advances by 16 ticks: 80 * (1 - 0.20) = 64 AV remaining.
+            </p>
           </div>
           <div class="manual-info-card">
             <h4 class="card-title">ACTION DELAY</h4>
@@ -1599,7 +1674,16 @@
               Flat additive penalty pushed onto the target's current remaining Action Value, postponing turn initiation and delaying ultimate execution:
             </p>
             <code class="formula-code-sm">AV_remaining = AV_remaining + DelayAmount</code>
+            <p class="card-desc" style="margin-top: 6px;">
+              Worked Example: An adversary has 40 AV remaining and receives a 30-tick Action Delay. The adversary countdown becomes: 40 + 30 = 70 AV remaining.
+            </p>
           </div>
+        </div>
+        <div class="manual-info-card">
+          <h4 class="card-title">TICK-DOWN TIMELINE SIMULATION PROTOCOL</h4>
+          <p class="card-desc">
+            At each simulation step, the engine determines the smallest remaining AV across all combatants (candidate and active titans). All combatant AVs are decremented simultaneously by this minimum delta. The combatant reaching 0 AV seizes the active action turn, conducts evaluation, and resets their AV to their base interval.
+          </p>
         </div>
       </div>
     `,
@@ -1610,7 +1694,7 @@
           <h3 class="manual-heading">SOLVE THRESHOLDS, ENVELOPES & TURN TIMERS</h3>
         </div>
         <p class="manual-text">
-          Candidate damage potency and critical strike multipliers are evaluated against the dynamic turn timer envelope via math_engine.js:evaluateSubmission.
+          Candidate damage potency, critical strike multipliers, and blunder penalties are evaluated against the dynamic turn timer envelope via math_engine.js:evaluateSubmission.
         </p>
         <div class="manual-grid-2col">
           <div class="manual-info-card highlight-cyan">
@@ -1620,7 +1704,7 @@
               <span class="stat-pill">Window: First 19% of Timer</span>
             </div>
             <p class="card-desc">
-              Submitting correct answers within the top 19% of the allotted time envelope triggers a FAST SOLVE. Grants a 1.5x score multiplier, guarantees a critical strike bonus, and activates discipline-specific fast solve perks.
+              Submitting correct answers within the top 19% of the allotted time envelope triggers a FAST SOLVE. Grants a 1.5x score multiplier, guarantees a critical strike bonus (+50% True Damage scaling), and activates discipline fast solve traits (e.g. CS Pipelined Execution).
             </p>
           </div>
           <div class="manual-info-card highlight-rose">
@@ -1630,9 +1714,15 @@
               <span class="stat-pill">Scaling: 0.10x &ndash; 0.80x</span>
             </div>
             <p class="card-desc">
-              Submitting late when remaining time ratio is 40% or less degrades strike effectiveness into a Dud Solve. Damage penalty scales down aggressively from 0.80x to 0.10x.
+              Submitting late when remaining time ratio is 40% or less degrades strike effectiveness into a Dud Solve. Damage penalty scales down aggressively from 0.80x down to 0.10x minimum output.
             </p>
           </div>
+        </div>
+        <div class="manual-info-card">
+          <h4 class="card-title">BLUNDER PRESSURE & DEFENSE DECAY</h4>
+          <p class="card-desc">
+            Submitting an incorrect answer inflicts an immediate enemy pressure counter-attack. The candidate suffers an instant loss of -2 Agility pips (-3 against Bosses), combo count resets to 0x, and the titan strikes directly with unmitigated pressure.
+          </p>
         </div>
         <div class="manual-table-card">
           <div class="table-header">STANDARD COMBAT TIMERS (math_engine.js:TIMERS)</div>
@@ -1726,30 +1816,111 @@
       <div class="manual-section">
         <div class="manual-section-head">
           <span class="manual-tag">OPERATIONAL EXAMINATION DOMAINS</span>
-          <h3 class="manual-heading">ACADEMIC CURRICULA: OVERWORLD VS NETHERCORE</h3>
+          <h3 class="manual-heading">ACADEMIC CURRICULA: WORKED MATHEMATICAL GUIDES</h3>
         </div>
         <div class="manual-grid-2col">
           <div class="manual-info-card">
             <h4 class="card-title">OVERWORLD: WORKING-MEMORY CHAINING</h4>
+            <p class="card-desc">
+              Rapid mental arithmetic requiring multi-tier memory retention under active gauntlet timer pressure.
+            </p>
             <ul class="manual-bullet-list">
               <li><b>Arithmetic Foundation:</b> Addition, subtraction, multiplication, and integer division.</li>
-              <li><b>Operator Precedence:</b> MDAS evaluation rules (Multiplication and Division preceding Addition and Subtraction).</li>
-              <li><b>Chaining Challenges:</b> Multi-operator sequences evaluating candidate working memory under pressure.</li>
-              <li><b>Fractions & Factors:</b> Rational simplification, prime factoring, and rapid mental estimation.</li>
+              <li><b>Operator Precedence:</b> Strict MDAS hierarchy (Multiplication and Division preceding Addition and Subtraction).</li>
+              <li><b>Fractions & Factors:</b> Rational simplification, prime factoring, and butterfly cross-multiplication.</li>
             </ul>
           </div>
           <div class="manual-info-card">
             <h4 class="card-title">NETHERCORE: COMPUTATIONAL LOGIC GATES</h4>
+            <p class="card-desc">
+              Discrete digital systems, computer engineering logic, and modular residue arithmetic.
+            </p>
             <ul class="manual-bullet-list">
               <li><b>Radix Conversions:</b> Binary (Base-2), Hexadecimal (Base-16), and Decimal (Base-10) conversions.</li>
-              <li><b>Bitwise Operators:</b> Bitwise AND (&), OR (|), XOR (^), and NOT (~) bit inversion.</li>
-              <li><b>Two's Complement:</b> Signed 8-bit integer arithmetic and boundary overflow diagnostics.</li>
-              <li><b>Modular Arithmetic:</b> Residue classes, congruence modulo m, and cyclic rings.</li>
+              <li><b>Bitwise Operators:</b> Bitwise AND (&amp;), OR (|), XOR (^), and NOT (~) bit inversion.</li>
+              <li><b>Modular Arithmetic:</b> Residue classes, Euclidean division, congruence modulo m, and cyclic rings.</li>
             </ul>
           </div>
         </div>
+
+        <div class="manual-info-card highlight-cyan">
+          <h4 class="card-title">WORKED GUIDE 1: MDAS OPERATOR PRECEDENCE & WORKING-MEMORY CHAINING</h4>
+          <p class="card-desc">
+            Standard operator precedence dictates that Multiplication (*) and Division (/) must always be evaluated before Addition (+) and Subtraction (-), resolving left-to-right within identical priority levels.
+          </p>
+          <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 6px;">
+            <div class="manual-formula-card">
+              <div class="formula-label">WORKED 3-TERM EQUATION: 8 + 6 * 4</div>
+              <code class="formula-code">Step 1 (Precedence): Evaluate 6 * 4 = 24</code>
+              <code class="formula-code">Step 2 (Addition): Evaluate 8 + 24 = 32</code>
+              <div class="formula-note">Pitfall: Evaluating left-to-right without precedence (8 + 6 = 14, 14 * 4 = 56) results in a critical blunder penalty.</div>
+            </div>
+            <div class="manual-formula-card">
+              <div class="formula-label">WORKED 4-TERM EQUATION: 24 / 3 + 5 * 2 - 7</div>
+              <code class="formula-code">Step 1 (Division): 24 / 3 = 8</code>
+              <code class="formula-code">Step 2 (Multiplication): 5 * 2 = 10</code>
+              <code class="formula-code">Step 3 (Chain L-to-R): 8 + 10 - 7 = 18 - 7 = 11</code>
+              <div class="formula-note">Working-memory strategy: Cache intermediate operands (8 and 10) before executing final additive reduction.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="manual-info-card">
+          <h4 class="card-title">WORKED GUIDE 2: MODULAR ARITHMETIC (A mod M) & CLOCK ARITHMETIC</h4>
+          <p class="card-desc">
+            Modular arithmetic calculates the non-negative integer remainder R resulting from Euclidean division of A by modulus M: A = q * M + R, where 0 &le; R &lt; M.
+          </p>
+          <div class="manual-formula-card">
+            <div class="formula-label">STEP-BY-STEP REMAINDER ALGORITHM</div>
+            <code class="formula-code">1. Calculate integer quotient: q = Math.floor(A / M)</code>
+            <code class="formula-code">2. Compute product: P = q * M</code>
+            <code class="formula-code">3. Subtract to isolate remainder: R = A - P</code>
+          </div>
+          <div class="manual-grid-2col" style="margin-top: 6px;">
+            <div class="manual-info-card">
+              <h4 class="card-title">EXAMPLE 1: 29 mod 7</h4>
+              <p class="card-desc">Quotient: 29 / 7 = 4 (since 4 * 7 = 28).</p>
+              <p class="card-desc">Remainder: 29 - 28 = 1.</p>
+              <code class="formula-code-sm">29 mod 7 = 1</code>
+            </div>
+            <div class="manual-info-card">
+              <h4 class="card-title">EXAMPLE 2: 125 mod 12</h4>
+              <p class="card-desc">Quotient: 125 / 12 = 10 (since 10 * 12 = 120).</p>
+              <p class="card-desc">Remainder: 125 - 120 = 5.</p>
+              <code class="formula-code-sm">125 mod 12 = 5</code>
+            </div>
+          </div>
+        </div>
+
+        <div class="manual-info-card">
+          <h4 class="card-title">WORKED GUIDE 3: RATIONAL FRACTIONS (BUTTERFLY METHOD & SIMPLIFICATION)</h4>
+          <p class="card-desc">
+            The Butterfly Cross-Multiplication algorithm resolves fraction addition and subtraction without tedious manual factoring:
+          </p>
+          <div class="manual-formula-card">
+            <div class="formula-label">BUTTERFLY CROSS-MULTIPLICATION FORMULA</div>
+            <code class="formula-code">(a / b) + (c / d) = (a * d + b * c) / (b * d)</code>
+          </div>
+          <div class="manual-grid-2col" style="margin-top: 6px;">
+            <div class="manual-info-card">
+              <h4 class="card-title">WORKED ADDITION: 3/4 + 2/5</h4>
+              <p class="card-desc">Wing 1 (Cross-Product): 3 * 5 = 15.</p>
+              <p class="card-desc">Wing 2 (Cross-Product): 4 * 2 = 8.</p>
+              <p class="card-desc">Numerator: 15 + 8 = 23.</p>
+              <p class="card-desc">Denominator: 4 * 5 = 20.</p>
+              <code class="formula-code-sm">3/4 + 2/5 = 23/20 = 1 3/20</code>
+            </div>
+            <div class="manual-info-card">
+              <h4 class="card-title">GCD SIMPLIFICATION: 18/24</h4>
+              <p class="card-desc">Find Greatest Common Divisor: gcd(18, 24) = 6.</p>
+              <p class="card-desc">Divide Numerator: 18 / 6 = 3.</p>
+              <p class="card-desc">Divide Denominator: 24 / 6 = 4.</p>
+              <code class="formula-code-sm">18/24 simplified = 3/4</code>
+            </div>
+          </div>
+        </div>
       </div>
-    `
+    `,
   };
 
   function renderFieldManual() {
@@ -1757,10 +1928,12 @@
     if (!container) return;
     container.innerHTML = MANUAL_PAGES[activeManualSubtab] || MANUAL_PAGES.AV;
 
-    document.querySelectorAll("#manualSubtabsBar .manual-subtab-btn").forEach((btn) => {
-      const st = btn.getAttribute("data-subtab");
-      btn.classList.toggle("active", st === activeManualSubtab);
-    });
+    document
+      .querySelectorAll("#manualSubtabsBar .manual-subtab-btn")
+      .forEach((btn) => {
+        const st = btn.getAttribute("data-subtab");
+        btn.classList.toggle("active", st === activeManualSubtab);
+      });
   }
 
   renderCodex();

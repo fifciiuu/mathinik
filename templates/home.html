@@ -38,17 +38,14 @@
             'Candidate' }}</span
           >
           <span class="candidate-id-chip"
-            >CADET #{{ stats.player.id if stats.player and stats.player.id else
-            'STUDENT' }}</span
+            >CADET #{{ stats.player.id[-5:].upper() if stats.player and
+            stats.player.id else 'STUDENT' }}</span
           >
         </div>
-        <span class="candidate-rank-tag"
-          >{{ stats.rank if stats.rank else 'Freshman Candidate' }}</span
-        >
       </div>
       <div class="candidate-discipline-tag" id="homeCandidateDiscipline">
         <span class="candidate-discipline-icon" id="homeMajorIconWrap"></span>
-        <span class="candidate-discipline-title" id="homeMajorTitle">CRAMMER</span>
+        <span class="candidate-discipline-code" id="homeMajorCode">CRAM</span>
       </div>
     </div>
     <div class="nav-links-cluster">
@@ -180,21 +177,34 @@
           </div>
           <div class="empty-title">NO PRIOR EXAM LOGGED</div>
           <p class="empty-desc">
-            Complete an examination in the Combat Arena to generate an academic diagnostic record.
+            Complete an examination in the Combat Arena to generate an academic
+            diagnostic record.
           </p>
         </div>
-        <div class="debrief-metrics-panel" id="lastRunMetricsPanel" style="display: none;">
+        <div
+          class="debrief-metrics-panel"
+          id="lastRunMetricsPanel"
+          style="display: none"
+        >
           <div class="debrief-outcome-row">
-            <span class="debrief-outcome-badge" id="debriefOutcomeBadge">EVALUATION CONCLUDED</span>
+            <span class="debrief-outcome-badge" id="debriefOutcomeBadge"
+              >EVALUATION CONCLUDED</span
+            >
             <span class="debrief-timestamp" id="debriefTimestamp">RECENT</span>
           </div>
           <div class="debrief-major-row">
             <div class="debrief-major-icon" id="debriefMajorIcon"></div>
             <div class="debrief-major-info">
-              <span class="debrief-major-name" id="debriefMajorName">Crammer</span>
+              <span class="debrief-major-name" id="debriefMajorName"
+                >Crammer</span
+              >
               <div class="debrief-meta-pills">
-                <span class="debrief-realm-pill" id="debriefRealmPill">OVERWORLD</span>
-                <span class="debrief-diff-pill" id="debriefDiffPill">STANDARD</span>
+                <span class="debrief-realm-pill" id="debriefRealmPill"
+                  >OVERWORLD</span
+                >
+                <span class="debrief-diff-pill" id="debriefDiffPill"
+                  >STANDARD</span
+                >
               </div>
             </div>
           </div>
@@ -222,22 +232,41 @@
 
     <section class="hub-card" id="cardModeSelection">
       <div class="hub-card-header" id="operationalCardHeader">
-        <span class="hub-card-tag" id="operationalCardTag">SYSTEM READINESS</span>
-        <h2 class="hub-card-title" id="operationalCardTitle">TACTICAL READINESS :: LOADOUT</h2>
+        <span class="hub-card-tag" id="operationalCardTag"
+          >SYSTEM READINESS</span
+        >
+        <h2 class="hub-card-title" id="operationalCardTitle">
+          TACTICAL READINESS :: LOADOUT
+        </h2>
       </div>
-      <div class="hub-card-content" id="operationalCardContent">
-      </div>
+      <div class="hub-card-content" id="operationalCardContent"></div>
     </section>
   </main>
 
   <footer class="hub-bottom-cta">
     <div class="cta-status-col">
-      <span class="cta-status-label">CANDIDATE DISCIPLINE READY:</span>
-      <span class="cta-status-major" id="ctaStatusMajor">CRAMMER (ADAPTIVE SURVIVOR)</span>
+      <span class="cta-status-major" id="ctaStatusMajor"
+        >CRAMMER (ALL-ROUNDER SURVIVOR)</span
+      >
     </div>
-    <a href="/briefing?major=CRAM" class="btn-primary-briefing" id="btnReportBriefing" title="REPORT FOR BRIEFING">
-      <span id="btnReportBriefingText">COMMENCE CURRICULUM</span>
-    </a>
+    <div class="cta-actions-cluster" id="ctaActionsCluster">
+      <button
+        type="button"
+        class="btn-ghost-abandon hidden"
+        id="btnAbandonExam"
+        style="display: none"
+      >
+        [ FORFEIT RUN ]
+      </button>
+      <a
+        href="/briefing?major=CRAM"
+        class="btn-primary-briefing"
+        id="btnReportBriefing"
+        title="REPORT FOR BRIEFING"
+      >
+        <span id="btnReportBriefingText">COMMENCE CURRICULUM</span>
+      </a>
+    </div>
   </footer>
 </div>
 {% endblock %} {% block scripts %}
@@ -253,7 +282,10 @@
       const lastRun = JSON.parse(lastRunRaw);
       if (lastRun && lastRun.major) {
         const checkMajor = lastRun.major === "CRAMMER" ? "CRAM" : lastRun.major;
-        if (typeof MAJORS_CATALOG !== "undefined" && MAJORS_CATALOG[checkMajor]) {
+        if (
+          typeof MAJORS_CATALOG !== "undefined" &&
+          MAJORS_CATALOG[checkMajor]
+        ) {
           selectedMajor = checkMajor;
         }
       }
@@ -265,20 +297,30 @@
 
   let selectedMode = "STANDARD";
 
-  const homeCandidateDiscipline = document.getElementById("homeCandidateDiscipline");
+  const homeCandidateDiscipline = document.getElementById(
+    "homeCandidateDiscipline",
+  );
   const homeMajorIconWrap = document.getElementById("homeMajorIconWrap");
-  const homeMajorTitle = document.getElementById("homeMajorTitle");
+  const homeMajorCode = document.getElementById("homeMajorCode");
   const ctaStatusMajor = document.getElementById("ctaStatusMajor");
   const btnReportBriefing = document.getElementById("btnReportBriefing");
 
   function updateDisciplineUI() {
-    const m = (typeof MAJORS_CATALOG !== "undefined" && MAJORS_CATALOG[selectedMajor]) || {
+    const m = (typeof MAJORS_CATALOG !== "undefined" &&
+      MAJORS_CATALOG[selectedMajor]) || {
+      id: "CRAM",
       name: "Crammer",
-      combatRole: "ADAPTIVE_SURVIVOR",
+      combatRole: "ALL_ROUNDER_SURVIVOR",
     };
-    if (homeMajorTitle) homeMajorTitle.textContent = (m.name || m.title || "CRAMMER").toUpperCase();
+    if (homeMajorCode) {
+      const codeStr = (m.id || selectedMajor).replace(/_/g, " ");
+      homeMajorCode.textContent = codeStr.toUpperCase();
+    }
     if (homeMajorIconWrap && typeof GeometryFactory !== "undefined") {
-      homeMajorIconWrap.innerHTML = GeometryFactory.getMajorSvg(selectedMajor, { width: 16, height: 16 });
+      homeMajorIconWrap.innerHTML = GeometryFactory.getMajorSvg(selectedMajor, {
+        width: 16,
+        height: 16,
+      });
     }
     if (ctaStatusMajor) {
       const roleStr = (m.combatRole || m.role || "").replace(/_/g, " ");
@@ -307,7 +349,8 @@
 
     try {
       const run = JSON.parse(raw);
-      if (!run || typeof run !== "object") throw new Error("Invalid run object");
+      if (!run || typeof run !== "object")
+        throw new Error("Invalid run object");
 
       emptyState.style.display = "none";
       panel.style.display = "flex";
@@ -329,17 +372,27 @@
       const tsEl = document.getElementById("debriefTimestamp");
       if (tsEl && run.timestamp) {
         const d = new Date(run.timestamp);
-        tsEl.textContent = d.toLocaleDateString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+        tsEl.textContent = d.toLocaleDateString(undefined, {
+          month: "short",
+          day: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+        });
       }
 
       const majorKey = run.major || selectedMajor;
-      const mInfo = (typeof MAJORS_CATALOG !== "undefined" && MAJORS_CATALOG[majorKey]) || {};
+      const mInfo =
+        (typeof MAJORS_CATALOG !== "undefined" && MAJORS_CATALOG[majorKey]) ||
+        {};
       const mNameEl = document.getElementById("debriefMajorName");
       if (mNameEl) mNameEl.textContent = mInfo.name || mInfo.title || majorKey;
 
       const iconEl = document.getElementById("debriefMajorIcon");
       if (iconEl && typeof GeometryFactory !== "undefined") {
-        iconEl.innerHTML = GeometryFactory.getMajorSvg(majorKey, { width: 28, height: 28 });
+        iconEl.innerHTML = GeometryFactory.getMajorSvg(majorKey, {
+          width: 28,
+          height: 28,
+        });
       }
 
       const realmEl = document.getElementById("debriefRealmPill");
@@ -352,7 +405,8 @@
       if (roundEl) roundEl.textContent = `${run.round || 1} / 30`;
 
       const accEl = document.getElementById("debriefStatAccuracy");
-      if (accEl) accEl.textContent = `${run.accuracy !== undefined ? run.accuracy : 0}%`;
+      if (accEl)
+        accEl.textContent = `${run.accuracy !== undefined ? run.accuracy : 0}%`;
 
       const comboEl = document.getElementById("debriefStatCombo");
       if (comboEl) comboEl.textContent = `${run.maxCombo || 0}x`;
@@ -385,7 +439,9 @@
     if (battleSession && battleSession.round) {
       const round = battleSession.round || 1;
       const realm = battleSession.realm || "OVERWORLD";
-      const titan = (battleSession.enemy && battleSession.enemy.name) || "Unknown Adversary";
+      const titan =
+        (battleSession.enemy && battleSession.enemy.name) ||
+        "Unknown Adversary";
       const p = battleSession.player || {};
       const hp = p.hp !== undefined ? p.hp : 100;
       const maxHp = p.maxHp || 100;
@@ -395,20 +451,26 @@
 
       if (tagEl) tagEl.textContent = "CRASH RECOVERY :: ACTIVE GAUNTLET";
       if (titleEl) {
-        titleEl.innerHTML = '<span class="operational-pulse-dot amber"></span> ACTIVE GAUNTLET IN PROGRESS';
+        titleEl.innerHTML =
+          '<span class="operational-pulse-dot amber"></span> ACTIVE GAUNTLET IN PROGRESS';
       }
 
       let perksHtml = "";
       if (perks.length > 0) {
-        perksHtml = perks.slice(0, 4).map(pk => {
-          const name = typeof pk === "string" ? pk : (pk.name || pk.id || "Perk");
-          return `<span class="operational-perk-pill">${name}</span>`;
-        }).join("");
+        perksHtml = perks
+          .slice(0, 4)
+          .map((pk) => {
+            const name =
+              typeof pk === "string" ? pk : pk.name || pk.id || "Perk";
+            return `<span class="operational-perk-pill">${name}</span>`;
+          })
+          .join("");
         if (perks.length > 4) {
           perksHtml += `<span class="operational-perk-pill">+${perks.length - 4}</span>`;
         }
       } else {
-        perksHtml = '<span class="operational-no-perks">NO FIELD PERKS DRAFTED</span>';
+        perksHtml =
+          '<span class="operational-no-perks">NO FIELD PERKS DRAFTED</span>';
       }
 
       content.innerHTML = `
@@ -445,45 +507,64 @@
             <span class="op-stat-lbl">DRAFTED LOADOUT</span>
             <div class="operational-perks-list">${perksHtml}</div>
           </div>
-          <div class="operational-actions-cluster">
-            <a href="/battle" class="btn-primary-briefing btn-operational-resume" id="btnResumeExam">
-              RESUME EXAMINATION (ROUND ${round})
-            </a>
-            <button type="button" class="btn-ghost-abandon" id="btnAbandonExam">ABANDON EXAM</button>
-          </div>
         </div>
       `;
 
       if (btnReport) btnReport.href = "/battle";
-      if (btnReportText) btnReportText.textContent = `RESUME EXAMINATION (ROUND ${round})`;
+      if (btnReportText)
+        btnReportText.textContent = `RESUME EXAMINATION (ROUND ${round})`;
 
       const btnAbandon = document.getElementById("btnAbandonExam");
       if (btnAbandon) {
-        btnAbandon.addEventListener("click", () => {
+        btnAbandon.style.display = "inline-flex";
+        btnAbandon.classList.remove("hidden");
+        btnAbandon.onclick = () => {
           try {
             sessionStorage.removeItem("mathinik_battle_session");
           } catch (e) {}
           initHomeOperationalCard();
           updateDisciplineUI();
-        });
+        };
       }
     } else {
-      const m = (typeof MAJORS_CATALOG !== "undefined" && MAJORS_CATALOG[selectedMajor]) || {
+      const m = (typeof MAJORS_CATALOG !== "undefined" &&
+        MAJORS_CATALOG[selectedMajor]) || {
+        id: "CRAM",
         name: "Crammer",
-        title: "Adaptive Survivor",
-        combatRole: "ADAPTIVE_SURVIVOR",
-        description: "Specializes in rapid calculations under intense time pressure.",
-        baseStats: { hp: 100, atk: 12, spd: 12, def: 4, res: 4, pen: 0, agi: 1 },
+        title: "All-Rounder Survivor",
+        combatRole: "ALL_ROUNDER_SURVIVOR",
+        description:
+          "Specializes in rapid calculations under intense time pressure.",
+        baseStats: {
+          hp: 100,
+          atk: 12,
+          spd: 12,
+          def: 4,
+          res: 4,
+          pen: 0,
+          agi: 1,
+        },
       };
 
-      const base = m.baseStats || { hp: 100, atk: 10, spd: 10, def: 0, res: 0, pen: 0, agi: 0 };
+      const base = m.baseStats || {
+        hp: 100,
+        atk: 10,
+        spd: 10,
+        def: 0,
+        res: 0,
+        pen: 0,
+        agi: 0,
+      };
       const roleStr = (m.combatRole || m.role || "GENERAL").replace(/_/g, " ");
 
       if (tagEl) tagEl.textContent = "GATEWAY DIRECTIVE";
       if (titleEl) titleEl.textContent = "TACTICAL READINESS :: LOADOUT";
 
       function statSvg(key) {
-        if (typeof GeometryFactory !== "undefined" && typeof GeometryFactory.getStatSvg === "function") {
+        if (
+          typeof GeometryFactory !== "undefined" &&
+          typeof GeometryFactory.getStatSvg === "function"
+        ) {
           return GeometryFactory.getStatSvg(key, { width: 14, height: 14 });
         }
         return "";
@@ -534,15 +615,17 @@
             <span class="op-stat-lbl">TACTICAL PROFILE</span>
             <p class="readiness-passive-desc">${m.description || m.lore || "Candidate verified and calibrated for trial."}</p>
           </div>
-          <div class="operational-actions-cluster">
-            <a href="/briefing?major=${selectedMajor}" class="btn-primary-briefing btn-operational-resume" title="REPORT FOR BRIEFING" id="btnCommenceCurriculum">
-              COMMENCE CURRICULUM
-            </a>
-          </div>
         </div>
       `;
 
-      if (btnReport) btnReport.href = `/briefing?major=${selectedMajor}&mode=${selectedMode}`;
+      const btnAbandon = document.getElementById("btnAbandonExam");
+      if (btnAbandon) {
+        btnAbandon.style.display = "none";
+        btnAbandon.classList.add("hidden");
+      }
+
+      if (btnReport)
+        btnReport.href = `/briefing?major=${selectedMajor}&mode=${selectedMode}`;
       if (btnReportText) btnReportText.textContent = "COMMENCE CURRICULUM";
     }
   }

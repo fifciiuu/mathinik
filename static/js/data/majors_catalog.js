@@ -4,7 +4,7 @@ const MAJORS_CATALOG = {
     title: "CRAMMER",
     name: "Crammer",
     role: "All-Rounder Survivor",
-    combatRole: "ADAPTIVE_SURVIVOR",
+    combatRole: "ALL_ROUNDER_SURVIVOR",
     combatType: "RANGED",
     badgeClass: "badge-ranged",
     damageTypes: ["MAGIC", "TRUE"],

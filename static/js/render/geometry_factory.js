@@ -1766,100 +1766,136 @@ class GeometryFactory {
   static getMajorSvg(majorId, options = {}) {
     let key = (majorId || "CRAM").toString().toUpperCase();
     if (key === "CRAMMER") key = "CRAM";
-    const className = options.className !== undefined ? options.className : "major-icon-svg";
+    const className =
+      options.className !== undefined ? options.className : "major-icon-svg";
     const width = options.width || 24;
     const height = options.height || 24;
     const stroke = options.stroke || "currentColor";
-    const strokeWidth = options.strokeWidth !== undefined ? options.strokeWidth : 2;
-    const inner = (this.MAJOR_SVGS && this.MAJOR_SVGS[key]) || (this.MAJOR_SVGS && this.MAJOR_SVGS["CRAM"]) || "";
+    const strokeWidth =
+      options.strokeWidth !== undefined ? options.strokeWidth : 2;
+    const inner =
+      (this.MAJOR_SVGS && this.MAJOR_SVGS[key]) ||
+      (this.MAJOR_SVGS && this.MAJOR_SVGS["CRAM"]) ||
+      "";
     return `<svg viewBox="0 0 24 24" width="${width}" height="${height}" fill="none" stroke="${stroke}" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round" class="${className}">${inner}</svg>`;
   }
 
   static getNavSvg(navKey, options = {}) {
     const key = (navKey || "GEAR").toString().toUpperCase();
-    const className = options.className !== undefined ? options.className : "nav-svg-icon";
+    const className =
+      options.className !== undefined ? options.className : "nav-svg-icon";
     const width = options.width || 20;
     const height = options.height || 20;
     const stroke = options.stroke || "currentColor";
-    const strokeWidth = options.strokeWidth !== undefined ? options.strokeWidth : 2;
-    const inner = (this.NAV_SVGS && this.NAV_SVGS[key]) || (this.NAV_SVGS && this.NAV_SVGS["GEAR"]) || "";
+    const strokeWidth =
+      options.strokeWidth !== undefined ? options.strokeWidth : 2;
+    const inner =
+      (this.NAV_SVGS && this.NAV_SVGS[key]) ||
+      (this.NAV_SVGS && this.NAV_SVGS["GEAR"]) ||
+      "";
     return `<svg viewBox="0 0 24 24" width="${width}" height="${height}" fill="none" stroke="${stroke}" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round" class="${className}">${inner}</svg>`;
   }
 
   static getStatSvg(statKey, options = {}) {
     const key = (statKey || "HP").toString().toUpperCase();
-    const className = options.className !== undefined ? options.className : "stat-rune-svg";
+    const className =
+      options.className !== undefined ? options.className : "stat-rune-svg";
     const width = options.width || 20;
     const height = options.height || 20;
     const stroke = options.stroke || "currentColor";
-    const strokeWidth = options.strokeWidth !== undefined ? options.strokeWidth : 2;
-    const inner = (this.STAT_SVGS && this.STAT_SVGS[key]) || (this.STAT_SVGS && this.STAT_SVGS["HP"]) || "";
+    const strokeWidth =
+      options.strokeWidth !== undefined ? options.strokeWidth : 2;
+    const inner =
+      (this.STAT_SVGS && this.STAT_SVGS[key]) ||
+      (this.STAT_SVGS && this.STAT_SVGS["HP"]) ||
+      "";
     return `<svg viewBox="0 0 24 24" width="${width}" height="${height}" fill="none" stroke="${stroke}" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round" class="${className}">${inner}</svg>`;
   }
-
 }
 
 GeometryFactory.MAJOR_SVGS = {
-  "CRAM": "<path d=\"M4 19.5A2.5 2.5 0 0 1 6.5 17H20\"></path> <path d=\"M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z\" ></path>",
-  "CS": "<polyline points=\"4 17 10 11 4 5\"></polyline> <line x1=\"12\" y1=\"19\" x2=\"20\" y2=\"19\"></line>",
-  "ENG": "<circle cx=\"12\" cy=\"12\" r=\"3\"></circle> <path d=\"M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z\" ></path>",
-  "ACCT": "<line x1=\"18\" y1=\"20\" x2=\"18\" y2=\"10\"></line> <line x1=\"12\" y1=\"20\" x2=\"12\" y2=\"4\"></line> <line x1=\"6\" y1=\"20\" x2=\"6\" y2=\"14\"></line>",
-  "PHYS": "<circle cx=\"12\" cy=\"12\" r=\"2\"></circle> <ellipse cx=\"12\" cy=\"12\" rx=\"10\" ry=\"4\" transform=\"rotate(30 12 12)\" ></ellipse> <ellipse cx=\"12\" cy=\"12\" rx=\"10\" ry=\"4\" transform=\"rotate(-30 12 12)\" ></ellipse>",
-  "MED": "<path d=\"M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z\" ></path>",
-  "ARCH": "<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z\" ></path> <line x1=\"12\" y1=\"9\" x2=\"12\" y2=\"13\"></line>",
-  "PHIL": "<path d=\"M8 2h8a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4Z\" ></path> <line x1=\"8\" y1=\"6\" x2=\"16\" y2=\"6\"></line> <line x1=\"8\" y1=\"10\" x2=\"16\" y2=\"10\"></line> <line x1=\"8\" y1=\"14\" x2=\"12\" y2=\"14\"></line>",
-  "CHEM": "<path d=\"M10 2v7.31L4.15 19.3A2 2 0 0 0 5.86 22h12.28a2 2 0 0 0 1.71-2.7L14 9.31V2\" ></path> <line x1=\"8.5\" y1=\"2\" x2=\"15.5\" y2=\"2\"></line> <line x1=\"7\" y1=\"15\" x2=\"17\" y2=\"15\"></line>",
-  "PHARM": "<rect x=\"3\" y=\"8\" width=\"18\" height=\"8\" rx=\"4\" transform=\"rotate(-45 12 12)\" ></rect> <line x1=\"12\" y1=\"6\" x2=\"12\" y2=\"18\" transform=\"rotate(-45 12 12)\" ></line>",
-  "CIVIL": "<path d=\"M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z\"></path>",
-  "CRIM": "<path d=\"M14 12v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8\"></path> <path d=\"M4 10a4 4 0 0 1 8 0v2H4Z\"></path> <path d=\"M18 14h2a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-4\"></path> <path d=\"M14 14a3 3 0 0 1 6 0v2h-6Z\"></path>",
-  "KINES": "<path d=\"m6.5 6.5 11 11\"></path> <path d=\"m21 21-1-1\"></path> <path d=\"m3 3 1 1\"></path> <path d=\"m18 22 4-4\"></path> <path d=\"m2 6 4-4\"></path> <path d=\"m3 10 7-7\"></path> <path d=\"m14 21 7-7\"></path>",
-  "CHEF": "<path d=\"M6 13.8a4.5 4.5 0 1 1 2.6-8.2 4.5 4.5 0 0 1 6.8 0 4.5 4.5 0 1 1 2.6 8.2\" ></path> <path d=\"M6 17h12\"></path> <path d=\"M6 21h12\"></path>",
-  "ARCHAE": "<path d=\"m14 2 8 8-4 4-8-8Z\"></path> <path d=\"m6 14-4 4 4 4 4-4\"></path> <line x1=\"8.5\" y1=\"8.5\" x2=\"15.5\" y2=\"15.5\"></line>",
-  "FINE_ARTS": "<circle cx=\"13.5\" cy=\"6.5\" r=\".5\"></circle> <circle cx=\"17.5\" cy=\"10.5\" r=\".5\"></circle> <circle cx=\"8.5\" cy=\"7.5\" r=\".5\"></circle> <circle cx=\"6.5\" cy=\"12.5\" r=\".5\"></circle> <path d=\"M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.5-.68 1.5-1.5 0-.38-.15-.74-.39-1.01-.24-.28-.38-.64-.38-1.02 0-.9.7-1.5 1.6-1.5h1.9c3.2 0 5.77-2.6 5.77-5.8 0-4.96-4.49-9.17-9.4-9.17Z\" ></path>",
-  "DENT": "<path d=\"M7 3C4 3 3 6 3 9c0 4 2 8 3 12 1 0 2-3 3-5 1 2 2 5 3 5 1-4 3-8 3-12 0-3-1-6-4-6-1.5 0-2.5 1-3 2-.5-1-1.5-2-3-2Z\" ></path>",
-  "AGRI": "<path d=\"M2 22 16 8\"></path> <path d=\"M3.47 12.53 5 11l1.53 1.53a3.5 3.5 0 0 1 0 4.94L5 19l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z\" ></path> <path d=\"M7.47 8.53 9 7l1.53 1.53a3.5 3.5 0 0 1 0 4.94L9 15l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z\" ></path> <path d=\"M11.47 4.53 13 3l1.53 1.53a3.5 3.5 0 0 1 0 4.94L13 11l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z\" ></path> <path d=\"M20 2h2v2a4 4 0 0 1-4 4h-2V6a4 4 0 0 1 4-4Z\"></path>",
-  "GEO": "<path d=\"m8 3 4 8 5-5 5 15H2L8 3z\"></path>",
-  "LAW": "<path d=\"m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z\"></path> <path d=\"m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z\"></path> <path d=\"M7 21h10\"></path> <path d=\"M12 3v18\"></path> <path d=\"M3 7h18\"></path>",
-  "BIOCHEM": "<path d=\"M9 3v4.5L5 15a3 3 0 0 0 2.5 4.5h9a3 3 0 0 0 2.5-4.5L15 7.5V3\" ></path> <line x1=\"8\" y1=\"3\" x2=\"16\" y2=\"3\"></line>",
-  "DATA_SCI": "<circle cx=\"18\" cy=\"5\" r=\"3\"></circle> <circle cx=\"6\" cy=\"12\" r=\"3\"></circle> <circle cx=\"18\" cy=\"19\" r=\"3\"></circle> <line x1=\"8.59\" y1=\"13.51\" x2=\"15.42\" y2=\"17.49\"></line> <line x1=\"15.41\" y1=\"6.51\" x2=\"8.59\" y2=\"10.49\"></line>",
-  "ROBOTICS": "<rect x=\"3\" y=\"11\" width=\"18\" height=\"10\" rx=\"2\"></rect> <circle cx=\"12\" cy=\"5\" r=\"2\"></circle> <path d=\"M12 7v4\"></path> <line x1=\"8\" y1=\"16\" x2=\"8.01\" y2=\"16\"></line> <line x1=\"16\" y1=\"16\" x2=\"16.01\" y2=\"16\"></line>",
-  "ASTRO": "<path d=\"m10 10-6.15 6.15a2 2 0 0 0 0 2.83l1.17 1.17a2 2 0 0 0 2.83 0L14 14\" ></path> <path d=\"m14 14 5.5-5.5\"></path> <path d=\"m17 3 4 4-2 2-4-4Z\"></path>",
-  "NEURO": "<path d=\"M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-2.04Z\" ></path> <path d=\"M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-2.04Z\" ></path>",
-  "MATERIALS": "<polygon points=\"12 2 2 7 12 12 22 7 12 2\"></polygon> <polyline points=\"2 17 12 22 22 17\"></polyline> <polyline points=\"2 12 12 17 22 12\"></polyline>",
-  "CYBER": "<circle cx=\"7.5\" cy=\"15.5\" r=\"5.5\"></circle> <path d=\"m21 2-9.6 9.6\"></path> <path d=\"m15.5 7.5 3 3L22 7l-3-3\"></path>",
-  "FORENSICS": "<circle cx=\"11\" cy=\"11\" r=\"8\"></circle> <line x1=\"21\" y1=\"21\" x2=\"16.65\" y2=\"16.65\"></line> <line x1=\"11\" y1=\"8\" x2=\"11\" y2=\"14\"></line> <line x1=\"8\" y1=\"11\" x2=\"14\" y2=\"11\"></line>",
-  "QUANT": "<path d=\"M12 12c-2-2.5-4-4-6.5-4A4.5 4.5 0 0 0 1 12.5a4.5 4.5 0 0 0 4.5 4.5c2.5 0 4.5-1.5 6.5-5 2 3.5 4 5 6.5 5a4.5 4.5 0 0 0 4.5-4.5 4.5 4.5 0 0 0-4.5-4.5c-2.5 0-4.5 1.5-6.5 4Z\" ></path>",
-  "GENETICS": "<path d=\"m2 15 5-5\"></path> <path d=\"m9 22 10-10\"></path> <path d=\"m17 7 5-5\"></path> <path d=\"m15 2 7 7\"></path> <path d=\"m2 9 10 10\"></path> <path d=\"m2 2 20 20\"></path>"
+  CRAM: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path> <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" ></path>',
+  CS: '<polyline points="4 17 10 11 4 5"></polyline> <line x1="12" y1="19" x2="20" y2="19"></line>',
+  ENG: '<circle cx="12" cy="12" r="3"></circle> <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" ></path>',
+  ACCT: '<line x1="18" y1="20" x2="18" y2="10"></line> <line x1="12" y1="20" x2="12" y2="4"></line> <line x1="6" y1="20" x2="6" y2="14"></line>',
+  PHYS: '<circle cx="12" cy="12" r="2"></circle> <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(30 12 12)" ></ellipse> <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-30 12 12)" ></ellipse>',
+  MED: '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" ></path>',
+  ARCH: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" ></path> <line x1="12" y1="9" x2="12" y2="13"></line>',
+  PHIL: '<path d="M8 2h8a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4Z" ></path> <line x1="8" y1="6" x2="16" y2="6"></line> <line x1="8" y1="10" x2="16" y2="10"></line> <line x1="8" y1="14" x2="12" y2="14"></line>',
+  CHEM: '<path d="M10 2v7.31L4.15 19.3A2 2 0 0 0 5.86 22h12.28a2 2 0 0 0 1.71-2.7L14 9.31V2" ></path> <line x1="8.5" y1="2" x2="15.5" y2="2"></line> <line x1="7" y1="15" x2="17" y2="15"></line>',
+  PHARM:
+    '<rect x="3" y="8" width="18" height="8" rx="4" transform="rotate(-45 12 12)" ></rect> <line x1="12" y1="6" x2="12" y2="18" transform="rotate(-45 12 12)" ></line>',
+  CIVIL: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>',
+  CRIM: '<path d="M14 12v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8"></path> <path d="M4 10a4 4 0 0 1 8 0v2H4Z"></path> <path d="M18 14h2a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-4"></path> <path d="M14 14a3 3 0 0 1 6 0v2h-6Z"></path>',
+  KINES:
+    '<path d="m6.5 6.5 11 11"></path> <path d="m21 21-1-1"></path> <path d="m3 3 1 1"></path> <path d="m18 22 4-4"></path> <path d="m2 6 4-4"></path> <path d="m3 10 7-7"></path> <path d="m14 21 7-7"></path>',
+  CHEF: '<path d="M6 13.8a4.5 4.5 0 1 1 2.6-8.2 4.5 4.5 0 0 1 6.8 0 4.5 4.5 0 1 1 2.6 8.2" ></path> <path d="M6 17h12"></path> <path d="M6 21h12"></path>',
+  ARCHAE:
+    '<path d="m14 2 8 8-4 4-8-8Z"></path> <path d="m6 14-4 4 4 4 4-4"></path> <line x1="8.5" y1="8.5" x2="15.5" y2="15.5"></line>',
+  FINE_ARTS:
+    '<circle cx="13.5" cy="6.5" r=".5"></circle> <circle cx="17.5" cy="10.5" r=".5"></circle> <circle cx="8.5" cy="7.5" r=".5"></circle> <circle cx="6.5" cy="12.5" r=".5"></circle> <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.5-.68 1.5-1.5 0-.38-.15-.74-.39-1.01-.24-.28-.38-.64-.38-1.02 0-.9.7-1.5 1.6-1.5h1.9c3.2 0 5.77-2.6 5.77-5.8 0-4.96-4.49-9.17-9.4-9.17Z" ></path>',
+  DENT: '<path d="M7 3C4 3 3 6 3 9c0 4 2 8 3 12 1 0 2-3 3-5 1 2 2 5 3 5 1-4 3-8 3-12 0-3-1-6-4-6-1.5 0-2.5 1-3 2-.5-1-1.5-2-3-2Z" ></path>',
+  AGRI: '<path d="M2 22 16 8"></path> <path d="M3.47 12.53 5 11l1.53 1.53a3.5 3.5 0 0 1 0 4.94L5 19l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z" ></path> <path d="M7.47 8.53 9 7l1.53 1.53a3.5 3.5 0 0 1 0 4.94L9 15l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z" ></path> <path d="M11.47 4.53 13 3l1.53 1.53a3.5 3.5 0 0 1 0 4.94L13 11l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z" ></path> <path d="M20 2h2v2a4 4 0 0 1-4 4h-2V6a4 4 0 0 1 4-4Z"></path>',
+  GEO: '<path d="m8 3 4 8 5-5 5 15H2L8 3z"></path>',
+  LAW: '<path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"></path> <path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"></path> <path d="M7 21h10"></path> <path d="M12 3v18"></path> <path d="M3 7h18"></path>',
+  BIOCHEM:
+    '<path d="M9 3v4.5L5 15a3 3 0 0 0 2.5 4.5h9a3 3 0 0 0 2.5-4.5L15 7.5V3" ></path> <line x1="8" y1="3" x2="16" y2="3"></line>',
+  DATA_SCI:
+    '<circle cx="18" cy="5" r="3"></circle> <circle cx="6" cy="12" r="3"></circle> <circle cx="18" cy="19" r="3"></circle> <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line> <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>',
+  ROBOTICS:
+    '<rect x="3" y="11" width="18" height="10" rx="2"></rect> <circle cx="12" cy="5" r="2"></circle> <path d="M12 7v4"></path> <line x1="8" y1="16" x2="8.01" y2="16"></line> <line x1="16" y1="16" x2="16.01" y2="16"></line>',
+  ASTRO:
+    '<path d="m10 10-6.15 6.15a2 2 0 0 0 0 2.83l1.17 1.17a2 2 0 0 0 2.83 0L14 14" ></path> <path d="m14 14 5.5-5.5"></path> <path d="m17 3 4 4-2 2-4-4Z"></path>',
+  NEURO:
+    '<path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-2.04Z" ></path> <path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-2.04Z" ></path>',
+  MATERIALS:
+    '<polygon points="12 2 2 7 12 12 22 7 12 2"></polygon> <polyline points="2 17 12 22 22 17"></polyline> <polyline points="2 12 12 17 22 12"></polyline>',
+  CYBER:
+    '<circle cx="7.5" cy="15.5" r="5.5"></circle> <path d="m21 2-9.6 9.6"></path> <path d="m15.5 7.5 3 3L22 7l-3-3"></path>',
+  FORENSICS:
+    '<circle cx="11" cy="11" r="8"></circle> <line x1="21" y1="21" x2="16.65" y2="16.65"></line> <line x1="11" y1="8" x2="11" y2="14"></line> <line x1="8" y1="11" x2="14" y2="11"></line>',
+  QUANT:
+    '<path d="M12 12c-2-2.5-4-4-6.5-4A4.5 4.5 0 0 0 1 12.5a4.5 4.5 0 0 0 4.5 4.5c2.5 0 4.5-1.5 6.5-5 2 3.5 4 5 6.5 5a4.5 4.5 0 0 0 4.5-4.5 4.5 4.5 0 0 0-4.5-4.5c-2.5 0-4.5 1.5-6.5 4Z" ></path>',
+  GENETICS:
+    '<path d="m2 15 5-5"></path> <path d="m9 22 10-10"></path> <path d="m17 7 5-5"></path> <path d="m15 2 7 7"></path> <path d="m2 9 10 10"></path> <path d="m2 2 20 20"></path>',
 };
 
 GeometryFactory.NAV_SVGS = {
-  "GEAR": "<circle cx=\"12\" cy=\"12\" r=\"3\"></circle><path d=\"M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z\"></path>",
-  "SETTINGS": "<circle cx=\"12\" cy=\"12\" r=\"3\"></circle><path d=\"M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z\"></path>",
-  "CLOSE": "<line x1=\"18\" y1=\"6\" x2=\"6\" y2=\"18\"></line><line x1=\"6\" y1=\"6\" x2=\"18\" y2=\"18\"></line>",
-  "CROSS": "<line x1=\"18\" y1=\"6\" x2=\"6\" y2=\"18\"></line><line x1=\"6\" y1=\"6\" x2=\"18\" y2=\"18\"></line>",
-  "CHEVRON_LEFT": "<polyline points=\"15 18 9 12 15 6\"></polyline>",
-  "LEFT": "<polyline points=\"15 18 9 12 15 6\"></polyline>",
-  "CHEVRON_RIGHT": "<polyline points=\"9 18 15 12 9 6\"></polyline>",
-  "RIGHT": "<polyline points=\"9 18 15 12 9 6\"></polyline>"
+  GEAR: '<circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>',
+  SETTINGS:
+    '<circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>',
+  CLOSE:
+    '<line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line>',
+  CROSS:
+    '<line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line>',
+  CHEVRON_LEFT: '<polyline points="15 18 9 12 15 6"></polyline>',
+  LEFT: '<polyline points="15 18 9 12 15 6"></polyline>',
+  CHEVRON_RIGHT: '<polyline points="9 18 15 12 9 6"></polyline>',
+  RIGHT: '<polyline points="9 18 15 12 9 6"></polyline>',
 };
 
 GeometryFactory.STAT_SVGS = {
-  "HP": "<path d=\"M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z\"></path>",
-  "HEALTH": "<path d=\"M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z\"></path>",
-  "ATK": "<path d=\"M14.5 17.5 3 6V3h3l11.5 11.5\"></path><path d=\"m13 19 6-6\"></path><path d=\"m16 16 5 5\"></path><path d=\"m19 21 2-2\"></path>",
-  "ATTACK": "<path d=\"M14.5 17.5 3 6V3h3l11.5 11.5\"></path><path d=\"m13 19 6-6\"></path><path d=\"m16 16 5 5\"></path><path d=\"m19 21 2-2\"></path>",
-  "DEF": "<path d=\"M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z\"></path>",
-  "DEFENSE": "<path d=\"M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z\"></path>",
-  "RES": "<polygon points=\"12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2\"></polygon>",
-  "RESISTANCE": "<polygon points=\"12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2\"></polygon>",
-  "PEN": "<path d=\"M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z\"></path><path d=\"M12 2l-2 7 4 3-3 6 2 4\"></path>",
-  "PENETRATION": "<path d=\"M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z\"></path><path d=\"M12 2l-2 7 4 3-3 6 2 4\"></path>",
-  "SPD": "<path d=\"M4 16l4-8 4 2-2 4 6 2 2 4H6l-2-4z\"></path><path d=\"M6 10l-4-2 2-3 4 2\"></path><path d=\"M8 7l-3-3 2-2 4 2\"></path>",
-  "SPEED": "<path d=\"M4 16l4-8 4 2-2 4 6 2 2 4H6l-2-4z\"></path><path d=\"M6 10l-4-2 2-3 4 2\"></path><path d=\"M8 7l-3-3 2-2 4 2\"></path>",
-  "AGI": "<path d=\"M16 4a2 2 0 1 0 0-4 2 2 0 0 0 0 4z\"></path><path d=\"M7 13l3-3 4 2 3-5\"></path><path d=\"M10 10l-4 6 3 5\"></path><line x1=\"2\" y1=\"8\" x2=\"6\" y2=\"8\"></line><line x1=\"3\" y1=\"12\" x2=\"5\" y2=\"12\"></line>",
-  "AGILITY": "<path d=\"M16 4a2 2 0 1 0 0-4 2 2 0 0 0 0 4z\"></path><path d=\"M7 13l3-3 4 2 3-5\"></path><path d=\"M10 10l-4 6 3 5\"></path><line x1=\"2\" y1=\"8\" x2=\"6\" y2=\"8\"></line><line x1=\"3\" y1=\"12\" x2=\"5\" y2=\"12\"></line>"
+  HP: '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>',
+  HEALTH:
+    '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>',
+  ATK: '<path d="M14.5 17.5 3 6V3h3l11.5 11.5"></path><path d="m13 19 6-6"></path><path d="m16 16 5 5"></path><path d="m19 21 2-2"></path>',
+  ATTACK:
+    '<path d="M14.5 17.5 3 6V3h3l11.5 11.5"></path><path d="m13 19 6-6"></path><path d="m16 16 5 5"></path><path d="m19 21 2-2"></path>',
+  DEF: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>',
+  DEFENSE: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>',
+  RES: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>',
+  RESISTANCE:
+    '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>',
+  PEN: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M12 2l-2 7 4 3-3 6 2 4"></path>',
+  PENETRATION:
+    '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M12 2l-2 7 4 3-3 6 2 4"></path>',
+  SPD: '<path d="M8 17h12c1 0 2-1 1.5-2.5L18 10l-4-3H10v5l-2 5z"></path><path d="M10 12h4"></path><line x1="2" y1="10" x2="6" y2="10"></line><line x1="1" y1="14" x2="5" y2="14"></line><line x1="2" y1="17" x2="6" y2="17"></line>',
+  SPEED:
+    '<path d="M8 17h12c1 0 2-1 1.5-2.5L18 10l-4-3H10v5l-2 5z"></path><path d="M10 12h4"></path><line x1="2" y1="10" x2="6" y2="10"></line><line x1="1" y1="14" x2="5" y2="14"></line><line x1="2" y1="17" x2="6" y2="17"></line>',
+  AGI: '<circle cx="16" cy="5" r="2"></circle><path d="M15 7.5 11 14 6 16m5-2 2 7m-1.5-8.5 4-2m-5 1-4-1"></path><path d="M3 8c3 2 4 5 3 8m4-12c4 3 4 8 2 13"></path>',
+  AGILITY:
+    '<circle cx="16" cy="5" r="2"></circle><path d="M15 7.5 11 14 6 16m5-2 2 7m-1.5-8.5 4-2m-5 1-4-1"></path><path d="M3 8c3 2 4 5 3 8m4-12c4 3 4 8 2 13"></path>',
 };
-
 
 if (typeof module !== "undefined" && module.exports) {
   module.exports = GeometryFactory;

@@ -56,6 +56,33 @@
 #codexInspectPane {
   box-sizing: border-box;
   min-height: 0;
+  height: 100%;
+  overflow-y: auto;
+}
+
+#codexListPane::-webkit-scrollbar,
+#codexDetailPane::-webkit-scrollbar,
+#codexInspectPane::-webkit-scrollbar {
+  width: 5px;
+}
+
+#codexListPane::-webkit-scrollbar-track,
+#codexDetailPane::-webkit-scrollbar-track,
+#codexInspectPane::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.2);
+}
+
+#codexListPane::-webkit-scrollbar-thumb,
+#codexDetailPane::-webkit-scrollbar-thumb,
+#codexInspectPane::-webkit-scrollbar-thumb {
+  background: rgba(56, 189, 248, 0.25);
+  border-radius: 3px;
+}
+
+#codexListPane::-webkit-scrollbar-thumb:hover,
+#codexDetailPane::-webkit-scrollbar-thumb:hover,
+#codexInspectPane::-webkit-scrollbar-thumb:hover {
+  background: rgba(56, 189, 248, 0.5);
 }
 
 .codex-manual-viewport {

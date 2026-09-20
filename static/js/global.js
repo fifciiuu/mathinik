@@ -316,9 +316,9 @@ function renderOperationStatsGrid(data, container, options = {}) {
 
     let badgeHtml = "";
     if (fastestOp === op) {
-      badgeHtml = '<div class="badge-honor-roll">[ HONOR ROLL • FASTEST ]</div>';
+      badgeHtml = '<div class="badge-honor-roll">HONOR ROLL • FASTEST</div>';
     } else if (slowestOp === op) {
-      badgeHtml = '<div class="badge-remediation">[ REMEDIATION REQUIRED ]</div>';
+      badgeHtml = '<div class="badge-remediation">REMEDIATION REQUIRED</div>';
     }
 
     cardsHtml += `
@@ -7818,6 +7818,11 @@ if (typeof document !== "undefined") {
     const btnRemovePfp = document.getElementById("btnRemovePfp");
 
     let loadedCropImage = null;
+    let panX = 0;
+    let panY = 0;
+    let isPanning = false;
+    let startX = 0;
+    let startY = 0;
 
     function renderCropPreview() {
       if (!pfpCropCanvas || !loadedCropImage) return;
@@ -7834,8 +7839,15 @@ if (typeof document !== "undefined") {
 
       const drawW = imgW * scale;
       const drawH = imgH * scale;
-      const dx = (w - drawW) / 2;
-      const dy = (h - drawH) / 2;
+
+      const maxPanX = Math.max(0, (drawW - w) / 2);
+      const maxPanY = Math.max(0, (drawH - h) / 2);
+
+      panX = Math.max(-maxPanX, Math.min(maxPanX, panX));
+      panY = Math.max(-maxPanY, Math.min(maxPanY, panY));
+
+      const dx = (w - drawW) / 2 + panX;
+      const dy = (h - drawH) / 2 + panY;
 
       ctx.save();
       ctx.beginPath();
@@ -7849,6 +7861,9 @@ if (typeof document !== "undefined") {
       if (pfpCropModal) pfpCropModal.classList.add("hidden");
       if (pfpFileInput) pfpFileInput.value = "";
       loadedCropImage = null;
+      panX = 0;
+      panY = 0;
+      isPanning = false;
     }
 
     if (btnCancelCrop) btnCancelCrop.addEventListener("click", closeCropModal);
@@ -7856,6 +7871,50 @@ if (typeof document !== "undefined") {
 
     if (cropZoomSlider) {
       cropZoomSlider.addEventListener("input", renderCropPreview);
+    }
+
+    if (pfpCropCanvas) {
+      pfpCropCanvas.style.cursor = "grab";
+
+      pfpCropCanvas.addEventListener("mousedown", (e) => {
+        if (!loadedCropImage) return;
+        isPanning = true;
+        startX = e.clientX - panX;
+        startY = e.clientY - panY;
+        pfpCropCanvas.style.cursor = "grabbing";
+      });
+
+      window.addEventListener("mousemove", (e) => {
+        if (!isPanning) return;
+        panX = e.clientX - startX;
+        panY = e.clientY - startY;
+        renderCropPreview();
+      });
+
+      window.addEventListener("mouseup", () => {
+        if (isPanning) {
+          isPanning = false;
+          if (pfpCropCanvas) pfpCropCanvas.style.cursor = "grab";
+        }
+      });
+
+      pfpCropCanvas.addEventListener("touchstart", (e) => {
+        if (!loadedCropImage || e.touches.length === 0) return;
+        isPanning = true;
+        startX = e.touches[0].clientX - panX;
+        startY = e.touches[0].clientY - panY;
+      }, { passive: true });
+
+      window.addEventListener("touchmove", (e) => {
+        if (!isPanning || e.touches.length === 0) return;
+        panX = e.touches[0].clientX - startX;
+        panY = e.touches[0].clientY - startY;
+        renderCropPreview();
+      }, { passive: true });
+
+      window.addEventListener("touchend", () => {
+        isPanning = false;
+      });
     }
 
     if (profileAvatarWrapper && pfpFileInput) {
@@ -7883,6 +7942,8 @@ if (typeof document !== "undefined") {
           const img = new Image();
           img.onload = () => {
             loadedCropImage = img;
+            panX = 0;
+            panY = 0;
             if (cropZoomSlider) cropZoomSlider.value = 1;
             if (pfpCropModal) pfpCropModal.classList.remove("hidden");
             renderCropPreview();
@@ -7942,39 +8003,72 @@ if (typeof document !== "undefined") {
       });
     }
 
-    if (btnRemovePfp) {
-      btnRemovePfp.addEventListener("click", async (e) => {
-        e.stopPropagation();
-        try {
-          const res = await fetch("/api/profile/pfp", { method: "DELETE" });
-          const data = await res.json();
-          if (res.ok && data.success) {
+    const pfpRemoveConfirmModal = document.getElementById("pfpRemoveConfirmModal");
+    const btnConfirmResetClose = document.getElementById("btnConfirmResetClose");
+    const btnCancelRemovePfp = document.getElementById("btnCancelRemovePfp");
+    const btnExecuteRemovePfp = document.getElementById("btnExecuteRemovePfp");
+
+    function closePfpRemoveConfirmModal() {
+      if (pfpRemoveConfirmModal) {
+        pfpRemoveConfirmModal.classList.add("hidden");
+      }
+    }
+
+    if (btnConfirmResetClose) {
+      btnConfirmResetClose.addEventListener("click", closePfpRemoveConfirmModal);
+    }
+    if (btnCancelRemovePfp) {
+      btnCancelRemovePfp.addEventListener("click", closePfpRemoveConfirmModal);
+    }
+
+    async function executeRemovePfp() {
+      try {
+        const res = await fetch("/api/profile/pfp", { method: "DELETE" });
+        const data = await res.json();
+        if (res.ok && data.success) {
+          if (btnRemovePfp) {
             btnRemovePfp.classList.add("hidden");
-            const avatarBox = document.getElementById("profileAvatar");
-            if (avatarBox) {
-              const majorEl = document.querySelector(".major-pill-name");
-              const majorKey = (majorEl && majorEl.textContent.trim()) || "CRAM";
-              if (typeof GeometryFactory !== "undefined" && typeof GeometryFactory.getMajorSvg === "function") {
-                avatarBox.innerHTML = GeometryFactory.getMajorSvg(majorKey, { width: 44, height: 44, className: "profile-avatar-svg" });
-              } else {
-                avatarBox.innerHTML = `<svg class="profile-avatar-svg" id="profileAvatarSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>`;
-              }
-            }
-            const homeImgs = document.querySelectorAll("#homePfpPreview, #dossierPfpImage, .nav-pfp-img, .dossier-pfp-img");
-            homeImgs.forEach((img) => {
-              const fallback = document.createElement("div");
-              fallback.className = "candidate-avatar-thumb";
-              fallback.id = "homePfpFallback";
-              fallback.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>`;
-              img.replaceWith(fallback);
-            });
-          } else {
-            alert(data.error || "Failed to remove photo.");
           }
-        } catch (err) {
-          alert("Failed to remove photo.");
+          const avatarBox = document.getElementById("profileAvatar");
+          if (avatarBox) {
+            const majorEl = document.querySelector(".major-pill-name");
+            const majorKey = (majorEl && majorEl.textContent.trim()) || "CRAM";
+            if (typeof GeometryFactory !== "undefined" && typeof GeometryFactory.getMajorSvg === "function") {
+              avatarBox.innerHTML = GeometryFactory.getMajorSvg(majorKey, { width: 44, height: 44, className: "profile-avatar-svg" });
+            } else {
+              avatarBox.innerHTML = `<svg class="profile-avatar-svg" id="profileAvatarSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>`;
+            }
+          }
+          const homeImgs = document.querySelectorAll("#homePfpPreview, #dossierPfpImage, .nav-pfp-img, .dossier-pfp-img");
+          homeImgs.forEach((img) => {
+            const fallback = document.createElement("div");
+            fallback.className = "candidate-avatar-thumb";
+            fallback.id = "homePfpFallback";
+            fallback.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>`;
+            img.replaceWith(fallback);
+          });
+          closePfpRemoveConfirmModal();
+        } else {
+          alert(data.error || "Failed to remove photo.");
+        }
+      } catch (err) {
+        alert("Failed to remove photo.");
+      }
+    }
+
+    if (btnRemovePfp) {
+      btnRemovePfp.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (pfpRemoveConfirmModal) {
+          pfpRemoveConfirmModal.classList.remove("hidden");
+        } else {
+          executeRemovePfp();
         }
       });
+    }
+
+    if (btnExecuteRemovePfp) {
+      btnExecuteRemovePfp.addEventListener("click", executeRemovePfp);
     }
 
     if (btnCopyPlayerId) {
@@ -8026,5 +8120,151 @@ if (typeof document !== "undefined") {
         honorsTable.classList.add("hidden");
       });
     }
+
+    const presenceBadge = document.getElementById("presenceBadge");
+    const presencePulseDot = document.getElementById("presencePulseDot");
+    const presenceBadgeLabel = document.getElementById("presenceBadgeLabel");
+    const presenceModal = document.getElementById("presenceModal");
+    const btnPresenceModalClose = document.getElementById("btnPresenceModalClose");
+    const btnCancelPresence = document.getElementById("btnCancelPresence");
+    const btnSavePresence = document.getElementById("btnSavePresence");
+    const presencePrefDefault = document.getElementById("presencePrefDefault");
+    const presencePrefInvisible = document.getElementById("presencePrefInvisible");
+
+    let lastCandidateActivity = Date.now();
+
+    function recordCandidateActivity() {
+      lastCandidateActivity = Date.now();
+      evaluateCandidatePresence();
+    }
+
+    function evaluateCandidatePresence() {
+      const pref = localStorage.getItem("mathinik_presence_pref") || "DEFAULT";
+      let status = "ONLINE";
+      let color = "#10b981";
+      let pulse = true;
+      let badgeBorder = "rgba(16, 185, 129, 0.4)";
+      let badgeBg = "rgba(16, 185, 129, 0.15)";
+      let badgeColor = "#34d399";
+
+      if (pref === "INVISIBLE") {
+        status = "OFFLINE";
+        color = "#64748b";
+        pulse = false;
+        badgeBorder = "rgba(100, 116, 139, 0.4)";
+        badgeBg = "rgba(100, 116, 139, 0.15)";
+        badgeColor = "#94a3b8";
+      } else {
+        const isOffline = typeof navigator !== "undefined" && navigator.onLine === false;
+        if (isOffline) {
+          status = "OFFLINE";
+          color = "#64748b";
+          pulse = false;
+          badgeBorder = "rgba(100, 116, 139, 0.4)";
+          badgeBg = "rgba(100, 116, 139, 0.15)";
+          badgeColor = "#94a3b8";
+        } else {
+          let hasBattleSession = false;
+          try {
+            const rawSession = localStorage.getItem("mathinik_battle_session");
+            if (rawSession) {
+              const parsed = JSON.parse(rawSession);
+              if (parsed && typeof parsed === "object") {
+                hasBattleSession = true;
+              }
+            }
+          } catch (e) {}
+
+          const onBattlePath = typeof window !== "undefined" && window.location.pathname.startsWith("/battle");
+          if (hasBattleSession || onBattlePath) {
+            status = "IN EXAM";
+            color = "#f59e0b";
+            pulse = true;
+            badgeBorder = "rgba(245, 158, 11, 0.4)";
+            badgeBg = "rgba(245, 158, 11, 0.15)";
+            badgeColor = "#fbbf24";
+          } else if (Date.now() - lastCandidateActivity > 300000) {
+            status = "IDLE";
+            color = "#94a3b8";
+            pulse = false;
+            badgeBorder = "rgba(148, 163, 184, 0.4)";
+            badgeBg = "rgba(148, 163, 184, 0.15)";
+            badgeColor = "#94a3b8";
+          } else {
+            status = "ONLINE";
+            color = "#10b981";
+            pulse = true;
+            badgeBorder = "rgba(16, 185, 129, 0.4)";
+            badgeBg = "rgba(16, 185, 129, 0.15)";
+            badgeColor = "#34d399";
+          }
+        }
+      }
+
+      if (presenceBadgeLabel) {
+        presenceBadgeLabel.textContent = status;
+      }
+      if (presencePulseDot) {
+        presencePulseDot.style.color = color;
+        if (pulse) {
+          presencePulseDot.classList.add("pulse");
+        } else {
+          presencePulseDot.classList.remove("pulse");
+        }
+      }
+      if (presenceBadge) {
+        presenceBadge.style.borderColor = badgeBorder;
+        presenceBadge.style.background = badgeBg;
+        presenceBadge.style.color = badgeColor;
+      }
+    }
+
+    function closePresenceModal() {
+      if (presenceModal) {
+        presenceModal.classList.add("hidden");
+      }
+    }
+
+    if (presenceBadge) {
+      presenceBadge.addEventListener("click", () => {
+        if (presenceModal) {
+          const currentPref = localStorage.getItem("mathinik_presence_pref") || "DEFAULT";
+          if (currentPref === "INVISIBLE" && presencePrefInvisible) {
+            presencePrefInvisible.checked = true;
+          } else if (presencePrefDefault) {
+            presencePrefDefault.checked = true;
+          }
+          presenceModal.classList.remove("hidden");
+        }
+      });
+    }
+
+    if (btnPresenceModalClose) {
+      btnPresenceModalClose.addEventListener("click", closePresenceModal);
+    }
+    if (btnCancelPresence) {
+      btnCancelPresence.addEventListener("click", closePresenceModal);
+    }
+
+    if (btnSavePresence) {
+      btnSavePresence.addEventListener("click", () => {
+        const selected = document.querySelector('input[name="presencePrefRadio"]:checked');
+        const val = selected ? selected.value : "DEFAULT";
+        localStorage.setItem("mathinik_presence_pref", val);
+        closePresenceModal();
+        evaluateCandidatePresence();
+      });
+    }
+
+    ["mousemove", "keydown", "touchstart", "scroll"].forEach((evt) => {
+      window.addEventListener(evt, recordCandidateActivity, { passive: true });
+    });
+    window.addEventListener("online", evaluateCandidatePresence);
+    window.addEventListener("offline", evaluateCandidatePresence);
+    window.addEventListener("focus", evaluateCandidatePresence);
+    window.addEventListener("blur", evaluateCandidatePresence);
+    window.addEventListener("storage", evaluateCandidatePresence);
+    setInterval(evaluateCandidatePresence, 5000);
+    evaluateCandidatePresence();
   });
 }
