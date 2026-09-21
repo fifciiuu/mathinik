@@ -320,6 +320,18 @@
   text-overflow: ellipsis;
 }
 
+.major-card-compact-moniker {
+  font-family: var(--font-mono, monospace);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  color: var(--accent-cyan);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.2;
+}
+
 .major-card-compact-badges {
   display: flex;
   flex-wrap: wrap;
@@ -527,6 +539,8 @@
   gap: 6px;
   cursor: pointer;
   transition: all 0.18s ease;
+  position: relative;
+  overflow: hidden;
 }
 
 .realm-toggle-card:hover {
@@ -556,10 +570,83 @@
   box-shadow: 0 0 16px rgba(168, 85, 247, 0.25);
 }
 
+.realm-living-landscape {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  top: 0;
+  width: 140px;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0.45;
+  transition: opacity 0.4s ease-out, transform 0.4s ease-out;
+}
+
+.realm-landscape-svg {
+  width: 100%;
+  height: 100%;
+}
+
+.realm-leaf-drift {
+  transform-origin: center;
+  transition: transform 0.4s ease-out;
+}
+
+.realm-toggle-card:hover .realm-leaf-drift.drift-1 {
+  animation: leafDriftLoop1 3.2s ease-in-out infinite alternate;
+}
+
+.realm-toggle-card:hover .realm-leaf-drift.drift-2 {
+  animation: leafDriftLoop2 2.8s ease-in-out infinite alternate;
+}
+
+.realm-toggle-card:hover .realm-leaf-drift.drift-3 {
+  animation: leafDriftLoop1 3.6s ease-in-out infinite alternate;
+}
+
+@keyframes leafDriftLoop1 {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  100% { transform: translate(8px, -6px) rotate(15deg); }
+}
+
+@keyframes leafDriftLoop2 {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  100% { transform: translate(-6px, -8px) rotate(-20deg); }
+}
+
+.realm-magma-pulse {
+  transform-origin: center;
+  transition: transform 0.4s ease-out, opacity 0.4s ease-out;
+}
+
+.realm-toggle-card:hover .realm-magma-pulse.ember-1 {
+  animation: magmaPulseLoop1 2.2s ease-in-out infinite alternate;
+}
+
+.realm-toggle-card:hover .realm-magma-pulse.ember-2 {
+  animation: magmaPulseLoop2 1.8s ease-in-out infinite alternate;
+}
+
+.realm-toggle-card:hover .realm-magma-pulse.ember-3 {
+  animation: magmaPulseLoop1 2.5s ease-in-out infinite alternate;
+}
+
+@keyframes magmaPulseLoop1 {
+  0% { transform: scale(1) translate(0, 0); opacity: 0.4; }
+  100% { transform: scale(1.6) translate(2px, -8px); opacity: 1; filter: drop-shadow(0 0 4px #f43f5e); }
+}
+
+@keyframes magmaPulseLoop2 {
+  0% { transform: scale(1) translate(0, 0); opacity: 0.5; }
+  100% { transform: scale(1.8) translate(-3px, -10px); opacity: 1; filter: drop-shadow(0 0 4px #fbbf24); }
+}
+
 .realm-card-top-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  position: relative;
+  z-index: 1;
 }
 
 .realm-name-title {
@@ -580,6 +667,8 @@
   font-size: 11px;
   line-height: 1.4;
   color: var(--text-muted);
+  position: relative;
+  z-index: 1;
 }
 
 .difficulty-pill-row {
@@ -623,7 +712,7 @@
 .diff-pill-btn.diff-medium {
   border-color: rgba(56, 189, 248, 0.4);
   color: #38bdf8;
-  border-radius: 4px;
+  clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px);
 }
 
 .diff-pill-btn.diff-medium.active {
@@ -636,7 +725,26 @@
 .diff-pill-btn.diff-hard {
   border-color: rgba(245, 158, 11, 0.45);
   color: #f59e0b;
-  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+  position: relative;
+  overflow: hidden;
+}
+
+.diff-pill-btn.diff-hard:hover {
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(245, 158, 11, 0.12),
+    rgba(245, 158, 11, 0.12) 6px,
+    rgba(245, 158, 11, 0.22) 6px,
+    rgba(245, 158, 11, 0.22) 12px
+  );
+  background-size: 200% 200%;
+  animation: hazardStripeMove 1.5s linear infinite;
+}
+
+@keyframes hazardStripeMove {
+  0% { background-position: 0 0; }
+  100% { background-position: 24px 0; }
 }
 
 .diff-pill-btn.diff-hard.active {
@@ -650,7 +758,33 @@
   border: 2px double rgba(244, 63, 94, 0.55);
   color: #f43f5e;
   border-radius: 6px;
+  position: relative;
+  overflow: visible;
   animation: nightmareSubtlePulse 2.8s ease-in-out infinite;
+}
+
+.diff-pill-btn.diff-nightmare::before,
+.diff-pill-btn.diff-nightmare::after {
+  content: "";
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-color: #f43f5e;
+  pointer-events: none;
+}
+
+.diff-pill-btn.diff-nightmare::before {
+  top: -2px;
+  left: -2px;
+  border-top: 2px solid #f43f5e;
+  border-left: 2px solid #f43f5e;
+}
+
+.diff-pill-btn.diff-nightmare::after {
+  bottom: -2px;
+  right: -2px;
+  border-bottom: 2px solid #f43f5e;
+  border-right: 2px solid #f43f5e;
 }
 
 .diff-pill-btn.diff-nightmare.active {
@@ -789,8 +923,32 @@
   border-radius: 8px;
   padding: 12px;
   display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 480px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(56, 189, 248, 0.3) transparent;
+}
+
+.recon-card::-webkit-scrollbar {
+  width: 4px;
+}
+
+.recon-card::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.recon-card::-webkit-scrollbar-thumb {
+  background: rgba(56, 189, 248, 0.3);
+  border-radius: 4px;
+}
+
+.recon-hero-row {
+  display: flex;
   gap: 12px;
   align-items: center;
+  width: 100%;
 }
 
 .recon-avatar-box {
@@ -869,7 +1027,7 @@
 
 .milestones-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 6px;
 }
 

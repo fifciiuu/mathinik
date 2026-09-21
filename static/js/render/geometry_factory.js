@@ -1162,7 +1162,16 @@ class GeometryFactory {
   static renderStatusSvg(type, size = 24) {
     const s = size;
     const h = s / 2;
+    const normKey = (type || "").toUpperCase().replace(/\s+/g, "_");
     const statusSvgs = {
+      DISGRACED: `<svg width="${s}" height="${s}" viewBox="0 0 24 24">
+        <g>
+          <path d="M 12 2 L 19 6 L 19 13 C 19 18 12 22 12 22 C 12 22 5 18 5 13 L 5 6 Z" fill="rgba(148, 163, 184, 0.18)" stroke="#94a3b8" stroke-width="1.4" />
+          <path d="M 12 4 L 14 9 L 10 13 L 14 17 L 12 21" stroke="#f43f5e" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+          <line x1="8" y1="9" x2="16" y2="15" stroke="#f43f5e" stroke-width="1.5" stroke-linecap="round" />
+          <circle cx="12" cy="13" r="1.5" fill="#f43f5e" />
+        </g>
+      </svg>`,
       BURN: `<svg width="${s}" height="${s}" viewBox="0 0 24 24">
         <g>
           <path d="M 12 2 Q 14 7 10 10 Q 8 12 10 15 Q 11 18 12 20 Q 13 18 14 15 Q 16 12 14 10 Q 10 7 12 2 Z" fill="#fb923c" opacity="0.9" />
@@ -1311,6 +1320,7 @@ class GeometryFactory {
       </svg>`,
     };
     return (
+      statusSvgs[normKey] ||
       statusSvgs[type] ||
       `<svg width="${s}" height="${s}" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="#64748b" /></svg>`
     );
@@ -1892,9 +1902,9 @@ GeometryFactory.STAT_SVGS = {
   SPD: '<path d="M8 17h12c1 0 2-1 1.5-2.5L18 10l-4-3H10v5l-2 5z"></path><path d="M10 12h4"></path><line x1="2" y1="10" x2="6" y2="10"></line><line x1="1" y1="14" x2="5" y2="14"></line><line x1="2" y1="17" x2="6" y2="17"></line>',
   SPEED:
     '<path d="M8 17h12c1 0 2-1 1.5-2.5L18 10l-4-3H10v5l-2 5z"></path><path d="M10 12h4"></path><line x1="2" y1="10" x2="6" y2="10"></line><line x1="1" y1="14" x2="5" y2="14"></line><line x1="2" y1="17" x2="6" y2="17"></line>',
-  AGI: '<circle cx="16" cy="5" r="2"></circle><path d="M15 7.5 11 14 6 16m5-2 2 7m-1.5-8.5 4-2m-5 1-4-1"></path><path d="M3 8c3 2 4 5 3 8m4-12c4 3 4 8 2 13"></path>',
+  AGI: '<path d="M14 4l-4 4 3 3 5-5-4-2z M10 8l-6 6 3 3 6-6-3-3z M7 17l-3 4 4-1-1-3z"></path><path d="M4 8c3-4 7-5 11-4"></path><path d="M9 20c4 1 8 0 11-4"></path>',
   AGILITY:
-    '<circle cx="16" cy="5" r="2"></circle><path d="M15 7.5 11 14 6 16m5-2 2 7m-1.5-8.5 4-2m-5 1-4-1"></path><path d="M3 8c3 2 4 5 3 8m4-12c4 3 4 8 2 13"></path>',
+    '<path d="M14 4l-4 4 3 3 5-5-4-2z M10 8l-6 6 3 3 6-6-3-3z M7 17l-3 4 4-1-1-3z"></path><path d="M4 8c3-4 7-5 11-4"></path><path d="M9 20c4 1 8 0 11-4"></path>',
 };
 
 if (typeof module !== "undefined" && module.exports) {

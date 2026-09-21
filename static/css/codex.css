@@ -1,3 +1,11 @@
+body.codex-page {
+  height: 100vh;
+  max-height: 100vh;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+}
+
 .codex-container,
 .codex-page-container {
   width: 100%;

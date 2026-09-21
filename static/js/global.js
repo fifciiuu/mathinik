@@ -135,21 +135,24 @@ function renderAcademicRadarSvg(operationStats, options = {}) {
   const ops = ["ADD", "SUB", "MUL", "DIV", "FRAC", "MOD"];
   const safeStats = operationStats || {};
   const isCompact = Boolean(options.compact);
-  const viewBox = options.viewBox || (isCompact ? "0 0 320 260" : "0 0 460 320");
+  const viewBox =
+    options.viewBox || (isCompact ? "-25 -20 370 300" : "0 0 460 320");
   const cx = options.cx || (isCompact ? 160 : 230);
   const cy = options.cy || (isCompact ? 125 : 155);
-  const R_max = options.radius || (isCompact ? 80 : 105);
-  const R_label = R_max + (isCompact ? 14 : 18);
+  const R_max = options.radius || (isCompact ? 65 : 105);
+  const R_label = options.labelRadius || (isCompact ? 78 : R_max + 18);
 
-  const rings = [0.25, 0.50, 0.75, 1.00];
+  const rings = [0.25, 0.5, 0.75, 1.0];
   let ringsHtml = "";
   rings.forEach((k) => {
     const pts = [];
     for (let j = 0; j < 6; j++) {
       const a = -Math.PI / 2 + j * (Math.PI / 3);
-      pts.push(`${(cx + k * R_max * Math.cos(a)).toFixed(1)},${(cy + k * R_max * Math.sin(a)).toFixed(1)}`);
+      pts.push(
+        `${(cx + k * R_max * Math.cos(a)).toFixed(1)},${(cy + k * R_max * Math.sin(a)).toFixed(1)}`,
+      );
     }
-    ringsHtml += `<polygon points="${pts.join(' ')}" fill="none" stroke="rgba(148, 163, 184, 0.15)" stroke-width="1" />`;
+    ringsHtml += `<polygon points="${pts.join(" ")}" fill="none" stroke="rgba(148, 163, 184, 0.15)" stroke-width="1" />`;
   });
 
   let spokesHtml = "";
@@ -168,7 +171,12 @@ function renderAcademicRadarSvg(operationStats, options = {}) {
     const a = -Math.PI / 2 + i * (Math.PI / 3);
     let stat = safeStats[op];
     let count = (stat && stat.count) || 0;
-    let avgMs = (stat && typeof stat.avgMs === "number") ? stat.avgMs : ((stat && typeof stat.medianMs === "number") ? stat.medianMs : null);
+    let avgMs =
+      stat && typeof stat.avgMs === "number"
+        ? stat.avgMs
+        : stat && typeof stat.medianMs === "number"
+          ? stat.medianMs
+          : null;
     const isEval = count > 0 && avgMs !== null && avgMs > 0;
     const rNorm = isEval ? computeRadarRadius(avgMs) : 0.15;
     const px = (cx + rNorm * R_max * Math.cos(a)).toFixed(1);
@@ -201,10 +209,10 @@ function renderAcademicRadarSvg(operationStats, options = {}) {
       yAdj = 4;
     }
 
-    labelsHtml += `<text x="${lx}" y="${Number(ly) + yAdj}" text-anchor="${anchor}" class="radar-axis-label ${isEval ? 'evaluated' : 'muted'}">${op}</text>`;
+    labelsHtml += `<text x="${lx}" y="${Number(ly) + yAdj}" text-anchor="${anchor}" class="radar-axis-label ${isEval ? "evaluated" : "muted"}">${op}</text>`;
   });
 
-  const polyHtml = `<polygon points="${polyPoints.join(' ')}" fill="rgba(56, 189, 248, 0.22)" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round" />`;
+  const polyHtml = `<polygon points="${polyPoints.join(" ")}" fill="rgba(56, 189, 248, 0.22)" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round" />`;
 
   return `
     <svg viewBox="${viewBox}" class="radar-svg" width="100%" height="100%">
@@ -235,8 +243,14 @@ function renderOperationStatsGrid(data, container, options = {}) {
   };
 
   const safeData = data || {};
-  let fastestOp = safeData.honorRoll || (options.summary && options.summary.honorRoll) || null;
-  let slowestOp = safeData.remediation || (options.summary && options.summary.remediation) || null;
+  let fastestOp =
+    safeData.honorRoll ||
+    (options.summary && options.summary.honorRoll) ||
+    null;
+  let slowestOp =
+    safeData.remediation ||
+    (options.summary && options.summary.remediation) ||
+    null;
 
   const normalized = ops.map((op) => {
     let count = 0;
@@ -249,7 +263,10 @@ function renderOperationStatsGrid(data, container, options = {}) {
         latencyMs = Math.round(safeData.operationStats[op].totalMs / count);
       }
     } else if (safeData.medians) {
-      latencyMs = safeData.medians[op] !== null && safeData.medians[op] !== undefined ? safeData.medians[op] : 0;
+      latencyMs =
+        safeData.medians[op] !== null && safeData.medians[op] !== undefined
+          ? safeData.medians[op]
+          : 0;
       count = (safeData.counts && safeData.counts[op]) || 0;
     } else if (safeData[op]) {
       count = safeData[op].count || 0;
@@ -260,7 +277,9 @@ function renderOperationStatsGrid(data, container, options = {}) {
   });
 
   if (!fastestOp && !slowestOp) {
-    const evaluated = normalized.filter((item) => item.count > 0 && item.latencyMs > 0);
+    const evaluated = normalized.filter(
+      (item) => item.count > 0 && item.latencyMs > 0,
+    );
     if (evaluated.length >= 2) {
       evaluated.sort((a, b) => a.latencyMs - b.latencyMs);
       fastestOp = evaluated[0].op;
@@ -281,7 +300,10 @@ function renderOperationStatsGrid(data, container, options = {}) {
       accuracyText = ((correct / safeData.totalSolves) * 100).toFixed(1) + "%";
     }
 
-    const totalMs = normalized.reduce((sum, item) => sum + item.latencyMs * item.count, 0);
+    const totalMs = normalized.reduce(
+      (sum, item) => sum + item.latencyMs * item.count,
+      0,
+    );
     const totalCount = normalized.reduce((sum, item) => sum + item.count, 0);
     if (totalCount > 0 && totalMs > 0) {
       globalAvgText = (totalMs / totalCount / 1000).toFixed(2) + "s";
@@ -311,7 +333,8 @@ function renderOperationStatsGrid(data, container, options = {}) {
 
   let cardsHtml = "";
   normalized.forEach(({ op, count, latencyMs }) => {
-    const timeDisplay = latencyMs > 0 ? (latencyMs / 1000).toFixed(2) + "s" : "—";
+    const timeDisplay =
+      latencyMs > 0 ? (latencyMs / 1000).toFixed(2) + "s" : "—";
     const countDisplay = `${count} solves`;
 
     let badgeHtml = "";
@@ -331,14 +354,19 @@ function renderOperationStatsGrid(data, container, options = {}) {
     `;
   });
 
-  const isAlreadyGrid = container.classList && container.classList.contains("transcript-operations-grid");
+  const isAlreadyGrid =
+    container.classList &&
+    container.classList.contains("transcript-operations-grid");
   if (isAlreadyGrid) {
     container.innerHTML = cardsHtml;
   } else {
-    container.innerHTML = bannerHtml + `<div class="transcript-operations-grid">${cardsHtml}</div>`;
+    container.innerHTML =
+      bannerHtml + `<div class="transcript-operations-grid">${cardsHtml}</div>`;
   }
 
-  return isAlreadyGrid ? cardsHtml : bannerHtml + `<div class="transcript-operations-grid">${cardsHtml}</div>`;
+  return isAlreadyGrid
+    ? cardsHtml
+    : bannerHtml + `<div class="transcript-operations-grid">${cardsHtml}</div>`;
 }
 
 function initProfileTranscript() {
@@ -375,11 +403,16 @@ function initProfileTranscript() {
   });
 
   if (radarView) {
-    radarView.innerHTML = renderAcademicRadarSvg(career.operationStats, { compact: true });
+    radarView.innerHTML = renderAcademicRadarSvg(career.operationStats, {
+      compact: true,
+    });
   }
 
   if (detailsView) {
-    renderOperationStatsGrid(career, detailsView, { isCareer: true, showOverallHeader: true });
+    renderOperationStatsGrid(career, detailsView, {
+      isCareer: true,
+      showOverallHeader: true,
+    });
     detailsView.classList.remove("hidden");
   }
 
@@ -422,10 +455,15 @@ function initProfileTranscript() {
 function restoreBattleSession(sessionData, engineOptions = {}) {
   if (!sessionData) return null;
   const restored = JSON.parse(JSON.stringify(sessionData));
-  const mathEngine = engineOptions.mathEngine || (typeof MathEngine !== "undefined" ? new MathEngine() : null);
+  const mathEngine =
+    engineOptions.mathEngine ||
+    (typeof MathEngine !== "undefined" ? new MathEngine() : null);
   if (restored.currentProblem && mathEngine) {
     const orig = restored.currentProblem;
-    const newProb = mathEngine.generateProblem(orig.tier || 1, orig.op || "ADD");
+    const newProb = mathEngine.generateProblem(
+      orig.tier || 1,
+      orig.op || "ADD",
+    );
     if (orig.isSpike) {
       newProb.isSpike = true;
       newProb.damageMultiplier = 1.5;
@@ -1417,43 +1455,58 @@ if (typeof document !== "undefined") {
       }
 
       try {
-        if (typeof sessionStorage !== "undefined" && combatEngine && data.state !== "DEFEAT" && data.state !== "VICTORY" && data.state !== "GRADUATED") {
+        if (
+          typeof sessionStorage !== "undefined" &&
+          combatEngine &&
+          data.state !== "DEFEAT" &&
+          data.state !== "VICTORY" &&
+          data.state !== "GRADUATED"
+        ) {
           const sessionPayload = {
             round: combatEngine.round || data.round || 1,
             realm: combatEngine.realm || data.realm || "OVERWORLD",
             tier: combatEngine.tier || data.tier || "STANDARD",
             difficulty: combatEngine.difficulty || "medium",
             major: combatEngine.major || (player ? player.major : "CRAM"),
-            player: player ? {
-              name: player.name || "Cadet",
-              major: player.major || "CRAM",
-              hp: player.hp || 100,
-              maxHp: player.maxHp || 100,
-              shield: player.shield || 0,
-              atk: player.atk || 10,
-              spd: player.spd || 10,
-              def: player.def || 0,
-              res: player.res || 0,
-              pen: player.pen || 0,
-              agi: player.agi || 0,
-              ownedPerks: player.ownedPerks || [],
-            } : null,
-            enemy: data.enemy ? {
-              name: data.enemy.name,
-              hp: data.enemy.hp,
-              maxHp: data.enemy.maxHp,
-              shield: data.enemy.shield || 0,
-            } : null,
-            currentProblem: data.currentProblem ? {
-              op: data.currentProblem.op,
-              tier: data.currentProblem.tier,
-              isSpike: Boolean(data.currentProblem.isSpike),
-              timeLimit: data.currentProblem.timeLimit,
-            } : null,
+            player: player
+              ? {
+                  name: player.name || "Cadet",
+                  major: player.major || "CRAM",
+                  hp: player.hp || 100,
+                  maxHp: player.maxHp || 100,
+                  shield: player.shield || 0,
+                  atk: player.atk || 10,
+                  spd: player.spd || 10,
+                  def: player.def || 0,
+                  res: player.res || 0,
+                  pen: player.pen || 0,
+                  agi: player.agi || 0,
+                  ownedPerks: player.ownedPerks || [],
+                }
+              : null,
+            enemy: data.enemy
+              ? {
+                  name: data.enemy.name,
+                  hp: data.enemy.hp,
+                  maxHp: data.enemy.maxHp,
+                  shield: data.enemy.shield || 0,
+                }
+              : null,
+            currentProblem: data.currentProblem
+              ? {
+                  op: data.currentProblem.op,
+                  tier: data.currentProblem.tier,
+                  isSpike: Boolean(data.currentProblem.isSpike),
+                  timeLimit: data.currentProblem.timeLimit,
+                }
+              : null,
             activeMutators: combatEngine.mutators || [],
             timestamp: Date.now(),
           };
-          sessionStorage.setItem("mathinik_battle_session", JSON.stringify(sessionPayload));
+          sessionStorage.setItem(
+            "mathinik_battle_session",
+            JSON.stringify(sessionPayload),
+          );
         }
       } catch (err) {}
     }
@@ -7867,7 +7920,8 @@ if (typeof document !== "undefined") {
     }
 
     if (btnCancelCrop) btnCancelCrop.addEventListener("click", closeCropModal);
-    if (btnCropModalClose) btnCropModalClose.addEventListener("click", closeCropModal);
+    if (btnCropModalClose)
+      btnCropModalClose.addEventListener("click", closeCropModal);
 
     if (cropZoomSlider) {
       cropZoomSlider.addEventListener("input", renderCropPreview);
@@ -7898,19 +7952,27 @@ if (typeof document !== "undefined") {
         }
       });
 
-      pfpCropCanvas.addEventListener("touchstart", (e) => {
-        if (!loadedCropImage || e.touches.length === 0) return;
-        isPanning = true;
-        startX = e.touches[0].clientX - panX;
-        startY = e.touches[0].clientY - panY;
-      }, { passive: true });
+      pfpCropCanvas.addEventListener(
+        "touchstart",
+        (e) => {
+          if (!loadedCropImage || e.touches.length === 0) return;
+          isPanning = true;
+          startX = e.touches[0].clientX - panX;
+          startY = e.touches[0].clientY - panY;
+        },
+        { passive: true },
+      );
 
-      window.addEventListener("touchmove", (e) => {
-        if (!isPanning || e.touches.length === 0) return;
-        panX = e.touches[0].clientX - startX;
-        panY = e.touches[0].clientY - startY;
-        renderCropPreview();
-      }, { passive: true });
+      window.addEventListener(
+        "touchmove",
+        (e) => {
+          if (!isPanning || e.touches.length === 0) return;
+          panX = e.touches[0].clientX - startX;
+          panY = e.touches[0].clientY - startY;
+          renderCropPreview();
+        },
+        { passive: true },
+      );
 
       window.addEventListener("touchend", () => {
         isPanning = false;
@@ -8003,8 +8065,12 @@ if (typeof document !== "undefined") {
       });
     }
 
-    const pfpRemoveConfirmModal = document.getElementById("pfpRemoveConfirmModal");
-    const btnConfirmResetClose = document.getElementById("btnConfirmResetClose");
+    const pfpRemoveConfirmModal = document.getElementById(
+      "pfpRemoveConfirmModal",
+    );
+    const btnConfirmResetClose = document.getElementById(
+      "btnConfirmResetClose",
+    );
     const btnCancelRemovePfp = document.getElementById("btnCancelRemovePfp");
     const btnExecuteRemovePfp = document.getElementById("btnExecuteRemovePfp");
 
@@ -8015,7 +8081,10 @@ if (typeof document !== "undefined") {
     }
 
     if (btnConfirmResetClose) {
-      btnConfirmResetClose.addEventListener("click", closePfpRemoveConfirmModal);
+      btnConfirmResetClose.addEventListener(
+        "click",
+        closePfpRemoveConfirmModal,
+      );
     }
     if (btnCancelRemovePfp) {
       btnCancelRemovePfp.addEventListener("click", closePfpRemoveConfirmModal);
@@ -8033,13 +8102,22 @@ if (typeof document !== "undefined") {
           if (avatarBox) {
             const majorEl = document.querySelector(".major-pill-name");
             const majorKey = (majorEl && majorEl.textContent.trim()) || "CRAM";
-            if (typeof GeometryFactory !== "undefined" && typeof GeometryFactory.getMajorSvg === "function") {
-              avatarBox.innerHTML = GeometryFactory.getMajorSvg(majorKey, { width: 44, height: 44, className: "profile-avatar-svg" });
+            if (
+              typeof GeometryFactory !== "undefined" &&
+              typeof GeometryFactory.getMajorSvg === "function"
+            ) {
+              avatarBox.innerHTML = GeometryFactory.getMajorSvg(majorKey, {
+                width: 44,
+                height: 44,
+                className: "profile-avatar-svg",
+              });
             } else {
               avatarBox.innerHTML = `<svg class="profile-avatar-svg" id="profileAvatarSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>`;
             }
           }
-          const homeImgs = document.querySelectorAll("#homePfpPreview, #dossierPfpImage, .nav-pfp-img, .dossier-pfp-img");
+          const homeImgs = document.querySelectorAll(
+            "#homePfpPreview, #dossierPfpImage, .nav-pfp-img, .dossier-pfp-img",
+          );
           homeImgs.forEach((img) => {
             const fallback = document.createElement("div");
             fallback.className = "candidate-avatar-thumb";
@@ -8125,11 +8203,15 @@ if (typeof document !== "undefined") {
     const presencePulseDot = document.getElementById("presencePulseDot");
     const presenceBadgeLabel = document.getElementById("presenceBadgeLabel");
     const presenceModal = document.getElementById("presenceModal");
-    const btnPresenceModalClose = document.getElementById("btnPresenceModalClose");
+    const btnPresenceModalClose = document.getElementById(
+      "btnPresenceModalClose",
+    );
     const btnCancelPresence = document.getElementById("btnCancelPresence");
     const btnSavePresence = document.getElementById("btnSavePresence");
     const presencePrefDefault = document.getElementById("presencePrefDefault");
-    const presencePrefInvisible = document.getElementById("presencePrefInvisible");
+    const presencePrefInvisible = document.getElementById(
+      "presencePrefInvisible",
+    );
 
     let lastCandidateActivity = Date.now();
 
@@ -8155,7 +8237,8 @@ if (typeof document !== "undefined") {
         badgeBg = "rgba(100, 116, 139, 0.15)";
         badgeColor = "#94a3b8";
       } else {
-        const isOffline = typeof navigator !== "undefined" && navigator.onLine === false;
+        const isOffline =
+          typeof navigator !== "undefined" && navigator.onLine === false;
         if (isOffline) {
           status = "OFFLINE";
           color = "#64748b";
@@ -8175,7 +8258,9 @@ if (typeof document !== "undefined") {
             }
           } catch (e) {}
 
-          const onBattlePath = typeof window !== "undefined" && window.location.pathname.startsWith("/battle");
+          const onBattlePath =
+            typeof window !== "undefined" &&
+            window.location.pathname.startsWith("/battle");
           if (hasBattleSession || onBattlePath) {
             status = "IN EXAM";
             color = "#f59e0b";
@@ -8228,7 +8313,8 @@ if (typeof document !== "undefined") {
     if (presenceBadge) {
       presenceBadge.addEventListener("click", () => {
         if (presenceModal) {
-          const currentPref = localStorage.getItem("mathinik_presence_pref") || "DEFAULT";
+          const currentPref =
+            localStorage.getItem("mathinik_presence_pref") || "DEFAULT";
           if (currentPref === "INVISIBLE" && presencePrefInvisible) {
             presencePrefInvisible.checked = true;
           } else if (presencePrefDefault) {
@@ -8248,7 +8334,9 @@ if (typeof document !== "undefined") {
 
     if (btnSavePresence) {
       btnSavePresence.addEventListener("click", () => {
-        const selected = document.querySelector('input[name="presencePrefRadio"]:checked');
+        const selected = document.querySelector(
+          'input[name="presencePrefRadio"]:checked',
+        );
         const val = selected ? selected.value : "DEFAULT";
         localStorage.setItem("mathinik_presence_pref", val);
         closePresenceModal();

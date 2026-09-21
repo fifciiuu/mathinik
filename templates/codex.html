@@ -1,21 +1,10 @@
 {% extends "base.html" %} {% block title %}MATHINIK - Academic Codex{% endblock
-%} {% block extra_css %}
+%} {% block body_class %}codex-page{% endblock %} {% block extra_css %}
 <link
   rel="stylesheet"
   href="{{ url_for('static', filename='css/codex.css') }}"
 />
 <style>
-  .codex-page-container {
-    max-width: 1100px;
-    margin: 20px auto 44px;
-    padding: 0 20px;
-    position: relative;
-    z-index: var(--z-content);
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-  }
-
   .codex-top-nav {
     display: flex;
     justify-content: space-between;
@@ -1787,26 +1776,26 @@
         <div class="manual-table-card">
           <table class="manual-table">
             <thead>
-              <tr><th>STATUS</th><th>TYPE</th><th>STACK CAP</th><th>DECAY</th><th>CLEANSE</th><th>COMBAT EFFECT</th></tr>
+              <tr><th>ICON</th><th>STATUS</th><th>TYPE</th><th>STACK CAP</th><th>DECAY</th><th>COMBAT EFFECT</th></tr>
             </thead>
             <tbody>
-              <tr><td><b>SEPSIS</b></td><td><span class="tag-debuff">DEBUFF</span></td><td>5</td><td>1 / Turn</td><td>YES</td><td>Escalating toxic DoT per stack skipping standard mitigation.</td></tr>
-              <tr><td><b>DISGRACED</b></td><td><span class="tag-debuff">DEBUFF</span></td><td>1</td><td>1 / Turn</td><td>NO</td><td>Academic standing compromised; defense and resistance shredded by 25%.</td></tr>
-              <tr><td><b>BURN</b></td><td><span class="tag-debuff">DEBUFF</span></td><td>3</td><td>1 / Turn</td><td>YES</td><td>Thermal fire damage each turn. Melts temporary shields.</td></tr>
-              <tr><td><b>BLEED</b></td><td><span class="tag-debuff">DEBUFF</span></td><td>5</td><td>1 / Turn</td><td>YES</td><td>Physical hemorrhage damage each turn. Ruptures on target action.</td></tr>
-              <tr><td><b>POISON</b></td><td><span class="tag-debuff">DEBUFF</span></td><td>5</td><td>1 / Turn</td><td>YES</td><td>Toxic damage each turn scaling with duration.</td></tr>
-              <tr><td><b>SLOW</b></td><td><span class="tag-debuff">DEBUFF</span></td><td>3</td><td>1 / Turn</td><td>YES</td><td>Reduces combat speed (SPD) by 20% per stack.</td></tr>
-              <tr><td><b>WEAK</b></td><td><span class="tag-debuff">DEBUFF</span></td><td>3</td><td>1 / Turn</td><td>YES</td><td>Reduces outgoing attack damage potency.</td></tr>
-              <tr><td><b>ARMOR BREAK</b></td><td><span class="tag-debuff">DEBUFF</span></td><td>3</td><td>1 / Turn</td><td>YES</td><td>Reduces target physical defense (DEF) and magic resistance (RES).</td></tr>
-              <tr><td><b>VULNERABLE</b></td><td><span class="tag-debuff">DEBUFF</span></td><td>3</td><td>1 / Turn</td><td>YES</td><td>Amplifies all incoming damage taken by 30%.</td></tr>
-              <tr><td><b>SLEEP</b></td><td><span class="tag-debuff">DEBUFF</span></td><td>1</td><td>1 / Turn</td><td>YES</td><td>Skips target action completely. Breaks on taking direct damage.</td></tr>
-              <tr><td><b>STUN</b></td><td><span class="tag-debuff">DEBUFF</span></td><td>1</td><td>1 / Turn</td><td>YES</td><td>Completely skips target action for 1 turn.</td></tr>
-              <tr><td><b>SHIELD</b></td><td><span class="tag-buff">BUFF</span></td><td>1</td><td>Damage</td><td>NO</td><td>Absorbs incoming damage before hit points are depleted.</td></tr>
-              <tr><td><b>HASTE</b></td><td><span class="tag-buff">BUFF</span></td><td>3</td><td>1 / Turn</td><td>NO</td><td>Increases combat speed (SPD) and turn frequency.</td></tr>
-              <tr><td><b>EMPOWER</b></td><td><span class="tag-buff">BUFF</span></td><td>3</td><td>1 / Turn</td><td>NO</td><td>Increases outgoing attack damage potency.</td></tr>
-              <tr><td><b>FORTIFY</b></td><td><span class="tag-buff">BUFF</span></td><td>3</td><td>1 / Turn</td><td>NO</td><td>Increases physical defense (DEF).</td></tr>
-              <tr><td><b>WARD</b></td><td><span class="tag-buff">BUFF</span></td><td>3</td><td>1 / Turn</td><td>NO</td><td>Increases magic resistance (RES).</td></tr>
-              <tr><td><b>PIERCE</b></td><td><span class="tag-buff">BUFF</span></td><td>3</td><td>1 / Turn</td><td>NO</td><td>Increases penetration (PEN), bypassing target DEF and RES.</td></tr>
+              <tr><td>${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("SEPSIS", 18) : ""}</td><td><b>SEPSIS</b></td><td><span class="tag-debuff">DEBUFF</span></td><td>5</td><td>1 / Turn</td><td>Escalating toxic DoT per stack skipping standard mitigation. Can be cleansed.</td></tr>
+              <tr><td>${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("DISGRACED", 18) : ""}</td><td><b>DISGRACED</b></td><td><span class="tag-debuff">DEBUFF</span></td><td>1</td><td>1 / Turn</td><td>Academic standing compromised; defense and resistance shredded by 25%. Cannot be cleansed.</td></tr>
+              <tr><td>${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("BURN", 18) : ""}</td><td><b>BURN</b></td><td><span class="tag-debuff">DEBUFF</span></td><td>3</td><td>1 / Turn</td><td>Thermal fire damage each turn. Melts temporary shields. Can be cleansed.</td></tr>
+              <tr><td>${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("BLEED", 18) : ""}</td><td><b>BLEED</b></td><td><span class="tag-debuff">DEBUFF</span></td><td>5</td><td>1 / Turn</td><td>Physical hemorrhage damage each turn. Ruptures on target action. Can be cleansed.</td></tr>
+              <tr><td>${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("POISON", 18) : ""}</td><td><b>POISON</b></td><td><span class="tag-debuff">DEBUFF</span></td><td>5</td><td>1 / Turn</td><td>Toxic damage each turn scaling with duration. Can be cleansed.</td></tr>
+              <tr><td>${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("SLOW", 18) : ""}</td><td><b>SLOW</b></td><td><span class="tag-debuff">DEBUFF</span></td><td>3</td><td>1 / Turn</td><td>Reduces combat speed (SPD) by 20% per stack. Can be cleansed.</td></tr>
+              <tr><td>${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("WEAK", 18) : ""}</td><td><b>WEAK</b></td><td><span class="tag-debuff">DEBUFF</span></td><td>3</td><td>1 / Turn</td><td>Reduces outgoing attack damage potency. Can be cleansed.</td></tr>
+              <tr><td>${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("ARMOR_BREAK", 18) : ""}</td><td><b>ARMOR BREAK</b></td><td><span class="tag-debuff">DEBUFF</span></td><td>3</td><td>1 / Turn</td><td>Reduces target physical defense (DEF) and magic resistance (RES). Can be cleansed.</td></tr>
+              <tr><td>${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("VULNERABLE", 18) : ""}</td><td><b>VULNERABLE</b></td><td><span class="tag-debuff">DEBUFF</span></td><td>3</td><td>1 / Turn</td><td>Amplifies all incoming damage taken by 30%. Can be cleansed.</td></tr>
+              <tr><td>${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("SLEEP", 18) : ""}</td><td><b>SLEEP</b></td><td><span class="tag-debuff">DEBUFF</span></td><td>1</td><td>1 / Turn</td><td>Skips target action completely. Breaks on taking direct damage. Can be cleansed.</td></tr>
+              <tr><td>${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("STUN", 18) : ""}</td><td><b>STUN</b></td><td><span class="tag-debuff">DEBUFF</span></td><td>1</td><td>1 / Turn</td><td>Completely skips target action for 1 turn. Can be cleansed.</td></tr>
+              <tr><td>${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("SHIELD", 18) : ""}</td><td><b>SHIELD</b></td><td><span class="tag-buff">BUFF</span></td><td>1</td><td>Damage</td><td>Absorbs incoming damage before hit points are depleted. Cannot be cleansed.</td></tr>
+              <tr><td>${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("HASTE", 18) : ""}</td><td><b>HASTE</b></td><td><span class="tag-buff">BUFF</span></td><td>3</td><td>1 / Turn</td><td>Increases combat speed (SPD) and turn frequency. Cannot be cleansed.</td></tr>
+              <tr><td>${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("EMPOWER", 18) : ""}</td><td><b>EMPOWER</b></td><td><span class="tag-buff">BUFF</span></td><td>3</td><td>1 / Turn</td><td>Increases outgoing attack damage potency. Cannot be cleansed.</td></tr>
+              <tr><td>${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("FORTIFY", 18) : ""}</td><td><b>FORTIFY</b></td><td><span class="tag-buff">BUFF</span></td><td>3</td><td>1 / Turn</td><td>Increases physical defense (DEF). Cannot be cleansed.</td></tr>
+              <tr><td>${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("WARD", 18) : ""}</td><td><b>WARD</b></td><td><span class="tag-buff">BUFF</span></td><td>3</td><td>1 / Turn</td><td>Increases magic resistance (RES). Cannot be cleansed.</td></tr>
+              <tr><td>${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("PIERCE", 18) : ""}</td><td><b>PIERCE</b></td><td><span class="tag-buff">BUFF</span></td><td>3</td><td>1 / Turn</td><td>Increases penetration (PEN), bypassing target DEF and RES. Cannot be cleansed.</td></tr>
             </tbody>
           </table>
         </div>

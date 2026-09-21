@@ -246,7 +246,7 @@
   <footer class="hub-bottom-cta">
     <div class="cta-status-col">
       <span class="cta-status-major" id="ctaStatusMajor"
-        >CRAMMER (ALL-ROUNDER SURVIVOR)</span
+        >CRAM : ALL-ROUNDER SURVIVOR</span
       >
     </div>
     <div class="cta-actions-cluster" id="ctaActionsCluster">
@@ -262,9 +262,10 @@
         href="/briefing?major=CRAM"
         class="btn-primary-briefing"
         id="btnReportBriefing"
+        data-action="COMMENCE CURRICULUM"
         title="REPORT FOR BRIEFING"
       >
-        <span id="btnReportBriefingText">COMMENCE CURRICULUM</span>
+        <span id="btnReportBriefingText">REPORT FOR BRIEFING</span>
       </a>
     </div>
   </footer>
@@ -312,9 +313,9 @@
       name: "Crammer",
       combatRole: "ALL_ROUNDER_SURVIVOR",
     };
+    const id = (m.id || selectedMajor).replace(/_/g, " ").toUpperCase();
     if (homeMajorCode) {
-      const codeStr = (m.id || selectedMajor).replace(/_/g, " ");
-      homeMajorCode.textContent = codeStr.toUpperCase();
+      homeMajorCode.textContent = id;
     }
     if (homeMajorIconWrap && typeof GeometryFactory !== "undefined") {
       homeMajorIconWrap.innerHTML = GeometryFactory.getMajorSvg(selectedMajor, {
@@ -323,8 +324,8 @@
       });
     }
     if (ctaStatusMajor) {
-      const roleStr = (m.combatRole || m.role || "").replace(/_/g, " ");
-      ctaStatusMajor.textContent = `${(m.name || m.title || "CRAMMER").toUpperCase()} (${roleStr})`;
+      const roleStr = (m.combatRole || m.role || "").replace(/_/g, " ").toUpperCase();
+      ctaStatusMajor.textContent = `${id} : ${roleStr}`;
     }
     if (btnReportBriefing) {
       btnReportBriefing.href = `/briefing?major=${selectedMajor}&mode=${selectedMode}`;
@@ -626,7 +627,7 @@
 
       if (btnReport)
         btnReport.href = `/briefing?major=${selectedMajor}&mode=${selectedMode}`;
-      if (btnReportText) btnReportText.textContent = "COMMENCE CURRICULUM";
+      if (btnReportText) btnReportText.textContent = "REPORT FOR BRIEFING";
     }
   }
 

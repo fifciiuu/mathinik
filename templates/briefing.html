@@ -336,6 +336,14 @@ endblock %} {% block extra_css %}
                   Verdant Academy :: 30 Rounds :: Speed Mental Arithmetic
                   (Addition, Subtraction, Multiplication, Division)
                 </div>
+                <div class="realm-living-landscape overworld-landscape" aria-hidden="true">
+                  <svg class="realm-landscape-svg" viewBox="0 0 140 80" fill="none" preserveAspectRatio="none">
+                    <path class="realm-foliage-base" d="M0,80 Q35,45 70,60 T140,50 L140,80 Z" fill="rgba(16, 185, 129, 0.12)"></path>
+                    <path class="realm-leaf-drift drift-1" d="M30,30 C35,25 45,28 42,35 C38,40 30,38 30,30 Z" fill="rgba(52, 211, 153, 0.3)"></path>
+                    <path class="realm-leaf-drift drift-2" d="M85,20 C92,16 98,22 94,27 C89,31 82,26 85,20 Z" fill="rgba(16, 185, 129, 0.35)"></path>
+                    <path class="realm-leaf-drift drift-3" d="M110,42 C115,38 122,43 118,48 C114,51 108,47 110,42 Z" fill="rgba(110, 231, 183, 0.25)"></path>
+                  </svg>
+                </div>
               </div>
               <div
                 class="realm-toggle-card realm-nethercore"
@@ -356,6 +364,16 @@ endblock %} {% block extra_css %}
                 <div class="realm-card-desc">
                   Void Abyss Terminal :: 30 Rounds :: Binary, Hexadecimal,
                   Bitwise Logic Gates, Two's Complement
+                </div>
+                <div class="realm-living-landscape nethercore-landscape" aria-hidden="true">
+                  <svg class="realm-landscape-svg" viewBox="0 0 140 80" fill="none" preserveAspectRatio="none">
+                    <polygon class="realm-spire" points="20,80 32,25 44,80" fill="rgba(168, 85, 247, 0.18)"></polygon>
+                    <polygon class="realm-spire" points="65,80 80,12 95,80" fill="rgba(244, 63, 94, 0.22)"></polygon>
+                    <polygon class="realm-spire" points="105,80 120,30 135,80" fill="rgba(245, 158, 11, 0.18)"></polygon>
+                    <circle class="realm-magma-pulse ember-1" cx="55" cy="45" r="2.5" fill="#f43f5e"></circle>
+                    <circle class="realm-magma-pulse ember-2" cx="90" cy="30" r="2" fill="#fbbf24"></circle>
+                    <circle class="realm-magma-pulse ember-3" cx="125" cy="50" r="1.8" fill="#f97316"></circle>
+                  </svg>
                 </div>
               </div>
             </div>
@@ -395,42 +413,44 @@ endblock %} {% block extra_css %}
             </div>
             <div class="difficulty-expectation-hud" id="difficultyExpectationHud"></div>
           </div>
-
-          <div class="realm-intel-box tactical-recon-dossier" id="realmIntelBox">
-            <div class="intel-header-row">
-              <span class="intel-tag" id="reconCallsignTag">TACTICAL RECON DOSSIER</span>
-              <span class="intel-callsign" id="reconCallsign">CALL-SIGN: THE SLACKER</span>
-            </div>
-            <div class="intel-title" id="realmIntelTitle">
-              TACTICAL THREAT ASSESSMENT
-            </div>
-            <div class="intel-body" id="realmIntelBody">
-              Campus loiterer relying on basic stamina. Fast strikes but zero mathematical composure.
-            </div>
-            <div class="telegraphed-hazards-wrap" id="reconHazardsWrap">
-              <div class="hazards-heading">TELEGRAPHED OPERATIONAL HAZARDS</div>
-              <div class="hazards-list" id="reconHazardsList"></div>
-            </div>
-          </div>
         </div>
 
         <div class="realm-recon-column">
           <div class="recon-card">
-            <div class="recon-avatar-box" id="reconAvatarBox"></div>
-            <div class="recon-meta">
-              <span class="recon-round-tag" id="reconRoundTag"
-                >ROUND 1 ENCOUNTER</span
-              >
-              <div class="recon-enemy-name" id="reconEnemyName">
-                Slacker Jock
+            <div class="recon-hero-row">
+              <div class="recon-avatar-box" id="reconAvatarBox"></div>
+              <div class="recon-meta">
+                <span class="recon-round-tag" id="reconRoundTag"
+                  >ROUND 5 ENCOUNTER • MINIBOSS</span
+                >
+                <div class="recon-enemy-name" id="reconEnemyName">
+                  Pythagoras
+                </div>
+                <div class="recon-enemy-stats" id="reconEnemyStats">
+                  <span>HP <b>50</b></span>
+                  <span>ATK <b>10</b></span>
+                  <span>SPD <b>90</b></span>
+                </div>
+                <div class="recon-lore-text" id="reconLoreText">
+                  First major milestone testing foundational geometric and mechanical computing theorems.
+                </div>
               </div>
-              <div class="recon-enemy-stats" id="reconEnemyStats">
-                <span>HP <b>45</b></span>
-                <span>ATK <b>8</b></span>
-                <span>SPD <b>90</b></span>
+            </div>
+
+            <div class="realm-intel-box tactical-recon-dossier" id="realmIntelBox">
+              <div class="intel-header-row">
+                <span class="intel-tag" id="reconCallsignTag">TACTICAL RECON DOSSIER</span>
+                <span class="intel-callsign" id="reconCallsign">CALL-SIGN: THE HARMONIC RATIO</span>
               </div>
-              <div class="recon-lore-text" id="reconLoreText">
-                Campus loiterer relying on basic stamina.
+              <div class="intel-title" id="realmIntelTitle">
+                TACTICAL THREAT ASSESSMENT
+              </div>
+              <div class="intel-body" id="realmIntelBody">
+                First major milestone testing foundational geometric and mechanical computing theorems.
+              </div>
+              <div class="telegraphed-hazards-wrap" id="reconHazardsWrap">
+                <div class="hazards-heading">TELEGRAPHED OPERATIONAL HAZARDS</div>
+                <div class="hazards-list" id="reconHazardsList"></div>
               </div>
             </div>
           </div>
@@ -438,11 +458,7 @@ endblock %} {% block extra_css %}
           <div class="milestones-track-box">
             <div class="milestones-header">Curriculum Boss Milestones</div>
             <div class="milestones-grid" id="milestonesGrid">
-              <div class="milestone-chip selected" data-round="1" aria-selected="true" tabindex="0" role="button">
-                <span class="milestone-round">R01 STARTER</span>
-                <span class="milestone-name" id="msR01">Slacker Jock</span>
-              </div>
-              <div class="milestone-chip" data-round="5" aria-selected="false" tabindex="0" role="button">
+              <div class="milestone-chip selected" data-round="5" aria-selected="true" tabindex="0" role="button">
                 <span class="milestone-round">R05 MINIBOSS</span>
                 <span class="milestone-name" id="msR05">Pythagoras</span>
               </div>
@@ -568,17 +584,6 @@ endblock %} {% block extra_css %}
         id="btnCommenceExam"
       >
         <span>COMMENCE EXAMINATION</span>
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2.5"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <polygon points="5 3 19 12 5 21 5 3"></polygon>
-        </svg>
       </button>
     </div>
   </footer>
@@ -624,10 +629,9 @@ endblock %} {% block extra_css %}
   let tab2Unlocked = true;
   let tab3Unlocked = false;
 
-  let selectedMilestoneRound = 1;
+  let selectedMilestoneRound = 5;
 
   const MILESTONE_CONFIG = [
-    { round: 1, label: "R01 STARTER", spanId: "msR01", overworldId: "slacker_jock", nethercoreId: "silicon_freshman", defaultLore: "First-year campus loiterer relying on basic stamina. Fast strikes but zero mathematical composure." },
     { round: 5, label: "R05 MINIBOSS", spanId: "msR05", overworldId: "boss_pythagoras", nethercoreId: "boss_babbage", defaultLore: "First major milestone testing foundational geometric and mechanical computing theorems." },
     { round: 10, label: "R10 BOSS", spanId: "msR10", overworldId: "boss_newton", nethercoreId: "boss_tesla", defaultLore: "Academy gatekeeper wielding classical mechanics and electromagnetic field cascades." },
     { round: 15, label: "R15 MINIBOSS", spanId: "msR15", overworldId: "boss_gauss", nethercoreId: "boss_lovelace", defaultLore: "Intermediate checkpoint demanding rapid modular arithmetic and analytical engine mastery." },
@@ -685,7 +689,7 @@ endblock %} {% block extra_css %}
             ? "badge-hybrid"
             : "badge-ranged";
 
-      let dmgBadges = "";
+      let badgesHtml = `<span class="badge-capsule ${combatBadgeCls}">${m.combatType}</span>`;
       (m.damageTypes || ["PHYSICAL"]).forEach((dt) => {
         const cls =
           dt === "PHYSICAL"
@@ -693,24 +697,25 @@ endblock %} {% block extra_css %}
             : dt === "MAGIC"
               ? "badge-damage-magic"
               : "badge-damage-true";
-        dmgBadges += `<span class="badge-damage ${cls}">${dt}</span>`;
+        badgesHtml += `<span class="badge-capsule ${cls}">${dt}</span>`;
       });
 
       const iconSvg = typeof GeometryFactory !== "undefined"
         ? GeometryFactory.getMajorSvg(key)
         : "";
 
+      const moniker = (m.combatRole || m.role || "GENERAL").replace(/_/g, " ").toUpperCase();
+
       card.innerHTML = `
         <div class="major-card-compact-head">
           <div class="major-card-compact-icon">
             ${iconSvg}
           </div>
-          <span class="major-combat-badge ${combatBadgeCls}">${m.combatType}</span>
         </div>
         <div class="major-card-compact-name">${m.title || m.name}</div>
+        <div class="major-card-compact-moniker">\u002F\u002F ${moniker}</div>
         <div class="major-card-compact-badges">
-          <span class="badge-role">${(m.combatRole || m.role).replace(/_/g, " ")}</span>
-          ${dmgBadges}
+          ${badgesHtml}
         </div>
       `;
 
@@ -888,6 +893,34 @@ endblock %} {% block extra_css %}
   function updateExpectationHud() {
     const hud = document.getElementById("difficultyExpectationHud");
     if (!hud) return;
+
+    const isDynamicScaling =
+      (typeof window !== "undefined" &&
+        window.settingsManager &&
+        window.settingsManager.dynamicMathScaling) ||
+      (typeof localStorage !== "undefined" &&
+        localStorage.getItem("mathinik_dynamic_scaling") === "true");
+
+    const diffButtons = document.querySelectorAll(".diff-pill-btn");
+    if (isDynamicScaling) {
+      diffButtons.forEach((btn) => {
+        btn.style.opacity = "0.45";
+        btn.style.pointerEvents = "none";
+      });
+      hud.innerHTML = `
+        <div class="hud-narrative-tag" style="color: var(--accent-gold);">DYNAMIC MATH SCALING ACTIVE \u002F\u002F DISABLE IN SETTINGS TO SELECT DIFFICULTY</div>
+        <div class="hud-metrics-row">
+          <span class="hud-metric">Dynamic real-time difficulty scaling adapts terms and timer based on candidate accuracy.</span>
+        </div>
+      `;
+      return;
+    }
+
+    diffButtons.forEach((btn) => {
+      btn.style.opacity = "";
+      btn.style.pointerEvents = "";
+    });
+
     const HUD_DATA = {
       easy: {
         protocol: "CADET INDUCTION PROTOCOL",
