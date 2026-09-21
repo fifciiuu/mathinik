@@ -324,7 +324,9 @@
       });
     }
     if (ctaStatusMajor) {
-      const roleStr = (m.combatRole || m.role || "").replace(/_/g, " ").toUpperCase();
+      const roleStr = (m.combatRole || m.role || "")
+        .replace(/_/g, " ")
+        .toUpperCase();
       ctaStatusMajor.textContent = `${id} : ${roleStr}`;
     }
     if (btnReportBriefing) {

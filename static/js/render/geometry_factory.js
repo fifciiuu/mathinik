@@ -1902,9 +1902,9 @@ GeometryFactory.STAT_SVGS = {
   SPD: '<path d="M8 17h12c1 0 2-1 1.5-2.5L18 10l-4-3H10v5l-2 5z"></path><path d="M10 12h4"></path><line x1="2" y1="10" x2="6" y2="10"></line><line x1="1" y1="14" x2="5" y2="14"></line><line x1="2" y1="17" x2="6" y2="17"></line>',
   SPEED:
     '<path d="M8 17h12c1 0 2-1 1.5-2.5L18 10l-4-3H10v5l-2 5z"></path><path d="M10 12h4"></path><line x1="2" y1="10" x2="6" y2="10"></line><line x1="1" y1="14" x2="5" y2="14"></line><line x1="2" y1="17" x2="6" y2="17"></line>',
-  AGI: '<path d="M14 4l-4 4 3 3 5-5-4-2z M10 8l-6 6 3 3 6-6-3-3z M7 17l-3 4 4-1-1-3z"></path><path d="M4 8c3-4 7-5 11-4"></path><path d="M9 20c4 1 8 0 11-4"></path>',
+  AGI: '<path d="M14 4l7 8-7 8"></path><path d="M8 6.5l5.5 5.5-5.5 5.5"></path><line x1="1" y1="12" x2="6" y2="12"></line><line x1="2" y1="8" x2="5" y2="8"></line><line x1="2" y1="16" x2="5" y2="16"></line>',
   AGILITY:
-    '<path d="M14 4l-4 4 3 3 5-5-4-2z M10 8l-6 6 3 3 6-6-3-3z M7 17l-3 4 4-1-1-3z"></path><path d="M4 8c3-4 7-5 11-4"></path><path d="M9 20c4 1 8 0 11-4"></path>',
+    '<path d="M14 4l7 8-7 8"></path><path d="M8 6.5l5.5 5.5-5.5 5.5"></path><line x1="1" y1="12" x2="6" y2="12"></line><line x1="2" y1="8" x2="5" y2="8"></line><line x1="2" y1="16" x2="5" y2="16"></line>',
 };
 
 if (typeof module !== "undefined" && module.exports) {

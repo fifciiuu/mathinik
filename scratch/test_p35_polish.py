@@ -11,8 +11,10 @@ def run_tests():
     assert 'id="msR01"' not in briefing_html
     assert 'data-round="1"' not in briefing_html
     assert 'selectedMilestoneRound = 5' in briefing_html
-    assert 'round: 5, label: "R05 MINIBOSS"' in briefing_html
-    assert 'round: 30, label: "R30 TITAN"' in briefing_html
+    assert 'round: 5,' in briefing_html
+    assert 'label: "R05 MINIBOSS"' in briefing_html
+    assert 'round: 30,' in briefing_html
+    assert 'label: "R30 TITAN"' in briefing_html
     assert "DYNAMIC MATH SCALING ACTIVE" in briefing_html
     assert "recon-hero-row" in briefing_html
     assert 'id="realmIntelBox"' in briefing_html
@@ -45,15 +47,15 @@ def run_tests():
 
     codex_css = open("static/css/codex.css", encoding="utf-8").read()
     assert "body.codex-page" in codex_css
-    assert "height: 100vh;" in codex_css
-    assert "overflow: hidden;" in codex_css
+    assert "overflow-y: auto;" in codex_css
+    assert "min-height: 100vh;" in codex_css
 
     geom_js = open("static/js/render/geometry_factory.js", encoding="utf-8").read()
     assert "DISGRACED:" in geom_js
     assert "ARMOR_BREAK:" in geom_js
     assert "AGI:" in geom_js
     assert "AGILITY:" in geom_js
-    assert "M14 4l-4 4 3 3 5-5-4-2z" in geom_js
+    assert "M14 4l7 8-7 8" in geom_js
 
     profile_html = open("templates/profile.html", encoding="utf-8").read()
     assert "Remove profile photo? This cannot be undone." in profile_html

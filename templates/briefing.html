@@ -127,25 +127,28 @@ endblock %} {% block extra_css %}
       <div class="discipline-content-split">
         <div class="majors-grid-scroll" id="majorsGridContainer"></div>
 
-        <aside class="discipline-dossier-drawer briefing-inspect-card" id="disciplineDossierDrawer">
+        <aside
+          class="discipline-dossier-drawer briefing-inspect-card"
+          id="disciplineDossierDrawer"
+        >
           <div class="dossier-header-card">
             <div class="briefing-avatar-box" id="briefingAvatarContainer"></div>
             <div class="briefing-candidate-info">
               <div class="briefing-major-title" id="briefingMajorTitle">
-                Crammer
+                CRAMMER
+              </div>
+              <div class="briefing-major-moniker" id="briefingRoleBadge">
+                [ ALL-ROUNDER SURVIVOR ]
               </div>
               <div class="briefing-badges-row" id="briefingBadgesRow">
                 <span
-                  class="major-combat-badge badge-ranged"
+                  class="badge-capsule badge-ranged"
                   id="briefingCombatBadge"
                   >RANGED</span
                 >
-                <span class="badge-role" id="briefingRoleBadge"
-                  >ADAPTIVE SURVIVOR</span
-                >
-                <span id="briefingDamageBadges">
-                  <span class="badge-damage badge-damage-magic">MAGIC</span>
-                  <span class="badge-damage badge-damage-true">TRUE</span>
+                <span id="briefingDamageBadges" class="briefing-damage-badges-track">
+                  <span class="badge-capsule badge-damage-magic">MAGIC</span>
+                  <span class="badge-capsule badge-damage-true">TRUE</span>
                 </span>
               </div>
             </div>
@@ -336,12 +339,36 @@ endblock %} {% block extra_css %}
                   Verdant Academy :: 30 Rounds :: Speed Mental Arithmetic
                   (Addition, Subtraction, Multiplication, Division)
                 </div>
-                <div class="realm-living-landscape overworld-landscape" aria-hidden="true">
-                  <svg class="realm-landscape-svg" viewBox="0 0 140 80" fill="none" preserveAspectRatio="none">
-                    <path class="realm-foliage-base" d="M0,80 Q35,45 70,60 T140,50 L140,80 Z" fill="rgba(16, 185, 129, 0.12)"></path>
-                    <path class="realm-leaf-drift drift-1" d="M30,30 C35,25 45,28 42,35 C38,40 30,38 30,30 Z" fill="rgba(52, 211, 153, 0.3)"></path>
-                    <path class="realm-leaf-drift drift-2" d="M85,20 C92,16 98,22 94,27 C89,31 82,26 85,20 Z" fill="rgba(16, 185, 129, 0.35)"></path>
-                    <path class="realm-leaf-drift drift-3" d="M110,42 C115,38 122,43 118,48 C114,51 108,47 110,42 Z" fill="rgba(110, 231, 183, 0.25)"></path>
+                <div
+                  class="realm-living-landscape overworld-landscape"
+                  aria-hidden="true"
+                >
+                  <svg
+                    class="realm-landscape-svg"
+                    viewBox="0 0 140 80"
+                    fill="none"
+                    preserveAspectRatio="none"
+                  >
+                    <path
+                      class="realm-foliage-base"
+                      d="M0,80 Q35,45 70,60 T140,50 L140,80 Z"
+                      fill="rgba(16, 185, 129, 0.12)"
+                    ></path>
+                    <path
+                      class="realm-leaf-drift drift-1"
+                      d="M30,30 C35,25 45,28 42,35 C38,40 30,38 30,30 Z"
+                      fill="rgba(52, 211, 153, 0.3)"
+                    ></path>
+                    <path
+                      class="realm-leaf-drift drift-2"
+                      d="M85,20 C92,16 98,22 94,27 C89,31 82,26 85,20 Z"
+                      fill="rgba(16, 185, 129, 0.35)"
+                    ></path>
+                    <path
+                      class="realm-leaf-drift drift-3"
+                      d="M110,42 C115,38 122,43 118,48 C114,51 108,47 110,42 Z"
+                      fill="rgba(110, 231, 183, 0.25)"
+                    ></path>
                   </svg>
                 </div>
               </div>
@@ -365,14 +392,52 @@ endblock %} {% block extra_css %}
                   Void Abyss Terminal :: 30 Rounds :: Binary, Hexadecimal,
                   Bitwise Logic Gates, Two's Complement
                 </div>
-                <div class="realm-living-landscape nethercore-landscape" aria-hidden="true">
-                  <svg class="realm-landscape-svg" viewBox="0 0 140 80" fill="none" preserveAspectRatio="none">
-                    <polygon class="realm-spire" points="20,80 32,25 44,80" fill="rgba(168, 85, 247, 0.18)"></polygon>
-                    <polygon class="realm-spire" points="65,80 80,12 95,80" fill="rgba(244, 63, 94, 0.22)"></polygon>
-                    <polygon class="realm-spire" points="105,80 120,30 135,80" fill="rgba(245, 158, 11, 0.18)"></polygon>
-                    <circle class="realm-magma-pulse ember-1" cx="55" cy="45" r="2.5" fill="#f43f5e"></circle>
-                    <circle class="realm-magma-pulse ember-2" cx="90" cy="30" r="2" fill="#fbbf24"></circle>
-                    <circle class="realm-magma-pulse ember-3" cx="125" cy="50" r="1.8" fill="#f97316"></circle>
+                <div
+                  class="realm-living-landscape nethercore-landscape"
+                  aria-hidden="true"
+                >
+                  <svg
+                    class="realm-landscape-svg"
+                    viewBox="0 0 140 80"
+                    fill="none"
+                    preserveAspectRatio="none"
+                  >
+                    <polygon
+                      class="realm-spire"
+                      points="20,80 32,25 44,80"
+                      fill="rgba(168, 85, 247, 0.18)"
+                    ></polygon>
+                    <polygon
+                      class="realm-spire"
+                      points="65,80 80,12 95,80"
+                      fill="rgba(244, 63, 94, 0.22)"
+                    ></polygon>
+                    <polygon
+                      class="realm-spire"
+                      points="105,80 120,30 135,80"
+                      fill="rgba(245, 158, 11, 0.18)"
+                    ></polygon>
+                    <circle
+                      class="realm-magma-pulse ember-1"
+                      cx="55"
+                      cy="45"
+                      r="2.5"
+                      fill="#f43f5e"
+                    ></circle>
+                    <circle
+                      class="realm-magma-pulse ember-2"
+                      cx="90"
+                      cy="30"
+                      r="2"
+                      fill="#fbbf24"
+                    ></circle>
+                    <circle
+                      class="realm-magma-pulse ember-3"
+                      cx="125"
+                      cy="50"
+                      r="1.8"
+                      fill="#f97316"
+                    ></circle>
                   </svg>
                 </div>
               </div>
@@ -386,32 +451,27 @@ endblock %} {% block extra_css %}
                 type="button"
                 class="diff-pill-btn diff-easy"
                 data-difficulty="easy"
-              >
-                Easy
-              </button>
+              >EASY</button>
               <button
                 type="button"
                 class="diff-pill-btn diff-medium active"
                 data-difficulty="medium"
-              >
-                Medium
-              </button>
+              >MEDIUM</button>
               <button
                 type="button"
                 class="diff-pill-btn diff-hard"
                 data-difficulty="hard"
-              >
-                Hard
-              </button>
+              >HARD</button>
               <button
                 type="button"
                 class="diff-pill-btn diff-nightmare"
                 data-difficulty="nightmare"
-              >
-                Nightmare
-              </button>
+              >NIGHTMARE</button>
             </div>
-            <div class="difficulty-expectation-hud" id="difficultyExpectationHud"></div>
+            <div
+              class="difficulty-expectation-hud"
+              id="difficultyExpectationHud"
+            ></div>
           </div>
         </div>
 
@@ -432,24 +492,32 @@ endblock %} {% block extra_css %}
                   <span>SPD <b>90</b></span>
                 </div>
                 <div class="recon-lore-text" id="reconLoreText">
-                  First major milestone testing foundational geometric and mechanical computing theorems.
+                  First major milestone testing foundational geometric and
+                  mechanical computing theorems.
                 </div>
               </div>
             </div>
 
             <div class="realm-intel-box tactical-recon-dossier" id="realmIntelBox">
               <div class="intel-header-row">
-                <span class="intel-tag" id="reconCallsignTag">TACTICAL RECON DOSSIER</span>
-                <span class="intel-callsign" id="reconCallsign">CALL-SIGN: THE HARMONIC RATIO</span>
+                <span class="intel-tag" id="reconCallsignTag"
+                  >TACTICAL RECON DOSSIER</span
+                >
+                <span class="intel-callsign" id="reconCallsign"
+                  >CALL-SIGN: THE HARMONIC RATIO</span
+                >
               </div>
               <div class="intel-title" id="realmIntelTitle">
                 TACTICAL THREAT ASSESSMENT
               </div>
               <div class="intel-body" id="realmIntelBody">
-                First major milestone testing foundational geometric and mechanical computing theorems.
+                First major milestone testing foundational geometric and
+                mechanical computing theorems.
               </div>
               <div class="telegraphed-hazards-wrap" id="reconHazardsWrap">
-                <div class="hazards-heading">TELEGRAPHED OPERATIONAL HAZARDS</div>
+                <div class="hazards-heading">
+                  TELEGRAPHED OPERATIONAL HAZARDS
+                </div>
                 <div class="hazards-list" id="reconHazardsList"></div>
               </div>
             </div>
@@ -458,27 +526,63 @@ endblock %} {% block extra_css %}
           <div class="milestones-track-box">
             <div class="milestones-header">Curriculum Boss Milestones</div>
             <div class="milestones-grid" id="milestonesGrid">
-              <div class="milestone-chip selected" data-round="5" aria-selected="true" tabindex="0" role="button">
+              <div
+                class="milestone-chip selected"
+                data-round="5"
+                aria-selected="true"
+                tabindex="0"
+                role="button"
+              >
                 <span class="milestone-round">R05 MINIBOSS</span>
                 <span class="milestone-name" id="msR05">Pythagoras</span>
               </div>
-              <div class="milestone-chip" data-round="10" aria-selected="false" tabindex="0" role="button">
+              <div
+                class="milestone-chip"
+                data-round="10"
+                aria-selected="false"
+                tabindex="0"
+                role="button"
+              >
                 <span class="milestone-round">R10 BOSS</span>
                 <span class="milestone-name" id="msR10">Newton</span>
               </div>
-              <div class="milestone-chip" data-round="15" aria-selected="false" tabindex="0" role="button">
+              <div
+                class="milestone-chip"
+                data-round="15"
+                aria-selected="false"
+                tabindex="0"
+                role="button"
+              >
                 <span class="milestone-round">R15 MINIBOSS</span>
                 <span class="milestone-name" id="msR15">Gauss</span>
               </div>
-              <div class="milestone-chip" data-round="20" aria-selected="false" tabindex="0" role="button">
+              <div
+                class="milestone-chip"
+                data-round="20"
+                aria-selected="false"
+                tabindex="0"
+                role="button"
+              >
                 <span class="milestone-round">R20 BOSS</span>
                 <span class="milestone-name" id="msR20">Euler</span>
               </div>
-              <div class="milestone-chip" data-round="25" aria-selected="false" tabindex="0" role="button">
+              <div
+                class="milestone-chip"
+                data-round="25"
+                aria-selected="false"
+                tabindex="0"
+                role="button"
+              >
                 <span class="milestone-round">R25 MINIBOSS</span>
                 <span class="milestone-name" id="msR25">Descartes</span>
               </div>
-              <div class="milestone-chip" data-round="30" aria-selected="false" tabindex="0" role="button">
+              <div
+                class="milestone-chip"
+                data-round="30"
+                aria-selected="false"
+                tabindex="0"
+                role="button"
+              >
                 <span class="milestone-round">R30 TITAN</span>
                 <span class="milestone-name" id="msR30">Einstein</span>
               </div>
@@ -632,12 +736,60 @@ endblock %} {% block extra_css %}
   let selectedMilestoneRound = 5;
 
   const MILESTONE_CONFIG = [
-    { round: 5, label: "R05 MINIBOSS", spanId: "msR05", overworldId: "boss_pythagoras", nethercoreId: "boss_babbage", defaultLore: "First major milestone testing foundational geometric and mechanical computing theorems." },
-    { round: 10, label: "R10 BOSS", spanId: "msR10", overworldId: "boss_newton", nethercoreId: "boss_tesla", defaultLore: "Academy gatekeeper wielding classical mechanics and electromagnetic field cascades." },
-    { round: 15, label: "R15 MINIBOSS", spanId: "msR15", overworldId: "boss_gauss", nethercoreId: "boss_lovelace", defaultLore: "Intermediate checkpoint demanding rapid modular arithmetic and analytical engine mastery." },
-    { round: 20, label: "R20 BOSS", spanId: "msR20", overworldId: "boss_euler", nethercoreId: "boss_neumann", defaultLore: "High-tier curriculum master executing topological network flow and architecture synthesis." },
-    { round: 25, label: "R25 MINIBOSS", spanId: "msR25", overworldId: "boss_descartes", nethercoreId: "boss_shannon", defaultLore: "Penultimate milestone evaluating Cartesian coordinate systems and information entropy limiters." },
-    { round: 30, label: "R30 TITAN", spanId: "msR30", overworldId: "boss_einstein", nethercoreId: "boss_turing", defaultLore: "Pinnacle curriculum titan demanding comprehensive relativistic metric collapse or halting state resolution." }
+    {
+      round: 5,
+      label: "R05 MINIBOSS",
+      spanId: "msR05",
+      overworldId: "boss_pythagoras",
+      nethercoreId: "boss_babbage",
+      defaultLore:
+        "First major milestone testing foundational geometric and mechanical computing theorems.",
+    },
+    {
+      round: 10,
+      label: "R10 BOSS",
+      spanId: "msR10",
+      overworldId: "boss_newton",
+      nethercoreId: "boss_tesla",
+      defaultLore:
+        "Academy gatekeeper wielding classical mechanics and electromagnetic field cascades.",
+    },
+    {
+      round: 15,
+      label: "R15 MINIBOSS",
+      spanId: "msR15",
+      overworldId: "boss_gauss",
+      nethercoreId: "boss_lovelace",
+      defaultLore:
+        "Intermediate checkpoint demanding rapid modular arithmetic and analytical engine mastery.",
+    },
+    {
+      round: 20,
+      label: "R20 BOSS",
+      spanId: "msR20",
+      overworldId: "boss_euler",
+      nethercoreId: "boss_neumann",
+      defaultLore:
+        "High-tier curriculum master executing topological network flow and architecture synthesis.",
+    },
+    {
+      round: 25,
+      label: "R25 MINIBOSS",
+      spanId: "msR25",
+      overworldId: "boss_descartes",
+      nethercoreId: "boss_shannon",
+      defaultLore:
+        "Penultimate milestone evaluating Cartesian coordinate systems and information entropy limiters.",
+    },
+    {
+      round: 30,
+      label: "R30 TITAN",
+      spanId: "msR30",
+      overworldId: "boss_einstein",
+      nethercoreId: "boss_turing",
+      defaultLore:
+        "Pinnacle curriculum titan demanding comprehensive relativistic metric collapse or halting state resolution.",
+    },
   ];
 
   const MUTATOR_ICONS_SVG = {
@@ -700,11 +852,14 @@ endblock %} {% block extra_css %}
         badgesHtml += `<span class="badge-capsule ${cls}">${dt}</span>`;
       });
 
-      const iconSvg = typeof GeometryFactory !== "undefined"
-        ? GeometryFactory.getMajorSvg(key)
-        : "";
+      const iconSvg =
+        typeof GeometryFactory !== "undefined"
+          ? GeometryFactory.getMajorSvg(key)
+          : "";
 
-      const moniker = (m.combatRole || m.role || "GENERAL").replace(/_/g, " ").toUpperCase();
+      const moniker = (m.combatRole || m.role || "GENERAL")
+        .replace(/_/g, " ")
+        .toUpperCase();
 
       card.innerHTML = `
         <div class="major-card-compact-head">
@@ -713,7 +868,7 @@ endblock %} {% block extra_css %}
           </div>
         </div>
         <div class="major-card-compact-name">${m.title || m.name}</div>
-        <div class="major-card-compact-moniker">\u002F\u002F ${moniker}</div>
+        <div class="major-card-compact-moniker">[ ${moniker} ]</div>
         <div class="major-card-compact-badges">
           ${badgesHtml}
         </div>
@@ -754,14 +909,15 @@ endblock %} {% block extra_css %}
     }
 
     document.getElementById("briefingMajorTitle").textContent =
-      p.title || p.name;
+      (p.title || p.name).toUpperCase();
     const cBadge = document.getElementById("briefingCombatBadge");
     cBadge.textContent = p.combatType;
-    cBadge.className = `major-combat-badge ${p.combatType === "MELEE" ? "badge-melee" : p.combatType === "HYBRID" ? "badge-hybrid" : "badge-ranged"}`;
+    cBadge.className = `badge-capsule ${p.combatType === "MELEE" ? "badge-melee" : p.combatType === "HYBRID" ? "badge-hybrid" : "badge-ranged"}`;
 
-    document.getElementById("briefingRoleBadge").textContent = (
-      p.combatRole || p.role
-    ).replace(/_/g, " ");
+    const monikerStr = (p.combatRole || p.role || "GENERAL")
+      .replace(/_/g, " ")
+      .toUpperCase();
+    document.getElementById("briefingRoleBadge").textContent = `[ ${monikerStr} ]`;
 
     const dmgContainer = document.getElementById("briefingDamageBadges");
     let dmgHtml = "";
@@ -772,7 +928,7 @@ endblock %} {% block extra_css %}
           : dt === "MAGIC"
             ? "badge-damage-magic"
             : "badge-damage-true";
-      dmgHtml += `<span class="badge-damage ${cls}">${dt}</span> `;
+      dmgHtml += `<span class="badge-capsule ${cls}">${dt}</span> `;
     });
     dmgContainer.innerHTML = dmgHtml;
 
@@ -794,17 +950,25 @@ endblock %} {% block extra_css %}
 
   function renderReconAndMilestones() {
     MILESTONE_CONFIG.forEach((cfg) => {
-      const eid = activeRealm === "OVERWORLD" ? cfg.overworldId : cfg.nethercoreId;
-      const enemy = typeof ENEMIES_CATALOG !== "undefined" ? ENEMIES_CATALOG[eid] : null;
+      const eid =
+        activeRealm === "OVERWORLD" ? cfg.overworldId : cfg.nethercoreId;
+      const enemy =
+        typeof ENEMIES_CATALOG !== "undefined" ? ENEMIES_CATALOG[eid] : null;
       const span = document.getElementById(cfg.spanId);
       if (span) {
         span.textContent = enemy ? enemy.name : eid;
       }
     });
 
-    const activeCfg = MILESTONE_CONFIG.find((c) => c.round === selectedMilestoneRound) || MILESTONE_CONFIG[0];
-    const enemyId = activeRealm === "OVERWORLD" ? activeCfg.overworldId : activeCfg.nethercoreId;
-    const enemy = typeof ENEMIES_CATALOG !== "undefined" ? ENEMIES_CATALOG[enemyId] : null;
+    const activeCfg =
+      MILESTONE_CONFIG.find((c) => c.round === selectedMilestoneRound) ||
+      MILESTONE_CONFIG[0];
+    const enemyId =
+      activeRealm === "OVERWORLD"
+        ? activeCfg.overworldId
+        : activeCfg.nethercoreId;
+    const enemy =
+      typeof ENEMIES_CATALOG !== "undefined" ? ENEMIES_CATALOG[enemyId] : null;
 
     const roundTag = document.getElementById("reconRoundTag");
     if (roundTag) {
@@ -826,7 +990,8 @@ endblock %} {% block extra_css %}
 
     const loreEl = document.getElementById("reconLoreText");
     if (loreEl) {
-      loreEl.textContent = (enemy && (enemy.lore || enemy.desc)) || activeCfg.defaultLore;
+      loreEl.textContent =
+        (enemy && (enemy.lore || enemy.desc)) || activeCfg.defaultLore;
     }
 
     const reconAvatarBox = document.getElementById("reconAvatarBox");
@@ -835,18 +1000,23 @@ endblock %} {% block extra_css %}
       reconAvatarBox.innerHTML = GeometryFactory.renderHumanoidCharacter(
         assetKey,
         70,
-        "enemy"
+        "enemy",
       );
     }
 
-    document.querySelectorAll("#milestonesGrid .milestone-chip").forEach((chip) => {
-      const r = parseInt(chip.getAttribute("data-round"), 10);
-      const isSel = r === activeCfg.round;
-      chip.classList.toggle("selected", isSel);
-      chip.setAttribute("aria-selected", isSel ? "true" : "false");
-    });
+    document
+      .querySelectorAll("#milestonesGrid .milestone-chip")
+      .forEach((chip) => {
+        const r = parseInt(chip.getAttribute("data-round"), 10);
+        const isSel = r === activeCfg.round;
+        chip.classList.toggle("selected", isSel);
+        chip.setAttribute("aria-selected", isSel ? "true" : "false");
+      });
 
-    const callsign = (enemy && (enemy.moniker || enemy.academicMoniker)) || TITAN_CALLSIGNS[enemyId] || (enemy ? enemy.name.toUpperCase() : "UNKNOWN HOSTILE");
+    const callsign =
+      (enemy && (enemy.moniker || enemy.academicMoniker)) ||
+      TITAN_CALLSIGNS[enemyId] ||
+      (enemy ? enemy.name.toUpperCase() : "UNKNOWN HOSTILE");
     const callsignEl = document.getElementById("reconCallsign");
     if (callsignEl) {
       callsignEl.textContent = `CALL-SIGN: ${callsign}`;
@@ -856,19 +1026,25 @@ endblock %} {% block extra_css %}
     const intelBody = document.getElementById("realmIntelBody");
     if (intelTitle && intelBody) {
       intelTitle.textContent = `${(enemy ? enemy.name : enemyId).toUpperCase()} :: TACTICAL THREAT ASSESSMENT`;
-      intelBody.textContent = (enemy && (enemy.lore || enemy.desc)) || activeCfg.defaultLore;
+      intelBody.textContent =
+        (enemy && (enemy.lore || enemy.desc)) || activeCfg.defaultLore;
     }
 
     const hazardsList = document.getElementById("reconHazardsList");
     if (hazardsList) {
       const intents = (enemy && enemy.intents) || [];
       if (intents.length === 0) {
-        hazardsList.innerHTML = '<span class="hazards-empty" style="font-size: 11px; color: var(--text-muted);">Standard direct arithmetic strikes telegraphed.</span>';
+        hazardsList.innerHTML =
+          '<span class="hazards-empty" style="font-size: 11px; color: var(--text-muted);">Standard direct arithmetic strikes telegraphed.</span>';
       } else {
-        hazardsList.innerHTML = intents.map((it) => {
-          const dmgCls = it.damageType ? `badge-damage-${it.damageType.toLowerCase()}` : "badge-damage-physical";
-          return `<div class="recon-hazard-item"><span class="badge-damage ${dmgCls}">${it.damageType || it.type}</span> <strong>${it.label || it.type}</strong>: ${it.desc || "Hostile operational strike telegraphed."}</div>`;
-        }).join("");
+        hazardsList.innerHTML = intents
+          .map((it) => {
+            const dmgCls = it.damageType
+              ? `badge-damage-${it.damageType.toLowerCase()}`
+              : "badge-damage-physical";
+            return `<div class="recon-hazard-item"><span class="badge-damage ${dmgCls}">${it.damageType || it.type}</span> <strong>${it.label || it.type}</strong>: ${it.desc || "Hostile operational strike telegraphed."}</div>`;
+          })
+          .join("");
       }
     }
   }
@@ -887,7 +1063,7 @@ endblock %} {% block extra_css %}
     boss_descartes: "THE DUALITY ENGINE",
     boss_shannon: "THE ENTROPY CIPHER",
     boss_einstein: "THE RELATIVISTIC PINNACLE",
-    boss_turing: "THE ORACLE OF THE HALTING STATE"
+    boss_turing: "THE ORACLE OF THE HALTING STATE",
   };
 
   function updateExpectationHud() {
@@ -921,41 +1097,90 @@ endblock %} {% block extra_css %}
       btn.style.pointerEvents = "";
     });
 
+    const CAMPAIGN_DIRECTIVES = {
+      overworld: {
+        easy: {
+          code: "CADET INDUCTION PROTOCOL",
+          briefing: "2-Term Monomials \u002F\u002F Modest AV Timeline Velocity \u002F\u002F Recovery Immunity",
+          rules: "15.0s Standard Solve Window • -15 HP Composure Friction",
+        },
+        medium: {
+          code: "STANDARD GAUNTLET PROTOCOL",
+          briefing: "2 to 3-Term Polynomials \u002F\u002F Standard AV Velocity \u002F\u002F Baseline Stagger",
+          rules: "15.0s Standard Solve Window • -25 HP Neural Shock",
+        },
+        hard: {
+          code: "ADVANCED HONORS PROTOCOL",
+          briefing: "3 to 4-Term Cascades \u002F\u002F Aggressive Intent Cycling \u002F\u002F Strict Fast Solve Envelopes",
+          rules: "15.0s Standard Solve Window • -40 HP Cognitive Overload",
+        },
+        nightmare: {
+          code: "CATACLYSM PROTOCOL",
+          briefing: "Nested Arithmetic Singularities \u002F\u002F Lethal Spike Modifiers \u002F\u002F Composure Shatter on Blunders",
+          rules: "15.0s Standard Solve Window • -60 HP & Composure Shatter",
+        },
+      },
+      nethercore: {
+        easy: {
+          code: "NETHERCORE LOGIC PROTOCOL",
+          briefing: "2-Term Monomials \u002F\u002F Modest AV Timeline Velocity \u002F\u002F Recovery Immunity",
+          rules: "15.0s Standard Solve Window • -15 HP Composure Friction",
+        },
+        medium: {
+          code: "NETHERCORE GAUNTLET PROTOCOL",
+          briefing: "2 to 3-Term Polynomials \u002F\u002F Standard AV Velocity \u002F\u002F Baseline Stagger",
+          rules: "15.0s Standard Solve Window • -25 HP Neural Shock",
+        },
+        hard: {
+          code: "ADVANCED CIPHER PROTOCOL",
+          briefing: "3 to 4-Term Cascades \u002F\u002F Aggressive Intent Cycling \u002F\u002F Strict Fast Solve Envelopes",
+          rules: "15.0s Standard Solve Window • -40 HP Cognitive Overload",
+        },
+        nightmare: {
+          code: "NETHERCORE CATACLYSM PROTOCOL",
+          briefing: "Nested Arithmetic Singularities \u002F\u002F Lethal Spike Modifiers \u002F\u002F Composure Shatter on Blunders",
+          rules: "15.0s Standard Solve Window • -60 HP & Composure Shatter",
+        },
+      },
+    };
+
     const HUD_DATA = {
       easy: {
         protocol: "CADET INDUCTION PROTOCOL",
-        terms: "2 Terms (Simple Monomials)",
-        timer: "12.0s Response Envelope",
-        blunder: "-15 HP Composure Friction"
+        terms: "2-Term Monomials \u002F\u002F Modest AV Timeline Velocity \u002F\u002F Recovery Immunity",
+        timer: "15.0s Standard Solve Window",
+        blunder: "-15 HP Composure Friction",
       },
       medium: {
         protocol: "STANDARD GAUNTLET PROTOCOL",
-        terms: "2-3 Terms (Tactical Polynomials)",
-        timer: "10.0s Response Envelope",
-        blunder: "-25 HP Neural Shock"
+        terms: "2 to 3-Term Polynomials \u002F\u002F Standard AV Velocity \u002F\u002F Baseline Stagger",
+        timer: "15.0s Standard Solve Window",
+        blunder: "-25 HP Neural Shock",
       },
       hard: {
         protocol: "ADVANCED HONORS PROTOCOL",
-        terms: "3-4 Terms (Complex Cascades)",
-        timer: "7.0s Response Envelope",
-        blunder: "-40 HP Cognitive Overload"
+        terms: "3 to 4-Term Cascades \u002F\u002F Aggressive Intent Cycling \u002F\u002F Strict Fast Solve Envelopes",
+        timer: "15.0s Standard Solve Window",
+        blunder: "-40 HP Cognitive Overload",
       },
       nightmare: {
         protocol: "CATACLYSM PROTOCOL",
-        terms: "4+ Terms (Spike Singularities)",
-        timer: "5.0s Razor Window",
-        blunder: "-60 HP & Composure Shatter"
-      }
+        terms: "Nested Arithmetic Singularities \u002F\u002F Lethal Spike Modifiers \u002F\u002F Composure Shatter on Blunders",
+        timer: "15.0s Standard Solve Window",
+        blunder: "-60 HP & Composure Shatter",
+      },
     };
-    const d = HUD_DATA[activeDifficulty] || HUD_DATA.medium;
+
+    const rKey = (typeof activeRealm === "string" ? activeRealm : "overworld").toLowerCase();
+    const dKey = (typeof activeDifficulty === "string" ? activeDifficulty : "easy").toLowerCase();
+    const dir = (CAMPAIGN_DIRECTIVES[rKey] && CAMPAIGN_DIRECTIVES[rKey][dKey]) || CAMPAIGN_DIRECTIVES.overworld.easy;
+
     hud.innerHTML = `
-      <div class="hud-narrative-tag">${d.protocol}</div>
+      <div class="hud-narrative-tag">${dir.code}</div>
       <div class="hud-metrics-row">
-        <span class="hud-metric"><strong>DEPTH:</strong> ${d.terms}</span>
+        <span class="hud-metric"><strong>EXPECTATION:</strong> ${dir.briefing}</span>
         <span class="hud-sep">•</span>
-        <span class="hud-metric"><strong>TIMER:</strong> ${d.timer}</span>
-        <span class="hud-sep">•</span>
-        <span class="hud-metric"><strong>PENALTY:</strong> ${d.blunder}</span>
+        <span class="hud-metric"><strong>RULES:</strong> ${dir.rules}</span>
       </div>
     `;
   }
@@ -1318,25 +1543,27 @@ endblock %} {% block extra_css %}
     });
   }
 
-  document.querySelectorAll("#milestonesGrid .milestone-chip").forEach((chip) => {
-    chip.addEventListener("click", () => {
-      const r = parseInt(chip.getAttribute("data-round"), 10);
-      if (r) {
-        selectedMilestoneRound = r;
-        renderReconAndMilestones();
-      }
-    });
-    chip.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
+  document
+    .querySelectorAll("#milestonesGrid .milestone-chip")
+    .forEach((chip) => {
+      chip.addEventListener("click", () => {
         const r = parseInt(chip.getAttribute("data-round"), 10);
         if (r) {
           selectedMilestoneRound = r;
           renderReconAndMilestones();
         }
-      }
+      });
+      chip.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          const r = parseInt(chip.getAttribute("data-round"), 10);
+          if (r) {
+            selectedMilestoneRound = r;
+            renderReconAndMilestones();
+          }
+        }
+      });
     });
-  });
 
   renderMajorsGrid();
   renderCandidateDossier();
