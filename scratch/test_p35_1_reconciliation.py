@@ -19,8 +19,8 @@ def run_tests():
     assert "margin-bottom: 20px;" in briefing_css
     assert "clip-path" not in briefing_css
     assert "hazardStripeMove" not in briefing_css
-    assert "max-height: 440px;" in briefing_css
-    assert "height: 440px;" in briefing_css
+    assert "max-height: 260px;" in briefing_css
+    assert "height: 260px;" in briefing_css
     assert f"{h}difficultyExpectationHud," in briefing_css
     assert ".difficulty-expectation-hud" in briefing_css
     assert "height: 112px;" in briefing_css
@@ -29,10 +29,9 @@ def run_tests():
     briefing_html = open("templates/briefing.html", encoding="utf-8").read()
     assert "[ ${moniker} ]" in briefing_html
     assert "CAMPAIGN_DIRECTIVES" in briefing_html
-    assert "15.0s Standard Solve Window" in briefing_html
+    assert "FRESHMAN ORIENTATION" in briefing_html
     assert "dir.code" in briefing_html
-    assert "dir.briefing" in briefing_html
-    assert "dir.rules" in briefing_html
+    assert "dir.desc" in briefing_html
     assert ">EASY<" in briefing_html
     assert ">MEDIUM<" in briefing_html
     assert ">HARD<" in briefing_html
@@ -41,11 +40,9 @@ def run_tests():
 
     codex_css = open("static/css/codex.css", encoding="utf-8").read()
     assert "body.codex-page" in codex_css
-    assert "overflow-y: auto;" in codex_css
-    assert "min-height: 100vh;" in codex_css
-    assert re.search(r"(?<![-a-zA-Z])height:\s*100vh;", codex_css) is None
-    assert "max-height: 100vh;" not in codex_css
-    assert "overflow: hidden;" not in codex_css
+    assert "height: 100vh;" in codex_css
+    assert "max-height: 100vh;" in codex_css
+    assert "overflow: hidden;" in codex_css
 
     codex_html = open("templates/codex.html", encoding="utf-8").read()
     assert "STAGGER & COMPOSURE MECHANICS" in codex_html

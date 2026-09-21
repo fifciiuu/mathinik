@@ -1832,7 +1832,7 @@ GeometryFactory.MAJOR_SVGS = {
   MED: '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" ></path>',
   ARCH: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" ></path> <line x1="12" y1="9" x2="12" y2="13"></line>',
   PHIL: '<path d="M8 2h8a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4Z" ></path> <line x1="8" y1="6" x2="16" y2="6"></line> <line x1="8" y1="10" x2="16" y2="10"></line> <line x1="8" y1="14" x2="12" y2="14"></line>',
-  CHEM: '<path d="M10 2v7.31L4.15 19.3A2 2 0 0 0 5.86 22h12.28a2 2 0 0 0 1.71-2.7L14 9.31V2" ></path> <line x1="8.5" y1="2" x2="15.5" y2="2"></line> <line x1="7" y1="15" x2="17" y2="15"></line>',
+  CHEM: '<path d="M6 3c0 4.5 12 4.5 12 9s-12 4.5-12 9" ></path> <path d="M18 3c0 4.5-12 4.5-12 9s12 4.5 12 9" ></path> <line x1="7" y1="4" x2="17" y2="4"></line> <line x1="6.5" y1="12" x2="17.5" y2="12"></line> <line x1="7" y1="20" x2="17" y2="20"></line>',
   PHARM:
     '<rect x="3" y="8" width="18" height="8" rx="4" transform="rotate(-45 12 12)" ></rect> <line x1="12" y1="6" x2="12" y2="18" transform="rotate(-45 12 12)" ></line>',
   CIVIL: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>',

@@ -58,6 +58,7 @@ files = [
     "scratch/test_p34_5_polish.py",
     "scratch/test_p35_polish.py",
     "scratch/test_p35_1_reconciliation.py",
+    "scratch/test_p35_2_polish.py",
 ]
 
 total_comments = 0

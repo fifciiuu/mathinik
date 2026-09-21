@@ -47,8 +47,8 @@ def run_tests():
 
     codex_css = open("static/css/codex.css", encoding="utf-8").read()
     assert "body.codex-page" in codex_css
-    assert "overflow-y: auto;" in codex_css
-    assert "min-height: 100vh;" in codex_css
+    assert "height: 100vh;" in codex_css
+    assert "overflow: hidden;" in codex_css
 
     geom_js = open("static/js/render/geometry_factory.js", encoding="utf-8").read()
     assert "DISGRACED:" in geom_js

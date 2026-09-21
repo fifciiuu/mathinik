@@ -37,9 +37,6 @@ endblock %} {% block extra_css %}
     <div class="briefing-nav-center">
       <div class="briefing-branding">
         <h1 class="briefing-title">EXAMINATION BRIEFING</h1>
-        <span class="briefing-subtitle"
-          >TACTICAL STAGING RIG :: CANDIDATE PREPARATION</span
-        >
       </div>
       <div class="briefing-flow-pills" id="briefingFlowPills">
         <button
@@ -146,7 +143,10 @@ endblock %} {% block extra_css %}
                   id="briefingCombatBadge"
                   >RANGED</span
                 >
-                <span id="briefingDamageBadges" class="briefing-damage-badges-track">
+                <span
+                  id="briefingDamageBadges"
+                  class="briefing-damage-badges-track"
+                >
                   <span class="badge-capsule badge-damage-magic">MAGIC</span>
                   <span class="badge-capsule badge-damage-true">TRUE</span>
                 </span>
@@ -868,9 +868,13 @@ endblock %} {% block extra_css %}
           </div>
         </div>
         <div class="major-card-compact-name">${m.title || m.name}</div>
-        <div class="major-card-compact-moniker">[ ${moniker} ]</div>
-        <div class="major-card-compact-badges">
-          ${badgesHtml}
+        <div class="major-card-compact-moniker-wrap">
+          <div class="major-card-compact-moniker">[ ${moniker} ]</div>
+        </div>
+        <div class="major-card-compact-badges-wrap">
+          <div class="major-card-compact-badges">
+            ${badgesHtml}
+          </div>
         </div>
       `;
 
@@ -908,8 +912,9 @@ endblock %} {% block extra_css %}
       );
     }
 
-    document.getElementById("briefingMajorTitle").textContent =
-      (p.title || p.name).toUpperCase();
+    document.getElementById("briefingMajorTitle").textContent = (
+      p.title || p.name
+    ).toUpperCase();
     const cBadge = document.getElementById("briefingCombatBadge");
     cBadge.textContent = p.combatType;
     cBadge.className = `badge-capsule ${p.combatType === "MELEE" ? "badge-melee" : p.combatType === "HYBRID" ? "badge-hybrid" : "badge-ranged"}`;
@@ -917,7 +922,8 @@ endblock %} {% block extra_css %}
     const monikerStr = (p.combatRole || p.role || "GENERAL")
       .replace(/_/g, " ")
       .toUpperCase();
-    document.getElementById("briefingRoleBadge").textContent = `[ ${monikerStr} ]`;
+    document.getElementById("briefingRoleBadge").textContent =
+      `[ ${monikerStr} ]`;
 
     const dmgContainer = document.getElementById("briefingDamageBadges");
     let dmgHtml = "";
@@ -1100,87 +1106,56 @@ endblock %} {% block extra_css %}
     const CAMPAIGN_DIRECTIVES = {
       overworld: {
         easy: {
-          code: "CADET INDUCTION PROTOCOL",
-          briefing: "2-Term Monomials \u002F\u002F Modest AV Timeline Velocity \u002F\u002F Recovery Immunity",
-          rules: "15.0s Standard Solve Window • -15 HP Composure Friction",
+          code: "FRESHMAN ORIENTATION",
+          desc: "Gentle professors, zero stress",
         },
         medium: {
-          code: "STANDARD GAUNTLET PROTOCOL",
-          briefing: "2 to 3-Term Polynomials \u002F\u002F Standard AV Velocity \u002F\u002F Baseline Stagger",
-          rules: "15.0s Standard Solve Window • -25 HP Neural Shock",
+          code: "REGULAR CURRICULUM",
+          desc: "Standard examination",
         },
         hard: {
-          code: "ADVANCED HONORS PROTOCOL",
-          briefing: "3 to 4-Term Cascades \u002F\u002F Aggressive Intent Cycling \u002F\u002F Strict Fast Solve Envelopes",
-          rules: "15.0s Standard Solve Window • -40 HP Cognitive Overload",
+          code: "HONORS RETENTION",
+          desc: "Fast timers, ruthless faculty",
         },
         nightmare: {
-          code: "CATACLYSM PROTOCOL",
-          briefing: "Nested Arithmetic Singularities \u002F\u002F Lethal Spike Modifiers \u002F\u002F Composure Shatter on Blunders",
-          rules: "15.0s Standard Solve Window • -60 HP & Composure Shatter",
+          code: "ACADEMIC EXPULSION",
+          desc: "Are you sure? One blunder and you are cooked",
         },
       },
       nethercore: {
         easy: {
-          code: "NETHERCORE LOGIC PROTOCOL",
-          briefing: "2-Term Monomials \u002F\u002F Modest AV Timeline Velocity \u002F\u002F Recovery Immunity",
-          rules: "15.0s Standard Solve Window • -15 HP Composure Friction",
+          code: "DEBUG SANDBOX",
+          desc: "Baby's first logic gates",
         },
         medium: {
-          code: "NETHERCORE GAUNTLET PROTOCOL",
-          briefing: "2 to 3-Term Polynomials \u002F\u002F Standard AV Velocity \u002F\u002F Baseline Stagger",
-          rules: "15.0s Standard Solve Window • -25 HP Neural Shock",
+          code: "SYSTEM INFILTRATION",
+          desc: "Active clock cycle pressure",
         },
         hard: {
-          code: "ADVANCED CIPHER PROTOCOL",
-          briefing: "3 to 4-Term Cascades \u002F\u002F Aggressive Intent Cycling \u002F\u002F Strict Fast Solve Envelopes",
-          rules: "15.0s Standard Solve Window • -40 HP Cognitive Overload",
+          code: "KERNEL PANIC",
+          desc: "Hexadecimal overload",
         },
         nightmare: {
-          code: "NETHERCORE CATACLYSM PROTOCOL",
-          briefing: "Nested Arithmetic Singularities \u002F\u002F Lethal Spike Modifiers \u002F\u002F Composure Shatter on Blunders",
-          rules: "15.0s Standard Solve Window • -60 HP & Composure Shatter",
+          code: "BLUE SCREEN OF DEATH",
+          desc: "Instant bricking on calculation errors",
         },
       },
     };
 
-    const HUD_DATA = {
-      easy: {
-        protocol: "CADET INDUCTION PROTOCOL",
-        terms: "2-Term Monomials \u002F\u002F Modest AV Timeline Velocity \u002F\u002F Recovery Immunity",
-        timer: "15.0s Standard Solve Window",
-        blunder: "-15 HP Composure Friction",
-      },
-      medium: {
-        protocol: "STANDARD GAUNTLET PROTOCOL",
-        terms: "2 to 3-Term Polynomials \u002F\u002F Standard AV Velocity \u002F\u002F Baseline Stagger",
-        timer: "15.0s Standard Solve Window",
-        blunder: "-25 HP Neural Shock",
-      },
-      hard: {
-        protocol: "ADVANCED HONORS PROTOCOL",
-        terms: "3 to 4-Term Cascades \u002F\u002F Aggressive Intent Cycling \u002F\u002F Strict Fast Solve Envelopes",
-        timer: "15.0s Standard Solve Window",
-        blunder: "-40 HP Cognitive Overload",
-      },
-      nightmare: {
-        protocol: "CATACLYSM PROTOCOL",
-        terms: "Nested Arithmetic Singularities \u002F\u002F Lethal Spike Modifiers \u002F\u002F Composure Shatter on Blunders",
-        timer: "15.0s Standard Solve Window",
-        blunder: "-60 HP & Composure Shatter",
-      },
-    };
-
-    const rKey = (typeof activeRealm === "string" ? activeRealm : "overworld").toLowerCase();
-    const dKey = (typeof activeDifficulty === "string" ? activeDifficulty : "easy").toLowerCase();
-    const dir = (CAMPAIGN_DIRECTIVES[rKey] && CAMPAIGN_DIRECTIVES[rKey][dKey]) || CAMPAIGN_DIRECTIVES.overworld.easy;
+    const rKey = (
+      typeof activeRealm === "string" ? activeRealm : "overworld"
+    ).toLowerCase();
+    const dKey = (
+      typeof activeDifficulty === "string" ? activeDifficulty : "easy"
+    ).toLowerCase();
+    const dir =
+      (CAMPAIGN_DIRECTIVES[rKey] && CAMPAIGN_DIRECTIVES[rKey][dKey]) ||
+      CAMPAIGN_DIRECTIVES.overworld.easy;
 
     hud.innerHTML = `
       <div class="hud-narrative-tag">${dir.code}</div>
       <div class="hud-metrics-row">
-        <span class="hud-metric"><strong>EXPECTATION:</strong> ${dir.briefing}</span>
-        <span class="hud-sep">•</span>
-        <span class="hud-metric"><strong>RULES:</strong> ${dir.rules}</span>
+        <span class="hud-metric">${dir.desc}</span>
       </div>
     `;
   }

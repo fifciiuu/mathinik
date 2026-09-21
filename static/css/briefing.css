@@ -331,16 +331,23 @@
   text-overflow: ellipsis;
 }
 
+.major-card-compact-moniker-wrap,
+.major-card-compact-badges-wrap {
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+}
+
 .major-card-compact-moniker {
+  display: inline-block;
   font-family: var(--font-mono, monospace);
   font-size: 8.5px;
   font-weight: 700;
   letter-spacing: 0.6px;
   color: var(--accent-cyan);
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
   line-height: 1.2;
+  transition: transform 0.3s ease-out;
 }
 
 .major-card-compact-badges {
@@ -349,13 +356,30 @@
   flex-wrap: nowrap;
   gap: 3px;
   align-items: center;
-  width: 100%;
+  width: max-content;
+  transition: transform 0.3s ease-out;
+}
+
+.major-card-compact:hover .major-card-compact-moniker,
+.major-card-compact:hover .major-card-compact-badges {
+  animation: cardMarqueeSlide 4s ease-in-out infinite alternate;
+}
+
+@keyframes cardMarqueeSlide {
+  0%,
+  20% {
+    transform: translateX(0);
+  }
+  80%,
+  100% {
+    transform: translateX(-35%);
+  }
 }
 
 .major-card-compact-badges .badge-capsule {
-  height: 16px;
-  padding: 0 5px;
-  font-size: 8.5px;
+  height: 15px;
+  padding: 0 4px;
+  font-size: 8px;
   letter-spacing: 0.02em;
   white-space: nowrap;
   flex-shrink: 0;
@@ -1024,9 +1048,10 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  max-height: 440px;
-  height: 440px;
+  height: 260px;
+  max-height: 260px;
   overflow-y: auto;
+  overflow-x: hidden;
   scrollbar-width: thin;
   scrollbar-color: rgba(56, 189, 248, 0.3) transparent;
 }

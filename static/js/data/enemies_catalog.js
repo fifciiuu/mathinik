@@ -908,7 +908,7 @@ const ENEMIES_CATALOG = {
         "attackStyle": "RANGED",
         "value": 38,
         "label": "Bernoulli Sequence Weave",
-        "desc": "Algorithmic thread burst dealing 38 magic damage"
+        "desc": "Algorithmic thread burst strikes for 38 magic damage"
       },
       {
         "type": "ATTACK",

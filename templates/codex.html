@@ -128,19 +128,20 @@
     color: var(--accent-cyan);
   }
 
-
   .codex-body {
     display: grid;
     grid-template-columns: 360px 1fr;
     gap: 16px;
-    height: auto;
+    flex: 1;
     min-height: 0;
+    overflow: hidden;
   }
 
   @media (max-width: 860px) {
     .codex-body {
       grid-template-columns: 1fr;
       height: auto;
+      overflow-y: auto;
     }
   }
 
@@ -154,6 +155,9 @@
     align-content: start;
     background: rgba(10, 15, 29, 0.65);
     backdrop-filter: blur(8px);
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
   }
 
   .codex-card,
@@ -314,6 +318,9 @@
     gap: 16px;
     background: rgba(11, 17, 32, 0.85);
     backdrop-filter: blur(8px);
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
   }
 
   .codex-inspect-header {
@@ -1640,9 +1647,9 @@
         </p>
         <div class="manual-formula-card">
           <div class="formula-label">BASE ACTION VALUE INTERVAL FORMULA</div>
-          <code class="formula-code">AV = 10,000 / Math.max(10, SPD)</code>
+          <code class="formula-code">Base Action Value = 10,000 / Effective Speed (Min 10 SPD)</code>
           <div class="formula-note">
-            Engine truth (combat_engine.js:calculateBaseAv): Base action distance is calibrated to 10,000 ticks. Speed is strictly clamped with a floor of 10 SPD to prevent zero-division infinity traps.
+            Base action distance is calibrated to 10,000 ticks. Speed Floor is strictly enforced at 10 SPD to guarantee turn arrival.
           </div>
         </div>
         <div class="manual-grid-2col">
@@ -1682,13 +1689,13 @@
           <h3 class="manual-heading">SOLVE THRESHOLDS, ENVELOPES & TURN TIMERS</h3>
         </div>
         <p class="manual-text">
-          Candidate damage potency, critical strike multipliers, and blunder penalties are evaluated against the dynamic turn timer envelope via math_engine.js:evaluateSubmission.
+          Candidate damage potency, Critical Window multipliers, and Blunder Counter-Attack penalties are evaluated against the dynamic turn timer envelope.
         </p>
         <div class="manual-grid-2col">
           <div class="manual-info-card highlight-cyan">
             <h4 class="card-title">FAST SOLVE THRESHOLD</h4>
             <div class="stat-pill-row">
-              <span class="stat-pill">baseFastThreshold = 0.81</span>
+              <span class="stat-pill">Critical Window: 81%+ Timer</span>
               <span class="stat-pill">Window: First 19% of Timer</span>
             </div>
             <p class="card-desc">
@@ -1696,9 +1703,9 @@
             </p>
           </div>
           <div class="manual-info-card highlight-rose">
-            <h4 class="card-title">DUD SOLVE PENALTY</h4>
+            <h4 class="card-title">DUD STRIKE PENALTY</h4>
             <div class="stat-pill-row">
-              <span class="stat-pill">remainingRatio &le; 0.40</span>
+              <span class="stat-pill">Dud Strike Zone: &le; 40% Timer</span>
               <span class="stat-pill">Scaling: 0.10x &ndash; 0.80x</span>
             </div>
             <p class="card-desc">
@@ -1707,13 +1714,13 @@
           </div>
         </div>
         <div class="manual-info-card">
-          <h4 class="card-title">BLUNDER PRESSURE & DEFENSE DECAY</h4>
+          <h4 class="card-title">BLUNDER COUNTER-ATTACK & DEFENSE DECAY</h4>
           <p class="card-desc">
             Submitting an incorrect answer inflicts an immediate enemy pressure counter-attack. The candidate suffers an instant loss of -2 Agility pips (-3 against Bosses), combo count resets to 0x, and the titan strikes directly with unmitigated pressure.
           </p>
         </div>
         <div class="manual-table-card">
-          <div class="table-header">STANDARD COMBAT TIMERS (math_engine.js:TIMERS)</div>
+          <div class="table-header">STANDARD COMBAT TIMERS</div>
           <table class="manual-table">
             <thead>
               <tr><th>REALM</th><th>STANDARD ROUND</th><th>SPIKE / BOSS ROUND</th><th>OPERATIONAL FOCUS</th></tr>
@@ -1734,19 +1741,19 @@
           <h3 class="manual-heading">MITIGATION CURVE, PENETRATION & AGILITY</h3>
         </div>
         <div class="manual-formula-card">
-          <div class="formula-label">K=100 DIMINISHING RETURNS MITIGATION CURVE (combat_engine.js:applyDamageTo)</div>
-          <code class="formula-code">stat_pen = stat * (100 / (100 + PEN))</code>
-          <code class="formula-code">Mitigation = 1 - (stat_pen / (stat_pen + 100))</code>
+          <div class="formula-label">K=100 DIMINISHING RETURNS MITIGATION CURVE</div>
+          <code class="formula-code">Effective Stat = Stat * (100 / (100 + Penetration))</code>
+          <code class="formula-code">Mitigation = 1 - (Effective Stat / (Effective Stat + 100))</code>
           <div class="formula-note">
-            PEN directly reduces DEF (for physical damage) or RES (for magic damage) prior to curve evaluation. PEN never penetrates or reduces temporary shield barriers. TRUE damage completely bypasses both mitigation and shields.
+            Penetration directly reduces DEF (for physical damage) or RES (for magic damage) prior to curve evaluation. Penetration never penetrates or reduces temporary shield barriers. TRUE damage completely bypasses both mitigation and shields.
           </div>
         </div>
         <div class="manual-grid-2col">
           <div class="manual-info-card">
             <h4 class="card-title">ASYMMETRIC MITIGATION CAPS</h4>
             <ul class="manual-bullet-list">
-              <li><b>Candidate (Player):</b> Maximum 75% mitigation (Math.max(0.25, mult)) ensuring lethal vulnerability to heavy boss burst.</li>
-              <li><b>Titan (Enemy):</b> Maximum 95% mitigation (Math.max(0.05, mult)) ensuring even ultra-high-defense bosses take at least 5% base damage.</li>
+              <li><b>Candidate (Player):</b> Mitigation Caps at 75% maximum, ensuring lethal vulnerability to heavy boss burst.</li>
+              <li><b>Titan (Enemy):</b> Mitigation Caps at 95% maximum, ensuring even ultra-high-defense bosses take at least 5% base damage.</li>
             </ul>
           </div>
           <div class="manual-info-card">
@@ -1759,7 +1766,7 @@
           </div>
         </div>
         <div class="manual-info-card" style="margin-top: 6px;">
-          <h4 class="card-title">BLUNDER PRESSURE & PENALTIES</h4>
+          <h4 class="card-title">BLUNDER COUNTER-ATTACK & PENALTIES</h4>
           <p class="card-desc">
             Incorrect submissions immediately inflict enemy pressure counter-attacks. Damage is capped per strike (Minibosses: 25% standard, 45% enrage; Bosses: 15% standard, 35% enrage of Max HP). Agility suffers -2 pips on standard blunder (-3 pips on boss blunder), and combo count instantly wipes to 0.
           </p>
@@ -1868,7 +1875,7 @@
           </p>
           <div class="manual-formula-card">
             <div class="formula-label">STEP-BY-STEP REMAINDER ALGORITHM</div>
-            <code class="formula-code">1. Calculate integer quotient: q = Math.floor(A / M)</code>
+            <code class="formula-code">1. Calculate whole quotient: q = Integer Quotient of (A / M)</code>
             <code class="formula-code">2. Compute product: P = q * M</code>
             <code class="formula-code">3. Subtract to isolate remainder: R = A - P</code>
           </div>
@@ -1908,7 +1915,7 @@
             </div>
             <div class="manual-info-card">
               <h4 class="card-title">GCD SIMPLIFICATION: 18/24</h4>
-              <p class="card-desc">Find Greatest Common Divisor: gcd(18, 24) = 6.</p>
+              <p class="card-desc">Find Greatest Common Divisor of 18 and 24 = 6.</p>
               <p class="card-desc">Divide Numerator: 18 / 6 = 3.</p>
               <p class="card-desc">Divide Denominator: 24 / 6 = 4.</p>
               <code class="formula-code-sm">18/24 simplified = 3/4</code>
