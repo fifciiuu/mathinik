@@ -185,7 +185,8 @@ function renderAcademicRadarSvg(operationStats, options = {}) {
     polyPoints.push(`${px},${py}`);
 
     if (isEval) {
-      nodesHtml += `<circle cx="${px}" cy="${py}" r="4.5" fill="#38bdf8" stroke="#0f172a" stroke-width="2" class="radar-vertex-node" data-op="${op}" data-count="${count}" data-avg="${avgMs}"><title>${op}: ${avgMs.toLocaleString()}ms (${count} solves)</title></circle>`;
+      const countSuffix = count === 1 ? "solve" : "solves";
+      nodesHtml += `<circle cx="${px}" cy="${py}" r="4.5" fill="#38bdf8" stroke="#0f172a" stroke-width="2" class="radar-vertex-node" data-op="${op}" data-count="${count}" data-avg="${avgMs}"><title>${op}: ${avgMs.toLocaleString()}ms (${count} ${countSuffix})</title></circle>`;
     } else {
       nodesHtml += `<circle cx="${px}" cy="${py}" r="3.5" fill="none" stroke="rgba(148, 163, 184, 0.4)" stroke-width="1.5" stroke-dasharray="2,2" class="radar-vertex-node-muted" data-op="${op}"><title>${op}: UNEVALUATED</title></circle>`;
     }
@@ -320,11 +321,11 @@ function renderOperationStatsGrid(data, container, options = {}) {
           <span class="metric-val">${accuracyText}</span>
         </div>
         <div class="transcript-metric-item">
-          <span class="metric-lbl">GLOBAL AVG THINK-TIME</span>
+          <span class="metric-lbl">AVERAGE THINK TIME</span>
           <span class="metric-val">${globalAvgText}</span>
         </div>
         <div class="transcript-metric-item">
-          <span class="metric-lbl">TOTAL SOLVES EVALUATED</span>
+          <span class="metric-lbl">TOTAL SOLVES</span>
           <span class="metric-val">${totalCount}</span>
         </div>
       </div>
@@ -335,18 +336,19 @@ function renderOperationStatsGrid(data, container, options = {}) {
   normalized.forEach(({ op, count, latencyMs }) => {
     const timeDisplay =
       latencyMs > 0 ? (latencyMs / 1000).toFixed(2) + "s" : "—";
-    const countDisplay = `${count} solves`;
+    const countSuffix = count === 1 ? "solve" : "solves";
+    const countDisplay = `${count} ${countSuffix}`;
 
     let badgeHtml = "";
     if (fastestOp === op) {
       badgeHtml = '<div class="badge-honor-roll">HONOR ROLL • FASTEST</div>';
     } else if (slowestOp === op) {
-      badgeHtml = '<div class="badge-remediation">REMEDIATION REQUIRED</div>';
+      badgeHtml = '<div class="badge-remediation">REMEDIAL REQUIRED</div>';
     }
 
     cardsHtml += `
       <div class="transcript-op-card">
-        <div class="transcript-op-title">${op} • ${opLabels[op] || op}</div>
+        <div class="transcript-op-title">${opLabels[op] || op}</div>
         <div class="transcript-op-time">${timeDisplay}</div>
         <div class="transcript-op-count">${countDisplay}</div>
         ${badgeHtml}

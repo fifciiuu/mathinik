@@ -55,8 +55,12 @@ const mockContainer = {};
 renderOperationStatsGrid({ operationStats: fullStats, totalSolves: 98, totalCorrect: 92 }, mockContainer, { isCareer: true });
 assert.ok(mockContainer.innerHTML.includes("transcript-metrics-banner"), "Must render banner for career mode");
 assert.ok(mockContainer.innerHTML.includes("93.9%"), "Must compute career accuracy");
+assert.ok(mockContainer.innerHTML.includes("AVERAGE THINK TIME"), "Must render AVERAGE THINK TIME");
+assert.ok(mockContainer.innerHTML.includes("TOTAL SOLVES"), "Must render TOTAL SOLVES");
 assert.ok(mockContainer.innerHTML.includes("HONOR ROLL • FASTEST"), "Must identify fastest operation MUL");
-assert.ok(mockContainer.innerHTML.includes("REMEDIATION REQUIRED"), "Must identify slowest operation MOD");
+assert.ok(mockContainer.innerHTML.includes("REMEDIAL REQUIRED"), "Must identify slowest operation MOD");
+assert.ok(mockContainer.innerHTML.includes('<div class="transcript-op-title">ADDITION</div>'), "Must render canonical ADDITION title");
+assert.ok(!mockContainer.innerHTML.includes("ADD • ADDITION"), "Must debloat shortcut prefixes");
 
 const battleSummary = {
   medians: { ADD: 1200, SUB: 2200, MUL: null, DIV: null, FRAC: null, MOD: null },
@@ -69,7 +73,7 @@ renderOperationStatsGrid(battleSummary, battleContainer, { isBattleSummary: true
 assert.ok(!battleContainer.innerHTML.includes("transcript-metrics-banner"), "Battle mode must not inject duplicate banner");
 assert.ok(battleContainer.innerHTML.includes("transcript-op-card"), "Battle mode must render op cards");
 assert.ok(battleContainer.innerHTML.includes("HONOR ROLL • FASTEST"), "Battle mode must render precomputed honor roll");
-assert.ok(battleContainer.innerHTML.includes("REMEDIATION REQUIRED"), "Battle mode must render precomputed remediation");
+assert.ok(battleContainer.innerHTML.includes("REMEDIAL REQUIRED"), "Battle mode must render precomputed remediation");
 
 const singleOpStats = {
   operationStats: {
@@ -80,6 +84,6 @@ const singleOpStats = {
 const singleContainer = {};
 renderOperationStatsGrid(singleOpStats, singleContainer, {});
 assert.ok(!singleContainer.innerHTML.includes("HONOR ROLL"), "Must suppress badges if fewer than 2 operations are evaluated");
-assert.ok(!singleContainer.innerHTML.includes("REMEDIATION"), "Must suppress remediation if fewer than 2 operations are evaluated");
+assert.ok(!singleContainer.innerHTML.includes("REMEDIAL"), "Must suppress remediation if fewer than 2 operations are evaluated");
 
 console.log("ALL P33 RADAR MATH AND SHARED MATRIX TESTS PASSED!");

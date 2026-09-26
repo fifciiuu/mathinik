@@ -63,6 +63,7 @@ files = [
     "scratch/test_p36_combat_engine.py",
     "static/css/leaderboard.css",
     "scratch/test_p36_2_ui_polish.py",
+    "scratch/test_p36_3_dossier_polish.py",
 ]
 
 total_comments = 0

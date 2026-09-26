@@ -68,9 +68,9 @@ def run_tests():
 
     global_js = open("static/js/global.js", encoding="utf-8").read()
     assert "HONOR ROLL \u2022 FASTEST" in global_js
-    assert "REMEDIATION REQUIRED" in global_js
+    assert "REMEDIAL REQUIRED" in global_js
     assert "[ HONOR ROLL" not in global_js
-    assert "[ REMEDIATION" not in global_js
+    assert "[ REMEDIAL" not in global_js
     assert "mathinik_presence_pref" in global_js
     assert "pfpRemoveConfirmModal" in global_js
     assert "btnExecuteRemovePfp" in global_js

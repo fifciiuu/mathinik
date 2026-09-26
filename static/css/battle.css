@@ -6375,6 +6375,8 @@ body.shake-reduced .violent-screen-rumble {
   border-radius: 4px;
   font-weight: 700;
   font-family: var(--font-mono, monospace);
+  white-space: nowrap;
+  letter-spacing: 0.02em;
 }
 
 #btnPauseSettingsDynamicScaling,
