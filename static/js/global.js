@@ -4469,7 +4469,7 @@ if (typeof document !== "undefined") {
         stackCap: 1,
         decay: "1/turn",
         cleanse: true,
-        desc: "Skips action. Breaks on damage.",
+        desc: "Skips action. Direct attacks do not wake; breaks on DoT irritation.",
       },
       STUN: {
         name: "Neural Stun",

@@ -483,12 +483,14 @@ class EffectRegistry {
         }
       } else if (major === "LAW") {
         if (ctx.isFastSolve) {
+          ctx.isLawFastSolve = true;
+          ctx.damageType = DAMAGE_TYPES.TRUE;
           engine.player.shield = (engine.player.shield || 0) + 14;
           if (engine.enemy) {
             engine.enemy.atkBuffNext = -0.2;
           }
           engine.log(
-            "Summary Judgment: Injunction granted +14 Shield and suppressed enemy next attack by 20%!",
+            "Summary Judgment: Injunction struck as True Damage, granted +14 Shield and suppressed enemy next attack by 20%!",
           );
         }
       } else if (major === "PHARM") {
@@ -2202,9 +2204,11 @@ class CombatEngine {
 
     let isBlueprintCollapse = false;
     let isDentFastSolve = false;
+    let isLawFastSolve = false;
     const solveContext = {
       isBlueprintCollapse: false,
       isDentFastSolve: false,
+      isLawFastSolve: false,
       isFastSolve: Boolean(evalResult && evalResult.isFastSolve),
       isCrit: Boolean(evalResult && evalResult.isFastSolve),
       finalDamage: finalDamage,
@@ -2217,6 +2221,7 @@ class CombatEngine {
       this.effectRegistry.triggerHook("ON_CORRECT_SOLVE", solveContext);
       isBlueprintCollapse = solveContext.isBlueprintCollapse;
       isDentFastSolve = solveContext.isDentFastSolve;
+      isLawFastSolve = solveContext.isLawFastSolve;
       finalDamage = solveContext.finalDamage;
     }
 
@@ -2317,7 +2322,12 @@ class CombatEngine {
         }
       }
       if (setBonuses.some((b) => b.bonus.type === "ALCHEMIST_SYNERGY")) {
-        this.applyDamageTo(this.enemy, 25);
+        this.applyDamageTo(
+          this.enemy,
+          25,
+          DAMAGE_TYPES.MAGIC,
+          this.player,
+        );
         this.applyStatus(this.enemy, {
           type: "VULNERABLE",
           value: 0.2,
@@ -2540,7 +2550,24 @@ class CombatEngine {
       impactDelay = 0;
     }
 
+    let catalog =
+      typeof MAJORS_CATALOG !== "undefined" ? MAJORS_CATALOG : null;
+    if (!catalog && typeof require !== "undefined") {
+      try {
+        catalog = require("./data/majors_catalog.js").MAJORS_CATALOG;
+      } catch (e) {}
+    }
     let playerDamageType = DAMAGE_TYPES.PHYSICAL;
+    if (
+      catalog &&
+      catalog[this.player.major] &&
+      Array.isArray(catalog[this.player.major].damageTypes) &&
+      catalog[this.player.major].damageTypes.length > 0
+    ) {
+      playerDamageType = catalog[this.player.major].damageTypes[0];
+    } else if (this.player.combatClass === "RANGED") {
+      playerDamageType = DAMAGE_TYPES.MAGIC;
+    }
     if (solveContext && solveContext.damageType) {
       playerDamageType = solveContext.damageType;
     } else if (this.player.combatClass === "HYBRID") {
@@ -2573,6 +2600,8 @@ class CombatEngine {
     if (
       isBlueprintCollapse ||
       isDentFastSolve ||
+      isLawFastSolve ||
+      (this.player.major === "LAW" && evalResult.isFastSolve) ||
       setBonuses.some(
         (b) => b.bonus.type === "DENT_SYNERGY" || b.bonus.alwaysTrueDamage,
       )
@@ -3379,7 +3408,12 @@ class CombatEngine {
         (s) => s.type === "BLEED",
       );
       if (bleedSt && bleedSt.ruptureVal) {
-        this.applyDamageTo(this.enemy, bleedSt.ruptureVal);
+        this.applyDamageTo(
+          this.enemy,
+          bleedSt.ruptureVal,
+          DAMAGE_TYPES.PHYSICAL,
+          this.player,
+        );
         this.log(
           `Arterial Rupture: ${this.enemy.name} took ${bleedSt.ruptureVal} rupture damage upon acting!`,
         );
@@ -3927,7 +3961,13 @@ class CombatEngine {
         if (this.player && this.player.major === "PHIL") {
           backfireSelfDamage = Math.round(backfireSelfDamage * 1.4);
         }
-        this.applyDamageTo(this.enemy, backfireSelfDamage);
+        this.applyDamageTo(
+          this.enemy,
+          backfireSelfDamage,
+          DAMAGE_TYPES.TRUE,
+          this.enemy,
+          { isReflect: true },
+        );
         this.log(
           `${this.enemy.name} suffered a catastrophic blunder! The spell backfired for ${backfireSelfDamage} self-damage and caused a stumble (+${avPenalty} AV delay)!`,
         );
@@ -4023,6 +4063,47 @@ class CombatEngine {
     });
 
     if (isBackfire) {
+      if (intent.type === "DEBUFF_POISON" || intent.type === "ATTACK_POISON") {
+        const halfDur = Math.max(1, Math.floor((intent.duration || 2) * 0.5));
+        const halfVal = Math.max(
+          1,
+          Math.round((intent.debuffVal || intent.value || 8) * 0.5),
+        );
+        this.applyStatus(this.enemy, {
+          type: "POISON",
+          value: halfVal,
+          duration: halfDur,
+        });
+        this.log(
+          `${this.enemy.name}'s poison spell backfired! Afflicted self with Poison for ${halfDur} turns.`,
+        );
+      } else if (
+        intent.type === "DEBUFF_SLOW" ||
+        intent.debuff === "SLOW"
+      ) {
+        const halfDelay = Math.max(
+          1,
+          Math.round((intent.debuffVal || intent.value || 20) * 0.5),
+        );
+        this.applyActionDelay(this.enemy, halfDelay);
+        this.log(
+          `${this.enemy.name}'s time dilation spell backfired! Delayed self by +${halfDelay} AV.`,
+        );
+      } else if (
+        intent.type === "DEBUFF_WEAK" ||
+        intent.debuff === "WEAK"
+      ) {
+        const halfDur = Math.max(1, Math.floor((intent.duration || 2) * 0.5));
+        const halfWeak = (intent.debuffVal || intent.value || 0.2) * 0.5;
+        this.applyStatus(this.enemy, {
+          type: "WEAK",
+          value: halfWeak,
+          duration: halfDur,
+        });
+        this.log(
+          `${this.enemy.name}'s enfeebling spell backfired! Afflicted self with Weak for ${halfDur} turns.`,
+        );
+      }
       return;
     }
 
@@ -4057,38 +4138,36 @@ class CombatEngine {
     }
 
     if (intent.type === "DEBUFF_SLOW") {
-      const delayVal = spell.isBlunder
-        ? Math.max(5, Math.round(intent.value * 0.4))
-        : intent.value;
-      this.applyActionDelay(this.player, delayVal);
       if (spell.isBlunder) {
         this.log(
-          `${this.enemy.name} fumbled the calculation! Delayed player by only ${delayVal} AV.`,
+          `${this.enemy.name} fumbled the calculation! Delay failed to take hold.`,
         );
-      } else {
-        this.log(
-          `${this.enemy.name} used ${intent.label}: Delayed player action by ${delayVal} AV.`,
-        );
+        return;
       }
+      const delayVal = intent.value;
+      this.applyActionDelay(this.player, delayVal);
+      this.log(
+        `${this.enemy.name} used ${intent.label}: Delayed player action by ${delayVal} AV.`,
+      );
       return;
     }
 
     if (intent.type === "DEBUFF_POISON") {
-      const dur = spell.isBlunder ? 1 : intent.duration || 3;
+      if (spell.isBlunder) {
+        this.log(
+          `${this.enemy.name} fumbled the formula! Poison failed to materialize.`,
+        );
+        return;
+      }
+      const dur = intent.duration || 3;
       this.applyStatus(this.player, {
         type: "POISON",
         value: intent.value,
         duration: dur,
       });
-      if (spell.isBlunder) {
-        this.log(
-          `${this.enemy.name} fumbled the formula! Poison duration reduced to 1 turn.`,
-        );
-      } else {
-        this.log(
-          `${this.enemy.name} used ${intent.label}: Inflicted Poison on player.`,
-        );
-      }
+      this.log(
+        `${this.enemy.name} used ${intent.label}: Inflicted Poison on player.`,
+      );
       return;
     }
 
@@ -4133,7 +4212,13 @@ class CombatEngine {
     }
 
     if (intent.type === "DEBUFF_WEAK") {
-      const dur = spell.isBlunder ? 1 : intent.duration || 2;
+      if (spell.isBlunder) {
+        this.log(
+          `${this.enemy.name} fumbled the incantation! Weak failed to inflict.`,
+        );
+        return;
+      }
+      const dur = intent.duration || 2;
       this.applyStatus(this.player, {
         type: "WEAK",
         value: intent.value || 0.2,
@@ -4255,18 +4340,35 @@ class CombatEngine {
           this.enemy,
         );
 
-        if (intent.debuff === "SLOW") {
-          this.applyActionDelay(this.player, intent.debuffVal || 20);
-          this.log(
-            `Strict grading delayed player action by ${intent.debuffVal || 20} AV.`,
-          );
-        }
-        if (intent.type === "ATTACK_POISON") {
-          this.applyStatus(this.player, {
-            type: "POISON",
-            value: intent.debuffVal || 8,
-            duration: intent.duration || 2,
-          });
+        if (spell.isBlunder) {
+          if (
+            intent.debuff ||
+            intent.type === "ATTACK_POISON" ||
+            intent.type === "ATTACK_DEBUFF"
+          ) {
+            this.log(`${this.enemy.name} fumbled the status affliction!`);
+          }
+        } else {
+          if (intent.debuff === "SLOW") {
+            this.applyActionDelay(this.player, intent.debuffVal || 20);
+            this.log(
+              `Strict grading delayed player action by ${intent.debuffVal || 20} AV.`,
+            );
+          } else if (intent.debuff === "WEAK") {
+            this.applyStatus(this.player, {
+              type: "WEAK",
+              value: intent.debuffVal || 0.2,
+              duration: intent.duration || 2,
+            });
+            this.log(`${this.enemy.name} inflicted Weak on player!`);
+          }
+          if (intent.type === "ATTACK_POISON") {
+            this.applyStatus(this.player, {
+              type: "POISON",
+              value: intent.debuffVal || 8,
+              duration: intent.duration || 2,
+            });
+          }
         }
         this.triggerImpactSync({
           target: "player",
@@ -4394,18 +4496,35 @@ class CombatEngine {
         }
 
         if (hIndex === hits - 1) {
-          if (intent.debuff === "SLOW") {
-            this.applyActionDelay(this.player, intent.debuffVal || 20);
-            this.log(
-              `Strict grading delayed player action by ${intent.debuffVal || 20} AV.`,
-            );
-          }
-          if (intent.type === "ATTACK_POISON") {
-            this.applyStatus(this.player, {
-              type: "POISON",
-              value: intent.debuffVal || 8,
-              duration: intent.duration || 2,
-            });
+          if (spell.isBlunder) {
+            if (
+              intent.debuff ||
+              intent.type === "ATTACK_POISON" ||
+              intent.type === "ATTACK_DEBUFF"
+            ) {
+              this.log(`${this.enemy.name} fumbled the status affliction!`);
+            }
+          } else {
+            if (intent.debuff === "SLOW") {
+              this.applyActionDelay(this.player, intent.debuffVal || 20);
+              this.log(
+                `Strict grading delayed player action by ${intent.debuffVal || 20} AV.`,
+              );
+            } else if (intent.debuff === "WEAK") {
+              this.applyStatus(this.player, {
+                type: "WEAK",
+                value: intent.debuffVal || 0.2,
+                duration: intent.duration || 2,
+              });
+              this.log(`${this.enemy.name} inflicted Weak on player!`);
+            }
+            if (intent.type === "ATTACK_POISON") {
+              this.applyStatus(this.player, {
+                type: "POISON",
+                value: intent.debuffVal || 8,
+                duration: intent.duration || 2,
+              });
+            }
           }
         }
       };
@@ -4503,6 +4622,10 @@ class CombatEngine {
           (target.res || 0) + this.getStatusValue(target, "WARD") - armorBreak,
         );
       }
+      if (armorBreak > 0) {
+        const statLabel = damageType === DAMAGE_TYPES.PHYSICAL ? "DEF" : "RES";
+        this.log(`[Armor Break: -${armorBreak} ${statLabel}]`);
+      }
       if (target.isStaggered || this.getStatus(target, "STAGGER")) {
         rawStat = 0;
       }
@@ -4516,7 +4639,9 @@ class CombatEngine {
       const disgraced =
         target.statuses && target.statuses.find((s) => s.type === "DISGRACED");
       if (disgraced) {
+        const disgracedPct = Math.round((disgraced.value || 0.25) * 100);
         rawStat = Math.floor(rawStat * (1 - (disgraced.value || 0.25)));
+        this.log(`[Disgraced: -${disgracedPct}% Mitigation]`);
       }
       const effectiveStat = Math.max(0, rawStat || 0);
       const stat_after_pen = effectiveStat * (K / (K + effectivePen));
@@ -4536,8 +4661,12 @@ class CombatEngine {
     const vulnStatus =
       target.statuses && target.statuses.find((s) => s.type === "VULNERABLE");
     if (vulnStatus) {
+      const preVuln = mitigatedDamage;
       const vulnMult = 1 + (vulnStatus.value || 0.3);
       mitigatedDamage = Math.round(mitigatedDamage * vulnMult);
+      const addedDmg = mitigatedDamage - preVuln;
+      const vulnPct = Math.round((vulnStatus.value || 0.3) * 100);
+      this.log(`[Vulnerable: +${vulnPct}% DMG (+${addedDmg})]`);
     }
 
     const prevShield = target.shield || 0;
@@ -4644,13 +4773,6 @@ class CombatEngine {
 
     if (unblocked > 0) {
       target.hp = Math.max(0, target.hp - unblocked);
-      const sleepIndex = (target.statuses || []).findIndex(
-        (s) => s.type === "SLEEP",
-      );
-      if (sleepIndex !== -1) {
-        target.statuses.splice(sleepIndex, 1);
-        this.log(`${target.name} woke up from damage!`);
-      }
     }
 
     if (
@@ -4897,7 +5019,7 @@ class CombatEngine {
   triggerBurnDetonation(target) {
     if (!target) return;
     const dmg = Math.min(40, 35);
-    this.applyDamageTo(target, dmg);
+    this.applyDamageTo(target, dmg, DAMAGE_TYPES.MAGIC, this.player);
     this.applyActionDelay(target, 20);
     this.log(
       "Thermal Runaway: Burn detonated for " +
@@ -4915,11 +5037,16 @@ class CombatEngine {
     const remaining = [];
     const dotTicks = [];
     let enemyTickQuoteAttached = false;
+    let wokeFromDot = null;
+    const hasInitialSleep = target.statuses.some((s) => s.type === "SLEEP");
     target.statuses.forEach((st) => {
       if (st.type === "POISON") {
         const dmg = Math.min(25, st.value || 8);
         target.hp = Math.max(0, target.hp - dmg);
         this.log(`${targetName} took ${dmg} Poison damage.`);
+        if (hasInitialSleep && !wokeFromDot) {
+          wokeFromDot = "POISON";
+        }
         let tickQuote = "";
         if (isTargetEnemy && target.hp > 0 && !enemyTickQuoteAttached) {
           tickQuote = this.getEnemyDialogueQuote(
@@ -4956,6 +5083,9 @@ class CombatEngine {
         dmg = Math.min(35, dmg);
         target.hp = Math.max(0, target.hp - dmg);
         this.log(`${targetName} took ${dmg} Bleed damage.`);
+        if (hasInitialSleep && !wokeFromDot) {
+          wokeFromDot = "BLEED";
+        }
         let tickQuote = "";
         if (isTargetEnemy && target.hp > 0 && !enemyTickQuoteAttached) {
           tickQuote = this.getEnemyDialogueQuote(
@@ -4986,6 +5116,9 @@ class CombatEngine {
           );
         }
         this.log(`${targetName} took ${dmg} Burn damage.`);
+        if (hasInitialSleep && !wokeFromDot) {
+          wokeFromDot = "BURN";
+        }
         let tickQuote = "";
         if (isTargetEnemy && target.hp > 0 && !enemyTickQuoteAttached) {
           tickQuote = this.getEnemyDialogueQuote(
@@ -5020,6 +5153,9 @@ class CombatEngine {
         this.log(
           `${targetName} took ${dmg} Chemical Sepsis damage (${stacks}x toxicity stack).`,
         );
+        if (hasInitialSleep && !wokeFromDot) {
+          wokeFromDot = "SEPSIS";
+        }
         let tickQuote = "";
         if (isTargetEnemy && target.hp > 0 && !enemyTickQuoteAttached) {
           tickQuote = this.getEnemyDialogueQuote(
@@ -5040,9 +5176,11 @@ class CombatEngine {
           remaining.push(st);
         }
       } else if (st.type === "SLEEP") {
-        st.duration -= 1;
-        if (st.duration > 0) {
-          remaining.push(st);
+        if (!wokeFromDot) {
+          st.duration -= 1;
+          if (st.duration > 0) {
+            remaining.push(st);
+          }
         }
       } else if (st.type === "STUN") {
         st.duration -= 1;
@@ -5088,6 +5226,13 @@ class CombatEngine {
         remaining.push(st);
       }
     });
+    if (wokeFromDot) {
+      const sleepRemIdx = remaining.findIndex((s) => s.type === "SLEEP");
+      if (sleepRemIdx !== -1) {
+        remaining.splice(sleepRemIdx, 1);
+      }
+      this.log(`${targetName} woke up from ${wokeFromDot} irritation!`);
+    }
     target.statuses = remaining;
     return dotTicks;
   }
