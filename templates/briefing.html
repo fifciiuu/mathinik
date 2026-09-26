@@ -605,7 +605,7 @@ endblock %} {% block extra_css %}
           <span class="major-combat-badge badge-ranged" id="dockCombatBadge"
             >RANGED</span
           >
-          <span class="badge-capsule badge-dmg-magic" id="dockDmgBadge">[MAGIC]</span>
+          <span id="dockDmgBadge" class="dock-dmg-badges-wrap"><span class="badge-capsule badge-dmg-magic">MAGIC</span></span>
         </div>
       </div>
       <div class="dock-divider"></div>
@@ -1238,28 +1238,19 @@ endblock %} {% block extra_css %}
       cBadge.textContent = p.combatType;
       cBadge.className = `major-combat-badge ${p.combatType === "MELEE" ? "badge-melee" : p.combatType === "HYBRID" ? "badge-hybrid" : "badge-ranged"}`;
       const dTypes = p.damageTypes || ["PHYSICAL"];
-      let dmgText = "";
-      let dmgCls = "";
-      if (dTypes.includes("TRUE")) {
-        if (dTypes.includes("PHYSICAL")) {
-          dmgText = "[PHYSICAL / TRUE]";
-        } else if (dTypes.includes("MAGIC")) {
-          dmgText = "[MAGIC / TRUE]";
-        } else {
-          dmgText = "[TRUE]";
-        }
-        dmgCls = "badge-dmg-true";
-      } else if (dTypes.includes("MAGIC")) {
-        dmgText = "[MAGIC]";
-        dmgCls = "badge-dmg-magic";
-      } else {
-        dmgText = "[PHYSICAL]";
-        dmgCls = "badge-dmg-physical";
-      }
       const dmgBadge = document.getElementById("dockDmgBadge");
       if (dmgBadge) {
-        dmgBadge.textContent = dmgText;
-        dmgBadge.className = `badge-capsule ${dmgCls}`;
+        let dmgHtml = "";
+        dTypes.forEach((dt) => {
+          const cls =
+            dt === "PHYSICAL"
+              ? "badge-dmg-physical"
+              : dt === "MAGIC"
+                ? "badge-dmg-magic"
+                : "badge-dmg-true";
+          dmgHtml += `<span class="badge-capsule ${cls}">${dt}</span>`;
+        });
+        dmgBadge.innerHTML = dmgHtml;
       }
     }
 

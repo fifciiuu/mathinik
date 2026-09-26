@@ -140,8 +140,9 @@ class GeometryFactory {
     characterKey = "student_crammer",
     size = 110,
     role = "player",
+    options = {},
   ) {
-    const isPlayer = role === "player";
+    const isPlayer = role === "player" || role === "student";
     const width = size;
     const height = Math.round(size * 1.36);
     const gradId = `char_grad_${Math.random().toString(36).substring(2, 8)}`;
@@ -151,7 +152,69 @@ class GeometryFactory {
     const trimGradId = `trim_grad_${Math.random().toString(36).substring(2, 8)}`;
     const wandGlowId = `wand_glow_${Math.random().toString(36).substring(2, 8)}`;
 
-    let skinTone = "#fed7aa";
+    const cleanKey = (characterKey || "").toLowerCase().trim();
+    const upperKey = cleanKey.toUpperCase();
+    const strippedKey = cleanKey.replace(/^student_/, "");
+
+    let resolvedGender = options.gender || null;
+    let resolvedCombatClass = options.combatClass || null;
+
+    if (!resolvedGender) {
+      if (role === "student" || role === "player") {
+        if (typeof MAJORS_CATALOG !== "undefined") {
+          const matchedMajor =
+            MAJORS_CATALOG[upperKey] ||
+            MAJORS_CATALOG[strippedKey.toUpperCase()] ||
+            Object.values(MAJORS_CATALOG).find(
+              (m) =>
+                m.heroKey === cleanKey ||
+                m.id?.toLowerCase() === strippedKey ||
+                cleanKey === `student_${m.id?.toLowerCase()}`,
+            );
+          if (matchedMajor) {
+            resolvedGender = matchedMajor.gender;
+            if (!resolvedCombatClass) {
+              resolvedCombatClass = matchedMajor.combatType;
+            }
+          }
+        }
+        if (!resolvedGender && GeometryFactory.FALLBACK_MAJOR_GENDER) {
+          resolvedGender = GeometryFactory.FALLBACK_MAJOR_GENDER[strippedKey];
+        }
+      } else {
+        if (typeof ENEMIES_CATALOG !== "undefined") {
+          const matchedEnemy =
+            ENEMIES_CATALOG[cleanKey] ||
+            ENEMIES_CATALOG[`boss_${cleanKey}`] ||
+            Object.values(ENEMIES_CATALOG).find(
+              (e) =>
+                e.id === cleanKey ||
+                e.assetKey === cleanKey ||
+                cleanKey.includes(e.id),
+            );
+          if (matchedEnemy) {
+            resolvedGender = matchedEnemy.gender;
+            if (!resolvedCombatClass) {
+              resolvedCombatClass = matchedEnemy.combatClass;
+            }
+          }
+        }
+        if (!resolvedGender && GeometryFactory.FALLBACK_ENEMY_GENDER) {
+          resolvedGender =
+            GeometryFactory.FALLBACK_ENEMY_GENDER[cleanKey] ||
+            GeometryFactory.FALLBACK_ENEMY_GENDER[`boss_${cleanKey}`];
+        }
+        if (!resolvedCombatClass && GeometryFactory.FALLBACK_ENEMY_COMBAT_CLASS) {
+          resolvedCombatClass =
+            GeometryFactory.FALLBACK_ENEMY_COMBAT_CLASS[cleanKey] ||
+            GeometryFactory.FALLBACK_ENEMY_COMBAT_CLASS[`boss_${cleanKey}`];
+        }
+      }
+    }
+    if (!resolvedGender) resolvedGender = "MALE";
+    if (!resolvedCombatClass) resolvedCombatClass = "MELEE";
+
+    let skinTone = resolvedGender === "SYNTHETIC" ? "#94a3b8" : "#fed7aa";
     let hairColor = "#334155";
     let outfitColor = "#1e293b";
     let outfitAccent = "#38bdf8";
@@ -583,6 +646,102 @@ class GeometryFactory {
       wandShaftColor = "#064e3b";
       headAccessory = `<rect x="36" y="16" width="24" height="6" rx="2" stroke="#34d399" stroke-width="1" fill="#064e3b" /><circle cx="42" cy="19" r="1.5" fill="#34d399" /><circle cx="48" cy="19" r="1.5" fill="#34d399" /><circle cx="54" cy="19" r="1.5" fill="#34d399" />`;
       faceDetails += `<line x1="42" y1="31" x2="54" y2="31" stroke="#34d399" stroke-width="1" />`;
+    } else if (characterKey.includes("pythagoras")) {
+      hairColor = "#f8fafc";
+      outfitColor = "#1e293b";
+      outfitAccent = "#f59e0b";
+      wandTipColor = "#facc15";
+      wandShaftColor = "#b45309";
+      headAccessory = `<polygon points="40,20 48,10 56,20" stroke="#f59e0b" stroke-width="1.5" fill="none" /><circle cx="48" cy="17" r="1.5" fill="#facc15" />`;
+      faceDetails += `<path d="M 42 33 Q 48 37 54 33" stroke="#f8fafc" stroke-width="2" fill="none" />`;
+    } else if (characterKey.includes("newton")) {
+      hairColor = "#e2e8f0";
+      outfitColor = "#311042";
+      outfitAccent = "#a855f7";
+      wandTipColor = "#c084fc";
+      wandShaftColor = "#475569";
+      headAccessory = `<path d="M 30 22 C 26 30 28 42 32 46 M 66 22 C 70 30 68 42 64 46" stroke="#cbd5e1" stroke-width="3" fill="none" stroke-linecap="round" /><circle cx="48" cy="16" r="3" fill="#ef4444" />`;
+      faceDetails += `<line x1="42" y1="31" x2="54" y2="31" stroke="#a855f7" stroke-width="1" />`;
+    } else if (characterKey.includes("euler")) {
+      hairColor = "#94a3b8";
+      outfitColor = "#14213d";
+      outfitAccent = "#06b6d4";
+      wandTipColor = "#38bdf8";
+      wandShaftColor = "#0f172a";
+      headAccessory = `<rect x="36" y="16" width="24" height="6" rx="2" fill="#0f172a" /><circle cx="53" cy="30" r="3.5" stroke="#38bdf8" stroke-width="1.2" fill="none" />`;
+      faceDetails += `<line x1="42" y1="31" x2="54" y2="31" stroke="#38bdf8" stroke-width="1" />`;
+    } else if (characterKey.includes("descartes")) {
+      hairColor = "#1c1917";
+      outfitColor = "#1c1917";
+      outfitAccent = "#dc2626";
+      wandTipColor = "#ef4444";
+      wandShaftColor = "#78350f";
+      headAccessory = `<path d="M 34 22 Q 48 16 62 22 L 58 18 Q 48 12 38 18 Z" fill="#292524" />`;
+      faceDetails += `<path d="M 46 34 L 50 34 L 48 37 Z" fill="#1c1917" />`;
+    } else if (characterKey.includes("neumann")) {
+      hairColor = "#334155";
+      outfitColor = "#0f172a";
+      outfitAccent = "#10b981";
+      wandTipColor = "#34d399";
+      wandShaftColor = "#334155";
+      headAccessory = `<rect x="42" y="18" width="12" height="3" rx="1" fill="#10b981" />`;
+      faceDetails += `<line x1="41" y1="30" x2="55" y2="30" stroke="#64748b" stroke-width="1" />`;
+    } else if (characterKey.includes("shannon")) {
+      hairColor = "#475569";
+      outfitColor = "#0c4a6e";
+      outfitAccent = "#38bdf8";
+      wandTipColor = "#06b6d4";
+      wandShaftColor = "#0369a1";
+      headAccessory = `<path d="M 36 18 Q 42 12 48 18 T 60 18" stroke="#38bdf8" stroke-width="1.5" fill="none" />`;
+      faceDetails += `<circle cx="43" cy="30" r="1.5" fill="#38bdf8" /><circle cx="53" cy="30" r="1.5" fill="#38bdf8" />`;
+    } else if (characterKey.includes("slacker_jock")) {
+      hairColor = "#78350f";
+      outfitColor = "#1e3a8a";
+      outfitAccent = "#ef4444";
+      wandTipColor = "#ef4444";
+      wandShaftColor = "#dc2626";
+      headAccessory = `<path d="M 33 22 Q 48 15 63 22 L 67 24 L 29 24 Z" fill="#dc2626" /><rect x="40" y="24" width="16" height="3" fill="#1e3a8a" />`;
+    } else if (characterKey.includes("stressed_crammer")) {
+      hairColor = "#78350f";
+      outfitColor = "#1e3a8a";
+      outfitAccent = "#ef4444";
+      wandTipColor = "#a855f7";
+      faceDetails += `<path d="M 46 36 Q 48 38 50 36" stroke="#0f172a" stroke-width="1.2" fill="none" />`;
+    } else if (characterKey.includes("freshman")) {
+      hairColor = "#b45309";
+      outfitColor = "#0f172a";
+      outfitAccent = "#38bdf8";
+      headAccessory = `<circle cx="43" cy="30" r="3.5" stroke="#38bdf8" stroke-width="1" fill="none" /><circle cx="53" cy="30" r="3.5" stroke="#38bdf8" stroke-width="1" fill="none" />`;
+    } else if (characterKey.includes("scalper")) {
+      hairColor = "#451a03";
+      outfitColor = "#78350f";
+      outfitAccent = "#f59e0b";
+      wandTipColor = "#f59e0b";
+    } else if (characterKey.includes("red_pen")) {
+      hairColor = "#991b1b";
+      outfitColor = "#7f1d1d";
+      outfitAccent = "#ef4444";
+      headAccessory = `<line x1="56" y1="14" x2="64" y2="6" stroke="#ef4444" stroke-width="2" />`;
+    } else if (characterKey.includes("bell_curve")) {
+      hairColor = "#334155";
+      outfitColor = "#1e293b";
+      outfitAccent = "#f59e0b";
+      headAccessory = `<path d="M 36 20 Q 48 12 60 20" stroke="#f59e0b" stroke-width="1.5" fill="none" />`;
+    } else if (characterKey.includes("grader")) {
+      hairColor = "#475569";
+      outfitColor = "#334155";
+      outfitAccent = "#dc2626";
+      headAccessory = `<circle cx="43" cy="30" r="3.5" stroke="#94a3b8" stroke-width="1" fill="none" /><circle cx="53" cy="30" r="3.5" stroke="#94a3b8" stroke-width="1" fill="none" />`;
+    } else if (characterKey.includes("lecturer")) {
+      hairColor = "#94a3b8";
+      outfitColor = "#451a03";
+      outfitAccent = "#facc15";
+      headAccessory = `<rect x="34" y="18" width="28" height="4" fill="#0f172a" /><polygon points="48,12 66,16 48,20 30,16" fill="#0f172a" />`;
+    } else if (characterKey.includes("euclidean")) {
+      hairColor = "#e2e8f0";
+      outfitColor = "#1e293b";
+      outfitAccent = "#ca8a04";
+      headAccessory = `<polygon points="42,20 48,12 54,20" stroke="#ca8a04" stroke-width="1.5" fill="none" />`;
     } else if (characterKey.includes("silicon")) {
       hairColor = "#0f172a";
       outfitColor = "#0369a1";
@@ -693,7 +852,86 @@ class GeometryFactory {
       wandShaftColor,
       wandGlowId,
       wandTipColor,
+      combatClass: resolvedCombatClass,
+      gender: resolvedGender,
     });
+
+    let legsSvg = "";
+    let torsoSvg = "";
+    let hairSvg = "";
+
+    if (resolvedGender === "FEMALE") {
+      legsSvg = `
+        <g class="char-limb char-leg char-leg-left">
+          <rect x="40" y="85" width="7" height="38" rx="2" fill="url(#${bodyGradId})" />
+          <rect x="38" y="120" width="11" height="7" rx="2" fill="#0b101d" />
+        </g>
+        <g class="char-limb char-leg char-leg-right">
+          <rect x="49" y="85" width="7" height="38" rx="2" fill="url(#${bodyGradId})" />
+          <rect x="47" y="120" width="11" height="7" rx="2" fill="#0b101d" />
+        </g>
+      `;
+      torsoSvg = `
+        <g class="char-limb char-torso">
+          <path d="M 34 48 L 62 48 L 57 66 L 63 86 L 33 86 L 39 66 Z" fill="url(#${bodyGradId})" />
+          <path d="M 46 48 L 50 48 L 49 66 L 47 66 Z" fill="url(#${trimGradId})" />
+        </g>
+      `;
+      hairSvg = `
+        <path d="M 32 26 Q 48 13 64 26 C 61 17 55 15 48 15 C 41 15 35 17 32 26 Z" fill="url(#${hairGradId})" />
+        <path d="M 32 26 Q 28 38 31 48 Q 34 50 35 46 Q 34 36 36 28 Z" fill="url(#${hairGradId})" />
+        <path d="M 64 26 Q 68 38 65 48 Q 62 50 61 46 Q 62 36 60 28 Z" fill="url(#${hairGradId})" />
+      `;
+    } else if (resolvedGender === "SYNTHETIC") {
+      legsSvg = `
+        <g class="char-limb char-leg char-leg-left">
+          <rect x="39" y="85" width="8" height="38" rx="1" fill="#334155" stroke="#1e293b" stroke-width="1" />
+          <circle cx="43" cy="103" r="2.5" fill="${outfitAccent}" />
+          <rect x="36" y="120" width="13" height="7" rx="1" fill="#0b101d" />
+        </g>
+        <g class="char-limb char-leg char-leg-right">
+          <rect x="49" y="85" width="8" height="38" rx="1" fill="#334155" stroke="#1e293b" stroke-width="1" />
+          <circle cx="53" cy="103" r="2.5" fill="${outfitAccent}" />
+          <rect x="47" y="120" width="13" height="7" rx="1" fill="#0b101d" />
+        </g>
+      `;
+      torsoSvg = `
+        <g class="char-limb char-torso">
+          <path d="M 34 48 L 62 48 L 58 84 L 38 84 Z" fill="url(#${bodyGradId})" />
+          <rect x="43" y="54" width="10" height="18" rx="2" fill="#0f172a" stroke="${outfitAccent}" stroke-width="1.2" />
+          <line x1="48" y1="56" x2="48" y2="70" stroke="${outfitAccent}" stroke-width="1.5" stroke-dasharray="2 1" />
+          <circle cx="48" cy="63" r="2" fill="#ffffff" />
+        </g>
+      `;
+      hairSvg = `
+        <path d="M 34 26 L 38 16 L 58 16 L 62 26 Z" fill="#334155" stroke="${outfitAccent}" stroke-width="1" />
+        <line x1="48" y1="16" x2="48" y2="8" stroke="${outfitAccent}" stroke-width="2" />
+        <circle cx="48" cy="7" r="2.5" fill="#38bdf8" />
+      `;
+      if (!faceDetails) {
+        faceDetails = `<rect x="38" y="27" width="20" height="6" rx="2" fill="#0284c7" stroke="${outfitAccent}" stroke-width="1" /><line x1="41" y1="30" x2="55" y2="30" stroke="#38bdf8" stroke-width="1.5" />`;
+      }
+    } else {
+      legsSvg = `
+        <g class="char-limb char-leg char-leg-left">
+          <rect x="39" y="85" width="8" height="38" rx="3" fill="url(#${bodyGradId})" />
+          <rect x="36" y="120" width="13" height="7" rx="3" fill="#0b101d" />
+        </g>
+        <g class="char-limb char-leg char-leg-right">
+          <rect x="49" y="85" width="8" height="38" rx="3" fill="url(#${bodyGradId})" />
+          <rect x="47" y="120" width="13" height="7" rx="3" fill="#0b101d" />
+        </g>
+      `;
+      torsoSvg = `
+        <g class="char-limb char-torso">
+          <path d="M 33 48 L 63 48 L 59 86 L 37 86 Z" fill="url(#${bodyGradId})" />
+          <path d="M 45 48 L 51 48 L 49 68 L 47 68 Z" fill="url(#${trimGradId})" />
+        </g>
+      `;
+      hairSvg = `
+        <path d="M 33 26 Q 48 14 63 26 C 60 18 55 16 48 16 C 41 16 36 18 33 26 Z" fill="url(#${hairGradId})" />
+      `;
+    }
 
     const flipGroup = isPlayer
       ? ""
@@ -733,19 +971,8 @@ class GeometryFactory {
             <ellipse cx="48" cy="130" rx="24" ry="4" fill="rgba(0,0,0,0.3)" />
           </g>
 
-          <g class="char-limb char-leg char-leg-left">
-            <rect x="39" y="85" width="8" height="38" rx="3" fill="url(#${bodyGradId})" />
-            <rect x="36" y="120" width="13" height="7" rx="3" fill="#0b101d" />
-          </g>
-          <g class="char-limb char-leg char-leg-right">
-            <rect x="49" y="85" width="8" height="38" rx="3" fill="url(#${bodyGradId})" />
-            <rect x="47" y="120" width="13" height="7" rx="3" fill="#0b101d" />
-          </g>
-
-          <g class="char-limb char-torso">
-            <path d="M 33 48 L 63 48 L 59 86 L 37 86 Z" fill="url(#${bodyGradId})" />
-            <path d="M 45 48 L 51 48 L 49 68 L 47 68 Z" fill="url(#${trimGradId})" />
-          </g>
+          ${legsSvg}
+          ${torsoSvg}
 
           <g class="char-limb char-left-arm">
             <path d="M 34 52 Q 26 64 29 74" stroke="${outfitColor}" stroke-width="7" stroke-linecap="round" fill="none" />
@@ -771,7 +998,7 @@ class GeometryFactory {
               </g>
             </g>
             ${faceDetails}
-            <path d="M 33 26 Q 48 14 63 26 C 60 18 55 16 48 16 C 41 16 36 18 33 26 Z" fill="url(#${hairGradId})" />
+            ${hairSvg}
             ${headAccessory}
           </g>
 
@@ -794,6 +1021,203 @@ class GeometryFactory {
 
     if (!weaponKey) {
       weaponKey = "default";
+    }
+
+    const cleanWKey = weaponKey.toLowerCase().trim();
+
+    let combatClass = options.combatClass || null;
+    if (!combatClass && typeof ENEMIES_CATALOG !== "undefined") {
+      const match =
+        ENEMIES_CATALOG[cleanWKey] ||
+        ENEMIES_CATALOG[`boss_${cleanWKey}`] ||
+        Object.values(ENEMIES_CATALOG).find(
+          (e) =>
+            e.id === cleanWKey ||
+            e.assetKey === cleanWKey ||
+            cleanWKey.includes(e.id),
+        );
+      if (match) combatClass = match.combatClass;
+    }
+    if (!combatClass && GeometryFactory.FALLBACK_ENEMY_COMBAT_CLASS) {
+      combatClass =
+        GeometryFactory.FALLBACK_ENEMY_COMBAT_CLASS[cleanWKey] ||
+        GeometryFactory.FALLBACK_ENEMY_COMBAT_CLASS[`boss_${cleanWKey}`];
+    }
+    if (!combatClass) {
+      combatClass = "MELEE";
+    }
+
+    if (cleanWKey.includes("pythagoras")) {
+      return `
+        <line x1="72" y1="74" x2="88" y2="48" stroke="#d97706" stroke-width="3.5" stroke-linecap="round" />
+        <polygon points="86,46 104,46 86,64" fill="rgba(245, 158, 11, 0.3)" stroke="#f59e0b" stroke-width="2" />
+        <line x1="86" y1="52" x2="92" y2="52" stroke="#facc15" stroke-width="1.2" />
+        <line x1="92" y1="52" x2="92" y2="46" stroke="#facc15" stroke-width="1.2" />
+        <circle cx="86" cy="46" r="2.5" fill="#ffffff" />
+      `;
+    }
+    if (cleanWKey.includes("newton")) {
+      return `
+        <line x1="70" y1="75" x2="94" y2="46" stroke="#475569" stroke-width="3.5" stroke-linecap="round" />
+        <polygon points="90,44 102,38 98,54" fill="rgba(168, 85, 247, 0.35)" stroke="#a855f7" stroke-width="1.5" />
+        <line x1="94" y1="46" x2="104" y2="60" stroke="#38bdf8" stroke-width="1.5" stroke-linecap="round" />
+        <circle cx="104" cy="60" r="3.5" fill="#ef4444" stroke="#b91c1c" stroke-width="1" />
+      `;
+    }
+    if (cleanWKey.includes("lovelace")) {
+      return `
+        <line x1="72" y1="74" x2="96" y2="48" stroke="#701a75" stroke-width="3" stroke-linecap="round" />
+        <rect x="86" y="40" width="16" height="22" rx="2" fill="#3b0764" stroke="#c084fc" stroke-width="1.5" transform="rotate(-15 94 51)" />
+        <circle cx="90" cy="46" r="1.2" fill="#34d399" />
+        <circle cx="96" cy="46" r="1.2" fill="#34d399" />
+        <circle cx="93" cy="52" r="1.2" fill="#34d399" />
+        <circle cx="98" cy="55" r="1.2" fill="#34d399" />
+        <line x1="94" y1="42" x2="104" y2="34" stroke="#34d399" stroke-width="2" stroke-linecap="round" />
+      `;
+    }
+    if (cleanWKey.includes("tesla")) {
+      return `
+        <line x1="72" y1="74" x2="92" y2="50" stroke="#1e293b" stroke-width="4" stroke-linecap="round" />
+        <ellipse cx="94" cy="48" rx="8" ry="4" fill="#38bdf8" stroke="#0284c7" stroke-width="1.2" transform="rotate(-20 94 48)" />
+        <path d="M 94 44 L 98 40 L 96 46 L 102 42 L 97 50" stroke="#67e8f9" stroke-width="2" fill="none" stroke-linecap="round" />
+        <circle cx="94" cy="48" r="2.5" fill="#ffffff" />
+      `;
+    }
+    if (cleanWKey.includes("babbage")) {
+      return `
+        <line x1="70" y1="75" x2="92" y2="48" stroke="#78350f" stroke-width="4.5" stroke-linecap="round" />
+        <circle cx="94" cy="46" r="8" fill="rgba(245, 158, 11, 0.25)" stroke="#f59e0b" stroke-width="2" />
+        <circle cx="94" cy="46" r="4" fill="#d97706" />
+        <line x1="94" y1="36" x2="94" y2="56" stroke="#f59e0b" stroke-width="2" />
+        <line x1="84" y1="46" x2="104" y2="46" stroke="#f59e0b" stroke-width="2" />
+        <line x1="87" y1="39" x2="101" y2="53" stroke="#f59e0b" stroke-width="1.5" />
+        <line x1="87" y1="53" x2="101" y2="39" stroke="#f59e0b" stroke-width="1.5" />
+      `;
+    }
+    if (cleanWKey.includes("euler")) {
+      return `
+        <line x1="72" y1="74" x2="92" y2="50" stroke="#0f172a" stroke-width="3" stroke-linecap="round" />
+        <circle cx="95" cy="46" r="8" fill="none" stroke="#38bdf8" stroke-width="1.5" />
+        <polygon points="95,38 102,46 95,54 88,46" fill="rgba(56, 189, 248, 0.25)" stroke="#06b6d4" stroke-width="1.2" />
+        <circle cx="95" cy="46" r="2" fill="#ffffff" />
+        <line x1="88" y1="46" x2="102" y2="46" stroke="#38bdf8" stroke-width="1" />
+      `;
+    }
+    if (cleanWKey.includes("descartes")) {
+      return `
+        <line x1="70" y1="75" x2="80" y2="65" stroke="#78350f" stroke-width="4.5" stroke-linecap="round" />
+        <ellipse cx="80" cy="65" rx="5" ry="3" fill="#ca8a04" stroke="#facc15" stroke-width="1" transform="rotate(-40 80 65)" />
+        <line x1="80" y1="65" x2="104" y2="41" stroke="#e2e8f0" stroke-width="2.5" stroke-linecap="round" />
+        <line x1="84" y1="61" x2="86" y2="59" stroke="#dc2626" stroke-width="1.8" />
+        <line x1="90" y1="55" x2="92" y2="53" stroke="#dc2626" stroke-width="1.8" />
+        <line x1="96" y1="49" x2="98" y2="47" stroke="#dc2626" stroke-width="1.8" />
+      `;
+    }
+    if (cleanWKey.includes("gauss")) {
+      return `
+        <line x1="72" y1="74" x2="92" y2="52" stroke="#4338ca" stroke-width="3" stroke-linecap="round" />
+        <path d="M 84 56 C 88 56 90 42 94 42 C 98 42 100 56 104 56" stroke="#facc15" stroke-width="2" fill="none" stroke-linecap="round" />
+        <circle cx="94" cy="42" r="3" fill="#818cf8" stroke="#facc15" stroke-width="1" />
+      `;
+    }
+    if (cleanWKey.includes("neumann")) {
+      return `
+        <line x1="72" y1="74" x2="88" y2="56" stroke="#334155" stroke-width="3.5" stroke-linecap="round" />
+        <rect x="85" y="42" width="16" height="16" rx="2" fill="#0f172a" stroke="#10b981" stroke-width="1.5" transform="rotate(12 93 50)" />
+        <circle cx="89" cy="46" r="1.5" fill="#34d399" />
+        <circle cx="97" cy="46" r="1.5" fill="#34d399" />
+        <circle cx="93" cy="50" r="1.5" fill="#34d399" />
+        <circle cx="89" cy="54" r="1.5" fill="#34d399" />
+        <circle cx="97" cy="54" r="1.5" fill="#34d399" />
+      `;
+    }
+    if (cleanWKey.includes("shannon")) {
+      return `
+        <line x1="72" y1="74" x2="94" y2="48" stroke="#0369a1" stroke-width="3" stroke-linecap="round" />
+        <circle cx="94" cy="48" r="3" fill="#38bdf8" />
+        <path d="M 94 48 Q 98 42 104 46" stroke="#38bdf8" stroke-width="1.5" fill="none" stroke-linecap="round" />
+        <path d="M 94 48 Q 98 54 104 50" stroke="#38bdf8" stroke-width="1.5" fill="none" stroke-linecap="round" />
+        <line x1="88" y1="40" x2="102" y2="40" stroke="#67e8f9" stroke-width="1" stroke-dasharray="2 1" />
+      `;
+    }
+    if (cleanWKey.includes("slacker_jock")) {
+      return `
+        <line x1="70" y1="75" x2="80" y2="65" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round" />
+        <line x1="80" y1="65" x2="102" y2="42" stroke="#cbd5e1" stroke-width="6.5" stroke-linecap="round" />
+        <line x1="80" y1="65" x2="86" y2="59" stroke="#94a3b8" stroke-width="5" stroke-linecap="round" />
+        <circle cx="102" cy="42" r="3.5" fill="#94a3b8" />
+      `;
+    }
+    if (cleanWKey.includes("stressed_crammer")) {
+      return `
+        <line x1="72" y1="74" x2="82" y2="64" stroke="#78350f" stroke-width="4" stroke-linecap="round" />
+        <rect x="80" y="48" width="14" height="18" rx="2" fill="#b91c1c" stroke="#dc2626" stroke-width="1.5" transform="rotate(-15 87 57)" />
+        <path d="M 94 52 Q 100 57 94 62" stroke="#dc2626" stroke-width="2" fill="none" stroke-linecap="round" />
+        <line x1="84" y1="44" x2="84" y2="40" stroke="#cbd5e1" stroke-width="1.2" stroke-linecap="round" />
+        <line x1="88" y1="43" x2="88" y2="39" stroke="#cbd5e1" stroke-width="1.2" stroke-linecap="round" />
+      `;
+    }
+    if (cleanWKey.includes("freshman")) {
+      return `
+        <rect x="80" y="48" width="13" height="22" rx="2.5" fill="#0f172a" stroke="#334155" stroke-width="1.2" transform="rotate(-18 86 59)" />
+        <rect x="82" y="50" width="9" height="16" rx="1" fill="#38bdf8" opacity="0.85" transform="rotate(-18 86 59)" />
+        <circle cx="86" cy="68" r="1" fill="#94a3b8" transform="rotate(-18 86 59)" />
+      `;
+    }
+    if (cleanWKey.includes("scalper")) {
+      return `
+        <rect x="80" y="58" width="22" height="7" rx="1.5" fill="#b45309" stroke="#78350f" stroke-width="1" />
+        <rect x="78" y="51" width="22" height="7" rx="1.5" fill="#1e3a8a" stroke="#172554" stroke-width="1" />
+        <rect x="82" y="44" width="20" height="7" rx="1.5" fill="#065f46" stroke="#022c22" stroke-width="1" />
+        <line x1="77" y1="43" x2="103" y2="66" stroke="#facc15" stroke-width="1.2" stroke-dasharray="2 1" />
+      `;
+    }
+    if (cleanWKey.includes("gatekeeper")) {
+      return `
+        <line x1="70" y1="75" x2="96" y2="45" stroke="#ca8a04" stroke-width="4.5" stroke-linecap="round" />
+        <circle cx="96" cy="45" r="5" fill="#facc15" stroke="#a16207" stroke-width="1.2" />
+        <path d="M 94 47 Q 88 56 82 66" stroke="#991b1b" stroke-width="3" fill="none" stroke-linecap="round" />
+      `;
+    }
+    if (cleanWKey.includes("red_pen")) {
+      return `
+        <line x1="70" y1="75" x2="94" y2="48" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round" />
+        <polygon points="94,48 104,38 98,54" fill="#ef4444" stroke="#b91c1c" stroke-width="1" />
+        <line x1="72" y1="73" x2="76" y2="69" stroke="#facc15" stroke-width="4" />
+        <circle cx="104" cy="38" r="1.5" fill="#ffffff" />
+      `;
+    }
+    if (cleanWKey.includes("bell_curve")) {
+      return `
+        <line x1="70" y1="75" x2="92" y2="50" stroke="#475569" stroke-width="4.5" stroke-linecap="round" />
+        <path d="M 90 52 L 102 38 M 94 48 L 104 46" stroke="#cbd5e1" stroke-width="2.5" stroke-linecap="round" />
+        <circle cx="91" cy="51" r="3" fill="#f59e0b" stroke="#b45309" stroke-width="1" />
+      `;
+    }
+    if (cleanWKey.includes("grader")) {
+      return `
+        <rect x="78" y="44" width="18" height="24" rx="2" fill="#78350f" stroke="#451a03" stroke-width="1.2" transform="rotate(-15 87 56)" />
+        <rect x="80" y="46" width="14" height="20" rx="1" fill="#fef3c7" transform="rotate(-15 87 56)" />
+        <line x1="84" y1="52" x2="92" y2="52" stroke="#dc2626" stroke-width="1.2" transform="rotate(-15 87 56)" />
+        <line x1="84" y1="56" x2="90" y2="56" stroke="#dc2626" stroke-width="1.2" transform="rotate(-15 87 56)" />
+        <rect x="84" y="43" width="6" height="3" fill="#cbd5e1" transform="rotate(-15 87 56)" />
+      `;
+    }
+    if (cleanWKey.includes("lecturer")) {
+      return `
+        <line x1="70" y1="75" x2="95" y2="46" stroke="#451a03" stroke-width="4.5" stroke-linecap="round" />
+        <circle cx="95" cy="46" r="6.5" fill="#ca8a04" stroke="#facc15" stroke-width="1.5" />
+        <circle cx="95" cy="46" r="3" fill="#78350f" />
+        <line x1="74" y1="71" x2="78" y2="67" stroke="#facc15" stroke-width="5" />
+      `;
+    }
+    if (cleanWKey.includes("euclidean")) {
+      return `
+        <line x1="72" y1="74" x2="90" y2="44" stroke="#b45309" stroke-width="3" stroke-linecap="round" />
+        <line x1="90" y1="44" x2="102" y2="60" stroke="#b45309" stroke-width="3" stroke-linecap="round" />
+        <circle cx="90" cy="44" r="3.5" fill="#facc15" stroke="#78350f" stroke-width="1.2" />
+        <path d="M 82 52 A 12 12 0 0 1 96 58" stroke="#ca8a04" stroke-width="1.5" fill="none" />
+      `;
     }
 
     if (
@@ -1142,12 +1566,27 @@ class GeometryFactory {
       `;
     }
 
+    if (combatClass === "RANGED") {
+      return `
+        <line x1="72" y1="74" x2="94" y2="50" stroke="#334155" stroke-width="4" stroke-linecap="round" />
+        <rect x="88" y="44" width="8" height="12" rx="1.5" fill="#0f172a" stroke="#06b6d4" stroke-width="1.2" transform="rotate(-30 92 50)" />
+        <circle cx="96" cy="48" r="2.5" fill="#ef4444" />
+        <line x1="96" y1="48" x2="105" y2="40" stroke="#ef4444" stroke-width="1.5" stroke-linecap="round" />
+      `;
+    }
+
+    if (combatClass === "HYBRID") {
+      return `
+        <line x1="72" y1="74" x2="96" y2="48" stroke="#475569" stroke-width="3.5" stroke-linecap="round" />
+        <circle cx="96" cy="48" r="4.5" fill="#a855f7" stroke="#c084fc" stroke-width="1.2" />
+        <circle cx="96" cy="48" r="1.5" fill="#ffffff" />
+      `;
+    }
+
     return `
-      <line x1="72" y1="73" x2="96" y2="54" stroke="${wandShaftColor}" stroke-width="3" stroke-linecap="round" />
-      <line x1="74" y1="71" x2="77" y2="69" stroke="#facc15" stroke-width="3.5" />
-      <circle class="char-wand-crystal" cx="96" cy="54" r="8" fill="url(#${wandGlowId})" opacity="0.8" />
-      <polygon points="96,48 100,54 96,60 92,54" fill="${wandTipColor}" />
-      <circle cx="96" cy="54" r="2.5" fill="#ffffff" />
+      <line x1="70" y1="75" x2="96" y2="48" stroke="#475569" stroke-width="4.5" stroke-linecap="round" />
+      <rect x="88" y="38" width="14" height="12" rx="2" fill="#64748b" stroke="#334155" stroke-width="1.2" transform="rotate(-30 95 44)" />
+      <line x1="90" y1="42" x2="100" y2="46" stroke="#94a3b8" stroke-width="1.5" />
     `;
   }
 
@@ -1937,6 +2376,109 @@ GeometryFactory.INTENT_SVGS = {
     '<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line>',
   SIREN:
     '<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line>',
+};
+
+GeometryFactory.FALLBACK_MAJOR_GENDER = {
+  cs: "FEMALE",
+  acct: "FEMALE",
+  med: "FEMALE",
+  arch: "FEMALE",
+  chem: "FEMALE",
+  crim: "FEMALE",
+  chef: "FEMALE",
+  archae: "FEMALE",
+  dent: "FEMALE",
+  law: "FEMALE",
+  biochem: "FEMALE",
+  robotics: "FEMALE",
+  astro: "FEMALE",
+  cyber: "FEMALE",
+  forensics: "FEMALE",
+};
+
+GeometryFactory.FALLBACK_ENEMY_GENDER = {
+  procrastinating_freshman: "FEMALE",
+  honor_gatekeeper: "FEMALE",
+  red_pen_perfectionist: "FEMALE",
+  bell_curve_saboteur: "FEMALE",
+  lab_report_grader: "FEMALE",
+  probability_manipulator: "FEMALE",
+  deans_list_enforcer: "SYNTHETIC",
+  axiomatic_inquisitor: "SYNTHETIC",
+  topology_knot_weaver: "FEMALE",
+  prime_archon: "SYNTHETIC",
+  boss_lovelace: "FEMALE",
+  silicon_freshman: "FEMALE",
+  stack_overflow_lurker: "FEMALE",
+  memory_leak_spectre: "SYNTHETIC",
+  cybernetic_proctor: "FEMALE",
+  recursive_daemon: "SYNTHETIC",
+  quantum_logic_warden: "SYNTHETIC",
+  neural_net_overseer: "FEMALE",
+  infinite_loop_harbinger: "FEMALE",
+  entropy_devourer: "SYNTHETIC",
+  grand_compiler_archon: "SYNTHETIC",
+  stochastic_analyst: "FEMALE",
+  differential_manifold: "SYNTHETIC",
+  spectral_theorist: "SYNTHETIC",
+  fourier_transformer: "SYNTHETIC",
+  complex_analyst: "SYNTHETIC",
+  hyperbolic_geometer: "SYNTHETIC",
+  distributed_consensus_node: "SYNTHETIC",
+  pipeline_hazard_spectre: "FEMALE",
+  quantum_entangler: "FEMALE",
+  garbage_collector_daemon: "SYNTHETIC",
+  zero_day_infiltrator: "FEMALE",
+  monolithic_kernel_titan: "SYNTHETIC",
+};
+
+GeometryFactory.FALLBACK_ENEMY_COMBAT_CLASS = {
+  textbook_scalper: "RANGED",
+  lab_report_grader: "RANGED",
+  probability_manipulator: "RANGED",
+  topology_knot_weaver: "RANGED",
+  prime_archon: "RANGED",
+  grand_provost_emeritus: "RANGED",
+  stack_overflow_lurker: "RANGED",
+  memory_leak_spectre: "RANGED",
+  cybernetic_proctor: "RANGED",
+  quantum_logic_warden: "RANGED",
+  heuristic_inquisitor: "RANGED",
+  neural_net_overseer: "RANGED",
+  infinite_loop_harbinger: "RANGED",
+  grand_compiler_archon: "RANGED",
+  stochastic_analyst: "RANGED",
+  abstract_algebraist: "RANGED",
+  fourier_transformer: "RANGED",
+  hyperbolic_geometer: "RANGED",
+  crypto_hash_miner: "RANGED",
+  pipeline_hazard_spectre: "RANGED",
+  quantum_entangler: "RANGED",
+  zero_day_infiltrator: "RANGED",
+  boss_pythagoras: "HYBRID",
+  boss_newton: "HYBRID",
+  boss_tesla: "HYBRID",
+  boss_turing: "HYBRID",
+  boss_gauss: "HYBRID",
+  boss_einstein: "HYBRID",
+  boss_lovelace: "HYBRID",
+  boss_babbage: "HYBRID",
+  boss_euler: "HYBRID",
+  boss_descartes: "HYBRID",
+  boss_neumann: "HYBRID",
+  boss_shannon: "HYBRID",
+  pythagoras: "HYBRID",
+  newton: "HYBRID",
+  tesla: "HYBRID",
+  turing: "HYBRID",
+  gauss: "HYBRID",
+  einstein: "HYBRID",
+  lovelace: "HYBRID",
+  babbage: "HYBRID",
+  euler: "HYBRID",
+  descartes: "HYBRID",
+  neumann: "HYBRID",
+  shannon: "HYBRID",
 };
 
 if (typeof module !== "undefined" && module.exports) {

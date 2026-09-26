@@ -1,6 +1,7 @@
 const MAJORS_CATALOG = {
   CRAM: {
     id: "CRAM",
+    gender: "MALE",
     title: "CRAMMER",
     name: "Crammer",
     role: "All-Rounder Survivor",
@@ -34,6 +35,7 @@ const MAJORS_CATALOG = {
   },
   CS: {
     id: "CS",
+    gender: "FEMALE",
     title: "COMPUTER SCIENCE",
     name: "Computer Science",
     role: "Nimble Speedster",
@@ -67,6 +69,7 @@ const MAJORS_CATALOG = {
   },
   ENG: {
     id: "ENG",
+    gender: "MALE",
     title: "ENGINEERING",
     name: "Engineering",
     role: "Heavy Juggernaut",
@@ -100,6 +103,7 @@ const MAJORS_CATALOG = {
   },
   ACCT: {
     id: "ACCT",
+    gender: "FEMALE",
     title: "ACCOUNTANCY",
     name: "Accountancy",
     role: "Precision Auditor",
@@ -133,6 +137,7 @@ const MAJORS_CATALOG = {
   },
   PHYS: {
     id: "PHYS",
+    gender: "MALE",
     title: "THEORETICAL PHYSICS",
     name: "Theoretical Physics",
     role: "Quantum Disruptor",
@@ -167,6 +172,7 @@ const MAJORS_CATALOG = {
   },
   MED: {
     id: "MED",
+    gender: "FEMALE",
     title: "MEDICAL SCIENCES",
     name: "Medical Sciences",
     role: "Bio-Catalyst",
@@ -199,6 +205,7 @@ const MAJORS_CATALOG = {
   },
   ARCH: {
     id: "ARCH",
+    gender: "FEMALE",
     title: "ARCHITECTURE",
     name: "Architecture",
     role: "Spatial Tactician",
@@ -233,6 +240,7 @@ const MAJORS_CATALOG = {
   },
   PHIL: {
     id: "PHIL",
+    gender: "MALE",
     title: "PHILOSOPHY",
     name: "Philosophy",
     role: "Socratic Mindbender",
@@ -267,6 +275,7 @@ const MAJORS_CATALOG = {
   },
   CHEM: {
     id: "CHEM",
+    gender: "FEMALE",
     title: "CHEMISTRY",
     name: "Chemistry",
     role: "Reaction Catalyst",
@@ -299,6 +308,7 @@ const MAJORS_CATALOG = {
   },
   PHARM: {
     id: "PHARM",
+    gender: "MALE",
     title: "PHARMACOLOGY",
     name: "Pharmacology",
     role: "Toxicology Specialist",
@@ -333,6 +343,7 @@ const MAJORS_CATALOG = {
   },
   CIVIL: {
     id: "CIVIL",
+    gender: "MALE",
     title: "CIVIL ENGINEERING",
     name: "Civil Engineering",
     role: "Structural Brawler",
@@ -367,6 +378,7 @@ const MAJORS_CATALOG = {
   },
   CRIM: {
     id: "CRIM",
+    gender: "FEMALE",
     title: "CRIMINOLOGY",
     name: "Criminology",
     role: "Tactical Subjugator",
@@ -401,6 +413,7 @@ const MAJORS_CATALOG = {
   },
   KINES: {
     id: "KINES",
+    gender: "MALE",
     title: "SPORTS SCIENCE",
     name: "Sports Science",
     role: "Kinetic Slugger",
@@ -435,6 +448,7 @@ const MAJORS_CATALOG = {
   },
   CHEF: {
     id: "CHEF",
+    gender: "FEMALE",
     title: "CULINARY ARTS",
     name: "Culinary Arts",
     role: "Iron Line Cook",
@@ -469,6 +483,7 @@ const MAJORS_CATALOG = {
   },
   ARCHAE: {
     id: "ARCHAE",
+    gender: "FEMALE",
     title: "ARCHAEOLOGY",
     name: "Archaeology",
     role: "Ruin Excavator",
@@ -503,6 +518,7 @@ const MAJORS_CATALOG = {
   },
   FINE_ARTS: {
     id: "FINE_ARTS",
+    gender: "MALE",
     title: "FINE ARTS",
     name: "Fine Arts",
     role: "Granite Sculptor",
@@ -537,6 +553,7 @@ const MAJORS_CATALOG = {
   },
   DENT: {
     id: "DENT",
+    gender: "FEMALE",
     title: "DENTISTRY",
     name: "Dentistry",
     role: "Precision Orthodontist",
@@ -569,6 +586,7 @@ const MAJORS_CATALOG = {
   },
   AGRI: {
     id: "AGRI",
+    gender: "MALE",
     title: "AGRICULTURE",
     name: "Agriculture",
     role: "Field Harvester",
@@ -602,6 +620,7 @@ const MAJORS_CATALOG = {
   },
   GEO: {
     id: "GEO",
+    gender: "MALE",
     title: "GEOLOGY",
     name: "Geology",
     role: "Bedrock Striker",
@@ -636,6 +655,7 @@ const MAJORS_CATALOG = {
   },
   LAW: {
     id: "LAW",
+    gender: "FEMALE",
     title: "JURISPRUDENCE",
     name: "Constitutional Law",
     role: "Constitutional Litigator",
@@ -671,6 +691,7 @@ const MAJORS_CATALOG = {
   },
   BIOCHEM: {
     id: "BIOCHEM",
+    gender: "FEMALE",
     title: "BIOCHEMISTRY",
     name: "Biochemistry",
     role: "Catalytic Synthesizer",
@@ -705,6 +726,7 @@ const MAJORS_CATALOG = {
   },
   DATA_SCI: {
     id: "DATA_SCI",
+    gender: "MALE",
     title: "DATA SCIENCE",
     name: "Data Science",
     role: "Gradient Optimizer",
@@ -739,6 +761,7 @@ const MAJORS_CATALOG = {
   },
   ROBOTICS: {
     id: "ROBOTICS",
+    gender: "FEMALE",
     title: "ROBOTICS",
     name: "Robotics",
     role: "Mechatronic Engineer",
@@ -772,6 +795,7 @@ const MAJORS_CATALOG = {
   },
   ASTRO: {
     id: "ASTRO",
+    gender: "FEMALE",
     title: "ASTROPHYSICS",
     name: "Astrophysics",
     role: "Cosmic Specialist",
@@ -806,6 +830,7 @@ const MAJORS_CATALOG = {
   },
   NEURO: {
     id: "NEURO",
+    gender: "MALE",
     title: "NEUROSCIENCE",
     name: "Neuroscience",
     role: "Synaptic Specialist",
@@ -839,6 +864,7 @@ const MAJORS_CATALOG = {
   },
   MATERIALS: {
     id: "MATERIALS",
+    gender: "MALE",
     title: "MATERIALS SCIENCE",
     name: "Materials Science",
     role: "Lattice Specialist",
@@ -873,6 +899,7 @@ const MAJORS_CATALOG = {
   },
   CYBER: {
     id: "CYBER",
+    gender: "FEMALE",
     title: "CYBERSECURITY",
     name: "Cybersecurity",
     role: "Zero-Day Exploit",
@@ -907,6 +934,7 @@ const MAJORS_CATALOG = {
   },
   FORENSICS: {
     id: "FORENSICS",
+    gender: "FEMALE",
     title: "FORENSICS",
     name: "Forensics",
     role: "Pathology Ballistician",
@@ -941,6 +969,7 @@ const MAJORS_CATALOG = {
   },
   QUANT: {
     id: "QUANT",
+    gender: "MALE",
     title: "QUANTITATIVE FINANCE",
     name: "Quantitative Finance",
     role: "High-Frequency Arbitrageur",
@@ -976,6 +1005,7 @@ const MAJORS_CATALOG = {
   },
   GENETICS: {
     id: "GENETICS",
+    gender: "MALE",
     title: "MOLECULAR GENETICS",
     name: "Molecular Genetics",
     role: "Adaptive Gene Splicer",

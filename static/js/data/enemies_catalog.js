@@ -1,6 +1,7 @@
 const ENEMIES_CATALOG = {
   slacker_jock: {
     id: "slacker_jock",
+    gender: "MALE",
     name: "Slacker Jock",
     realm: "OVERWORLD",
     tier: "EASY",
@@ -34,6 +35,7 @@ const ENEMIES_CATALOG = {
   },
   stressed_crammer: {
     id: "stressed_crammer",
+    gender: "MALE",
     name: "Stressed Crammer",
     realm: "OVERWORLD",
     tier: "EASY",
@@ -67,6 +69,7 @@ const ENEMIES_CATALOG = {
   },
   procrastinating_freshman: {
     id: "procrastinating_freshman",
+    gender: "FEMALE",
     name: "Procrastinating Freshman",
     realm: "OVERWORLD",
     tier: "EASY",
@@ -100,6 +103,7 @@ const ENEMIES_CATALOG = {
   },
   textbook_scalper: {
     id: "textbook_scalper",
+    gender: "MALE",
     name: "Textbook Scalper",
     realm: "OVERWORLD",
     tier: "EASY",
@@ -133,6 +137,7 @@ const ENEMIES_CATALOG = {
   },
   honor_gatekeeper: {
     id: "honor_gatekeeper",
+    gender: "FEMALE",
     name: "Honor Roll Gatekeeper",
     realm: "OVERWORLD",
     tier: "MEDIUM",
@@ -166,6 +171,7 @@ const ENEMIES_CATALOG = {
   },
   boss_pythagoras: {
     id: "boss_pythagoras",
+    gender: "MALE",
     name: "Pythagoras of Samos",
     realm: "OVERWORLD",
     tier: "MEDIUM",
@@ -212,6 +218,7 @@ const ENEMIES_CATALOG = {
   },
   red_pen_perfectionist: {
     id: "red_pen_perfectionist",
+    gender: "FEMALE",
     name: "Red-Pen Perfectionist",
     realm: "OVERWORLD",
     tier: "MEDIUM",
@@ -245,6 +252,7 @@ const ENEMIES_CATALOG = {
   },
   bell_curve_saboteur: {
     id: "bell_curve_saboteur",
+    gender: "FEMALE",
     name: "Bell-Curve Saboteur",
     realm: "OVERWORLD",
     tier: "MEDIUM",
@@ -279,6 +287,7 @@ const ENEMIES_CATALOG = {
   },
   lab_report_grader: {
     id: "lab_report_grader",
+    gender: "FEMALE",
     name: "Lab Report Grader",
     realm: "OVERWORLD",
     tier: "MEDIUM",
@@ -312,6 +321,7 @@ const ENEMIES_CATALOG = {
   },
   boss_newton: {
     id: "boss_newton",
+    gender: "MALE",
     name: "Sir Isaac Newton",
     realm: "OVERWORLD",
     tier: "HARD",
@@ -368,6 +378,7 @@ const ENEMIES_CATALOG = {
   },
   tenured_lecturer: {
     id: "tenured_lecturer",
+    gender: "MALE",
     name: "Tenured Lecturer",
     realm: "OVERWORLD",
     tier: "HARD",
@@ -401,6 +412,7 @@ const ENEMIES_CATALOG = {
   },
   euclidean_purist: {
     id: "euclidean_purist",
+    gender: "MALE",
     name: "Euclidean Purist",
     realm: "OVERWORLD",
     tier: "HARD",
@@ -434,6 +446,7 @@ const ENEMIES_CATALOG = {
   },
   probability_manipulator: {
     id: "probability_manipulator",
+    gender: "FEMALE",
     name: "Probability Manipulator",
     realm: "OVERWORLD",
     tier: "HARD",
@@ -468,6 +481,7 @@ const ENEMIES_CATALOG = {
   },
   deans_list_enforcer: {
     id: "deans_list_enforcer",
+    gender: "SYNTHETIC",
     name: "Dean's List Enforcer",
     realm: "OVERWORLD",
     tier: "HARD",
@@ -501,6 +515,7 @@ const ENEMIES_CATALOG = {
   },
   boss_tesla: {
     id: "boss_tesla",
+    gender: "MALE",
     name: "Nikola Tesla",
     realm: "NETHERCORE",
     tier: "MEDIUM",
@@ -560,6 +575,7 @@ const ENEMIES_CATALOG = {
   },
   boss_turing: {
     id: "boss_turing",
+    gender: "MALE",
     name: "Alan Turing",
     realm: "NETHERCORE",
     tier: "PINNACLE",
@@ -624,6 +640,7 @@ const ENEMIES_CATALOG = {
   },
   boss_gauss: {
     id: "boss_gauss",
+    gender: "MALE",
     name: "Carl Friedrich Gauss",
     realm: "OVERWORLD",
     tier: "HARD",
@@ -668,6 +685,7 @@ const ENEMIES_CATALOG = {
   },
   axiomatic_inquisitor: {
     id: "axiomatic_inquisitor",
+    gender: "SYNTHETIC",
     name: "Axiomatic Inquisitor",
     realm: "OVERWORLD",
     tier: "NIGHTMARE",
@@ -701,6 +719,7 @@ const ENEMIES_CATALOG = {
   },
   topology_knot_weaver: {
     id: "topology_knot_weaver",
+    gender: "FEMALE",
     name: "Topology Knot-Weaver",
     realm: "OVERWORLD",
     tier: "NIGHTMARE",
@@ -734,6 +753,7 @@ const ENEMIES_CATALOG = {
   },
   prime_archon: {
     id: "prime_archon",
+    gender: "SYNTHETIC",
     name: "Prime Number Archon",
     realm: "OVERWORLD",
     tier: "NIGHTMARE",
@@ -767,6 +787,7 @@ const ENEMIES_CATALOG = {
   },
   grand_provost_emeritus: {
     id: "grand_provost_emeritus",
+    gender: "MALE",
     name: "Grand Provost Emeritus",
     realm: "OVERWORLD",
     tier: "NIGHTMARE",
@@ -800,6 +821,7 @@ const ENEMIES_CATALOG = {
   },
   boss_einstein: {
     id: "boss_einstein",
+    gender: "MALE",
     name: "Albert Einstein",
     realm: "OVERWORLD",
     tier: "PINNACLE",
@@ -868,6 +890,7 @@ const ENEMIES_CATALOG = {
   },
   boss_lovelace: {
     id: "boss_lovelace",
+    gender: "FEMALE",
     name: "Countess Ada Lovelace",
     realm: "NETHERCORE",
     tier: "HARD",
@@ -912,6 +935,7 @@ const ENEMIES_CATALOG = {
   },
   boss_babbage: {
     id: "boss_babbage",
+    gender: "MALE",
     name: "Charles Babbage",
     realm: "NETHERCORE",
     tier: "MEDIUM",
@@ -958,6 +982,7 @@ const ENEMIES_CATALOG = {
   },
   silicon_freshman: {
     id: "silicon_freshman",
+    gender: "FEMALE",
     name: "Silicon Freshman",
     realm: "NETHERCORE",
     tier: "EASY",
@@ -991,6 +1016,7 @@ const ENEMIES_CATALOG = {
   },
   overclocked_ta: {
     id: "overclocked_ta",
+    gender: "MALE",
     name: "Overclocked TA",
     realm: "NETHERCORE",
     tier: "EASY",
@@ -1024,6 +1050,7 @@ const ENEMIES_CATALOG = {
   },
   stack_overflow_lurker: {
     id: "stack_overflow_lurker",
+    gender: "FEMALE",
     name: "Stack Overflow Lurker",
     realm: "NETHERCORE",
     tier: "EASY",
@@ -1057,6 +1084,7 @@ const ENEMIES_CATALOG = {
   },
   memory_leak_spectre: {
     id: "memory_leak_spectre",
+    gender: "SYNTHETIC",
     name: "Memory Leak Spectre",
     realm: "NETHERCORE",
     tier: "EASY",
@@ -1091,6 +1119,7 @@ const ENEMIES_CATALOG = {
   },
   bitwise_zealot: {
     id: "bitwise_zealot",
+    gender: "MALE",
     name: "Bitwise Zealot",
     realm: "NETHERCORE",
     tier: "MEDIUM",
@@ -1124,6 +1153,7 @@ const ENEMIES_CATALOG = {
   },
   algorithmic_arbitrator: {
     id: "algorithmic_arbitrator",
+    gender: "MALE",
     name: "Algorithmic Arbitrator",
     realm: "NETHERCORE",
     tier: "MEDIUM",
@@ -1157,6 +1187,7 @@ const ENEMIES_CATALOG = {
   },
   cybernetic_proctor: {
     id: "cybernetic_proctor",
+    gender: "FEMALE",
     name: "Cybernetic Proctor",
     realm: "NETHERCORE",
     tier: "MEDIUM",
@@ -1192,6 +1223,7 @@ const ENEMIES_CATALOG = {
   },
   recursive_daemon: {
     id: "recursive_daemon",
+    gender: "SYNTHETIC",
     name: "Recursive Daemon",
     realm: "NETHERCORE",
     tier: "MEDIUM",
@@ -1226,6 +1258,7 @@ const ENEMIES_CATALOG = {
   },
   quantum_logic_warden: {
     id: "quantum_logic_warden",
+    gender: "SYNTHETIC",
     name: "Quantum Logic Warden",
     realm: "NETHERCORE",
     tier: "HARD",
@@ -1259,6 +1292,7 @@ const ENEMIES_CATALOG = {
   },
   heuristic_inquisitor: {
     id: "heuristic_inquisitor",
+    gender: "MALE",
     name: "Heuristic Inquisitor",
     realm: "NETHERCORE",
     tier: "HARD",
@@ -1293,6 +1327,7 @@ const ENEMIES_CATALOG = {
   },
   cipherkeeper: {
     id: "cipherkeeper",
+    gender: "MALE",
     name: "Cryptographic Cipherkeeper",
     realm: "NETHERCORE",
     tier: "HARD",
@@ -1326,6 +1361,7 @@ const ENEMIES_CATALOG = {
   },
   neural_net_overseer: {
     id: "neural_net_overseer",
+    gender: "FEMALE",
     name: "Neural Net Overseer",
     realm: "NETHERCORE",
     tier: "HARD",
@@ -1360,6 +1396,7 @@ const ENEMIES_CATALOG = {
   },
   asymptotic_executioner: {
     id: "asymptotic_executioner",
+    gender: "MALE",
     name: "Asymptotic Executioner",
     realm: "NETHERCORE",
     tier: "NIGHTMARE",
@@ -1393,6 +1430,7 @@ const ENEMIES_CATALOG = {
   },
   infinite_loop_harbinger: {
     id: "infinite_loop_harbinger",
+    gender: "FEMALE",
     name: "Infinite Loop Harbinger",
     realm: "NETHERCORE",
     tier: "NIGHTMARE",
@@ -1427,6 +1465,7 @@ const ENEMIES_CATALOG = {
   },
   entropy_devourer: {
     id: "entropy_devourer",
+    gender: "SYNTHETIC",
     name: "Entropy Devourer",
     realm: "NETHERCORE",
     tier: "NIGHTMARE",
@@ -1462,6 +1501,7 @@ const ENEMIES_CATALOG = {
   },
   grand_compiler_archon: {
     id: "grand_compiler_archon",
+    gender: "SYNTHETIC",
     name: "Grand Compiler Archon",
     realm: "NETHERCORE",
     tier: "NIGHTMARE",
@@ -1495,6 +1535,7 @@ const ENEMIES_CATALOG = {
   },
   boss_euler: {
     id: "boss_euler",
+    gender: "MALE",
     name: "Leonhard Euler",
     realm: "OVERWORLD",
     tier: "NIGHTMARE",
@@ -1551,6 +1592,7 @@ const ENEMIES_CATALOG = {
   },
   boss_descartes: {
     id: "boss_descartes",
+    gender: "MALE",
     name: "René Descartes",
     realm: "OVERWORLD",
     tier: "HARD",
@@ -1597,6 +1639,7 @@ const ENEMIES_CATALOG = {
   },
   boss_neumann: {
     id: "boss_neumann",
+    gender: "MALE",
     name: "John von Neumann",
     realm: "NETHERCORE",
     tier: "NIGHTMARE",
@@ -1653,6 +1696,7 @@ const ENEMIES_CATALOG = {
   },
   boss_shannon: {
     id: "boss_shannon",
+    gender: "MALE",
     name: "Claude Shannon",
     realm: "NETHERCORE",
     tier: "HARD",
@@ -1697,6 +1741,7 @@ const ENEMIES_CATALOG = {
   },
   stochastic_analyst: {
     id: "stochastic_analyst",
+    gender: "FEMALE",
     name: "Stochastic Analyst",
     realm: "OVERWORLD",
     tier: "HARD",
@@ -1732,6 +1777,7 @@ const ENEMIES_CATALOG = {
   },
   differential_manifold: {
     id: "differential_manifold",
+    gender: "SYNTHETIC",
     name: "Differential Manifold",
     realm: "OVERWORLD",
     tier: "HARD",
@@ -1767,6 +1813,7 @@ const ENEMIES_CATALOG = {
   },
   abstract_algebraist: {
     id: "abstract_algebraist",
+    gender: "MALE",
     name: "Abstract Algebraist",
     realm: "OVERWORLD",
     tier: "HARD",
@@ -1802,6 +1849,7 @@ const ENEMIES_CATALOG = {
   },
   spectral_theorist: {
     id: "spectral_theorist",
+    gender: "SYNTHETIC",
     name: "Spectral Theorist",
     realm: "OVERWORLD",
     tier: "HARD",
@@ -1837,6 +1885,7 @@ const ENEMIES_CATALOG = {
   },
   fourier_transformer: {
     id: "fourier_transformer",
+    gender: "SYNTHETIC",
     name: "Fourier Transformer",
     realm: "OVERWORLD",
     tier: "NIGHTMARE",
@@ -1872,6 +1921,7 @@ const ENEMIES_CATALOG = {
   },
   complex_analyst: {
     id: "complex_analyst",
+    gender: "SYNTHETIC",
     name: "Complex Analyst",
     realm: "OVERWORLD",
     tier: "NIGHTMARE",
@@ -1907,6 +1957,7 @@ const ENEMIES_CATALOG = {
   },
   hyperbolic_geometer: {
     id: "hyperbolic_geometer",
+    gender: "SYNTHETIC",
     name: "Hyperbolic Geometer",
     realm: "OVERWORLD",
     tier: "NIGHTMARE",
@@ -1942,6 +1993,7 @@ const ENEMIES_CATALOG = {
   },
   provost_chancellor: {
     id: "provost_chancellor",
+    gender: "MALE",
     name: "Provost Chancellor",
     realm: "OVERWORLD",
     tier: "NIGHTMARE",
@@ -1977,6 +2029,7 @@ const ENEMIES_CATALOG = {
   },
   distributed_consensus_node: {
     id: "distributed_consensus_node",
+    gender: "SYNTHETIC",
     name: "Distributed Consensus Node",
     realm: "NETHERCORE",
     tier: "HARD",
@@ -2012,6 +2065,7 @@ const ENEMIES_CATALOG = {
   },
   crypto_hash_miner: {
     id: "crypto_hash_miner",
+    gender: "MALE",
     name: "Crypto Hash Miner",
     realm: "NETHERCORE",
     tier: "HARD",
@@ -2047,6 +2101,7 @@ const ENEMIES_CATALOG = {
   },
   kernel_panic_warden: {
     id: "kernel_panic_warden",
+    gender: "MALE",
     name: "Kernel Panic Warden",
     realm: "NETHERCORE",
     tier: "HARD",
@@ -2082,6 +2137,7 @@ const ENEMIES_CATALOG = {
   },
   pipeline_hazard_spectre: {
     id: "pipeline_hazard_spectre",
+    gender: "FEMALE",
     name: "Pipeline Hazard Spectre",
     realm: "NETHERCORE",
     tier: "HARD",
@@ -2117,6 +2173,7 @@ const ENEMIES_CATALOG = {
   },
   quantum_entangler: {
     id: "quantum_entangler",
+    gender: "FEMALE",
     name: "Quantum Entangler",
     realm: "NETHERCORE",
     tier: "NIGHTMARE",
@@ -2152,6 +2209,7 @@ const ENEMIES_CATALOG = {
   },
   garbage_collector_daemon: {
     id: "garbage_collector_daemon",
+    gender: "SYNTHETIC",
     name: "Garbage Collector Daemon",
     realm: "NETHERCORE",
     tier: "NIGHTMARE",
@@ -2187,6 +2245,7 @@ const ENEMIES_CATALOG = {
   },
   zero_day_infiltrator: {
     id: "zero_day_infiltrator",
+    gender: "FEMALE",
     name: "Zero-Day Infiltrator",
     realm: "NETHERCORE",
     tier: "NIGHTMARE",
@@ -2222,6 +2281,7 @@ const ENEMIES_CATALOG = {
   },
   monolithic_kernel_titan: {
     id: "monolithic_kernel_titan",
+    gender: "SYNTHETIC",
     name: "Monolithic Kernel Titan",
     realm: "NETHERCORE",
     tier: "NIGHTMARE",
