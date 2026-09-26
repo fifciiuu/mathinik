@@ -8,7 +8,7 @@
   padding: 18px 20px 12px;
   max-width: 1560px;
   margin: 0 auto;
-  gap: 10px;
+  gap: 5px;
   position: relative;
   z-index: var(--z-content);
 }
@@ -544,15 +544,22 @@
   gap: 16px;
   flex: 1;
   min-height: 0;
-  overflow-y: auto;
+  overflow: hidden;
   padding-right: 6px;
 }
 
-.realm-select-column,
-.realm-recon-column {
+.realm-select-column {
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+.realm-recon-column {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  flex: 1;
 }
 
 .parameters-section {
@@ -781,7 +788,7 @@
   background: rgba(15, 23, 42, 0.8);
   border: 1px solid var(--border-subtle);
   border-radius: 6px;
-  height: 48px;
+  height: 56px;
   padding: 8px;
   font-size: 11px;
   font-weight: 700;
@@ -956,7 +963,8 @@
   padding-left: 4px;
 }
 
-.recon-card {
+.recon-card,
+.recon-dossier-card {
   background: rgba(15, 23, 42, 0.8);
   border: 1px solid var(--border-subtle);
   border-radius: 8px;
@@ -964,23 +972,27 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  height: 260px;
-  max-height: 260px;
+  flex: 1;
+  min-height: 0;
+  height: 100%;
   overflow-y: auto;
   overflow-x: hidden;
   scrollbar-width: thin;
   scrollbar-color: rgba(56, 189, 248, 0.3) transparent;
 }
 
-.recon-card::-webkit-scrollbar {
+.recon-card::-webkit-scrollbar,
+.recon-dossier-card::-webkit-scrollbar {
   width: 4px;
 }
 
-.recon-card::-webkit-scrollbar-track {
+.recon-card::-webkit-scrollbar-track,
+.recon-dossier-card::-webkit-scrollbar-track {
   background: transparent;
 }
 
-.recon-card::-webkit-scrollbar-thumb {
+.recon-card::-webkit-scrollbar-thumb,
+.recon-dossier-card::-webkit-scrollbar-thumb {
   background: rgba(56, 189, 248, 0.3);
   border-radius: 4px;
 }
@@ -990,6 +1002,40 @@
   gap: 12px;
   align-items: center;
   width: 100%;
+}
+
+.recon-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.recon-milestone-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+}
+
+.recon-step-btn {
+  padding: 1px 7px;
+  background: rgba(56, 189, 248, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  border-radius: 4px;
+  color: #38bdf8;
+  cursor: pointer;
+  font-size: 12px;
+  line-height: 1.2;
+  transition: all 0.15s ease;
+  user-select: none;
+}
+
+.recon-step-btn:hover {
+  background: rgba(56, 189, 248, 0.22);
+  border-color: #38bdf8;
+  color: #ffffff;
 }
 
 .recon-avatar-box {
@@ -1022,7 +1068,8 @@
   min-width: 0;
 }
 
-.recon-round-tag {
+.recon-round-tag,
+.recon-boss-tag {
   font-size: 8px;
   font-weight: 900;
   letter-spacing: 1px;
@@ -1095,68 +1142,6 @@
   font-size: 10px;
   line-height: 1.35;
   color: var(--text-muted);
-}
-
-.milestones-track-box {
-  background: rgba(15, 23, 42, 0.8);
-  border: 1px solid var(--border-subtle);
-  border-radius: 8px;
-  padding: 10px 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.milestones-header {
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.8px;
-  color: var(--text-muted);
-  text-transform: uppercase;
-}
-
-.milestones-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-}
-
-.milestone-chip {
-  background: rgba(0, 0, 0, 0.3);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  border-radius: 6px;
-  padding: 6px 8px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  cursor: pointer;
-  transition: all 0.18s ease;
-  user-select: none;
-}
-
-.milestone-chip:hover {
-  border-color: rgba(6, 182, 212, 0.4);
-  background: rgba(6, 182, 212, 0.05);
-  transform: translateY(-1px);
-}
-
-.milestone-chip.selected {
-  border-color: var(--accent-cyan, #06b6d4);
-  background: rgba(6, 182, 212, 0.14);
-  box-shadow: 0 0 10px rgba(6, 182, 212, 0.25);
-}
-
-.milestone-round {
-  font-size: 8px;
-  font-weight: 900;
-  letter-spacing: 0.6px;
-  color: var(--accent-gold);
-}
-
-.milestone-name {
-  font-size: 11px;
-  font-weight: 800;
-  color: var(--text-bright);
 }
 
 .mutators-content-area {
@@ -1467,6 +1452,24 @@
   display: flex;
   gap: 3px;
   align-items: center;
+}
+
+.badge-dmg-physical {
+  border: 1px solid #f97316;
+  color: #f97316;
+  background: rgba(249, 115, 22, 0.12);
+}
+
+.badge-dmg-magic {
+  border: 1px solid #06b6d4;
+  color: #38bdf8;
+  background: rgba(6, 182, 212, 0.12);
+}
+
+.badge-dmg-true {
+  border: 1px solid #eab308;
+  color: #facc15;
+  background: rgba(234, 179, 8, 0.12);
 }
 
 .dock-divider {

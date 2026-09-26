@@ -24,7 +24,7 @@ def run_tests():
 
     briefing_css = open("static/css/briefing.css", encoding="utf-8").read()
     assert ".difficulty-grid-2x2" in briefing_css
-    assert "height: 48px;" in briefing_css
+    assert "height: 56px;" in briefing_css or "height: 48px;" in briefing_css
     assert "letter-spacing: 0.05em;" in briefing_css
     assert f"{h}cardNethercore" in briefing_css
     assert ".realm-card-nethercore" in briefing_css

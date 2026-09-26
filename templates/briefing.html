@@ -472,13 +472,30 @@ endblock %} {% block extra_css %}
         </div>
 
         <div class="realm-recon-column">
-          <div class="recon-card">
+          <div class="recon-card recon-dossier-card" id="reconThreatCard">
             <div class="recon-hero-row">
               <div class="recon-avatar-box" id="reconAvatarBox"></div>
               <div class="recon-meta">
-                <span class="recon-round-tag" id="reconRoundTag"
-                  >ROUND 5 ENCOUNTER • MINIBOSS</span
-                >
+                <div class="recon-header-row">
+                  <span class="recon-round-tag recon-boss-tag" id="reconRoundTag"
+                    >ROUND 5 ENCOUNTER • MINIBOSS</span
+                  >
+                  <div class="recon-milestone-stepper">
+                    <button
+                      type="button"
+                      class="recon-step-btn"
+                      id="btnReconPrev"
+                      aria-label="Previous boss"
+                    >‹</button>
+                    <span id="reconStepCounter">1/6</span>
+                    <button
+                      type="button"
+                      class="recon-step-btn"
+                      id="btnReconNext"
+                      aria-label="Next boss"
+                    >›</button>
+                  </div>
+                </div>
                 <div class="recon-enemy-name" id="reconEnemyName">
                   Pythagoras
                 </div>
@@ -518,72 +535,6 @@ endblock %} {% block extra_css %}
                   TELEGRAPHED OPERATIONAL HAZARDS
                 </div>
                 <div class="hazards-list" id="reconHazardsList"></div>
-              </div>
-            </div>
-          </div>
-
-          <div class="milestones-track-box">
-            <div class="milestones-header">Curriculum Boss Milestones</div>
-            <div class="milestones-grid" id="milestonesGrid">
-              <div
-                class="milestone-chip selected"
-                data-round="5"
-                aria-selected="true"
-                tabindex="0"
-                role="button"
-              >
-                <span class="milestone-round">R05 MINIBOSS</span>
-                <span class="milestone-name" id="msR05">Pythagoras</span>
-              </div>
-              <div
-                class="milestone-chip"
-                data-round="10"
-                aria-selected="false"
-                tabindex="0"
-                role="button"
-              >
-                <span class="milestone-round">R10 BOSS</span>
-                <span class="milestone-name" id="msR10">Newton</span>
-              </div>
-              <div
-                class="milestone-chip"
-                data-round="15"
-                aria-selected="false"
-                tabindex="0"
-                role="button"
-              >
-                <span class="milestone-round">R15 MINIBOSS</span>
-                <span class="milestone-name" id="msR15">Gauss</span>
-              </div>
-              <div
-                class="milestone-chip"
-                data-round="20"
-                aria-selected="false"
-                tabindex="0"
-                role="button"
-              >
-                <span class="milestone-round">R20 BOSS</span>
-                <span class="milestone-name" id="msR20">Euler</span>
-              </div>
-              <div
-                class="milestone-chip"
-                data-round="25"
-                aria-selected="false"
-                tabindex="0"
-                role="button"
-              >
-                <span class="milestone-round">R25 MINIBOSS</span>
-                <span class="milestone-name" id="msR25">Descartes</span>
-              </div>
-              <div
-                class="milestone-chip"
-                data-round="30"
-                aria-selected="false"
-                tabindex="0"
-                role="button"
-              >
-                <span class="milestone-round">R30 TITAN</span>
-                <span class="milestone-name" id="msR30">Einstein</span>
               </div>
             </div>
           </div>
@@ -654,7 +605,7 @@ endblock %} {% block extra_css %}
           <span class="major-combat-badge badge-ranged" id="dockCombatBadge"
             >RANGED</span
           >
-          <span class="badge-role" id="dockRoleBadge">ADAPTIVE SURVIVOR</span>
+          <span class="badge-capsule badge-dmg-magic" id="dockDmgBadge">[MAGIC]</span>
         </div>
       </div>
       <div class="dock-divider"></div>
@@ -949,6 +900,18 @@ endblock %} {% block extra_css %}
       p.fastSolveDesc;
   }
 
+  function cycleReconBoss(direction) {
+    const currentIdx = MILESTONE_CONFIG.findIndex(
+      (c) => c.round === selectedMilestoneRound,
+    );
+    const validIdx = currentIdx !== -1 ? currentIdx : 0;
+    const nextIdx =
+      (validIdx + direction + MILESTONE_CONFIG.length) % MILESTONE_CONFIG.length;
+    selectedMilestoneRound = MILESTONE_CONFIG[nextIdx].round;
+    renderReconAndMilestones();
+  }
+  window.cycleReconBoss = cycleReconBoss;
+
   function renderReconAndMilestones() {
     MILESTONE_CONFIG.forEach((cfg) => {
       const eid =
@@ -974,6 +937,15 @@ endblock %} {% block extra_css %}
     const roundTag = document.getElementById("reconRoundTag");
     if (roundTag) {
       roundTag.textContent = `ROUND ${activeCfg.round} ENCOUNTER • ${activeCfg.label.split(" ")[1]}`;
+    }
+
+    const stepCounter = document.getElementById("reconStepCounter");
+    if (stepCounter) {
+      const idx = MILESTONE_CONFIG.findIndex(
+        (c) => c.round === selectedMilestoneRound,
+      );
+      const pos = idx !== -1 ? idx + 1 : 1;
+      stepCounter.textContent = `${pos}/${MILESTONE_CONFIG.length}`;
     }
 
     const enemyNameEl = document.getElementById("reconEnemyName");
@@ -1014,15 +986,6 @@ endblock %} {% block extra_css %}
         "enemy",
       );
     }
-
-    document
-      .querySelectorAll("#milestonesGrid .milestone-chip")
-      .forEach((chip) => {
-        const r = parseInt(chip.getAttribute("data-round"), 10);
-        const isSel = r === activeCfg.round;
-        chip.classList.toggle("selected", isSel);
-        chip.setAttribute("aria-selected", isSel ? "true" : "false");
-      });
 
     const callsign =
       (enemy && (enemy.moniker || enemy.academicMoniker)) ||
@@ -1274,9 +1237,30 @@ endblock %} {% block extra_css %}
       const cBadge = document.getElementById("dockCombatBadge");
       cBadge.textContent = p.combatType;
       cBadge.className = `major-combat-badge ${p.combatType === "MELEE" ? "badge-melee" : p.combatType === "HYBRID" ? "badge-hybrid" : "badge-ranged"}`;
-      document.getElementById("dockRoleBadge").textContent = (
-        p.combatRole || p.role
-      ).replace(/_/g, " ");
+      const dTypes = p.damageTypes || ["PHYSICAL"];
+      let dmgText = "";
+      let dmgCls = "";
+      if (dTypes.includes("TRUE")) {
+        if (dTypes.includes("PHYSICAL")) {
+          dmgText = "[PHYSICAL / TRUE]";
+        } else if (dTypes.includes("MAGIC")) {
+          dmgText = "[MAGIC / TRUE]";
+        } else {
+          dmgText = "[TRUE]";
+        }
+        dmgCls = "badge-dmg-true";
+      } else if (dTypes.includes("MAGIC")) {
+        dmgText = "[MAGIC]";
+        dmgCls = "badge-dmg-magic";
+      } else {
+        dmgText = "[PHYSICAL]";
+        dmgCls = "badge-dmg-physical";
+      }
+      const dmgBadge = document.getElementById("dockDmgBadge");
+      if (dmgBadge) {
+        dmgBadge.textContent = dmgText;
+        dmgBadge.className = `badge-capsule ${dmgCls}`;
+      }
     }
 
     document.getElementById("dockRealmName").textContent =
@@ -1449,27 +1433,14 @@ endblock %} {% block extra_css %}
     });
   }
 
-  document
-    .querySelectorAll("#milestonesGrid .milestone-chip")
-    .forEach((chip) => {
-      chip.addEventListener("click", () => {
-        const r = parseInt(chip.getAttribute("data-round"), 10);
-        if (r) {
-          selectedMilestoneRound = r;
-          renderReconAndMilestones();
-        }
-      });
-      chip.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          const r = parseInt(chip.getAttribute("data-round"), 10);
-          if (r) {
-            selectedMilestoneRound = r;
-            renderReconAndMilestones();
-          }
-        }
-      });
-    });
+  const btnReconPrev = document.getElementById("btnReconPrev");
+  if (btnReconPrev) {
+    btnReconPrev.addEventListener("click", () => cycleReconBoss(-1));
+  }
+  const btnReconNext = document.getElementById("btnReconNext");
+  if (btnReconNext) {
+    btnReconNext.addEventListener("click", () => cycleReconBoss(1));
+  }
 
   renderMajorsGrid();
   renderCandidateDossier();

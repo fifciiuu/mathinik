@@ -8367,7 +8367,35 @@ if (typeof document !== "undefined") {
     window.addEventListener("focus", evaluateCandidatePresence);
     window.addEventListener("blur", evaluateCandidatePresence);
     window.addEventListener("storage", evaluateCandidatePresence);
+    const btnReconPrev = document.getElementById("btnReconPrev");
+    const btnReconNext = document.getElementById("btnReconNext");
+    if (btnReconPrev && typeof window.cycleReconBoss === "function") {
+      btnReconPrev.addEventListener("click", () => window.cycleReconBoss(-1));
+    }
+    if (btnReconNext && typeof window.cycleReconBoss === "function") {
+      btnReconNext.addEventListener("click", () => window.cycleReconBoss(1));
+    }
+
     setInterval(evaluateCandidatePresence, 5000);
     evaluateCandidatePresence();
   });
+}
+
+if (typeof window !== "undefined") {
+  window.getDamageBadgeClass = function (damageTypes) {
+    const dTypes = Array.isArray(damageTypes) ? damageTypes : ["PHYSICAL"];
+    if (dTypes.includes("TRUE")) return "badge-dmg-true";
+    if (dTypes.includes("MAGIC")) return "badge-dmg-magic";
+    return "badge-dmg-physical";
+  };
+  window.getDamageBadgeLabel = function (damageTypes) {
+    const dTypes = Array.isArray(damageTypes) ? damageTypes : ["PHYSICAL"];
+    if (dTypes.includes("TRUE")) {
+      if (dTypes.includes("PHYSICAL")) return "[PHYSICAL / TRUE]";
+      if (dTypes.includes("MAGIC")) return "[MAGIC / TRUE]";
+      return "[TRUE]";
+    }
+    if (dTypes.includes("MAGIC")) return "[MAGIC]";
+    return "[PHYSICAL]";
+  };
 }

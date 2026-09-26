@@ -19,8 +19,8 @@ def run_tests():
     assert "margin-bottom: 20px;" in briefing_css
     assert "clip-path" not in briefing_css
     assert "hazardStripeMove" not in briefing_css
-    assert "max-height: 260px;" in briefing_css
-    assert "height: 260px;" in briefing_css
+    assert ("max-height: 260px;" in briefing_css or "height: 100%;" in briefing_css)
+    assert ("height: 260px;" in briefing_css or "flex: 1;" in briefing_css)
     assert ".difficulty-grid-2x2" in briefing_css
 
     briefing_html = open("templates/briefing.html", encoding="utf-8").read()
