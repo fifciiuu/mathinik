@@ -21,17 +21,14 @@ def run_tests():
     assert "hazardStripeMove" not in briefing_css
     assert "max-height: 260px;" in briefing_css
     assert "height: 260px;" in briefing_css
-    assert f"{h}difficultyExpectationHud," in briefing_css
-    assert ".difficulty-expectation-hud" in briefing_css
-    assert "height: 112px;" in briefing_css
-    assert "max-height: 112px;" in briefing_css
+    assert ".difficulty-grid-2x2" in briefing_css
 
     briefing_html = open("templates/briefing.html", encoding="utf-8").read()
-    assert "[ ${moniker} ]" in briefing_html
-    assert "CAMPAIGN_DIRECTIVES" in briefing_html
-    assert "FRESHMAN ORIENTATION" in briefing_html
-    assert "dir.code" in briefing_html
-    assert "dir.desc" in briefing_html
+    assert "[${moniker}]" in briefing_html
+    assert "CAMPAIGN_DIRECTIVES" not in briefing_html
+    assert "FRESHMAN ORIENTATION" not in briefing_html
+    assert "dir.code" not in briefing_html
+    assert "dir.desc" not in briefing_html
     assert ">EASY<" in briefing_html
     assert ">MEDIUM<" in briefing_html
     assert ">HARD<" in briefing_html

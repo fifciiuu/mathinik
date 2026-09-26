@@ -7,7 +7,7 @@ def run_tests():
 
     briefing_html = open("templates/briefing.html", encoding="utf-8").read()
     assert "major-card-compact-moniker" in briefing_html
-    assert "\\u002F\\u002F" in briefing_html
+    assert "\\u002F\\u002F" not in briefing_html
     assert 'id="msR01"' not in briefing_html
     assert 'data-round="1"' not in briefing_html
     assert 'selectedMilestoneRound = 5' in briefing_html
@@ -15,7 +15,7 @@ def run_tests():
     assert 'label: "R05 MINIBOSS"' in briefing_html
     assert 'round: 30,' in briefing_html
     assert 'label: "R30 TITAN"' in briefing_html
-    assert "DYNAMIC MATH SCALING ACTIVE" in briefing_html
+    assert "DYNAMIC MATH SCALING ACTIVE" not in briefing_html
     assert "recon-hero-row" in briefing_html
     assert 'id="realmIntelBox"' in briefing_html
     assert 'class="realm-intel-box tactical-recon-dossier" id="realmIntelBox"' in briefing_html

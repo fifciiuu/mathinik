@@ -1821,6 +1821,22 @@ class GeometryFactory {
       "";
     return `<svg viewBox="0 0 24 24" width="${width}" height="${height}" fill="none" stroke="${stroke}" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round" class="${className}">${inner}</svg>`;
   }
+
+  static getIntentSvg(intentType, size = 14, options = {}) {
+    const key = (intentType || "ATTACK").toString().toUpperCase();
+    const width = options.width || size;
+    const height = options.height || size;
+    const stroke = options.stroke || "currentColor";
+    const strokeWidth =
+      options.strokeWidth !== undefined ? options.strokeWidth : 2;
+    const className =
+      options.className !== undefined ? options.className : "intent-glyph";
+    const inner =
+      (this.INTENT_SVGS && this.INTENT_SVGS[key]) ||
+      (this.INTENT_SVGS && this.INTENT_SVGS["ATTACK"]) ||
+      "";
+    return `<svg viewBox="0 0 24 24" width="${width}" height="${height}" fill="none" stroke="${stroke}" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round" class="${className}">${inner}</svg>`;
+  }
 }
 
 GeometryFactory.MAJOR_SVGS = {
@@ -1830,9 +1846,9 @@ GeometryFactory.MAJOR_SVGS = {
   ACCT: '<line x1="18" y1="20" x2="18" y2="10"></line> <line x1="12" y1="20" x2="12" y2="4"></line> <line x1="6" y1="20" x2="6" y2="14"></line>',
   PHYS: '<circle cx="12" cy="12" r="2"></circle> <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(30 12 12)" ></ellipse> <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-30 12 12)" ></ellipse>',
   MED: '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" ></path>',
-  ARCH: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" ></path> <line x1="12" y1="9" x2="12" y2="13"></line>',
+  ARCH: '<circle cx="12" cy="4" r="1.75"></circle> <path d="m5 21 6-15.5"></path> <path d="m19 21-6-15.5"></path> <line x1="7" y1="15" x2="17" y2="15"></line>',
   PHIL: '<path d="M8 2h8a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4Z" ></path> <line x1="8" y1="6" x2="16" y2="6"></line> <line x1="8" y1="10" x2="16" y2="10"></line> <line x1="8" y1="14" x2="12" y2="14"></line>',
-  CHEM: '<path d="M6 3c0 4.5 12 4.5 12 9s-12 4.5-12 9" ></path> <path d="M18 3c0 4.5-12 4.5-12 9s12 4.5 12 9" ></path> <line x1="7" y1="4" x2="17" y2="4"></line> <line x1="6.5" y1="12" x2="17.5" y2="12"></line> <line x1="7" y1="20" x2="17" y2="20"></line>',
+  CHEM: '<path d="M10 2v7.31L4.15 19.3A2 2 0 0 0 5.86 22h12.28a2 2 0 0 0 1.71-2.7L14 9.31V2" ></path> <line x1="8.5" y1="2" x2="15.5" y2="2"></line> <line x1="7" y1="15" x2="17" y2="15"></line>',
   PHARM:
     '<rect x="3" y="8" width="18" height="8" rx="4" transform="rotate(-45 12 12)" ></rect> <line x1="12" y1="6" x2="12" y2="18" transform="rotate(-45 12 12)" ></line>',
   CIVIL: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>',
@@ -1849,7 +1865,7 @@ GeometryFactory.MAJOR_SVGS = {
   GEO: '<path d="m8 3 4 8 5-5 5 15H2L8 3z"></path>',
   LAW: '<path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"></path> <path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"></path> <path d="M7 21h10"></path> <path d="M12 3v18"></path> <path d="M3 7h18"></path>',
   BIOCHEM:
-    '<path d="M9 3v4.5L5 15a3 3 0 0 0 2.5 4.5h9a3 3 0 0 0 2.5-4.5L15 7.5V3" ></path> <line x1="8" y1="3" x2="16" y2="3"></line>',
+    '<polygon points="12,2.5 20.5,7.4 20.5,17.2 12,22.1 3.5,17.2 3.5,7.4"></polygon> <circle cx="12" cy="12.3" r="5"></circle>',
   DATA_SCI:
     '<circle cx="18" cy="5" r="3"></circle> <circle cx="6" cy="12" r="3"></circle> <circle cx="18" cy="19" r="3"></circle> <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line> <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>',
   ROBOTICS:
@@ -1867,7 +1883,7 @@ GeometryFactory.MAJOR_SVGS = {
   QUANT:
     '<path d="M12 12c-2-2.5-4-4-6.5-4A4.5 4.5 0 0 0 1 12.5a4.5 4.5 0 0 0 4.5 4.5c2.5 0 4.5-1.5 6.5-5 2 3.5 4 5 6.5 5a4.5 4.5 0 0 0 4.5-4.5 4.5 4.5 0 0 0-4.5-4.5c-2.5 0-4.5 1.5-6.5 4Z" ></path>',
   GENETICS:
-    '<path d="m2 15 5-5"></path> <path d="m9 22 10-10"></path> <path d="m17 7 5-5"></path> <path d="m15 2 7 7"></path> <path d="m2 9 10 10"></path> <path d="m2 2 20 20"></path>',
+    '<path d="M6 3c0 4.5 12 4.5 12 9s-12 4.5-12 9"></path> <path d="M18 3c0 4.5-12 4.5-12 9s12 4.5 12 9"></path> <line x1="7" y1="4" x2="17" y2="4"></line> <line x1="6.5" y1="12" x2="17.5" y2="12"></line> <line x1="7" y1="20" x2="17" y2="20"></line>',
 };
 
 GeometryFactory.NAV_SVGS = {
@@ -1905,6 +1921,22 @@ GeometryFactory.STAT_SVGS = {
   AGI: '<path d="M14 4l7 8-7 8"></path><path d="M8 6.5l5.5 5.5-5.5 5.5"></path><line x1="1" y1="12" x2="6" y2="12"></line><line x1="2" y1="8" x2="5" y2="8"></line><line x1="2" y1="16" x2="5" y2="16"></line>',
   AGILITY:
     '<path d="M14 4l7 8-7 8"></path><path d="M8 6.5l5.5 5.5-5.5 5.5"></path><line x1="1" y1="12" x2="6" y2="12"></line><line x1="2" y1="8" x2="5" y2="8"></line><line x1="2" y1="16" x2="5" y2="16"></line>',
+};
+
+GeometryFactory.INTENT_SVGS = {
+  DEFENSE: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>',
+  SHIELD: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>',
+  ATTACK: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>',
+  LIGHTNING:
+    '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>',
+  DELAY:
+    '<path d="M5 22h14"></path><path d="M5 2h14"></path><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"></path><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"></path>',
+  HOURGLASS:
+    '<path d="M5 22h14"></path><path d="M5 2h14"></path><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"></path><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"></path>',
+  HAZARD:
+    '<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line>',
+  SIREN:
+    '<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line>',
 };
 
 if (typeof module !== "undefined" && module.exports) {

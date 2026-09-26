@@ -1295,7 +1295,12 @@ if (typeof document !== "undefined") {
         if (enemy.isStaggered) {
           dom.enemyIntentTag.className =
             "combatant-intent enemy-telegraph-box intent-staggered";
-          dom.enemyIntentTag.innerHTML = "<span>🛡️⚡ STAGGERED</span>";
+          const staggerIcon =
+            typeof GeometryFactory !== "undefined" &&
+            GeometryFactory.getIntentSvg
+              ? GeometryFactory.getIntentSvg("DEFENSE", 14) + " "
+              : "";
+          dom.enemyIntentTag.innerHTML = `<span>${staggerIcon}STAGGERED</span>`;
           dom.enemyIntentTag.title =
             "Staggered: Actions cancelled, DEF and RES reduced to 0 for 1 turn!";
         } else if (enemy.currentIntent) {
@@ -1303,14 +1308,24 @@ if (typeof document !== "undefined") {
           const isLong =
             enemy.currentIntent.label && enemy.currentIntent.label.length > 15;
           dom.enemyIntentTag.className = `combatant-intent enemy-telegraph-box intent-${intentMeta.tier}${isLong ? " intent-long" : ""}`;
+          const delayIcon =
+            typeof GeometryFactory !== "undefined" &&
+            GeometryFactory.getIntentSvg
+              ? GeometryFactory.getIntentSvg("DELAY", 12) + " "
+              : "";
           const turnsBadge =
             enemy.currentIntent.turnsRemaining &&
             enemy.currentIntent.turnsRemaining > 1
-              ? `<span class="intent-timer-badge">⏳ ${enemy.currentIntent.turnsRemaining}T</span>`
+              ? `<span class="intent-timer-badge">${delayIcon}${enemy.currentIntent.turnsRemaining}T</span>`
               : "";
+          const hazardIcon =
+            typeof GeometryFactory !== "undefined" &&
+            GeometryFactory.getIntentSvg
+              ? GeometryFactory.getIntentSvg("HAZARD", 14) + " "
+              : "[!] ";
           const iconPrefix =
             intentMeta.tier === "ultimate" || enemy.currentIntent.isUltimate
-              ? "🚨 "
+              ? hazardIcon
               : "[!] ";
           dom.enemyIntentTag.innerHTML = `<span>${iconPrefix}${escapeHtml(enemy.currentIntent.label)}</span>${turnsBadge}`;
           dom.enemyIntentTag.title = enemy.currentIntent.desc || "";

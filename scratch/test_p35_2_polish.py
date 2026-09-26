@@ -6,13 +6,13 @@ def run_tests():
 
     briefing_html = open("templates/briefing.html", encoding="utf-8").read()
     assert "briefing-subtitle" not in briefing_html
-    assert "major-card-compact-moniker-wrap" in briefing_html
-    assert "major-card-compact-badges-wrap" in briefing_html
-    assert "FRESHMAN ORIENTATION" in briefing_html
-    assert "ACADEMIC EXPULSION" in briefing_html
-    assert "Gentle professors, zero stress" in briefing_html
-    assert "DEBUG SANDBOX" in briefing_html
-    assert "BLUE SCREEN OF DEATH" in briefing_html
+    assert "major-card-compact-moniker-wrap" not in briefing_html
+    assert "major-card-compact-badges-wrap" not in briefing_html
+    assert "FRESHMAN ORIENTATION" not in briefing_html
+    assert "ACADEMIC EXPULSION" not in briefing_html
+    assert "Gentle professors, zero stress" not in briefing_html
+    assert "DEBUG SANDBOX" not in briefing_html
+    assert "BLUE SCREEN OF DEATH" not in briefing_html
     assert "15.0s Standard Solve Window" not in briefing_html
 
     briefing_css = open("static/css/briefing.css", encoding="utf-8").read()
@@ -24,9 +24,9 @@ def run_tests():
     max_h_match = re.search(r"max-height:\s*(\d+)px;", recon_body)
     assert max_h_match is not None
     assert int(max_h_match.group(1)) <= 280
-    assert ".major-card-compact-moniker-wrap" in briefing_css
-    assert ".major-card-compact-badges-wrap" in briefing_css
-    assert "cardMarqueeSlide" in briefing_css
+    assert ".major-card-compact-moniker-wrap" not in briefing_css
+    assert ".major-card-compact-badges-wrap" not in briefing_css
+    assert "cardMarqueeSlide" not in briefing_css
     assert "height: 15px;" in briefing_css
     assert "font-size: 8px;" in briefing_css
 
@@ -65,3 +65,4 @@ def run_tests():
 
 if __name__ == "__main__":
     run_tests()
+

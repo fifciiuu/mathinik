@@ -135,7 +135,7 @@ endblock %} {% block extra_css %}
                 CRAMMER
               </div>
               <div class="briefing-major-moniker" id="briefingRoleBadge">
-                [ ALL-ROUNDER SURVIVOR ]
+                [ALL-ROUNDER SURVIVOR]
               </div>
               <div class="briefing-badges-row" id="briefingBadgesRow">
                 <span
@@ -446,7 +446,7 @@ endblock %} {% block extra_css %}
 
           <div class="parameters-section">
             <span class="parameters-subheading">Difficulty Ceiling</span>
-            <div class="difficulty-pill-row">
+            <div class="difficulty-grid-2x2">
               <button
                 type="button"
                 class="diff-pill-btn diff-easy"
@@ -468,10 +468,6 @@ endblock %} {% block extra_css %}
                 data-difficulty="nightmare"
               >NIGHTMARE</button>
             </div>
-            <div
-              class="difficulty-expectation-hud"
-              id="difficultyExpectationHud"
-            ></div>
           </div>
         </div>
 
@@ -487,9 +483,12 @@ endblock %} {% block extra_css %}
                   Pythagoras
                 </div>
                 <div class="recon-enemy-stats" id="reconEnemyStats">
-                  <span>HP <b>50</b></span>
-                  <span>ATK <b>10</b></span>
-                  <span>SPD <b>90</b></span>
+                  <span class="stat-chip stat-chip-hp">HP <b>50</b></span>
+                  <span class="stat-chip stat-chip-atk">ATK <b>10</b></span>
+                  <span class="stat-chip stat-chip-spd">SPD <b>90</b></span>
+                  <span class="stat-chip stat-chip-def">DEF <b>0</b></span>
+                  <span class="stat-chip stat-chip-res">RES <b>0</b></span>
+                  <span class="stat-chip stat-chip-pen">PEN <b>0</b></span>
                 </div>
                 <div class="recon-lore-text" id="reconLoreText">
                   First major milestone testing foundational geometric and
@@ -868,13 +867,9 @@ endblock %} {% block extra_css %}
           </div>
         </div>
         <div class="major-card-compact-name">${m.title || m.name}</div>
-        <div class="major-card-compact-moniker-wrap">
-          <div class="major-card-compact-moniker">[ ${moniker} ]</div>
-        </div>
-        <div class="major-card-compact-badges-wrap">
-          <div class="major-card-compact-badges">
-            ${badgesHtml}
-          </div>
+        <div class="major-card-compact-moniker">[${moniker}]</div>
+        <div class="major-card-compact-badges">
+          ${badgesHtml}
         </div>
       `;
 
@@ -923,7 +918,7 @@ endblock %} {% block extra_css %}
       .replace(/_/g, " ")
       .toUpperCase();
     document.getElementById("briefingRoleBadge").textContent =
-      `[ ${monikerStr} ]`;
+      `[${monikerStr}]`;
 
     const dmgContainer = document.getElementById("briefingDamageBadges");
     let dmgHtml = "";
@@ -988,10 +983,20 @@ endblock %} {% block extra_css %}
 
     const statsEl = document.getElementById("reconEnemyStats");
     if (statsEl) {
-      const hp = enemy ? enemy.hp : 50;
-      const atk = enemy ? enemy.atk : 10;
-      const spd = enemy ? enemy.spd : 90;
-      statsEl.innerHTML = `<span>HP <b>${hp}</b></span> <span>ATK <b>${atk}</b></span> <span>SPD <b>${spd}</b></span>`;
+      const hp = (enemy && enemy.hp) || 0;
+      const atk = (enemy && enemy.atk) || 0;
+      const spd = (enemy && enemy.spd) || 0;
+      const def = (enemy && enemy.def) || 0;
+      const res = (enemy && enemy.res) || 0;
+      const pen = (enemy && enemy.pen) || 0;
+      statsEl.innerHTML = `
+        <span class="stat-chip stat-chip-hp">HP <b>${hp}</b></span>
+        <span class="stat-chip stat-chip-atk">ATK <b>${atk}</b></span>
+        <span class="stat-chip stat-chip-spd">SPD <b>${spd}</b></span>
+        <span class="stat-chip stat-chip-def">DEF <b>${def}</b></span>
+        <span class="stat-chip stat-chip-res">RES <b>${res}</b></span>
+        <span class="stat-chip stat-chip-pen">PEN <b>${pen}</b></span>
+      `;
     }
 
     const loreEl = document.getElementById("reconLoreText");
@@ -1045,10 +1050,11 @@ endblock %} {% block extra_css %}
       } else {
         hazardsList.innerHTML = intents
           .map((it) => {
-            const dmgCls = it.damageType
-              ? `badge-damage-${it.damageType.toLowerCase()}`
-              : "badge-damage-physical";
-            return `<div class="recon-hazard-item"><span class="badge-damage ${dmgCls}">${it.damageType || it.type}</span> <strong>${it.label || it.type}</strong>: ${it.desc || "Hostile operational strike telegraphed."}</div>`;
+            const dmgType = (it.damageType || it.type || "PHYSICAL").toUpperCase();
+            const dmgCls = `badge-damage-${dmgType.toLowerCase()}`;
+            const hName = it.name || it.label || it.type || "Hostile Strike";
+            const hDesc = it.desc || "Hostile operational strike telegraphed.";
+            return `<div class="recon-hazard-card"><div class="recon-hazard-row-1"><span class="badge-damage ${dmgCls}">[${dmgType}]</span> <strong class="recon-hazard-title">${hName}</strong></div><div class="recon-hazard-row-2">${hDesc}</div></div>`;
           })
           .join("");
       }
@@ -1071,94 +1077,6 @@ endblock %} {% block extra_css %}
     boss_einstein: "THE RELATIVISTIC PINNACLE",
     boss_turing: "THE ORACLE OF THE HALTING STATE",
   };
-
-  function updateExpectationHud() {
-    const hud = document.getElementById("difficultyExpectationHud");
-    if (!hud) return;
-
-    const isDynamicScaling =
-      (typeof window !== "undefined" &&
-        window.settingsManager &&
-        window.settingsManager.dynamicMathScaling) ||
-      (typeof localStorage !== "undefined" &&
-        localStorage.getItem("mathinik_dynamic_scaling") === "true");
-
-    const diffButtons = document.querySelectorAll(".diff-pill-btn");
-    if (isDynamicScaling) {
-      diffButtons.forEach((btn) => {
-        btn.style.opacity = "0.45";
-        btn.style.pointerEvents = "none";
-      });
-      hud.innerHTML = `
-        <div class="hud-narrative-tag" style="color: var(--accent-gold);">DYNAMIC MATH SCALING ACTIVE \u002F\u002F DISABLE IN SETTINGS TO SELECT DIFFICULTY</div>
-        <div class="hud-metrics-row">
-          <span class="hud-metric">Dynamic real-time difficulty scaling adapts terms and timer based on candidate accuracy.</span>
-        </div>
-      `;
-      return;
-    }
-
-    diffButtons.forEach((btn) => {
-      btn.style.opacity = "";
-      btn.style.pointerEvents = "";
-    });
-
-    const CAMPAIGN_DIRECTIVES = {
-      overworld: {
-        easy: {
-          code: "FRESHMAN ORIENTATION",
-          desc: "Gentle professors, zero stress",
-        },
-        medium: {
-          code: "REGULAR CURRICULUM",
-          desc: "Standard examination",
-        },
-        hard: {
-          code: "HONORS RETENTION",
-          desc: "Fast timers, ruthless faculty",
-        },
-        nightmare: {
-          code: "ACADEMIC EXPULSION",
-          desc: "Are you sure? One blunder and you are cooked",
-        },
-      },
-      nethercore: {
-        easy: {
-          code: "DEBUG SANDBOX",
-          desc: "Baby's first logic gates",
-        },
-        medium: {
-          code: "SYSTEM INFILTRATION",
-          desc: "Active clock cycle pressure",
-        },
-        hard: {
-          code: "KERNEL PANIC",
-          desc: "Hexadecimal overload",
-        },
-        nightmare: {
-          code: "BLUE SCREEN OF DEATH",
-          desc: "Instant bricking on calculation errors",
-        },
-      },
-    };
-
-    const rKey = (
-      typeof activeRealm === "string" ? activeRealm : "overworld"
-    ).toLowerCase();
-    const dKey = (
-      typeof activeDifficulty === "string" ? activeDifficulty : "easy"
-    ).toLowerCase();
-    const dir =
-      (CAMPAIGN_DIRECTIVES[rKey] && CAMPAIGN_DIRECTIVES[rKey][dKey]) ||
-      CAMPAIGN_DIRECTIVES.overworld.easy;
-
-    hud.innerHTML = `
-      <div class="hud-narrative-tag">${dir.code}</div>
-      <div class="hud-metrics-row">
-        <span class="hud-metric">${dir.desc}</span>
-      </div>
-    `;
-  }
 
   function renderMutatorsGrid() {
     const container = document.getElementById("mutatorsCatalogGrid");
@@ -1296,7 +1214,21 @@ endblock %} {% block extra_css %}
       cardOW.classList.remove("active");
     }
 
+    const isDynamicScaling =
+      (typeof window !== "undefined" &&
+        window.settingsManager &&
+        window.settingsManager.dynamicMathScaling) ||
+      (typeof localStorage !== "undefined" &&
+        localStorage.getItem("mathinik_dynamic_scaling") === "true");
+
     document.querySelectorAll(".diff-pill-btn").forEach((btn) => {
+      if (isDynamicScaling) {
+        btn.style.opacity = "0.45";
+        btn.style.pointerEvents = "none";
+      } else {
+        btn.style.opacity = "";
+        btn.style.pointerEvents = "";
+      }
       if (btn.getAttribute("data-difficulty") === activeDifficulty) {
         btn.classList.add("active");
       } else {
@@ -1305,7 +1237,6 @@ endblock %} {% block extra_css %}
     });
 
     renderReconAndMilestones();
-    updateExpectationHud();
     updateBottomDock();
   }
 
