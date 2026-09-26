@@ -65,6 +65,7 @@ files = [
     "scratch/test_p36_2_ui_polish.py",
     "scratch/test_p36_3_dossier_polish.py",
     "scratch/test_p37_wardrobe_weapons.py",
+    "scratch/test_codex_visual_overhaul.py",
 ]
 
 total_comments = 0

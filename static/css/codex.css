@@ -667,3 +667,606 @@ body.codex-page {
   color: var(--accent-emerald);
   border: 1px solid rgba(16, 185, 129, 0.35);
 }
+
+.codex-stat-chips-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+  width: 100%;
+  margin: 6px 0 10px 0;
+}
+
+@media (max-width: 600px) {
+  .codex-stat-chips-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.stat-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 3px 5px;
+  border-radius: 4px;
+  font-size: 9px;
+  font-weight: 700;
+  font-family: var(--font-mono, monospace);
+  background: rgba(15, 23, 42, 0.7);
+  white-space: nowrap;
+}
+
+.stat-chip-hp {
+  border: 1px solid #10b981;
+  color: #34d399;
+}
+
+.stat-chip-atk {
+  border: 1px solid #f43f5e;
+  color: #fb7185;
+}
+
+.stat-chip-spd {
+  border: 1px solid #06b6d4;
+  color: #38bdf8;
+}
+
+.stat-chip-def {
+  border: 1px solid #3b82f6;
+  color: #60a5fa;
+}
+
+.stat-chip-res {
+  border: 1px solid #a855f7;
+  color: #c084fc;
+}
+
+.stat-chip-pen {
+  border: 1px solid #eab308;
+  color: #facc15;
+}
+
+.stat-chip b {
+  color: var(--text-bright, #ffffff);
+}
+
+.badge-status-unlocked {
+  background: rgba(16, 185, 129, 0.15);
+  color: #10b981;
+  border: 1px solid rgba(16, 185, 129, 0.35);
+}
+
+.badge-status-locked {
+  background: rgba(148, 163, 184, 0.12);
+  color: #94a3b8;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+}
+
+.codex-card-badges-row {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 4px;
+  flex-wrap: wrap;
+}
+
+.codex-inspect-callsign {
+  font-size: 10px;
+  font-weight: 800;
+  font-family: var(--font-mono, monospace);
+  color: var(--accent-gold);
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+
+.action-track-visual-card {
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.action-track-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.track-title {
+  font-size: 11px;
+  font-weight: 900;
+  color: #ffffff;
+  letter-spacing: 0.8px;
+}
+
+.track-legend {
+  font-size: 9px;
+  font-weight: 800;
+  font-family: var(--font-mono, monospace);
+  color: var(--accent-cyan);
+  letter-spacing: 0.5px;
+}
+
+.action-track-svg-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.action-track-svg {
+  min-width: 580px;
+  height: auto;
+}
+
+.diagram-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+
+.vector-diagram-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border-radius: 6px;
+  margin-top: 6px;
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.vector-diagram-box.advance-box {
+  background: rgba(16, 185, 129, 0.08);
+  border: 1px dashed rgba(16, 185, 129, 0.35);
+  color: #34d399;
+}
+
+.vector-diagram-box.delay-box {
+  background: rgba(244, 63, 94, 0.08);
+  border: 1px dashed rgba(244, 63, 94, 0.35);
+  color: #fb7185;
+}
+
+.vector-point {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(15, 23, 42, 0.9);
+}
+
+.vector-point.active {
+  border: 1px solid currentColor;
+}
+
+.response-clock-card {
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.clock-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.response-envelope-bar-wrap {
+  display: flex;
+  width: 100%;
+  height: 46px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.envelope-segment {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 6px;
+  text-align: center;
+  transition: all 0.2s ease;
+  min-width: 50px;
+}
+
+.seg-title {
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+}
+
+.seg-meta {
+  font-size: 8px;
+  font-weight: 700;
+  font-family: var(--font-mono, monospace);
+  opacity: 0.9;
+}
+
+.segment-fast {
+  background: rgba(0, 229, 255, 0.18);
+  border-right: 1px solid rgba(0, 229, 255, 0.35);
+  color: #00e5ff;
+}
+
+.segment-standard {
+  background: rgba(56, 189, 248, 0.12);
+  border-right: 1px solid rgba(56, 189, 248, 0.25);
+  color: #38bdf8;
+}
+
+.segment-dud {
+  background: rgba(245, 158, 11, 0.15);
+  border-right: 1px solid rgba(245, 158, 11, 0.3);
+  color: #fbbf24;
+}
+
+.segment-timeout {
+  background: rgba(244, 63, 94, 0.2);
+  color: #f43f5e;
+}
+
+.realm-timer-card {
+  background: rgba(15, 23, 42, 0.8);
+  border-radius: 8px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.realm-card-overworld {
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.realm-card-nethercore {
+  border: 1px solid rgba(168, 85, 247, 0.3);
+}
+
+.realm-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.realm-round-spec {
+  font-size: 9px;
+  font-weight: 800;
+  font-family: var(--font-mono, monospace);
+  color: var(--text-dim);
+}
+
+.timer-chips-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.timer-chip {
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.4);
+  font-size: 10px;
+  font-family: var(--font-mono, monospace);
+  color: var(--text-muted);
+}
+
+.timer-chip b {
+  color: #ffffff;
+}
+
+.tri-damage-matrix {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+@media (max-width: 768px) {
+  .tri-damage-matrix {
+    grid-template-columns: 1fr;
+  }
+}
+
+.damage-matrix-card {
+  background: rgba(15, 23, 42, 0.85);
+  border-radius: 10px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dmg-card-physical {
+  border: 1px solid rgba(176, 137, 104, 0.4);
+  box-shadow: 0 0 12px rgba(176, 137, 104, 0.08);
+}
+
+.dmg-card-magic {
+  border: 1px solid rgba(0, 229, 255, 0.4);
+  box-shadow: 0 0 12px rgba(0, 229, 255, 0.08);
+}
+
+.dmg-card-true {
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.1);
+}
+
+.dmg-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.dmg-type-tag {
+  font-size: 9px;
+  font-weight: 800;
+  font-family: var(--font-mono, monospace);
+  color: var(--text-muted);
+  letter-spacing: 0.5px;
+}
+
+.dmg-counter-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 4px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.counter-lbl {
+  font-size: 9px;
+  font-weight: 800;
+  font-family: var(--font-mono, monospace);
+  color: var(--text-dim);
+}
+
+.formula-box-sm {
+  background: rgba(0, 0, 0, 0.4);
+  padding: 6px 8px;
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  color: var(--accent-cyan);
+}
+
+.dmg-card-physical .formula-box-sm {
+  color: #d7b99f;
+}
+
+.dmg-card-true .formula-box-sm {
+  color: #ffffff;
+}
+
+.campaign-roadmap-card {
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.roadmap-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.milestone-pipeline-wrap {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  align-items: stretch;
+}
+
+@media (max-width: 860px) {
+  .milestone-pipeline-wrap {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.milestone-gate {
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  padding: 10px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+}
+
+.gate-round {
+  font-size: 13px;
+  font-weight: 900;
+  font-family: var(--font-mono, monospace);
+  color: #ffffff;
+}
+
+.gate-tag {
+  font-size: 8px;
+  font-weight: 800;
+  font-family: var(--font-mono, monospace);
+  padding: 1px 5px;
+  border-radius: 3px;
+}
+
+.tag-mini {
+  background: rgba(192, 132, 252, 0.15);
+  color: #c084fc;
+  border: 1px solid rgba(192, 132, 252, 0.35);
+}
+
+.tag-boss {
+  background: rgba(239, 68, 68, 0.15);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.35);
+}
+
+.tag-pinnacle {
+  background: rgba(250, 204, 21, 0.15);
+  color: #facc15;
+  border: 1px solid rgba(250, 204, 21, 0.4);
+}
+
+.gate-name {
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--text-bright, #ffffff);
+  line-height: 1.2;
+}
+
+.gate-desc {
+  font-size: 8.5px;
+  color: var(--text-dim);
+  line-height: 1.2;
+}
+
+.gate-pinnacle {
+  border-color: rgba(250, 204, 21, 0.4);
+  background: rgba(250, 204, 21, 0.04);
+}
+
+.realm-profile-card {
+  background: rgba(15, 23, 42, 0.85);
+  border-radius: 8px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.profile-overworld {
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.profile-nethercore {
+  border: 1px solid rgba(168, 85, 247, 0.3);
+}
+
+.profile-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.profile-subtitle {
+  font-size: 9px;
+  font-weight: 800;
+  font-family: var(--font-mono, monospace);
+  color: var(--text-dim);
+}
+
+.affliction-group-head {
+  margin: 6px 0;
+}
+
+.affliction-tactical-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 10px;
+}
+
+.affliction-tactical-card {
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: all 0.15s ease;
+}
+
+.affliction-tactical-card:hover {
+  background: rgba(30, 41, 59, 0.85);
+  border-color: rgba(56, 189, 248, 0.4);
+}
+
+.affliction-tactical-card.card-debuff {
+  border-left: 3px solid #f43f5e;
+}
+
+.affliction-tactical-card.card-buff {
+  border-left: 3px solid #10b981;
+}
+
+.affliction-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.affliction-title-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.affliction-icon-frame {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  flex-shrink: 0;
+}
+
+.card-debuff .affliction-icon-frame {
+  border-color: rgba(244, 63, 94, 0.35);
+}
+
+.card-buff .affliction-icon-frame {
+  border-color: rgba(16, 185, 129, 0.35);
+}
+
+.affliction-name {
+  font-size: 11px;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: 0.5px;
+}
+
+.affliction-meta-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.affliction-chip {
+  font-size: 8.5px;
+  font-weight: 700;
+  font-family: var(--font-mono, monospace);
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.3);
+  color: var(--text-muted);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.affliction-desc {
+  font-size: 10.5px;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+

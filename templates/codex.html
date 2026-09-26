@@ -67,6 +67,39 @@
     background: rgba(30, 41, 59, 0.8);
   }
 
+  .codex-tab-btn[data-tab="TITANS"] {
+    border-color: rgba(244, 63, 94, 0.35);
+  }
+  .codex-tab-btn[data-tab="TITANS"]:hover,
+  .codex-tab-btn[data-tab="TITANS"].active {
+    color: #f43f5e;
+    border-color: #f43f5e;
+    background: rgba(244, 63, 94, 0.16);
+    box-shadow: 0 0 10px rgba(244, 63, 94, 0.25);
+  }
+
+  .codex-tab-btn[data-tab="MAJORS"] {
+    border-color: rgba(56, 189, 248, 0.35);
+  }
+  .codex-tab-btn[data-tab="MAJORS"]:hover,
+  .codex-tab-btn[data-tab="MAJORS"].active {
+    color: #38bdf8;
+    border-color: #38bdf8;
+    background: rgba(56, 189, 248, 0.16);
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.25);
+  }
+
+  .codex-tab-btn[data-tab="MANUAL"] {
+    border-color: rgba(16, 185, 129, 0.35);
+  }
+  .codex-tab-btn[data-tab="MANUAL"]:hover,
+  .codex-tab-btn[data-tab="MANUAL"].active {
+    color: #10b981;
+    border-color: #10b981;
+    background: rgba(16, 185, 129, 0.16);
+    box-shadow: 0 0 10px rgba(16, 185, 129, 0.25);
+  }
+
   .codex-filters-bar {
     display: flex;
     gap: 6px;
@@ -1312,6 +1345,49 @@
     }
   }
 
+  function getCombatClassCapsule(combatClass) {
+    const cc = String(combatClass || "MELEE").toUpperCase();
+    let cls = "badge-melee";
+    if (cc === "RANGED") cls = "badge-ranged";
+    else if (cc === "HYBRID") cls = "badge-hybrid";
+    return `<span class="badge-capsule ${cls}" title="COMBAT CLASS">${cc}</span>`;
+  }
+
+  function getDamageCapsules(dmgTypes) {
+    const list = Array.isArray(dmgTypes)
+      ? dmgTypes
+      : [dmgTypes || "PHYSICAL"];
+    return list
+      .map((dt) => {
+        const d = String(dt || "PHYSICAL").toUpperCase();
+        let cls = "badge-dmg-physical";
+        if (d === "MAGIC") cls = "badge-dmg-magic";
+        else if (d === "TRUE") cls = "badge-dmg-true";
+        return `<span class="badge-capsule ${cls}" title="DAMAGE TYPE">${d}</span>`;
+      })
+      .join(" ");
+  }
+
+  function getEntityDamageTypes(entity, isTitan) {
+    if (!entity) return ["PHYSICAL"];
+    if (entity.damageTypes && Array.isArray(entity.damageTypes) && entity.damageTypes.length > 0) {
+      return entity.damageTypes;
+    }
+    if (entity.damageType) {
+      return [entity.damageType];
+    }
+    if (isTitan && entity.intents && entity.intents.length > 0) {
+      const intentDmgs = [...new Set(entity.intents.map((i) => i.damageType).filter(Boolean))];
+      if (intentDmgs.length > 0) return intentDmgs;
+    }
+    return ["PHYSICAL"];
+  }
+
+  function getEntityCombatClass(entity) {
+    if (!entity) return "MELEE";
+    return (entity.combatClass || entity.attackStyle || entity.combatType || "MELEE").toUpperCase();
+  }
+
   function renderCodexList() {
     const target = document.getElementById("titansList") || codexListPane;
     target.innerHTML = "";
@@ -1409,6 +1485,7 @@
       let thumbHtml = "";
       let nameText = "";
       let subText = "";
+      let badgesHtml = "";
 
       if (activeCodexTab === "TITANS") {
         const assetKey = item.enemy.assetKey || item.id;
@@ -1422,6 +1499,11 @@
         `;
         nameText = item.isUnlocked ? item.enemy.name : "???";
         subText = `${item.realm.substring(0, 4)} • R${item.round}`;
+        const cc = getEntityCombatClass(item.enemy);
+        const dmgs = getEntityDamageTypes(item.enemy, true);
+        badgesHtml = item.isUnlocked
+          ? `<div class="codex-card-badges-row">${getCombatClassCapsule(cc)} ${getDamageCapsules(dmgs)}</div>`
+          : `<div class="codex-card-badges-row"><span class="badge-capsule badge-status-locked">CLASSIFIED</span></div>`;
       } else {
         let heroKey = "student_" + item.id.toLowerCase();
         if (item.id === "FINE_ARTS") heroKey = "student_finearts";
@@ -1436,12 +1518,18 @@
         `;
         nameText = item.isUnlocked ? item.prof.title : "???";
         subText = `${item.prof.combatType}`;
+        const cc = getEntityCombatClass(item.prof);
+        const dmgs = getEntityDamageTypes(item.prof, false);
+        badgesHtml = item.isUnlocked
+          ? `<div class="codex-card-badges-row">${getCombatClassCapsule(cc)} ${getDamageCapsules(dmgs)}</div>`
+          : `<div class="codex-card-badges-row"><span class="badge-capsule badge-status-locked">LOCKED</span></div>`;
       }
 
       card.innerHTML = `
         ${thumbHtml}
         <div class="codex-card-name">${nameText}</div>
         <div class="codex-card-sub">${subText}</div>
+        ${badgesHtml}
       `;
 
       card.addEventListener("click", () => {
@@ -1502,7 +1590,7 @@
             if (it.type === "ATTACK") {
               tagColor = "rgba(244, 63, 94, 0.15)";
               tagText = "#fb7185";
-            } else if (it.type.includes("SHIELD")) {
+            } else if (it.type && it.type.includes("SHIELD")) {
               tagColor = "rgba(16, 185, 129, 0.15)";
               tagText = "#34d399";
             }
@@ -1533,28 +1621,15 @@
             .join("")
         : '<p class="codex-lore-p">Defeat this Academic Titan during an Overworld or Nethercore run to unlock their identity, combat intel, and curricular dossier.</p>';
 
-      const rawCombatClass =
-        (enemy && (enemy.combatClass || enemy.attackStyle)) || "MELEE";
-      const combatClass = rawCombatClass.toUpperCase();
-      let combatClassBadge = "badge-melee";
-      if (combatClass === "RANGED") combatClassBadge = "badge-ranged";
-      else if (combatClass === "HYBRID") combatClassBadge = "badge-hybrid";
+      const combatClass = getEntityCombatClass(enemy);
+      const damageTypes = getEntityDamageTypes(enemy, true);
 
-      let rawDamageType = enemy && enemy.damageType;
-      if (
-        !rawDamageType &&
-        enemy &&
-        enemy.intents &&
-        enemy.intents.length > 0
-      ) {
-        const firstWithDmg = enemy.intents.find((it) => it.damageType);
-        if (firstWithDmg) rawDamageType = firstWithDmg.damageType;
-      }
-      if (!rawDamageType) rawDamageType = "PHYSICAL";
-      const damageType = rawDamageType.toUpperCase();
-      let damageTypeBadge = "badge-damage-physical";
-      if (damageType === "MAGIC") damageTypeBadge = "badge-damage-magic";
-      else if (damageType === "TRUE") damageTypeBadge = "badge-damage-true";
+      const hp = isUnlocked ? Number(enemy.baseStats?.hp ?? enemy.hp ?? 0) : "???";
+      const atk = isUnlocked ? Number(enemy.baseStats?.atk ?? enemy.atk ?? 0) : "???";
+      const spd = isUnlocked ? Number(enemy.baseStats?.spd ?? enemy.spd ?? 0) : "???";
+      const def = isUnlocked ? Number(enemy.baseStats?.def ?? enemy.def ?? 0) : "???";
+      const res = isUnlocked ? Number(enemy.baseStats?.res ?? enemy.res ?? 0) : "???";
+      const pen = isUnlocked ? Number(enemy.baseStats?.pen ?? enemy.pen ?? 0) : "???";
 
       codexInspectPane.innerHTML = `
         <div class="codex-inspect-header">
@@ -1568,6 +1643,9 @@
               <span class="codex-ability-tag" style="background: ${item.realm === "OVERWORLD" ? "rgba(16, 185, 129, 0.15)" : "rgba(168, 85, 247, 0.15)"}; color: ${item.realm === "OVERWORLD" ? "#34d399" : "#c084fc"}">${item.realm}</span>
               <span class="codex-ability-tag" style="background: rgba(255, 255, 255, 0.08); color: ${rankColor}; border: 1px solid ${rankBorder}">${rankLabel}</span>
               <span class="codex-ability-tag" style="background: rgba(255, 255, 255, 0.05); color: #cbd5e1">ROUND ${item.round}</span>
+              ${isUnlocked ? getCombatClassCapsule(combatClass) : ""}
+              ${isUnlocked ? getDamageCapsules(damageTypes) : ""}
+              <span class="badge-capsule ${isUnlocked ? "badge-status-unlocked" : "badge-status-locked"}">${isUnlocked ? "DEFEATED" : "LOCKED"}</span>
             </div>
           </div>
         </div>
@@ -1576,31 +1654,13 @@
           ${formattedLore}
         </div>
 
-        <div class="codex-inspect-stats-grid">
-          <div class="codex-inspect-stat-card">
-            <span class="codex-inspect-stat-lbl">HP</span>
-            <span class="codex-inspect-stat-val" style="color: #34d399">${isUnlocked ? enemy.hp : "???"}</span>
-          </div>
-          <div class="codex-inspect-stat-card">
-            <span class="codex-inspect-stat-lbl">ATK</span>
-            <span class="codex-inspect-stat-val" style="color: #fb7185">${isUnlocked ? enemy.atk : "???"}</span>
-          </div>
-          <div class="codex-inspect-stat-card">
-            <span class="codex-inspect-stat-lbl">SPD</span>
-            <span class="codex-inspect-stat-val" style="color: #38bdf8">${isUnlocked ? enemy.spd : "???"}</span>
-          </div>
-          <div class="codex-inspect-stat-card">
-            <span class="codex-inspect-stat-lbl">STATUS</span>
-            <span class="codex-inspect-stat-val" style="color: ${isUnlocked ? "var(--accent-gold)" : "var(--text-muted)"}">${isUnlocked ? "DEFEATED" : "LOCKED"}</span>
-          </div>
-          <div class="codex-inspect-stat-card">
-            <span class="codex-inspect-stat-lbl">COMBAT CLASS</span>
-            <span class="codex-inspect-stat-val">${isUnlocked ? `<span class="badge ${combatClassBadge}">${combatClass}</span>` : "???"}</span>
-          </div>
-          <div class="codex-inspect-stat-card">
-            <span class="codex-inspect-stat-lbl">DAMAGE TYPE</span>
-            <span class="codex-inspect-stat-val">${isUnlocked ? `<span class="badge ${damageTypeBadge}">${damageType}</span>` : "???"}</span>
-          </div>
+        <div class="codex-stat-chips-grid">
+          <span class="stat-chip stat-chip-hp">HP <b>${hp}</b></span>
+          <span class="stat-chip stat-chip-atk">ATK <b>${atk}</b></span>
+          <span class="stat-chip stat-chip-spd">SPD <b>${spd}</b></span>
+          <span class="stat-chip stat-chip-def">DEF <b>${def}</b></span>
+          <span class="stat-chip stat-chip-res">RES <b>${res}</b></span>
+          <span class="stat-chip stat-chip-pen">PEN <b>${pen}</b></span>
         </div>
 
         <div class="codex-inspect-abilities">
@@ -1657,6 +1717,16 @@
             .join("")
         : '<p class="codex-lore-p">Embark on an examination run using this discipline to unlock its complete curriculum dossier and academic lore.</p>';
 
+      const combatClass = getEntityCombatClass(prof);
+      const damageTypes = getEntityDamageTypes(prof, false);
+
+      const hp = isUnlocked ? Number(prof.baseStats?.hp ?? prof.hp ?? 0) : "???";
+      const atk = isUnlocked ? Number(prof.baseStats?.atk ?? prof.atk ?? 0) : "???";
+      const spd = isUnlocked ? Number(prof.baseStats?.spd ?? prof.spd ?? 0) : "???";
+      const def = isUnlocked ? Number(prof.baseStats?.def ?? prof.def ?? 0) : "???";
+      const res = isUnlocked ? Number(prof.baseStats?.res ?? prof.res ?? 0) : "???";
+      const pen = isUnlocked ? Number(prof.baseStats?.pen ?? prof.pen ?? 0) : "???";
+
       codexInspectPane.innerHTML = `
         <div class="codex-inspect-header">
           <div class="codex-inspect-model-box">
@@ -1666,9 +1736,11 @@
           <div class="codex-inspect-titles">
             <div class="codex-inspect-name">${isUnlocked ? prof.title : "??? (Undiscovered)"}</div>
             <div class="codex-inspect-badges">
-              <span class="codex-ability-tag" style="background: ${prof.combatType === "MELEE" ? "rgba(249, 115, 22, 0.18)" : prof.combatType === "HYBRID" ? "rgba(168, 85, 247, 0.18)" : "rgba(56, 189, 248, 0.16)"}; color: ${prof.combatType === "MELEE" ? "#fb923c" : prof.combatType === "HYBRID" ? "#c084fc" : "#38bdf8"}">${prof.combatType}</span>
               <span class="codex-ability-tag" style="background: rgba(250, 204, 21, 0.12); color: #fde047">${prof.role}</span>
               <span class="codex-ability-tag" style="background: rgba(255, 255, 255, 0.05); color: #cbd5e1">${item.id}</span>
+              ${isUnlocked ? getCombatClassCapsule(combatClass) : ""}
+              ${isUnlocked ? getDamageCapsules(damageTypes) : ""}
+              <span class="badge-capsule ${isUnlocked ? "badge-status-unlocked" : "badge-status-locked"}">${isUnlocked ? "UNLOCKED" : "LOCKED"}</span>
             </div>
           </div>
         </div>
@@ -1677,23 +1749,13 @@
           ${formattedLore}
         </div>
 
-        <div class="codex-inspect-stats-grid">
-          <div class="codex-inspect-stat-card">
-            <span class="codex-inspect-stat-lbl">BASE HP</span>
-            <span class="codex-inspect-stat-val" style="color: #34d399">${isUnlocked ? prof.hp : "???"}</span>
-          </div>
-          <div class="codex-inspect-stat-card">
-            <span class="codex-inspect-stat-lbl">BASE ATK</span>
-            <span class="codex-inspect-stat-val" style="color: #fb7185">${isUnlocked ? prof.atk : "???"}</span>
-          </div>
-          <div class="codex-inspect-stat-card">
-            <span class="codex-inspect-stat-lbl">BASE SPD</span>
-            <span class="codex-inspect-stat-val" style="color: #38bdf8">${isUnlocked ? prof.spd : "???"}</span>
-          </div>
-          <div class="codex-inspect-stat-card">
-            <span class="codex-inspect-stat-lbl">STATUS</span>
-            <span class="codex-inspect-stat-val" style="color: ${isUnlocked ? "var(--accent-cyan)" : "var(--text-muted)"}">${isUnlocked ? "UNLOCKED" : "LOCKED"}</span>
-          </div>
+        <div class="codex-stat-chips-grid">
+          <span class="stat-chip stat-chip-hp">HP <b>${hp}</b></span>
+          <span class="stat-chip stat-chip-atk">ATK <b>${atk}</b></span>
+          <span class="stat-chip stat-chip-spd">SPD <b>${spd}</b></span>
+          <span class="stat-chip stat-chip-def">DEF <b>${def}</b></span>
+          <span class="stat-chip stat-chip-res">RES <b>${res}</b></span>
+          <span class="stat-chip stat-chip-pen">PEN <b>${pen}</b></span>
         </div>
 
         <div class="codex-inspect-abilities">
@@ -1714,6 +1776,7 @@
         <p class="manual-text">
           The combat timeline operates on a continuous Action Value (AV) queue derived from combatant Speed (SPD). Combatants execute actions when their accumulated Action Value counts down to 0.
         </p>
+
         <div class="manual-formula-card">
           <div class="formula-label">BASE ACTION VALUE INTERVAL FORMULA</div>
           <code class="formula-code">Base Action Value = 10,000 / Effective Speed (Min 10 SPD)</code>
@@ -1721,32 +1784,84 @@
             Base action distance is calibrated to 10,000 ticks. Speed Floor is strictly enforced at 10 SPD to guarantee turn arrival.
           </div>
         </div>
+
+        <div class="action-track-visual-card">
+          <div class="action-track-header">
+            <span class="track-title">TACTICAL ACTION VALUE TIMELINE TRACK</span>
+            <span class="track-legend">EXECUTION GATE: 0 AV &larr; RUNNER POSITIONS (100&ndash;0 AV)</span>
+          </div>
+          <div class="action-track-svg-wrap">
+            <svg class="action-track-svg" viewBox="0 0 600 95" fill="none">
+              <rect x="10" y="32" width="580" height="12" rx="6" fill="rgba(15, 23, 42, 0.9)" stroke="rgba(56, 189, 248, 0.3)" stroke-width="1.5"/>
+              <line x1="100" y1="26" x2="100" y2="50" stroke="rgba(255, 255, 255, 0.2)" stroke-width="1"/>
+              <text x="100" y="65" fill="#64748b" font-size="9" font-family="monospace" text-anchor="middle">80 AV</text>
+              <line x1="240" y1="26" x2="240" y2="50" stroke="rgba(255, 255, 255, 0.2)" stroke-width="1"/>
+              <text x="240" y="65" fill="#64748b" font-size="9" font-family="monospace" text-anchor="middle">60 AV</text>
+              <line x1="380" y1="26" x2="380" y2="50" stroke="rgba(255, 255, 255, 0.2)" stroke-width="1"/>
+              <text x="380" y="65" fill="#64748b" font-size="9" font-family="monospace" text-anchor="middle">40 AV</text>
+              <line x1="510" y1="26" x2="510" y2="50" stroke="rgba(255, 255, 255, 0.2)" stroke-width="1"/>
+              <text x="510" y="65" fill="#64748b" font-size="9" font-family="monospace" text-anchor="middle">20 AV</text>
+
+              <rect x="560" y="24" width="30" height="28" rx="4" fill="rgba(0, 229, 255, 0.15)" stroke="#00e5ff" stroke-width="1.5"/>
+              <text x="575" y="42" fill="#00e5ff" font-size="10" font-weight="900" font-family="monospace" text-anchor="middle">0</text>
+              <text x="575" y="65" fill="#00e5ff" font-size="8.5" font-weight="800" font-family="monospace" text-anchor="middle">ACT</text>
+
+              <circle cx="210" cy="38" r="9" fill="#ef4444" stroke="#ffffff" stroke-width="2"/>
+              <text x="210" y="20" fill="#f87171" font-size="9" font-weight="800" font-family="monospace" text-anchor="middle">TITAN (64 AV)</text>
+
+              <circle cx="470" cy="38" r="9" fill="#10b981" stroke="#ffffff" stroke-width="2"/>
+              <text x="470" y="20" fill="#34d399" font-size="9" font-weight="800" font-family="monospace" text-anchor="middle">PLAYER (24 AV)</text>
+
+              <polygon points="535,38 525,34 525,42" fill="#10b981"/>
+              <text x="340" y="85" fill="#38bdf8" font-size="9" font-family="monospace" text-anchor="middle">&Delta;AV = 24 ticks countdown &rarr; Player reaches 0 AV and takes active turn</text>
+            </svg>
+          </div>
+        </div>
+
         <div class="manual-grid-2col">
           <div class="manual-info-card">
-            <h4 class="card-title">ACTION ADVANCE</h4>
+            <div class="diagram-card-head">
+              <h4 class="card-title">ACTION ADVANCE</h4>
+              <span class="stat-pill" style="color: #34d399; border-color: rgba(16, 185, 129, 0.3);">ACCELERATION</span>
+            </div>
             <p class="card-desc">
-              Direct percentage reduction applied to the target's current remaining Action Value. Accelerates turn arrival by reducing wait ticks:
+              Percentage reduction applied to current remaining Action Value, pulling the turn closer to 0 AV:
             </p>
             <code class="formula-code-sm">AV_remaining = AV_remaining * (1 - AdvanceRatio)</code>
-            <p class="card-desc" style="margin-top: 6px;">
-              Worked Example: An operative has 80 AV remaining and triggers a 20% Action Advance perk. The operative advances by 16 ticks: 80 * (1 - 0.20) = 64 AV remaining.
+            <div class="vector-diagram-box advance-box">
+              <span class="vector-point">80 AV Start</span>
+              <span>&minus;20% Advance (-16 AV) &rarr;</span>
+              <span class="vector-point active">64 AV New Turn</span>
+            </div>
+            <p class="card-desc" style="margin-top: 4px;">
+              Example: At 80 AV remaining with 20% Advance perk: 80 * (1 - 0.20) = 64 AV remaining.
             </p>
           </div>
+
           <div class="manual-info-card">
-            <h4 class="card-title">ACTION DELAY</h4>
+            <div class="diagram-card-head">
+              <h4 class="card-title">ACTION DELAY</h4>
+              <span class="stat-pill" style="color: #fb7185; border-color: rgba(244, 63, 94, 0.3);">POSTPONEMENT</span>
+            </div>
             <p class="card-desc">
-              Flat additive penalty pushed onto the target's current remaining Action Value, postponing turn initiation and delaying ultimate execution:
+              Flat additive penalty pushed onto current remaining Action Value, pushing the target backward:
             </p>
             <code class="formula-code-sm">AV_remaining = AV_remaining + DelayAmount</code>
-            <p class="card-desc" style="margin-top: 6px;">
-              Worked Example: An adversary has 40 AV remaining and receives a 30-tick Action Delay. The adversary countdown becomes: 40 + 30 = 70 AV remaining.
+            <div class="vector-diagram-box delay-box">
+              <span class="vector-point">40 AV Current</span>
+              <span>+30 Tick Delay (+30 AV) &rarr;</span>
+              <span class="vector-point active">70 AV Postponed</span>
+            </div>
+            <p class="card-desc" style="margin-top: 4px;">
+              Example: At 40 AV remaining with 30-tick delay: 40 + 30 = 70 AV remaining.
             </p>
           </div>
         </div>
+
         <div class="manual-info-card">
-          <h4 class="card-title">TICK-DOWN TIMELINE SIMULATION PROTOCOL</h4>
+          <h4 class="card-title">SIMULTANEOUS SIMULATION CYCLE</h4>
           <p class="card-desc">
-            At each simulation step, the engine determines the smallest remaining AV across all combatants (candidate and active titans). All combatant AVs are decremented simultaneously by this minimum delta. The combatant reaching 0 AV seizes the active action turn, conducts evaluation, and resets their AV to their base interval.
+            At each combat cycle, the engine identifies the minimum remaining AV among all combatants (&Delta;AV). All combatants advance simultaneously by subtracting &Delta;AV. The entity reaching 0 AV executes its action, then resets to its base AV interval (10,000 / SPD).
           </p>
         </div>
       </div>
@@ -1758,48 +1873,102 @@
           <h3 class="manual-heading">SOLVE THRESHOLDS, ENVELOPES & TURN TIMERS</h3>
         </div>
         <p class="manual-text">
-          Candidate damage potency, Critical Window multipliers, and Blunder Counter-Attack penalties are evaluated against the dynamic turn timer envelope.
+          Candidate damage potency, Critical Window multipliers, Dud penalties, and Backfire counter-attacks are dynamically evaluated against the turn timer envelope.
         </p>
+
+        <div class="response-clock-card">
+          <div class="clock-card-header">
+            <span class="track-title">EXECUTION TIME ENVELOPE (DYNAMIC TURN CLOCK)</span>
+            <span class="track-legend">TOTAL ALLOTTED TIME &rarr; 100% TO 0%</span>
+          </div>
+          <div class="response-envelope-bar-wrap">
+            <div class="envelope-segment segment-fast" style="flex: 19;">
+              <span class="seg-title">FAST SOLVE</span>
+              <span class="seg-meta">81% &ndash; 100% Time</span>
+            </div>
+            <div class="envelope-segment segment-standard" style="flex: 40;">
+              <span class="seg-title">STANDARD SOLVE</span>
+              <span class="seg-meta">41% &ndash; 80% Time</span>
+            </div>
+            <div class="envelope-segment segment-dud" style="flex: 30;">
+              <span class="seg-title">DUD ZONE</span>
+              <span class="seg-meta">11% &ndash; 40% Time</span>
+            </div>
+            <div class="envelope-segment segment-timeout" style="flex: 11;">
+              <span class="seg-title">PANIC ZONE</span>
+              <span class="seg-meta">&le; 10% Clock</span>
+            </div>
+          </div>
+        </div>
+
         <div class="manual-grid-2col">
           <div class="manual-info-card highlight-cyan">
-            <h4 class="card-title">FAST SOLVE THRESHOLD</h4>
+            <h4 class="card-title">FAST SOLVE WINDOW (81%&ndash;100% REMAINING)</h4>
             <div class="stat-pill-row">
-              <span class="stat-pill">Critical Window: 81%+ Timer</span>
-              <span class="stat-pill">Window: First 19% of Timer</span>
+              <span class="stat-pill">Window: First 19% of Clock</span>
+              <span class="stat-pill">Multiplier: 1.5x Score</span>
+              <span class="stat-pill">+50% Crit True Damage</span>
             </div>
             <p class="card-desc">
               Submitting correct answers within the top 19% of the allotted time envelope triggers a FAST SOLVE. Grants a 1.5x score multiplier, guarantees a critical strike bonus (+50% True Damage scaling), and activates discipline fast solve traits (e.g. CS Pipelined Execution).
             </p>
           </div>
+
           <div class="manual-info-card highlight-rose">
-            <h4 class="card-title">DUD STRIKE PENALTY</h4>
+            <h4 class="card-title">DUD STRIKE ZONE (40%&ndash;1% REMAINING)</h4>
             <div class="stat-pill-row">
-              <span class="stat-pill">Dud Strike Zone: &le; 40% Timer</span>
-              <span class="stat-pill">Scaling: 0.10x &ndash; 0.80x</span>
+              <span class="stat-pill">Dud Window: &le; 40% Clock</span>
+              <span class="stat-pill">Scaling: 0.80x &rarr; 0.10x</span>
+              <span class="stat-pill">Correct Answer Safe Floor</span>
             </div>
             <p class="card-desc">
-              Submitting late when remaining time ratio is 40% or less degrades strike effectiveness into a Dud Solve. Damage penalty scales down aggressively from 0.80x down to 0.10x minimum output.
+              Submitting when remaining time is 40% or less degrades strike effectiveness into a Dud Solve. Damage degrades from 0.80x down to a 0.10x floor. Getting the answer right even in the final panic margin (&le;10%) still counts as a Dud solve.
             </p>
           </div>
         </div>
-        <div class="manual-info-card">
-          <h4 class="card-title">BLUNDER COUNTER-ATTACK & DEFENSE DECAY</h4>
+
+        <div class="manual-info-card highlight-rose">
+          <div class="diagram-card-head">
+            <h4 class="card-title">CRITICAL PANIC ZONE (&le; 10% TIME) & BACKFIRE BLUNDER</h4>
+            <span class="tag-debuff">LETHAL HAZARD</span>
+          </div>
           <p class="card-desc">
-            Submitting an incorrect answer inflicts an immediate enemy pressure counter-attack. The candidate suffers an instant loss of -2 Agility pips (-3 against Bosses), combo count resets to 0x, and the titan strikes directly with unmitigated pressure.
+            The final 10% of the countdown clock is the high-stakes Panic Zone, which overlaps with the Dud window:
           </p>
+          <ul class="manual-bullet-list">
+            <li><b>Correct Answer within &le; 10%:</b> Resolves successfully as a Dud strike with minimum 0.10x damage output.</li>
+            <li><b>Incorrect Answer or Timeout (0.0s):</b> Triggers an immediate Backfire Blunder Counter-Attack. The candidate suffers instant boss retaliation, loss of -2 Agility pips (-3 against Bosses), and combo count wipes to 0x.</li>
+          </ul>
         </div>
-        <div class="manual-table-card">
-          <div class="table-header">STANDARD COMBAT TIMERS</div>
-          <table class="manual-table">
-            <thead>
-              <tr><th>REALM</th><th>STANDARD ROUND</th><th>SPIKE / BOSS ROUND</th><th>OPERATIONAL FOCUS</th></tr>
-            </thead>
-            <tbody>
-              <tr><td>OVERWORLD</td><td>15.0s</td><td>20.0s</td><td>Rapid mental arithmetic, 4 operations, working-memory chaining</td></tr>
-              <tr><td>NETHERCORE</td><td>25.0s</td><td>30.0s</td><td>Computing logic, binary/hex radix conversions, bitwise logic gates</td></tr>
-            </tbody>
-          </table>
-          <div class="formula-note">Discipline timer adjustments: Computer Science (+0.03 ratio bonus), Engineering (-0.02 ratio penalty).</div>
+
+        <div class="manual-grid-2col">
+          <div class="realm-timer-card realm-card-overworld">
+            <div class="realm-card-head">
+              <span class="card-title" style="color: #34d399;">OVERWORLD TIMERS</span>
+              <span class="realm-round-spec">BASE CADENCE</span>
+            </div>
+            <div class="timer-chips-row">
+              <span class="timer-chip">Standard: <b>15.0s</b></span>
+              <span class="timer-chip">Boss: <b>20.0s</b></span>
+            </div>
+            <p class="card-desc">
+              Rapid mental arithmetic, MDAS operator chaining, fractions, and working-memory retention under tight clocks.
+            </p>
+          </div>
+
+          <div class="realm-timer-card realm-card-nethercore">
+            <div class="realm-card-head">
+              <span class="card-title" style="color: #c084fc;">NETHERCORE TIMERS</span>
+              <span class="realm-round-spec">EXTENDED CADENCE</span>
+            </div>
+            <div class="timer-chips-row">
+              <span class="timer-chip">Standard: <b>25.0s</b></span>
+              <span class="timer-chip">Boss: <b>30.0s</b></span>
+            </div>
+            <p class="card-desc">
+              Computational discrete logic, radix conversions (Base-2/Base-16), bitwise logic gates, and modular residue rings.
+            </p>
+          </div>
         </div>
       </div>
     `,
@@ -1809,43 +1978,94 @@
           <span class="manual-tag">DEFENSE, EVASION & DAMAGE MATHEMATICS</span>
           <h3 class="manual-heading">MITIGATION CURVE, PENETRATION & AGILITY</h3>
         </div>
-        <div class="manual-formula-card">
-          <div class="formula-label">K=100 DIMINISHING RETURNS MITIGATION CURVE</div>
-          <code class="formula-code">Effective Stat = Stat * (100 / (100 + Penetration))</code>
-          <code class="formula-code">Mitigation = 1 - (Effective Stat / (Effective Stat + 100))</code>
-          <div class="formula-note">
-            Penetration directly reduces DEF (for physical damage) or RES (for magic damage) prior to curve evaluation. Penetration never penetrates or reduces temporary shield barriers. TRUE damage completely bypasses both mitigation and shields.
+
+        <div class="tri-damage-matrix">
+          <div class="damage-matrix-card dmg-card-physical">
+            <div class="dmg-card-top">
+              <span class="card-title" style="color: #d7b99f;">PHYSICAL DAMAGE</span>
+              <span class="badge-capsule badge-dmg-physical">PHYSICAL</span>
+            </div>
+            <div class="dmg-counter-row">
+              <span class="counter-lbl">DEFENSE COUNTER:</span>
+              <span style="font-weight: 800; font-size: 10px; color: #60a5fa;">Physical Defense (DEF)</span>
+            </div>
+            <div class="dmg-counter-row">
+              <span class="counter-lbl">SHREDDER:</span>
+              <span style="font-weight: 800; font-size: 10px; color: #facc15;">Penetration (PEN)</span>
+            </div>
+            <div class="formula-box-sm">
+              <span>DEF_eff = DEF * (100 / (100 + PEN))</span>
+              <span>Mitigation = 1 - (DEF_eff / (DEF_eff + 100))</span>
+            </div>
+            <p class="card-desc">Physical attacks are absorbed by DEF and temporary shields. Penetration shreds DEF before calculation.</p>
+          </div>
+
+          <div class="damage-matrix-card dmg-card-magic">
+            <div class="dmg-card-top">
+              <span class="card-title" style="color: #38bdf8;">MAGIC DAMAGE</span>
+              <span class="badge-capsule badge-dmg-magic">MAGIC</span>
+            </div>
+            <div class="dmg-counter-row">
+              <span class="counter-lbl">DEFENSE COUNTER:</span>
+              <span style="font-weight: 800; font-size: 10px; color: #c084fc;">Magic Resistance (RES)</span>
+            </div>
+            <div class="dmg-counter-row">
+              <span class="counter-lbl">SHREDDER:</span>
+              <span style="font-weight: 800; font-size: 10px; color: #facc15;">Penetration (PEN)</span>
+            </div>
+            <div class="formula-box-sm">
+              <span>RES_eff = RES * (100 / (100 + PEN))</span>
+              <span>Mitigation = 1 - (RES_eff / (RES_eff + 100))</span>
+            </div>
+            <p class="card-desc">Magical attacks are mitigated by RES and shields. High penetration neutralizes enemy magical resistance.</p>
+          </div>
+
+          <div class="damage-matrix-card dmg-card-true">
+            <div class="dmg-card-top">
+              <span class="card-title" style="color: #ffffff;">TRUE DAMAGE</span>
+              <span class="badge-capsule badge-dmg-true">TRUE</span>
+            </div>
+            <div class="dmg-counter-row">
+              <span class="counter-lbl">DEFENSE COUNTER:</span>
+              <span style="font-weight: 800; font-size: 10px; color: #f43f5e;">NONE (UNMITIGATED)</span>
+            </div>
+            <div class="dmg-counter-row">
+              <span class="counter-lbl">SHIELDS BYPASSED:</span>
+              <span style="font-weight: 800; font-size: 10px; color: #34d399;">100% BYPASS</span>
+            </div>
+            <div class="formula-box-sm">
+              <span>Damage = Raw Output</span>
+              <span>Mitigation = 0.00% (Pure Penetration)</span>
+            </div>
+            <p class="card-desc">True damage strikes directly at Hit Points, completely ignoring DEF, RES, and temporary protective shields.</p>
           </div>
         </div>
+
         <div class="manual-grid-2col">
           <div class="manual-info-card">
             <h4 class="card-title">ASYMMETRIC MITIGATION CAPS</h4>
             <ul class="manual-bullet-list">
-              <li><b>Candidate (Player):</b> Mitigation Caps at 75% maximum, ensuring lethal vulnerability to heavy boss burst.</li>
-              <li><b>Titan (Enemy):</b> Mitigation Caps at 95% maximum, ensuring even ultra-high-defense bosses take at least 5% base damage.</li>
+              <li><b>Candidate (Player):</b> Mitigation hard capped at 75% maximum, preventing invincible turtling against boss bursts.</li>
+              <li><b>Titan (Enemy):</b> Mitigation capped at 95% maximum, ensuring all titans take at least 5% base damage.</li>
             </ul>
           </div>
+
           <div class="manual-info-card">
             <h4 class="card-title">AGILITY & EVASION CURVE</h4>
             <ul class="manual-bullet-list">
-              <li><b>Pips 1 to 5:</b> 4.0% evasion per pip.</li>
-              <li><b>Pips 6 to 10:</b> +2.0% evasion per pip.</li>
-              <li><b>Ceiling:</b> Hard maximum evasion cap of 55%.</li>
+              <li><b>Pips 1 to 5:</b> 4.0% evasion chance per pip (up to 20%).</li>
+              <li><b>Pips 6 to 10:</b> +2.0% evasion chance per pip (up to 30%).</li>
+              <li><b>Ceiling:</b> Hard maximum evasion cap of 55% across all perks and mutators.</li>
             </ul>
           </div>
         </div>
-        <div class="manual-info-card" style="margin-top: 6px;">
-          <h4 class="card-title">BLUNDER COUNTER-ATTACK & PENALTIES</h4>
-          <p class="card-desc">
-            Incorrect submissions immediately inflict enemy pressure counter-attacks. Damage is capped per strike (Minibosses: 25% standard, 45% enrage; Bosses: 15% standard, 35% enrage of Max HP). Agility suffers -2 pips on standard blunder (-3 pips on boss blunder), and combo count instantly wipes to 0.
-          </p>
-        </div>
-        <div class="manual-info-card highlight-cyan" style="margin-top: 6px;">
+
+        <div class="manual-info-card highlight-cyan">
           <h4 class="card-title">STAGGER & COMPOSURE MECHANICS</h4>
           <ul class="manual-bullet-list">
-            <li><b>Composure Pips:</b> Mental stability gauge.</li>
-            <li><b>Stagger Break:</b> Depleting Composure delays enemy timeline by +50 AV Action Delay and cancels queued intents.</li>
-            <li><b>Vulnerability Window:</b> Staggered entities take +25% amplified damage until their next turn.</li>
+            <li><b>Composure Pips:</b> Visual mental stability gauge beneath the entity avatar.</li>
+            <li><b>Stagger Break:</b> Depleting enemy composure instantly inflicts +50 AV Action Delay and cancels queued intents.</li>
+            <li><b>Vulnerability Window:</b> Staggered entities suffer +25% amplified damage until their next turn.</li>
           </ul>
         </div>
       </div>
@@ -1856,31 +2076,289 @@
           <span class="manual-tag">TACTICAL STATUS REGISTRY</span>
           <h3 class="manual-heading">AFFLICTIONS, ENHANCEMENTS & CLEANSE PROTOCOLS</h3>
         </div>
-        <div class="manual-table-card">
-          <table class="manual-table">
-            <thead>
-              <tr><th>ICON</th><th>STATUS</th><th>TYPE</th><th>STACK CAP</th><th>DECAY</th><th>COMBAT EFFECT</th></tr>
-            </thead>
-            <tbody>
-              <tr><td>${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("SEPSIS", 18) : ""}</td><td><b>SEPSIS</b></td><td><span class="tag-debuff">DEBUFF</span></td><td>5</td><td>1 / Turn</td><td>Escalating toxic DoT per stack skipping standard mitigation. Can be cleansed.</td></tr>
-              <tr><td>${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("DISGRACED", 18) : ""}</td><td><b>DISGRACED</b></td><td><span class="tag-debuff">DEBUFF</span></td><td>1</td><td>1 / Turn</td><td>Academic standing compromised; defense and resistance shredded by 25%. Cannot be cleansed.</td></tr>
-              <tr><td>${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("BURN", 18) : ""}</td><td><b>BURN</b></td><td><span class="tag-debuff">DEBUFF</span></td><td>3</td><td>1 / Turn</td><td>Thermal fire damage each turn. Melts temporary shields. Can be cleansed.</td></tr>
-              <tr><td>${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("BLEED", 18) : ""}</td><td><b>BLEED</b></td><td><span class="tag-debuff">DEBUFF</span></td><td>5</td><td>1 / Turn</td><td>Physical hemorrhage damage each turn. Ruptures on target action. Can be cleansed.</td></tr>
-              <tr><td>${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("POISON", 18) : ""}</td><td><b>POISON</b></td><td><span class="tag-debuff">DEBUFF</span></td><td>5</td><td>1 / Turn</td><td>Toxic damage each turn scaling with duration. Can be cleansed.</td></tr>
-              <tr><td>${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("SLOW", 18) : ""}</td><td><b>SLOW</b></td><td><span class="tag-debuff">DEBUFF</span></td><td>3</td><td>1 / Turn</td><td>Reduces combat speed (SPD) by 20% per stack. Can be cleansed.</td></tr>
-              <tr><td>${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("WEAK", 18) : ""}</td><td><b>WEAK</b></td><td><span class="tag-debuff">DEBUFF</span></td><td>3</td><td>1 / Turn</td><td>Reduces outgoing attack damage potency. Can be cleansed.</td></tr>
-              <tr><td>${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("ARMOR_BREAK", 18) : ""}</td><td><b>ARMOR BREAK</b></td><td><span class="tag-debuff">DEBUFF</span></td><td>3</td><td>1 / Turn</td><td>Reduces target physical defense (DEF) and magic resistance (RES). Can be cleansed.</td></tr>
-              <tr><td>${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("VULNERABLE", 18) : ""}</td><td><b>VULNERABLE</b></td><td><span class="tag-debuff">DEBUFF</span></td><td>3</td><td>1 / Turn</td><td>Amplifies all incoming damage taken by 30%. Can be cleansed.</td></tr>
-              <tr><td>${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("SLEEP", 18) : ""}</td><td><b>SLEEP</b></td><td><span class="tag-debuff">DEBUFF</span></td><td>1</td><td>1 / Turn</td><td>Skips target action completely. Breaks on taking direct damage. Can be cleansed.</td></tr>
-              <tr><td>${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("STUN", 18) : ""}</td><td><b>STUN</b></td><td><span class="tag-debuff">DEBUFF</span></td><td>1</td><td>1 / Turn</td><td>Completely skips target action for 1 turn. Can be cleansed.</td></tr>
-              <tr><td>${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("SHIELD", 18) : ""}</td><td><b>SHIELD</b></td><td><span class="tag-buff">BUFF</span></td><td>1</td><td>Damage</td><td>Absorbs incoming damage before hit points are depleted. Cannot be cleansed.</td></tr>
-              <tr><td>${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("HASTE", 18) : ""}</td><td><b>HASTE</b></td><td><span class="tag-buff">BUFF</span></td><td>3</td><td>1 / Turn</td><td>Increases combat speed (SPD) and turn frequency. Cannot be cleansed.</td></tr>
-              <tr><td>${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("EMPOWER", 18) : ""}</td><td><b>EMPOWER</b></td><td><span class="tag-buff">BUFF</span></td><td>3</td><td>1 / Turn</td><td>Increases outgoing attack damage potency. Cannot be cleansed.</td></tr>
-              <tr><td>${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("FORTIFY", 18) : ""}</td><td><b>FORTIFY</b></td><td><span class="tag-buff">BUFF</span></td><td>3</td><td>1 / Turn</td><td>Increases physical defense (DEF). Cannot be cleansed.</td></tr>
-              <tr><td>${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("WARD", 18) : ""}</td><td><b>WARD</b></td><td><span class="tag-buff">BUFF</span></td><td>3</td><td>1 / Turn</td><td>Increases magic resistance (RES). Cannot be cleansed.</td></tr>
-              <tr><td>${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("PIERCE", 18) : ""}</td><td><b>PIERCE</b></td><td><span class="tag-buff">BUFF</span></td><td>3</td><td>1 / Turn</td><td>Increases penetration (PEN), bypassing target DEF and RES. Cannot be cleansed.</td></tr>
-            </tbody>
-          </table>
+
+        <div class="affliction-group-head">
+          <span class="manual-tag" style="color: #f43f5e;">HARMFUL AFFLICTIONS (11 DEBUFFS)</span>
+        </div>
+
+        <div class="affliction-tactical-grid">
+          <div class="affliction-tactical-card card-debuff">
+            <div class="affliction-card-top">
+              <div class="affliction-title-group">
+                <div class="affliction-icon-frame">${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("SEPSIS", 20) : ""}</div>
+                <span class="affliction-name">SEPSIS</span>
+              </div>
+              <span class="tag-debuff">DEBUFF</span>
+            </div>
+            <div class="affliction-meta-row">
+              <span class="affliction-chip">CAP: 5</span>
+              <span class="affliction-chip">1 / TURN</span>
+              <span class="affliction-chip" style="color: #34d399;">CLEANSABLE</span>
+            </div>
+            <div class="affliction-desc">Escalating toxic DoT per stack skipping standard mitigation. Can be cleansed.</div>
+          </div>
+
+          <div class="affliction-tactical-card card-debuff">
+            <div class="affliction-card-top">
+              <div class="affliction-title-group">
+                <div class="affliction-icon-frame">${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("DISGRACED", 20) : ""}</div>
+                <span class="affliction-name">DISGRACED</span>
+              </div>
+              <span class="tag-debuff">DEBUFF</span>
+            </div>
+            <div class="affliction-meta-row">
+              <span class="affliction-chip">CAP: 1</span>
+              <span class="affliction-chip">1 / TURN</span>
+              <span class="affliction-chip" style="color: #f43f5e;">UNCLEANSABLE</span>
+            </div>
+            <div class="affliction-desc">Academic standing compromised; defense and resistance shredded by 25%. Cannot be cleansed.</div>
+          </div>
+
+          <div class="affliction-tactical-card card-debuff">
+            <div class="affliction-card-top">
+              <div class="affliction-title-group">
+                <div class="affliction-icon-frame">${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("BURN", 20) : ""}</div>
+                <span class="affliction-name">BURN</span>
+              </div>
+              <span class="tag-debuff">DEBUFF</span>
+            </div>
+            <div class="affliction-meta-row">
+              <span class="affliction-chip">CAP: 3</span>
+              <span class="affliction-chip">1 / TURN</span>
+              <span class="affliction-chip" style="color: #34d399;">CLEANSABLE</span>
+            </div>
+            <div class="affliction-desc">Thermal fire damage each turn. Melts temporary shields. Can be cleansed.</div>
+          </div>
+
+          <div class="affliction-tactical-card card-debuff">
+            <div class="affliction-card-top">
+              <div class="affliction-title-group">
+                <div class="affliction-icon-frame">${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("BLEED", 20) : ""}</div>
+                <span class="affliction-name">BLEED</span>
+              </div>
+              <span class="tag-debuff">DEBUFF</span>
+            </div>
+            <div class="affliction-meta-row">
+              <span class="affliction-chip">CAP: 5</span>
+              <span class="affliction-chip">1 / TURN</span>
+              <span class="affliction-chip" style="color: #34d399;">CLEANSABLE</span>
+            </div>
+            <div class="affliction-desc">Physical hemorrhage damage each turn. Ruptures on target action. Can be cleansed.</div>
+          </div>
+
+          <div class="affliction-tactical-card card-debuff">
+            <div class="affliction-card-top">
+              <div class="affliction-title-group">
+                <div class="affliction-icon-frame">${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("POISON", 20) : ""}</div>
+                <span class="affliction-name">POISON</span>
+              </div>
+              <span class="tag-debuff">DEBUFF</span>
+            </div>
+            <div class="affliction-meta-row">
+              <span class="affliction-chip">CAP: 5</span>
+              <span class="affliction-chip">1 / TURN</span>
+              <span class="affliction-chip" style="color: #34d399;">CLEANSABLE</span>
+            </div>
+            <div class="affliction-desc">Toxic damage each turn scaling with duration. Can be cleansed.</div>
+          </div>
+
+          <div class="affliction-tactical-card card-debuff">
+            <div class="affliction-card-top">
+              <div class="affliction-title-group">
+                <div class="affliction-icon-frame">${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("SLOW", 20) : ""}</div>
+                <span class="affliction-name">SLOW</span>
+              </div>
+              <span class="tag-debuff">DEBUFF</span>
+            </div>
+            <div class="affliction-meta-row">
+              <span class="affliction-chip">CAP: 3</span>
+              <span class="affliction-chip">1 / TURN</span>
+              <span class="affliction-chip" style="color: #34d399;">CLEANSABLE</span>
+            </div>
+            <div class="affliction-desc">Reduces combat speed (SPD) by 20% per stack. Can be cleansed.</div>
+          </div>
+
+          <div class="affliction-tactical-card card-debuff">
+            <div class="affliction-card-top">
+              <div class="affliction-title-group">
+                <div class="affliction-icon-frame">${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("WEAK", 20) : ""}</div>
+                <span class="affliction-name">WEAK</span>
+              </div>
+              <span class="tag-debuff">DEBUFF</span>
+            </div>
+            <div class="affliction-meta-row">
+              <span class="affliction-chip">CAP: 3</span>
+              <span class="affliction-chip">1 / TURN</span>
+              <span class="affliction-chip" style="color: #34d399;">CLEANSABLE</span>
+            </div>
+            <div class="affliction-desc">Reduces outgoing attack damage potency. Can be cleansed.</div>
+          </div>
+
+          <div class="affliction-tactical-card card-debuff">
+            <div class="affliction-card-top">
+              <div class="affliction-title-group">
+                <div class="affliction-icon-frame">${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("ARMOR_BREAK", 20) : ""}</div>
+                <span class="affliction-name">ARMOR BREAK</span>
+              </div>
+              <span class="tag-debuff">DEBUFF</span>
+            </div>
+            <div class="affliction-meta-row">
+              <span class="affliction-chip">CAP: 3</span>
+              <span class="affliction-chip">1 / TURN</span>
+              <span class="affliction-chip" style="color: #34d399;">CLEANSABLE</span>
+            </div>
+            <div class="affliction-desc">Reduces target physical defense (DEF) and magic resistance (RES). Can be cleansed.</div>
+          </div>
+
+          <div class="affliction-tactical-card card-debuff">
+            <div class="affliction-card-top">
+              <div class="affliction-title-group">
+                <div class="affliction-icon-frame">${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("VULNERABLE", 20) : ""}</div>
+                <span class="affliction-name">VULNERABLE</span>
+              </div>
+              <span class="tag-debuff">DEBUFF</span>
+            </div>
+            <div class="affliction-meta-row">
+              <span class="affliction-chip">CAP: 3</span>
+              <span class="affliction-chip">1 / TURN</span>
+              <span class="affliction-chip" style="color: #34d399;">CLEANSABLE</span>
+            </div>
+            <div class="affliction-desc">Amplifies all incoming damage taken by 30%. Can be cleansed.</div>
+          </div>
+
+          <div class="affliction-tactical-card card-debuff">
+            <div class="affliction-card-top">
+              <div class="affliction-title-group">
+                <div class="affliction-icon-frame">${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("SLEEP", 20) : ""}</div>
+                <span class="affliction-name">SLEEP</span>
+              </div>
+              <span class="tag-debuff">DEBUFF</span>
+            </div>
+            <div class="affliction-meta-row">
+              <span class="affliction-chip">CAP: 1</span>
+              <span class="affliction-chip">1 / TURN</span>
+              <span class="affliction-chip" style="color: #34d399;">CLEANSABLE</span>
+            </div>
+            <div class="affliction-desc">Skips target action completely. Breaks on taking direct damage. Can be cleansed.</div>
+          </div>
+
+          <div class="affliction-tactical-card card-debuff">
+            <div class="affliction-card-top">
+              <div class="affliction-title-group">
+                <div class="affliction-icon-frame">${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("STUN", 20) : ""}</div>
+                <span class="affliction-name">STUN</span>
+              </div>
+              <span class="tag-debuff">DEBUFF</span>
+            </div>
+            <div class="affliction-meta-row">
+              <span class="affliction-chip">CAP: 1</span>
+              <span class="affliction-chip">1 / TURN</span>
+              <span class="affliction-chip" style="color: #34d399;">CLEANSABLE</span>
+            </div>
+            <div class="affliction-desc">Completely skips target action for 1 turn. Can be cleansed.</div>
+          </div>
+        </div>
+
+        <div class="affliction-group-head" style="margin-top: 14px;">
+          <span class="manual-tag" style="color: #10b981;">BENEFICIAL ENHANCEMENTS (6 BUFFS)</span>
+        </div>
+
+        <div class="affliction-tactical-grid">
+          <div class="affliction-tactical-card card-buff">
+            <div class="affliction-card-top">
+              <div class="affliction-title-group">
+                <div class="affliction-icon-frame">${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("SHIELD", 20) : ""}</div>
+                <span class="affliction-name">SHIELD</span>
+              </div>
+              <span class="tag-buff">BUFF</span>
+            </div>
+            <div class="affliction-meta-row">
+              <span class="affliction-chip">CAP: 1</span>
+              <span class="affliction-chip">DAMAGE</span>
+              <span class="affliction-chip" style="color: #f43f5e;">UNCLEANSABLE</span>
+            </div>
+            <div class="affliction-desc">Absorbs incoming damage before hit points are depleted. Cannot be cleansed.</div>
+          </div>
+
+          <div class="affliction-tactical-card card-buff">
+            <div class="affliction-card-top">
+              <div class="affliction-title-group">
+                <div class="affliction-icon-frame">${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("HASTE", 20) : ""}</div>
+                <span class="affliction-name">HASTE</span>
+              </div>
+              <span class="tag-buff">BUFF</span>
+            </div>
+            <div class="affliction-meta-row">
+              <span class="affliction-chip">CAP: 3</span>
+              <span class="affliction-chip">1 / TURN</span>
+              <span class="affliction-chip" style="color: #f43f5e;">UNCLEANSABLE</span>
+            </div>
+            <div class="affliction-desc">Increases combat speed (SPD) and turn frequency. Cannot be cleansed.</div>
+          </div>
+
+          <div class="affliction-tactical-card card-buff">
+            <div class="affliction-card-top">
+              <div class="affliction-title-group">
+                <div class="affliction-icon-frame">${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("EMPOWER", 20) : ""}</div>
+                <span class="affliction-name">EMPOWER</span>
+              </div>
+              <span class="tag-buff">BUFF</span>
+            </div>
+            <div class="affliction-meta-row">
+              <span class="affliction-chip">CAP: 3</span>
+              <span class="affliction-chip">1 / TURN</span>
+              <span class="affliction-chip" style="color: #f43f5e;">UNCLEANSABLE</span>
+            </div>
+            <div class="affliction-desc">Increases outgoing attack damage potency. Cannot be cleansed.</div>
+          </div>
+
+          <div class="affliction-tactical-card card-buff">
+            <div class="affliction-card-top">
+              <div class="affliction-title-group">
+                <div class="affliction-icon-frame">${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("FORTIFY", 20) : ""}</div>
+                <span class="affliction-name">FORTIFY</span>
+              </div>
+              <span class="tag-buff">BUFF</span>
+            </div>
+            <div class="affliction-meta-row">
+              <span class="affliction-chip">CAP: 3</span>
+              <span class="affliction-chip">1 / TURN</span>
+              <span class="affliction-chip" style="color: #f43f5e;">UNCLEANSABLE</span>
+            </div>
+            <div class="affliction-desc">Increases physical defense (DEF). Cannot be cleansed.</div>
+          </div>
+
+          <div class="affliction-tactical-card card-buff">
+            <div class="affliction-card-top">
+              <div class="affliction-title-group">
+                <div class="affliction-icon-frame">${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("WARD", 20) : ""}</div>
+                <span class="affliction-name">WARD</span>
+              </div>
+              <span class="tag-buff">BUFF</span>
+            </div>
+            <div class="affliction-meta-row">
+              <span class="affliction-chip">CAP: 3</span>
+              <span class="affliction-chip">1 / TURN</span>
+              <span class="affliction-chip" style="color: #f43f5e;">UNCLEANSABLE</span>
+            </div>
+            <div class="affliction-desc">Increases magic resistance (RES). Cannot be cleansed.</div>
+          </div>
+
+          <div class="affliction-tactical-card card-buff">
+            <div class="affliction-card-top">
+              <div class="affliction-title-group">
+                <div class="affliction-icon-frame">${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("PIERCE", 20) : ""}</div>
+                <span class="affliction-name">PIERCE</span>
+              </div>
+              <span class="tag-buff">BUFF</span>
+            </div>
+            <div class="affliction-meta-row">
+              <span class="affliction-chip">CAP: 3</span>
+              <span class="affliction-chip">1 / TURN</span>
+              <span class="affliction-chip" style="color: #f43f5e;">UNCLEANSABLE</span>
+            </div>
+            <div class="affliction-desc">Increases penetration (PEN), bypassing target DEF and RES. Cannot be cleansed.</div>
+          </div>
         </div>
       </div>
     `,
@@ -1890,27 +2368,76 @@
           <span class="manual-tag">OPERATIONAL EXAMINATION DOMAINS</span>
           <h3 class="manual-heading">ACADEMIC CURRICULA: WORKED MATHEMATICAL GUIDES</h3>
         </div>
+
+        <div class="campaign-roadmap-card">
+          <div class="roadmap-header">
+            <span class="track-title">CAMPAIGN MILESTONE ROADMAP (30 ROUND PROGRESSION)</span>
+            <span class="track-legend">6 STRATEGIC GATEWAYS</span>
+          </div>
+          <div class="milestone-pipeline-wrap">
+            <div class="milestone-gate">
+              <span class="gate-round">R05</span>
+              <span class="gate-tag tag-mini">MINIBOSS</span>
+              <span class="gate-name">PYTHAGORAS</span>
+              <span class="gate-desc">Geometric Foundations</span>
+            </div>
+            <div class="milestone-gate">
+              <span class="gate-round">R10</span>
+              <span class="gate-tag tag-boss">TITAN BOSS</span>
+              <span class="gate-name">NEWTON</span>
+              <span class="gate-desc">Gravitational Calculus</span>
+            </div>
+            <div class="milestone-gate">
+              <span class="gate-round">R15</span>
+              <span class="gate-tag tag-mini">MINIBOSS</span>
+              <span class="gate-name">TESLA / TURING</span>
+              <span class="gate-desc">Transition Milestone</span>
+            </div>
+            <div class="milestone-gate">
+              <span class="gate-round">R20</span>
+              <span class="gate-tag tag-boss">TITAN BOSS</span>
+              <span class="gate-name">LOVELACE / BABBAGE</span>
+              <span class="gate-desc">Analytical Architecture</span>
+            </div>
+            <div class="milestone-gate">
+              <span class="gate-round">R25</span>
+              <span class="gate-tag tag-mini">MINIBOSS</span>
+              <span class="gate-name">EULER / DESCARTES</span>
+              <span class="gate-desc">Topology & Coordinates</span>
+            </div>
+            <div class="milestone-gate gate-pinnacle">
+              <span class="gate-round">R30</span>
+              <span class="gate-tag tag-pinnacle">PINNACLE</span>
+              <span class="gate-name">EINSTEIN / GAUSS</span>
+              <span class="gate-desc">Grand Unified Curriculum</span>
+            </div>
+          </div>
+        </div>
+
         <div class="manual-grid-2col">
-          <div class="manual-info-card">
-            <h4 class="card-title">OVERWORLD: WORKING-MEMORY CHAINING</h4>
-            <p class="card-desc">
-              Rapid mental arithmetic requiring multi-tier memory retention under active gauntlet timer pressure.
-            </p>
+          <div class="realm-profile-card profile-overworld">
+            <div class="profile-header">
+              <span class="card-title" style="color: #34d399;">OVERWORLD REALM PROFILE</span>
+              <span class="profile-subtitle">ROUNDS 1 &ndash; 30</span>
+            </div>
+            <p class="card-desc">Rapid mental arithmetic requiring multi-tier memory retention under active gauntlet timer pressure.</p>
             <ul class="manual-bullet-list">
               <li><b>Arithmetic Foundation:</b> Addition, subtraction, multiplication, and integer division.</li>
-              <li><b>Operator Precedence:</b> Strict MDAS hierarchy (Multiplication and Division preceding Addition and Subtraction).</li>
+              <li><b>Operator Precedence:</b> Strict MDAS hierarchy (Multiplication/Division before Addition/Subtraction).</li>
               <li><b>Fractions & Factors:</b> Rational simplification, prime factoring, and butterfly cross-multiplication.</li>
             </ul>
           </div>
-          <div class="manual-info-card">
-            <h4 class="card-title">NETHERCORE: COMPUTATIONAL LOGIC GATES</h4>
-            <p class="card-desc">
-              Discrete digital systems, computer engineering logic, and modular residue arithmetic.
-            </p>
+
+          <div class="realm-profile-card profile-nethercore">
+            <div class="profile-header">
+              <span class="card-title" style="color: #c084fc;">NETHERCORE REALM PROFILE</span>
+              <span class="profile-subtitle">ADVANCED CURRICULUM</span>
+            </div>
+            <p class="card-desc">Discrete digital systems, computer engineering logic, and modular residue arithmetic.</p>
             <ul class="manual-bullet-list">
-              <li><b>Radix Conversions:</b> Binary (Base-2), Hexadecimal (Base-16), and Decimal (Base-10) conversions.</li>
+              <li><b>Radix Conversions:</b> Binary (Base-2), Hexadecimal (Base-16), and Decimal (Base-10).</li>
               <li><b>Bitwise Operators:</b> Bitwise AND (&amp;), OR (|), XOR (^), and NOT (~) bit inversion.</li>
-              <li><b>Modular Arithmetic:</b> Residue classes, Euclidean division, congruence modulo m, and cyclic rings.</li>
+              <li><b>Modular Arithmetic:</b> Residue classes, Euclidean division, and congruence modulo m.</li>
             </ul>
           </div>
         </div>
