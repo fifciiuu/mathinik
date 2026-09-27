@@ -204,7 +204,10 @@ class GeometryFactory {
             GeometryFactory.FALLBACK_ENEMY_GENDER[cleanKey] ||
             GeometryFactory.FALLBACK_ENEMY_GENDER[`boss_${cleanKey}`];
         }
-        if (!resolvedCombatClass && GeometryFactory.FALLBACK_ENEMY_COMBAT_CLASS) {
+        if (
+          !resolvedCombatClass &&
+          GeometryFactory.FALLBACK_ENEMY_COMBAT_CLASS
+        ) {
           resolvedCombatClass =
             GeometryFactory.FALLBACK_ENEMY_COMBAT_CLASS[cleanKey] ||
             GeometryFactory.FALLBACK_ENEMY_COMBAT_CLASS[`boss_${cleanKey}`];
@@ -1611,171 +1614,47 @@ class GeometryFactory {
     weaponGroup.innerHTML = svg;
   }
 
-  static renderStatusSvg(type, size = 24) {
-    const s = size;
-    const h = s / 2;
+  static STATUS_SVGS = {
+    CAUTERIZE: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M 19 4 L 8 15 M 15 3 L 21 9 M 7 16 L 3 20 L 4 21 L 8 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /><path d="M 12 14 L 14 18 L 10 19 L 12 22" stroke="#991b1b" stroke-width="1.5" stroke-linecap="round" /><circle cx="16" cy="8" r="1.5" fill="#f97316" /></svg>`,
+    VOLATILE_COMBUSTION: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M 12 2 L 14 8 L 20 6 L 16 11 L 22 14 L 15 16 L 17 22 L 12 18 L 7 22 L 9 16 L 2 14 L 8 11 L 4 6 L 10 8 Z" fill="currentColor" opacity="0.85" /><circle cx="12" cy="12" r="3.5" fill="#f59e0b" /></svg>`,
+    ACIDIC_PYRE: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M 6 19 C 6 21 8 22 12 22 C 16 22 18 21 18 19 L 19 14 L 5 14 Z" fill="currentColor" opacity="0.8" /><path d="M 12 3 C 13.5 6 10 8 12 12 C 14 8 10.5 6 12 3 Z" fill="#eab308" /><path d="M 8 14 C 8 10 10 9 10 7 C 7 10 7 13 8 14 Z" fill="#10b981" /><path d="M 16 14 C 16 10 14 9 14 7 C 17 10 17 13 16 14 Z" fill="#10b981" /></svg>`,
+    HEMOTOXIN: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M 12 4 C 12 4 6 12 6 16 A 6 6 0 0 0 18 16 C 18 12 12 4 12 4 Z" fill="none" stroke="currentColor" stroke-width="1.5" /><line x1="8" y1="2" x2="11" y2="10" stroke="#dc2626" stroke-width="1.6" stroke-linecap="round" /><line x1="16" y1="2" x2="13" y2="10" stroke="#dc2626" stroke-width="1.6" stroke-linecap="round" /><circle cx="12" cy="15" r="2.5" fill="#7e22ce" /></svg>`,
+    GANGRENE: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><polygon points="12,3 17,6 17,12 12,15 7,12 7,6" fill="none" stroke="currentColor" stroke-width="1.4" /><polygon points="17,12 22,15 22,21 17,24 12,21 12,15" fill="rgba(8, 145, 178, 0.3)" stroke="#0891b2" stroke-width="1.2" /><polygon points="7,12 12,15 12,21 7,24 2,21 2,15" fill="rgba(77, 124, 15, 0.3)" stroke="#4d7c0f" stroke-width="1.2" /><circle cx="12" cy="9" r="1.5" fill="#4d7c0f" /></svg>`,
+    CYTOTOXIC_SHOCK: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 2" /><path d="M 12 6 L 13.5 10.5 L 18 12 L 13.5 13.5 L 12 18 L 10.5 13.5 L 6 12 L 10.5 10.5 Z" fill="#d946ef" /><circle cx="12" cy="12" r="2" fill="#14b8a6" /></svg>`,
+    CATATONIA: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.8" /><path d="M 3 12 L 7 12 L 9 8 L 11 16 L 13 9 L 15 14 L 17 12 L 21 12" fill="none" stroke="#facc15" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /><circle cx="12" cy="12" r="2.2" fill="#c084fc" /></svg>`,
+    BURN: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M 12 2 C 14 7 10 10 10 13 C 10 17 12 21 12 21 C 12 21 14 17 14 13 C 14 10 10 7 12 2 Z" fill="currentColor" opacity="0.9" /><path d="M 12 7 C 13.5 10 11.5 12 11.5 14 C 11.5 16.5 12 18.5 12 18.5 C 12 18.5 12.5 16.5 12.5 14 C 12.5 12 10.5 10 12 7 Z" fill="#fbbf24" /></svg>`,
+    BLEED: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M 6 8 L 15 3 L 16 5 L 8 14 Z" fill="currentColor" opacity="0.85" /><path d="M 12 14 C 12 14 14 17 14 18.5 A 2 2 0 0 1 10 18.5 C 10 17 12 14 12 14 Z" fill="#f87171" /></svg>`,
+    POISON: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M 10 10 L 10 6 L 14 6 L 14 10 L 18 16 C 18 20 15 22 12 22 C 9 22 6 20 6 16 Z" fill="rgba(16, 185, 129, 0.25)" stroke="currentColor" stroke-width="1.4" /><rect x="9" y="4" width="6" height="3" rx="1" fill="currentColor" /><circle cx="11" cy="15" r="1.5" fill="#22c55e" /><circle cx="14" cy="17" r="1" fill="#22c55e" /></svg>`,
+    SEPSIS: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M 8 10 L 8 4 L 16 4 L 16 10 L 20 18 C 20 22 12 22 12 22 C 12 22 4 22 4 18 Z" fill="rgba(101, 163, 13, 0.3)" stroke="currentColor" stroke-width="1.3" /><line x1="7" y1="4" x2="17" y2="4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /><circle cx="10" cy="16" r="2" fill="#4c1d95" opacity="0.8" /><circle cx="14" cy="14" r="1.5" fill="#65a30d" /></svg>`,
+    DISGRACED: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M 12 2 L 19 6 L 19 13 C 19 18 12 22 12 22 C 12 22 5 18 5 13 L 5 6 Z" fill="rgba(217, 119, 6, 0.18)" stroke="currentColor" stroke-width="1.4" /><path d="M 12 4 L 14 9 L 10 13 L 14 17 L 12 21" stroke="#475569" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" /><line x1="8" y1="9" x2="16" y2="15" stroke="#475569" stroke-width="1.5" stroke-linecap="round" /></svg>`,
+    SLOW: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.5" /><line x1="12" y1="12" x2="12" y2="6" stroke="#bae6fd" stroke-width="1.5" stroke-linecap="round" /><line x1="12" y1="12" x2="16" y2="12" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" /><circle cx="12" cy="12" r="1.5" fill="#bae6fd" /></svg>`,
+    WEAK: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M 11 22 L 11 12 L 7 12 L 7 10 L 13 10 L 13 12" fill="currentColor" /><path d="M 13 10 L 13 4 L 8 2 L 11 4 L 11 10" fill="currentColor" /><line x1="13" y1="8" x2="18" y2="5" stroke="#64748b" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="2 1.5" /><line x1="11.5" y1="7" x2="14.5" y2="10" stroke="#64748b" stroke-width="1.2" stroke-linecap="round" /></svg>`,
+    ARMOR_BREAK: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M 12 2 L 20 6 L 20 13 C 20 18 12 22 12 22 C 12 22 4 18 4 13 L 4 6 Z" fill="rgba(234, 88, 12, 0.2)" stroke="currentColor" stroke-width="1.4" /><path d="M 12 4 L 14 9 L 10 13 L 14 17 L 12 20" stroke="#94a3b8" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" /><line x1="7" y1="10" x2="11" y2="12" stroke="#94a3b8" stroke-width="1.2" stroke-linecap="round" /><line x1="17" y1="11" x2="13" y2="14" stroke="#94a3b8" stroke-width="1.2" stroke-linecap="round" /></svg>`,
+    VULNERABLE: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 2" /><circle cx="12" cy="12" r="5" fill="none" stroke="#581c87" stroke-width="1.2" /><circle cx="12" cy="12" r="1.5" fill="currentColor" /><line x1="12" y1="2" x2="12" y2="6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /><line x1="12" y1="18" x2="12" y2="22" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /><line x1="2" y1="12" x2="6" y2="12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /><line x1="18" y1="12" x2="22" y2="12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg>`,
+    SLEEP: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M 4 18 C 2 12 6 7 6 7 C 3 10 4 18 4 18 Z" fill="currentColor" opacity="0.8" /><path d="M 3 16 C 1 10 6 5 6 5 A 8 8 0 0 0 3 16 Z" fill="currentColor" /><circle cx="5" cy="12" r="0.8" fill="#c4b5fd" /><text x="14" y="9" font-size="7" fill="#c4b5fd" font-weight="bold" font-family="sans-serif">Z</text><text x="17" y="13" font-size="5.5" fill="currentColor" font-family="sans-serif">z</text></svg>`,
+    STUN: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="0.8" stroke-dasharray="2 3" opacity="0.4" /><polygon points="12,4 13,6.5 11,6.5" fill="currentColor" /><polygon points="20,12 17.5,13 17.5,11" fill="currentColor" /><polygon points="4,12 6.5,11 6.5,13" fill="currentColor" /><path d="M 13 8 L 10 13 L 13 13 L 11 18" stroke="#0f172a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" /></svg>`,
+    GRIEVOUS_WOUNDS: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><line x1="6" y1="6" x2="18" y2="18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /><line x1="18" y1="6" x2="6" y2="18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /><circle cx="12" cy="12" r="4.5" fill="none" stroke="#7f1d1d" stroke-width="1.4" stroke-dasharray="2 2" /></svg>`,
+    SHIELD: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M 12 2 L 20 6 L 20 13 C 20 18 12 22 12 22 C 12 22 4 18 4 13 L 4 6 Z" fill="rgba(2, 132, 199, 0.25)" stroke="currentColor" stroke-width="1.6" /><path d="M 12 5 L 17 8 L 17 13 C 17 16.5 12 19 12 19 C 12 19 7 16.5 7 13 L 7 8 Z" fill="none" stroke="#38bdf8" stroke-width="1" opacity="0.7" /></svg>`,
+    HASTE: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M 4 15 C 8 15 14 12 18 6 C 14 10 9 11 4 11 Z" fill="currentColor" /><path d="M 6 18 C 10 18 16 15 20 9 C 16 13 11 14 6 14 Z" fill="#2dd4bf" opacity="0.8" /><path d="M 8 21 C 12 21 17 19 21 13 C 18 16 13 17 8 17 Z" fill="#2dd4bf" opacity="0.6" /></svg>`,
+    EMPOWER: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M 12 2 L 15 8 L 12 6.5 L 9 8 Z" fill="currentColor" /><line x1="12" y1="6.5" x2="12" y2="18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /><line x1="8" y1="18" x2="16" y2="18" stroke="#fda4af" stroke-width="2" stroke-linecap="round" /><circle cx="12" cy="7" r="4.5" fill="none" stroke="#fda4af" stroke-width="1" opacity="0.6" /></svg>`,
+    FORTIFY: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M 12 2 L 20 5 L 20 12 C 20 17 12 21 12 21 C 12 21 4 17 4 12 L 4 5 Z" fill="rgba(37, 99, 235, 0.25)" stroke="currentColor" stroke-width="1.5" /><path d="M 8 10 L 16 10 M 12 6 L 12 16" stroke="#93c5fd" stroke-width="1.6" stroke-linecap="round" /></svg>`,
+    WARD: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><polygon points="12,2 21,7 21,17 12,22 3,17 3,7" fill="rgba(147, 51, 234, 0.25)" stroke="currentColor" stroke-width="1.5" /><circle cx="12" cy="12" r="4" fill="none" stroke="#c084fc" stroke-width="1.2" stroke-dasharray="2 2" /><path d="M 12 8 L 12 16 M 8 12 L 16 12" stroke="#c084fc" stroke-width="1.2" stroke-linecap="round" /></svg>`,
+    PIERCE: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M 19 5 L 5 19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /><polygon points="19,5 13,6 18,11" fill="currentColor" /><line x1="15" y1="9" x2="21" y2="3" stroke="#fef08a" stroke-width="1.5" stroke-linecap="round" /></svg>`,
+  };
+
+  static getStatusSvg(type, size = 24) {
     const normKey = (type || "").toUpperCase().replace(/\s+/g, "_");
-    const statusSvgs = {
-      DISGRACED: `<svg width="${s}" height="${s}" viewBox="0 0 24 24">
-        <g>
-          <path d="M 12 2 L 19 6 L 19 13 C 19 18 12 22 12 22 C 12 22 5 18 5 13 L 5 6 Z" fill="rgba(148, 163, 184, 0.18)" stroke="#94a3b8" stroke-width="1.4" />
-          <path d="M 12 4 L 14 9 L 10 13 L 14 17 L 12 21" stroke="#f43f5e" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-          <line x1="8" y1="9" x2="16" y2="15" stroke="#f43f5e" stroke-width="1.5" stroke-linecap="round" />
-          <circle cx="12" cy="13" r="1.5" fill="#f43f5e" />
-        </g>
-      </svg>`,
-      BURN: `<svg width="${s}" height="${s}" viewBox="0 0 24 24">
-        <g>
-          <path d="M 12 2 Q 14 7 10 10 Q 8 12 10 15 Q 11 18 12 20 Q 13 18 14 15 Q 16 12 14 10 Q 10 7 12 2 Z" fill="#fb923c" opacity="0.9" />
-          <path d="M 12 6 Q 13.5 9 11.5 11 Q 10.5 12.5 11.5 14 Q 12 16 12 17 Q 12.5 15 13 14 Q 14 12.5 13 11 Q 11 9 12 6 Z" fill="#fde68a" opacity="0.85" />
-          <circle cx="9" cy="6" r="1" fill="#fb923c" opacity="0.7" />
-          <circle cx="15" cy="5" r="0.8" fill="#fbbf24" opacity="0.6" />
-        </g>
-      </svg>`,
-      BLEED: `<svg width="${s}" height="${s}" viewBox="0 0 24 24">
-        <g>
-          <path d="M 5 8 L 14 3 L 15 5 L 7 14 Z" fill="#94a3b8" />
-          <path d="M 14 3 L 19 5 L 15 5 Z" fill="#cbd5e1" />
-          <path d="M 7 14 L 9 16 L 5 20 L 3 18 Z" fill="#78350f" />
-          <path d="M 12 14 Q 12.5 17 12 20" stroke="#f43f5e" stroke-width="1.5" fill="none" stroke-linecap="round" />
-          <circle cx="12" cy="21" r="1.2" fill="#f43f5e" opacity="0.8" />
-          <circle cx="15" cy="10" r="1" fill="#ef4444" opacity="0.6" />
-        </g>
-      </svg>`,
-      POISON: `<svg width="${s}" height="${s}" viewBox="0 0 24 24">
-        <g>
-          <path d="M 10 10 L 10 6 L 14 6 L 14 10 L 17 16 Q 17 21 12 21 Q 7 21 7 16 Z" fill="rgba(74, 222, 128, 0.35)" stroke="#4ade80" stroke-width="1" />
-          <rect x="9" y="4" width="6" height="3" rx="1" fill="#6b7280" />
-          <ellipse cx="12" cy="16" rx="4" ry="3" fill="rgba(163, 230, 53, 0.4)" />
-          <circle cx="10" cy="14" r="1" fill="#a3e635" opacity="0.7" />
-          <circle cx="14" cy="13" r="0.8" fill="#86efac" opacity="0.6" />
-        </g>
-      </svg>`,
-      SLOW: `<svg width="${s}" height="${s}" viewBox="0 0 24 24">
-        <g>
-          <circle cx="12" cy="12" r="9.5" fill="none" stroke="#93c5fd" stroke-width="1.5" />
-          <circle cx="12" cy="12" r="7.5" fill="rgba(147, 197, 253, 0.15)" stroke="#bfdbfe" stroke-width="0.5" />
-          <line x1="12" y1="12" x2="12" y2="6" stroke="#60a5fa" stroke-width="1.5" stroke-linecap="round" />
-          <line x1="12" y1="12" x2="16" y2="12" stroke="#93c5fd" stroke-width="1.2" stroke-linecap="round" />
-          <circle cx="12" cy="12" r="1.5" fill="#bfdbfe" />
-          <circle cx="12" cy="3" r="1" fill="#dbeafe" opacity="0.5" />
-          <circle cx="12" cy="21" r="1" fill="#dbeafe" opacity="0.5" />
-          <circle cx="3" cy="12" r="1" fill="#dbeafe" opacity="0.5" />
-          <circle cx="21" cy="12" r="1" fill="#dbeafe" opacity="0.5" />
-        </g>
-      </svg>`,
-      WEAK: `<svg width="${s}" height="${s}" viewBox="0 0 24 24">
-        <g>
-          <path d="M 11 22 L 11 12 L 7 12 L 7 10 L 13 10 L 13 12" fill="#94a3b8" />
-          <path d="M 13 10 L 13 4 L 8 2 L 11 4 L 11 10" fill="#94a3b8" />
-          <path d="M 13 4 L 18 2 L 15 4 L 15 8" fill="#cbd5e1" />
-          <line x1="13" y1="8" x2="18" y2="5" stroke="#ef4444" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="2 1.5" />
-          <line x1="11.5" y1="7" x2="14.5" y2="10" stroke="#ef4444" stroke-width="1.2" stroke-linecap="round" />
-        </g>
-      </svg>`,
-      VULNERABLE: `<svg width="${s}" height="${s}" viewBox="0 0 24 24">
-        <g>
-          <circle cx="12" cy="12" r="9" fill="none" stroke="#f43f5e" stroke-width="1.5" stroke-dasharray="4 2" />
-          <circle cx="12" cy="12" r="5" fill="none" stroke="#fb7185" stroke-width="1" />
-          <circle cx="12" cy="12" r="1.5" fill="#f43f5e" />
-          <line x1="12" y1="2" x2="12" y2="7" stroke="#f43f5e" stroke-width="1" stroke-linecap="round" />
-          <line x1="12" y1="17" x2="12" y2="22" stroke="#f43f5e" stroke-width="1" stroke-linecap="round" />
-          <line x1="2" y1="12" x2="7" y2="12" stroke="#f43f5e" stroke-width="1" stroke-linecap="round" />
-          <line x1="17" y1="12" x2="22" y2="12" stroke="#f43f5e" stroke-width="1" stroke-linecap="round" />
-          <line x1="6" y1="6" x2="18" y2="18" stroke="#fda4af" stroke-width="0.8" opacity="0.5" />
-        </g>
-      </svg>`,
-      SLEEP: `<svg width="${s}" height="${s}" viewBox="0 0 24 24">
-        <g>
-          <path d="M 4 18 Q 2 12 6 7 Q 3 10 4 18 Z" fill="#6366f1" opacity="0.7" />
-          <path d="M 3 16 Q 1 10 6 5 A 8 8 0 0 0 3 16 Z" fill="#818cf8" />
-          <circle cx="5" cy="12" r="0.8" fill="#c7d2fe" />
-          <text x="14" y="9" font-size="7" fill="#c7d2fe" font-weight="bold" font-family="sans-serif">Z</text>
-          <text x="17" y="13" font-size="5.5" fill="#a5b4fc" font-family="sans-serif">z</text>
-          <text x="20" y="16" font-size="4" fill="#818cf8" font-family="sans-serif">z</text>
-        </g>
-      </svg>`,
-      STUN: `<svg width="${s}" height="${s}" viewBox="0 0 24 24">
-        <g>
-          <circle cx="12" cy="12" r="8" fill="none" stroke="#fbbf24" stroke-width="0.8" stroke-dasharray="2 3" opacity="0.4" />
-          <g>
-            <polygon points="12,4 13,6.5 11,6.5" fill="#facc15" />
-            <polygon points="20,12 17.5,13 17.5,11" fill="#fbbf24" />
-            <polygon points="4,12 6.5,11 6.5,13" fill="#fde68a" />
-          </g>
-          <path d="M 12 9 Q 14 10 13 12 Q 12 14 10 13 Q 8 12 9 10 Q 10 8 12 9 Z" fill="none" stroke="#fbbf24" stroke-width="1" opacity="0.5" />
-        </g>
-      </svg>`,
-      SHIELD: `<svg width="${s}" height="${s}" viewBox="0 0 24 24">
-        <g>
-          <path d="M 12 2 L 20 6 L 20 13 Q 20 19 12 22 Q 4 19 4 13 L 4 6 Z" fill="rgba(34, 211, 238, 0.2)" stroke="#22d3ee" stroke-width="1.5" />
-          <path d="M 12 5 L 17 8 L 17 13 Q 17 17 12 19 Q 7 17 7 13 L 7 8 Z" fill="none" stroke="#67e8f9" stroke-width="0.8" opacity="0.6" />
-          <path d="M 12 8 L 15 10 L 15 13 Q 15 15.5 12 17 Q 9 15.5 9 13 L 9 10 Z" fill="none" stroke="#a5f3fc" stroke-width="0.5" opacity="0.4" />
-        </g>
-      </svg>`,
-      HASTE: `<svg width="${s}" height="${s}" viewBox="0 0 24 24">
-        <g>
-          <path d="M 12 4 L 14 10 L 12 9 L 14 16" stroke="#facc15" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-          <path d="M 9 4 L 11 10 L 9 9 L 11 16" stroke="#fde68a" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.7" />
-          <line x1="3" y1="8" x2="7" y2="8" stroke="#34d399" stroke-width="1.5" stroke-linecap="round" opacity="0.6" />
-          <line x1="2" y1="12" x2="6" y2="12" stroke="#4ade80" stroke-width="1.2" stroke-linecap="round" opacity="0.5" />
-          <line x1="4" y1="16" x2="7" y2="16" stroke="#6ee7b7" stroke-width="1" stroke-linecap="round" opacity="0.4" />
-          <path d="M 16 18 Q 20 16 22 12 Q 20 14 18 14 Q 20 10 18 8" stroke="#34d399" stroke-width="1" fill="none" opacity="0.4" stroke-linecap="round" />
-        </g>
-      </svg>`,
-      EMPOWER: `<svg width="${s}" height="${s}" viewBox="0 0 24 24">
-        <g>
-          <path d="M 12 2 L 15 9 L 12 7 L 9 9 Z" fill="#fbbf24" stroke="#f59e0b" stroke-width="1" />
-          <path d="M 12 7 L 12 18" stroke="#facc15" stroke-width="2.5" stroke-linecap="round" />
-          <path d="M 8 18 L 16 18" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" />
-          <path d="M 12 18 L 12 22" stroke="#d97706" stroke-width="2" stroke-linecap="round" />
-          <circle cx="12" cy="7" r="5" fill="none" stroke="rgba(251, 191, 36, 0.4)" stroke-width="1.2" />
-        </g>
-      </svg>`,
-      FORTIFY: `<svg width="${s}" height="${s}" viewBox="0 0 24 24">
-        <g>
-          <path d="M 12 2 L 20 5 L 20 12 C 20 17 12 21 12 21 C 12 21 4 17 4 12 L 4 5 Z" fill="rgba(234, 179, 8, 0.2)" stroke="#eab308" stroke-width="1.5" />
-          <path d="M 8 10 L 16 10 M 12 6 L 12 16" stroke="#fef08a" stroke-width="1.5" stroke-linecap="round" />
-        </g>
-      </svg>`,
-      WARD: `<svg width="${s}" height="${s}" viewBox="0 0 24 24">
-        <g>
-          <polygon points="12,2 21,7 21,17 12,22 3,17 3,7" fill="rgba(168, 85, 247, 0.2)" stroke="#a855f7" stroke-width="1.5" />
-          <circle cx="12" cy="12" r="4" fill="none" stroke="#d8b4fe" stroke-width="1.2" stroke-dasharray="2 2" />
-          <path d="M 12 8 L 12 16 M 8 12 L 16 12" stroke="#c084fc" stroke-width="1" stroke-linecap="round" />
-        </g>
-      </svg>`,
-      PIERCE: `<svg width="${s}" height="${s}" viewBox="0 0 24 24">
-        <g>
-          <path d="M 19 5 L 5 19" stroke="#f43f5e" stroke-width="2" stroke-linecap="round" />
-          <polygon points="19,5 13,6 18,11" fill="#f43f5e" stroke="#fb7185" stroke-width="0.8" />
-          <path d="M 15 9 L 21 3" stroke="#fda4af" stroke-width="1.5" stroke-linecap="round" opacity="0.8" />
-          <line x1="7" y1="17" x2="4" y2="20" stroke="#e11d48" stroke-width="2" stroke-linecap="round" />
-        </g>
-      </svg>`,
-      ARMOR_BREAK: `<svg width="${s}" height="${s}" viewBox="0 0 24 24">
-        <g>
-          <path d="M 12 2 L 20 6 L 20 13 Q 20 19 12 22 Q 4 19 4 13 L 4 6 Z" fill="rgba(239, 68, 68, 0.2)" stroke="#ef4444" stroke-width="1.5" />
-          <path d="M 12 4 L 14 9 L 10 13 L 14 17 L 12 20" stroke="#fca5a5" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-          <line x1="7" y1="10" x2="11" y2="12" stroke="#ef4444" stroke-width="1.2" stroke-linecap="round" />
-          <line x1="17" y1="11" x2="13" y2="14" stroke="#ef4444" stroke-width="1.2" stroke-linecap="round" />
-        </g>
-      </svg>`,
-      SEPSIS: `<svg width="${s}" height="${s}" viewBox="0 0 24 24">
-        <g>
-          <path d="M 8 10 L 8 4 L 16 4 L 16 10 L 20 18 Q 20 22 12 22 Q 4 22 4 18 Z" fill="rgba(16, 185, 129, 0.4)" stroke="#10b981" stroke-width="1.2" />
-          <line x1="7" y1="4" x2="17" y2="4" stroke="#059669" stroke-width="2" stroke-linecap="round" />
-          <circle cx="10" cy="16" r="2" fill="#34d399" opacity="0.8" />
-          <circle cx="14" cy="14" r="1.5" fill="#6ee7b7" opacity="0.9" />
-          <circle cx="12" cy="18" r="1" fill="#a7f3d0" />
-        </g>
-      </svg>`,
-    };
-    return (
-      statusSvgs[normKey] ||
-      statusSvgs[type] ||
-      `<svg width="${s}" height="${s}" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="#64748b" /></svg>`
-    );
+    const rawSvg =
+      GeometryFactory.STATUS_SVGS[normKey] ||
+      GeometryFactory.STATUS_SVGS.DISGRACED ||
+      `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" fill="#64748b" /></svg>`;
+    return rawSvg
+      .replace(/width="24"/g, `width="${size}"`)
+      .replace(/height="24"/g, `height="${size}"`);
+  }
+
+  static renderStatusSvg(type, size = 24) {
+    return GeometryFactory.getStatusSvg(type, size);
   }
 
   static renderDotBurstSvg(type, size = 120) {

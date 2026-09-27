@@ -7,8 +7,8 @@ const PERKS_CATALOG = {
     assetKey: "common_atk",
     type: "FLAT_STAT",
     stat: "atk",
-    value: 8,
-    desc: "+8 Base Attack Damage",
+    value: 3,
+    desc: "+3 Base Attack Damage",
   },
   scholar_textbook: {
     id: "scholar_textbook",
@@ -18,8 +18,8 @@ const PERKS_CATALOG = {
     assetKey: "common_hp",
     type: "FLAT_STAT",
     stat: "maxHp",
-    value: 30,
-    desc: "+30 Maximum Health",
+    value: 15,
+    desc: "+15 Maximum Health",
   },
   scholar_spectacles: {
     id: "scholar_spectacles",
@@ -42,8 +42,8 @@ const PERKS_CATALOG = {
     assetKey: "common_spd",
     type: "FLAT_STAT",
     stat: "spd",
-    value: 14,
-    desc: "+14 Action Speed (Reduces AV interval)",
+    value: 8,
+    desc: "+8 Action Speed (Reduces AV interval)",
   },
   overclock_oscillator: {
     id: "overclock_oscillator",
@@ -269,10 +269,10 @@ const PERKS_CATALOG = {
     set: "ASTRONOMER",
     assetKey: "legendary_euler",
     type: "CONDITIONAL",
-    trigger: "ON_LOW_HP_FREEZE",
+    trigger: "ON_LOW_HP_DELAY",
     threshold: 0.35,
     delayVal: 40,
-    desc: "When falling below 35% HP, freeze enemy Action Value (+40 AV delay) once per battle",
+    desc: "When falling below 35% HP, delay enemy Action Value (+40 AV delay) once per battle",
   },
 
   intimidation_stare: {
@@ -515,9 +515,9 @@ const PERKS_CATALOG = {
     set: null,
     assetKey: "legendary_overclock",
     type: "CONDITIONAL",
-    trigger: "ON_FAST_SOLVE_FREEZE",
+    trigger: "ON_FAST_SOLVE_DELAY",
     delayVal: 20,
-    desc: "Fast Solves freeze enemy Action Value (+20 AV delay)",
+    desc: "Fast Solves delay enemy Action Value (+20 AV delay)",
   },
   epic_adrenaline_pen: {
     id: "epic_adrenaline_pen",
@@ -543,7 +543,7 @@ const PERKS_CATALOG = {
   legendary_euler: {
     id: "legendary_euler",
     name: "Euler's Identity Shield",
-    tier: "LEGENDARY",
+    tier: "EPIC",
     set: null,
     assetKey: "legendary_euler",
     type: "BUILD_DEFINING",
@@ -553,7 +553,7 @@ const PERKS_CATALOG = {
   legendary_turing: {
     id: "legendary_turing",
     name: "Turing's Oracle",
-    tier: "LEGENDARY",
+    tier: "EPIC",
     set: null,
     assetKey: "legendary_overclock",
     type: "STACKING_STAT",
@@ -564,7 +564,7 @@ const PERKS_CATALOG = {
   legendary_newton_apple: {
     id: "legendary_newton_apple",
     name: "Newton's Gravitational Apple",
-    tier: "LEGENDARY",
+    tier: "EPIC",
     set: null,
     assetKey: "legendary_euler",
     type: "IMPACT_STUN",
@@ -575,7 +575,7 @@ const PERKS_CATALOG = {
   legendary_fibonacci: {
     id: "legendary_fibonacci",
     name: "Fibonacci Spiral",
-    tier: "LEGENDARY",
+    tier: "EPIC",
     set: null,
     assetKey: "legendary_euler",
     type: "FIBONACCI_SCALE",
@@ -584,88 +584,88 @@ const PERKS_CATALOG = {
   toxicology_vial: {
     id: "toxicology_vial",
     name: "Acid Reagent Vial",
-    tier: "RARE",
+    tier: "COMMON",
     set: "TOXICOLOGIST",
     assetKey: "rare_lifesteal",
     type: "FLAT_STAT",
     stat: "atk",
     value: 6,
-    desc: "Infuses student attacks with toxic reagents (+6 ATK)",
+    desc: "Solves have a 30% chance to inflict 1 stack of Poison (toxic chemical attrition per tick)",
   },
   toxicology_corrosive: {
     id: "toxicology_corrosive",
     name: "Corrosive Solvent",
-    tier: "EPIC",
+    tier: "RARE",
     set: "TOXICOLOGIST",
     assetKey: "rare_speed",
     type: "CONDITIONAL",
-    desc: "Fast Solves guarantee Poison infliction; Poisoned enemies take 15% more damage",
+    desc: "Solves have a 50% chance to inflict 2 stacks of Poison",
   },
   toxicology_catalyst: {
     id: "toxicology_catalyst",
     name: "Lethal Neurotoxin",
-    tier: "LEGENDARY",
+    tier: "EPIC",
     set: "TOXICOLOGIST",
     assetKey: "legendary_overclock",
     type: "BUILD_DEFINING",
     poisonChance: 0.75,
-    desc: "Attacks have a 75% chance to inflict Poison; Poison stacks up to 5 times",
+    desc: "Solves have a 70% chance to inflict 3 stacks of Poison",
   },
 
   phlebotomy_lancet: {
     id: "phlebotomy_lancet",
     name: "Surgical Lancet",
-    tier: "RARE",
+    tier: "COMMON",
     set: "PHLEBOTOMIST",
     assetKey: "rare_crit_boost",
     type: "CONDITIONAL",
-    desc: "Critical strikes inflict Bleed (10 damage per turn for 3 turns; ruptures for 8 damage when target acts)",
+    desc: "Solves have a 30% chance to inflict 1 stack of Bleed (physical laceration per tick)",
   },
   phlebotomy_tourniquet: {
     id: "phlebotomy_tourniquet",
     name: "Arterial Clamp",
-    tier: "EPIC",
+    tier: "RARE",
     set: "PHLEBOTOMIST",
     assetKey: "rare_shield_gen",
     type: "CONDITIONAL",
-    desc: "Fast Solves have a 15% chance to inflict Bleed (max 3 stacks), refresh all active Bleed durations, and restore 8 Shield",
+    desc: "Solves have a 50% chance to inflict 2 stacks of Bleed",
   },
   phlebotomy_arterial: {
     id: "phlebotomy_arterial",
     name: "Exsanguinating Strike",
-    tier: "LEGENDARY",
+    tier: "EPIC",
     set: "PHLEBOTOMIST",
     assetKey: "legendary_overclock",
     type: "BUILD_DEFINING",
-    desc: "Solves have an innate 20% chance to inflict Bleed. +40% Bleed damage dealt (capped at 35 DMG/tick); bleeding enemies suffer -15 Speed",
+    desc: "Solves have a 70% chance to inflict 3 stacks of Bleed",
   },
 
   thermo_burner: {
     id: "thermo_burner",
     name: "Bunsen Burner",
-    tier: "RARE",
+    tier: "COMMON",
     set: "THERMODYNAMICIST",
     assetKey: "rare_lifesteal",
     type: "CONDITIONAL",
-    desc: "Consecutive correct solves ignite target for 12 Burn damage for 2 turns; melts 15 Shield per tick",
+    desc: "Solves have a 30% chance to inflict 1 stack of Burn (melts shield, deals periodic thermal damage)",
   },
   thermo_convection: {
     id: "thermo_convection",
     name: "Adiabatic Expansion",
-    tier: "EPIC",
+    tier: "RARE",
     set: "THERMODYNAMICIST",
     assetKey: "epic_chronometer",
     type: "CONDITIONAL",
-    desc: "Fast Solves have a 15% chance to ignite Burn (max 2 stacks, capped at 30 DMG/tick); burning enemies deal 20% less damage and suffer +15 AV delay",
+    desc: "Solves have a 50% chance to inflict 2 stacks of Burn",
   },
   thermo_plasma: {
     id: "thermo_plasma",
     name: "Plasma Arc Overdrive",
-    tier: "LEGENDARY",
+    tier: "EPIC",
     set: "THERMODYNAMICIST",
     assetKey: "legendary_euler",
     type: "BUILD_DEFINING",
-    desc: "Solves have an innate 20% chance to ignite Burn. When Burn expires or refreshes, it detonates for 35 damage (capped at 40) and delays enemy by +20 AV",
+    desc: "Solves have a 70% chance to inflict 3 stacks of Burn",
   },
 
   anesthesia_halothane: {
@@ -689,7 +689,7 @@ const PERKS_CATALOG = {
   anesthesia_general: {
     id: "anesthesia_general",
     name: "General Anesthesia Protocol",
-    tier: "LEGENDARY",
+    tier: "EPIC",
     set: "ANESTHESIOLOGIST",
     assetKey: "legendary_turing",
     type: "BUILD_DEFINING",
@@ -718,7 +718,7 @@ const PERKS_CATALOG = {
   crammer_caffeine_surge: {
     id: "crammer_caffeine_surge",
     name: "Caffeine Surge",
-    tier: "RARE",
+    tier: "COMMON",
     set: "CRAMMER",
     assetKey: "rare_speed",
     type: "CONDITIONAL",
@@ -727,7 +727,7 @@ const PERKS_CATALOG = {
   crammer_panic_outline: {
     id: "crammer_panic_outline",
     name: "Panic Outline",
-    tier: "EPIC",
+    tier: "RARE",
     set: "CRAMMER",
     assetKey: "epic_damage",
     type: "CONDITIONAL",
@@ -736,7 +736,7 @@ const PERKS_CATALOG = {
   crammer_all_nighter_ascendance: {
     id: "crammer_all_nighter_ascendance",
     name: "All-Nighter Ascendance",
-    tier: "LEGENDARY",
+    tier: "EPIC",
     set: "CRAMMER",
     assetKey: "legendary_turing",
     type: "BUILD_DEFINING",
@@ -746,7 +746,7 @@ const PERKS_CATALOG = {
   cs_cache_pipeline: {
     id: "cs_cache_pipeline",
     name: "Cache Pipeline",
-    tier: "RARE",
+    tier: "COMMON",
     set: "CS",
     assetKey: "rare_crit_boost",
     type: "CONDITIONAL",
@@ -755,7 +755,7 @@ const PERKS_CATALOG = {
   cs_overclock_core: {
     id: "cs_overclock_core",
     name: "Instruction Overclock",
-    tier: "EPIC",
+    tier: "RARE",
     set: "CS",
     assetKey: "legendary_overclock",
     type: "BUILD_DEFINING",
@@ -764,7 +764,7 @@ const PERKS_CATALOG = {
   cs_zero_day_exploit: {
     id: "cs_zero_day_exploit",
     name: "Zero-Day Exploit",
-    tier: "LEGENDARY",
+    tier: "EPIC",
     set: "CS",
     assetKey: "legendary_turing",
     type: "BUILD_DEFINING",
@@ -774,7 +774,7 @@ const PERKS_CATALOG = {
   eng_rivet_armor: {
     id: "eng_rivet_armor",
     name: "Reinforced Rivet Plate",
-    tier: "RARE",
+    tier: "COMMON",
     set: "ENG",
     assetKey: "rare_shield",
     type: "FLAT_STAT",
@@ -783,7 +783,7 @@ const PERKS_CATALOG = {
   eng_piston_drive: {
     id: "eng_piston_drive",
     name: "Pneumatic Piston",
-    tier: "EPIC",
+    tier: "RARE",
     set: "ENG",
     assetKey: "epic_damage",
     type: "CONDITIONAL",
@@ -792,7 +792,7 @@ const PERKS_CATALOG = {
   eng_titan_hydraulic: {
     id: "eng_titan_hydraulic",
     name: "Titan Hydraulic Press",
-    tier: "LEGENDARY",
+    tier: "EPIC",
     set: "ENG",
     assetKey: "legendary_overclock",
     type: "BUILD_DEFINING",
@@ -802,7 +802,7 @@ const PERKS_CATALOG = {
   acct_compounding_ledger: {
     id: "acct_compounding_ledger",
     name: "Compounding Ledger",
-    tier: "RARE",
+    tier: "COMMON",
     set: "ACCT",
     assetKey: "rare_crit_boost",
     type: "CONDITIONAL",
@@ -811,7 +811,7 @@ const PERKS_CATALOG = {
   acct_audit_disallowance: {
     id: "acct_audit_disallowance",
     name: "Audit Disallowance",
-    tier: "EPIC",
+    tier: "RARE",
     set: "ACCT",
     assetKey: "epic_chronometer",
     type: "CONDITIONAL",
@@ -820,7 +820,7 @@ const PERKS_CATALOG = {
   acct_forensic_ledger: {
     id: "acct_forensic_ledger",
     name: "Forensic Balance Sheet",
-    tier: "LEGENDARY",
+    tier: "EPIC",
     set: "ACCT",
     assetKey: "legendary_turing",
     type: "BUILD_DEFINING",
@@ -830,7 +830,7 @@ const PERKS_CATALOG = {
   phys_planck_resonator: {
     id: "phys_planck_resonator",
     name: "Planck Constant Resonator",
-    tier: "RARE",
+    tier: "COMMON",
     set: "PHYS",
     assetKey: "rare_crit_boost",
     type: "CONDITIONAL",
@@ -839,7 +839,7 @@ const PERKS_CATALOG = {
   phys_singularity_drag: {
     id: "phys_singularity_drag",
     name: "Gravitational Singularity",
-    tier: "EPIC",
+    tier: "RARE",
     set: "PHYS",
     assetKey: "epic_chronometer",
     type: "CONDITIONAL",
@@ -848,7 +848,7 @@ const PERKS_CATALOG = {
   phys_event_horizon: {
     id: "phys_event_horizon",
     name: "Event Horizon Paradox",
-    tier: "LEGENDARY",
+    tier: "EPIC",
     set: "PHYS",
     assetKey: "legendary_overclock",
     type: "BUILD_DEFINING",
@@ -858,7 +858,7 @@ const PERKS_CATALOG = {
   med_saline_drip: {
     id: "med_saline_drip",
     name: "Saline Infusion Pack",
-    tier: "RARE",
+    tier: "COMMON",
     set: "MED",
     assetKey: "rare_shield",
     type: "CONDITIONAL",
@@ -867,7 +867,7 @@ const PERKS_CATALOG = {
   med_defibrillator: {
     id: "med_defibrillator",
     name: "Defibrillator Shock",
-    tier: "EPIC",
+    tier: "RARE",
     set: "MED",
     assetKey: "epic_damage",
     type: "CONDITIONAL",
@@ -876,7 +876,7 @@ const PERKS_CATALOG = {
   med_mitotic_matrix: {
     id: "med_mitotic_matrix",
     name: "Cellular Regeneration Matrix",
-    tier: "LEGENDARY",
+    tier: "EPIC",
     set: "MED",
     assetKey: "legendary_turing",
     type: "BUILD_DEFINING",
@@ -886,7 +886,7 @@ const PERKS_CATALOG = {
   arch_drafting_compass: {
     id: "arch_drafting_compass",
     name: "Precision Drafting Compass",
-    tier: "RARE",
+    tier: "COMMON",
     set: "ARCH",
     assetKey: "rare_crit_boost",
     type: "CONDITIONAL",
@@ -895,7 +895,7 @@ const PERKS_CATALOG = {
   arch_golden_ratio: {
     id: "arch_golden_ratio",
     name: "Golden Ratio Protractor",
-    tier: "EPIC",
+    tier: "RARE",
     set: "ARCH",
     assetKey: "rare_speed",
     type: "CONDITIONAL",
@@ -904,7 +904,7 @@ const PERKS_CATALOG = {
   arch_monolithic_pillar: {
     id: "arch_monolithic_pillar",
     name: "Monolithic Foundation Pillar",
-    tier: "LEGENDARY",
+    tier: "EPIC",
     set: "ARCH",
     assetKey: "legendary_overclock",
     type: "BUILD_DEFINING",
@@ -915,7 +915,7 @@ const PERKS_CATALOG = {
   phil_socratic_scroll: {
     id: "phil_socratic_scroll",
     name: "Socratic Dialogue Scroll",
-    tier: "RARE",
+    tier: "COMMON",
     set: "PHIL",
     assetKey: "rare_crit_boost",
     type: "CONDITIONAL",
@@ -924,7 +924,7 @@ const PERKS_CATALOG = {
   phil_dialectic_thesis: {
     id: "phil_dialectic_thesis",
     name: "Dialectic Antinomy",
-    tier: "EPIC",
+    tier: "RARE",
     set: "PHIL",
     assetKey: "epic_damage",
     type: "CONDITIONAL",
@@ -933,17 +933,17 @@ const PERKS_CATALOG = {
   phil_aporia_epiphany: {
     id: "phil_aporia_epiphany",
     name: "Aporia Epiphany",
-    tier: "LEGENDARY",
+    tier: "EPIC",
     set: "PHIL",
     assetKey: "legendary_turing",
     type: "BUILD_DEFINING",
-    desc: "Fast Solves delay enemy by +25 AV and freeze skill charge for 1 turn",
+    desc: "Fast Solves delay enemy by +25 AV and lock skill charge for 1 turn",
   },
 
   civil_rebar_reinforcement: {
     id: "civil_rebar_reinforcement",
     name: "High-Tensile Rebar",
-    tier: "RARE",
+    tier: "COMMON",
     set: "CIVIL",
     assetKey: "rare_shield",
     type: "CONDITIONAL",
@@ -952,7 +952,7 @@ const PERKS_CATALOG = {
   civil_concrete_vibrator: {
     id: "civil_concrete_vibrator",
     name: "Heavy Concrete Vibrator",
-    tier: "EPIC",
+    tier: "RARE",
     set: "CIVIL",
     assetKey: "epic_damage",
     type: "CONDITIONAL",
@@ -961,7 +961,7 @@ const PERKS_CATALOG = {
   civil_seismic_pile_driver: {
     id: "civil_seismic_pile_driver",
     name: "Seismic Pile Driver",
-    tier: "LEGENDARY",
+    tier: "EPIC",
     set: "CIVIL",
     assetKey: "legendary_overclock",
     type: "BUILD_DEFINING",
@@ -972,7 +972,7 @@ const PERKS_CATALOG = {
   crim_tactical_flashlight: {
     id: "crim_tactical_flashlight",
     name: "High-Lumen Tactical Light",
-    tier: "RARE",
+    tier: "COMMON",
     set: "CRIM",
     assetKey: "rare_crit_boost",
     type: "CONDITIONAL",
@@ -981,7 +981,7 @@ const PERKS_CATALOG = {
   crim_kevlar_patrol_vest: {
     id: "crim_kevlar_patrol_vest",
     name: "Kevlar Patrol Vest",
-    tier: "EPIC",
+    tier: "RARE",
     set: "CRIM",
     assetKey: "rare_shield",
     type: "CONDITIONAL",
@@ -990,7 +990,7 @@ const PERKS_CATALOG = {
   crim_miranda_verdict: {
     id: "crim_miranda_verdict",
     name: "Miranda Verdict",
-    tier: "LEGENDARY",
+    tier: "EPIC",
     set: "CRIM",
     assetKey: "legendary_turing",
     type: "BUILD_DEFINING",
@@ -1000,7 +1000,7 @@ const PERKS_CATALOG = {
   kines_grip_tape_bat: {
     id: "kines_grip_tape_bat",
     name: "Vulcanized Grip Bat",
-    tier: "RARE",
+    tier: "COMMON",
     set: "KINES",
     assetKey: "rare_crit_boost",
     type: "CONDITIONAL",
@@ -1009,7 +1009,7 @@ const PERKS_CATALOG = {
   kines_composite_slugger: {
     id: "kines_composite_slugger",
     name: "Composite Slugger Bat",
-    tier: "EPIC",
+    tier: "RARE",
     set: "KINES",
     assetKey: "epic_damage",
     type: "CONDITIONAL",
@@ -1018,7 +1018,7 @@ const PERKS_CATALOG = {
   kines_grand_slam_strike: {
     id: "kines_grand_slam_strike",
     name: "Grand Slam Strike",
-    tier: "LEGENDARY",
+    tier: "EPIC",
     set: "KINES",
     assetKey: "legendary_overclock",
     type: "BUILD_DEFINING",
@@ -1028,7 +1028,7 @@ const PERKS_CATALOG = {
   chef_seasoned_skillet: {
     id: "chef_seasoned_skillet",
     name: "Seasoned Skillet",
-    tier: "RARE",
+    tier: "COMMON",
     set: "CHEF",
     assetKey: "rare_shield",
     type: "CONDITIONAL",
@@ -1037,7 +1037,7 @@ const PERKS_CATALOG = {
   chef_whetstone_cleaver: {
     id: "chef_whetstone_cleaver",
     name: "Whetstone Meat Cleaver",
-    tier: "EPIC",
+    tier: "RARE",
     set: "CHEF",
     assetKey: "epic_damage",
     type: "CONDITIONAL",
@@ -1046,7 +1046,7 @@ const PERKS_CATALOG = {
   chef_inferno_flambe: {
     id: "chef_inferno_flambe",
     name: "Inferno Flambé",
-    tier: "LEGENDARY",
+    tier: "EPIC",
     set: "CHEF",
     assetKey: "legendary_turing",
     type: "BUILD_DEFINING",
@@ -1056,7 +1056,7 @@ const PERKS_CATALOG = {
   archae_expedition_fedora: {
     id: "archae_expedition_fedora",
     name: "Expedition Fedora",
-    tier: "RARE",
+    tier: "COMMON",
     set: "ARCHAE",
     assetKey: "rare_speed",
     type: "CONDITIONAL",
@@ -1065,7 +1065,7 @@ const PERKS_CATALOG = {
   archae_carbon_excavator: {
     id: "archae_carbon_excavator",
     name: "Carbon Excavator Pick",
-    tier: "EPIC",
+    tier: "RARE",
     set: "ARCHAE",
     assetKey: "epic_damage",
     type: "CONDITIONAL",
@@ -1074,7 +1074,7 @@ const PERKS_CATALOG = {
   archae_ancient_relic_vault: {
     id: "archae_ancient_relic_vault",
     name: "Ancient Relic Vault",
-    tier: "LEGENDARY",
+    tier: "EPIC",
     set: "ARCHAE",
     assetKey: "legendary_overclock",
     type: "BUILD_DEFINING",
@@ -1084,7 +1084,7 @@ const PERKS_CATALOG = {
   finearts_diamond_chisel: {
     id: "finearts_diamond_chisel",
     name: "Diamond Tipped Chisel",
-    tier: "RARE",
+    tier: "COMMON",
     set: "FINE_ARTS",
     assetKey: "rare_crit_boost",
     type: "CONDITIONAL",
@@ -1093,7 +1093,7 @@ const PERKS_CATALOG = {
   finearts_granite_smock: {
     id: "finearts_granite_smock",
     name: "Granite Dust Smock",
-    tier: "EPIC",
+    tier: "RARE",
     set: "FINE_ARTS",
     assetKey: "rare_shield",
     type: "CONDITIONAL",
@@ -1102,7 +1102,7 @@ const PERKS_CATALOG = {
   finearts_magnum_opus: {
     id: "finearts_magnum_opus",
     name: "Magnum Opus Statuary",
-    tier: "LEGENDARY",
+    tier: "EPIC",
     set: "FINE_ARTS",
     assetKey: "legendary_turing",
     type: "BUILD_DEFINING",
@@ -1113,7 +1113,7 @@ const PERKS_CATALOG = {
   dent_novocaine_mist: {
     id: "dent_novocaine_mist",
     name: "Aerosolized Novocaine",
-    tier: "RARE",
+    tier: "COMMON",
     set: "DENT",
     assetKey: "rare_speed",
     type: "CONDITIONAL",
@@ -1122,7 +1122,7 @@ const PERKS_CATALOG = {
   dent_pneumatic_burr: {
     id: "dent_pneumatic_burr",
     name: "High-Torque Diamond Burr",
-    tier: "EPIC",
+    tier: "RARE",
     set: "DENT",
     assetKey: "epic_damage",
     type: "CONDITIONAL",
@@ -1132,7 +1132,7 @@ const PERKS_CATALOG = {
   dent_maxillofacial_surgery: {
     id: "dent_maxillofacial_surgery",
     name: "Maxillofacial Reconstruction",
-    tier: "LEGENDARY",
+    tier: "EPIC",
     set: "DENT",
     assetKey: "legendary_overclock",
     type: "BUILD_DEFINING",
@@ -1142,7 +1142,7 @@ const PERKS_CATALOG = {
   agri_hickory_axe: {
     id: "agri_hickory_axe",
     name: "Hickory Timber Axe",
-    tier: "RARE",
+    tier: "COMMON",
     set: "AGRI",
     assetKey: "rare_crit_boost",
     type: "CONDITIONAL",
@@ -1151,7 +1151,7 @@ const PERKS_CATALOG = {
   agri_compost_fertilizer: {
     id: "agri_compost_fertilizer",
     name: "Enriched Compost Fertilizer",
-    tier: "EPIC",
+    tier: "RARE",
     set: "AGRI",
     assetKey: "rare_shield",
     type: "CONDITIONAL",
@@ -1160,7 +1160,7 @@ const PERKS_CATALOG = {
   agri_bumper_harvest: {
     id: "agri_bumper_harvest",
     name: "Bumper Crop Scythe",
-    tier: "LEGENDARY",
+    tier: "EPIC",
     set: "AGRI",
     assetKey: "legendary_turing",
     type: "BUILD_DEFINING",
@@ -1178,7 +1178,7 @@ const PERKS_CATALOG = {
   geo_hardness_gauge: {
     id: "geo_hardness_gauge",
     name: "Hardness Scale Gauge",
-    tier: "RARE",
+    tier: "COMMON",
     set: "GEO",
     assetKey: "rare_geo_gauge",
     type: "PASSIVE",
@@ -1187,7 +1187,7 @@ const PERKS_CATALOG = {
   geo_seismic_geode: {
     id: "geo_seismic_geode",
     name: "Seismic Geode Breaker",
-    tier: "EPIC",
+    tier: "RARE",
     set: "GEO",
     assetKey: "epic_geo_geode",
     type: "PASSIVE",
@@ -1196,7 +1196,7 @@ const PERKS_CATALOG = {
   geo_tectonic_faultline: {
     id: "geo_tectonic_faultline",
     name: "Tectonic Faultline",
-    tier: "LEGENDARY",
+    tier: "EPIC",
     set: "GEO",
     assetKey: "legendary_geo_faultline",
     type: "PASSIVE",
@@ -1206,7 +1206,7 @@ const PERKS_CATALOG = {
   chem_erlenmeyer_flask: {
     id: "chem_erlenmeyer_flask",
     name: "Erlenmeyer Flask",
-    tier: "RARE",
+    tier: "COMMON",
     set: "CHEM",
     assetKey: "rare_chem_flask",
     type: "PASSIVE",
@@ -1215,7 +1215,7 @@ const PERKS_CATALOG = {
   chem_catalytic_converter: {
     id: "chem_catalytic_converter",
     name: "Catalytic Converter",
-    tier: "EPIC",
+    tier: "RARE",
     set: "CHEM",
     assetKey: "epic_chem_catalyst",
     type: "PASSIVE",
@@ -1224,7 +1224,7 @@ const PERKS_CATALOG = {
   chem_supercritical_fluid: {
     id: "chem_supercritical_fluid",
     name: "Supercritical Fluid",
-    tier: "LEGENDARY",
+    tier: "EPIC",
     set: "CHEM",
     assetKey: "legendary_chem_fluid",
     type: "PASSIVE",
@@ -1233,7 +1233,7 @@ const PERKS_CATALOG = {
   biochem_enzyme_kinetics: {
     id: "biochem_enzyme_kinetics",
     name: "Michaelis-Menten Kinetics",
-    tier: "RARE",
+    tier: "COMMON",
     set: "BIOCHEM",
     assetKey: "rare_biochem_enzyme",
     type: "PASSIVE",
@@ -1242,7 +1242,7 @@ const PERKS_CATALOG = {
   biochem_atp_synthase: {
     id: "biochem_atp_synthase",
     name: "ATP Synthase Rotor",
-    tier: "EPIC",
+    tier: "RARE",
     set: "BIOCHEM",
     assetKey: "epic_biochem_atp",
     type: "PASSIVE",
@@ -1251,7 +1251,7 @@ const PERKS_CATALOG = {
   biochem_allosteric_activator: {
     id: "biochem_allosteric_activator",
     name: "Allosteric Modulator",
-    tier: "LEGENDARY",
+    tier: "EPIC",
     set: "BIOCHEM",
     assetKey: "legendary_biochem_modulator",
     type: "PASSIVE",
@@ -1260,7 +1260,7 @@ const PERKS_CATALOG = {
   datasci_backprop: {
     id: "datasci_backprop",
     name: "Backpropagation Matrix",
-    tier: "RARE",
+    tier: "COMMON",
     set: "DATA_SCI",
     assetKey: "rare_datasci_matrix",
     type: "PASSIVE",
@@ -1269,7 +1269,7 @@ const PERKS_CATALOG = {
   datasci_hyperparameter: {
     id: "datasci_hyperparameter",
     name: "Hyperparameter Tuning",
-    tier: "EPIC",
+    tier: "RARE",
     set: "DATA_SCI",
     assetKey: "epic_datasci_tuning",
     type: "PASSIVE",
@@ -1278,7 +1278,7 @@ const PERKS_CATALOG = {
   datasci_tensor_core: {
     id: "datasci_tensor_core",
     name: "TPU Pod Cluster",
-    tier: "LEGENDARY",
+    tier: "EPIC",
     set: "DATA_SCI",
     assetKey: "legendary_datasci_tpu",
     type: "PASSIVE",
@@ -1287,7 +1287,7 @@ const PERKS_CATALOG = {
   robotics_pid_controller: {
     id: "robotics_pid_controller",
     name: "PID Feedback Loop",
-    tier: "RARE",
+    tier: "COMMON",
     set: "ROBOTICS",
     assetKey: "rare_robotics_pid",
     type: "PASSIVE",
@@ -1296,7 +1296,7 @@ const PERKS_CATALOG = {
   robotics_hydraulic_actuator: {
     id: "robotics_hydraulic_actuator",
     name: "High-Torque Servos",
-    tier: "EPIC",
+    tier: "RARE",
     set: "ROBOTICS",
     assetKey: "epic_robotics_servo",
     type: "PASSIVE",
@@ -1305,7 +1305,7 @@ const PERKS_CATALOG = {
   robotics_mechatronic_core: {
     id: "robotics_mechatronic_core",
     name: "Autonomous Core Reactor",
-    tier: "LEGENDARY",
+    tier: "EPIC",
     set: "ROBOTICS",
     assetKey: "legendary_robotics_reactor",
     type: "PASSIVE",
@@ -1314,7 +1314,7 @@ const PERKS_CATALOG = {
   astro_gravitational_lensing: {
     id: "astro_gravitational_lensing",
     name: "Gravitational Lensing",
-    tier: "RARE",
+    tier: "COMMON",
     set: "ASTRO",
     assetKey: "rare_astro_lens",
     type: "PASSIVE",
@@ -1323,7 +1323,7 @@ const PERKS_CATALOG = {
   astro_chandrasekhar_limit: {
     id: "astro_chandrasekhar_limit",
     name: "Chandrasekhar Threshold",
-    tier: "EPIC",
+    tier: "RARE",
     set: "ASTRO",
     assetKey: "epic_astro_limit",
     type: "PASSIVE",
@@ -1332,7 +1332,7 @@ const PERKS_CATALOG = {
   astro_pulsar_clock: {
     id: "astro_pulsar_clock",
     name: "Pulsar Timing Array",
-    tier: "LEGENDARY",
+    tier: "EPIC",
     set: "ASTRO",
     assetKey: "legendary_astro_pulsar",
     type: "PASSIVE",
@@ -1341,7 +1341,7 @@ const PERKS_CATALOG = {
   neuro_myelin_sheath: {
     id: "neuro_myelin_sheath",
     name: "Myelin Insulation",
-    tier: "RARE",
+    tier: "COMMON",
     set: "NEURO",
     assetKey: "rare_neuro_myelin",
     type: "PASSIVE",
@@ -1352,7 +1352,7 @@ const PERKS_CATALOG = {
   neuro_dopamine_reward: {
     id: "neuro_dopamine_reward",
     name: "Dopamine Reinforcement",
-    tier: "EPIC",
+    tier: "RARE",
     set: "NEURO",
     assetKey: "epic_neuro_dopamine",
     type: "PASSIVE",
@@ -1361,7 +1361,7 @@ const PERKS_CATALOG = {
   neuro_synaptic_plasticity: {
     id: "neuro_synaptic_plasticity",
     name: "Long-Term Potentiation",
-    tier: "LEGENDARY",
+    tier: "EPIC",
     set: "NEURO",
     assetKey: "legendary_neuro_plasticity",
     type: "PASSIVE",
@@ -1370,7 +1370,7 @@ const PERKS_CATALOG = {
   materials_grain_boundary: {
     id: "materials_grain_boundary",
     name: "Grain Boundary Pinning",
-    tier: "RARE",
+    tier: "COMMON",
     set: "MATERIALS",
     assetKey: "rare_materials_grain",
     type: "PASSIVE",
@@ -1379,7 +1379,7 @@ const PERKS_CATALOG = {
   materials_shape_memory: {
     id: "materials_shape_memory",
     name: "Nitinol Shape Memory",
-    tier: "EPIC",
+    tier: "RARE",
     set: "MATERIALS",
     assetKey: "epic_materials_nitinol",
     type: "PASSIVE",
@@ -1388,7 +1388,7 @@ const PERKS_CATALOG = {
   materials_superalloy_lattice: {
     id: "materials_superalloy_lattice",
     name: "Monocrystalline Superalloy",
-    tier: "LEGENDARY",
+    tier: "EPIC",
     set: "MATERIALS",
     assetKey: "legendary_materials_alloy",
     type: "PASSIVE",
@@ -1397,7 +1397,7 @@ const PERKS_CATALOG = {
   cyber_packet_sniffer: {
     id: "cyber_packet_sniffer",
     name: "Promiscuous Packet Sniffer",
-    tier: "RARE",
+    tier: "COMMON",
     set: "CYBER",
     assetKey: "rare_cyber_sniffer",
     type: "PASSIVE",
@@ -1406,7 +1406,7 @@ const PERKS_CATALOG = {
   cyber_privilege_escalation: {
     id: "cyber_privilege_escalation",
     name: "Root Privilege Escalation",
-    tier: "EPIC",
+    tier: "RARE",
     set: "CYBER",
     assetKey: "epic_cyber_escalation",
     type: "PASSIVE",
@@ -1415,7 +1415,7 @@ const PERKS_CATALOG = {
   cyber_zero_day_repository: {
     id: "cyber_zero_day_repository",
     name: "Zero-Day Exploit Vault",
-    tier: "LEGENDARY",
+    tier: "EPIC",
     set: "CYBER",
     assetKey: "legendary_cyber_vault",
     type: "PASSIVE",
@@ -1424,7 +1424,7 @@ const PERKS_CATALOG = {
   forensics_luminol_reagent: {
     id: "forensics_luminol_reagent",
     name: "Luminol Chemiluminescence",
-    tier: "RARE",
+    tier: "COMMON",
     set: "FORENSICS",
     assetKey: "rare_forensics_luminol",
     type: "PASSIVE",
@@ -1433,7 +1433,7 @@ const PERKS_CATALOG = {
   forensics_trajectory_reconstruction: {
     id: "forensics_trajectory_reconstruction",
     name: "Ballistic Trajectory Model",
-    tier: "EPIC",
+    tier: "RARE",
     set: "FORENSICS",
     assetKey: "epic_forensics_ballistics",
     type: "PASSIVE",
@@ -1442,7 +1442,7 @@ const PERKS_CATALOG = {
   forensics_chain_of_custody: {
     id: "forensics_chain_of_custody",
     name: "Sealed Chain of Custody",
-    tier: "LEGENDARY",
+    tier: "EPIC",
     set: "FORENSICS",
     assetKey: "legendary_forensics_custody",
     type: "PASSIVE",
@@ -1451,7 +1451,7 @@ const PERKS_CATALOG = {
   quant_order_book_depth: {
     id: "quant_order_book_depth",
     name: "Level 2 Order Book",
-    tier: "RARE",
+    tier: "COMMON",
     set: "QUANT",
     assetKey: "rare_quant_orderbook",
     type: "PASSIVE",
@@ -1460,7 +1460,7 @@ const PERKS_CATALOG = {
   quant_stochastic_volatility: {
     id: "quant_stochastic_volatility",
     name: "Black-Scholes Volatility Surface",
-    tier: "EPIC",
+    tier: "RARE",
     set: "QUANT",
     assetKey: "epic_quant_blackscholes",
     type: "PASSIVE",
@@ -1469,7 +1469,7 @@ const PERKS_CATALOG = {
   quant_flash_liquidity: {
     id: "quant_flash_liquidity",
     name: "Colocation Dark Pool",
-    tier: "LEGENDARY",
+    tier: "EPIC",
     set: "QUANT",
     assetKey: "legendary_quant_darkpool",
     type: "PASSIVE",
@@ -1478,7 +1478,7 @@ const PERKS_CATALOG = {
   law_tort_liability: {
     id: "law_tort_liability",
     name: "Tort Liability Reflector",
-    tier: "RARE",
+    tier: "COMMON",
     set: "LAW",
     assetKey: "rare_law_tort",
     type: "PASSIVE",
@@ -1487,7 +1487,7 @@ const PERKS_CATALOG = {
   law_summary_judgment: {
     id: "law_summary_judgment",
     name: "Summary Judgment Injunction",
-    tier: "EPIC",
+    tier: "RARE",
     set: "LAW",
     assetKey: "epic_law_judgment",
     type: "PASSIVE",
@@ -1496,7 +1496,7 @@ const PERKS_CATALOG = {
   law_habeas_corpus: {
     id: "law_habeas_corpus",
     name: "Habeas Corpus Writ",
-    tier: "LEGENDARY",
+    tier: "EPIC",
     set: "LAW",
     assetKey: "legendary_law_habeas",
     type: "PASSIVE",
@@ -1505,7 +1505,7 @@ const PERKS_CATALOG = {
   pharm_dosage_titration: {
     id: "pharm_dosage_titration",
     name: "Dosage Titration Protocol",
-    tier: "RARE",
+    tier: "COMMON",
     set: "PHARM",
     assetKey: "rare_pharm_titration",
     type: "PASSIVE",
@@ -1514,7 +1514,7 @@ const PERKS_CATALOG = {
   pharm_lethal_shock: {
     id: "pharm_lethal_shock",
     name: "Lethal Toxicity Shock",
-    tier: "EPIC",
+    tier: "RARE",
     set: "PHARM",
     assetKey: "epic_pharm_shock",
     type: "PASSIVE",
@@ -1523,7 +1523,7 @@ const PERKS_CATALOG = {
   pharm_clinical_mastery: {
     id: "pharm_clinical_mastery",
     name: "Pharmacopeia Compounding",
-    tier: "LEGENDARY",
+    tier: "EPIC",
     set: "PHARM",
     assetKey: "legendary_pharm_mastery",
     type: "PASSIVE",
@@ -1532,7 +1532,7 @@ const PERKS_CATALOG = {
   genetics_crispr_splice: {
     id: "genetics_crispr_splice",
     name: "CRISPR-Cas9 Gene Splicer",
-    tier: "RARE",
+    tier: "COMMON",
     set: "GENETICS",
     assetKey: "rare_genetics_crispr",
     type: "PASSIVE",
@@ -1541,7 +1541,7 @@ const PERKS_CATALOG = {
   genetics_adaptive_codon: {
     id: "genetics_adaptive_codon",
     name: "Adaptive Codon Synthesis",
-    tier: "EPIC",
+    tier: "RARE",
     set: "GENETICS",
     assetKey: "epic_genetics_codon",
     type: "PASSIVE",
@@ -1550,7 +1550,7 @@ const PERKS_CATALOG = {
   genetics_telomere_longevity: {
     id: "genetics_telomere_longevity",
     name: "Telomerase Elongation Core",
-    tier: "LEGENDARY",
+    tier: "EPIC",
     set: "GENETICS",
     assetKey: "legendary_genetics_telomere",
     type: "PASSIVE",
@@ -1563,8 +1563,8 @@ const PERKS_CATALOG = {
     assetKey: "common_armor_plating",
     type: "FLAT_STAT",
     stat: "def",
-    value: 8,
-    desc: "+8 DEF permanent armor mitigation",
+    value: 4,
+    desc: "+4 Physical Defense",
   },
   neutral_warding_talisman: {
     id: "neutral_warding_talisman",
@@ -1573,8 +1573,8 @@ const PERKS_CATALOG = {
     assetKey: "common_warding_talisman",
     type: "FLAT_STAT",
     stat: "res",
-    value: 8,
-    desc: "+8 RES permanent magical resistance",
+    value: 4,
+    desc: "+4 Magic Resistance",
   },
   neutral_sharpened_stylus: {
     id: "neutral_sharpened_stylus",
@@ -1583,8 +1583,8 @@ const PERKS_CATALOG = {
     assetKey: "common_sharpened_stylus",
     type: "FLAT_STAT",
     stat: "pen",
-    value: 6,
-    desc: "+6 PEN permanent defense and resistance piercing",
+    value: 3,
+    desc: "+3 Penetration",
   },
   neutral_reinforced_bulkhead: {
     id: "neutral_reinforced_bulkhead",
@@ -1645,7 +1645,7 @@ const PERKS_CATALOG = {
   legendary_epinephrine_surge: {
     id: "legendary_epinephrine_surge",
     name: "Epinephrine Surge",
-    tier: "LEGENDARY",
+    tier: "EPIC",
     prereq: "epic_adrenaline_pen",
     assetKey: "legendary_epinephrine_surge",
     type: "PASSIVE",
@@ -1711,6 +1711,301 @@ const PERKS_CATALOG = {
     type: "PASSIVE",
     desc: "Combo multiplier cap increased to x15; at x10+ combo, attacks ignore 100% of enemy DEF and RES",
   },
+  transcendent_clarity: {
+    id: "transcendent_clarity",
+    name: "Transcendent Clarity",
+    tier: "LEGENDARY",
+    set: null,
+    assetKey: "legendary_clarity",
+    type: "BUILD_DEFINING",
+    effect: "CLARITY_EXPANSION",
+    value: 50,
+    desc: "Fast Solve window expanded by +50%. Critical solves grant 20 temporary Shield and 15 AV advance.",
+  },
+  omni_matrix: {
+    id: "omni_matrix",
+    name: "Omni-Matrix Core",
+    tier: "LEGENDARY",
+    set: null,
+    assetKey: "legendary_omni",
+    type: "BUILD_DEFINING",
+    effect: "OMNI_SCALING",
+    value: 15,
+    desc: "+15 ATK, +15 SPD, +10 DEF, +10 RES, +10 PEN. All status effect durations extended by 1 turn.",
+  },
+  cataclysm_engine: {
+    id: "cataclysm_engine",
+    name: "Cataclysmic Resonance",
+    tier: "LEGENDARY",
+    set: null,
+    assetKey: "legendary_cataclysm",
+    type: "BUILD_DEFINING",
+    effect: "CRIT_DETONATION",
+    value: 75,
+    desc: "At 3+ streak, critical hits detonate for +75% True damage and apply 1 stack of all known DoTs.",
+  },
+  bastion_aegis: {
+    id: "bastion_aegis",
+    name: "Bastion of Invulnerability",
+    tier: "LEGENDARY",
+    set: null,
+    assetKey: "legendary_bastion",
+    type: "BUILD_DEFINING",
+    effect: "INVULNERABLE_BARRIER",
+    value: 50,
+    desc: "At the start of battle and every 5 turns, gain a 50 HP indestructible shield. Damage taken cannot exceed 40% max HP.",
+  },
+  apotheosis_surge: {
+    id: "apotheosis_surge",
+    name: "Apotheosis Surge",
+    tier: "LEGENDARY",
+    set: null,
+    assetKey: "legendary_apotheosis",
+    type: "BUILD_DEFINING",
+    effect: "ESCALATING_POWER",
+    value: 10,
+    desc: "Each turn in combat increases player ATK by +10% and SPD by +5 (stacks up to 10 times).",
+  },
+  philosophers_stone: {
+    id: "philosophers_stone",
+    name: "Philosopher's Stone",
+    tier: "LEGENDARY",
+    set: null,
+    assetKey: "legendary_philosopher",
+    type: "BUILD_DEFINING",
+    effect: "TRANSMUTE_MASTERY",
+    value: 100,
+    desc: "Cleanses all negative debuffs on combat start. Restores 10 HP per problem solved and grants +100% score bonus.",
+  },
+  grandmaster_cadence: {
+    id: "grandmaster_cadence",
+    name: "Grandmaster's Cadence",
+    tier: "LEGENDARY",
+    set: null,
+    assetKey: "legendary_cadence",
+    type: "BUILD_DEFINING",
+    effect: "CADENCE_ADVANCE",
+    value: 30,
+    desc: "Every correct solve advances player turn by +30 AV. Blunder recovery delay is reduced to 0.",
+  },
+
+  buff_shield: {
+    id: "buff_shield",
+    name: "Aegis Barrier",
+    tier: "EPIC",
+    set: "AVATAR",
+    assetKey: "epic_shield",
+    type: "BUFF_POOL",
+    buffType: "SHIELD",
+    value: 30,
+    duration: 5,
+    desc: "Adds SHIELD buff to pool (absorbs 30 damage for 5 turns).",
+  },
+  buff_haste: {
+    id: "buff_haste",
+    name: "Velocity Drift",
+    tier: "EPIC",
+    set: "AVATAR",
+    assetKey: "epic_spd",
+    type: "BUFF_POOL",
+    buffType: "HASTE",
+    value: 25,
+    duration: 5,
+    desc: "Adds HASTE buff to pool (+25 SPD for 5 turns).",
+  },
+  buff_empower: {
+    id: "buff_empower",
+    name: "Arcane Surge",
+    tier: "EPIC",
+    set: "AVATAR",
+    assetKey: "epic_atk",
+    type: "BUFF_POOL",
+    buffType: "EMPOWER",
+    value: 0.30,
+    duration: 5,
+    desc: "Adds EMPOWER buff to pool (+30% DMG for 5 turns).",
+  },
+  buff_fortify: {
+    id: "buff_fortify",
+    name: "Iron Bastion",
+    tier: "EPIC",
+    set: "AVATAR",
+    assetKey: "epic_def",
+    type: "BUFF_POOL",
+    buffType: "FORTIFY",
+    value: 20,
+    duration: 5,
+    desc: "Adds FORTIFY buff to pool (+20 DEF for 5 turns).",
+  },
+  buff_ward: {
+    id: "buff_ward",
+    name: "Prismatic Ward",
+    tier: "EPIC",
+    set: "AVATAR",
+    assetKey: "epic_res",
+    type: "BUFF_POOL",
+    buffType: "WARD",
+    value: 20,
+    duration: 5,
+    desc: "Adds WARD buff to pool (+20 RES for 5 turns).",
+  },
+  buff_pierce: {
+    id: "buff_pierce",
+    name: "Needle Precision",
+    tier: "EPIC",
+    set: "AVATAR",
+    assetKey: "epic_pen",
+    type: "BUFF_POOL",
+    buffType: "PIERCE",
+    value: 15,
+    duration: 5,
+    desc: "Adds PIERCE buff to pool (+15 PEN for 5 turns).",
+  },
+  buff_transcendence: {
+    id: "buff_transcendence",
+    name: "Transcendence",
+    tier: "LEGENDARY",
+    set: "AVATAR",
+    assetKey: "legendary_transcendence",
+    type: "TRANSCENDENCE",
+    value: 0.25,
+    desc: "Increases all buff perk effectivity by 25%. Ultra-Fast solves activate all 6 buffs simultaneously.",
+  },
+
+  necrotic_scalpel: {
+    id: "necrotic_scalpel",
+    name: "Necrotic Scalpel",
+    tier: "COMMON",
+    set: "NECROTICIST",
+    assetKey: "common_pen",
+    type: "DOT_PROC",
+    dotType: "SEPSIS",
+    procChance: 0.30,
+    stacks: 1,
+    desc: "Solves have a 30% chance to inflict 1 stack of Sepsis (true unmitigated necrotic damage per tick).",
+  },
+  necrotic_culture: {
+    id: "necrotic_culture",
+    name: "Septic Culture",
+    tier: "RARE",
+    set: "NECROTICIST",
+    assetKey: "rare_sepsis_shock",
+    type: "DOT_PROC",
+    dotType: "SEPSIS",
+    procChance: 0.50,
+    stacks: 2,
+    desc: "Solves have a 50% chance to inflict 2 stacks of Sepsis.",
+  },
+  necrotic_sepsis_core: {
+    id: "necrotic_sepsis_core",
+    name: "Necrosis Reaction Core",
+    tier: "EPIC",
+    set: "NECROTICIST",
+    assetKey: "epic_pharmacopeia",
+    type: "DOT_PROC",
+    dotType: "SEPSIS",
+    procChance: 0.70,
+    stacks: 3,
+    desc: "Solves have a 70% chance to inflict 3 stacks of Sepsis.",
+  },
+
+  debuff_disgraced: {
+    id: "debuff_disgraced",
+    name: "Academic Probation",
+    tier: "RARE",
+    set: null,
+    assetKey: "rare_debuff_cleanse",
+    type: "DEBUFF_PROC",
+    debuffType: "DISGRACED",
+    procChance: 0.25,
+    stacks: 1,
+    desc: "Fast Solves have a 25% chance to inflict Disgraced (-15% DEF/RES, max 3 stacks).",
+  },
+  debuff_slow: {
+    id: "debuff_slow",
+    name: "Temporal Drag",
+    tier: "RARE",
+    set: null,
+    assetKey: "rare_slow_burst",
+    type: "DEBUFF_PROC",
+    debuffType: "SLOW",
+    procChance: 0.25,
+    stacks: 1,
+    desc: "Fast Solves have a 25% chance to inflict Slow (-20% SPD & +15 AV delay, max 3 stacks).",
+  },
+  debuff_weak: {
+    id: "debuff_weak",
+    name: "Enervation Rune",
+    tier: "RARE",
+    set: null,
+    assetKey: "rare_damage_damp",
+    type: "DEBUFF_PROC",
+    debuffType: "WEAK",
+    procChance: 0.25,
+    stacks: 1,
+    desc: "Fast Solves have a 25% chance to inflict Weak (-20% enemy DMG, max 3 stacks).",
+  },
+  debuff_armor_break: {
+    id: "debuff_armor_break",
+    name: "Sundered Armor",
+    tier: "RARE",
+    set: null,
+    assetKey: "rare_armor_crush",
+    type: "DEBUFF_PROC",
+    debuffType: "ARMOR_BREAK",
+    procChance: 0.25,
+    stacks: 1,
+    desc: "Fast Solves have a 25% chance to inflict Armor Break (-15 enemy DEF, max 3 stacks).",
+  },
+  debuff_vulnerable: {
+    id: "debuff_vulnerable",
+    name: "Exposed Weakpoint",
+    tier: "RARE",
+    set: null,
+    assetKey: "rare_vulnerable_gouge",
+    type: "DEBUFF_PROC",
+    debuffType: "VULNERABLE",
+    procChance: 0.25,
+    stacks: 1,
+    desc: "Fast Solves have a 25% chance to inflict Vulnerable (+20% damage taken, max 3 stacks).",
+  },
+  debuff_grievous_wounds: {
+    id: "debuff_grievous_wounds",
+    name: "Anti-Siphon Cross",
+    tier: "RARE",
+    set: null,
+    assetKey: "rare_bleed_cleave",
+    type: "DEBUFF_PROC",
+    debuffType: "GRIEVOUS_WOUNDS",
+    procChance: 0.25,
+    stacks: 1,
+    desc: "Fast Solves have a 25% chance to inflict Grievous Wounds (blocks healing and siphons, converting them to DoT stacks).",
+  },
+  cc_stun: {
+    id: "cc_stun",
+    name: "Concussive Shock",
+    tier: "RARE",
+    set: null,
+    assetKey: "rare_kinetic_slug",
+    type: "CC_PROC",
+    ccType: "STUN",
+    procChance: 0.15,
+    stacks: 1,
+    desc: "Fast Solves have a 15% chance to inflict Stun for 1 turn (3-turn cooldown).",
+  },
+  cc_sleep: {
+    id: "cc_sleep",
+    name: "Somnambulist Mist",
+    tier: "RARE",
+    set: null,
+    assetKey: "rare_synaptic_rush",
+    type: "CC_PROC",
+    ccType: "SLEEP",
+    procChance: 0.15,
+    stacks: 1,
+    desc: "Fast Solves have a 15% chance to inflict Sleep for 1 turn (3-turn cooldown).",
+  },
+
 };
 
 const PERK_SETS = {
@@ -1828,11 +2123,9 @@ const PERK_SETS = {
       "Lethal Toxicity: All attacks inflict Poison. Each Poison stack amplifies all direct damage taken by target by +10% (up to +50%)",
     threePiece: {
       type: "TOXICOLOGIST_3PC",
-      alwaysPoison: true,
-      poisonVal: 10,
-      poisonDur: 3,
-      ampPerStack: 0.1,
-      maxAmp: 0.5,
+      dotMastery: "POISON",
+      hpPct: 0.035,
+      maxStacks: 5,
     },
   },
   PHLEBOTOMIST: {
@@ -1851,8 +2144,9 @@ const PERK_SETS = {
       "Hemorrhagic Shock: Bleed damage scales +15% per player Combo. If an enemy blunders while bleeding, they instantly suffer 30 rupture true damage",
     threePiece: {
       type: "PHLEBOTOMIST_3PC",
-      comboScaling: 0.15,
-      blunderRupture: 30,
+      dotMastery: "BLEED",
+      hpPct: 0.035,
+      maxStacks: 5,
     },
   },
   THERMODYNAMICIST: {
@@ -1870,8 +2164,9 @@ const PERK_SETS = {
       "Thermal Runaway: When Burn expires or is refreshed on an enemy, it detonates for 35 thermal damage and delays enemy by +20 AV",
     threePiece: {
       type: "THERMODYNAMICIST_3PC",
-      explosionDmg: 35,
-      delayOnExplode: 20,
+      dotMastery: "BURN",
+      hpPct: 0.035,
+      maxStacks: 5,
     },
   },
   ANESTHESIOLOGIST: {
@@ -2008,11 +2303,11 @@ const PERK_SETS = {
     major: "PHIL",
     theme: "Classical Epistemology & Logic",
     threePieceDesc:
-      "Aporia: Doubt delay increased to +25 AV, and enemy blunders freeze skill charge for 1 turn",
+      "Aporia: Doubt delay increased to +25 AV, and enemy blunders lock skill charge for 1 turn",
     threePiece: {
       type: "PHIL_SYNERGY",
       doubtBonusAv: 10,
-      freezeSkillOnBlunder: true,
+      lockSkillOnBlunder: true,
     },
   },
   CIVIL: {
@@ -2280,6 +2575,57 @@ const PERK_SETS = {
       bonusDmg: 15,
     },
   },
+  AVATAR: {
+    name: "Avatar Set",
+    theme: "Transcendental Synergy & Harmonized Buffs",
+    fourPieceDesc:
+      "Harmonic Resonance: Ultra-Fast solves activate 2 buffs simultaneously from your unlocked pool",
+    fourPiece: {
+      type: "AVATAR_4PC",
+      simultaneousBuffs: 2,
+    },
+    sixPieceDesc:
+      "Omni-Surge: Ultra-Fast solves activate 3 buffs simultaneously from your unlocked pool",
+    sixPiece: {
+      type: "AVATAR_6PC",
+      simultaneousBuffs: 3,
+    },
+    sevenPieceDesc:
+      "Transcendence: Ultra-Fast solves activate all 6 buffs simultaneously",
+    sevenPiece: {
+      type: "AVATAR_7PC",
+      allBuffs: true,
+    },
+    pieces: [
+      "buff_shield",
+      "buff_haste",
+      "buff_empower",
+      "buff_fortify",
+      "buff_ward",
+      "buff_pierce",
+      "buff_transcendence",
+    ],
+  },
+  NECROTICIST: {
+    name: "Necroticist Set",
+    theme: "True Unmitigated Cellular Necrosis",
+    twoPieceDesc:
+      "Necrotic Seeding: Sepsis base tick deals True damage and increases tick damage by +20%",
+    twoPiece: {
+      type: "NECROTICIST_2PC",
+      sepsisBonus: 0.2,
+    },
+    threePieceDesc:
+      "Septic Cascade: Base Sepsis tick scales from 2.0% to 3.5% enemy max HP; Sepsis stack cap increases from 3 to 5",
+    threePiece: {
+      type: "NECROTICIST_3PC",
+      dotMastery: "SEPSIS",
+      hpPct: 0.035,
+      maxStacks: 5,
+    },
+    pieces: ["necrotic_scalpel", "necrotic_culture", "necrotic_sepsis_core"],
+  },
+
 };
 
 class PerkDraftingManager {
@@ -2377,9 +2723,9 @@ class PerkDraftingManager {
     });
 
     let commonWeight = 0.55;
-    let rareWeight = 0.32;
-    let epicWeight = 0.11;
-    let legendaryWeight = 0.02;
+    let rareWeight = 0.30;
+    let epicWeight = 0.12;
+    let legendaryWeight = 0.03;
 
     if (isBoss) {
       commonWeight = 0.05;

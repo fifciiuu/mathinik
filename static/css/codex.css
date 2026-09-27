@@ -1135,7 +1135,11 @@ body.codex-page {
 }
 
 .tag-pinnacle {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0%, rgba(200, 230, 255, 0.12) 100%);
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(200, 230, 255, 0.12) 100%
+  );
   color: #ffffff;
   border: 1px solid rgba(255, 255, 255, 0.6);
   box-shadow: 0 0 8px rgba(255, 255, 255, 0.35);
@@ -1183,7 +1187,11 @@ body.codex-page {
 
 .gate-pinnacle {
   border-color: rgba(255, 255, 255, 0.55);
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(56, 189, 248, 0.04) 100%);
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.08) 0%,
+    rgba(56, 189, 248, 0.04) 100%
+  );
   box-shadow: 0 0 14px rgba(255, 255, 255, 0.2);
 }
 
@@ -1315,3 +1323,108 @@ body.codex-page {
   color: var(--text-muted);
 }
 
+.tag-fused {
+  font-size: 8.5px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(217, 70, 239, 0.18);
+  color: #f0abfc;
+  border: 1px solid rgba(217, 70, 239, 0.4);
+}
+
+.tag-dot {
+  font-size: 8.5px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(239, 68, 68, 0.18);
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.4);
+}
+
+.tag-hard-cc {
+  font-size: 8.5px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(250, 204, 21, 0.18);
+  color: #fde047;
+  border: 1px solid rgba(250, 204, 21, 0.4);
+}
+
+.affliction-tactical-card.status-cauterize {
+  border-left: 3px solid #f97316;
+}
+.affliction-tactical-card.status-volatile_combustion {
+  border-left: 3px solid #84cc16;
+}
+.affliction-tactical-card.status-acidic_pyre {
+  border-left: 3px solid #10b981;
+}
+.affliction-tactical-card.status-hemotoxin {
+  border-left: 3px solid #7e22ce;
+}
+.affliction-tactical-card.status-gangrene {
+  border-left: 3px solid #4d7c0f;
+}
+.affliction-tactical-card.status-cytotoxic_shock {
+  border-left: 3px solid #14b8a6;
+}
+.affliction-tactical-card.status-catatonia {
+  border-left: 3px solid #c084fc;
+}
+.affliction-tactical-card.status-burn {
+  border-left: 3px solid #f97316;
+}
+.affliction-tactical-card.status-bleed {
+  border-left: 3px solid #b91c1c;
+}
+.affliction-tactical-card.status-poison {
+  border-left: 3px solid #10b981;
+}
+.affliction-tactical-card.status-sepsis {
+  border-left: 3px solid #65a30d;
+}
+.affliction-tactical-card.status-disgraced {
+  border-left: 3px solid #d97706;
+}
+.affliction-tactical-card.status-slow {
+  border-left: 3px solid #06b6d4;
+}
+.affliction-tactical-card.status-weak {
+  border-left: 3px solid #ca8a04;
+}
+.affliction-tactical-card.status-armor_break {
+  border-left: 3px solid #ea580c;
+}
+.affliction-tactical-card.status-vulnerable {
+  border-left: 3px solid #d946ef;
+}
+.affliction-tactical-card.status-sleep {
+  border-left: 3px solid #8b5cf6;
+}
+.affliction-tactical-card.status-stun {
+  border-left: 3px solid #facc15;
+}
+.affliction-tactical-card.status-grievous_wounds {
+  border-left: 3px solid #ef4444;
+}
+.affliction-tactical-card.status-shield {
+  border-left: 3px solid #0284c7;
+}
+.affliction-tactical-card.status-haste {
+  border-left: 3px solid #06b6d4;
+}
+.affliction-tactical-card.status-empower {
+  border-left: 3px solid #f43f5e;
+}
+.affliction-tactical-card.status-fortify {
+  border-left: 3px solid #2563eb;
+}
+.affliction-tactical-card.status-ward {
+  border-left: 3px solid #9333ea;
+}
+.affliction-tactical-card.status-pierce {
+  border-left: 3px solid #eab308;
+}

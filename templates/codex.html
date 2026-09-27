@@ -768,6 +768,7 @@
 </div>
 {% endblock %} {% block scripts %}
 <script src="{{ url_for('static', filename='js/data/asset_manifest.js') }}"></script>
+<script src="{{ url_for('static', filename='js/data/afflictions_catalog.js') }}"></script>
 <script src="{{ url_for('static', filename='js/render/geometry_factory.js') }}"></script>
 <script src="{{ url_for('static', filename='js/render/asset_resolver.js') }}"></script>
 <script src="{{ url_for('static', filename='js/data/enemies_catalog.js') }}"></script>
@@ -2126,298 +2127,113 @@
         </div>
       </div>
     `,
-    AFFLICTIONS: `
-      <div class="manual-section">
-        <div class="manual-section-head">
-          <span class="manual-tag">TACTICAL STATUS REGISTRY</span>
-          <h3 class="manual-heading">AFFLICTIONS, ENHANCEMENTS & CLEANSE PROTOCOLS</h3>
-        </div>
-
-        <div class="affliction-group-head">
-          <span class="manual-tag" style="color: #f43f5e;">HARMFUL AFFLICTIONS (11 DEBUFFS)</span>
-        </div>
-
-        <div class="affliction-tactical-grid">
-          <div class="affliction-tactical-card card-debuff">
-            <div class="affliction-card-top">
-              <div class="affliction-title-group">
-                <div class="affliction-icon-frame">${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("SEPSIS", 20) : ""}</div>
-                <span class="affliction-name">SEPSIS</span>
-              </div>
-              <span class="tag-debuff">DEBUFF</span>
-            </div>
-            <div class="affliction-meta-row">
-              <span class="affliction-chip">CAP: 5</span>
-              <span class="affliction-chip">1 / TURN</span>
-              <span class="affliction-chip" style="color: #34d399;">CLEANSABLE</span>
-            </div>
-            <div class="affliction-desc">Escalating toxic DoT per stack skipping standard mitigation. Can be cleansed.</div>
-          </div>
-
-          <div class="affliction-tactical-card card-debuff">
-            <div class="affliction-card-top">
-              <div class="affliction-title-group">
-                <div class="affliction-icon-frame">${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("DISGRACED", 20) : ""}</div>
-                <span class="affliction-name">DISGRACED</span>
-              </div>
-              <span class="tag-debuff">DEBUFF</span>
-            </div>
-            <div class="affliction-meta-row">
-              <span class="affliction-chip">CAP: 1</span>
-              <span class="affliction-chip">1 / TURN</span>
-              <span class="affliction-chip" style="color: #f43f5e;">UNCLEANSABLE</span>
-            </div>
-            <div class="affliction-desc">Academic standing compromised; defense and resistance shredded by 25%. Cannot be cleansed.</div>
-          </div>
-
-          <div class="affliction-tactical-card card-debuff">
-            <div class="affliction-card-top">
-              <div class="affliction-title-group">
-                <div class="affliction-icon-frame">${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("BURN", 20) : ""}</div>
-                <span class="affliction-name">BURN</span>
-              </div>
-              <span class="tag-debuff">DEBUFF</span>
-            </div>
-            <div class="affliction-meta-row">
-              <span class="affliction-chip">CAP: 3</span>
-              <span class="affliction-chip">1 / TURN</span>
-              <span class="affliction-chip" style="color: #34d399;">CLEANSABLE</span>
-            </div>
-            <div class="affliction-desc">Thermal fire damage each turn. Melts temporary shields. Can be cleansed.</div>
-          </div>
-
-          <div class="affliction-tactical-card card-debuff">
-            <div class="affliction-card-top">
-              <div class="affliction-title-group">
-                <div class="affliction-icon-frame">${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("BLEED", 20) : ""}</div>
-                <span class="affliction-name">BLEED</span>
-              </div>
-              <span class="tag-debuff">DEBUFF</span>
-            </div>
-            <div class="affliction-meta-row">
-              <span class="affliction-chip">CAP: 5</span>
-              <span class="affliction-chip">1 / TURN</span>
-              <span class="affliction-chip" style="color: #34d399;">CLEANSABLE</span>
-            </div>
-            <div class="affliction-desc">Physical hemorrhage damage each turn. Ruptures on target action. Can be cleansed.</div>
-          </div>
-
-          <div class="affliction-tactical-card card-debuff">
-            <div class="affliction-card-top">
-              <div class="affliction-title-group">
-                <div class="affliction-icon-frame">${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("POISON", 20) : ""}</div>
-                <span class="affliction-name">POISON</span>
-              </div>
-              <span class="tag-debuff">DEBUFF</span>
-            </div>
-            <div class="affliction-meta-row">
-              <span class="affliction-chip">CAP: 5</span>
-              <span class="affliction-chip">1 / TURN</span>
-              <span class="affliction-chip" style="color: #34d399;">CLEANSABLE</span>
-            </div>
-            <div class="affliction-desc">Toxic damage each turn scaling with duration. Can be cleansed.</div>
-          </div>
-
-          <div class="affliction-tactical-card card-debuff">
-            <div class="affliction-card-top">
-              <div class="affliction-title-group">
-                <div class="affliction-icon-frame">${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("SLOW", 20) : ""}</div>
-                <span class="affliction-name">SLOW</span>
-              </div>
-              <span class="tag-debuff">DEBUFF</span>
-            </div>
-            <div class="affliction-meta-row">
-              <span class="affliction-chip">CAP: 3</span>
-              <span class="affliction-chip">1 / TURN</span>
-              <span class="affliction-chip" style="color: #34d399;">CLEANSABLE</span>
-            </div>
-            <div class="affliction-desc">Reduces combat speed (SPD) by 20% per stack. Can be cleansed.</div>
-          </div>
-
-          <div class="affliction-tactical-card card-debuff">
-            <div class="affliction-card-top">
-              <div class="affliction-title-group">
-                <div class="affliction-icon-frame">${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("WEAK", 20) : ""}</div>
-                <span class="affliction-name">WEAK</span>
-              </div>
-              <span class="tag-debuff">DEBUFF</span>
-            </div>
-            <div class="affliction-meta-row">
-              <span class="affliction-chip">CAP: 3</span>
-              <span class="affliction-chip">1 / TURN</span>
-              <span class="affliction-chip" style="color: #34d399;">CLEANSABLE</span>
-            </div>
-            <div class="affliction-desc">Reduces outgoing attack damage potency. Can be cleansed.</div>
-          </div>
-
-          <div class="affliction-tactical-card card-debuff">
-            <div class="affliction-card-top">
-              <div class="affliction-title-group">
-                <div class="affliction-icon-frame">${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("ARMOR_BREAK", 20) : ""}</div>
-                <span class="affliction-name">ARMOR BREAK</span>
-              </div>
-              <span class="tag-debuff">DEBUFF</span>
-            </div>
-            <div class="affliction-meta-row">
-              <span class="affliction-chip">CAP: 3</span>
-              <span class="affliction-chip">1 / TURN</span>
-              <span class="affliction-chip" style="color: #34d399;">CLEANSABLE</span>
-            </div>
-            <div class="affliction-desc">Reduces target physical defense (DEF) and magic resistance (RES). Can be cleansed.</div>
-          </div>
-
-          <div class="affliction-tactical-card card-debuff">
-            <div class="affliction-card-top">
-              <div class="affliction-title-group">
-                <div class="affliction-icon-frame">${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("VULNERABLE", 20) : ""}</div>
-                <span class="affliction-name">VULNERABLE</span>
-              </div>
-              <span class="tag-debuff">DEBUFF</span>
-            </div>
-            <div class="affliction-meta-row">
-              <span class="affliction-chip">CAP: 3</span>
-              <span class="affliction-chip">1 / TURN</span>
-              <span class="affliction-chip" style="color: #34d399;">CLEANSABLE</span>
-            </div>
-            <div class="affliction-desc">Amplifies all incoming damage taken by 30%. Can be cleansed.</div>
-          </div>
-
-          <div class="affliction-tactical-card card-debuff">
-            <div class="affliction-card-top">
-              <div class="affliction-title-group">
-                <div class="affliction-icon-frame">${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("SLEEP", 20) : ""}</div>
-                <span class="affliction-name">SLEEP</span>
-              </div>
-              <span class="tag-debuff">DEBUFF</span>
-            </div>
-            <div class="affliction-meta-row">
-              <span class="affliction-chip">CAP: 1</span>
-              <span class="affliction-chip">1 / TURN</span>
-              <span class="affliction-chip" style="color: #34d399;">CLEANSABLE</span>
-            </div>
-            <div class="affliction-desc">Skips target action completely. Breaks on taking direct damage. Can be cleansed.</div>
-          </div>
-
-          <div class="affliction-tactical-card card-debuff">
-            <div class="affliction-card-top">
-              <div class="affliction-title-group">
-                <div class="affliction-icon-frame">${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("STUN", 20) : ""}</div>
-                <span class="affliction-name">STUN</span>
-              </div>
-              <span class="tag-debuff">DEBUFF</span>
-            </div>
-            <div class="affliction-meta-row">
-              <span class="affliction-chip">CAP: 1</span>
-              <span class="affliction-chip">1 / TURN</span>
-              <span class="affliction-chip" style="color: #34d399;">CLEANSABLE</span>
-            </div>
-            <div class="affliction-desc">Completely skips target action for 1 turn. Can be cleansed.</div>
-          </div>
-        </div>
-
-        <div class="affliction-group-head" style="margin-top: 14px;">
-          <span class="manual-tag" style="color: #10b981;">BENEFICIAL ENHANCEMENTS (6 BUFFS)</span>
-        </div>
-
-        <div class="affliction-tactical-grid">
-          <div class="affliction-tactical-card card-buff">
-            <div class="affliction-card-top">
-              <div class="affliction-title-group">
-                <div class="affliction-icon-frame">${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("SHIELD", 20) : ""}</div>
-                <span class="affliction-name">SHIELD</span>
-              </div>
-              <span class="tag-buff">BUFF</span>
-            </div>
-            <div class="affliction-meta-row">
-              <span class="affliction-chip">CAP: 1</span>
-              <span class="affliction-chip">DAMAGE</span>
-              <span class="affliction-chip" style="color: #f43f5e;">UNCLEANSABLE</span>
-            </div>
-            <div class="affliction-desc">Absorbs incoming damage before hit points are depleted. Cannot be cleansed.</div>
-          </div>
-
-          <div class="affliction-tactical-card card-buff">
-            <div class="affliction-card-top">
-              <div class="affliction-title-group">
-                <div class="affliction-icon-frame">${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("HASTE", 20) : ""}</div>
-                <span class="affliction-name">HASTE</span>
-              </div>
-              <span class="tag-buff">BUFF</span>
-            </div>
-            <div class="affliction-meta-row">
-              <span class="affliction-chip">CAP: 3</span>
-              <span class="affliction-chip">1 / TURN</span>
-              <span class="affliction-chip" style="color: #f43f5e;">UNCLEANSABLE</span>
-            </div>
-            <div class="affliction-desc">Increases combat speed (SPD) and turn frequency. Cannot be cleansed.</div>
-          </div>
-
-          <div class="affliction-tactical-card card-buff">
-            <div class="affliction-card-top">
-              <div class="affliction-title-group">
-                <div class="affliction-icon-frame">${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("EMPOWER", 20) : ""}</div>
-                <span class="affliction-name">EMPOWER</span>
-              </div>
-              <span class="tag-buff">BUFF</span>
-            </div>
-            <div class="affliction-meta-row">
-              <span class="affliction-chip">CAP: 3</span>
-              <span class="affliction-chip">1 / TURN</span>
-              <span class="affliction-chip" style="color: #f43f5e;">UNCLEANSABLE</span>
-            </div>
-            <div class="affliction-desc">Increases outgoing attack damage potency. Cannot be cleansed.</div>
-          </div>
-
-          <div class="affliction-tactical-card card-buff">
-            <div class="affliction-card-top">
-              <div class="affliction-title-group">
-                <div class="affliction-icon-frame">${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("FORTIFY", 20) : ""}</div>
-                <span class="affliction-name">FORTIFY</span>
-              </div>
-              <span class="tag-buff">BUFF</span>
-            </div>
-            <div class="affliction-meta-row">
-              <span class="affliction-chip">CAP: 3</span>
-              <span class="affliction-chip">1 / TURN</span>
-              <span class="affliction-chip" style="color: #f43f5e;">UNCLEANSABLE</span>
-            </div>
-            <div class="affliction-desc">Increases physical defense (DEF). Cannot be cleansed.</div>
-          </div>
-
-          <div class="affliction-tactical-card card-buff">
-            <div class="affliction-card-top">
-              <div class="affliction-title-group">
-                <div class="affliction-icon-frame">${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("WARD", 20) : ""}</div>
-                <span class="affliction-name">WARD</span>
-              </div>
-              <span class="tag-buff">BUFF</span>
-            </div>
-            <div class="affliction-meta-row">
-              <span class="affliction-chip">CAP: 3</span>
-              <span class="affliction-chip">1 / TURN</span>
-              <span class="affliction-chip" style="color: #f43f5e;">UNCLEANSABLE</span>
-            </div>
-            <div class="affliction-desc">Increases magic resistance (RES). Cannot be cleansed.</div>
-          </div>
-
-          <div class="affliction-tactical-card card-buff">
-            <div class="affliction-card-top">
-              <div class="affliction-title-group">
-                <div class="affliction-icon-frame">${typeof GeometryFactory !== "undefined" ? GeometryFactory.renderStatusSvg("PIERCE", 20) : ""}</div>
-                <span class="affliction-name">PIERCE</span>
-              </div>
-              <span class="tag-buff">BUFF</span>
-            </div>
-            <div class="affliction-meta-row">
-              <span class="affliction-chip">CAP: 3</span>
-              <span class="affliction-chip">1 / TURN</span>
-              <span class="affliction-chip" style="color: #f43f5e;">UNCLEANSABLE</span>
-            </div>
-            <div class="affliction-desc">Increases penetration (PEN), bypassing target DEF and RES. Cannot be cleansed.</div>
-          </div>
-        </div>
-      </div>
-    `,
+    get AFFLICTIONS() {
+      if (typeof AFFLICTIONS_CATALOG === "undefined") return "";
+      const categories = [
+        {
+          key: "FUSED_DOT",
+          label: "COMBINATORY FUSED DoTs (6 REACTIONS)",
+          tagClass: "tag-fused",
+          cardClass: "card-debuff",
+        },
+        {
+          key: "FUSED_HARD_CC",
+          label: "FUSED HARD CC (1 NEURAL COMA)",
+          tagClass: "tag-hard-cc",
+          cardClass: "card-debuff",
+        },
+        {
+          key: "BASE_DOT",
+          label: "BASE DoTs (4 PRIMARY ATTRITIONS)",
+          tagClass: "tag-dot",
+          cardClass: "card-debuff",
+        },
+        {
+          key: "DEBUFF",
+          label: "DEBUFFS AND CONTROL (6 AFFLICTIONS)",
+          tagClass: "tag-debuff",
+          cardClass: "card-debuff",
+        },
+        {
+          key: "HARD_CC",
+          label: "HARD CROWD CONTROL (2 DISRUPTIONS)",
+          tagClass: "tag-hard-cc",
+          cardClass: "card-debuff",
+        },
+        {
+          key: "POSITIVE_BUFF",
+          label: "POSITIVE ENHANCEMENTS (6 BUFFS)",
+          tagClass: "tag-buff",
+          cardClass: "card-buff",
+      ];
+      const CANONICAL_STATUS_LIST = ["SEPSIS", "DISGRACED", "BURN", "SHIELD"];
+      let html =
+        '<div class="manual-section"><div class="manual-section-head"><span class="manual-tag">TACTICAL STATUS REGISTRY</span><h3 class="manual-heading">AFFLICTIONS, ENHANCEMENTS AND CLEANSE PROTOCOLS</h3></div>';
+      categories.forEach((cat) => {
+        const items = Object.values(AFFLICTIONS_CATALOG).filter(
+          (a) => a.category === cat.key,
+        );
+        if (items.length === 0) return;
+        html +=
+          '<div class="affliction-group-head"><span class="manual-tag">' +
+          cat.label +
+          '</span></div><div class="affliction-tactical-grid">';
+        items.forEach((item) => {
+          const statusClass = "status-" + item.id.toLowerCase();
+          const svg =
+            typeof GeometryFactory !== "undefined"
+              ? GeometryFactory.renderStatusSvg(item.id, 20)
+              : "";
+          const cleanseTag = item.cleanse
+            ? '<span class="affliction-chip" style="color: #34d399;">CLEANSABLE</span>'
+            : '<span class="affliction-chip" style="color: #f43f5e;">UNCLEANSABLE</span>';
+          const capTag = item.maxMasteryCap
+            ? "CAP: " + item.cap + " (" + item.maxMasteryCap + " w/ 3pc)"
+            : "CAP: " + item.cap;
+          html +=
+            '<div class="affliction-tactical-card ' +
+            cat.cardClass +
+            " " +
+            statusClass +
+            '">' +
+            '<div class="affliction-card-top">' +
+            '<div class="affliction-title-group">' +
+            '<div class="affliction-icon-frame" style="border-color: ' +
+            item.primaryColor +
+            "; color: " +
+            item.primaryColor +
+            ';">' +
+            svg +
+            "</div>" +
+            '<span class="affliction-name">' +
+            item.name +
+            "</span>" +
+            "</div>" +
+            '<span class="' +
+            cat.tagClass +
+            '">' +
+            item.category.replace(/_/g, " ") +
+            "</span>" +
+            "</div>" +
+            '<div class="affliction-meta-row">' +
+            '<span class="affliction-chip">' +
+            capTag +
+            "</span>" +
+            '<span class="affliction-chip">' +
+            (item.duration || 1) +
+            " / TURN</span>" +
+            cleanseTag +
+            "</div>" +
+            '<div class="affliction-desc">' +
+            item.desc +
+            "</div>" +
+            "</div>";
+        });
+        html += "</div>";
+      });
+      html += "</div>";
+      return html;
+    },
     CURRICULUM: `
       <div class="manual-section">
         <div class="manual-section-head">

@@ -887,263 +887,64 @@ class CombatEngine {
       configurable: true,
       enumerable: true,
     });
-    if (majorKey === "CRAM" || majorKey === "CRAMMER") {
-      this.player.maxHp = 100;
-      this.player.hp = 100;
-      this.player.atk = 15;
-      this.player.spd = 100;
-      this.player.def = 0;
-      this.player.res = 0;
-      this.player.pen = 0;
-      this.player.weapons = ["student_crammer"];
-    } else if (majorKey === "CS") {
-      this.player.maxHp = 95;
-      this.player.hp = 95;
-      this.player.atk = 16;
-      this.player.spd = 110;
-    } else if (majorKey === "ENG") {
-      this.player.maxHp = 110;
-      this.player.hp = 110;
-      this.player.atk = 17;
-      this.player.spd = 90;
-    } else if (majorKey === "ACCT") {
-      this.player.maxHp = 105;
-      this.player.hp = 105;
-      this.player.atk = 14;
-      this.player.spd = 105;
-    } else if (majorKey === "PHYS") {
-      this.player.maxHp = 85;
-      this.player.hp = 85;
-      this.player.atk = 19;
-      this.player.spd = 112;
-    } else if (majorKey === "MED") {
-      this.player.maxHp = 110;
-      this.player.hp = 110;
-      this.player.atk = 14;
-      this.player.spd = 96;
-    } else if (majorKey === "ARCH") {
-      this.player.maxHp = 95;
-      this.player.hp = 95;
-      this.player.atk = 16;
-      this.player.spd = 105;
-      this.player.perspectiveStacks = 0;
-    } else if (majorKey === "PHIL") {
-      this.player.maxHp = 95;
-      this.player.hp = 95;
-      this.player.atk = 13;
-      this.player.spd = 115;
-    } else if (majorKey === "CIVIL") {
-      this.player.maxHp = 120;
-      this.player.hp = 120;
-      this.player.atk = 14;
-      this.player.spd = 90;
-      this.player.combatClass = "MELEE";
-    } else if (majorKey === "CRIM") {
-      this.player.maxHp = 105;
-      this.player.hp = 105;
-      this.player.atk = 15;
-      this.player.spd = 100;
-      this.player.combatClass = "MELEE";
-    } else if (majorKey === "KINES") {
-      this.player.maxHp = 100;
-      this.player.hp = 100;
-      this.player.atk = 16;
-      this.player.spd = 108;
-      this.player.combatClass = "MELEE";
-      this.player.kineticMomentumStacks = 0;
-    } else if (majorKey === "CHEF") {
-      this.player.maxHp = 115;
-      this.player.hp = 115;
-      this.player.atk = 14;
-      this.player.spd = 95;
-      this.player.combatClass = "MELEE";
-    } else if (majorKey === "ARCHAE") {
-      this.player.maxHp = 95;
-      this.player.hp = 95;
-      this.player.atk = 17;
-      this.player.spd = 102;
-      this.player.combatClass = "MELEE";
-    } else if (majorKey === "FINE_ARTS") {
-      this.player.maxHp = 110;
-      this.player.hp = 110;
-      this.player.atk = 15;
-      this.player.spd = 92;
-      this.player.combatClass = "MELEE";
-    } else if (majorKey === "DENT") {
-      this.player.maxHp = 95;
-      this.player.hp = 95;
-      this.player.atk = 18;
-      this.player.spd = 104;
-      this.player.combatClass = "MELEE";
-    } else if (majorKey === "AGRI") {
-      this.player.maxHp = 115;
-      this.player.hp = 115;
-      this.player.atk = 15;
-      this.player.spd = 94;
-      this.player.combatClass = "MELEE";
-    } else if (majorKey === "GEO") {
-      this.player.maxHp = 110;
-      this.player.hp = 110;
-      this.player.atk = 16;
-      this.player.spd = 96;
-      this.player.combatClass = "MELEE";
-    } else if (majorKey === "LAW") {
-      this.player.maxHp = 115;
-      this.player.hp = 115;
-      this.player.atk = 15;
-      this.player.spd = 96;
-      this.player.def = 6;
-      this.player.res = 4;
-      this.player.pen = 0;
-      this.player.combatClass = "MELEE";
-      this.player.weapons = ["law_gavel_maul"];
-    } else if (majorKey === "CHEM") {
-      this.player.maxHp = 90;
-      this.player.hp = 90;
-      this.player.atk = 17;
-      this.player.spd = 106;
-    } else if (majorKey === "PHARM") {
-      this.player.maxHp = 90;
-      this.player.hp = 90;
-      this.player.atk = 17;
-      this.player.spd = 108;
-      this.player.def = 0;
-      this.player.res = 4;
-      this.player.pen = 8;
-      this.player.combatClass = "RANGED";
-      this.player.weapons = ["pharm_titration_pipette"];
-    } else if (majorKey === "BIOCHEM") {
-      this.player.maxHp = 105;
-      this.player.hp = 105;
-      this.player.atk = 16;
-      this.player.spd = 102;
-      this.player.def = 0;
-      this.player.res = 0;
-      this.player.pen = 0;
-      this.player.combatClass = "HYBRID";
-      this.player.weapons = ["biochem_titration_wand", "biochem_scalpel"];
-    } else if (majorKey === "DATA_SCI") {
-      this.player.maxHp = 95;
-      this.player.hp = 95;
-      this.player.atk = 17;
-      this.player.spd = 108;
-      this.player.def = 0;
-      this.player.res = 0;
-      this.player.pen = 0;
-      this.player.combatClass = "HYBRID";
-      this.player.weapons = ["datasci_terminal_deck", "datasci_tensor_fist"];
-    } else if (majorKey === "ROBOTICS") {
-      this.player.maxHp = 110;
-      this.player.hp = 110;
-      this.player.atk = 16;
-      this.player.spd = 96;
-      this.player.def = 5;
-      this.player.res = 0;
-      this.player.pen = 0;
-      this.player.combatClass = "HYBRID";
-      this.player.weapons = [
-        "robotics_emp_projector",
-        "robotics_hydraulic_claw",
-      ];
-    } else if (majorKey === "ASTRO") {
-      this.player.maxHp = 90;
-      this.player.hp = 90;
-      this.player.atk = 20;
-      this.player.spd = 108;
-      this.player.def = 0;
-      this.player.res = 5;
-      this.player.pen = 14;
-      this.player.combatClass = "HYBRID";
-      this.player.weapons = [
-        "astro_interferometer_lens",
-        "astro_cosmic_sextant",
-      ];
-    } else if (majorKey === "NEURO") {
-      this.player.maxHp = 95;
-      this.player.hp = 95;
-      this.player.atk = 19;
-      this.player.spd = 112;
-      this.player.def = 0;
-      this.player.res = 5;
-      this.player.pen = 12;
-      this.player.combatClass = "HYBRID";
-      this.player.weapons = ["neuro_eeg_transmitter", "neuro_synapse_probe"];
-    } else if (majorKey === "MATERIALS") {
-      this.player.maxHp = 120;
-      this.player.hp = 120;
-      this.player.atk = 18;
-      this.player.spd = 94;
-      this.player.def = 10;
-      this.player.res = 0;
-      this.player.pen = 12;
-      this.player.combatClass = "HYBRID";
-      this.player.weapons = [
-        "materials_ballistic_accelerator",
-        "materials_forge_maul",
-      ];
-    } else if (majorKey === "CYBER") {
-      this.player.maxHp = 95;
-      this.player.hp = 95;
-      this.player.atk = 17;
-      this.player.spd = 106;
-      this.player.def = 0;
-      this.player.res = 0;
-      this.player.pen = 5;
-      this.player.combatClass = "HYBRID";
-      this.player.weapons = ["cyber_payload_injector", "cyber_zero_day_shank"];
-    } else if (majorKey === "FORENSICS") {
-      this.player.maxHp = 105;
-      this.player.hp = 105;
-      this.player.atk = 17;
-      this.player.spd = 100;
-      this.player.def = 5;
-      this.player.res = 0;
-      this.player.pen = 5;
-      this.player.combatClass = "HYBRID";
-      this.player.weapons = [
-        "forensics_spectroscopy_lamp",
-        "forensics_autopsy_blade",
-      ];
-    } else if (majorKey === "QUANT") {
-      this.player.maxHp = 100;
-      this.player.hp = 100;
-      this.player.atk = 18;
-      this.player.spd = 104;
-      this.player.def = 0;
-      this.player.res = 0;
-      this.player.pen = 5;
-      this.player.combatClass = "HYBRID";
-      this.player.weapons = [
-        "quant_algorithmic_ticker",
-        "quant_bullion_cestus",
-      ];
-    } else if (majorKey === "GENETICS") {
-      this.player.maxHp = 100;
-      this.player.hp = 100;
-      this.player.atk = 18;
-      this.player.spd = 102;
-      this.player.def = 4;
-      this.player.res = 4;
-      this.player.pen = 6;
-      this.player.combatClass = "HYBRID";
-      this.player.weapons = ["genetics_crispr_emitter", "genetics_helix_blade"];
-    } else {
-      this.player.maxHp = 100;
-      this.player.hp = 100;
-      this.player.atk = 15;
-      this.player.spd = 100;
+
+    let catalog =
+      typeof MAJORS_CATALOG !== "undefined" ? MAJORS_CATALOG : null;
+    if (!catalog && typeof require !== "undefined") {
+      try {
+        catalog = require("./data/majors_catalog.js").MAJORS_CATALOG;
+      } catch (e) {}
     }
 
-    if (this.player.combatClass === "HYBRID" && this.player.weapons) {
-      this.player.weaponIndex = Math.random() < 0.5 ? 0 : 1;
-      this.player.currentWeapon = this.player.weapons[this.player.weaponIndex];
-      this.player.activeWeapon = this.player.currentWeapon;
-      this.player.activeAttackStyle =
-        this.player.weaponIndex === 0 ? "RANGED" : "MELEE";
-      this.player.stanceHistory = [this.player.activeAttackStyle];
+    const majorData = catalog ? catalog[this.major] : null;
+    if (majorData) {
+      this.player.maxHp = majorData.hp;
+      this.player.hp = majorData.hp;
+      this.player.atk = majorData.atk;
+      this.player.spd = majorData.spd;
+      this.player.def = majorData.def;
+      this.player.res = majorData.res;
+      this.player.pen = majorData.pen;
+      this.player.starterAffliction = majorData.starterAffliction;
+      this.player.afflictionColor = majorData.afflictionColor;
+      if (majorData.weapons) this.player.weapons = [...majorData.weapons];
+      this.player.heroKey = majorData.heroKey || "student_crammer";
     } else {
-      this.player.activeAttackStyle = this.player.isMelee ? "MELEE" : "RANGED";
-      this.player.stanceHistory = [this.player.activeAttackStyle];
+      this.player.maxHp = 106;
+      this.player.hp = 106;
+      this.player.atk = 24;
+      this.player.spd = 110;
+      this.player.def = 6;
+      this.player.res = 14;
+      this.player.pen = 0;
+      this.player.weapons = ["student_crammer"];
+      this.player.heroKey = "student_crammer";
+    }
+
+    if (!this.player.ownedPerks) this.player.ownedPerks = [];
+    if (majorData && majorData.starterAffliction) {
+      const aff = majorData.starterAffliction;
+      const grant = (pid) => {
+        if (!this.player.ownedPerks.includes(pid)) {
+          this.addPerk(pid);
+        }
+      };
+      if (aff === "dot_burn") {
+        grant("thermo_burner");
+        grant("thermo_convection");
+      } else if (aff === "dot_bleed") {
+        grant("phlebotomy_lancet");
+        grant("phlebotomy_tourniquet");
+      } else if (aff === "dot_poison") {
+        grant("toxicology_vial");
+        grant("toxicology_corrosive");
+      } else if (aff === "dot_sepsis") {
+        grant("necrotic_scalpel");
+        grant("necrotic_culture");
+      } else {
+        grant(aff);
+      }
+      this.syncSetFamilyActivations();
     }
   }
 
@@ -1525,6 +1326,12 @@ class CombatEngine {
 
   startPlayerTurn() {
     this.state = "PLAYER_TURN";
+    if (this.player.buffProcCooldown > 0) {
+      this.player.buffProcCooldown -= 1;
+    }
+    if (this.player.hardCcCooldown > 0) {
+      this.player.hardCcCooldown -= 1;
+    }
     if (this.effectRegistry) {
       this.effectRegistry.triggerHook("ON_TURN_START", { entity: this.player });
     }
@@ -2008,6 +1815,10 @@ class CombatEngine {
     }
 
     const baseDamage = 34;
+    if (this.enemy && this.enemy.statuses && this.enemy.statuses.some((s) => s.type === "CATATONIA")) {
+      evalResult.isFastSolve = true;
+      evalResult.isCrit = true;
+    }
     const isFastSolve = Boolean(evalResult && evalResult.isFastSolve);
     const scoreMult = isFastSolve
       ? 1.5
@@ -2348,12 +2159,7 @@ class CombatEngine {
         }
       }
       if (setBonuses.some((b) => b.bonus.type === "ALCHEMIST_SYNERGY")) {
-        this.applyDamageTo(
-          this.enemy,
-          25,
-          DAMAGE_TYPES.MAGIC,
-          this.player,
-        );
+        this.applyDamageTo(this.enemy, 25, DAMAGE_TYPES.MAGIC, this.player);
         this.applyStatus(this.enemy, {
           type: "VULNERABLE",
           value: 0.2,
@@ -2366,170 +2172,79 @@ class CombatEngine {
     }
 
     if (this.enemy) {
-      if (setBonuses.some((b) => b.bonus.type === "TOXICOLOGIST_3PC")) {
-        this.applyStatus(this.enemy, {
-          type: "POISON",
-          value: 10,
-          duration: 3,
-        });
-        this.log(`Lethal Toxicity: Inflicted Poison on ${this.enemy.name}!`);
-      } else if (this.hasPerk("toxicology_catalyst") && Math.random() < 0.75) {
-        this.applyStatus(this.enemy, {
-          type: "POISON",
-          value: 10,
-          duration: 3,
-        });
-        this.log(`Lethal Neurotoxin: Inflicted Poison on ${this.enemy.name}!`);
-      } else if (
-        evalResult.isFastSolve &&
-        setBonuses.some((b) => b.bonus.type === "TOXICOLOGIST_2PC") &&
-        Math.random() < 0.3
-      ) {
-        this.applyStatus(this.enemy, {
-          type: "POISON",
-          value: 8,
-          duration: 3,
-        });
-        this.log(`Corrosive Residue: Inflicted Poison on ${this.enemy.name}!`);
+      if (this.hasPerk("thermo_plasma") ? Math.random() < 0.7 : this.hasPerk("thermo_convection") ? Math.random() < 0.5 : this.hasPerk("thermo_burner") ? Math.random() < 0.3 : false) {
+        const stacks = this.hasPerk("thermo_plasma") ? 3 : this.hasPerk("thermo_convection") ? 2 : 1;
+        this.applyStatus(this.enemy, { type: "BURN", stacks: stacks, duration: stacks, shieldMelt: 15 });
+        this.log(`Thermal Convection: Ignited ${this.enemy.name} with ${stacks}x Burn stacks!`);
       }
 
-      const phlebo2pc = setBonuses.some(
-        (b) => b.bonus.type === "PHLEBOTOMIST_2PC",
-      );
-      const phleboArterial = this.hasPerk("phlebotomy_arterial");
-      const phleboTourniquet = this.hasPerk("phlebotomy_tourniquet");
-      const shouldBleed =
-        (evalResult.isFastSolve && phlebo2pc) ||
-        (phleboArterial && Math.random() < 0.2) ||
-        (evalResult.isFastSolve && phleboTourniquet && Math.random() < 0.15);
-
-      if (shouldBleed) {
-        this.applyStatus(this.enemy, {
-          type: "BLEED",
-          value: 10,
-          duration: 3,
-          ruptureVal: 8,
-        });
-        this.log(`Arterial Puncture: Inflicted Bleed on ${this.enemy.name}!`);
+      if (this.hasPerk("phlebotomy_arterial") ? Math.random() < 0.7 : this.hasPerk("phlebotomy_tourniquet") ? Math.random() < 0.5 : this.hasPerk("phlebotomy_lancet") ? Math.random() < 0.3 : false) {
+        const stacks = this.hasPerk("phlebotomy_arterial") ? 3 : this.hasPerk("phlebotomy_tourniquet") ? 2 : 1;
+        this.applyStatus(this.enemy, { type: "BLEED", stacks: stacks, duration: stacks });
+        this.log(`Arterial Puncture: Inflicted ${stacks}x Bleed stacks on ${this.enemy.name}!`);
       }
 
-      if (evalResult.isFastSolve && phleboTourniquet) {
-        (this.enemy.statuses || []).forEach((st) => {
-          if (st.type === "BLEED") st.duration = 3;
-        });
-        this.player.shield += 8;
-        this.log(
-          "Arterial Clamp: Refreshed Bleed durations and restored 8 Shield!",
-        );
+      if (this.hasPerk("toxicology_catalyst") ? Math.random() < 0.7 : this.hasPerk("toxicology_corrosive") ? Math.random() < 0.5 : this.hasPerk("toxicology_vial") ? Math.random() < 0.3 : false) {
+        const stacks = this.hasPerk("toxicology_catalyst") ? 3 : this.hasPerk("toxicology_corrosive") ? 2 : 1;
+        this.applyStatus(this.enemy, { type: "POISON", stacks: stacks, duration: stacks });
+        this.log(`Toxicology Titration: Inflicted ${stacks}x Poison stacks on ${this.enemy.name}!`);
       }
 
-      const thermo2pc = setBonuses.some(
-        (b) => b.bonus.type === "THERMODYNAMICIST_2PC",
-      );
-      const thermoPlasma = this.hasPerk("thermo_plasma");
-      const thermoConvection = this.hasPerk("thermo_convection");
-      const shouldBurn =
-        (this.player.combo >= 2 && thermo2pc) ||
-        (thermoPlasma && Math.random() < 0.2) ||
-        (evalResult.isFastSolve && thermoConvection && Math.random() < 0.15);
-
-      if (shouldBurn) {
-        const hadBurn = (this.enemy.statuses || []).some(
-          (s) => s.type === "BURN",
-        );
-        if (
-          hadBurn &&
-          (thermoPlasma ||
-            setBonuses.some((b) => b.bonus.type === "THERMODYNAMICIST_3PC"))
-        ) {
-          this.triggerBurnDetonation(this.enemy);
-        }
-        this.applyStatus(this.enemy, {
-          type: "BURN",
-          value: 12,
-          duration: 2,
-          shieldMelt: 15,
-        });
-        this.log(`Thermal Convection: Ignited ${this.enemy.name} with Burn!`);
+      if (this.hasPerk("necrotic_sepsis_core") ? Math.random() < 0.7 : this.hasPerk("necrotic_culture") ? Math.random() < 0.5 : this.hasPerk("necrotic_scalpel") ? Math.random() < 0.3 : false) {
+        const stacks = this.hasPerk("necrotic_sepsis_core") ? 3 : this.hasPerk("necrotic_culture") ? 2 : 1;
+        this.applyStatus(this.enemy, { type: "SEPSIS", stacks: stacks, duration: stacks });
+        this.log(`Necrotic Cascade: Inflicted ${stacks}x Sepsis stacks on ${this.enemy.name}!`);
       }
 
       if (evalResult.isFastSolve) {
-        const halothane = this.hasPerk("anesthesia_halothane");
-        const propofol = this.hasPerk("anesthesia_propofol");
-        const anesth2pc = setBonuses.some(
-          (b) => b.bonus.type === "ANESTHESIOLOGIST_2PC",
-        );
-        if (
-          (halothane && Math.random() < 0.25) ||
-          (anesth2pc && Math.random() < 0.3) ||
-          (propofol && Math.random() < 0.15)
-        ) {
-          this.applyStatus(this.enemy, {
-            type: "WEAK",
-            value: 0.25,
-            duration: 2,
-          });
-          this.log(
-            `Sedative Mist: Inflicted Weak (-25% DMG) on ${this.enemy.name}!`,
-          );
+        if (this.hasPerk("debuff_disgraced") && Math.random() < 0.25) {
+          this.applyStatus(this.enemy, { type: "DISGRACED", duration: 3, value: 0.15 });
+          this.log(`Academic Probation: Inflicted Disgraced (-15% DEF/RES) on ${this.enemy.name}!`);
         }
-
-        if (this.hasPerk("anesthesia_general") && Math.random() < 0.2) {
-          this.applyStatus(this.enemy, {
-            type: "SLEEP",
-            duration: 1,
-          });
-          this.log(
-            `General Anesthesia: Inflicted Sleep on ${this.enemy.name}!`,
-          );
+        if (this.hasPerk("debuff_slow") && Math.random() < 0.25) {
+          this.applyActionDelay(this.enemy, 15);
+          this.applyStatus(this.enemy, { type: "SLOW", duration: 3, value: 0.2 });
+          this.log(`Temporal Drag: Inflicted Slow on ${this.enemy.name} (+15 AV delay)!`);
         }
-      }
-
-      if (
-        evalResult.isFastSolve &&
-        (this.hasPerk("chrono_hourglass") ||
-          setBonuses.some((b) => b.bonus.type === "CHRONOMANCER_2PC"))
-      ) {
-        this.applyActionDelay(this.enemy, 25);
-        this.applyStatus(this.enemy, {
-          type: "SLOW",
-          value: 0.2,
-          duration: 2,
-        });
-        this.log(
-          `Chronostatic Drag: Inflicted Slow on ${this.enemy.name} (+25 AV delay)!`,
-        );
-      }
-
-      if (this.hasPerk("chrono_pendulum")) {
-        const adv = Math.min(40, this.player.combo * 10);
-        if (adv > 0) {
-          this.applyActionAdvance(this.player, adv);
-          this.log(
-            `Pendulum Acceleration: Advanced player action by +${adv}% AV!`,
-          );
+        if (this.hasPerk("debuff_weak") && Math.random() < 0.25) {
+          this.applyStatus(this.enemy, { type: "WEAK", duration: 3, value: 0.2 });
+          this.log(`Enervation Rune: Inflicted Weak (-20% DMG) on ${this.enemy.name}!`);
+        }
+        if (this.hasPerk("debuff_armor_break") && Math.random() < 0.25) {
+          this.applyStatus(this.enemy, { type: "ARMOR_BREAK", duration: 3, value: 15 });
+          this.log(`Sundered Armor: Inflicted Armor Break (-15 DEF) on ${this.enemy.name}!`);
+        }
+        if (this.hasPerk("debuff_vulnerable") && Math.random() < 0.25) {
+          this.applyStatus(this.enemy, { type: "VULNERABLE", duration: 3, value: 0.2 });
+          this.log(`Exposed Weakpoint: Inflicted Vulnerable (+20% DMG taken) on ${this.enemy.name}!`);
+        }
+        if (this.hasPerk("debuff_grievous_wounds") && Math.random() < 0.25) {
+          this.applyStatus(this.enemy, { type: "GRIEVOUS_WOUNDS", duration: 3 });
+          this.log(`Anti-Siphon Cross: Inflicted Grievous Wounds on ${this.enemy.name}!`);
+        }
+        if (this.hasPerk("cc_stun") && Math.random() < 0.15) {
+          if (!this.player.hardCcCooldown || this.player.hardCcCooldown <= 0) {
+            this.applyStatus(this.enemy, { type: "STUN", duration: 1 });
+            this.player.hardCcCooldown = 3;
+            this.log(`Concussive Shock: Inflicted Stun for 1 turn on ${this.enemy.name}!`);
+          }
+        }
+        if (this.hasPerk("cc_sleep") && Math.random() < 0.15) {
+          if (!this.player.hardCcCooldown || this.player.hardCcCooldown <= 0) {
+            this.applyStatus(this.enemy, { type: "SLEEP", duration: 1 });
+            this.player.hardCcCooldown = 3;
+            this.log(`Somnambulist Mist: Inflicted Sleep for 1 turn on ${this.enemy.name}!`);
+          }
         }
       }
 
-      if (
-        (this.hasPerk("chrono_paradox_loop") ||
-          setBonuses.some((b) => b.bonus.type === "CHRONOMANCER_3PC")) &&
-        this.player.totalSolvesCount > 0 &&
-        this.player.totalSolvesCount % 4 === 0
-      ) {
-        this.applyStatus(this.enemy, {
-          type: "STUN",
-          duration: 1,
-        });
-        this.log(
-          `Temporal Stasis: 4th solve reached! Inflicted STUN on ${this.enemy.name}!`,
-        );
-        if (setBonuses.some((b) => b.bonus.type === "CHRONOMANCER_3PC")) {
-          this.enemy.shield = 0;
-          this.log(
-            `Temporal Stasis: Shredded all of ${this.enemy.name}'s shield!`,
-          );
-        }
+      const isUltraFast = Boolean(
+        (evalResult && evalResult.remainingRatio > 0.9) ||
+          (evalResult && evalResult.isUltraFast) ||
+          (evalResult && evalResult.solveTier === "ultrafast"),
+      );
+      if (isUltraFast) {
+        this.triggerUltraFastBuffProc();
       }
     }
 
@@ -2576,8 +2291,7 @@ class CombatEngine {
       impactDelay = 0;
     }
 
-    let catalog =
-      typeof MAJORS_CATALOG !== "undefined" ? MAJORS_CATALOG : null;
+    let catalog = typeof MAJORS_CATALOG !== "undefined" ? MAJORS_CATALOG : null;
     if (!catalog && typeof require !== "undefined") {
       try {
         catalog = require("./data/majors_catalog.js").MAJORS_CATALOG;
@@ -2742,6 +2456,8 @@ class CombatEngine {
         this.player.activeAttackStyle ||
         (this.player.isMelee ? "MELEE" : "RANGED"),
       currentWeapon: this.player.currentWeapon || null,
+      afflictionColor: this.player.afflictionColor || "#38bdf8",
+      starterAffliction: this.player.starterAffliction || null,
       activeWeapon: this.player.currentWeapon || null,
       weapons: this.player.weapons || null,
       hits: hits,
@@ -3703,10 +3419,10 @@ class CombatEngine {
     let outcomeType = "solve";
     const isDefensive = Boolean(
       intent &&
-        (intent.type === "SHIELD" ||
-          intent.isBuff ||
-          intent.type === "BUFF" ||
-          intent.type === "DEFEND"),
+      (intent.type === "SHIELD" ||
+        intent.isBuff ||
+        intent.type === "BUFF" ||
+        intent.type === "DEFEND"),
     );
     if (isBlunder) {
       outcomeType = isBackfire ? "self_damage" : "dud";
@@ -4123,10 +3839,7 @@ class CombatEngine {
         this.log(
           `${this.enemy.name}'s poison spell backfired! Afflicted self with Poison for ${halfDur} turns.`,
         );
-      } else if (
-        intent.type === "DEBUFF_SLOW" ||
-        intent.debuff === "SLOW"
-      ) {
+      } else if (intent.type === "DEBUFF_SLOW" || intent.debuff === "SLOW") {
         const halfDelay = Math.max(
           1,
           Math.round((intent.debuffVal || intent.value || 20) * 0.5),
@@ -4135,10 +3848,7 @@ class CombatEngine {
         this.log(
           `${this.enemy.name}'s time dilation spell backfired! Delayed self by +${halfDelay} AV.`,
         );
-      } else if (
-        intent.type === "DEBUFF_WEAK" ||
-        intent.debuff === "WEAK"
-      ) {
+      } else if (intent.type === "DEBUFF_WEAK" || intent.debuff === "WEAK") {
         const halfDur = Math.max(1, Math.floor((intent.duration || 2) * 0.5));
         const halfWeak = (intent.debuffVal || intent.value || 0.2) * 0.5;
         this.applyStatus(this.enemy, {
@@ -4650,10 +4360,7 @@ class CombatEngine {
 
       const K = 100;
       const pierceBonus = this.getStatusValue(resolvedAttacker, "PIERCE");
-      effectivePen = Math.max(
-        0,
-        (resolvedAttacker.pen || 0) + pierceBonus,
-      );
+      effectivePen = Math.max(0, (resolvedAttacker.pen || 0) + pierceBonus);
 
       let rawStat = 0;
       const armorBreak = this.getStatusValue(target, "ARMOR_BREAK");
@@ -4805,7 +4512,14 @@ class CombatEngine {
       this.enemy.isDesperate
     ) {
       lifestealRate += 0.15;
+    }    if (resolvedAttacker === this.enemy && this.getStatus(this.enemy, "GRIEVOUS_WOUNDS")) {
+      lifestealRate = 0;
+      const baseDots = ["BURN", "BLEED", "POISON", "SEPSIS"];
+      const randomDot = baseDots[Math.floor(Math.random() * baseDots.length)];
+      this.applyStatus(this.enemy, { type: randomDot, stacks: 1, duration: 1 });
+      this.log(`${this.enemy.name}'s siphon was inverted by Grievous Wounds! Incurred 1 stack of ${randomDot}.`);
     }
+
     if (lifestealRate > 0 && unblockedHpDamage > 0) {
       const lifestealHeal = Math.max(
         1,
@@ -4986,6 +4700,207 @@ class CombatEngine {
     return st ? Number(st.value) || 0 : 0;
   }
 
+  triggerUltraFastBuffProc() {
+    if (this.player.buffProcCooldown > 0) return;
+    const buffPerks = [
+      "buff_shield",
+      "buff_haste",
+      "buff_empower",
+      "buff_fortify",
+      "buff_ward",
+      "buff_pierce",
+    ];
+    const unlocked = buffPerks.filter((p) => this.hasPerk(p));
+    if (unlocked.length === 0) return;
+
+    const hasTranscendence = this.hasPerk("buff_transcendence");
+    const count = unlocked.length + (hasTranscendence ? 1 : 0);
+
+    let buffsToProc = [];
+    if (count >= 7 || (hasTranscendence && unlocked.length === 6)) {
+      buffsToProc = [...buffPerks];
+    } else if (count >= 6 || unlocked.length === 6) {
+      const shuffled = [...unlocked].sort(() => 0.5 - Math.random());
+      buffsToProc = shuffled.slice(0, 3);
+    } else if (count >= 4 || unlocked.length >= 4) {
+      const shuffled = [...unlocked].sort(() => 0.5 - Math.random());
+      buffsToProc = shuffled.slice(0, 2);
+    } else {
+      buffsToProc = [unlocked[Math.floor(Math.random() * unlocked.length)]];
+    }
+
+    const mult = hasTranscendence ? 1.25 : 1.0;
+    buffsToProc.forEach((bId) => {
+      if (bId === "buff_shield") {
+        const shieldVal = Math.round(30 * mult);
+        this.player.shield = (this.player.shield || 0) + shieldVal;
+        this.applyStatus(this.player, {
+          type: "SHIELD",
+          value: shieldVal,
+          duration: 5,
+          isBuff: true,
+        });
+        this.log(`Avatar Aegis: Granted ${shieldVal} temporary Shield for 5 turns!`);
+      } else if (bId === "buff_haste") {
+        this.applyStatus(this.player, {
+          type: "HASTE",
+          value: Math.round(25 * mult),
+          duration: 5,
+          isBuff: true,
+        });
+        this.log("Avatar Haste: Granted +25 SPD for 5 turns!");
+      } else if (bId === "buff_empower") {
+        this.applyStatus(this.player, {
+          type: "EMPOWER",
+          value: 0.3 * mult,
+          duration: 5,
+          isBuff: true,
+        });
+        this.log("Avatar Empower: Granted +30% Damage for 5 turns!");
+      } else if (bId === "buff_fortify") {
+        this.applyStatus(this.player, {
+          type: "FORTIFY",
+          value: Math.round(20 * mult),
+          duration: 5,
+          isBuff: true,
+        });
+        this.log("Avatar Fortify: Granted +20 DEF for 5 turns!");
+      } else if (bId === "buff_ward") {
+        this.applyStatus(this.player, {
+          type: "WARD",
+          value: Math.round(20 * mult),
+          duration: 5,
+          isBuff: true,
+        });
+        this.log("Avatar Ward: Granted +20 RES for 5 turns!");
+      } else if (bId === "buff_pierce") {
+        this.applyStatus(this.player, {
+          type: "PIERCE",
+          value: Math.round(15 * mult),
+          duration: 5,
+          isBuff: true,
+        });
+        this.log("Avatar Pierce: Granted +15 PEN for 5 turns!");
+      }
+    });
+
+    this.player.buffProcCooldown = 5;
+    this.updateLifestealAndSpeed();
+  }
+
+  consumePrimer(target, type) {
+    if (!target || !target.statuses) return;
+    const st = target.statuses.find((s) => s.type === type);
+    if (st) {
+      st.stacks = (st.stacks || 1) - 1;
+      if (st.stacks <= 0) {
+        target.statuses = target.statuses.filter((s) => s !== st);
+      } else {
+        st.duration = st.stacks;
+      }
+    }
+  }
+
+  checkDoTFusions(target) {
+    if (!target || !target.statuses) return;
+    const hasBurn = target.statuses.some((s) => s.type === "BURN" && (s.stacks || 1) > 0);
+    const hasBleed = target.statuses.some((s) => s.type === "BLEED" && (s.stacks || 1) > 0);
+    const hasPoison = target.statuses.some((s) => s.type === "POISON" && (s.stacks || 1) > 0);
+    const hasSepsis = target.statuses.some((s) => s.type === "SEPSIS" && (s.stacks || 1) > 0);
+
+    const baseAtk = (this.player && this.player.atk) || 20;
+
+    if (hasBurn && hasBleed) {
+      this.consumePrimer(target, "BURN");
+      this.consumePrimer(target, "BLEED");
+      const burstDmg = Math.round(baseAtk * 1.5);
+      this.applyDamageTo(target, burstDmg, DAMAGE_TYPES.TRUE, this.player);
+      this.applyStatus(target, { type: "ARMOR_BREAK", value: 15, duration: 2 });
+      this.log(`Combustion Synthesis: Burn + Bleed fused into CAUTERIZE! Dealt ${burstDmg} True damage & shredded DEF!`);
+    } else if (hasBurn && hasPoison) {
+      this.consumePrimer(target, "BURN");
+      this.consumePrimer(target, "POISON");
+      const blastDmg = Math.round(baseAtk * 1.5);
+      this.applyDamageTo(target, blastDmg, DAMAGE_TYPES.MAGIC, this.player);
+      this.applyActionDelay(target, 20);
+      this.log(`Combustion Synthesis: Burn + Poison fused into VOLATILE COMBUSTION! Dealt ${blastDmg} damage & delayed target by +20 AV!`);
+    } else if (hasBurn && hasSepsis) {
+      this.consumePrimer(target, "BURN");
+      this.consumePrimer(target, "SEPSIS");
+      target.shield = 0;
+      const fireDmg = Math.round(baseAtk * 1.5);
+      this.applyDamageTo(target, fireDmg, DAMAGE_TYPES.TRUE, this.player);
+      this.log(`Combustion Synthesis: Burn + Sepsis fused into ACIDIC PYRE! Vaporized active shields & dealt ${fireDmg} True fire damage!`);
+    } else if (hasBleed && hasPoison) {
+      this.consumePrimer(target, "BLEED");
+      this.consumePrimer(target, "POISON");
+      const existing = target.statuses.find((s) => s.type === "HEMOTOXIN");
+      if (existing) {
+        existing.duration = 2;
+      } else {
+        target.statuses.push({
+          type: "HEMOTOXIN",
+          value: Math.round(baseAtk * 1.2),
+          duration: 2,
+          spdDrag: 0.15,
+        });
+      }
+      this.log("Combustion Synthesis: Bleed + Poison fused into HEMOTOXIN! Inflicted hybrid attrition & -15% Speed drag for 2 turns!");
+    } else if (hasBleed && hasSepsis) {
+      this.consumePrimer(target, "BLEED");
+      this.consumePrimer(target, "SEPSIS");
+      const existing = target.statuses.find((s) => s.type === "GANGRENE");
+      if (existing) {
+        existing.duration = 2;
+      } else {
+        target.statuses.push({
+          type: "GANGRENE",
+          duration: 2,
+          defShred: 10,
+          resShred: 10,
+        });
+      }
+      if (target.composure) target.composure.recoveryFrozen = true;
+      this.log("Combustion Synthesis: Bleed + Sepsis fused into GANGRENE! Froze composure recovery & shredded 10 DEF/RES for 2 turns!");
+    } else if (hasPoison && hasSepsis) {
+      this.consumePrimer(target, "POISON");
+      this.consumePrimer(target, "SEPSIS");
+      const existing = target.statuses.find((s) => s.type === "CYTOTOXIC_SHOCK");
+      if (existing) {
+        existing.duration = 2;
+      } else {
+        target.statuses.push({
+          type: "CYTOTOXIC_SHOCK",
+          value: Math.round(baseAtk * 1.3),
+          duration: 2,
+        });
+      }
+      this.applyStatus(target, { type: "STUN", duration: 1 });
+      this.log("Combustion Synthesis: Poison + Sepsis fused into CYTOTOXIC SHOCK! Inflicted necrotic attrition & 1-turn Stun!");
+    }
+  }
+
+  checkCcFusions(target) {
+    if (!target || !target.statuses) return;
+    const hasStun = target.statuses.some((s) => s.type === "STUN");
+    const hasSleep = target.statuses.some((s) => s.type === "SLEEP");
+    if (hasStun && hasSleep) {
+      if (target.isDesperation) {
+        this.log(`${target.name} is in Desperation mode and immune to Hard CC!`);
+        return;
+      }
+      target.statuses = target.statuses.filter((s) => s.type !== "STUN" && s.type !== "SLEEP");
+      target.statuses.push({ type: "CATATONIA", duration: 1 });
+      this.applyActionDelay(target, 30);
+      target.shield = 0;
+      target.statuses = target.statuses.filter(
+        (s) => !s.isBuff && !["HASTE", "EMPOWER", "FORTIFY", "WARD", "PIERCE"].includes(s.type),
+      );
+      if (this.player) this.player.hardCcCooldown = 3;
+      this.log(`NEURAL COMA! Stun + Sleep synthesized into CATATONIA! ${target.name} silenced, delayed by +30 AV, and all buffs/shields purged!`);
+    }
+  }
+
   applyStatus(target, statusObj) {
     if (!target) return;
     if (!target.statuses) target.statuses = [];
@@ -4997,8 +4912,8 @@ class CombatEngine {
     ) {
       const ccTypes = [
         "STUN",
-        "FREEZE",
         "SLEEP",
+        "CATATONIA",
         "CONFUSION",
         "STAGGER",
         "PARALYSIS",
@@ -5010,7 +4925,7 @@ class CombatEngine {
     }
     const isBuff =
       Boolean(statusObj.isBuff) ||
-      ["HASTE", "EMPOWER", "FORTIFY", "WARD", "PIERCE"].includes(
+      ["SHIELD", "HASTE", "EMPOWER", "FORTIFY", "WARD", "PIERCE"].includes(
         statusObj.type,
       );
 
@@ -5033,74 +4948,74 @@ class CombatEngine {
       return;
     }
 
-    if (statusObj.type === "ARMOR_BREAK") {
-      const existing = target.statuses.find((s) => s.type === "ARMOR_BREAK");
+    if (["BURN", "BLEED", "POISON", "SEPSIS"].includes(statusObj.type)) {
+      const setBonuses = this.getActiveSetBonuses();
+      const hasMastery = Boolean(
+        (statusObj.type === "BURN" &&
+          setBonuses.some((b) => b.bonus.type === "THERMODYNAMICIST_3PC")) ||
+          (statusObj.type === "BLEED" &&
+            setBonuses.some((b) => b.bonus.type === "PHLEBOTOMIST_3PC")) ||
+          (statusObj.type === "POISON" &&
+            setBonuses.some((b) => b.bonus.type === "TOXICOLOGIST_3PC")) ||
+          (statusObj.type === "SEPSIS" &&
+            setBonuses.some((b) => b.bonus.type === "NECROTICIST_3PC")),
+      );
+      const maxCap = hasMastery ? 5 : 3;
+      const stacksToAdd = statusObj.stacks || 1;
+      const existing = target.statuses.find((s) => s.type === statusObj.type);
       if (existing) {
-        existing.value = Math.min(
-          50,
-          (existing.value || 0) + (statusObj.value || 0),
+        existing.stacks = Math.min(
+          maxCap,
+          (existing.stacks || 1) + stacksToAdd,
         );
-        existing.duration = Math.max(
-          existing.duration || 0,
-          statusObj.duration || 0,
-        );
-        return;
+        existing.duration = Math.max(existing.duration || 0, statusObj.duration || existing.stacks);
+        if (statusObj.shieldMelt) existing.shieldMelt = statusObj.shieldMelt;
+        if (statusObj.value) existing.value = statusObj.value;
+      } else {
+        target.statuses.push({
+          ...statusObj,
+          stacks: Math.min(maxCap, statusObj.stacks || 1),
+          duration: Math.max(statusObj.duration || 0, statusObj.stacks || 1),
+        });
       }
+      this.checkDoTFusions(target);
+      return;
     }
 
-    if (statusObj.type === "VULNERABLE") {
-      const existing = target.statuses.find((s) => s.type === "VULNERABLE");
+    if (
+      ["DISGRACED", "SLOW", "WEAK", "ARMOR_BREAK", "VULNERABLE"].includes(
+        statusObj.type,
+      )
+    ) {
+      const existing = target.statuses.find((s) => s.type === statusObj.type);
       if (existing) {
-        existing.value = Math.max(existing.value || 0, statusObj.value || 0);
-        existing.duration = Math.max(
-          existing.duration || 0,
-          statusObj.duration || 0,
-        );
-        return;
-      }
-    }
-
-    if (statusObj.type === "BLEED") {
-      const bleedList = target.statuses.filter((s) => s.type === "BLEED");
-      if (bleedList.length >= 3) {
-        let minStack = bleedList[0];
-        bleedList.forEach((s) => {
-          if (s.duration < minStack.duration) minStack = s;
-        });
-        minStack.duration = Math.max(minStack.duration, statusObj.duration);
-        minStack.value = Math.max(minStack.value || 0, statusObj.value || 0);
-        return;
-      }
-    } else if (statusObj.type === "BURN") {
-      const burnList = target.statuses.filter((s) => s.type === "BURN");
-      if (burnList.length >= 2) {
-        let minStack = burnList[0];
-        burnList.forEach((s) => {
-          if (s.duration < minStack.duration) minStack = s;
-        });
-        minStack.duration = Math.max(minStack.duration, statusObj.duration);
-        minStack.value = Math.max(minStack.value || 0, statusObj.value || 0);
-        return;
-      }
-    } else if (statusObj.type === "POISON") {
-      const poisonCount = target.statuses.filter(
-        (s) => s.type === "POISON",
-      ).length;
-      if (poisonCount >= 5) {
-        return;
-      }
-    } else if (statusObj.type === "SEPSIS") {
-      const existing = target.statuses.find((s) => s.type === "SEPSIS");
-      if (existing) {
-        existing.stacks = Math.min(5, (existing.stacks || 1) + 1);
-        existing.value = Math.min(40, existing.stacks * 8);
+        existing.stacks = Math.min(3, (existing.stacks || 1) + 1);
         existing.duration = Math.max(
           existing.duration || 0,
           statusObj.duration || 3,
         );
+        if (statusObj.value)
+          existing.value = Math.max(existing.value || 0, statusObj.value);
         return;
       }
+      target.statuses.push({ ...statusObj, stacks: 1 });
+      return;
     }
+
+    if (statusObj.type === "STUN" || statusObj.type === "SLEEP") {
+      const existing = target.statuses.find((s) => s.type === statusObj.type);
+      if (existing) {
+        existing.duration = Math.max(
+          existing.duration || 0,
+          statusObj.duration || 1,
+        );
+      } else {
+        target.statuses.push({ ...statusObj });
+      }
+      this.checkCcFusions(target);
+      return;
+    }
+
     target.statuses.push({ ...statusObj });
   }
 
@@ -5127,9 +5042,28 @@ class CombatEngine {
     let enemyTickQuoteAttached = false;
     let wokeFromDot = null;
     const hasInitialSleep = target.statuses.some((s) => s.type === "SLEEP");
+
+    const baseAtk = (this.player && this.player.atk) || 20;
+    const dmgClamp = Math.round(baseAtk * 3.0);
+
     target.statuses.forEach((st) => {
-      if (st.type === "POISON") {
-        const dmg = Math.min(25, st.value || 8);
+      if (["BURN", "BLEED", "POISON", "SEPSIS"].includes(st.type)) {
+        const hasMastery = Boolean(
+          (st.type === "BURN" &&
+            setBonuses.some((b) => b.bonus.type === "THERMODYNAMICIST_3PC")) ||
+            (st.type === "BLEED" &&
+              setBonuses.some((b) => b.bonus.type === "PHLEBOTOMIST_3PC")) ||
+            (st.type === "POISON" &&
+              setBonuses.some((b) => b.bonus.type === "TOXICOLOGIST_3PC")) ||
+            (st.type === "SEPSIS" &&
+              setBonuses.some((b) => b.bonus.type === "NECROTICIST_3PC")),
+        );
+        const maxCap = hasMastery ? 5 : 3;
+        const hpPct = hasMastery ? 0.035 : 0.02;
+        const stacks = Math.max(1, Math.min(maxCap, Number(st.stacks) || 1));
+        const rawDmg = Math.round((target.maxHp || 100) * hpPct * stacks);
+        const dmg = Math.min(rawDmg, dmgClamp);
+
         target.hp = Math.max(0, target.hp - dmg);
         if (this.runDiagnostics) {
           if (isTargetEnemy) {
@@ -5139,97 +5073,16 @@ class CombatEngine {
             this.runDiagnostics.damageTaken += dmg;
           }
         }
-        this.log(`${targetName} took ${dmg} Poison damage.`);
-        if (hasInitialSleep && !wokeFromDot) {
-          wokeFromDot = "POISON";
-        }
-        let tickQuote = "";
-        if (isTargetEnemy && target.hp > 0 && !enemyTickQuoteAttached) {
-          tickQuote = this.getEnemyDialogueQuote(
-            this.enemy ? this.enemy.id : "",
-            "tick_damage",
-          );
-          if (tickQuote) enemyTickQuoteAttached = true;
-        }
-        dotTicks.push({
-          type: "POISON",
-          damage: dmg,
-          targetSide: targetSide,
-          remainingHp: target.hp,
-          quote: tickQuote,
-        });
-        st.duration -= 1;
-        if (st.duration > 0) {
-          remaining.push(st);
-        }
-      } else if (st.type === "BLEED") {
-        let dmg = st.value || 10;
-        if (isTargetEnemy) {
-          if (this.hasPerk("phlebotomy_arterial")) {
-            dmg = Math.round(dmg * 1.4);
-          }
-          const phlebo3pc = setBonuses.find(
-            (b) => b.bonus.type === "PHLEBOTOMIST_3PC",
-          );
-          if (phlebo3pc) {
-            const scaling = 1 + (this.player.combo || 0) * 0.15;
-            dmg = Math.round(dmg * scaling);
-          }
-        }
-        dmg = Math.min(35, dmg);
-        target.hp = Math.max(0, target.hp - dmg);
-        if (this.runDiagnostics) {
-          if (isTargetEnemy) {
-            this.runDiagnostics.totalDmgDealt += dmg;
-            this.runDiagnostics.dotDmgDealt += dmg;
-          } else {
-            this.runDiagnostics.damageTaken += dmg;
-          }
-        }
-        this.log(`${targetName} took ${dmg} Bleed damage.`);
-        if (hasInitialSleep && !wokeFromDot) {
-          wokeFromDot = "BLEED";
-        }
-        let tickQuote = "";
-        if (isTargetEnemy && target.hp > 0 && !enemyTickQuoteAttached) {
-          tickQuote = this.getEnemyDialogueQuote(
-            this.enemy ? this.enemy.id : "",
-            "tick_damage",
-          );
-          if (tickQuote) enemyTickQuoteAttached = true;
-        }
-        dotTicks.push({
-          type: "BLEED",
-          damage: dmg,
-          targetSide: targetSide,
-          remainingHp: target.hp,
-          quote: tickQuote,
-        });
-        st.duration -= 1;
-        if (st.duration > 0) {
-          remaining.push(st);
-        }
-      } else if (st.type === "BURN") {
-        const dmg = Math.min(30, st.value || 12);
-        target.hp = Math.max(0, target.hp - dmg);
-        if (this.runDiagnostics) {
-          if (isTargetEnemy) {
-            this.runDiagnostics.totalDmgDealt += dmg;
-            this.runDiagnostics.dotDmgDealt += dmg;
-          } else {
-            this.runDiagnostics.damageTaken += dmg;
-          }
-        }
-        if (st.shieldMelt && target.shield > 0) {
-          const melted = Math.min(target.shield, st.shieldMelt);
+        if (st.type === "BURN" && st.shieldMelt && target.shield > 0) {
+          const melted = Math.min(target.shield, (st.shieldMelt || 15) * stacks);
           target.shield -= melted;
           this.log(
             `Thermal Convection: Melted ${melted} of ${targetName}'s shield!`,
           );
         }
-        this.log(`${targetName} took ${dmg} Burn damage.`);
+        this.log(`${targetName} took ${dmg} ${st.type} damage (${stacks}x stacks).`);
         if (hasInitialSleep && !wokeFromDot) {
-          wokeFromDot = "BURN";
+          wokeFromDot = st.type;
         }
         let tickQuote = "";
         if (isTargetEnemy && target.hp > 0 && !enemyTickQuoteAttached) {
@@ -5240,101 +5093,90 @@ class CombatEngine {
           if (tickQuote) enemyTickQuoteAttached = true;
         }
         dotTicks.push({
-          type: "BURN",
+          type: st.type,
           damage: dmg,
           targetSide: targetSide,
           remainingHp: target.hp,
           quote: tickQuote,
         });
-        st.duration -= 1;
-        if (st.duration > 0) {
+
+        st.stacks = stacks - 1;
+        if (st.stacks > 0) {
+          st.duration = st.stacks;
           remaining.push(st);
-        } else {
-          if (
-            isTargetEnemy &&
-            (this.hasPerk("thermo_plasma") ||
-              setBonuses.some((b) => b.bonus.type === "THERMODYNAMICIST_3PC"))
-          ) {
-            this.triggerBurnDetonation(target);
-          }
         }
-      } else if (st.type === "SEPSIS") {
-        const stacks = Math.max(1, Math.min(5, Number(st.stacks) || 1));
-        const dmg = Math.min(40, st.value || 8);
+      } else if (st.type === "HEMOTOXIN") {
+        const dmg = Math.min(35, st.value || 15);
         target.hp = Math.max(0, target.hp - dmg);
-        if (this.runDiagnostics) {
-          if (isTargetEnemy) {
-            this.runDiagnostics.totalDmgDealt += dmg;
-            this.runDiagnostics.dotDmgDealt += dmg;
-          } else {
-            this.runDiagnostics.damageTaken += dmg;
-          }
+        if (this.runDiagnostics && isTargetEnemy) {
+          this.runDiagnostics.totalDmgDealt += dmg;
+          this.runDiagnostics.dotDmgDealt += dmg;
         }
-        this.log(
-          `${targetName} took ${dmg} Chemical Sepsis damage (${stacks}x toxicity stack).`,
-        );
-        if (hasInitialSleep && !wokeFromDot) {
-          wokeFromDot = "SEPSIS";
-        }
-        let tickQuote = "";
-        if (isTargetEnemy && target.hp > 0 && !enemyTickQuoteAttached) {
-          tickQuote = this.getEnemyDialogueQuote(
-            this.enemy ? this.enemy.id : "",
-            "tick_damage",
-          );
-          if (tickQuote) enemyTickQuoteAttached = true;
-        }
+        this.log(`${targetName} took ${dmg} Hemotoxin hybrid damage.`);
+        if (hasInitialSleep && !wokeFromDot) wokeFromDot = "HEMOTOXIN";
         dotTicks.push({
-          type: "SEPSIS",
+          type: "HEMOTOXIN",
           damage: dmg,
           targetSide: targetSide,
           remainingHp: target.hp,
-          quote: tickQuote,
         });
         st.duration -= 1;
-        if (st.duration > 0) {
-          remaining.push(st);
+        if (st.duration > 0) remaining.push(st);
+      } else if (st.type === "CYTOTOXIC_SHOCK") {
+        const dmg = Math.min(40, st.value || 18);
+        target.hp = Math.max(0, target.hp - dmg);
+        if (this.runDiagnostics && isTargetEnemy) {
+          this.runDiagnostics.totalDmgDealt += dmg;
+          this.runDiagnostics.dotDmgDealt += dmg;
         }
+        this.log(`${targetName} took ${dmg} Cytotoxic Shock necrotic damage.`);
+        if (hasInitialSleep && !wokeFromDot) wokeFromDot = "CYTOTOXIC_SHOCK";
+        dotTicks.push({
+          type: "CYTOTOXIC_SHOCK",
+          damage: dmg,
+          targetSide: targetSide,
+          remainingHp: target.hp,
+        });
+        st.duration -= 1;
+        if (st.duration > 0) remaining.push(st);
+      } else if (st.type === "GANGRENE") {
+        if (target.composure) target.composure.recoveryFrozen = true;
+        st.duration -= 1;
+        if (st.duration > 0) remaining.push(st);
+      } else if (st.type === "CATATONIA") {
+        st.duration -= 1;
+        if (st.duration > 0) remaining.push(st);
       } else if (st.type === "SLEEP") {
         if (!wokeFromDot) {
           st.duration -= 1;
-          if (st.duration > 0) {
+          if (st.duration > 0) remaining.push(st);
+        }
+      } else if (
+        [
+          "STUN",
+          "WEAK",
+          "ARMOR_BREAK",
+          "SLOW",
+          "VULNERABLE",
+          "DISGRACED",
+          "GRIEVOUS_WOUNDS",
+        ].includes(st.type)
+      ) {
+        if (st.stacks) {
+          st.stacks -= 1;
+          if (st.stacks > 0) {
+            st.duration = st.stacks;
             remaining.push(st);
           }
-        }
-      } else if (st.type === "STUN") {
-        st.duration -= 1;
-        if (st.duration > 0) {
-          remaining.push(st);
-        }
-      } else if (st.type === "WEAK") {
-        st.duration -= 1;
-        if (st.duration > 0) {
-          remaining.push(st);
-        }
-      } else if (st.type === "ARMOR_BREAK") {
-        st.duration -= 1;
-        if (st.duration > 0) {
-          remaining.push(st);
-        }
-      } else if (st.type === "SLOW") {
-        st.duration -= 1;
-        if (st.duration > 0) {
-          remaining.push(st);
-        }
-      } else if (st.type === "VULNERABLE") {
-        st.duration -= 1;
-        if (st.duration > 0) {
-          remaining.push(st);
-        }
-      } else if (st.type === "DISGRACED") {
-        st.duration -= 1;
-        if (st.duration > 0) {
-          remaining.push(st);
+        } else {
+          st.duration -= 1;
+          if (st.duration > 0) remaining.push(st);
         }
       } else if (
         st.isBuff ||
-        ["HASTE", "EMPOWER", "FORTIFY", "WARD", "PIERCE"].includes(st.type)
+        ["SHIELD", "HASTE", "EMPOWER", "FORTIFY", "WARD", "PIERCE"].includes(
+          st.type,
+        )
       ) {
         st.duration -= 1;
         if (st.duration > 0) {
@@ -5346,6 +5188,7 @@ class CombatEngine {
         remaining.push(st);
       }
     });
+
     if (wokeFromDot) {
       const sleepRemIdx = remaining.findIndex((s) => s.type === "SLEEP");
       if (sleepRemIdx !== -1) {
@@ -5486,7 +5329,7 @@ class CombatEngine {
   }
 
   addPerk(perkId) {
-    const catalog = typeof PERKS_CATALOG !== "undefined" ? PERKS_CATALOG : {};
+    const catalog = typeof PERKS_CATALOG !== "undefined" ? PERKS_CATALOG : typeof require !== "undefined" ? require("./data/perks_catalog.js").PERKS_CATALOG : {};
     const perk = catalog[perkId];
     if (!perk) return;
 
@@ -5569,7 +5412,12 @@ class CombatEngine {
   }
 
   getActiveSetBonuses() {
-    if (typeof PerkDraftingManager === "undefined") return [];
+    const pdm = typeof PerkDraftingManager !== "undefined" ? PerkDraftingManager : typeof require !== "undefined" ? require("./data/perks_catalog.js").PerkDraftingManager : null;
+    if (!pdm) return [];
+    return pdm.getActiveSetBonuses(
+      this.player.ownedPerks,
+      this.player.activeSetFamilies,
+    );
     return PerkDraftingManager.getActiveSetBonuses(
       this.player.ownedPerks,
       this.player.activeSetFamilies,
@@ -5579,7 +5427,7 @@ class CombatEngine {
   getSetRarityWeight(setName) {
     const tierWeights = { COMMON: 1, RARE: 2, EPIC: 3, LEGENDARY: 4 };
     let total = 0;
-    const catalog = typeof PERKS_CATALOG !== "undefined" ? PERKS_CATALOG : {};
+    const catalog = typeof PERKS_CATALOG !== "undefined" ? PERKS_CATALOG : typeof require !== "undefined" ? require("./data/perks_catalog.js").PERKS_CATALOG : {};
     (this.player.ownedPerks || []).forEach((id) => {
       const p = catalog[id];
       if (p && p.set === setName) {
@@ -5607,8 +5455,8 @@ class CombatEngine {
         : typeof require !== "undefined"
           ? require("./data/perks_catalog.js").PERK_SETS
           : {};
-    const maxActive =
-      this.isEndlessMode || this.round > STANDARD_RUN_LENGTH ? 6 : 4;
+    const isEndless = Boolean(this.isEndlessMode || this.round > STANDARD_RUN_LENGTH || (this.player && this.player.isEndless));
+    const maxActive = isEndless ? Infinity : 3;
 
     const targetSetKeys = changedSetKey ? [changedSetKey] : Object.keys(counts);
     targetSetKeys.forEach((sKey) => {

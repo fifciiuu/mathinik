@@ -2614,6 +2614,14 @@ if (typeof document !== "undefined") {
     }
 
     function handlePlayerAttackCast(spellData) {
+      const candColor =
+        (spellData && spellData.afflictionColor) ||
+        (combatEngine &&
+          combatEngine.player &&
+          combatEngine.player.afflictionColor) ||
+        "#38bdf8";
+      document.documentElement.style.setProperty("--proj-tint", candColor);
+      document.documentElement.style.setProperty("--impact-tint", candColor);
       const isMelee = Boolean(spellData.isMelee);
       if (sfx) {
         sfx.playSpellCast(spellData.major, spellData.isCrit, isMelee);
@@ -3172,7 +3180,9 @@ if (typeof document !== "undefined") {
       const isTimeout = data && data.reason === "TIMEOUT";
       const isBackfire =
         isTimeout ||
-        Boolean(data && (data.isSpike || (data.selfDamage && data.selfDamage > 0)));
+        Boolean(
+          data && (data.isSpike || (data.selfDamage && data.selfDamage > 0)),
+        );
       const promptStr = (data && data.prompt) || "Equation";
       const ansStr =
         data && data.correctAnswer !== null && data.correctAnswer !== undefined
@@ -5149,11 +5159,22 @@ if (typeof document !== "undefined") {
             ? PerkDraftingManager.getSetCounts(owned)
             : {};
         const activeFamilies = player.activeSetFamilies || [];
-        const maxActive =
+        const isEndless = Boolean(
           combatEngine &&
-          (combatEngine.isEndlessMode || combatEngine.round > 20)
-            ? 6
-            : 4;
+            (combatEngine.isEndlessMode ||
+              combatEngine.round > 30 ||
+              (player && player.isEndless)),
+        );
+        const maxActive = isEndless ? Infinity : 3;
+
+        if (dom.pauseActiveSetsCount) {
+          dom.pauseActiveSetsCount.textContent = isEndless
+            ? "ALL"
+            : activeFamilies.length;
+        }
+        if (dom.pauseMaxSetsCap) {
+          dom.pauseMaxSetsCap.textContent = isEndless ? "ACTIVE" : maxActive;
+        }
 
         if (dom.pauseActiveSetsCount) {
           dom.pauseActiveSetsCount.textContent = activeFamilies.length;
@@ -6538,7 +6559,18 @@ if (typeof document !== "undefined") {
             return wB - wA;
           });
 
-          while (canonicalPerks.length < 3) {
+          const totalPieces =
+            (setDef && Array.isArray(setDef.pieces) && setDef.pieces.length) ||
+            (setKey === "AVATAR" ? 7 : 3);
+          const isWideSet = totalPieces > 3 || setKey === "AVATAR";
+
+          if (isWideSet) {
+            clusterEl.className = "syllabus-set-cluster syllabus-set-cluster-wide";
+            clusterEl.style.gridColumn = "1 / -1";
+            clusterEl.style.width = "100%";
+          }
+
+          while (canonicalPerks.length < totalPieces) {
             canonicalPerks.push({
               id: `placeholder_${setKey}_${canonicalPerks.length}`,
               name: "[ ??? ]",
@@ -6547,8 +6579,8 @@ if (typeof document !== "undefined") {
               isPlaceholder: true,
             });
           }
-          if (canonicalPerks.length > 3) {
-            canonicalPerks.splice(3);
+          if (canonicalPerks.length > totalPieces) {
+            canonicalPerks.splice(totalPieces);
           }
 
           const ownedInSetCount = canonicalPerks.filter(
@@ -6557,11 +6589,15 @@ if (typeof document !== "undefined") {
 
           const titleEl = document.createElement("div");
           titleEl.className = "set-cluster-title";
-          titleEl.textContent = `${setName} (${ownedInSetCount}/3)`;
+          titleEl.textContent = `${setName} (${ownedInSetCount}/${totalPieces})`;
           clusterEl.appendChild(titleEl);
 
           const cardsEl = document.createElement("div");
           cardsEl.className = "set-cluster-cards";
+          if (isWideSet) {
+            cardsEl.style.flexWrap = "wrap";
+            cardsEl.style.justifyContent = "center";
+          }
 
           canonicalPerks.forEach((perk, idx) => {
             const isSlotOwned = !perk.isPlaceholder && ownedIds.has(perk.id);
@@ -6894,7 +6930,8 @@ if (typeof document !== "undefined") {
 
       const diagnostics = (combatEngine && combatEngine.runDiagnostics) || {};
       const diagTotalDmg = document.getElementById("diagTotalDmg");
-      if (diagTotalDmg) diagTotalDmg.textContent = diagnostics.totalDmgDealt || 0;
+      if (diagTotalDmg)
+        diagTotalDmg.textContent = diagnostics.totalDmgDealt || 0;
       const diagPenDmg = document.getElementById("diagPenDmg");
       if (diagPenDmg) diagPenDmg.textContent = diagnostics.penDmgDealt || 0;
       const diagTrueDmg = document.getElementById("diagTrueDmg");
@@ -6935,7 +6972,8 @@ if (typeof document !== "undefined") {
       const defeatRunScore = document.getElementById("defeatRunScore");
       if (defeatRunScore)
         defeatRunScore.textContent =
-          (combatEngine && combatEngine.player && combatEngine.player.score) || 0;
+          (combatEngine && combatEngine.player && combatEngine.player.score) ||
+          0;
       const overviewPlayerBadge = document.getElementById(
         "overviewPlayerBadge",
       );

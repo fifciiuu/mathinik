@@ -43,7 +43,11 @@
       <div class="timeline-body-vertical">
         <div class="av-track vertical-track" id="avTrack"></div>
         <div class="vertical-timer-gauge" id="verticalTimerGauge">
-          <div class="vertical-timer-fill" id="turnTimerBar" style="height: 100%"></div>
+          <div
+            class="vertical-timer-fill"
+            id="turnTimerBar"
+            style="height: 100%"
+          ></div>
           <div class="vertical-timer-notch notch-ultrafast"></div>
           <div class="vertical-timer-notch notch-fast"></div>
         </div>
@@ -236,9 +240,24 @@
           class="combat-equation-box combat-docked-deck"
           id="combatEquationBox"
         >
-          <svg class="equation-timer-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
-            <path class="equation-timer-track" d="M 100,100 L 0,100 L 0,0 L 100,0 Z" pathLength="100" vector-effect="non-scaling-stroke"/>
-            <path class="equation-timer-edge" id="equationTimerEdge" d="M 100,100 L 0,100 L 0,0 L 100,0 Z" pathLength="100" vector-effect="non-scaling-stroke"/>
+          <svg
+            class="equation-timer-svg"
+            viewBox="0 0 100 100"
+            preserveAspectRatio="none"
+          >
+            <path
+              class="equation-timer-track"
+              d="M 100,100 L 0,100 L 0,0 L 100,0 Z"
+              pathLength="100"
+              vector-effect="non-scaling-stroke"
+            />
+            <path
+              class="equation-timer-edge"
+              id="equationTimerEdge"
+              d="M 100,100 L 0,100 L 0,0 L 100,0 Z"
+              pathLength="100"
+              vector-effect="non-scaling-stroke"
+            />
           </svg>
           <div class="problem-meta-row">
             <div class="problem-hint" id="problemHint"></div>
@@ -448,12 +467,20 @@
 </div>
 
 <div class="modal-backdrop" id="draftModal">
-  <div class="modal-content" style="position: relative;">
+  <div class="modal-content" style="position: relative">
     <button
       type="button"
       class="btn-secondary btn-draft-toggle-desc"
       id="btnDraftToggleDesc"
-      style="position: absolute; top: 16px; right: 16px; font-size: 10px; padding: 5px 12px; letter-spacing: 0.8px; font-weight: 800;"
+      style="
+        position: absolute;
+        top: 16px;
+        right: 16px;
+        font-size: 10px;
+        padding: 5px 12px;
+        letter-spacing: 0.8px;
+        font-weight: 800;
+      "
     >
       VIEW: DETAILED
     </button>
@@ -647,12 +674,18 @@
       <div class="defeat-run-summary-strip">
         <span class="summary-pill">ROUND <b id="defeatRoundReached">1</b></span>
         <span class="summary-pill">MAX COMBO <b id="defeatMaxCombo">0</b></span>
-        <span class="summary-pill">FAST SOLVES <b id="defeatFastSolves">0</b></span>
-        <span class="summary-pill">FAST RATE <b id="defeatAccuracyRate">0%</b></span>
+        <span class="summary-pill"
+          >FAST SOLVES <b id="defeatFastSolves">0</b></span
+        >
+        <span class="summary-pill"
+          >FAST RATE <b id="defeatAccuracyRate">0%</b></span
+        >
       </div>
 
       <div class="performance-diagnostics-card" id="performanceDiagnosticsCard">
-        <div class="diagnostics-card-title">PERFORMANCE DIAGNOSTICS & TELEMETRY</div>
+        <div class="diagnostics-card-title">
+          PERFORMANCE DIAGNOSTICS & TELEMETRY
+        </div>
         <div class="diagnostics-2x5-grid">
           <div class="diag-metric-box">
             <span class="diag-val" id="diagTotalDmg">0</span>
@@ -703,7 +736,9 @@
         <div class="combat-stats-columns">
           <div class="combat-stats-col player-stats-col">
             <div class="combat-stats-col-header">
-              <span class="intel-badge player-badge" id="overviewPlayerBadge">{{ major }}</span>
+              <span class="intel-badge player-badge" id="overviewPlayerBadge"
+                >{{ major }}</span
+              >
               <span class="combat-char-name" id="overviewPlayerName"
                 >Student</span
               >
@@ -1574,6 +1609,7 @@
 </div>
 {% endblock %} {% block scripts %}
 <script src="{{ url_for('static', filename='js/data/asset_manifest.js') }}"></script>
+<script src="{{ url_for('static', filename='js/data/afflictions_catalog.js') }}"></script>
 <script src="{{ url_for('static', filename='js/render/geometry_factory.js') }}"></script>
 <script src="{{ url_for('static', filename='js/render/asset_resolver.js') }}"></script>
 <script src="{{ url_for('static', filename='js/data/enemies_catalog.js') }}"></script>

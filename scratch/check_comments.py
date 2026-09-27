@@ -69,6 +69,8 @@ files = [
     "scratch/test_codex_visual_overhaul.py",
     "scratch/build_discipline_lores.py",
     "scratch/test_p38_combat_theater.py",
+    "static/js/data/afflictions_catalog.js",
+    "scratch/test_batch_p39.js",
 ]
 
 total_comments = 0
