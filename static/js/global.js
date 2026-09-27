@@ -625,6 +625,7 @@ if (typeof document !== "undefined") {
     combatEngine.onBlunderPressurePulse = triggerBlunderPressurePulse;
     combatEngine.onActionAdvance = handleActionAdvanceAnimation;
     combatEngine.onSetActivated = triggerSetBannerToast;
+    window.combatEngine = combatEngine;
 
     const dom = {
       container: document.getElementById("battleContainer"),
@@ -1378,32 +1379,56 @@ if (typeof document !== "undefined") {
             ? data.remainingTurnSeconds
             : totalTime;
         const timerPct = Math.max(0, Math.min(100, (rem / totalTime) * 100));
-        dom.turnTimerBar.style.width = `${timerPct}%`;
-
-        let windowMod = 0;
-        if (player && player.major === "CS") windowMod += 0.03;
-        else if (player && player.major === "ENG") windowMod -= 0.02;
-        const critWindowPct = Math.max(
-          5,
-          Math.min(50, Math.round((0.2 + windowMod) * 100)),
-        );
-        const elapsed = totalTime - rem;
-        const fastSolveDuration = totalTime * (critWindowPct / 100);
-        const isFastSolveActive = elapsed <= fastSolveDuration;
-
-        if (isFastSolveActive) {
-          dom.turnTimerBar.classList.add("fast-solve-active");
-        } else {
-          dom.turnTimerBar.classList.remove("fast-solve-active");
+        dom.turnTimerBar.style.height = `${timerPct}%`;
+        dom.turnTimerBar.style.width = "100%";
+        const equationTimerEdge = document.getElementById("equationTimerEdge");
+        if (equationTimerEdge) {
+          equationTimerEdge.style.strokeDashoffset = 100 - timerPct;
         }
 
-        if (timerPct <= 25) {
-          dom.turnTimerBar.classList.add("urgent");
+        let zoneClass = "timer-zone-standard";
+        if (timerPct > 90) {
+          zoneClass = "timer-zone-ultrafast";
+        } else if (timerPct > 80) {
+          zoneClass = "timer-zone-fast";
+        } else if (timerPct > 40) {
+          zoneClass = "timer-zone-standard";
+        } else if (timerPct > 10) {
+          zoneClass = "timer-zone-dud";
         } else {
-          dom.turnTimerBar.classList.remove("urgent");
+          zoneClass = "timer-zone-fail";
         }
+
+        const allTimerZones = [
+          "timer-zone-ultrafast",
+          "timer-zone-fast",
+          "timer-zone-standard",
+          "timer-zone-dud",
+          "timer-zone-fail",
+        ];
+        allTimerZones.forEach((z) => {
+          dom.turnTimerBar.classList.remove(z);
+          if (equationTimerEdge) equationTimerEdge.classList.remove(z);
+        });
+        dom.turnTimerBar.classList.add(zoneClass);
+        if (equationTimerEdge) equationTimerEdge.classList.add(zoneClass);
       } else {
-        dom.turnTimerBar.classList.remove("fast-solve-active");
+        const equationTimerEdge = document.getElementById("equationTimerEdge");
+        const allTimerZones = [
+          "timer-zone-ultrafast",
+          "timer-zone-fast",
+          "timer-zone-standard",
+          "timer-zone-dud",
+          "timer-zone-fail",
+        ];
+        allTimerZones.forEach((z) => {
+          dom.turnTimerBar.classList.remove(z);
+          if (equationTimerEdge) equationTimerEdge.classList.remove(z);
+        });
+        dom.turnTimerBar.style.height = "100%";
+        dom.turnTimerBar.style.width = "100%";
+        if (equationTimerEdge) equationTimerEdge.style.strokeDashoffset = "0";
+
         if (data.state === "VICTORY") {
           const roundNum =
             data.round || (combatEngine ? combatEngine.round : 1);
@@ -1415,8 +1440,6 @@ if (typeof document !== "undefined") {
             sfx.startBgm(isRunComplete ? "victory" : "calm");
           }
           dom.problemDisplay.textContent = "ROUND CLEARED";
-          dom.turnTimerBar.style.width = "100%";
-          dom.turnTimerBar.classList.remove("urgent");
         } else if (data.state === "DEFEAT") {
           if (sfx) sfx.startBgm("defeat");
           dom.problemDisplay.textContent = "EXAM FAILED";
@@ -1459,7 +1482,7 @@ if (typeof document !== "undefined") {
           dom.answerInput.blur();
         }
 
-        if (dom.playerBubble) {
+        if (dom.playerBubble && !playerBubbleDismissTimer) {
           dom.playerBubble.classList.remove("visible");
           dom.playerBubble.classList.add("hidden");
         }
@@ -1820,17 +1843,18 @@ if (typeof document !== "undefined") {
         dom.playerBubble.classList.remove("visible");
         dom.playerBubble.classList.add("hidden");
         dom.playerBubble.textContent = "";
+        dom.playerBubble.className = "speech-bubble hidden";
       }
     }
 
-    function shoutPlayerBubble(text, durationMs = 1800) {
+    function shoutPlayerBubble(text, durationMs = 1800, tierClass = "") {
       if (!dom.playerBubble) return;
       if (playerBubbleDismissTimer) {
         clearTimeout(playerBubbleDismissTimer);
         playerBubbleDismissTimer = null;
       }
-      dom.playerBubble.classList.remove("hidden");
-      dom.playerBubble.classList.add("visible");
+      dom.playerBubble.className =
+        "speech-bubble visible" + (tierClass ? " " + tierClass : "");
       dom.playerBubble.textContent = text;
       if (durationMs > 0) {
         playerBubbleDismissTimer = setTimeout(() => {
@@ -1916,6 +1940,11 @@ if (typeof document !== "undefined") {
         dom.equationEquals.style.display = "";
       }
       clearPlayerBubble();
+      if (dom.playerBubble) {
+        dom.playerBubble.className =
+          "speech-bubble visible bubble-tier-standard";
+        dom.playerBubble.textContent = `${payload.problem.prompt} = ?`;
+      }
       const text = payload.problem.prompt;
       const duration = payload.typewriterMs ?? 700;
       if (typewriterTimer) {
@@ -1974,19 +2003,19 @@ if (typeof document !== "undefined") {
           (payload.outcomeType && payload.outcomeType.includes("self_damage"));
 
         if (isBackfire) {
-          cls += " bubble-backfire";
+          cls += " bubble-backfire bubble-tier-backfire";
           pillText = "CATASTROPHIC BACKFIRE";
           pillCls = "pill-backfire";
         } else if (isBlunder) {
-          cls += " bubble-blunder";
+          cls += " bubble-blunder bubble-tier-dud";
           pillText = "FORMULA BLUNDER";
           pillCls = "pill-blunder";
         } else if (isCrit) {
-          cls += " bubble-enemy-crit bubble-red-equation";
+          cls += " bubble-enemy-crit bubble-red-equation bubble-tier-ultrafast";
           pillText = "CRITICAL THREAT";
           pillCls = "pill-crit";
         } else {
-          cls += " bubble-enemy-normal";
+          cls += " bubble-enemy-normal bubble-tier-standard";
           pillText = "ENEMY CALCULATION";
           pillCls = "pill-normal";
         }
@@ -2224,9 +2253,25 @@ if (typeof document !== "undefined") {
     function triggerScreenAura(auraClass) {
       const vignette = document.getElementById("screenVignette");
       if (!vignette) return;
-      vignette.className = "screen-vignette " + auraClass;
+      const isDesperate = vignette.classList.contains(
+        "boss-desperation-vignette",
+      );
+      vignette.className =
+        "screen-vignette " +
+        auraClass +
+        (isDesperate ? " boss-desperation-vignette" : "");
       setTimeout(() => {
-        vignette.className = "screen-vignette";
+        if (vignette) {
+          const stillDesperate =
+            combatEngine &&
+            combatEngine.enemy &&
+            combatEngine.enemy.isBoss &&
+            combatEngine.enemy.isDesperate &&
+            combatEngine.enemy.hp > 0;
+          vignette.className =
+            "screen-vignette" +
+            (stillDesperate ? " boss-desperation-vignette" : "");
+        }
       }, 600);
     }
 
@@ -2544,7 +2589,7 @@ if (typeof document !== "undefined") {
             if (dom.playerAvatarSlot) {
               dom.playerAvatarSlot.classList.remove("weapon-swapping");
             }
-          }, 220);
+          }, 550);
         }
       }
       lastPlayerAttackStyle = currentAttackStyle;
@@ -2588,7 +2633,7 @@ if (typeof document !== "undefined") {
             if (dom.playerAvatarSlot) {
               dom.playerAvatarSlot.classList.remove("weapon-swapping");
             }
-          }, 220);
+          }, 550);
         }
       }
       lastPlayerAttackStyle = currentAttackStyle;
@@ -2740,53 +2785,29 @@ if (typeof document !== "undefined") {
         }
       }
 
-      if (spellData.incantation) {
-        shoutPlayerBubble(spellData.incantation, 1800);
-      } else if (
-        !dom.playerBubble ||
-        !dom.playerBubble.textContent ||
-        dom.playerBubble.textContent === "..." ||
-        dom.playerBubble.textContent === "Waiting for problem..."
-      ) {
-        let shout = spellData.major === "CHEM" ? "Formula!" : "Cast!";
-        if (spellData.isLateSolve) {
-          shout = "Chipped!";
-        } else if (spellData.major === "BIOCHEM") {
-          shout = isMelee ? "Titrated!" : "Catalyst!";
-        } else if (spellData.major === "DATA_SCI") {
-          shout = isMelee ? "Matrix strike!" : "Converged!";
-        } else if (spellData.major === "ROBOTICS") {
-          shout = isMelee ? "Hydraulic crush!" : "EMP shock!";
-        } else if (spellData.major === "ASTRO") {
-          shout = "Supernova!";
-        } else if (spellData.major === "NEURO") {
-          shout = "Synapse fire!";
-        } else if (spellData.major === "MATERIALS") {
-          shout = "Hardened!";
-        } else if (spellData.major === "CYBER") {
-          shout = "Root access!";
-        } else if (spellData.major === "FORENSICS") {
-          shout = "Evidence logged!";
-        } else if (spellData.major === "QUANT") {
-          shout = "Arbitraged!";
-        } else if (spellData.major === "PHARM") {
-          shout = "Lethal dose!";
-        } else if (spellData.major === "GENETICS") {
-          shout = isMelee ? "Helix cleaved!" : "CRISPR spliced!";
-        } else if (isMelee) {
-          if (spellData.major === "CRIM") shout = "Detained!";
-          else if (spellData.major === "LAW") shout = "Order in the court!";
-          else if (spellData.major === "KINES") shout = "Batter up!";
-          else if (spellData.major === "CHEF") shout = "Order up!";
-          else if (spellData.major === "ARCHAE") shout = "Excavated!";
-          else if (spellData.major === "FINE_ARTS") shout = "Sculpted!";
-          else if (spellData.major === "DENT") shout = "Open wide!";
-          else if (spellData.major === "AGRI") shout = "Harvested!";
-          else if (spellData.major === "GEO") shout = "Bedrock!";
-          else if (spellData.major === "CHEM") shout = "Formula!";
-          else shout = "Smash!";
+      if (spellData.equation) {
+        let bubbleTierClass = "bubble-tier-standard";
+        let punct = "!";
+        if (spellData.solveTier === "ultrafast") {
+          bubbleTierClass = "bubble-tier-ultrafast";
+          punct = "!!!";
+        } else if (spellData.solveTier === "fast" || spellData.isCrit) {
+          bubbleTierClass = "bubble-tier-fast";
+          punct = "!!";
+        } else if (spellData.solveTier === "dud" || spellData.isLateSolve) {
+          bubbleTierClass = "bubble-tier-dud";
+          punct = "...";
+        } else {
+          bubbleTierClass = "bubble-tier-standard";
+          punct = "!";
         }
-        shoutPlayerBubble(shout, 1800);
+        shoutPlayerBubble(
+          `${spellData.equation} ${punct}`,
+          1800,
+          bubbleTierClass,
+        );
+      } else if (spellData.incantation) {
+        shoutPlayerBubble(spellData.incantation, 1800, "bubble-tier-standard");
       }
 
       const triggerImpactEffects = (isMeleeImpact = false) => {
@@ -3148,26 +3169,27 @@ if (typeof document !== "undefined") {
         }, 750);
       }
 
-      if (
-        data &&
-        data.correctAnswer !== null &&
-        data.correctAnswer !== undefined
-      ) {
-        const isTimeout = data.reason === "TIMEOUT";
+      const isTimeout = data && data.reason === "TIMEOUT";
+      const isBackfire =
+        isTimeout ||
+        Boolean(data && (data.isSpike || (data.selfDamage && data.selfDamage > 0)));
+      const promptStr = (data && data.prompt) || "Equation";
+      const ansStr =
+        data && data.correctAnswer !== null && data.correctAnswer !== undefined
+          ? data.correctAnswer
+          : "?";
+      if (isBackfire) {
         shoutPlayerBubble(
-          isTimeout
-            ? `Out of time! The answer was ${data.correctAnswer}!`
-            : `Miscalculated! The answer was ${data.correctAnswer}!`,
+          `${promptStr} = ${ansStr} ?!`,
           1800,
+          "bubble-tier-backfire",
         );
       } else {
-        const shoutText =
-          data && data.reason === "TIMEOUT"
-            ? "Too slow! Wand backfired!"
-            : isCatastrophic
-              ? "Panic misfire! *cough*"
-              : "Miscalculated! *cough*";
-        shoutPlayerBubble(shoutText, 1800);
+        shoutPlayerBubble(
+          `${promptStr} = ${ansStr} ?`,
+          1800,
+          "bubble-tier-fizzle",
+        );
       }
 
       const isMelee = combatEngine.player && combatEngine.player.isMelee;
@@ -5631,14 +5653,6 @@ if (typeof document !== "undefined") {
       }
 
       if (!containerEl) return;
-      containerEl.innerHTML = "";
-      if (
-        dom.enemyStatusTray &&
-        isEnemy &&
-        dom.enemyStatusTray !== containerEl
-      ) {
-        dom.enemyStatusTray.innerHTML = "";
-      }
 
       const validStatuses = (statuses || []).filter((st) =>
         LEGIT_AFFLICTIONS.has(st.type),
@@ -5652,6 +5666,7 @@ if (typeof document !== "undefined") {
       }
 
       if (validStatuses.length === 0) {
+        containerEl.innerHTML = "";
         lastKnownDurations[target] = {};
         return;
       }
@@ -5674,54 +5689,78 @@ if (typeof document !== "undefined") {
         }
       });
 
+      const existingBadges = containerEl.querySelectorAll("[data-status-type]");
+      existingBadges.forEach((badge) => {
+        const type = badge.getAttribute("data-status-type");
+        if (!grouped[type]) {
+          badge.remove();
+        }
+      });
+
       const currentMap = {};
       Object.values(grouped).forEach((info) => {
         currentMap[info.type] = info.duration;
         const prevDur = (lastKnownDurations[target] || {})[info.type];
         const isTick = prevDur !== undefined && info.duration < prevDur;
-
-        const badge = document.createElement("div");
-        badge.className = `status-effect-badge st-${info.type.toLowerCase()}${isTick ? " status-dur-tick" : ""}`;
-        badge.style.transform = "scale(1)";
-
-        const iconSlot = document.createElement("span");
-        iconSlot.className = "status-icon-slot";
-        if (
-          typeof GeometryFactory !== "undefined" &&
-          GeometryFactory.renderStatusSvg
-        ) {
-          iconSlot.innerHTML = GeometryFactory.renderStatusSvg(info.type, 16);
-        }
-        badge.appendChild(iconSlot);
-
-        const durSpan = document.createElement("span");
-        durSpan.className = "status-dur";
         const label = info.count > 1 ? `x${info.count}` : `${info.duration}t`;
-        durSpan.textContent = label;
-        badge.appendChild(durSpan);
-
-        const tooltip = document.createElement("div");
-        tooltip.className = "status-mini-tooltip";
-        tooltip.style.display = "none";
-        const titleDiv = document.createElement("div");
-        titleDiv.className = "stt-title";
         const stackCount = info.count || 1;
-        titleDiv.textContent = `${info.type} • ${stackCount} ${stackCount === 1 ? "Stack" : "Stacks"}`;
-        tooltip.appendChild(titleDiv);
-        const descDiv = document.createElement("div");
-        descDiv.className = "stt-desc";
-        descDiv.textContent = getStatusDescription(info.type);
-        tooltip.appendChild(descDiv);
-        badge.appendChild(tooltip);
 
-        badge.addEventListener("mouseenter", () => {
-          tooltip.style.display = "block";
-        });
-        badge.addEventListener("mouseleave", () => {
+        let badge = containerEl.querySelector(
+          `[data-status-type="${info.type}"]`,
+        );
+        if (badge) {
+          const durSpan = badge.querySelector(".status-dur");
+          if (durSpan) durSpan.textContent = label;
+          const titleDiv = badge.querySelector(".stt-title");
+          if (titleDiv)
+            titleDiv.textContent = `${info.type} • ${stackCount} ${stackCount === 1 ? "Stack" : "Stacks"}`;
+          if (isTick) {
+            badge.classList.add("status-dur-tick");
+            setTimeout(() => badge.classList.remove("status-dur-tick"), 300);
+          }
+        } else {
+          badge = document.createElement("div");
+          badge.setAttribute("data-status-type", info.type);
+          badge.className = `status-effect-badge st-${info.type.toLowerCase()}${isTick ? " status-dur-tick" : ""}`;
+          badge.style.transform = "scale(1)";
+
+          const iconSlot = document.createElement("span");
+          iconSlot.className = "status-icon-slot";
+          if (
+            typeof GeometryFactory !== "undefined" &&
+            GeometryFactory.renderStatusSvg
+          ) {
+            iconSlot.innerHTML = GeometryFactory.renderStatusSvg(info.type, 16);
+          }
+          badge.appendChild(iconSlot);
+
+          const durSpan = document.createElement("span");
+          durSpan.className = "status-dur";
+          durSpan.textContent = label;
+          badge.appendChild(durSpan);
+
+          const tooltip = document.createElement("div");
+          tooltip.className = "status-mini-tooltip";
           tooltip.style.display = "none";
-        });
+          const titleDiv = document.createElement("div");
+          titleDiv.className = "stt-title";
+          titleDiv.textContent = `${info.type} • ${stackCount} ${stackCount === 1 ? "Stack" : "Stacks"}`;
+          tooltip.appendChild(titleDiv);
+          const descDiv = document.createElement("div");
+          descDiv.className = "stt-desc";
+          descDiv.textContent = getStatusDescription(info.type);
+          tooltip.appendChild(descDiv);
+          badge.appendChild(tooltip);
 
-        containerEl.appendChild(badge);
+          badge.addEventListener("mouseenter", () => {
+            tooltip.style.display = "block";
+          });
+          badge.addEventListener("mouseleave", () => {
+            tooltip.style.display = "none";
+          });
+
+          containerEl.appendChild(badge);
+        }
       });
 
       lastKnownDurations[target] = currentMap;
@@ -5762,18 +5801,6 @@ if (typeof document !== "undefined") {
         .querySelectorAll(".death-dust-particle")
         .forEach((p) => p.remove());
 
-      const enemySlot =
-        dom.enemyAvatarSlot ||
-        (dom.enemyFighterPod
-          ? dom.enemyFighterPod.querySelector(".fighter-avatar-wrapper")
-          : null);
-      if (enemySlot) {
-        enemySlot.classList.remove(
-          "fighter-defeat-collapse",
-          "enemy-collapse",
-          "player-collapse",
-        );
-      }
       const playerSlot =
         dom.playerAvatarSlot ||
         (dom.playerFighterPod
@@ -5782,7 +5809,6 @@ if (typeof document !== "undefined") {
       if (playerSlot) {
         playerSlot.classList.remove(
           "fighter-defeat-collapse",
-          "enemy-collapse",
           "player-collapse",
         );
       }
@@ -5798,6 +5824,7 @@ if (typeof document !== "undefined") {
         setTimeout(() => {
           if (dom.enemyFighterPod) {
             dom.enemyFighterPod.classList.remove("enemy-defeated-exit");
+            dom.enemyFighterPod.style.opacity = "0";
           }
           if (dom.problemDisplay) {
             dom.problemDisplay.textContent = "TRAVERSING CORRIDOR...";
@@ -5807,6 +5834,16 @@ if (typeof document !== "undefined") {
           }
           done();
           if (dom.enemyFighterPod) {
+            const newEnemySlot =
+              dom.enemyAvatarSlot ||
+              dom.enemyFighterPod.querySelector(".fighter-avatar-wrapper");
+            if (newEnemySlot) {
+              newEnemySlot.classList.remove(
+                "fighter-defeat-collapse",
+                "enemy-collapse",
+              );
+            }
+            dom.enemyFighterPod.style.opacity = "";
             dom.enemyFighterPod.classList.add("enemy-entering");
             setTimeout(() => {
               if (dom.enemyFighterPod) {
@@ -5848,6 +5885,15 @@ if (typeof document !== "undefined") {
             dom.playerAvatarSlot.classList.remove("player-walking");
           }
           if (dom.enemyFighterPod) {
+            const newEnemySlot =
+              dom.enemyAvatarSlot ||
+              dom.enemyFighterPod.querySelector(".fighter-avatar-wrapper");
+            if (newEnemySlot) {
+              newEnemySlot.classList.remove(
+                "fighter-defeat-collapse",
+                "enemy-collapse",
+              );
+            }
             dom.enemyFighterPod.style.opacity = "";
             dom.enemyFighterPod.classList.add("enemy-entering");
           }
@@ -6096,6 +6142,19 @@ if (typeof document !== "undefined") {
             : "Pass with honors. Choose 1 syllabus upgrade to augment your build.";
       }
 
+      const btnToggleDesc = document.getElementById("btnDraftToggleDesc");
+      let draftViewMode =
+        localStorage.getItem("mathinik_draft_view_mode") || "DETAILED";
+      if (btnToggleDesc) {
+        btnToggleDesc.textContent = `VIEW: ${draftViewMode}`;
+        btnToggleDesc.onclick = () => {
+          draftViewMode = draftViewMode === "DETAILED" ? "SIMPLE" : "DETAILED";
+          localStorage.setItem("mathinik_draft_view_mode", draftViewMode);
+          btnToggleDesc.textContent = `VIEW: ${draftViewMode}`;
+          renderDraftCards(currentDraft);
+        };
+      }
+
       function updateConfirmBtn() {
         const activeQuota = effectiveQuota();
         if (dom.draftBasketCount) {
@@ -6152,7 +6211,7 @@ if (typeof document !== "undefined") {
               combatEngine.player.major) ||
             config.major;
           const isSameMajor = perk.major && perk.major === playerMajor;
-          card.className = `perk-draft-card tier-${perk.tier}${isSelected ? " selected" : ""}${isSameMajor ? " same-major-recommended" : ""}`;
+          card.className = `perk-draft-card tier-${perk.tier}${isSelected ? " selected" : ""}${isSameMajor ? " same-major-recommended" : ""}${draftViewMode === "SIMPLE" ? " view-simple" : " view-detailed"}`;
           card.dataset.perkId = perk.id;
 
           const emblemSvg = assetResolver.render(
@@ -6166,25 +6225,26 @@ if (typeof document !== "undefined") {
             perk.set && typeof PERK_SETS !== "undefined"
               ? PERK_SETS[perk.set]
               : null;
-          const milestoneBadge = setDef
-            ? `<span class="perk-milestone-badge">${setDef.twoPiece ? "[2pc • 3pc]" : "[3pc Only]"}</span>`
-            : "";
           const setPiecesCount =
             (setDef && Array.isArray(setDef.pieces) && setDef.pieces.length) ||
             3;
           const setTag = perk.set
-            ? `<div class="perk-card-set">${setDef ? setDef.name : perk.set} (${count}/${setPiecesCount})${milestoneBadge}</div>`
+            ? `<div class="perk-card-set">${setDef ? setDef.name : perk.set} (${count}/${setPiecesCount})</div>`
             : "";
           const capTag = perk.capNote
             ? `<div style="font-size:10px; font-weight:800; color:#f87171; margin-top:2px;">${escapeHtml(perk.capNote)}</div>`
             : "";
+          const descContent =
+            draftViewMode === "SIMPLE"
+              ? perk.shortDesc || perk.desc.split(".")[0] + "."
+              : perk.desc;
 
           card.innerHTML = `
           <div>${emblemSvg}</div>
           <div class="perk-card-title">${escapeHtml(cleanPerkName(perk.name))}</div>
           ${setTag}
           ${capTag}
-          <div class="perk-card-desc">${perk.desc}</div>
+          <div class="perk-card-desc">${descContent}</div>
         `;
 
           card.addEventListener("click", () => {
@@ -6832,6 +6892,57 @@ if (typeof document !== "undefined") {
         renderSyllabusMatrix(dom.defeatPerksContainer, owned);
       }
 
+      const diagnostics = (combatEngine && combatEngine.runDiagnostics) || {};
+      const diagTotalDmg = document.getElementById("diagTotalDmg");
+      if (diagTotalDmg) diagTotalDmg.textContent = diagnostics.totalDmgDealt || 0;
+      const diagPenDmg = document.getElementById("diagPenDmg");
+      if (diagPenDmg) diagPenDmg.textContent = diagnostics.penDmgDealt || 0;
+      const diagTrueDmg = document.getElementById("diagTrueDmg");
+      if (diagTrueDmg) diagTrueDmg.textContent = diagnostics.trueDmgDealt || 0;
+      const diagDotDmg = document.getElementById("diagDotDmg");
+      if (diagDotDmg) diagDotDmg.textContent = diagnostics.dotDmgDealt || 0;
+      const diagCcTurns = document.getElementById("diagCcTurns");
+      if (diagCcTurns)
+        diagCcTurns.textContent = `${diagnostics.ccTurnsApplied || 0}t`;
+
+      const diagDmgTaken = document.getElementById("diagDmgTaken");
+      if (diagDmgTaken) diagDmgTaken.textContent = diagnostics.damageTaken || 0;
+      const diagMitigatedDmg = document.getElementById("diagMitigatedDmg");
+      if (diagMitigatedDmg)
+        diagMitigatedDmg.textContent = diagnostics.mitigatedDmg || 0;
+      const diagFastSolvesMetric = document.getElementById(
+        "diagFastSolvesMetric",
+      );
+      if (diagFastSolvesMetric)
+        diagFastSolvesMetric.textContent = diagnostics.fastSolves || 0;
+      const diagAvgThinkTime = document.getElementById("diagAvgThinkTime");
+      if (diagAvgThinkTime) {
+        const thinkCount = diagnostics.thinkTimeCount || 0;
+        const avgSec =
+          thinkCount > 0
+            ? (diagnostics.thinkTimeTotal / thinkCount / 1000).toFixed(1)
+            : "0.0";
+        diagAvgThinkTime.textContent = `${avgSec}s`;
+      }
+      const diagHighestStreak = document.getElementById("diagHighestStreak");
+      if (diagHighestStreak)
+        diagHighestStreak.textContent = diagnostics.highestStreak || 0;
+
+      const defeatRunRound = document.getElementById("defeatRunRound");
+      if (defeatRunRound) defeatRunRound.textContent = roundVal;
+      const defeatRunSolves = document.getElementById("defeatRunSolves");
+      if (defeatRunSolves) defeatRunSolves.textContent = totalSolves;
+      const defeatRunScore = document.getElementById("defeatRunScore");
+      if (defeatRunScore)
+        defeatRunScore.textContent =
+          (combatEngine && combatEngine.player && combatEngine.player.score) || 0;
+      const overviewPlayerBadge = document.getElementById(
+        "overviewPlayerBadge",
+      );
+      if (overviewPlayerBadge && combatEngine && combatEngine.player) {
+        overviewPlayerBadge.textContent = combatEngine.player.major || "CRAM";
+      }
+
       openModal(dom.defeatModal);
 
       if (
@@ -7040,6 +7151,11 @@ if (typeof document !== "undefined") {
       if (dom.btnPauseGame) {
         dom.btnPauseGame.addEventListener("click", () => {
           sfx.playKeyClick();
+          if (isCountingDown) {
+            cancelResumeCountdown();
+            openModal(dom.pauseModal);
+            return;
+          }
           combatEngine.togglePauseQueue();
         });
       }

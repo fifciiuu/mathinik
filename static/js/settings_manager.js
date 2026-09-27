@@ -530,6 +530,14 @@ class SettingsManager {
 
     this.dynamicScalingBtns.forEach((btn) => {
       btn.addEventListener("click", () => {
+        if (
+          typeof window !== "undefined" &&
+          window.combatEngine &&
+          window.combatEngine.state &&
+          window.combatEngine.state !== "IDLE"
+        ) {
+          return;
+        }
         this.dynamicMathScaling = !this.dynamicMathScaling;
         try {
           localStorage.setItem(
@@ -1045,6 +1053,12 @@ class SettingsManager {
       }
     });
 
+    const isCombatActive =
+      typeof window !== "undefined" &&
+      window.combatEngine &&
+      window.combatEngine.state &&
+      window.combatEngine.state !== "IDLE";
+
     this.dynamicScalingBtns.forEach((btn) => {
       if (this.dynamicMathScaling) {
         btn.textContent = "ON";
@@ -1054,6 +1068,13 @@ class SettingsManager {
         btn.textContent = "OFF";
         btn.classList.remove("active");
         btn.setAttribute("data-enabled", "false");
+      }
+      if (isCombatActive) {
+        btn.classList.add("locked-combat");
+        btn.setAttribute("title", "Locked during active combat");
+      } else {
+        btn.classList.remove("locked-combat");
+        btn.removeAttribute("title");
       }
     });
 
@@ -1262,6 +1283,94 @@ class SettingsManager {
         this.virtualKeyboard ? "true" : "false",
       );
     } catch (e) {}
+    this.syncDom();
+    if (
+      this.sfx &&
+      !this.masterMuted &&
+      !this.sfxMuted &&
+      this.sfx.playKeyClick
+    ) {
+      this.sfx.playKeyClick();
+    }
+    this.emitChange();
+  }
+
+  setScreenShake(shake) {
+    if (!["off", "reduced", "full"].includes(shake)) return;
+    this.screenShake = shake;
+    try {
+      localStorage.setItem("mathinik_shake", shake);
+    } catch (e) {}
+    this.evaluateGraphicsPreset();
+    this.applyBodyClasses();
+    this.syncDom();
+    if (
+      this.sfx &&
+      !this.masterMuted &&
+      !this.sfxMuted &&
+      this.sfx.playKeyClick
+    ) {
+      this.sfx.playKeyClick();
+    }
+    this.emitChange();
+  }
+
+  setParticles(particles) {
+    const val = particles === "on" || particles === true ? "on" : "off";
+    this.particles = val;
+    try {
+      localStorage.setItem("mathinik_particles", val);
+    } catch (e) {}
+    this.evaluateGraphicsPreset();
+    this.applyBodyClasses();
+    this.syncDom();
+    if (
+      this.sfx &&
+      !this.masterMuted &&
+      !this.sfxMuted &&
+      this.sfx.playKeyClick
+    ) {
+      this.sfx.playKeyClick();
+    }
+    this.emitChange();
+  }
+
+  setVignette(vignette) {
+    const val = vignette === "on" || vignette === true ? "on" : "off";
+    this.vignette = val;
+    try {
+      localStorage.setItem("mathinik_vignette", val);
+    } catch (e) {}
+    this.evaluateGraphicsPreset();
+    this.applyBodyClasses();
+    this.syncDom();
+    if (
+      this.sfx &&
+      !this.masterMuted &&
+      !this.sfxMuted &&
+      this.sfx.playKeyClick
+    ) {
+      this.sfx.playKeyClick();
+    }
+    this.emitChange();
+  }
+
+  setDynamicMathScaling(enabled) {
+    if (
+      typeof window !== "undefined" &&
+      window.combatEngine &&
+      window.combatEngine.state &&
+      window.combatEngine.state !== "IDLE"
+    ) {
+      return;
+    }
+    this.dynamicMathScaling = Boolean(enabled);
+    try {
+      localStorage.setItem(
+        "mathinik_dynamic_scaling",
+        this.dynamicMathScaling ? "true" : "false",
+      );
+    } catch (err) {}
     this.syncDom();
     if (
       this.sfx &&

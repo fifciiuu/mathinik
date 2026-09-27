@@ -690,6 +690,19 @@ class CombatEngine {
     this.remainingTurnSeconds = 0;
     this.state = "IDLE";
     this.pinnacleCleared = false;
+    this.runDiagnostics = {
+      totalDmgDealt: 0,
+      penDmgDealt: 0,
+      trueDmgDealt: 0,
+      dotDmgDealt: 0,
+      ccTurnsApplied: 0,
+      damageTaken: 0,
+      mitigatedDmg: 0,
+      fastSolves: 0,
+      thinkTimeTotal: 0,
+      thinkTimeCount: 0,
+      highestStreak: 0,
+    };
 
     this.onStateChange = options.onStateChange || (() => {});
     this.onImpact = options.onImpact || (() => {});
@@ -1680,6 +1693,10 @@ class CombatEngine {
         : Math.max(0, Date.now() - this.problemStartTime);
     this.lastQuestionThinkMs = Math.max(0, solveElapsedMs);
     this.runThinkMs = (this.runThinkMs || 0) + this.lastQuestionThinkMs;
+    if (this.runDiagnostics) {
+      this.runDiagnostics.thinkTimeTotal += this.lastQuestionThinkMs;
+      this.runDiagnostics.thinkTimeCount += 1;
+    }
     let windowMod = 0;
     if (this.player.major === "CS") {
       windowMod += 0.03;
@@ -1881,6 +1898,12 @@ class CombatEngine {
     this.player.combo += 1;
     if (this.player.combo > this.player.maxCombo) {
       this.player.maxCombo = this.player.combo;
+    }
+    if (this.runDiagnostics) {
+      this.runDiagnostics.highestStreak = Math.max(
+        this.runDiagnostics.highestStreak,
+        this.player.combo,
+      );
     }
     this.player.totalSolvesCount += 1;
 
@@ -2246,6 +2269,9 @@ class CombatEngine {
     if (evalResult.isFastSolve) {
       this.player.fastSolveCount = (this.player.fastSolveCount || 0) + 1;
       this.player.fastSolvesCount = this.player.fastSolveCount;
+      if (this.runDiagnostics) {
+        this.runDiagnostics.fastSolves += 1;
+      }
       if (this.player.fastSolveCount % 2 === 0) {
         const maxAgi = this.hasRelic("relic_kinetic_overdrive") ? 10 : 5;
         this.player.agi = Math.min(maxAgi, (this.player.agi || 0) + 1);
@@ -2698,6 +2724,15 @@ class CombatEngine {
       rawInput: rawVal,
       incantation: incant,
       isCrit: evalResult.isFastSolve,
+      solveTier:
+        evalResult.remainingRatio > 0.9
+          ? "ultrafast"
+          : evalResult.remainingRatio > 0.8
+            ? "fast"
+            : evalResult.remainingRatio > 0.4
+              ? "standard"
+              : "dud",
+      remainingRatio: evalResult.remainingRatio,
       damage: finalDamage,
       damageType: playerDamageType,
       isLateSolve: isLateSolve,
@@ -3018,7 +3053,7 @@ class CombatEngine {
       this.playerActionCount++;
       const pacing = this.animationPacing || "normal";
       const postTurnDelay =
-        pacing === "off" ? 0 : pacing === "reduced" ? 750 : 800;
+        pacing === "off" ? 0 : pacing === "reduced" ? 200 : 300;
       if (this.isSync || postTurnDelay === 0) {
         this.finishPlayerTurn();
       } else {
@@ -3148,7 +3183,7 @@ class CombatEngine {
 
     const pacing = this.animationPacing || "normal";
     const postTurnDelay =
-      pacing === "off" ? 0 : pacing === "reduced" ? 750 : 800;
+      pacing === "off" ? 0 : pacing === "reduced" ? 200 : 300;
 
     if (this.isSync || postTurnDelay === 0) {
       this.finishPlayerTurn();
@@ -3232,7 +3267,7 @@ class CombatEngine {
       this.playerActionCount++;
       const pacing = this.animationPacing || "normal";
       const postTurnDelay =
-        pacing === "off" ? 0 : pacing === "reduced" ? 750 : 800;
+        pacing === "off" ? 0 : pacing === "reduced" ? 200 : 300;
       if (this.isSync || postTurnDelay === 0) {
         this.finishPlayerTurn();
       } else {
@@ -3330,7 +3365,7 @@ class CombatEngine {
 
     const pacing = this.animationPacing || "normal";
     const postTurnDelay =
-      pacing === "off" ? 0 : pacing === "reduced" ? 750 : 800;
+      pacing === "off" ? 0 : pacing === "reduced" ? 200 : 300;
 
     if (this.isSync || postTurnDelay === 0) {
       this.finishPlayerTurn();
@@ -3451,7 +3486,7 @@ class CombatEngine {
         intent.undodgeable = true;
       }
 
-      const spell = this.generateEnemyEquationSpell();
+      const spell = this.generateEnemyEquationSpell(intent);
       if (isUltimateIntent) {
         spell.isBlunder = false;
         spell.blunderType = null;
@@ -3643,7 +3678,7 @@ class CombatEngine {
     return "";
   }
 
-  generateEnemyEquationSpell() {
+  generateEnemyEquationSpell(intent = null) {
     const redChance = this.enemy.isBoss
       ? 0.3
       : this.enemy.isMiniBoss
@@ -3666,10 +3701,19 @@ class CombatEngine {
     }
 
     let outcomeType = "solve";
+    const isDefensive = Boolean(
+      intent &&
+        (intent.type === "SHIELD" ||
+          intent.isBuff ||
+          intent.type === "BUFF" ||
+          intent.type === "DEFEND"),
+    );
     if (isBlunder) {
       outcomeType = isBackfire ? "self_damage" : "dud";
     } else if (isEnemyCrit) {
       outcomeType = "crit";
+    } else if (isDefensive) {
+      outcomeType = "defensive";
     }
 
     const enemyId = this.enemy.id || "";
@@ -3857,6 +3901,8 @@ class CombatEngine {
       if (outcomeType === "self_damage") quoteStr = "Backfire! *boom*";
       else if (outcomeType === "dud") quoteStr = "Dud! *cough*";
       else if (outcomeType === "crit") quoteStr = "CRITICAL CALCULATION!";
+      else if (outcomeType === "defensive")
+        quoteStr = "Defensive harmonics holding!";
       else quoteStr = "Calculated to perfection!";
     }
 
@@ -3883,7 +3929,7 @@ class CombatEngine {
     if (isUltimateIntent && intent) {
       intent.undodgeable = true;
     }
-    const spell = precomputedSpell || this.generateEnemyEquationSpell();
+    const spell = precomputedSpell || this.generateEnemyEquationSpell(intent);
     if (isUltimateIntent) {
       spell.isBlunder = false;
       spell.blunderType = null;
@@ -4590,6 +4636,8 @@ class CombatEngine {
     }
 
     let mitigatedDamage = amount;
+    let effectivePen = 0;
+    let effectiveStat = 0;
 
     if (damageType !== DAMAGE_TYPES.TRUE) {
       if (
@@ -4602,7 +4650,7 @@ class CombatEngine {
 
       const K = 100;
       const pierceBonus = this.getStatusValue(resolvedAttacker, "PIERCE");
-      const effectivePen = Math.max(
+      effectivePen = Math.max(
         0,
         (resolvedAttacker.pen || 0) + pierceBonus,
       );
@@ -4643,7 +4691,7 @@ class CombatEngine {
         rawStat = Math.floor(rawStat * (1 - (disgraced.value || 0.25)));
         this.log(`[Disgraced: -${disgracedPct}% Mitigation]`);
       }
-      const effectiveStat = Math.max(0, rawStat || 0);
+      effectiveStat = Math.max(0, rawStat || 0);
       const stat_after_pen = effectiveStat * (K / (K + effectivePen));
       const denom = stat_after_pen + K;
       let mitigationMult = denom > 0 ? 1 - stat_after_pen / denom : 1.0;
@@ -4726,6 +4774,27 @@ class CombatEngine {
     }
 
     const unblockedHpDamage = Math.max(0, unblocked);
+
+    if (this.runDiagnostics) {
+      if (resolvedAttacker === this.player && target === this.enemy) {
+        this.runDiagnostics.totalDmgDealt += mitigatedDamage;
+        if (damageType === DAMAGE_TYPES.TRUE) {
+          this.runDiagnostics.trueDmgDealt += mitigatedDamage;
+        } else if (effectivePen > 0) {
+          const denomNoPen = effectiveStat + 100;
+          const multNoPen =
+            denomNoPen > 0 ? 1 - effectiveStat / denomNoPen : 1.0;
+          const dmgWithoutPen = Math.max(1, Math.round(amount * multNoPen));
+          const penGain = Math.max(0, mitigatedDamage - dmgWithoutPen);
+          this.runDiagnostics.penDmgDealt += penGain;
+        }
+      } else if (target === this.player) {
+        this.runDiagnostics.damageTaken += mitigatedDamage;
+        const rawMitigated = Math.max(0, amount - mitigatedDamage);
+        const shieldMitigated = Math.max(0, prevShield - (target.shield || 0));
+        this.runDiagnostics.mitigatedDmg += rawMitigated + shieldMitigated;
+      }
+    }
 
     const rawLifesteal = Number(resolvedAttacker.lifesteal) || 0;
     let lifestealRate = rawLifesteal > 1 ? rawLifesteal / 100 : rawLifesteal;
@@ -4920,6 +4989,25 @@ class CombatEngine {
   applyStatus(target, statusObj) {
     if (!target) return;
     if (!target.statuses) target.statuses = [];
+    if (
+      this.runDiagnostics &&
+      target === this.enemy &&
+      statusObj &&
+      statusObj.type
+    ) {
+      const ccTypes = [
+        "STUN",
+        "FREEZE",
+        "SLEEP",
+        "CONFUSION",
+        "STAGGER",
+        "PARALYSIS",
+      ];
+      if (ccTypes.includes(statusObj.type)) {
+        const turns = Number(statusObj.duration) || 1;
+        this.runDiagnostics.ccTurnsApplied += turns;
+      }
+    }
     const isBuff =
       Boolean(statusObj.isBuff) ||
       ["HASTE", "EMPOWER", "FORTIFY", "WARD", "PIERCE"].includes(
@@ -5043,6 +5131,14 @@ class CombatEngine {
       if (st.type === "POISON") {
         const dmg = Math.min(25, st.value || 8);
         target.hp = Math.max(0, target.hp - dmg);
+        if (this.runDiagnostics) {
+          if (isTargetEnemy) {
+            this.runDiagnostics.totalDmgDealt += dmg;
+            this.runDiagnostics.dotDmgDealt += dmg;
+          } else {
+            this.runDiagnostics.damageTaken += dmg;
+          }
+        }
         this.log(`${targetName} took ${dmg} Poison damage.`);
         if (hasInitialSleep && !wokeFromDot) {
           wokeFromDot = "POISON";
@@ -5082,6 +5178,14 @@ class CombatEngine {
         }
         dmg = Math.min(35, dmg);
         target.hp = Math.max(0, target.hp - dmg);
+        if (this.runDiagnostics) {
+          if (isTargetEnemy) {
+            this.runDiagnostics.totalDmgDealt += dmg;
+            this.runDiagnostics.dotDmgDealt += dmg;
+          } else {
+            this.runDiagnostics.damageTaken += dmg;
+          }
+        }
         this.log(`${targetName} took ${dmg} Bleed damage.`);
         if (hasInitialSleep && !wokeFromDot) {
           wokeFromDot = "BLEED";
@@ -5108,6 +5212,14 @@ class CombatEngine {
       } else if (st.type === "BURN") {
         const dmg = Math.min(30, st.value || 12);
         target.hp = Math.max(0, target.hp - dmg);
+        if (this.runDiagnostics) {
+          if (isTargetEnemy) {
+            this.runDiagnostics.totalDmgDealt += dmg;
+            this.runDiagnostics.dotDmgDealt += dmg;
+          } else {
+            this.runDiagnostics.damageTaken += dmg;
+          }
+        }
         if (st.shieldMelt && target.shield > 0) {
           const melted = Math.min(target.shield, st.shieldMelt);
           target.shield -= melted;
@@ -5150,6 +5262,14 @@ class CombatEngine {
         const stacks = Math.max(1, Math.min(5, Number(st.stacks) || 1));
         const dmg = Math.min(40, st.value || 8);
         target.hp = Math.max(0, target.hp - dmg);
+        if (this.runDiagnostics) {
+          if (isTargetEnemy) {
+            this.runDiagnostics.totalDmgDealt += dmg;
+            this.runDiagnostics.dotDmgDealt += dmg;
+          } else {
+            this.runDiagnostics.damageTaken += dmg;
+          }
+        }
         this.log(
           `${targetName} took ${dmg} Chemical Sepsis damage (${stacks}x toxicity stack).`,
         );
@@ -6166,6 +6286,7 @@ class CombatEngine {
         maxCombo: this.player.maxCombo,
         fastSolves: this.player.fastSolvesCount,
         totalSolves: this.player.totalSolvesCount,
+        diagnostics: this.runDiagnostics,
       });
     };
 

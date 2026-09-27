@@ -6,6 +6,7 @@ files = [
     "static/js/audio/sfx_synth.js",
     "static/js/data/enemy_dialogue_catalog.js",
     "static/js/data/enemies_catalog.js",
+    "static/js/data/discipline_lores_catalog.js",
     "templates/battle.html",
     "templates/home.html",
     "templates/codex.html",
@@ -66,6 +67,8 @@ files = [
     "scratch/test_p36_3_dossier_polish.py",
     "scratch/test_p37_wardrobe_weapons.py",
     "scratch/test_codex_visual_overhaul.py",
+    "scratch/build_discipline_lores.py",
+    "scratch/test_p38_combat_theater.py",
 ]
 
 total_comments = 0

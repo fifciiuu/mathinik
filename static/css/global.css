@@ -1342,3 +1342,41 @@ body.particles-off .dynamic-spark-particle {
     transform: scale(0.85);
   }
 }
+
+.badge-dmg-physical {
+  background: var(--dmg-physical-bg);
+  color: var(--dmg-physical);
+  border: 1px solid rgba(176, 137, 104, 0.4);
+}
+
+.badge-dmg-magic {
+  background: var(--dmg-magic-bg);
+  color: var(--dmg-magic);
+  border: 1px solid rgba(0, 229, 255, 0.4);
+}
+
+.badge-dmg-true {
+  background: var(--dmg-true-bg);
+  color: var(--dmg-true);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.25);
+}
+
+.badge-class-melee {
+  background: var(--class-melee-bg);
+  color: var(--class-melee);
+  border: 1px solid rgba(248, 113, 113, 0.4);
+}
+
+.badge-class-ranged {
+  background: var(--class-ranged-bg);
+  color: var(--class-ranged);
+  border: 1px solid rgba(59, 130, 246, 0.4);
+}
+
+.badge-class-hybrid {
+  background: var(--class-hybrid-bg);
+  color: var(--class-hybrid);
+  border: 1px solid rgba(168, 85, 247, 0.4);
+}
+

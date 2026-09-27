@@ -67,9 +67,12 @@
     background: rgba(30, 41, 59, 0.8);
   }
 
+  .codex-tab-btn[data-tab="OPPONENTS"],
   .codex-tab-btn[data-tab="TITANS"] {
     border-color: rgba(244, 63, 94, 0.35);
   }
+  .codex-tab-btn[data-tab="OPPONENTS"]:hover,
+  .codex-tab-btn[data-tab="OPPONENTS"].active,
   .codex-tab-btn[data-tab="TITANS"]:hover,
   .codex-tab-btn[data-tab="TITANS"].active {
     color: #f43f5e;
@@ -658,10 +661,10 @@
     <button
       type="button"
       class="codex-tab-btn active"
-      id="tabCodexTitans"
-      data-tab="TITANS"
+      id="tabCodexOpponents"
+      data-tab="OPPONENTS"
     >
-      TITANS
+      OPPONENTS
     </button>
     <button
       type="button"
@@ -685,7 +688,7 @@
 
   <div class="codex-body">
     <div class="codex-list-pane" id="codexListPane">
-      <div id="titansList" style="display: contents">
+      <div id="opponentsList" style="display: contents">
         <div class="titan-skeleton-card">
           <div class="skeleton-avatar"></div>
           <div class="skeleton-line-title"></div>
@@ -770,6 +773,7 @@
 <script src="{{ url_for('static', filename='js/data/enemies_catalog.js') }}"></script>
 <script src="{{ url_for('static', filename='js/data/enemy_dialogue_catalog.js') }}"></script>
 <script src="{{ url_for('static', filename='js/data/majors_catalog.js') }}"></script>
+<script src="{{ url_for('static', filename='js/data/discipline_lores_catalog.js') }}"></script>
 <script>
   const LOCK_SVG =
     '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>';
@@ -781,12 +785,15 @@
       ? { ...MAJORS_CATALOG, CRAMMER: MAJORS_CATALOG.CRAM }
       : {};
 
-  const DISCIPLINE_LORES = {
-    CRAM: "Adaptive Survivor",
-    LAW: "Litigation & Stat Shorter",
-    PHARM: "Compound Synthesist",
-    GENETICS: "Biological Architect",
-  };
+  const DISCIPLINE_LORES =
+    typeof DISCIPLINE_LORES_CATALOG !== "undefined"
+      ? DISCIPLINE_LORES_CATALOG
+      : {
+          CRAM: "Adaptive Survivor",
+          LAW: "Litigation & Stat Shorter",
+          PHARM: "Compound Synthesist",
+          GENETICS: "Biological Architect",
+        };
 
   const TITANS_ORDER = [
     { id: "slacker_jock", round: 1, realm: "OVERWORLD", rank: "STANDARD" },
@@ -1149,7 +1156,7 @@
       "A gargantuan walking mainframe representing the absolute authority of Ring 0 kernel privilege. Delivers catastrophic physical stomps that execute with root permissions and maximum processor priority. Intercepts student attacks with high-overhead system call trampolines that sap cognitive momentum. Encases its central processor within a hardened hardware abstraction vault that resists ordinary mathematical force. Supplying verified kernel modules bypasses its privileged defenses, opening the path to Turing's inner sanctum.",
   };
 
-  let activeCodexTab = "TITANS";
+  let activeCodexTab = "OPPONENTS";
   let activeTitanFilter = "ALL";
   let activeMajorFilter = "ALL";
   let selectedCodexId = null;
@@ -1220,12 +1227,15 @@
     };
   }
 
+  const tabCodexOpponents =
+    document.getElementById("tabCodexOpponents") ||
+    document.getElementById("tabCodexTitans");
   const tabCodexManual = document.getElementById("tabCodexManual");
   let activeManualSubtab = "AV";
 
-  tabCodexTitans.addEventListener("click", () => {
-    activeCodexTab = "TITANS";
-    tabCodexTitans.classList.add("active");
+  tabCodexOpponents.addEventListener("click", () => {
+    activeCodexTab = "OPPONENTS";
+    tabCodexOpponents.classList.add("active");
     tabCodexMajors.classList.remove("active");
     if (tabCodexManual) tabCodexManual.classList.remove("active");
     selectedCodexId = null;
@@ -1235,7 +1245,7 @@
   tabCodexMajors.addEventListener("click", () => {
     activeCodexTab = "MAJORS";
     tabCodexMajors.classList.add("active");
-    tabCodexTitans.classList.remove("active");
+    tabCodexOpponents.classList.remove("active");
     if (tabCodexManual) tabCodexManual.classList.remove("active");
     selectedCodexId = null;
     renderCodex();
@@ -1245,7 +1255,7 @@
     tabCodexManual.addEventListener("click", () => {
       activeCodexTab = "MANUAL";
       tabCodexManual.classList.add("active");
-      tabCodexTitans.classList.remove("active");
+      tabCodexOpponents.classList.remove("active");
       tabCodexMajors.classList.remove("active");
       selectedCodexId = null;
       renderCodex();
@@ -1293,14 +1303,14 @@
   }
 
   function renderCodexTabs() {
-    tabCodexTitans.textContent = "TITANS";
+    tabCodexOpponents.textContent = "OPPONENTS";
     tabCodexMajors.textContent = "DISCIPLINES";
     if (tabCodexManual) tabCodexManual.textContent = "FIELD MANUAL";
   }
 
   function renderCodexFilters() {
     codexFiltersBar.innerHTML = "";
-    if (activeCodexTab === "TITANS") {
+    if (activeCodexTab === "OPPONENTS" || activeCodexTab === "TITANS") {
       const filters = [
         { id: "ALL", label: "ALL" },
         { id: "UNLOCKED", label: "DEFEATED" },
@@ -1354,9 +1364,7 @@
   }
 
   function getDamageCapsules(dmgTypes) {
-    const list = Array.isArray(dmgTypes)
-      ? dmgTypes
-      : [dmgTypes || "PHYSICAL"];
+    const list = Array.isArray(dmgTypes) ? dmgTypes : [dmgTypes || "PHYSICAL"];
     return list
       .map((dt) => {
         const d = String(dt || "PHYSICAL").toUpperCase();
@@ -1370,14 +1378,20 @@
 
   function getEntityDamageTypes(entity, isTitan) {
     if (!entity) return ["PHYSICAL"];
-    if (entity.damageTypes && Array.isArray(entity.damageTypes) && entity.damageTypes.length > 0) {
+    if (
+      entity.damageTypes &&
+      Array.isArray(entity.damageTypes) &&
+      entity.damageTypes.length > 0
+    ) {
       return entity.damageTypes;
     }
     if (entity.damageType) {
       return [entity.damageType];
     }
     if (isTitan && entity.intents && entity.intents.length > 0) {
-      const intentDmgs = [...new Set(entity.intents.map((i) => i.damageType).filter(Boolean))];
+      const intentDmgs = [
+        ...new Set(entity.intents.map((i) => i.damageType).filter(Boolean)),
+      ];
       if (intentDmgs.length > 0) return intentDmgs;
     }
     return ["PHYSICAL"];
@@ -1385,11 +1399,19 @@
 
   function getEntityCombatClass(entity) {
     if (!entity) return "MELEE";
-    return (entity.combatClass || entity.attackStyle || entity.combatType || "MELEE").toUpperCase();
+    return (
+      entity.combatClass ||
+      entity.attackStyle ||
+      entity.combatType ||
+      "MELEE"
+    ).toUpperCase();
   }
 
   function renderCodexList() {
-    const target = document.getElementById("titansList") || codexListPane;
+    const target =
+      document.getElementById("opponentsList") ||
+      document.getElementById("titansList") ||
+      codexListPane;
     target.innerHTML = "";
     const catalog =
       typeof ENEMIES_CATALOG !== "undefined" ? ENEMIES_CATALOG : {};
@@ -1397,7 +1419,7 @@
     const usedMajors = getUsedMajors();
 
     let items = [];
-    if (activeCodexTab === "TITANS") {
+    if (activeCodexTab === "OPPONENTS" || activeCodexTab === "TITANS") {
       items = TITANS_ORDER.map((entry) => {
         const enemy = catalog[entry.id] || {
           name: entry.id,
@@ -1471,7 +1493,7 @@
     items.forEach((item) => {
       const card = document.createElement("div");
       let tierClass = "tier-common";
-      if (activeCodexTab === "TITANS") {
+      if (activeCodexTab === "OPPONENTS" || activeCodexTab === "TITANS") {
         if (item.rank === "PINNACLE") {
           tierClass = "tier-pinnacle";
         } else if (item.rank === "BOSS") {
@@ -1487,7 +1509,7 @@
       let subText = "";
       let badgesHtml = "";
 
-      if (activeCodexTab === "TITANS") {
+      if (activeCodexTab === "OPPONENTS" || activeCodexTab === "TITANS") {
         const assetKey = item.enemy.assetKey || item.id;
         const renderedModel = assetResolver.render("enemies", assetKey, 42);
         const silClass = item.isUnlocked ? "" : "codex-silhouette";
@@ -1555,7 +1577,7 @@
       return;
     }
 
-    if (activeCodexTab === "TITANS") {
+    if (activeCodexTab === "OPPONENTS" || activeCodexTab === "TITANS") {
       const isUnlocked = item.isUnlocked;
       const enemy = item.enemy;
       const assetKey = enemy.assetKey || item.id;
@@ -1624,12 +1646,24 @@
       const combatClass = getEntityCombatClass(enemy);
       const damageTypes = getEntityDamageTypes(enemy, true);
 
-      const hp = isUnlocked ? Number(enemy.baseStats?.hp ?? enemy.hp ?? 0) : "???";
-      const atk = isUnlocked ? Number(enemy.baseStats?.atk ?? enemy.atk ?? 0) : "???";
-      const spd = isUnlocked ? Number(enemy.baseStats?.spd ?? enemy.spd ?? 0) : "???";
-      const def = isUnlocked ? Number(enemy.baseStats?.def ?? enemy.def ?? 0) : "???";
-      const res = isUnlocked ? Number(enemy.baseStats?.res ?? enemy.res ?? 0) : "???";
-      const pen = isUnlocked ? Number(enemy.baseStats?.pen ?? enemy.pen ?? 0) : "???";
+      const hp = isUnlocked
+        ? Number(enemy.baseStats?.hp ?? enemy.hp ?? 0)
+        : "???";
+      const atk = isUnlocked
+        ? Number(enemy.baseStats?.atk ?? enemy.atk ?? 0)
+        : "???";
+      const spd = isUnlocked
+        ? Number(enemy.baseStats?.spd ?? enemy.spd ?? 0)
+        : "???";
+      const def = isUnlocked
+        ? Number(enemy.baseStats?.def ?? enemy.def ?? 0)
+        : "???";
+      const res = isUnlocked
+        ? Number(enemy.baseStats?.res ?? enemy.res ?? 0)
+        : "???";
+      const pen = isUnlocked
+        ? Number(enemy.baseStats?.pen ?? enemy.pen ?? 0)
+        : "???";
 
       codexInspectPane.innerHTML = `
         <div class="codex-inspect-header">
@@ -1720,12 +1754,24 @@
       const combatClass = getEntityCombatClass(prof);
       const damageTypes = getEntityDamageTypes(prof, false);
 
-      const hp = isUnlocked ? Number(prof.baseStats?.hp ?? prof.hp ?? 0) : "???";
-      const atk = isUnlocked ? Number(prof.baseStats?.atk ?? prof.atk ?? 0) : "???";
-      const spd = isUnlocked ? Number(prof.baseStats?.spd ?? prof.spd ?? 0) : "???";
-      const def = isUnlocked ? Number(prof.baseStats?.def ?? prof.def ?? 0) : "???";
-      const res = isUnlocked ? Number(prof.baseStats?.res ?? prof.res ?? 0) : "???";
-      const pen = isUnlocked ? Number(prof.baseStats?.pen ?? prof.pen ?? 0) : "???";
+      const hp = isUnlocked
+        ? Number(prof.baseStats?.hp ?? prof.hp ?? 0)
+        : "???";
+      const atk = isUnlocked
+        ? Number(prof.baseStats?.atk ?? prof.atk ?? 0)
+        : "???";
+      const spd = isUnlocked
+        ? Number(prof.baseStats?.spd ?? prof.spd ?? 0)
+        : "???";
+      const def = isUnlocked
+        ? Number(prof.baseStats?.def ?? prof.def ?? 0)
+        : "???";
+      const res = isUnlocked
+        ? Number(prof.baseStats?.res ?? prof.res ?? 0)
+        : "???";
+      const pen = isUnlocked
+        ? Number(prof.baseStats?.pen ?? prof.pen ?? 0)
+        : "???";
 
       codexInspectPane.innerHTML = `
         <div class="codex-inspect-header">
@@ -1792,28 +1838,34 @@
           </div>
           <div class="action-track-svg-wrap">
             <svg class="action-track-svg" viewBox="0 0 600 95" fill="none">
-              <rect x="10" y="32" width="580" height="12" rx="6" fill="rgba(15, 23, 42, 0.9)" stroke="rgba(56, 189, 248, 0.3)" stroke-width="1.5"/>
-              <line x1="100" y1="26" x2="100" y2="50" stroke="rgba(255, 255, 255, 0.2)" stroke-width="1"/>
-              <text x="100" y="65" fill="#64748b" font-size="9" font-family="monospace" text-anchor="middle">80 AV</text>
-              <line x1="240" y1="26" x2="240" y2="50" stroke="rgba(255, 255, 255, 0.2)" stroke-width="1"/>
-              <text x="240" y="65" fill="#64748b" font-size="9" font-family="monospace" text-anchor="middle">60 AV</text>
-              <line x1="380" y1="26" x2="380" y2="50" stroke="rgba(255, 255, 255, 0.2)" stroke-width="1"/>
-              <text x="380" y="65" fill="#64748b" font-size="9" font-family="monospace" text-anchor="middle">40 AV</text>
-              <line x1="510" y1="26" x2="510" y2="50" stroke="rgba(255, 255, 255, 0.2)" stroke-width="1"/>
-              <text x="510" y="65" fill="#64748b" font-size="9" font-family="monospace" text-anchor="middle">20 AV</text>
+              <rect x="8" y="28" width="584" height="20" rx="4" fill="rgba(10, 15, 30, 0.95)" stroke="rgba(56, 189, 248, 0.35)" stroke-width="1.5"/>
+              <line x1="16" y1="38" x2="550" y2="38" stroke="rgba(56, 189, 248, 0.25)" stroke-width="4" stroke-linecap="round"/>
+              <polygon points="165,38 158,34 158,42" fill="rgba(56, 189, 248, 0.4)"/>
+              <polygon points="310,38 303,34 303,42" fill="rgba(56, 189, 248, 0.4)"/>
+              <polygon points="415,38 408,34 408,42" fill="rgba(16, 185, 129, 0.4)"/>
+              <line x1="100" y1="24" x2="100" y2="52" stroke="rgba(255, 255, 255, 0.25)" stroke-width="1.2"/>
+              <text x="100" y="66" fill="#64748b" font-size="9" font-family="monospace" text-anchor="middle">80 AV</text>
+              <line x1="240" y1="24" x2="240" y2="52" stroke="rgba(255, 255, 255, 0.25)" stroke-width="1.2"/>
+              <text x="240" y="66" fill="#64748b" font-size="9" font-family="monospace" text-anchor="middle">60 AV</text>
+              <line x1="380" y1="24" x2="380" y2="52" stroke="rgba(255, 255, 255, 0.25)" stroke-width="1.2"/>
+              <text x="380" y="66" fill="#64748b" font-size="9" font-family="monospace" text-anchor="middle">40 AV</text>
+              <line x1="510" y1="24" x2="510" y2="52" stroke="rgba(255, 255, 255, 0.25)" stroke-width="1.2"/>
+              <text x="510" y="66" fill="#64748b" font-size="9" font-family="monospace" text-anchor="middle">20 AV</text>
 
-              <rect x="560" y="24" width="30" height="28" rx="4" fill="rgba(0, 229, 255, 0.15)" stroke="#00e5ff" stroke-width="1.5"/>
-              <text x="575" y="42" fill="#00e5ff" font-size="10" font-weight="900" font-family="monospace" text-anchor="middle">0</text>
-              <text x="575" y="65" fill="#00e5ff" font-size="8.5" font-weight="800" font-family="monospace" text-anchor="middle">ACT</text>
+              <rect x="556" y="22" width="36" height="32" rx="4" fill="rgba(0, 229, 255, 0.16)" stroke="#00e5ff" stroke-width="2"/>
+              <text x="574" y="38" fill="#00e5ff" font-size="11" font-weight="900" font-family="monospace" text-anchor="middle">0</text>
+              <text x="574" y="49" fill="#00e5ff" font-size="8" font-weight="800" font-family="monospace" text-anchor="middle">ACT</text>
 
-              <circle cx="210" cy="38" r="9" fill="#ef4444" stroke="#ffffff" stroke-width="2"/>
-              <text x="210" y="20" fill="#f87171" font-size="9" font-weight="800" font-family="monospace" text-anchor="middle">TITAN (64 AV)</text>
+              <polygon points="210,29 219,38 210,47 201,38" fill="#ef4444" stroke="#ffffff" stroke-width="1.5"/>
+              <circle cx="210" cy="38" r="3" fill="#ffffff"/>
+              <text x="210" y="19" fill="#f87171" font-size="9" font-weight="800" font-family="monospace" text-anchor="middle">OPPONENT (64 AV)</text>
 
-              <circle cx="470" cy="38" r="9" fill="#10b981" stroke="#ffffff" stroke-width="2"/>
-              <text x="470" y="20" fill="#34d399" font-size="9" font-weight="800" font-family="monospace" text-anchor="middle">PLAYER (24 AV)</text>
+              <polygon points="470,29 479,38 470,47 461,38" fill="#10b981" stroke="#ffffff" stroke-width="1.5"/>
+              <circle cx="470" cy="38" r="3" fill="#ffffff"/>
+              <text x="470" y="19" fill="#34d399" font-size="9" font-weight="800" font-family="monospace" text-anchor="middle">PLAYER (24 AV)</text>
 
               <polygon points="535,38 525,34 525,42" fill="#10b981"/>
-              <text x="340" y="85" fill="#38bdf8" font-size="9" font-family="monospace" text-anchor="middle">&Delta;AV = 24 ticks countdown &rarr; Player reaches 0 AV and takes active turn</text>
+              <text x="340" y="86" fill="#38bdf8" font-size="9" font-family="monospace" text-anchor="middle">&Delta;AV = 24 ticks countdown &rarr; Player reaches 0 AV and takes active turn</text>
             </svg>
           </div>
         </div>
@@ -1882,9 +1934,13 @@
             <span class="track-legend">TOTAL ALLOTTED TIME &rarr; 100% TO 0%</span>
           </div>
           <div class="response-envelope-bar-wrap">
-            <div class="envelope-segment segment-fast" style="flex: 19;">
+            <div class="envelope-segment segment-ultrafast" style="flex: 10;">
+              <span class="seg-title">ULTRA-FAST</span>
+              <span class="seg-meta">91% &ndash; 100% Time</span>
+            </div>
+            <div class="envelope-segment segment-fast" style="flex: 10;">
               <span class="seg-title">FAST SOLVE</span>
-              <span class="seg-meta">81% &ndash; 100% Time</span>
+              <span class="seg-meta">81% &ndash; 90% Time</span>
             </div>
             <div class="envelope-segment segment-standard" style="flex: 40;">
               <span class="seg-title">STANDARD SOLVE</span>
@@ -1894,7 +1950,7 @@
               <span class="seg-title">DUD ZONE</span>
               <span class="seg-meta">11% &ndash; 40% Time</span>
             </div>
-            <div class="envelope-segment segment-timeout" style="flex: 11;">
+            <div class="envelope-segment segment-timeout" style="flex: 10;">
               <span class="seg-title">PANIC ZONE</span>
               <span class="seg-meta">&le; 10% Clock</span>
             </div>
@@ -2375,40 +2431,40 @@
             <span class="track-legend">6 STRATEGIC GATEWAYS</span>
           </div>
           <div class="milestone-pipeline-wrap">
-            <div class="milestone-gate">
+            <div class="milestone-gate gate-boss">
               <span class="gate-round">R05</span>
-              <span class="gate-tag tag-mini">MINIBOSS</span>
+              <span class="gate-tag tag-boss">BOSS</span>
               <span class="gate-name">PYTHAGORAS</span>
               <span class="gate-desc">Geometric Foundations</span>
             </div>
-            <div class="milestone-gate">
+            <div class="milestone-gate gate-titan">
               <span class="gate-round">R10</span>
-              <span class="gate-tag tag-boss">TITAN BOSS</span>
+              <span class="gate-tag tag-titan">TITAN</span>
               <span class="gate-name">NEWTON</span>
               <span class="gate-desc">Gravitational Calculus</span>
             </div>
-            <div class="milestone-gate">
+            <div class="milestone-gate gate-boss">
               <span class="gate-round">R15</span>
-              <span class="gate-tag tag-mini">MINIBOSS</span>
-              <span class="gate-name">TESLA / TURING</span>
-              <span class="gate-desc">Transition Milestone</span>
+              <span class="gate-tag tag-boss">BOSS</span>
+              <span class="gate-name">TESLA / GAUSS</span>
+              <span class="gate-desc">Electromagnetic Induction</span>
             </div>
-            <div class="milestone-gate">
+            <div class="milestone-gate gate-titan">
               <span class="gate-round">R20</span>
-              <span class="gate-tag tag-boss">TITAN BOSS</span>
-              <span class="gate-name">LOVELACE / BABBAGE</span>
+              <span class="gate-tag tag-titan">TITAN</span>
+              <span class="gate-name">EULER / BABBAGE</span>
               <span class="gate-desc">Analytical Architecture</span>
             </div>
-            <div class="milestone-gate">
+            <div class="milestone-gate gate-boss">
               <span class="gate-round">R25</span>
-              <span class="gate-tag tag-mini">MINIBOSS</span>
-              <span class="gate-name">EULER / DESCARTES</span>
-              <span class="gate-desc">Topology & Coordinates</span>
+              <span class="gate-tag tag-boss">BOSS</span>
+              <span class="gate-name">DESCARTES / LOVELACE</span>
+              <span class="gate-desc">Coordinate Systems</span>
             </div>
             <div class="milestone-gate gate-pinnacle">
               <span class="gate-round">R30</span>
               <span class="gate-tag tag-pinnacle">PINNACLE</span>
-              <span class="gate-name">EINSTEIN / GAUSS</span>
+              <span class="gate-name">TURING / EINSTEIN</span>
               <span class="gate-desc">Grand Unified Curriculum</span>
             </div>
           </div>

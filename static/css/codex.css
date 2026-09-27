@@ -62,18 +62,24 @@ body.codex-page {
   color: #ffffff;
 }
 
+#tabCodexOpponents,
 #tabCodexTitans,
+.codex-tab-btn[data-tab="OPPONENTS"],
 .codex-tab-btn[data-tab="TITANS"] {
   border-color: rgba(244, 63, 94, 0.4);
 }
 
+#tabCodexOpponents:hover,
 #tabCodexTitans:hover,
+.codex-tab-btn[data-tab="OPPONENTS"]:hover,
 .codex-tab-btn[data-tab="TITANS"]:hover {
   border-color: #f43f5e;
   color: #f43f5e;
 }
 
+#tabCodexOpponents.active,
 #tabCodexTitans.active,
+.codex-tab-btn[data-tab="OPPONENTS"].active,
 .codex-tab-btn[data-tab="TITANS"].active {
   color: #f43f5e;
   border-color: #f43f5e;
@@ -744,11 +750,13 @@ body.codex-page {
 
 .codex-card-badges-row {
   display: flex;
-  gap: 4px;
+  gap: 3px;
   align-items: center;
   justify-content: center;
   margin-top: 4px;
   flex-wrap: wrap;
+  max-height: 38px;
+  overflow: hidden;
 }
 
 .codex-inspect-callsign {
@@ -892,10 +900,17 @@ body.codex-page {
   opacity: 0.9;
 }
 
+.segment-ultrafast {
+  background: rgba(255, 255, 255, 0.22);
+  border-right: 1px solid rgba(255, 255, 255, 0.45);
+  color: #ffffff;
+  box-shadow: inset 0 0 10px rgba(255, 255, 255, 0.2);
+}
+
 .segment-fast {
-  background: rgba(0, 229, 255, 0.18);
-  border-right: 1px solid rgba(0, 229, 255, 0.35);
-  color: #00e5ff;
+  background: rgba(250, 204, 21, 0.18);
+  border-right: 1px solid rgba(250, 204, 21, 0.35);
+  color: #facc15;
 }
 
 .segment-standard {
@@ -911,8 +926,9 @@ body.codex-page {
 }
 
 .segment-timeout {
-  background: rgba(244, 63, 94, 0.2);
-  color: #f43f5e;
+  background: rgba(239, 68, 68, 0.22);
+  color: #f87171;
+  animation: emergencyTimerPulse 1.2s ease-in-out infinite alternate;
 }
 
 .realm-timer-card {
@@ -1106,22 +1122,50 @@ body.codex-page {
   border-radius: 3px;
 }
 
-.tag-mini {
-  background: rgba(192, 132, 252, 0.15);
+.tag-boss {
+  background: rgba(168, 85, 247, 0.18);
   color: #c084fc;
-  border: 1px solid rgba(192, 132, 252, 0.35);
+  border: 1px solid rgba(168, 85, 247, 0.45);
 }
 
-.tag-boss {
-  background: rgba(239, 68, 68, 0.15);
-  color: #f87171;
-  border: 1px solid rgba(239, 68, 68, 0.35);
+.tag-titan {
+  background: rgba(250, 204, 21, 0.18);
+  color: #facc15;
+  border: 1px solid rgba(250, 204, 21, 0.45);
 }
 
 .tag-pinnacle {
-  background: rgba(250, 204, 21, 0.15);
-  color: #facc15;
-  border: 1px solid rgba(250, 204, 21, 0.4);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0%, rgba(200, 230, 255, 0.12) 100%);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.35);
+}
+
+.tag-common {
+  background: rgba(148, 163, 184, 0.12);
+  color: #94a3b8;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+}
+
+.tag-mini {
+  background: rgba(168, 85, 247, 0.18);
+  color: #c084fc;
+  border: 1px solid rgba(168, 85, 247, 0.45);
+}
+
+.gate-boss {
+  border-color: rgba(168, 85, 247, 0.4);
+  background: rgba(168, 85, 247, 0.06);
+}
+
+.gate-titan {
+  border-color: rgba(250, 204, 21, 0.4);
+  background: rgba(250, 204, 21, 0.06);
+}
+
+.gate-common {
+  border-color: rgba(148, 163, 184, 0.25);
+  background: rgba(148, 163, 184, 0.04);
 }
 
 .gate-name {
@@ -1138,8 +1182,9 @@ body.codex-page {
 }
 
 .gate-pinnacle {
-  border-color: rgba(250, 204, 21, 0.4);
-  background: rgba(250, 204, 21, 0.04);
+  border-color: rgba(255, 255, 255, 0.55);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(56, 189, 248, 0.04) 100%);
+  box-shadow: 0 0 14px rgba(255, 255, 255, 0.2);
 }
 
 .realm-profile-card {

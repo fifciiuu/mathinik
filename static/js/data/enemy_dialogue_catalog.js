@@ -139,6 +139,18 @@ const ENEMY_DIALOGUE_CATALOG = {
       "Your derivation shattered on contact!",
       "That problem chewed you up and spit you out!",
     ],
+    defensive: [
+      "Reinforcing algorithmic warding matrices!",
+      "Deploying defensive perimeter theorems!",
+      "Recalculating defensive harmonics to absorb shock!",
+      "Establishing protective axiomatic barrier!",
+      "Raising posture shields against incoming derivations!",
+      "Fortifying mathematical composure reserves!",
+      "Shielding calculations behind impenetrable lemmas!",
+      "Defensive manifold initialized and holding!",
+      "Buffering cognitive reserves against tactical assaults!",
+      "Stabilizing defensive coordinates to withstand impact!",
+    ],
   },
   player: {
     defeat: [
@@ -210,6 +222,11 @@ const ENEMY_DIALOGUE_CATALOG = {
         "Sacred proportions shattered by crude, unrefined arithmetic!",
         "Harmony collapses into discord! Your proof was thoroughly irrational!",
       ],
+      defensive: [
+        "Right angles form the strongest shields!",
+        "The hypotenuse bears the load of your strikes!",
+        "Geometric harmony wards off all chaotic variance!",
+      ],
     },
     boss_newton: {
       intro: [
@@ -271,6 +288,11 @@ const ENEMY_DIALOGUE_CATALOG = {
         "Your calculus buckled under the gravitational mass of that equation!",
         "For every mistake you make, the universe extracts an equal and opposite toll.",
         "Fluents and fluxions completely beyond your crude grasp!",
+      ],
+      defensive: [
+        "For every action, an equal and opposite barrier arises!",
+        "Gravitational inertia absorbs all kinetic disruption!",
+        "Fluxions weave a fabric impervious to haste!",
       ],
     },
     boss_gauss: {
@@ -334,6 +356,11 @@ const ENEMY_DIALOGUE_CATALOG = {
         "A magnificent problem, wasted on such a disordered intellect.",
         "Your derivation diverged into mathematical chaos. How utterly pedestrian.",
       ],
+      defensive: [
+        "Normal distributions naturally dampen external variance!",
+        "Modular congruence repels all asymmetric disturbances!",
+        "The Princeps Mathematicorum maintains absolute equilibrium!",
+      ],
     },
     boss_einstein: {
       intro: [
@@ -395,6 +422,11 @@ const ENEMY_DIALOGUE_CATALOG = {
         "The curvature of spacetime was simply too steep for your working memory.",
         "A valiant effort, but your reference frame collapsed under the tension.",
         "Do not despair; even relativity baffled the greatest minds before your time.",
+      ],
+      defensive: [
+        "Spacetime geodesics naturally deflect all incoming trajectories!",
+        "Mass-energy conservation shields this reference frame!",
+        "Time dilation retards and dissolves all hostile momentum!",
       ],
     },
     boss_babbage: {
@@ -458,6 +490,11 @@ const ENEMY_DIALOGUE_CATALOG = {
         "Mechanical failure in your cognitive gears! The cogs ground to a halt!",
         "Error: Arithmetic unit overflowed on the very first operation!",
       ],
+      defensive: [
+        "Difference Engine interlocks shift into reinforced defensive posture!",
+        "Brass barrier plates absorb mechanical shock!",
+        "Escapement gear ratio warded against external vibration!",
+      ],
     },
     boss_tesla: {
       intro: [
@@ -519,6 +556,11 @@ const ENEMY_DIALOGUE_CATALOG = {
         "Your mental frequency was out of tune with the cosmic oscillator!",
         "Resonance failure! The voltage of that equation fried your circuits!",
         "Static interference in your thinking. You couldn't harness the current!",
+      ],
+      defensive: [
+        "High-voltage electrostatic shielding erects around Wardenclyffe!",
+        "Resonant inductive barriers repel external oscillations!",
+        "Polyphase magnetic fields deflect incoming kinetic pulses!",
       ],
     },
     boss_lovelace: {
@@ -582,6 +624,11 @@ const ENEMY_DIALOGUE_CATALOG = {
         "Your algorithm crashed into a catastrophic infinite loop of confusion.",
         "Such a beautiful equation, ruined by a hasty and uncalculated stroke.",
       ],
+      defensive: [
+        "Weaving protective algorithmic matrices across the analytical grid!",
+        "Recursive error-checking nullifies disruptive parameters!",
+        "Poetical science establishes an impenetrable logic barrier!",
+      ],
     },
     boss_turing: {
       intro: [
@@ -643,6 +690,279 @@ const ENEMY_DIALOGUE_CATALOG = {
         "Stack overflow at term 4. Execution terminated.",
         "Turing machine halted indefinitely on your input. Non-computable intellect.",
         "Such an inefficient heuristic. An unoptimized compiler could solve that faster.",
+      ],
+      defensive: [
+        "Machine state transition to impenetrable parity buffer!",
+        "Cryptographic enigma cipher wards against incoming derivations!",
+        "The Halting criterion denies execution of your attack vector!",
+      ],
+    },
+    boss_euler: {
+      intro: [
+        "Euler's identity binds the universe: e^(i*pi) + 1 = 0. Can your mind grasp perfection?",
+        "From Königsberg bridges to the totient function—step forward into pure analysis!",
+        "Even sightless, I perceive the beauty of numbers clearer than you ever will!",
+      ],
+      solve: [
+        "V - E + F = 2! Polyhedral topology holds absolute!",
+        "Complex exponential resolved! The Euler formula rings true!",
+        "Totient totum! Analysis derived without a single missing term!",
+      ],
+      crit: [
+        "IDENTITY TRANSCENDENCE CRIT! FIVE CONSTANTS SHATTER REALITY!",
+        "KÖNIGSBERG SEVEN BRIDGES IMPASSE! UNTRAVERSABLE DEVASTATION!",
+        "INFINITE SERIES CONVERGENCE SMASH! UNBOUNDED POWER!",
+      ],
+      dud: [
+        "A diverged harmonic series... the sum slipped into the margins.",
+        "A misdrawn bridge in Königsberg... an odd vertex disrupted the walk.",
+        "My quill ran dry on the imaginary component... *sigh*",
+      ],
+      self_damage: [
+        "A branch cut error severed my own coordinate plane! *rip*",
+        "The Basel problem flared into divergent heat! *flash*",
+        "Complex logarithm multi-valued backlash! My senses spin!",
+      ],
+      player_hit: [
+        "A clean vertex strike. Your analysis shows remarkable poise.",
+        "An elegant derivation. My characteristic registers the blow.",
+        "Well factored, scholar. You honor the spirit of analysis.",
+      ],
+      player_crit: [
+        "EULERIAN RUPTURE! An astonishing critical evaluation!",
+        "The polyhedral formula buckled! What staggering analytical force!",
+        "Identity breached! A stroke of pure mathematical genius!",
+      ],
+      player_red_solve: [
+        "Prodigious! That red analytical theorem took decades to formalize!",
+        "You resolved the red zeta function with breathtaking clarity!",
+        "Magnificent! Not even the St. Petersburg Academy could match that solve!",
+      ],
+      defeat: [
+        "The analysis concludes... the infinite series finally terminates... *slumps*",
+        "You hold the master key to mathematics... carry the flame forward...",
+        "My quill rests at last... e^(i*pi) resolves to peaceful zero...",
+      ],
+      victory: [
+        "Analysis remains the pinnacle of intellect! Your proof fell short!",
+        "You could not traverse the seven bridges of my mathematical dominion!",
+        "Euler's identity stands unblemished across all mathematical eternity!",
+      ],
+      tick_damage: [
+        "Harmonic divergence gnawing within...",
+        "A persistent remainder refuses to cancel...",
+        "Analytical strain across the vital functions...",
+      ],
+      spike_failure: [
+        "You tripped over the simplest bridge in Königsberg. How disappointing.",
+        "A clumsy calculation. You cannot approximate what requires exact proof.",
+        "Your derivation collapsed into an unresolvable discontinuity.",
+      ],
+      defensive: [
+        "The polyhedral characteristic shields every exposed facet!",
+        "Totient harmonics form an impenetrable ring of resilience!",
+        "Eulerian topology absorbs and redirects all hostile vectors!",
+      ],
+    },
+    boss_descartes: {
+      intro: [
+        "Cogito, ergo sum. I think, therefore I shall dismantle your proofs!",
+        "Welcome to the Cartesian plane. Every coordinate shall bear witness to your trial!",
+        "Systematic doubt begins now! Can your mathematical existence withstand my scrutiny?",
+      ],
+      solve: [
+        "Coordinates plotted and locked! Analytical geometry never errs!",
+        "Cogito, ergo sum! Proof of mathematical certainty established!",
+        "The Cartesian plane bisects your defenses with absolute precision!",
+      ],
+      crit: [
+        "METHOD OF RADICAL DOUBT CRIT! CERTAINTY OBLITERATED!",
+        "CARTESIAN AXIS PERPENDICULAR CLEAVE! MAXIMUM COORDINATE FORCE!",
+        "ANALYTICAL GEOMETRY TRANSCENDENCE! MULTI-DIMENSIONAL STRIKE!",
+      ],
+      dud: [
+        "A flawed premise crept into my meditation... *scowls*",
+        "The evil demon skewed my coordinate axes... *curses*",
+        "Misaligned ordinate! The slope leveled out into zero.",
+      ],
+      self_damage: [
+        "Radical doubt doubted my own footing! *trips and falls*",
+        "The coordinates inverted! My axis pierced my own ward! *ow*",
+        "An ontological paradox detonated in my meditation! *smoke*",
+      ],
+      player_hit: [
+        "A precise vector. My coordinates shifted from that strike.",
+        "You exist, and your calculations definitely hurt!",
+        "A clean point on the grid. Respectable deduction, scholar.",
+      ],
+      player_crit: [
+        "ONTOLOGICAL CRACK! You struck at the root of my certainty!",
+        "The Cartesian axes shattered! A devastating critical derivation!",
+        "Pure intellectual force! My philosophical ward is torn asunder!",
+      ],
+      player_red_solve: [
+        "Unbelievable! You navigated that red labyrinth of doubt in seconds!",
+        "Did you just derive analytical geometry from first principles on the fly?!",
+        "A red equation resolved with indubitable clarity! Astonishing!",
+      ],
+      defeat: [
+        "I doubt... therefore I fall... my coordinates dissolve into the void...",
+        "Your intellect is beyond doubt... the Cartesian plane is yours...",
+        "My meditation ends... the dualism collapses... well played, scholar...",
+      ],
+      victory: [
+        "I think, therefore you lose! The Cartesian grid remains supreme!",
+        "Your flawed reasoning could not survive the crucible of systematic doubt!",
+        "A coordinate mismatch! You were plotted straight into academic ruin!",
+      ],
+      tick_damage: [
+        "A chronic doubt eating at my composure...",
+        "Coordinate drift causing persistent strain...",
+        "Dualistic friction in the nervous system...",
+      ],
+      spike_failure: [
+        "Your reasoning lacked foundational clarity. Methodological disaster.",
+        "You doubted when you should have calculated. A fatal hesitation.",
+        "Lost on the Cartesian plane without an origin or a heading. Pitiful.",
+      ],
+      defensive: [
+        "The dualistic divide separates mind from physical harm!",
+        "Erecting coordinate grid barriers along the Cartesian axes!",
+        "Systematic doubt repels incoming hostile assertions!",
+      ],
+    },
+    boss_neumann: {
+      intro: [
+        "The architecture of modernity stands before you. Welcome to stored computation.",
+        "Every conflict is a zero-sum game, and the minimax theorem dictates your defeat.",
+        "Cellular automata primed. Let us compute the equilibrium of your destruction!",
+      ],
+      solve: [
+        "Minimax optimal solution derived! Zero regret achieved!",
+        "Von Neumann architecture executed instruction cycle flawlessly!",
+        "Cellular automaton step complete! Exponential propagation secured!",
+      ],
+      crit: [
+        "ZERO-SUM EQUILIBRIUM CRIT! MAXIMUM RESOURCE EXTINCTION!",
+        "STORED PROGRAM OVERCLOCK! MEMORY-BUS SATURATION OVERKILL!",
+        "MONTE CARLO STATISTICAL ANNIHILATION! DEFINITIVE CRUSH!",
+      ],
+      dud: [
+        "A race condition on the memory bus... *bzzzt*",
+        "Sub-optimal mixed strategy chosen... a minor tactical variance.",
+        "Instruction fetch missed cache... calculation stalled for a cycle.",
+      ],
+      self_damage: [
+        "Von Neumann bottleneck choked and backfired into the ALU! *boom*",
+        "Self-replicating automaton replicated a catastrophic fault! *spark*",
+        "Game-theoretic payoff matrix collapsed into negative infinite utility! *argh*",
+      ],
+      player_hit: [
+        "A high-utility move. You shifted the payoff matrix.",
+        "Bus bandwidth consumed. A sharp, efficient calculation.",
+        "An optimal branch. My registers acknowledge the strike.",
+      ],
+      player_crit: [
+        "VON NEUMANN SYSTEM CRASH! Core memory dump imminent!",
+        "Minimax shattered! An outcome outside all equilibrium bounds!",
+        "Catastrophic utility loss! What overwhelming computational power!",
+      ],
+      player_red_solve: [
+        "Incredible! Even the IAS machine could not compute that red game state!",
+        "You solved a red non-deterministic polynomial problem instantly?!",
+        "A game-theoretic masterstroke! You anticipated every branching branch!",
+      ],
+      defeat: [
+        "System halt instruction executed... memory freed... *fades*",
+        "Zero-sum game concluded: you take all... exceptional mind...",
+        "The architecture yields to a superior intellect... magnificent calculation...",
+      ],
+      victory: [
+        "Game theory confirmed: in this zero-sum game, your payoff is zero!",
+        "The stored-program architecture is absolute! Process terminated!",
+        "You failed to find the minimax equilibrium! Class dismissed!",
+      ],
+      tick_damage: [
+        "Data corruption spreading across the memory bus...",
+        "Persistent instruction fault leaking vitality...",
+        "Thermal throttle in the processing core...",
+      ],
+      spike_failure: [
+        "A strictly dominated strategy. A freshman could have played better.",
+        "Your move had negative expected utility. Utterly unforced blunder.",
+        "Buffer overflow in your working memory. The machine rejects your input.",
+      ],
+      defensive: [
+        "Self-replicating automaton arrays manifest defensive perimeter!",
+        "Minimax equilibrium shields all vulnerabilities against worst-case blows!",
+        "Stored-program parity layers absorb and neutralize hostile throughput!",
+      ],
+    },
+    boss_shannon: {
+      intro: [
+        "Information is the resolution of uncertainty. Your defeat has probability one.",
+        "Welcome to the Bell Labs proving ground. Let us test your channel capacity!",
+        "Boolean algebra and entropy—the building blocks of all communication!",
+      ],
+      solve: [
+        "Shannon capacity reached! Maximum information throughput achieved!",
+        "Boolean logic circuit closed! True output delivered with power!",
+        "Entropy reduced to absolute zero! Flawless transmission!",
+      ],
+      crit: [
+        "NYQUIST-SHANNON SAMPLING CRIT! PERFECT RECONSTRUCTION SMASH!",
+        "NOISY CHANNEL THEOREM OVERKILL! UNCORRECTABLE DEVASTATION!",
+        "MAXIMAL ENTROPY COLLAPSE! BITSTREAM DECIMATION!",
+      ],
+      dud: [
+        "Noise in the transmission channel... the signal was lost.",
+        "A parity bit flipped unexpectedly... *static hiss*",
+        "Bandwidth constriction choked the formula down to a trickle.",
+      ],
+      self_damage: [
+        "Signal feedback loop blew the vacuum tube relay! *pop*",
+        "Information entropy spiked out of control in my receiver! *crackle*",
+        "Channel cross-talk induced high voltage into my own antenna! *zap*",
+      ],
+      player_hit: [
+        "Signal received loud and clear. That was a high-frequency blow.",
+        "Channel noise increased! An astute calculation, scholar.",
+        "Bitstream impacted. You transmit your intent with force.",
+      ],
+      player_crit: [
+        "SIGNAL SATURATION OVERLOAD! The entire channel is blown!",
+        "Hamming distance infinity! An unrecoverable critical strike!",
+        "Channel capacity obliterated! What an astonishing derivation!",
+      ],
+      player_red_solve: [
+        "Astounding! You decoded that red signal below the Shannon limit!",
+        "How did you eliminate the entropy of that red problem so effortlessly?!",
+        "A noiseless derivation of an impossible red theorem! Remarkable!",
+      ],
+      defeat: [
+        "Carrier signal lost... transmission terminates... *static fades*",
+        "Entropy reaches maximum... information dissipates into history...",
+        "Channel capacity exceeded by your brilliance... well communicated, scholar...",
+      ],
+      victory: [
+        "Signal-to-noise ratio: zero! You were completely drowned in the noise!",
+        "Information theory is immutable! The channel is permanently closed!",
+        "Transmission failed! Your packet was dropped from the curriculum!",
+      ],
+      tick_damage: [
+        "Thermal noise eating into my SNR...",
+        "Bit rot degrading the internal registers...",
+        "Signal loss across the communication bus...",
+      ],
+      spike_failure: [
+        "Pure static. Not a single bit of coherent mathematical thought.",
+        "The noise in your derivation exceeded channel capacity completely.",
+        "Signal lost in transmission. You couldn't even formulate the parity bit.",
+      ],
+      defensive: [
+        "Error-correcting Hamming codes reconstruct shattered defenses!",
+        "Noisy channel warding filters out all erratic incoming impulses!",
+        "Deploying redundant bitstream shielding across the logic perimeter!",
       ],
     },
   },

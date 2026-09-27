@@ -40,7 +40,14 @@
         <span class="timeline-v-title">TIMELINE</span>
         <span class="timeline-v-sub">NEXT ACTS</span>
       </div>
-      <div class="av-track vertical-track" id="avTrack"></div>
+      <div class="timeline-body-vertical">
+        <div class="av-track vertical-track" id="avTrack"></div>
+        <div class="vertical-timer-gauge" id="verticalTimerGauge">
+          <div class="vertical-timer-fill" id="turnTimerBar" style="height: 100%"></div>
+          <div class="vertical-timer-notch notch-ultrafast"></div>
+          <div class="vertical-timer-notch notch-fast"></div>
+        </div>
+      </div>
     </div>
 
     <div class="hallway-duel-stage" id="hallwayDuelStage">
@@ -133,10 +140,11 @@
       </div>
 
       <div class="fighter-pod player-pod" id="playerFighterPod">
-        <div class="speech-bubble bubble-player hidden" id="playerBubble">
-          Ready for exam!
+        <div class="fighter-avatar-wrapper" id="playerAvatarSlot">
+          <div class="speech-bubble bubble-player hidden" id="playerBubble">
+            Ready for exam!
+          </div>
         </div>
-        <div class="fighter-avatar-wrapper" id="playerAvatarSlot"></div>
         <div class="fighter-pedestal"></div>
 
         <div class="fighter-stat-plate player-plate" id="playerCard">
@@ -222,20 +230,16 @@
       </div>
 
       <div class="duel-center-console">
-        <div class="turn-timer-container">
-          <div
-            class="turn-timer-bar"
-            id="turnTimerBar"
-            style="width: 100%"
-          ></div>
-        </div>
-
         <div class="spell-lane" id="spellLane"></div>
 
         <div
           class="combat-equation-box combat-docked-deck"
           id="combatEquationBox"
         >
+          <svg class="equation-timer-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+            <path class="equation-timer-track" d="M 100,100 L 0,100 L 0,0 L 100,0 Z" pathLength="100" vector-effect="non-scaling-stroke"/>
+            <path class="equation-timer-edge" id="equationTimerEdge" d="M 100,100 L 0,100 L 0,0 L 100,0 Z" pathLength="100" vector-effect="non-scaling-stroke"/>
+          </svg>
           <div class="problem-meta-row">
             <div class="problem-hint" id="problemHint"></div>
           </div>
@@ -327,18 +331,15 @@
       </div>
 
       <div class="fighter-pod enemy-pod" id="enemyFighterPod">
-        <div class="speech-bubble bubble-enemy hidden" id="enemyBubble">
-          Preparing...
+        <div class="fighter-avatar-wrapper" id="enemyAvatarSlot">
+          <div class="speech-bubble bubble-enemy hidden" id="enemyBubble">
+            Preparing...
+          </div>
         </div>
-        <div class="fighter-avatar-wrapper" id="enemyAvatarSlot"></div>
         <div class="fighter-pedestal"></div>
 
         <div class="fighter-stat-plate enemy-plate" id="enemyCard">
-          <div
-            id="enemyStatusTray"
-            class="status-tray hidden"
-            style="display: none !important"
-          ></div>
+          <div id="enemyStatusTray" class="status-tray"></div>
           <div class="combatant-name-row">
             <span class="combatant-name" id="enemyName">Enemy</span>
             <span
@@ -447,7 +448,15 @@
 </div>
 
 <div class="modal-backdrop" id="draftModal">
-  <div class="modal-content">
+  <div class="modal-content" style="position: relative;">
+    <button
+      type="button"
+      class="btn-secondary btn-draft-toggle-desc"
+      id="btnDraftToggleDesc"
+      style="position: absolute; top: 16px; right: 16px; font-size: 10px; padding: 5px 12px; letter-spacing: 0.8px; font-weight: 800;"
+    >
+      VIEW: DETAILED
+    </button>
     <h2
       id="draftModalTitle"
       style="
@@ -635,96 +644,56 @@
       class="defeat-modal-scroll-wrap"
       style="overflow-y: auto; flex: 1 1 auto; padding-right: 6px"
     >
-      <div
-        style="
-          display: grid;
-          grid-template-columns: repeat(4, 1fr);
-          gap: 8px;
-          background: var(--bg-card);
-          padding: 12px 8px;
-          border-radius: 8px;
-          margin-bottom: 16px;
-          border: 1px solid var(--border-subtle);
-        "
-      >
-        <div>
-          <div
-            style="
-              font-size: 18px;
-              font-weight: bold;
-              color: var(--accent-cyan);
-            "
-            id="defeatRoundReached"
-          >
-            1
+      <div class="defeat-run-summary-strip">
+        <span class="summary-pill">ROUND <b id="defeatRoundReached">1</b></span>
+        <span class="summary-pill">MAX COMBO <b id="defeatMaxCombo">0</b></span>
+        <span class="summary-pill">FAST SOLVES <b id="defeatFastSolves">0</b></span>
+        <span class="summary-pill">FAST RATE <b id="defeatAccuracyRate">0%</b></span>
+      </div>
+
+      <div class="performance-diagnostics-card" id="performanceDiagnosticsCard">
+        <div class="diagnostics-card-title">PERFORMANCE DIAGNOSTICS & TELEMETRY</div>
+        <div class="diagnostics-2x5-grid">
+          <div class="diag-metric-box">
+            <span class="diag-val" id="diagTotalDmg">0</span>
+            <span class="diag-lbl">TOTAL DAMAGE</span>
           </div>
-          <div
-            style="
-              font-size: 9px;
-              color: var(--text-muted);
-              text-transform: uppercase;
-            "
-          >
-            Round
+          <div class="diag-metric-box">
+            <span class="diag-val" id="diagPenDmg">0</span>
+            <span class="diag-lbl">PEN DAMAGE</span>
           </div>
-        </div>
-        <div>
-          <div
-            style="
-              font-size: 18px;
-              font-weight: bold;
-              color: var(--accent-gold);
-            "
-            id="defeatMaxCombo"
-          >
-            0
+          <div class="diag-metric-box">
+            <span class="diag-val" id="diagTrueDmg">0</span>
+            <span class="diag-lbl">TRUE DAMAGE</span>
           </div>
-          <div
-            style="
-              font-size: 9px;
-              color: var(--text-muted);
-              text-transform: uppercase;
-            "
-          >
-            Max Combo
+          <div class="diag-metric-box">
+            <span class="diag-val" id="diagDotDmg">0</span>
+            <span class="diag-lbl">DOT DAMAGE</span>
           </div>
-        </div>
-        <div>
-          <div
-            style="
-              font-size: 18px;
-              font-weight: bold;
-              color: var(--accent-emerald);
-            "
-            id="defeatFastSolves"
-          >
-            0
+          <div class="diag-metric-box">
+            <span class="diag-val" id="diagCcTurns">0t</span>
+            <span class="diag-lbl">CC APPLIED</span>
           </div>
-          <div
-            style="
-              font-size: 9px;
-              color: var(--text-muted);
-              text-transform: uppercase;
-            "
-          >
-            Fast Solves
+
+          <div class="diag-metric-box">
+            <span class="diag-val" id="diagDmgTaken">0</span>
+            <span class="diag-lbl">DAMAGE TAKEN</span>
           </div>
-        </div>
-        <div>
-          <div
-            style="font-size: 18px; font-weight: bold; color: #a855f7"
-            id="defeatAccuracyRate"
-          >
-            0%
+          <div class="diag-metric-box">
+            <span class="diag-val" id="diagMitigatedDmg">0</span>
+            <span class="diag-lbl">MITIGATED</span>
           </div>
-          <div
-            style="
-              font-size: 9px;
-              color: var(--text-muted);
-              text-transform: uppercase;
-            "
-          >
-            Fast Rate
+          <div class="diag-metric-box">
+            <span class="diag-val" id="diagFastSolvesMetric">0</span>
+            <span class="diag-lbl">FAST SOLVES</span>
+          </div>
+          <div class="diag-metric-box">
+            <span class="diag-val" id="diagAvgThinkTime">0.0s</span>
+            <span class="diag-lbl">AVG THINK TIME</span>
+          </div>
+          <div class="diag-metric-box">
+            <span class="diag-val" id="diagHighestStreak">0</span>
+            <span class="diag-lbl">HIGHEST STREAK</span>
           </div>
         </div>
       </div>
@@ -734,7 +703,7 @@
         <div class="combat-stats-columns">
           <div class="combat-stats-col player-stats-col">
             <div class="combat-stats-col-header">
-              <span class="intel-badge player-badge">STUDENT</span>
+              <span class="intel-badge player-badge" id="overviewPlayerBadge">{{ major }}</span>
               <span class="combat-char-name" id="overviewPlayerName"
                 >Student</span
               >
