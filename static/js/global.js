@@ -569,63 +569,7 @@ if (typeof document !== "undefined") {
       }
     } catch (e) {}
 
-    const combatEngine = new CombatEngine({
-      mathEngine: mathEngine,
-      sfx: sfx,
-      major: config.major,
-      realm: config.realm,
-      tier: activeDifficulty.toUpperCase(),
-      difficulty: activeDifficulty,
-      mutators: activeMutators,
-      dynamicMathScaling: dynamicMathScaling,
-      isSync: false,
-      animationPacing: window.settingsManager
-        ? window.settingsManager.animPacing
-        : "normal",
-      onStateChange: handleEngineStateChange,
-      onImpact: handlePointOfImpactSync,
-      onCombatLog: addCombatLogEntry,
-      onDamageText: spawnDamageNumber,
-      onDraftPrompt: handleDraftPrompt,
-      onDefeat: handleDefeatEvent,
-      onPlayerAttackCast: handlePlayerAttackCast,
-      onPlayerBlunder: handlePlayerBlunder,
-      onEnemySpellCast: handleEnemySpellCast,
-      onEnemyEquationRevealed: handleEnemyEquationRevealed,
-      onEnemyReaction: handleEnemyReaction,
-      onEnemyDefeatAnimation: handleEnemyDefeatAnimation,
-      onPlayerDefeatAnimation: handlePlayerDefeatAnimation,
-      onProblemReady: handleProblemReady,
-      onRoundTransition: handleRoundTransition,
-      onRelicAcquired: handleRelicAcquired,
-      onGraduatePrompt: handleGraduatePrompt,
-      onAutoSolve: handleAutoSolveEvent,
-      onStatusTick: handleStatusTick,
-      onBossEncounter: handleBossEncounter,
-      onShieldBreak: handleShieldBreak,
-      onStaggerBreak: handleStaggerBreak,
-      onComposureRefill: handleComposureRefill,
-      onComposureLock: handleComposureLock,
-      onStanceChange: handleStanceChange,
-      onBlunderPressurePulse: triggerBlunderPressurePulse,
-      onActionAdvance: handleActionAdvanceAnimation,
-      onSetActivated: triggerSetBannerToast,
-      onBgmTempoAccelerate: () => {
-        if (sfx && typeof sfx.setAcceleratedBgmTempo === "function") {
-          sfx.setAcceleratedBgmTempo();
-        }
-      },
-      onBgmTempoReset: () => {
-        if (sfx && typeof sfx.resetBgmTempo === "function") {
-          sfx.resetBgmTempo();
-        }
-      },
-    });
-
-    combatEngine.onBlunderPressurePulse = triggerBlunderPressurePulse;
-    combatEngine.onActionAdvance = handleActionAdvanceAnimation;
-    combatEngine.onSetActivated = triggerSetBannerToast;
-    window.combatEngine = combatEngine;
+    let combatEngine = null;
 
     const dom = {
       container: document.getElementById("battleContainer"),
@@ -871,8 +815,65 @@ if (typeof document !== "undefined") {
       dom.tierBadge.textContent = activeDifficulty.toUpperCase();
     }
 
+    combatEngine = new CombatEngine({
+      mathEngine: mathEngine,
+      sfx: sfx,
+      major: config.major,
+      realm: config.realm,
+      tier: activeDifficulty.toUpperCase(),
+      difficulty: activeDifficulty,
+      mutators: activeMutators,
+      dynamicMathScaling: dynamicMathScaling,
+      isSync: false,
+      animationPacing: window.settingsManager
+        ? window.settingsManager.animPacing
+        : "normal",
+      onStateChange: handleEngineStateChange,
+      onImpact: handlePointOfImpactSync,
+      onCombatLog: addCombatLogEntry,
+      onDamageText: spawnDamageNumber,
+      onDraftPrompt: handleDraftPrompt,
+      onDefeat: handleDefeatEvent,
+      onPlayerAttackCast: handlePlayerAttackCast,
+      onPlayerBlunder: handlePlayerBlunder,
+      onEnemySpellCast: handleEnemySpellCast,
+      onEnemyEquationRevealed: handleEnemyEquationRevealed,
+      onEnemyReaction: handleEnemyReaction,
+      onEnemyDefeatAnimation: handleEnemyDefeatAnimation,
+      onPlayerDefeatAnimation: handlePlayerDefeatAnimation,
+      onProblemReady: handleProblemReady,
+      onRoundTransition: handleRoundTransition,
+      onRelicAcquired: handleRelicAcquired,
+      onGraduatePrompt: handleGraduatePrompt,
+      onAutoSolve: handleAutoSolveEvent,
+      onStatusTick: handleStatusTick,
+      onBossEncounter: handleBossEncounter,
+      onShieldBreak: handleShieldBreak,
+      onStaggerBreak: handleStaggerBreak,
+      onComposureRefill: handleComposureRefill,
+      onComposureLock: handleComposureLock,
+      onStanceChange: handleStanceChange,
+      onBlunderPressurePulse: triggerBlunderPressurePulse,
+      onActionAdvance: handleActionAdvanceAnimation,
+      onSetActivated: triggerSetBannerToast,
+      onBgmTempoAccelerate: () => {
+        if (sfx && typeof sfx.setAcceleratedBgmTempo === "function") {
+          sfx.setAcceleratedBgmTempo();
+        }
+      },
+      onBgmTempoReset: () => {
+        if (sfx && typeof sfx.resetBgmTempo === "function") {
+          sfx.resetBgmTempo();
+        }
+      },
+    });
+
+    combatEngine.onBlunderPressurePulse = triggerBlunderPressurePulse;
+    combatEngine.onActionAdvance = handleActionAdvanceAnimation;
+    combatEngine.onSetActivated = triggerSetBannerToast;
     combatEngine.getCurrentInput = () =>
       dom.answerInput ? dom.answerInput.value.trim() : "";
+    window.combatEngine = combatEngine;
 
     let currentDraftCallback = null;
     let typewriterTimer = null;
@@ -893,7 +894,98 @@ if (typeof document !== "undefined") {
     });
 
     initSingleActiveTooltipManager();
-    combatEngine.startBattle(combatEngine.selectEnemyForRound(1, config.realm));
+    startInitialCorridorTraversal(() => {
+      combatEngine.startBattle(
+        combatEngine.selectEnemyForRound(1, config.realm),
+      );
+    });
+
+    function startInitialCorridorTraversal(onArrive) {
+      if (dom.spellLane) {
+        dom.spellLane.replaceChildren();
+      }
+      const isAnimOff = document.body.classList.contains("anim-off");
+      const isAnimReduced = document.body.classList.contains("anim-reduced");
+
+      if (isAnimOff) {
+        if (dom.problemPromptBox) {
+          dom.problemPromptBox.classList.remove("corridor-mode");
+        }
+        if (typeof onArrive === "function") onArrive();
+        return;
+      }
+
+      if (dom.problemPromptBox) {
+        dom.problemPromptBox.classList.add("corridor-mode");
+      }
+      if (dom.problemDisplay) {
+        dom.problemDisplay.textContent = "TRAVERSING CORRIDOR...";
+      }
+      if (dom.equationEquals) {
+        dom.equationEquals.style.display = "none";
+      }
+      if (dom.playerBubble) {
+        dom.playerBubble.classList.remove("visible");
+        dom.playerBubble.classList.add("hidden");
+      }
+      if (dom.enemyBubble) {
+        dom.enemyBubble.classList.remove("visible");
+        dom.enemyBubble.classList.add("hidden");
+      }
+      if (dom.answerInput) {
+        dom.answerInput.disabled = true;
+        dom.answerInput.value = "";
+      }
+      if (dom.btnSubmit) {
+        dom.btnSubmit.disabled = true;
+      }
+      if (dom.enemyFighterPod) {
+        dom.enemyFighterPod.style.opacity = "0";
+      }
+
+      if (isAnimReduced) {
+        setTimeout(() => {
+          if (typeof onArrive === "function") onArrive();
+          if (dom.enemyFighterPod) {
+            dom.enemyFighterPod.style.opacity = "";
+            dom.enemyFighterPod.classList.add("enemy-entering");
+            setTimeout(() => {
+              if (dom.enemyFighterPod) {
+                dom.enemyFighterPod.classList.remove("enemy-entering");
+              }
+            }, 350);
+          }
+        }, 250);
+        return;
+      }
+
+      if (dom.hallwayDuelStage) {
+        dom.hallwayDuelStage.classList.add("hallway-traveling");
+      }
+      if (dom.playerAvatarSlot) {
+        dom.playerAvatarSlot.classList.add("player-walking");
+      }
+
+      setTimeout(() => {
+        if (dom.hallwayDuelStage) {
+          dom.hallwayDuelStage.classList.remove("hallway-traveling");
+        }
+        if (dom.playerAvatarSlot) {
+          dom.playerAvatarSlot.classList.remove("player-walking");
+        }
+        if (dom.enemyFighterPod) {
+          dom.enemyFighterPod.style.opacity = "";
+          dom.enemyFighterPod.classList.add("enemy-entering");
+        }
+        if (typeof onArrive === "function") onArrive();
+
+        setTimeout(() => {
+          if (dom.enemyFighterPod) {
+            dom.enemyFighterPod.classList.remove("enemy-entering");
+          }
+        }, 550);
+      }, 900);
+    }
 
     function initPlayerAvatar() {
       let heroKey = "student_crammer";
@@ -927,30 +1019,34 @@ if (typeof document !== "undefined") {
       else if (config.major === "PHARM") heroKey = "student_pharm";
       else if (config.major === "GENETICS") heroKey = "student_genetics";
 
-      dom.playerAvatarSlot.innerHTML = assetResolver.render(
-        "hero",
-        heroKey,
-        72,
-      );
-      if (
-        combatEngine.player &&
-        combatEngine.player.currentWeapon &&
-        typeof GeometryFactory !== "undefined"
-      ) {
-        GeometryFactory.updateCharacterWeapon(
-          dom.playerAvatarSlot,
-          combatEngine.player.currentWeapon,
+      if (dom.playerAvatarSlot) {
+        dom.playerAvatarSlot.innerHTML = assetResolver.render(
+          "hero",
+          heroKey,
+          72,
+        );
+        if (
+          combatEngine &&
+          combatEngine.player &&
+          combatEngine.player.currentWeapon &&
+          typeof GeometryFactory !== "undefined"
+        ) {
+          GeometryFactory.updateCharacterWeapon(
+            dom.playerAvatarSlot,
+            combatEngine.player.currentWeapon,
+          );
+        }
+        dom.playerAvatarSlot.classList.remove("major-melee", "major-ranged");
+        dom.playerAvatarSlot.classList.add(
+          combatEngine && combatEngine.player && combatEngine.player.isMelee
+            ? "major-melee"
+            : "major-ranged",
         );
       }
-      dom.playerAvatarSlot.classList.remove("major-melee", "major-ranged");
-      dom.playerAvatarSlot.classList.add(
-        combatEngine.player && combatEngine.player.isMelee
-          ? "major-melee"
-          : "major-ranged",
-      );
     }
 
     function buildAgiPips() {
+      if (!dom.agiPipsContainer) return;
       dom.agiPipsContainer.innerHTML = "";
       for (let i = 0; i < 5; i++) {
         const pip = document.createElement("div");
@@ -1125,9 +1221,9 @@ if (typeof document !== "undefined") {
         dom.enemySpd.textContent = enemy.spd;
         if (dom.enemyBlunder) {
           const blunderPct = Math.round(
-            (combatEngine.calculateEnemyBlunderChance
+            ((combatEngine && combatEngine.calculateEnemyBlunderChance)
               ? combatEngine.calculateEnemyBlunderChance()
-              : combatEngine.getEnemyBlunderChance
+              : (combatEngine && combatEngine.getEnemyBlunderChance)
                 ? combatEngine.getEnemyBlunderChance()
                 : Math.min(
                     0.5,
@@ -1461,7 +1557,7 @@ if (typeof document !== "undefined") {
         data.state === "PLAYER_TURN" &&
         data.currentProblem &&
         !data.isProcessingDoT &&
-        !combatEngine.isTurnResolving
+        !(combatEngine && combatEngine.isTurnResolving)
       ) {
         dom.answerInput.disabled = false;
         dom.btnSubmit.disabled = false;
@@ -5450,8 +5546,7 @@ if (typeof document !== "undefined") {
     `;
 
       const container =
-        dom.combatLogContainer ||
-        dom.combatFeed ||
+        (typeof dom !== "undefined" && dom && (dom.combatLogContainer || dom.combatFeed)) ||
         document.getElementById("combatLogContainer") ||
         document.getElementById("combatFeed");
 
@@ -7927,7 +8022,9 @@ if (typeof document !== "undefined") {
 
     function initScratchpad() {
       const canvas = dom.scratchpadCanvas;
+      if (!canvas || !canvas.getContext) return;
       const ctx = canvas.getContext("2d");
+      if (!ctx) return;
       let isDrawing = false;
       let mode = "PEN";
 

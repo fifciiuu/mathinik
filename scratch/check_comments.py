@@ -71,6 +71,7 @@ files = [
     "scratch/test_p38_combat_theater.py",
     "scratch/test_batch_p39.js",
     "scratch/test_batch_p39_5.js",
+    "scratch/test_battle_init.js",
 ]
 
 total_comments = 0
