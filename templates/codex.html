@@ -1935,17 +1935,17 @@
             <span class="track-legend">TOTAL ALLOTTED TIME &rarr; 100% TO 0%</span>
           </div>
           <div class="response-envelope-bar-wrap">
-            <div class="envelope-segment segment-ultrafast" style="flex: 10;">
+            <div class="envelope-segment segment-ultrafast" style="flex: 15;">
               <span class="seg-title">ULTRA-FAST</span>
-              <span class="seg-meta">91% &ndash; 100% Time</span>
+              <span class="seg-meta">85% &ndash; 100% Time</span>
             </div>
-            <div class="envelope-segment segment-fast" style="flex: 10;">
+            <div class="envelope-segment segment-fast" style="flex: 15;">
               <span class="seg-title">FAST SOLVE</span>
-              <span class="seg-meta">81% &ndash; 90% Time</span>
+              <span class="seg-meta">70% &ndash; 84% Time</span>
             </div>
-            <div class="envelope-segment segment-standard" style="flex: 40;">
+            <div class="envelope-segment segment-standard" style="flex: 30;">
               <span class="seg-title">STANDARD SOLVE</span>
-              <span class="seg-meta">41% &ndash; 80% Time</span>
+              <span class="seg-meta">41% &ndash; 69% Time</span>
             </div>
             <div class="envelope-segment segment-dud" style="flex: 30;">
               <span class="seg-title">DUD ZONE</span>
@@ -1960,14 +1960,14 @@
 
         <div class="manual-grid-2col">
           <div class="manual-info-card highlight-cyan">
-            <h4 class="card-title">FAST SOLVE WINDOW (81%&ndash;100% REMAINING)</h4>
+            <h4 class="card-title">FAST SOLVE WINDOW (70%&ndash;100% REMAINING)</h4>
             <div class="stat-pill-row">
-              <span class="stat-pill">Window: First 19% of Clock</span>
+              <span class="stat-pill">Window: First 30% of Clock</span>
               <span class="stat-pill">Multiplier: 1.5x Score</span>
               <span class="stat-pill">+50% Crit True Damage</span>
             </div>
             <p class="card-desc">
-              Submitting correct answers within the top 19% of the allotted time envelope triggers a FAST SOLVE. Grants a 1.5x score multiplier, guarantees a critical strike bonus (+50% True Damage scaling), and activates discipline fast solve traits (e.g. CS Pipelined Execution).
+              Submitting correct answers within the top 30% of the allotted time envelope (remaining clock &ge; 70%) triggers a FAST SOLVE. Grants a 1.5x score multiplier, guarantees a critical strike bonus (+50% True Damage scaling), and activates discipline fast solve traits (e.g. CS Pipelined Execution). Solving in the elite top 15% (&ge; 85% clock) qualifies as an ULTRA-FAST SOLVE, powering the Avatar Transcendence buff cycle.
             </p>
           </div>
 
@@ -2165,8 +2165,8 @@
           label: "POSITIVE ENHANCEMENTS (6 BUFFS)",
           tagClass: "tag-buff",
           cardClass: "card-buff",
+        },
       ];
-      const CANONICAL_STATUS_LIST = ["SEPSIS", "DISGRACED", "BURN", "SHIELD"];
       let html =
         '<div class="manual-section"><div class="manual-section-head"><span class="manual-tag">TACTICAL STATUS REGISTRY</span><h3 class="manual-heading">AFFLICTIONS, ENHANCEMENTS AND CLEANSE PROTOCOLS</h3></div>';
       categories.forEach((cat) => {
@@ -2337,9 +2337,9 @@
         </div>
 
         <div class="manual-info-card">
-          <h4 class="card-title">WORKED GUIDE 2: MODULAR ARITHMETIC (A mod M) & CLOCK ARITHMETIC</h4>
+          <h4 class="card-title">WORKED GUIDE 2: MODULAR ARITHMETIC (A % M &ndash; MODULO OPERATOR) & CLOCK ARITHMETIC</h4>
           <p class="card-desc">
-            Modular arithmetic calculates the non-negative integer remainder R resulting from Euclidean division of A by modulus M: A = q * M + R, where 0 &le; R &lt; M.
+            The modulo operator % calculates the non-negative integer remainder R resulting from Euclidean division of A by modulus M: A % M = R, where 0 &le; R &lt; M.
           </p>
           <div class="manual-formula-card">
             <div class="formula-label">STEP-BY-STEP REMAINDER ALGORITHM</div>
@@ -2349,16 +2349,16 @@
           </div>
           <div class="manual-grid-2col" style="margin-top: 6px;">
             <div class="manual-info-card">
-              <h4 class="card-title">EXAMPLE 1: 29 mod 7</h4>
+              <h4 class="card-title">EXAMPLE 1: 29 % 7</h4>
               <p class="card-desc">Quotient: 29 / 7 = 4 (since 4 * 7 = 28).</p>
               <p class="card-desc">Remainder: 29 - 28 = 1.</p>
-              <code class="formula-code-sm">29 mod 7 = 1</code>
+              <code class="formula-code-sm">29 % 7 = 1</code>
             </div>
             <div class="manual-info-card">
-              <h4 class="card-title">EXAMPLE 2: 125 mod 12</h4>
+              <h4 class="card-title">EXAMPLE 2: 125 % 12</h4>
               <p class="card-desc">Quotient: 125 / 12 = 10 (since 10 * 12 = 120).</p>
               <p class="card-desc">Remainder: 125 - 120 = 5.</p>
-              <code class="formula-code-sm">125 mod 12 = 5</code>
+              <code class="formula-code-sm">125 % 12 = 5</code>
             </div>
           </div>
         </div>

@@ -1387,9 +1387,9 @@ if (typeof document !== "undefined") {
         }
 
         let zoneClass = "timer-zone-standard";
-        if (timerPct > 90) {
+        if (timerPct >= 85) {
           zoneClass = "timer-zone-ultrafast";
-        } else if (timerPct > 80) {
+        } else if (timerPct >= 70) {
           zoneClass = "timer-zone-fast";
         } else if (timerPct > 40) {
           zoneClass = "timer-zone-standard";
@@ -4329,21 +4329,21 @@ if (typeof document !== "undefined") {
 
       const major = player.major || "CRAMMER";
       let majorLabel = "General Crammer";
-      let critWindowPct = 20;
+      let critWindowPct = 30;
       let traitQuick = "Standard balanced profile: 100 HP, 15 ATK, 100 SPD";
 
       if (major === "CS") {
         majorLabel = "Computer Science";
         traitQuick = "+3% Fast Solve Window, 110 SPD, 16 ATK, 90 HP";
-        critWindowPct = 23;
+        critWindowPct = 33;
       } else if (major === "ENG") {
         majorLabel = "Engineering";
         traitQuick = "110 HP, 17 ATK, 90 SPD, -2% Crit Window";
-        critWindowPct = 18;
+        critWindowPct = 28;
       } else if (major === "ACCT") {
         majorLabel = "Accountancy";
         traitQuick = "105 SPD, 14 ATK, 100 HP, Balanced Compound Stats";
-        critWindowPct = 20;
+        critWindowPct = 30;
       } else if (major === "PHYS") {
         majorLabel = "Theoretical Physics";
         traitQuick =
@@ -4942,29 +4942,29 @@ if (typeof document !== "undefined") {
         (player.major === "CRAMMER" ? "CRAM" : player.major) || "CRAM";
       let majorLabel = "Crammer";
       let majorDesc =
-        "Standard balanced profile: 100 HP, 15 ATK, 100 SPD, and a standard 20% fast solve critical window.";
-      let critWindowPct = 20;
+        "Standard balanced profile: 100 HP, 15 ATK, 100 SPD, and a standard 30% fast solve critical window.";
+      let critWindowPct = 30;
 
       if (major === "CS") {
         majorLabel = "Computer Science";
         majorDesc =
-          "Algorithm Optimization: +3% wider Fast Solve critical window (23%), 110 SPD, 16 ATK, 90 Max HP.";
-        critWindowPct = 23;
+          "Algorithm Optimization: +3% wider Fast Solve critical window (33%), 110 SPD, 16 ATK, 90 Max HP.";
+        critWindowPct = 33;
       } else if (major === "ENG") {
         majorLabel = "Engineering";
         majorDesc =
-          "Heavy Architecture: 110 Max HP, 17 ATK, 90 SPD, with a tighter 18% fast solve critical window.";
-        critWindowPct = 18;
+          "Heavy Architecture: 110 Max HP, 17 ATK, 90 SPD, with a tighter 28% fast solve critical window.";
+        critWindowPct = 28;
       } else if (major === "ACCT") {
         majorLabel = "Accountancy";
         majorDesc =
           "Calculated Ledger: 105 SPD, 14 ATK, 100 Max HP, compounding balanced tactical play.";
-        critWindowPct = 20;
+        critWindowPct = 30;
       } else if (major === "PHYS") {
         majorLabel = "Theoretical Physics";
         majorDesc =
           "Quantum Superposition: High-risk glass cannon with 85 HP, 19 ATK, 112 SPD. Critical Fast Solves deal +75% bonus damage (1.75x total) and grant +25% Action Advance.";
-        critWindowPct = 20;
+        critWindowPct = 30;
       } else if (major === "MED") {
         majorLabel = "Medical Sciences";
         majorDesc =

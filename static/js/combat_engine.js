@@ -629,7 +629,10 @@ class CombatEngine {
 
     this.player = {
       name: "Player",
-      major: (options.major === "CRAMMER" ? "CRAM" : options.major) || "CRAM",
+      major:
+        ((options.major || options.candidateMajor) === "CRAMMER"
+          ? "CRAM"
+          : (options.major || options.candidateMajor)) || "CRAM",
       combatClass: "RANGED",
       get isMelee() {
         if (this.combatClass === "HYBRID") {
@@ -752,6 +755,16 @@ class CombatEngine {
     this.initPlayerMajor(this.player.major);
     if (this.hasMutator("all_nighter")) {
       this.player.spd = (this.player.spd || 100) + 25;
+      this.player.atk = Math.round((this.player.atk || 15) * 1.5);
+    }
+    if (this.hasMutator("honor_code")) {
+      this.player.atk = Math.round((this.player.atk || 15) * 1.2);
+    }
+    if (this.hasMutator("mandatory_attendance")) {
+      this.player.agi = 10;
+    }
+    if (this.hasMutator("bitwise_blackout")) {
+      this.player.pen = (this.player.pen || 0) + 12;
     }
   }
 
@@ -896,7 +909,9 @@ class CombatEngine {
       } catch (e) {}
     }
 
-    const majorData = catalog ? catalog[this.major] : null;
+    const majorData = catalog
+      ? catalog[this.player.major || this.major || majorKey]
+      : null;
     if (majorData) {
       this.player.maxHp = majorData.hp;
       this.player.hp = majorData.hp;
@@ -1111,7 +1126,7 @@ class CombatEngine {
       pen: template.pen || 0,
       combatClass: template.combatClass || "RANGED",
       attackStyle: template.attackStyle || template.combatClass || "RANGED",
-      shield: 0,
+      shield: template.shield || 0,
       currentAv: 0,
       assetKey: template.assetKey,
       intentsPool: template.intents,
@@ -1129,6 +1144,16 @@ class CombatEngine {
       staggerTurns: 0,
       isRecoveringComposure: false,
     };
+
+    if (
+      this.hasMutator("tenure_review") &&
+      (this.enemy.isBoss || this.enemy.isMiniBoss)
+    ) {
+      this.enemy.maxHp = Math.round(this.enemy.maxHp * 1.25);
+      this.enemy.hp = this.enemy.maxHp;
+      this.enemy.composure.maxStacks += 1;
+      this.enemy.composure.currentStackIndex = this.enemy.composure.maxStacks;
+    }
 
     this.player.currentAv = this.calculateBaseAv(this.player.spd);
     this.enemy.currentAv = this.calculateBaseAv(this.enemy.spd) + 12;
@@ -1368,8 +1393,17 @@ class CombatEngine {
         {
           mutators: this.mutators,
           hasFloatingPoint: this.hasMutator("floating_point"),
+          chainedTerms: this.hasMutator("pop_quiz") ? 1 : 0,
+          maskedOperatorChance: this.hasMutator("surprise_inspection")
+            ? 0.2
+            : 0,
+          compositeModuli: this.hasMutator("recursion_depth"),
         },
       );
+      if (this.hasMutator("floating_point")) {
+        this.currentProblem.timeLimit =
+          (this.currentProblem.timeLimit || 30) + 10;
+      }
       if (
         isThreatTurn &&
         !this.currentProblem.isSpike &&
@@ -1456,6 +1490,14 @@ class CombatEngine {
         return;
       }
       this.remainingTurnSeconds -= 1;
+      if (
+        this.hasMutator("entropy_leak") &&
+        this.remainingTurnSeconds % 2 === 0 &&
+        this.player.hp > 1
+      ) {
+        this.player.hp = Math.max(1, this.player.hp - 1);
+        this.onDamageText("-1", false, "player", "TRUE");
+      }
       this.notifyState();
 
       if (this.remainingTurnSeconds <= 0) {
@@ -1510,6 +1552,11 @@ class CombatEngine {
     } else if (this.player.major === "ENG") {
       windowMod -= 0.02;
     }
+    if (this.hasMutator("blind_grading")) {
+      windowMod += 0.25;
+    } else if (this.hasMutator("strict_proctor")) {
+      windowMod -= 0.35;
+    }
 
     const evaluation = this.mathEngine.evaluateSubmission({
       problem: this.currentProblem,
@@ -1519,6 +1566,10 @@ class CombatEngine {
     });
     if (options && options.isAutoSolve) {
       evaluation.isAutoSolve = true;
+      evaluation.isFastSolve = false;
+      evaluation.isCrit = false;
+      evaluation.remainingRatio = 0.5;
+      evaluation.timeRatio = 0.5;
     }
 
     if (evaluation.correct) {
@@ -1610,6 +1661,46 @@ class CombatEngine {
     this.log(
       `STAGGER BREAK! ${this.enemy.name}'s posture was shattered! Pending actions cancelled and delayed by 1 turn.`,
     );
+
+    if (
+      this.hasMutator("tenure_review") &&
+      (this.enemy.isBoss || this.enemy.isMiniBoss)
+    ) {
+      const tenureDmg = Math.round(this.enemy.maxHp * 0.25);
+      this.applyDamageTo(this.enemy, tenureDmg, DAMAGE_TYPES.TRUE, this.player);
+      this.log(
+        `Tenure Review: Boss posture shattered! Discharged ${tenureDmg} True Damage (25% max HP)!`,
+      );
+    }
+
+    if (this.hasPerk("thesis_singularity_bleed")) {
+      const dots = (this.enemy.statuses || []).filter((s) =>
+        ["BURN", "BLEED", "POISON", "SEPSIS"].includes(s.type),
+      );
+      if (dots.length > 0) {
+        let totalDetonation = 0;
+        dots.forEach((d) => {
+          const dur = d.duration || 1;
+          const hpPct = this.enemy.maxHp > 1000 ? 0.02 : 0.035;
+          const tickVal = Math.min(
+            Math.round(this.enemy.maxHp * hpPct * (d.stacks || 1)),
+            Math.round(this.player.atk * 3.0),
+          );
+          totalDetonation += tickVal * dur;
+        });
+        if (totalDetonation > 0) {
+          this.applyDamageTo(
+            this.enemy,
+            totalDetonation,
+            DAMAGE_TYPES.TRUE,
+            this.player,
+          );
+          this.log(
+            `Singularity Bleed: Detonated active DoTs for ${totalDetonation} True Damage!`,
+          );
+        }
+      }
+    }
 
     if (this.effectRegistry) {
       this.effectRegistry.triggerHook("ON_STAGGER_BREAK", {
@@ -1820,11 +1911,18 @@ class CombatEngine {
       evalResult.isCrit = true;
     }
     const isFastSolve = Boolean(evalResult && evalResult.isFastSolve);
-    const scoreMult = isFastSolve
+    let scoreMult = isFastSolve
       ? 1.5
       : evalResult && evalResult.scoreMultiplier !== undefined
         ? evalResult.scoreMultiplier
         : 1.0;
+    if (this.hasMutator("bell_curve")) {
+      if (isFastSolve) {
+        scoreMult = 1.0;
+      } else if (!evalResult.isDud) {
+        scoreMult *= 1.25;
+      }
+    }
 
     const comboCap = this.hasPerk("thesis_asymptotic_mastery") ? 0.9 : 0.6;
     const comboBonus = Math.min(
@@ -1840,6 +1938,17 @@ class CombatEngine {
       additiveBonusSum += 0.5;
     }
     if (isFastSolve && this.hasMutator("floating_point")) {
+      additiveBonusSum += 0.25;
+    }
+    if (isFastSolve && this.hasMutator("strict_proctor")) {
+      additiveBonusSum += 0.4;
+    }
+    if (
+      this.hasMutator("buffer_overflow") &&
+      evalResult &&
+      evalResult.elapsedSeconds !== undefined &&
+      evalResult.elapsedSeconds <= 3
+    ) {
       additiveBonusSum += 0.25;
     }
     if (this.hasPerk("epic_double_major")) {
@@ -2239,13 +2348,26 @@ class CombatEngine {
       }
 
       const isUltraFast = Boolean(
-        (evalResult && evalResult.remainingRatio > 0.9) ||
+        (evalResult && evalResult.remainingRatio >= 0.85) ||
           (evalResult && evalResult.isUltraFast) ||
           (evalResult && evalResult.solveTier === "ultrafast"),
       );
       if (isUltraFast) {
         this.triggerUltraFastBuffProc();
       }
+    }
+
+    if (this.hasMutator("pop_quiz")) {
+      this.applyActionAdvance(this.player, 15);
+      this.log("Pop Quiz: Correct solve advanced timeline +15% AV!");
+    }
+    if (this.hasMutator("surprise_inspection")) {
+      this.player.shield = (this.player.shield || 0) + 10;
+      this.log("Surprise Inspection: Generated +10 temporary Shield.");
+    }
+    if (this.hasMutator("entropy_leak") && this.enemy) {
+      this.applyDamageTo(this.enemy, 15, DAMAGE_TYPES.TRUE, this.player);
+      this.log("Entropy Leak: Discharged 15 True Damage shockwave!");
     }
 
     if (this.hasPerk("alchemist_flask")) {
@@ -2439,9 +2561,9 @@ class CombatEngine {
       incantation: incant,
       isCrit: evalResult.isFastSolve,
       solveTier:
-        evalResult.remainingRatio > 0.9
+        evalResult.remainingRatio >= 0.85
           ? "ultrafast"
-          : evalResult.remainingRatio > 0.8
+          : evalResult.remainingRatio >= 0.70
             ? "fast"
             : evalResult.remainingRatio > 0.4
               ? "standard"
@@ -2474,6 +2596,22 @@ class CombatEngine {
         this.enemy && this.enemy.statuses && this.enemy.statuses.length > 0,
       ),
     });
+
+    if (
+      this.hasMutator("null_pointer") &&
+      playerDamageType === DAMAGE_TYPES.PHYSICAL &&
+      this.enemy &&
+      Math.random() < 0.25
+    ) {
+      this.applyStatus(this.enemy, {
+        type: "ARMOR_BREAK",
+        value: 15,
+        duration: 3,
+      });
+      this.log(
+        `Null Pointer: Physical impact inflicted Armor Break on ${this.enemy.name}!`,
+      );
+    }
 
     const executePlayerDamage = (hDmg, hIndex = 0) => {
       this.applyDamageTo(this.enemy, hDmg, playerDamageType, this.player);
@@ -2792,6 +2930,10 @@ class CombatEngine {
 
     if (isCatastrophic) {
       selfDamage = 10;
+      if (this.hasMutator("honor_code")) {
+        selfDamage = Math.round(selfDamage * 1.5);
+        this.player.shield = 0;
+      }
       const absorbed = Math.min(this.player.shield || 0, selfDamage);
       this.player.shield -= absorbed;
       const unblocked = selfDamage - absorbed;
@@ -3004,6 +3146,10 @@ class CombatEngine {
 
     const isSpike = Boolean(this.currentProblem && this.currentProblem.isSpike);
     const agiPenalty = isSpike ? 3 : 2;
+    if (this.hasMutator("honor_code")) {
+      selfDamage = Math.round(selfDamage * 1.5);
+      this.player.shield = 0;
+    }
     const absorbed = Math.min(this.player.shield || 0, selfDamage);
     this.player.shield -= absorbed;
     const unblocked = selfDamage - absorbed;
@@ -4376,6 +4522,9 @@ class CombatEngine {
           0,
           (target.res || 0) + this.getStatusValue(target, "WARD") - armorBreak,
         );
+        if (target === this.enemy && this.hasMutator("recursion_depth")) {
+          rawStat = Math.floor(rawStat * 0.75);
+        }
       }
       if (armorBreak > 0) {
         const statLabel = damageType === DAMAGE_TYPES.PHYSICAL ? "DEF" : "RES";
@@ -4399,6 +4548,9 @@ class CombatEngine {
         this.log(`[Disgraced: -${disgracedPct}% Mitigation]`);
       }
       effectiveStat = Math.max(0, rawStat || 0);
+      if (target === this.player && this.hasMutator("null_pointer")) {
+        effectivePen = Math.max(effectivePen, Math.round(effectiveStat * 0.2));
+      }
       const stat_after_pen = effectiveStat * (K / (K + effectivePen));
       const denom = stat_after_pen + K;
       let mitigationMult = denom > 0 ? 1 - stat_after_pen / denom : 1.0;
@@ -4628,6 +4780,13 @@ class CombatEngine {
 
   healPlayer(amount) {
     if (!amount || amount <= 0) return;
+    if (this.getStatus(this.player, "GRIEVOUS_WOUNDS")) {
+      amount = Math.round(amount * 0.5);
+    }
+    if (this.hasMutator("mandatory_attendance")) {
+      amount = Math.round(amount * 0.65);
+    }
+    if (amount <= 0) return;
     const prev = this.player.hp;
     this.player.hp = Math.min(this.player.maxHp, this.player.hp + amount);
     const diff = this.player.hp - prev;
@@ -4885,11 +5044,16 @@ class CombatEngine {
     const hasStun = target.statuses.some((s) => s.type === "STUN");
     const hasSleep = target.statuses.some((s) => s.type === "SLEEP");
     if (hasStun && hasSleep) {
-      if (target.isDesperation) {
-        this.log(`${target.name} is in Desperation mode and immune to Hard CC!`);
+      target.statuses = target.statuses.filter((s) => s.type !== "STUN" && s.type !== "SLEEP");
+      if (target.isDesperate) {
+        this.applyActionDelay(target, 20);
+        const shieldShred = Math.round((target.shield || 0) * 0.2);
+        target.shield = Math.max(0, (target.shield || 0) - shieldShred);
+        this.log(
+          `HEAVY FATIGUE: ${target.name} resists CATATONIA! Pushed +20 AV down timeline and lost ${shieldShred} Shield!`,
+        );
         return;
       }
-      target.statuses = target.statuses.filter((s) => s.type !== "STUN" && s.type !== "SLEEP");
       target.statuses.push({ type: "CATATONIA", duration: 1 });
       this.applyActionDelay(target, 30);
       target.shield = 0;
@@ -5002,7 +5166,20 @@ class CombatEngine {
       return;
     }
 
-    if (statusObj.type === "STUN" || statusObj.type === "SLEEP") {
+    if (["STUN", "SLEEP", "CATATONIA"].includes(statusObj.type)) {
+      if (target.isDesperate) {
+        this.applyActionDelay(target, 20);
+        const shieldShred = Math.round((target.shield || 0) * 0.2);
+        target.shield = Math.max(0, (target.shield || 0) - shieldShred);
+        this.log(
+          `HEAVY FATIGUE: ${target.name} resists ${statusObj.type}! Pushed +20 AV down timeline and lost ${shieldShred} Shield!`,
+        );
+        return;
+      }
+      if (statusObj.type === "CATATONIA") {
+        target.statuses.push({ ...statusObj });
+        return;
+      }
       const existing = target.statuses.find((s) => s.type === statusObj.type);
       if (existing) {
         existing.duration = Math.max(
@@ -5044,7 +5221,13 @@ class CombatEngine {
     const hasInitialSleep = target.statuses.some((s) => s.type === "SLEEP");
 
     const baseAtk = (this.player && this.player.atk) || 20;
-    const dmgClamp = Math.round(baseAtk * 3.0);
+    const mutatorHpMult =
+      this.hasMutator("tenure_review") &&
+      this.enemy &&
+      (this.enemy.isBoss || this.enemy.isMiniBoss)
+        ? 1.25
+        : 1.0;
+    const dmgClamp = Math.round(baseAtk * 3.0 * mutatorHpMult);
 
     target.statuses.forEach((st) => {
       if (["BURN", "BLEED", "POISON", "SEPSIS"].includes(st.type)) {
@@ -5270,8 +5453,17 @@ class CombatEngine {
       {
         mutators: this.mutators,
         hasFloatingPoint: this.hasMutator("floating_point"),
+        chainedTerms: this.hasMutator("pop_quiz") ? 1 : 0,
+        maskedOperatorChance: this.hasMutator("surprise_inspection")
+          ? 0.2
+          : 0,
+        compositeModuli: this.hasMutator("recursion_depth"),
       },
     );
+    if (this.hasMutator("floating_point")) {
+      this.currentProblem.timeLimit =
+        (this.currentProblem.timeLimit || 30) + 10;
+    }
     this.remainingTurnSeconds = this.currentProblem.timeLimit;
     this.problemStartTime = Date.now();
     this.log("Reroll used: Fresh equation generated.");
@@ -6171,6 +6363,28 @@ class CombatEngine {
 
   notifyState() {
     this.checkBossDesperation();
+    const isBlindGrading = this.hasMutator("blind_grading");
+    let enemyPayload = null;
+    if (this.enemy) {
+      enemyPayload = {
+        ...this.enemy,
+        composure: this.enemy.composure ? { ...this.enemy.composure } : null,
+      };
+      if (isBlindGrading && enemyPayload.currentIntent) {
+        enemyPayload.currentIntent = {
+          ...enemyPayload.currentIntent,
+          label: "???",
+          desc: "Intent obscured by Blind Grading.",
+        };
+      }
+    }
+    const timelineData = this.getAvTimelineData(this.timelineTurnCount);
+    if (isBlindGrading) {
+      timelineData.forEach((item) => {
+        item.av = null;
+        item.avHidden = true;
+      });
+    }
     this.onStateChange({
       state: this.state,
       round: this.round,
@@ -6178,19 +6392,13 @@ class CombatEngine {
       realm: this.realm,
       tier: this.tier,
       player: { ...this.player },
-      enemy: this.enemy
-        ? {
-            ...this.enemy,
-            composure: this.enemy.composure
-              ? { ...this.enemy.composure }
-              : null,
-          }
-        : null,
+      enemy: enemyPayload,
       currentProblem: this.currentProblem,
       remainingTurnSeconds: this.remainingTurnSeconds,
-      avTimeline: this.getAvTimelineData(this.timelineTurnCount),
+      avTimeline: timelineData,
       isPauseQueued: this.isPauseQueued,
       isProcessingDoT: Boolean(this.isProcessingDoT),
+      hideEnemyIntents: isBlindGrading,
     });
   }
 

@@ -1589,7 +1589,7 @@ const PERKS_CATALOG = {
   neutral_reinforced_bulkhead: {
     id: "neutral_reinforced_bulkhead",
     name: "Reinforced Bulkhead",
-    tier: "UNCOMMON",
+    tier: "RARE",
     assetKey: "uncommon_bulkhead",
     type: "FLAT_STAT_DUAL",
     stat1: "def",
@@ -1601,7 +1601,7 @@ const PERKS_CATALOG = {
   neutral_prismatic_mantle: {
     id: "neutral_prismatic_mantle",
     name: "Prismatic Mantle",
-    tier: "UNCOMMON",
+    tier: "RARE",
     assetKey: "uncommon_prismatic_mantle",
     type: "FLAT_STAT_DUAL",
     stat1: "res",
@@ -1613,7 +1613,7 @@ const PERKS_CATALOG = {
   neutral_diamond_tip_drill: {
     id: "neutral_diamond_tip_drill",
     name: "Diamond-Tipped Stylus",
-    tier: "UNCOMMON",
+    tier: "RARE",
     assetKey: "uncommon_diamond_drill",
     type: "PASSIVE",
     desc: "+10 PEN and chips +1 extra composure point on Fast Solves",
@@ -1654,9 +1654,8 @@ const PERKS_CATALOG = {
   thesis_mental_shortcut: {
     id: "thesis_mental_shortcut",
     name: "Graduate Thesis: Mental Shortcut",
-    tier: "RARE",
+    tier: "LEGENDARY",
     isThesis: true,
-    minRound: 21,
     assetKey: "thesis_mental_shortcut",
     type: "PASSIVE",
     desc: "Highlights highest-precedence equation operator in gold; critical solves crack +1 extra full composure stack",
@@ -1664,9 +1663,8 @@ const PERKS_CATALOG = {
   thesis_singularity_bleed: {
     id: "thesis_singularity_bleed",
     name: "Graduate Thesis: Singularity Bleed",
-    tier: "RARE",
+    tier: "LEGENDARY",
     isThesis: true,
-    minRound: 21,
     assetKey: "thesis_singularity_bleed",
     type: "PASSIVE",
     desc: "Staggering an enemy instantly detonates all active DoT ticks (Burn, Bleed, Poison) as True Damage for full duration",
@@ -1674,9 +1672,8 @@ const PERKS_CATALOG = {
   thesis_chain_reaction: {
     id: "thesis_chain_reaction",
     name: "Graduate Thesis: Chain Reaction",
-    tier: "RARE",
+    tier: "LEGENDARY",
     isThesis: true,
-    minRound: 21,
     assetKey: "thesis_chain_reaction",
     type: "PASSIVE",
     desc: "Cracking a composure layer refunds +3 seconds on the turn timer and awards +1 Agi pip",
@@ -1684,9 +1681,8 @@ const PERKS_CATALOG = {
   thesis_quantum_supremacy: {
     id: "thesis_quantum_supremacy",
     name: "Graduate Thesis: Quantum Supremacy",
-    tier: "RARE",
+    tier: "LEGENDARY",
     isThesis: true,
-    minRound: 21,
     assetKey: "thesis_quantum_supremacy",
     type: "PASSIVE",
     desc: "Fast Solves grant +25% True Damage and advance Action Value by +20%",
@@ -1694,9 +1690,8 @@ const PERKS_CATALOG = {
   thesis_peer_review: {
     id: "thesis_peer_review",
     name: "Graduate Thesis: Peer Review",
-    tier: "RARE",
+    tier: "LEGENDARY",
     isThesis: true,
-    minRound: 21,
     assetKey: "thesis_peer_review",
     type: "PASSIVE",
     desc: "Enemy attack intents reduced by 20%; correct solves cleanse 1 debuff and grant +15 Shield",
@@ -1704,9 +1699,8 @@ const PERKS_CATALOG = {
   thesis_asymptotic_mastery: {
     id: "thesis_asymptotic_mastery",
     name: "Graduate Thesis: Asymptotic Mastery",
-    tier: "RARE",
+    tier: "LEGENDARY",
     isThesis: true,
-    minRound: 21,
     assetKey: "thesis_asymptotic_mastery",
     type: "PASSIVE",
     desc: "Combo multiplier cap increased to x15; at x10+ combo, attacks ignore 100% of enemy DEF and RES",

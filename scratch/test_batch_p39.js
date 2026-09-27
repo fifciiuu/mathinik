@@ -77,7 +77,7 @@ Object.values(ENEMIES_CATALOG).forEach((e) => {
 console.log("PASS 3: Apex Boss Invariant strictly verified.");
 
 const legendaries = Object.values(PERKS_CATALOG).filter((p) => p.tier === "LEGENDARY");
-assert.strictEqual(legendaries.length, 10, `Expected exactly 10 universal legendaries, got ${legendaries.length}`);
+assert.strictEqual(legendaries.length, 16, `Expected exactly 16 universal legendaries, got ${legendaries.length}`);
 
 majorKeys.forEach((mId) => {
   const setKey = mId === "CRAM" ? "CRAMMER" : mId;

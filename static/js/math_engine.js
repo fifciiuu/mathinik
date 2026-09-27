@@ -390,15 +390,22 @@ class MathEngine {
     }
 
     if (topic === "MOD") {
-      const b = this.randomInt(3, 9);
+      const isComposite = Boolean(
+        options &&
+          (options.compositeModuli ||
+            (options.mutators && options.mutators.includes("recursion_depth"))),
+      );
+      const b = isComposite
+        ? this.pickRandom([12, 14, 15, 16, 18, 20])
+        : this.randomInt(3, 9);
       const q = this.randomInt(2, 11);
       const r = this.randomInt(1, b - 1);
       const a = b * q + r;
       return {
         topic: "MOD",
         signature: `OVER:MOD:${a}%${b}`,
-        prompt: `${a} mod ${b}`,
-        displayHtml: `<span class="math-term">${a}</span> <span class="math-op">mod</span> <span class="math-term">${b}</span>`,
+        prompt: `${a} % ${b}`,
+        displayHtml: `<span class="math-term">${a}</span> <span class="math-op">%</span> <span class="math-term">${b}</span>`,
         correctAnswer: r,
         acceptedAnswers: [String(r)],
         inputType: "number",
@@ -599,8 +606,8 @@ class MathEngine {
       const fallbackSpike = {
         topic: "MOD",
         signature: `NETH:SPIKE:37%7`,
-        prompt: `37 mod 7`,
-        displayHtml: `<span class="code-term">37</span> <span class="code-op">mod</span> <span class="code-term">7</span>`,
+        prompt: `37 % 7`,
+        displayHtml: `<span class="code-term">37</span> <span class="code-op">%</span> <span class="code-term">7</span>`,
         correctAnswer: 2,
         acceptedAnswers: ["2"],
         inputType: "number",
@@ -623,15 +630,22 @@ class MathEngine {
 
   buildNethercoreProblem(tier, topic, isSuperSpike, options = {}) {
     if (topic === "MOD") {
-      const b = this.randomInt(3, 9);
+      const isComposite = Boolean(
+        options &&
+          (options.compositeModuli ||
+            (options.mutators && options.mutators.includes("recursion_depth"))),
+      );
+      const b = isComposite
+        ? this.pickRandom([12, 14, 15, 16, 18, 20])
+        : this.randomInt(3, 9);
       const q = this.randomInt(2, 11);
       const r = this.randomInt(1, b - 1);
       const a = b * q + r;
       return {
         topic: "MOD",
         signature: `NETH:MOD:${a}%${b}`,
-        prompt: `${a} mod ${b}`,
-        displayHtml: `<span class="code-term">${a}</span> <span class="code-op">mod</span> <span class="code-term">${b}</span>`,
+        prompt: `${a} % ${b}`,
+        displayHtml: `<span class="code-term">${a}</span> <span class="code-op">%</span> <span class="code-term">${b}</span>`,
         correctAnswer: r,
         acceptedAnswers: [String(r)],
         inputType: "number",
@@ -1085,9 +1099,9 @@ class MathEngine {
     }
 
     const remainingRatio = Math.max(0, 1.0 - timeRatio);
-    const baseFastThreshold = 0.81;
+    const baseFastThreshold = 0.70;
     const effectiveFastThreshold = Math.max(
-      0.5,
+      0.45,
       Math.min(0.95, baseFastThreshold - fastSolveWindowModifier),
     );
     const isFastSolve = remainingRatio >= effectiveFastThreshold;
@@ -1102,7 +1116,7 @@ class MathEngine {
     } else {
       const normalProgress = Math.max(
         0,
-        Math.min(1.0, (remainingRatio - 0.41) / 0.39),
+        Math.min(1.0, (remainingRatio - 0.4) / 0.3),
       );
       scoreMultiplier = Number((1.0 + 0.25 * normalProgress).toFixed(3));
     }

@@ -91,15 +91,15 @@ const MUTATORS_CATALOG = {
     id: "bell_curve",
     name: "BELL CURVE",
     scope: "OVERWORLD",
-    tag: "ENEMY SCALING",
-    descPositive: "Milestone drafts offer +1 additional perk choice.",
+    tag: "ACADEMIC CURVE",
+    descPositive:
+      "Standard solves within median time window gain +25% curved damage bonus.",
     descNegative:
-      "Enemies scale +2% ATK and +1 SPD for every consecutive round cleared.",
+      "Fast Solve critical multipliers are normalized to 1.0x (no fast solve crit bonus).",
     icon: "TRENDING_UP",
     modifiers: {
-      extraDraftChoice: 1,
-      enemyAtkScalePerRound: 0.02,
-      enemySpdScalePerRound: 1,
+      bellCurveStandardDmgBonus: 0.25,
+      bellCurveNormalizeCrits: true,
     },
   },
   surprise_inspection: {
