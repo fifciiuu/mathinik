@@ -70,7 +70,7 @@ class TestBatchP42AccountTransfer(unittest.TestCase):
         self.assertEqual(resp_inv.status_code, 400)
 
         resp = self.client.post('/api/account/matriculate', json={
-            'pin': '849201',
+            'pin': '84920',
             'name': 'MatriculatedHero',
             'major': 'CS',
             'total_runs': 3,
@@ -81,56 +81,58 @@ class TestBatchP42AccountTransfer(unittest.TestCase):
         data = resp.get_json()
         self.assertTrue(data.get('success'))
         acc_num = data.get('account_number')
-        self.assertTrue(acc_num.startswith('MNK-'))
-        self.assertTrue(bool(re.match(r'^MNK-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{5}$', acc_num)))
+        stu_id = data.get('student_id')
+        active_id = stu_id or acc_num
+        self.assertTrue(active_id.startswith('STU-'))
+        self.assertTrue(bool(re.match(r'^STU-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{5}$', active_id)))
 
         conn = db_helper.get_connection()
         try:
             cursor = conn.cursor()
-            cursor.execute("SELECT * FROM players WHERE account_number = ?", (acc_num,))
+            cursor.execute("SELECT * FROM players WHERE student_id = ? OR account_number = ?", (active_id, active_id))
             row = cursor.fetchone()
             self.assertIsNotNone(row)
-            self.assertNotEqual(row['transfer_pin_hash'], '849201')
-            self.assertTrue(check_password_hash(row['transfer_pin_hash'], '849201'))
+            self.assertNotEqual(row['transfer_pin_hash'], '84920')
+            self.assertTrue(check_password_hash(row['transfer_pin_hash'], '84920'))
             self.assertEqual(row['total_runs'], 3)
             self.assertEqual(row['has_victory'], 1)
         finally:
             conn.close()
 
     def test_set_and_update_pin(self):
-        mat_resp = self.client.post('/api/account/matriculate', json={'pin': '111111'})
+        mat_resp = self.client.post('/api/account/matriculate', json={'pin': '11111'})
         self.assertEqual(mat_resp.status_code, 200)
-        acc_num = mat_resp.get_json()['account_number']
+        acc_num = mat_resp.get_json().get('student_id') or mat_resp.get_json().get('account_number')
 
         inv_resp = self.client.post('/api/account/set-pin', json={'new_pin': '99'})
         self.assertEqual(inv_resp.status_code, 400)
 
-        up_resp = self.client.post('/api/account/set-pin', json={'new_pin': '999999'})
+        up_resp = self.client.post('/api/account/set-pin', json={'new_pin': '99999'})
         self.assertEqual(up_resp.status_code, 200)
         self.assertTrue(up_resp.get_json().get('success'))
 
-        self.assertIsNone(db_helper.verify_account_transfer(acc_num, '111111'))
-        self.assertIsNotNone(db_helper.verify_account_transfer(acc_num, '999999'))
+        self.assertIsNone(db_helper.verify_account_transfer(acc_num, '11111'))
+        self.assertIsNotNone(db_helper.verify_account_transfer(acc_num, '99999'))
 
     def test_account_transfer_and_rate_limiting(self):
-        mat_resp = self.client.post('/api/account/matriculate', json={'pin': '555555', 'name': 'OriginalCandidate'})
-        acc_num = mat_resp.get_json()['account_number']
+        mat_resp = self.client.post('/api/account/matriculate', json={'pin': '55555', 'name': 'OriginalCandidate'})
+        acc_num = mat_resp.get_json().get('student_id') or mat_resp.get_json().get('account_number')
 
         other_client = app.test_client()
 
         for _ in range(4):
-            bad_resp = other_client.post('/api/account/transfer', json={'account_number': acc_num, 'pin': '000000'})
+            bad_resp = other_client.post('/api/account/transfer', json={'account_number': acc_num, 'pin': '00000'})
             self.assertEqual(bad_resp.status_code, 401)
 
-        fifth_bad = other_client.post('/api/account/transfer', json={'account_number': acc_num, 'pin': '000000'})
+        fifth_bad = other_client.post('/api/account/transfer', json={'account_number': acc_num, 'pin': '00000'})
         self.assertEqual(fifth_bad.status_code, 401)
 
-        rate_limited_resp = other_client.post('/api/account/transfer', json={'account_number': acc_num, 'pin': '555555'})
+        rate_limited_resp = other_client.post('/api/account/transfer', json={'account_number': acc_num, 'pin': '55555'})
         self.assertEqual(rate_limited_resp.status_code, 429)
 
         FAILED_TRANSFER_ATTEMPTS.clear()
 
-        ok_resp = other_client.post('/api/account/transfer', json={'account_number': acc_num, 'pin': '555555'})
+        ok_resp = other_client.post('/api/account/transfer', json={'account_number': acc_num, 'pin': '55555'})
         self.assertEqual(ok_resp.status_code, 200)
         ok_data = ok_resp.get_json()
         self.assertTrue(ok_data.get('success'))

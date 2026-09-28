@@ -83,6 +83,14 @@
           <button type="button" class="settings-tab-btn" data-tab="gameplay">
             Gameplay
           </button>
+          <button
+            type="button"
+            class="settings-tab-btn"
+            id="settingsTabAccount"
+            data-tab="account"
+          >
+            Account
+          </button>
         </div>
 
         <div class="settings-tab-pane active" data-tab="graphics">
@@ -533,6 +541,167 @@
               </button>
             </div>
           </div>
+        </div>
+
+        <div class="settings-tab-pane" data-tab="account" id="settingsPaneAccount">
+          <div style="margin-bottom: 16px; padding: 12px; background: rgba(15, 23, 42, 0.6); border: 1px solid var(--border-subtle); border-radius: 6px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+              <span style="font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Enrollment Status</span>
+              <span class="status-badge" id="settingsAccountStatusBadge" style="font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 4px; background: rgba(56, 189, 248, 0.15); color: var(--accent-cyan); border: 1px solid var(--accent-cyan);">AUDITING STUDENT</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <div style="font-size: 10px; color: var(--text-muted); margin-bottom: 2px;">STUDENT ID</div>
+                <div id="settingsStudentIdVal" style="font-family: var(--font-mono); font-size: 14px; font-weight: 700; color: var(--text-main);">AUDITING STUDENT</div>
+              </div>
+              <button type="button" class="btn-secondary" id="btnSettingsCopyStudentId" style="font-size: 11px; padding: 4px 10px;">COPY ID</button>
+            </div>
+          </div>
+
+          <div id="settingsPinSection" style="margin-bottom: 16px; padding: 12px; background: rgba(15, 23, 42, 0.6); border: 1px solid var(--border-subtle); border-radius: 6px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <div style="font-size: 10px; color: var(--text-muted); margin-bottom: 2px;">TRANSFER PIN</div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <span id="settingsPinDisplay" class="pin-display" style="font-family: var(--font-mono, monospace); display: inline-block; width: 6ch; letter-spacing: 0.2em; text-align: center; font-variant-numeric: tabular-nums; font-size: 14px; color: var(--text-main);">•••••</span>
+                  <button type="button" class="btn-icon" id="btnSettingsTogglePin" title="Reveal PIN" style="background: none; border: none; cursor: pointer; color: var(--text-muted); font-size: 14px;">👁</button>
+                </div>
+              </div>
+              <button type="button" class="btn-secondary" id="btnSettingsEditPin" style="font-size: 11px; padding: 4px 10px;">EDIT PIN</button>
+            </div>
+          </div>
+
+          <div id="settingsEnrollCard" style="display: none; margin-bottom: 16px; padding: 12px; background: rgba(56, 189, 248, 0.08); border: 1px solid var(--accent-cyan); border-radius: 6px;">
+            <div style="font-weight: 700; color: var(--accent-cyan); font-size: 12px; margin-bottom: 4px;">OFFICIAL ENROLLMENT AVAILABLE</div>
+            <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 10px; line-height: 1.4;">You've met gauntlet milestones! Lock in your permanent Student ID with a 5-digit PIN to ensure your academic records persist.</div>
+            <button type="button" class="btn-submit" id="btnSettingsTriggerEnroll" style="font-size: 11px; padding: 6px 14px; background: var(--accent-cyan); color: #020617; font-weight: bold; border-radius: 4px; border: none; cursor: pointer;">ENROLL NOW</button>
+          </div>
+
+          <div id="settingsMilestoneHint" style="margin-bottom: 16px; font-size: 11px; color: var(--text-muted); line-height: 1.4;">
+            Complete 3 runs or achieve graduation victory to qualify for official enrollment.
+          </div>
+
+          <div style="margin-bottom: 16px; padding-top: 12px; border-top: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: 8px;">
+            <button type="button" class="btn-secondary" id="btnSettingsTriggerLink" style="width: 100%; font-size: 11px; padding: 8px 12px; text-align: center;">LINK EXISTING ACCOUNT</button>
+            <button type="button" class="btn-secondary" id="btnSettingsSignOut" style="width: 100%; font-size: 11px; padding: 8px 12px; text-align: center;">SIGN OUT</button>
+            <button type="button" class="btn-ghost-abandon" id="btnSettingsTriggerDelete" style="width: 100%; font-size: 11px; padding: 8px 12px; text-align: center; color: #fb7185; border-color: rgba(244, 63, 94, 0.3);">DELETE ACCOUNT</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop stacked-backdrop" id="modalEnrollAccount" style="display: none;">
+      <div class="modal-content stacked-modal" style="max-width: 420px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+          <span style="font-weight: bold; color: var(--accent-cyan); font-size: 14px; letter-spacing: 0.5px;">OFFICIAL ACADEMIC ENROLLMENT</span>
+          <button type="button" class="nav-close-btn modal-close-btn" id="btnCloseEnrollModal" aria-label="Close">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+        <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px; line-height: 1.5;">
+          Choose a 5-digit PIN to establish your official Student ID and link your career records to the campus database.
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px;">
+          <div>
+            <label style="display: block; font-size: 10px; font-weight: bold; color: var(--text-muted); margin-bottom: 4px;">CHOOSE 5-DIGIT PIN</label>
+            <input type="password" id="inputEnrollPin" class="profile-name-input" placeholder="5-digit PIN" maxlength="5" style="width: 100%; box-sizing: border-box; text-align: center; letter-spacing: 4px; font-family: var(--font-mono);" />
+          </div>
+          <div id="enrollAccountError" style="display: none; color: #fb7185; font-size: 11px; font-weight: bold;"></div>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 8px;">
+          <button type="button" class="btn-secondary" id="btnCancelEnrollModal" style="font-size: 11px; padding: 6px 12px;">CANCEL</button>
+          <button type="button" class="btn-submit" id="btnSubmitEnroll" style="font-size: 11px; padding: 6px 16px; background: var(--accent-cyan); color: #020617; font-weight: bold;">ENROLL ACCOUNT</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop stacked-backdrop" id="modalChangePin" style="display: none;">
+      <div class="modal-content stacked-modal" style="max-width: 400px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+          <span style="font-weight: bold; color: var(--accent-cyan); font-size: 14px; letter-spacing: 0.5px;">UPDATE TRANSFER PIN</span>
+          <button type="button" class="nav-close-btn modal-close-btn" id="btnCloseChangePinModal" aria-label="Close">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+        <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px; line-height: 1.5;">
+          Enter your new 5-digit PIN for authentication across devices.
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px;">
+          <div>
+            <label style="display: block; font-size: 10px; font-weight: bold; color: var(--text-muted); margin-bottom: 4px;">NEW 5-DIGIT PIN</label>
+            <input type="password" id="inputChangePin" class="profile-name-input" placeholder="New 5-digit PIN" maxlength="5" style="width: 100%; box-sizing: border-box; text-align: center; letter-spacing: 4px; font-family: var(--font-mono);" />
+          </div>
+          <div id="changePinError" style="display: none; color: #fb7185; font-size: 11px; font-weight: bold;"></div>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 8px;">
+          <button type="button" class="btn-secondary" id="btnCancelChangePinModal" style="font-size: 11px; padding: 6px 12px;">CANCEL</button>
+          <button type="button" class="btn-submit" id="btnSubmitChangePin" style="font-size: 11px; padding: 6px 16px; background: var(--accent-cyan); color: #020617; font-weight: bold;">SAVE PIN</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop stacked-backdrop" id="modalLinkAccount" style="display: none;">
+      <div class="modal-content stacked-modal" style="max-width: 420px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+          <span style="font-weight: bold; color: var(--accent-cyan); font-size: 14px; letter-spacing: 0.5px;">LINK EXISTING ACCOUNT</span>
+          <button type="button" class="nav-close-btn modal-close-btn" id="btnCloseLinkModal" aria-label="Close">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+        <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px; line-height: 1.5;">
+          Migrate your academic career from another browser or device using your Student ID and 5-digit PIN.
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px;">
+          <div>
+            <label style="display: block; font-size: 10px; font-weight: bold; color: var(--text-muted); margin-bottom: 4px;">STUDENT ID</label>
+            <input type="text" id="inputLinkStudentId" class="profile-name-input" placeholder="STU-XXXXX" maxlength="9" style="width: 100%; box-sizing: border-box; text-transform: uppercase; font-family: var(--font-mono);" />
+          </div>
+          <div>
+            <label style="display: block; font-size: 10px; font-weight: bold; color: var(--text-muted); margin-bottom: 4px;">5-DIGIT PIN</label>
+            <input type="password" id="inputLinkPin" class="profile-name-input" placeholder="5-digit PIN" maxlength="5" style="width: 100%; box-sizing: border-box; text-align: center; letter-spacing: 4px; font-family: var(--font-mono);" />
+          </div>
+          <div id="linkAccountError" style="display: none; color: #fb7185; font-size: 11px; font-weight: bold;"></div>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 8px;">
+          <button type="button" class="btn-secondary" id="btnCancelLinkModal" style="font-size: 11px; padding: 6px 12px;">CANCEL</button>
+          <button type="button" class="btn-submit" id="btnSubmitLink" style="font-size: 11px; padding: 6px 16px; background: var(--accent-cyan); color: #020617; font-weight: bold;">LINK ACCOUNT</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop stacked-backdrop" id="modalDeleteAccount" style="display: none;">
+      <div class="modal-content stacked-modal" style="max-width: 440px; border-color: rgba(244, 63, 94, 0.4);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+          <span style="font-weight: bold; color: #fb7185; font-size: 14px; letter-spacing: 0.5px;">DELETE ACCOUNT &amp; CAREER DATA</span>
+          <button type="button" class="nav-close-btn modal-close-btn" id="btnCloseDeleteModal" aria-label="Close">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+        <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px; line-height: 1.5;">
+          This action will permanently delete your account, Student ID, and all gauntlet performance history from the database. This action cannot be undone.
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px;">
+          <div>
+            <label style="display: block; font-size: 10px; font-weight: bold; color: #fb7185; margin-bottom: 4px;">TYPE "DELETE" TO CONFIRM</label>
+            <input type="text" id="inputDeleteConfirm" class="profile-name-input" placeholder="DELETE" style="width: 100%; box-sizing: border-box; text-transform: uppercase; font-family: var(--font-mono); border-color: rgba(244, 63, 94, 0.5);" />
+          </div>
+          <div id="deleteAccountError" style="display: none; color: #fb7185; font-size: 11px; font-weight: bold;"></div>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 8px;">
+          <button type="button" class="btn-secondary" id="btnCancelDeleteModal" style="font-size: 11px; padding: 6px 12px;">CANCEL</button>
+          <button type="button" class="btn-ghost-abandon" id="btnConfirmDeleteAccount" disabled style="font-size: 11px; padding: 6px 16px; background: rgba(244, 63, 94, 0.2); border: 1px solid var(--accent-rose); color: #fb7185; opacity: 0.5; cursor: not-allowed;">PERMANENTLY DELETE</button>
         </div>
       </div>
     </div>

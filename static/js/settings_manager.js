@@ -246,6 +246,7 @@ class SettingsManager {
     this.applyBodyClasses();
     this.bindDom();
     this.syncDom();
+    this.checkEnrollmentAlert();
   }
 
   applyBodyClasses() {
@@ -372,7 +373,7 @@ class SettingsManager {
   }
 
   setActiveTab(tabName) {
-    if (!["graphics", "audio", "gameplay"].includes(tabName)) {
+    if (!["graphics", "audio", "gameplay", "account"].includes(tabName)) {
       tabName = "graphics";
     }
     this.activeTab = tabName;
@@ -380,6 +381,13 @@ class SettingsManager {
       sessionStorage.setItem("mathinik_settings_tab", tabName);
     } catch (e) {}
     this.syncTabs();
+    if (tabName === "account") {
+      this.syncAccountTab();
+      if (typeof StorageManager !== "undefined" && StorageManager.dismissEnrollmentAlert) {
+        StorageManager.dismissEnrollmentAlert();
+      }
+      this.dismissAlertDots();
+    }
   }
 
   syncTabs() {
@@ -980,10 +988,13 @@ class SettingsManager {
         }
       });
     });
+
+    this.bindAccountDom();
   }
 
   syncDom() {
     this.syncTabs();
+    this.syncAccountTab();
 
     this.masterSliders.forEach((slider) => {
       slider.value = (this.masterMuted ? 0 : this.masterVolume).toString();
@@ -1205,6 +1216,10 @@ class SettingsManager {
 
   open() {
     if (this.modalEl) {
+      if (typeof StorageManager !== "undefined" && StorageManager.dismissEnrollmentAlert) {
+        StorageManager.dismissEnrollmentAlert();
+      }
+      this.dismissAlertDots();
       this.syncDom();
       this.modalEl.classList.remove("closing");
       this.modalEl.classList.add("active");
@@ -1381,6 +1396,400 @@ class SettingsManager {
       this.sfx.playKeyClick();
     }
     this.emitChange();
+  }
+
+  checkEnrollmentAlert() {
+    if (typeof StorageManager === "undefined") return;
+    const store = StorageManager.getStore();
+    if (!store) return;
+    const isEnrolled = !!(store.user && store.user.isEnrolled);
+    const hasViewed = !!(store.settings && store.settings.hasViewedEnrollmentAlert);
+    const isEligible = typeof StorageManager.isEnrollmentEligible === "function" ? StorageManager.isEnrollmentEligible() : false;
+
+    if (!isEnrolled && isEligible && !hasViewed) {
+      this.renderAlertDots();
+    } else {
+      this.dismissAlertDots();
+    }
+  }
+
+  renderAlertDots() {
+    const gearBtns = document.querySelectorAll(
+      '#btnSettings, #btnHomeSettings, [data-action="open-settings"]'
+    );
+    gearBtns.forEach((btn) => {
+      if (!btn.querySelector(".nav-alert-dot")) {
+        const dot = document.createElement("span");
+        dot.className = "nav-alert-dot";
+        btn.style.position = "relative";
+        btn.appendChild(dot);
+      }
+    });
+  }
+
+  dismissAlertDots() {
+    document.querySelectorAll(".nav-alert-dot").forEach((dot) => dot.remove());
+  }
+
+  syncAccountTab() {
+    const store = (typeof StorageManager !== "undefined") ? StorageManager.getStore() : null;
+    const isEnrolled = !!(store && store.user && store.user.isEnrolled);
+    const studentId = (store && store.user && store.user.studentId) || (store && store.user && store.user.accountNumber) || null;
+    const isEligible = (typeof StorageManager !== "undefined" && StorageManager.isEnrollmentEligible) ? StorageManager.isEnrollmentEligible() : false;
+
+    const statusBadge = document.getElementById("settingsAccountStatusBadge");
+    const studentIdVal = document.getElementById("settingsStudentIdVal");
+    const pinSection = document.getElementById("settingsPinSection");
+    const enrollCard = document.getElementById("settingsEnrollCard");
+    const milestoneHint = document.getElementById("settingsMilestoneHint");
+    const btnSignOut = document.getElementById("btnSettingsSignOut");
+    const btnDelete = document.getElementById("btnSettingsTriggerDelete");
+
+    if (isEnrolled) {
+      if (statusBadge) {
+        statusBadge.textContent = "ENROLLED STUDENT";
+        statusBadge.style.color = "var(--accent-cyan)";
+        statusBadge.style.borderColor = "var(--accent-cyan)";
+        statusBadge.style.background = "rgba(56, 189, 248, 0.15)";
+      }
+      if (studentIdVal) {
+        studentIdVal.textContent = studentId || "ENROLLED";
+      }
+      if (pinSection) pinSection.style.display = "block";
+      if (enrollCard) enrollCard.style.display = "none";
+      if (milestoneHint) milestoneHint.style.display = "none";
+      if (btnSignOut) btnSignOut.style.display = "block";
+      if (btnDelete) btnDelete.style.display = "block";
+    } else {
+      if (statusBadge) {
+        statusBadge.textContent = "AUDITING STUDENT";
+        statusBadge.style.color = "var(--text-muted)";
+        statusBadge.style.borderColor = "var(--border-subtle)";
+        statusBadge.style.background = "rgba(100, 116, 139, 0.15)";
+      }
+      if (studentIdVal) {
+        studentIdVal.textContent = "AUDITING STUDENT";
+      }
+      if (pinSection) pinSection.style.display = "none";
+      if (isEligible) {
+        if (enrollCard) enrollCard.style.display = "block";
+        if (milestoneHint) milestoneHint.style.display = "none";
+      } else {
+        if (enrollCard) enrollCard.style.display = "none";
+        if (milestoneHint) milestoneHint.style.display = "block";
+      }
+      if (btnSignOut) btnSignOut.style.display = "none";
+      if (btnDelete) btnDelete.style.display = "none";
+    }
+  }
+
+  bindAccountDom() {
+    const btnCopy = document.getElementById("btnSettingsCopyStudentId");
+    if (btnCopy) {
+      btnCopy.addEventListener("click", () => {
+        const idVal = document.getElementById("settingsStudentIdVal");
+        const text = idVal ? idVal.textContent.trim() : "";
+        if (text && text !== "AUDITING STUDENT") {
+          navigator.clipboard.writeText(text).then(() => {
+            const prev = btnCopy.textContent;
+            btnCopy.textContent = "COPIED!";
+            setTimeout(() => { btnCopy.textContent = prev; }, 1500);
+          }).catch(() => {});
+        }
+      });
+    }
+
+    const pinDisplay = document.getElementById("settingsPinDisplay");
+    const btnTogglePin = document.getElementById("btnSettingsTogglePin");
+    if (btnTogglePin && pinDisplay) {
+      let isRevealed = false;
+      btnTogglePin.addEventListener("click", () => {
+        isRevealed = !isRevealed;
+        if (isRevealed) {
+          const pin = pinDisplay.getAttribute("data-pin") || "•••••";
+          pinDisplay.textContent = pin;
+          btnTogglePin.textContent = "🔒";
+        } else {
+          pinDisplay.textContent = "•••••";
+          btnTogglePin.textContent = "👁";
+        }
+      });
+    }
+
+    const btnEditPin = document.getElementById("btnSettingsEditPin");
+    const modalChangePin = document.getElementById("modalChangePin");
+    const btnCloseChangePin = document.getElementById("btnCloseChangePinModal");
+    const btnCancelChangePin = document.getElementById("btnCancelChangePinModal");
+    const btnSubmitChangePin = document.getElementById("btnSubmitChangePin");
+    const inputChangePin = document.getElementById("inputChangePin");
+    const changePinError = document.getElementById("changePinError");
+
+    if (btnEditPin && modalChangePin) {
+      btnEditPin.addEventListener("click", () => {
+        modalChangePin.style.display = "flex";
+        if (changePinError) changePinError.style.display = "none";
+        if (inputChangePin) { inputChangePin.value = ""; inputChangePin.focus(); }
+      });
+      const closeChangePin = () => { modalChangePin.style.display = "none"; };
+      if (btnCloseChangePin) btnCloseChangePin.addEventListener("click", closeChangePin);
+      if (btnCancelChangePin) btnCancelChangePin.addEventListener("click", closeChangePin);
+      if (btnSubmitChangePin) {
+        btnSubmitChangePin.addEventListener("click", async () => {
+          const newPin = inputChangePin ? inputChangePin.value.trim() : "";
+          if (!/^\d{5}$/.test(newPin)) {
+            if (changePinError) {
+              changePinError.textContent = "PIN must be strictly 5 digits.";
+              changePinError.style.display = "block";
+            }
+            return;
+          }
+          try {
+            const res = await fetch("/api/account/set-pin", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ new_pin: newPin }),
+            });
+            const data = await res.json();
+            if (res.ok && data.success) {
+              if (pinDisplay) pinDisplay.setAttribute("data-pin", newPin);
+              closeChangePin();
+            } else {
+              if (changePinError) {
+                changePinError.textContent = data.error || "Failed to update PIN";
+                changePinError.style.display = "block";
+              }
+            }
+          } catch (e) {
+            if (changePinError) {
+              changePinError.textContent = "Network error";
+              changePinError.style.display = "block";
+            }
+          }
+        });
+      }
+    }
+
+    const btnTriggerEnroll = document.getElementById("btnSettingsTriggerEnroll");
+    const modalEnroll = document.getElementById("modalEnrollAccount");
+    const btnCloseEnroll = document.getElementById("btnCloseEnrollModal");
+    const btnCancelEnroll = document.getElementById("btnCancelEnrollModal");
+    const btnSubmitEnroll = document.getElementById("btnSubmitEnroll");
+    const inputEnrollPin = document.getElementById("inputEnrollPin");
+    const enrollError = document.getElementById("enrollAccountError");
+
+    if (btnTriggerEnroll && modalEnroll) {
+      btnTriggerEnroll.addEventListener("click", () => {
+        modalEnroll.style.display = "flex";
+        if (enrollError) enrollError.style.display = "none";
+        if (inputEnrollPin) { inputEnrollPin.value = ""; inputEnrollPin.focus(); }
+      });
+      const closeEnroll = () => { modalEnroll.style.display = "none"; };
+      if (btnCloseEnroll) btnCloseEnroll.addEventListener("click", closeEnroll);
+      if (btnCancelEnroll) btnCancelEnroll.addEventListener("click", closeEnroll);
+      if (btnSubmitEnroll) {
+        btnSubmitEnroll.addEventListener("click", async () => {
+          const pin = inputEnrollPin ? inputEnrollPin.value.trim() : "";
+          if (!/^\d{5}$/.test(pin)) {
+            if (enrollError) {
+              enrollError.textContent = "PIN must be strictly 5 digits.";
+              enrollError.style.display = "block";
+            }
+            return;
+          }
+          const store = (typeof StorageManager !== "undefined") ? StorageManager.getStore() : {};
+          const runData = store.run || {};
+          try {
+            const res = await fetch("/api/account/enroll", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                pin: pin,
+                total_runs: runData.totalRuns || 0,
+                has_victory: runData.hasVictory ? 1 : 0,
+                highest_round: runData.highestRound || 1,
+              }),
+            });
+            const data = await res.json();
+            if (res.ok && data.success) {
+              if (typeof StorageManager !== "undefined" && StorageManager.hydrateFromCloud) {
+                StorageManager.hydrateFromCloud(data);
+              }
+              if (pinDisplay) pinDisplay.setAttribute("data-pin", pin);
+              closeEnroll();
+              this.syncAccountTab();
+            } else {
+              if (enrollError) {
+                enrollError.textContent = data.error || "Enrollment failed";
+                enrollError.style.display = "block";
+              }
+            }
+          } catch (e) {
+            if (enrollError) {
+              enrollError.textContent = "Network error";
+              enrollError.style.display = "block";
+            }
+          }
+        });
+      }
+    }
+
+    const btnTriggerLink = document.getElementById("btnSettingsTriggerLink");
+    const modalLink = document.getElementById("modalLinkAccount");
+    const btnCloseLink = document.getElementById("btnCloseLinkModal");
+    const btnCancelLink = document.getElementById("btnCancelLinkModal");
+    const btnSubmitLink = document.getElementById("btnSubmitLink");
+    const inputLinkStudentId = document.getElementById("inputLinkStudentId");
+    const inputLinkPin = document.getElementById("inputLinkPin");
+    const linkError = document.getElementById("linkAccountError");
+
+    if (btnTriggerLink && modalLink) {
+      btnTriggerLink.addEventListener("click", () => {
+        modalLink.style.display = "flex";
+        if (linkError) linkError.style.display = "none";
+        if (inputLinkStudentId) { inputLinkStudentId.value = ""; inputLinkStudentId.focus(); }
+        if (inputLinkPin) inputLinkPin.value = "";
+      });
+      const closeLink = () => { modalLink.style.display = "none"; };
+      if (btnCloseLink) btnCloseLink.addEventListener("click", closeLink);
+      if (btnCancelLink) btnCancelLink.addEventListener("click", closeLink);
+      if (btnSubmitLink) {
+        btnSubmitLink.addEventListener("click", async () => {
+          const studentId = inputLinkStudentId ? inputLinkStudentId.value.trim() : "";
+          const pin = inputLinkPin ? inputLinkPin.value.trim() : "";
+          if (!studentId || !pin) {
+            if (linkError) {
+              linkError.textContent = "Please enter Student ID and 5-digit PIN.";
+              linkError.style.display = "block";
+            }
+            return;
+          }
+          if (!/^\d{5}$/.test(pin)) {
+            if (linkError) {
+              linkError.textContent = "PIN must be strictly 5 digits.";
+              linkError.style.display = "block";
+            }
+            return;
+          }
+          try {
+            const res = await fetch("/api/account/transfer", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ student_id: studentId, pin: pin }),
+            });
+            const data = await res.json();
+            if (res.ok && data.success) {
+              if (typeof StorageManager !== "undefined" && StorageManager.hydrateFromCloud) {
+                StorageManager.hydrateFromCloud(data);
+              }
+              window.location.reload();
+            } else {
+              if (linkError) {
+                linkError.textContent = data.error || "Linking failed";
+                linkError.style.display = "block";
+              }
+            }
+          } catch (e) {
+            if (linkError) {
+              linkError.textContent = "Network error";
+              linkError.style.display = "block";
+            }
+          }
+        });
+      }
+    }
+
+    const btnSignOut = document.getElementById("btnSettingsSignOut");
+    if (btnSignOut) {
+      btnSignOut.addEventListener("click", async () => {
+        try {
+          await fetch("/api/account/signout", { method: "POST" });
+        } catch (e) {}
+        if (typeof StorageManager !== "undefined" && StorageManager.resetToDefaults) {
+          StorageManager.resetToDefaults();
+        }
+        if (typeof sessionStorage !== "undefined") {
+          try { sessionStorage.clear(); } catch (e) {}
+        }
+        window.location.href = "/";
+      });
+    }
+
+    const btnTriggerDelete = document.getElementById("btnSettingsTriggerDelete");
+    const modalDelete = document.getElementById("modalDeleteAccount");
+    const btnCloseDelete = document.getElementById("btnCloseDeleteModal");
+    const btnCancelDelete = document.getElementById("btnCancelDeleteModal");
+    const inputDeleteConfirm = document.getElementById("inputDeleteConfirm");
+    const btnConfirmDelete = document.getElementById("btnConfirmDeleteAccount");
+    const deleteError = document.getElementById("deleteAccountError");
+
+    if (btnTriggerDelete && modalDelete) {
+      btnTriggerDelete.addEventListener("click", () => {
+        modalDelete.style.display = "flex";
+        if (deleteError) deleteError.style.display = "none";
+        if (inputDeleteConfirm) {
+          inputDeleteConfirm.value = "";
+          inputDeleteConfirm.focus();
+        }
+        if (btnConfirmDelete) {
+          btnConfirmDelete.disabled = true;
+          btnConfirmDelete.style.opacity = "0.5";
+          btnConfirmDelete.style.cursor = "not-allowed";
+        }
+      });
+
+      if (inputDeleteConfirm && btnConfirmDelete) {
+        inputDeleteConfirm.addEventListener("input", () => {
+          const val = inputDeleteConfirm.value.trim();
+          if (val === "DELETE") {
+            btnConfirmDelete.disabled = false;
+            btnConfirmDelete.style.opacity = "1";
+            btnConfirmDelete.style.cursor = "pointer";
+          } else {
+            btnConfirmDelete.disabled = true;
+            btnConfirmDelete.style.opacity = "0.5";
+            btnConfirmDelete.style.cursor = "not-allowed";
+          }
+        });
+      }
+
+      const closeDelete = () => { modalDelete.style.display = "none"; };
+      if (btnCloseDelete) btnCloseDelete.addEventListener("click", closeDelete);
+      if (btnCancelDelete) btnCancelDelete.addEventListener("click", closeDelete);
+      if (btnConfirmDelete) {
+        btnConfirmDelete.addEventListener("click", async () => {
+          if (inputDeleteConfirm && inputDeleteConfirm.value.trim() !== "DELETE") {
+            return;
+          }
+          try {
+            const res = await fetch("/api/account/delete", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ confirmation: "DELETE" }),
+            });
+            const data = await res.json();
+            if (res.ok && data.success) {
+              if (typeof StorageManager !== "undefined" && StorageManager.resetToDefaults) {
+                StorageManager.resetToDefaults();
+              }
+              if (typeof sessionStorage !== "undefined") {
+                try { sessionStorage.clear(); } catch (e) {}
+              }
+              window.location.href = "/";
+            } else {
+              if (deleteError) {
+                deleteError.textContent = data.error || "Deletion failed";
+                deleteError.style.display = "block";
+              }
+            }
+          } catch (e) {
+            if (deleteError) {
+              deleteError.textContent = "Network error";
+              deleteError.style.display = "block";
+            }
+          }
+        });
+      }
+    }
   }
 }
 

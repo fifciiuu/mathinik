@@ -37,9 +37,8 @@
             >{{ stats.player.name if stats.player and stats.player.name else
             'Candidate' }}</span
           >
-          <span class="candidate-id-chip"
-            >CADET #{{ stats.player.id[-5:].upper() if stats.player and
-            stats.player.id else 'STUDENT' }}</span
+          <span class="candidate-id-chip" id="homeStudentIdChip" data-legacy="CADET #{{ stats.player.id[-5:].upper() if stats.player and stats.player.id else 'STUDENT' }}"
+            >{{ stats.player.student_id if stats.player and stats.player.student_id else (stats.player.account_number if stats.player and stats.player.account_number else 'AUDITING STUDENT') }}</span
           >
         </div>
       </div>
@@ -702,52 +701,13 @@
   }
 
   const btnHomeLinkDossier = document.getElementById("btnHomeLinkDossier");
-  const modalLinkAccount = document.getElementById("modalLinkAccount");
-  const btnCloseLinkModal = document.getElementById("btnCloseLinkModal");
-  const btnCancelLinkModal = document.getElementById("btnCancelLinkModal");
-  const btnSubmitTransfer = document.getElementById("btnSubmitTransfer");
-  const inputTransferAccountNumber = document.getElementById("inputTransferAccountNumber");
-  const inputTransferPin = document.getElementById("inputTransferPin");
-  const linkAccountError = document.getElementById("linkAccountError");
-
-  if (btnHomeLinkDossier && modalLinkAccount) {
+  if (btnHomeLinkDossier) {
     btnHomeLinkDossier.addEventListener("click", () => {
-      modalLinkAccount.style.display = "flex";
-      if (linkAccountError) linkAccountError.style.display = "none";
-      if (inputTransferAccountNumber) { inputTransferAccountNumber.value = ""; inputTransferAccountNumber.focus(); }
-      if (inputTransferPin) inputTransferPin.value = "";
+      if (window.settingsManager) {
+        window.settingsManager.open();
+        window.settingsManager.setActiveTab("account");
+      }
     });
-    const closeLink = () => { modalLinkAccount.style.display = "none"; };
-    if (btnCloseLinkModal) btnCloseLinkModal.addEventListener("click", closeLink);
-    if (btnCancelLinkModal) btnCancelLinkModal.addEventListener("click", closeLink);
-    if (btnSubmitTransfer) {
-      btnSubmitTransfer.addEventListener("click", async () => {
-        const accNum = (inputTransferAccountNumber ? inputTransferAccountNumber.value.trim() : "");
-        const pin = (inputTransferPin ? inputTransferPin.value.trim() : "");
-        if (!accNum || !pin) {
-          if (linkAccountError) { linkAccountError.textContent = "Please enter Dossier ID and PIN."; linkAccountError.style.display = "block"; }
-          return;
-        }
-        try {
-          const res = await fetch("/api/account/transfer", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ account_number: accNum, pin: pin }),
-          });
-          const data = await res.json();
-          if (res.ok && data.success) {
-            if (window.StorageManager && window.StorageManager.hydrateFromCloud) {
-              window.StorageManager.hydrateFromCloud(data);
-            }
-            window.location.reload();
-          } else {
-            if (linkAccountError) { linkAccountError.textContent = data.error || "Transfer failed"; linkAccountError.style.display = "block"; }
-          }
-        } catch (e) {
-          if (linkAccountError) { linkAccountError.textContent = "Network error"; linkAccountError.style.display = "block"; }
-        }
-      });
-    }
   }
 
   updateDisciplineUI();

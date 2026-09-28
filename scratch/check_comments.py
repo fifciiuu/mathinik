@@ -97,6 +97,7 @@ files = [
     "static/js/ui/debrief_controller.js",
     "scratch/test_p41_debrief.py",
     "scratch/test_p42_account_transfer.py",
+    "scratch/test_p43_account_lifecycle.py",
 ]
 
 total_comments = 0

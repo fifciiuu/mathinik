@@ -74,8 +74,12 @@ def home():
             'id': player_id,
             'name': session.get('provisional_name', 'Student'),
             'major': session.get('provisional_major', 'CRAM'),
+            'student_id': None,
             'account_number': None,
+            'is_auditing': True,
+            'is_enrolled': False,
             'is_provisional': True,
+            'enrollment_status': 'auditing',
             'pfp_path': None
         }
     return render_template('home.html', stats=stats)
@@ -90,8 +94,12 @@ def briefing():
             'id': player_id,
             'name': session.get('provisional_name', 'Student'),
             'major': session.get('provisional_major', 'CRAM'),
+            'student_id': None,
             'account_number': None,
+            'is_auditing': True,
+            'is_enrolled': False,
             'is_provisional': True,
+            'enrollment_status': 'auditing',
             'pfp_path': None
         }
         if stats:
@@ -152,8 +160,12 @@ def debrief():
             'id': player_id,
             'name': session.get('provisional_name', 'Student'),
             'major': session.get('provisional_major', 'CRAM'),
+            'student_id': None,
             'account_number': None,
+            'is_auditing': True,
+            'is_enrolled': False,
             'is_provisional': True,
+            'enrollment_status': 'auditing',
             'pfp_path': None
         }
         if stats:
@@ -252,15 +264,16 @@ def record_run():
 
     return jsonify({'success': True, 'run_id': run_id, 'pinnacle_cleared': pinnacle_cleared, 'is_verified': is_verified})
 
+@app.route('/api/account/enroll', methods=['POST'])
 @app.route('/api/account/matriculate', methods=['POST'])
-def matriculate_account():
+def enroll_account():
     player_id = session.get('player_id')
     if not player_id:
         return jsonify({'error': 'Unauthorized session'}), 401
     data = request.get_json() or {}
     pin = str(data.get('pin', '')).strip()
-    if not re.match(r'^\d{4,6}$', pin):
-        return jsonify({'error': 'PIN must be between 4 and 6 digits'}), 400
+    if not re.match(r'^\d{5}$', pin):
+        return jsonify({'error': 'PIN must be strictly 5 digits'}), 400
     name = str(data.get('name', session.get('provisional_name', 'Student'))).strip()[:32] or 'Student'
     major = str(data.get('major', session.get('provisional_major', 'CRAM'))).upper()
     if major not in VALID_MAJORS:
@@ -281,9 +294,15 @@ def matriculate_account():
     session['transfer_pin'] = pin
     return jsonify({
         'success': True,
-        'account_number': player['account_number'],
+        'student_id': player.get('student_id') or player.get('account_number'),
+        'account_number': player.get('account_number') or player.get('student_id'),
+        'enrollment_status': 'enrolled',
+        'is_enrolled': True,
+        'is_auditing': False,
         'player': player
     })
+
+matriculate_account = enroll_account
 
 @app.route('/api/account/set-pin', methods=['POST'])
 def set_account_pin():
@@ -292,12 +311,12 @@ def set_account_pin():
         return jsonify({'error': 'Unauthorized session'}), 401
     player = db_helper.get_player_by_id(player_id)
     if not player:
-        return jsonify({'error': 'Player not matriculated'}), 400
+        return jsonify({'error': 'Student not enrolled'}), 400
     data = request.get_json() or {}
     new_pin = str(data.get('new_pin', '')).strip()
-    if not re.match(r'^\d{4,6}$', new_pin):
-        return jsonify({'error': 'PIN must be between 4 and 6 digits'}), 400
-    success = db_helper.update_transfer_pin(player_id, new_pin)
+    if not re.match(r'^\d{5}$', new_pin):
+        return jsonify({'error': 'PIN must be strictly 5 digits'}), 400
+    success = db_helper.update_student_pin(player_id, new_pin)
     if success:
         session['transfer_pin'] = new_pin
         return jsonify({'success': True})
@@ -309,23 +328,44 @@ def transfer_account():
     if is_ip_rate_limited(client_ip):
         return jsonify({'error': 'Too many failed transfer attempts. Please try again later.'}), 429
     data = request.get_json() or {}
-    account_number = data.get('account_number')
+    student_id = data.get('student_id') or data.get('account_number')
     pin = data.get('pin')
-    if not account_number or not pin:
-        return jsonify({'error': 'Account number and PIN required'}), 400
-    player = db_helper.verify_account_transfer(account_number, pin)
+    if not student_id or not pin:
+        return jsonify({'error': 'Student ID and PIN required'}), 400
+    pin_str = str(pin).strip()
+    if not re.match(r'^\d{5}$', pin_str):
+        return jsonify({'error': 'PIN must be strictly 5 digits'}), 400
+    player = db_helper.verify_student_credentials(student_id, pin_str)
     if not player:
         record_failed_transfer(client_ip)
-        return jsonify({'error': 'Invalid Dossier ID or Transfer PIN'}), 401
+        return jsonify({'error': 'Invalid Student ID or PIN'}), 401
     clear_failed_transfers(client_ip)
     session['player_id'] = player['id']
-    session['transfer_pin'] = str(pin).strip()
+    session['transfer_pin'] = pin_str
     stats = db_helper.get_player_stats(player['id'])
     return jsonify({
         'success': True,
         'player': player,
         'stats': stats
     })
+
+@app.route('/api/account/delete', methods=['POST'])
+def delete_account():
+    player_id = session.get('player_id')
+    if not player_id:
+        return jsonify({'error': 'Unauthorized session'}), 401
+    data = request.get_json() or {}
+    confirmation = str(data.get('confirmation', '')).strip()
+    if confirmation != 'DELETE':
+        return jsonify({'error': 'Confirmation must be DELETE'}), 400
+    db_helper.delete_player_account(player_id)
+    session.clear()
+    return jsonify({'success': True})
+
+@app.route('/api/account/signout', methods=['POST'])
+def signout_account():
+    session.clear()
+    return jsonify({'success': True})
 
 @app.route('/api/leaderboard/standard', methods=['GET'])
 def leaderboard_standard():
@@ -458,8 +498,12 @@ def profile():
             'id': player_id,
             'name': session.get('provisional_name', 'Student'),
             'major': session.get('provisional_major', 'CRAM'),
+            'student_id': None,
             'account_number': None,
+            'is_auditing': True,
+            'is_enrolled': False,
             'is_provisional': True,
+            'enrollment_status': 'auditing',
             'pfp_path': None
         }
     transfer_pin = session.get('transfer_pin', '')
@@ -497,8 +541,12 @@ def update_profile():
             'id': player_id,
             'name': session['provisional_name'],
             'major': session.get('provisional_major', 'CRAM'),
-            'is_provisional': True,
+            'student_id': None,
             'account_number': None,
+            'is_auditing': True,
+            'is_enrolled': False,
+            'is_provisional': True,
+            'enrollment_status': 'auditing',
             'pfp_path': None
         }
         return jsonify({'success': True, 'provisional': True, 'player': provisional_player})

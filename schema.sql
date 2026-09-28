@@ -1,5 +1,6 @@
 CREATE TABLE IF NOT EXISTS players (
     id TEXT PRIMARY KEY,
+    student_id TEXT UNIQUE,
     account_number TEXT UNIQUE,
     transfer_pin_hash TEXT NOT NULL,
     name TEXT NOT NULL,

@@ -9,6 +9,20 @@ from werkzeug.security import generate_password_hash, check_password_hash
 DB_PATH = os.path.join(os.path.dirname(__file__), 'mathinik.db')
 SCHEMA_PATH = os.path.join(os.path.dirname(__file__), 'schema.sql')
 ACCOUNT_ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ'
+STUDENT_ID_ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ'
+
+def format_player_dict(d):
+    if not d:
+        return d
+    res = dict(d)
+    if 'student_id' not in res or not res['student_id']:
+        res['student_id'] = res.get('account_number')
+    if 'account_number' not in res or not res['account_number']:
+        res['account_number'] = res.get('student_id')
+    res['is_auditing'] = False
+    res['is_enrolled'] = True
+    res['enrollment_status'] = 'enrolled'
+    return res
 
 def get_connection():
     conn = sqlite3.connect(DB_PATH)
@@ -16,13 +30,16 @@ def get_connection():
     conn.execute("PRAGMA foreign_keys = ON")
     return conn
 
-def generate_unique_account_number(conn):
+def generate_unique_student_id(conn):
     cursor = conn.cursor()
     while True:
-        candidate = 'MNK-' + ''.join(random.choice(ACCOUNT_ALPHABET) for _ in range(5))
-        cursor.execute("SELECT id FROM players WHERE account_number = ?", (candidate,))
+        candidate = 'STU-' + ''.join(random.choice(STUDENT_ID_ALPHABET) for _ in range(5))
+        cursor.execute("SELECT id FROM players WHERE student_id = ? OR account_number = ?", (candidate, candidate))
         if not cursor.fetchone():
             return candidate
+
+def generate_unique_account_number(conn):
+    return generate_unique_student_id(conn)
 
 def init_db():
     conn = get_connection()
@@ -48,6 +65,10 @@ def init_db():
         if 'account_number' not in player_cols:
             cursor.execute("ALTER TABLE players ADD COLUMN account_number TEXT")
             conn.commit()
+        if 'student_id' not in player_cols:
+            cursor.execute("ALTER TABLE players ADD COLUMN student_id TEXT")
+            cursor.execute("UPDATE players SET student_id = account_number WHERE account_number IS NOT NULL")
+            conn.commit()
         if 'transfer_pin_hash' not in player_cols:
             cursor.execute("ALTER TABLE players ADD COLUMN transfer_pin_hash TEXT")
             conn.commit()
@@ -61,19 +82,20 @@ def init_db():
 
         try:
             cursor.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_players_account_number ON players(account_number)")
+            cursor.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_players_student_id ON players(student_id)")
             conn.commit()
         except Exception:
             pass
 
-        cursor.execute("SELECT id FROM players WHERE account_number IS NULL OR transfer_pin_hash IS NULL")
+        cursor.execute("SELECT id, student_id, account_number FROM players WHERE student_id IS NULL OR account_number IS NULL OR transfer_pin_hash IS NULL")
         unbackfilled = cursor.fetchall()
         for row in unbackfilled:
             p_id = row['id']
-            acc_num = generate_unique_account_number(conn)
-            def_hash = generate_password_hash('000000')
+            sid = row['student_id'] or row['account_number'] or generate_unique_student_id(conn)
+            def_hash = generate_password_hash('00000')
             cursor.execute(
-                "UPDATE players SET account_number = COALESCE(account_number, ?), transfer_pin_hash = COALESCE(transfer_pin_hash, ?), last_active = COALESCE(last_active, CURRENT_TIMESTAMP) WHERE id = ?",
-                (acc_num, def_hash, p_id)
+                "UPDATE players SET student_id = COALESCE(student_id, ?), account_number = COALESCE(account_number, ?), transfer_pin_hash = COALESCE(transfer_pin_hash, ?), last_active = COALESCE(last_active, CURRENT_TIMESTAMP) WHERE id = ?",
+                (sid, sid, def_hash, p_id)
             )
         conn.commit()
 
@@ -119,32 +141,34 @@ def init_db():
     finally:
         conn.close()
 
-def create_player_with_account(player_id, name='Student', major='CRAM', pin='000000', pfp_path=None, total_runs=0, has_victory=0, highest_round=1):
+def create_player_with_account(player_id, name='Student', major='CRAM', pin='00000', pfp_path=None, total_runs=0, has_victory=0, highest_round=1):
     if major == 'CRAMMER':
         major = 'CRAM'
-    pin_str = str(pin).strip() if pin is not None else '000000'
-    if not re.match(r'^\d{4,6}$', pin_str):
-        raise ValueError('Transfer PIN must be 4 to 6 digits')
+    pin_str = str(pin).strip() if pin is not None else '00000'
+    if not re.match(r'^\d{5}$', pin_str):
+        raise ValueError('PIN must be strictly 5 digits')
     conn = get_connection()
     try:
         cursor = conn.cursor()
         cursor.execute("SELECT * FROM players WHERE id = ?", (player_id,))
         row = cursor.fetchone()
         if row:
-            return dict(row)
-        acc_num = generate_unique_account_number(conn)
+            return format_player_dict(row)
+        stu_id = generate_unique_student_id(conn)
         pin_hash = generate_password_hash(pin_str)
         cursor.execute(
             """INSERT INTO players 
-               (id, account_number, transfer_pin_hash, name, major, highest_round, total_runs, has_victory, pinnacle_clears, pfp_path, last_active)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)""",
-            (player_id, acc_num, pin_hash, name, major, highest_round, total_runs, has_victory, 0, pfp_path)
+               (id, student_id, account_number, transfer_pin_hash, name, major, highest_round, total_runs, has_victory, pinnacle_clears, pfp_path, last_active)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)""",
+            (player_id, stu_id, stu_id, pin_hash, name, major, highest_round, total_runs, has_victory, 0, pfp_path)
         )
         conn.commit()
         cursor.execute("SELECT * FROM players WHERE id = ?", (player_id,))
-        return dict(cursor.fetchone())
+        return format_player_dict(cursor.fetchone())
     finally:
         conn.close()
+
+create_enrolled_student = create_player_with_account
 
 def get_or_create_player(player_id, name='Student', major='CRAM'):
     if major == 'CRAMMER':
@@ -158,20 +182,22 @@ def get_or_create_player(player_id, name='Student', major='CRAM'):
             d = dict(row)
             if 'highest_round' not in d and 'highest_floor' in d:
                 d['highest_round'] = d['highest_floor']
-            return d
+            return format_player_dict(d)
     finally:
         conn.close()
-    return create_player_with_account(player_id, name=name, major=major, pin='000000')
+    return create_player_with_account(player_id, name=name, major=major, pin='00000')
 
-def verify_account_transfer(account_number, pin):
-    if not account_number or not pin:
+def verify_student_credentials(student_id, pin):
+    if not student_id or not pin:
         return None
-    clean_acc = str(account_number).strip().upper()
+    clean_id = str(student_id).strip().upper()
     clean_pin = str(pin).strip()
+    if not re.match(r'^\d{5}$', clean_pin):
+        return None
     conn = get_connection()
     try:
         cursor = conn.cursor()
-        cursor.execute("SELECT * FROM players WHERE UPPER(account_number) = ?", (clean_acc,))
+        cursor.execute("SELECT * FROM players WHERE UPPER(student_id) = ? OR UPPER(account_number) = ?", (clean_id, clean_id))
         row = cursor.fetchone()
         if not row:
             return None
@@ -181,21 +207,38 @@ def verify_account_transfer(account_number, pin):
         cursor.execute("UPDATE players SET last_active = CURRENT_TIMESTAMP WHERE id = ?", (row['id'],))
         conn.commit()
         cursor.execute("SELECT * FROM players WHERE id = ?", (row['id'],))
-        return dict(cursor.fetchone())
+        return format_player_dict(cursor.fetchone())
     finally:
         conn.close()
 
-def update_transfer_pin(player_id, new_pin):
+verify_account_transfer = verify_student_credentials
+
+def update_student_pin(player_id, new_pin):
     if not player_id:
         return False
     pin_str = str(new_pin).strip() if new_pin is not None else ''
-    if not re.match(r'^\d{4,6}$', pin_str):
-        raise ValueError('Transfer PIN must be 4 to 6 digits')
+    if not re.match(r'^\d{5}$', pin_str):
+        raise ValueError('PIN must be strictly 5 digits')
     conn = get_connection()
     try:
         cursor = conn.cursor()
         pin_hash = generate_password_hash(pin_str)
         cursor.execute("UPDATE players SET transfer_pin_hash = ?, last_active = CURRENT_TIMESTAMP WHERE id = ?", (pin_hash, player_id))
+        conn.commit()
+        return cursor.rowcount > 0
+    finally:
+        conn.close()
+
+update_transfer_pin = update_student_pin
+
+def delete_player_account(player_id):
+    if not player_id:
+        return False
+    conn = get_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute("DELETE FROM run_history WHERE player_id = ?", (player_id,))
+        cursor.execute("DELETE FROM players WHERE id = ?", (player_id,))
         conn.commit()
         return cursor.rowcount > 0
     finally:
@@ -361,7 +404,7 @@ def update_player_profile(player_id, name=None, major=None):
         conn.commit()
         cursor.execute("SELECT * FROM players WHERE id = ?", (player_id,))
         row = cursor.fetchone()
-        return dict(row) if row else None
+        return format_player_dict(row) if row else None
     finally:
         conn.close()
 
@@ -373,7 +416,7 @@ def get_player_by_id(player_id):
         cursor = conn.cursor()
         cursor.execute("SELECT * FROM players WHERE id = ?", (player_id,))
         row = cursor.fetchone()
-        return dict(row) if row else None
+        return format_player_dict(row) if row else None
     finally:
         conn.close()
 
@@ -387,7 +430,7 @@ def update_player_pfp(player_id, pfp_path):
         conn.commit()
         cursor.execute("SELECT * FROM players WHERE id = ?", (player_id,))
         row = cursor.fetchone()
-        return dict(row) if row else None
+        return format_player_dict(row) if row else None
     finally:
         conn.close()
 
@@ -402,7 +445,7 @@ def get_player_stats(player_id):
         
         runs = get_player_recent_runs(player_id, 10) if player_id else []
         bests = get_player_personal_bests(player_id, 5) if player_id else []
-        p_dict = dict(player) if player else None
+        p_dict = format_player_dict(dict(player)) if player else None
         if p_dict:
             if 'highest_round' in p_dict:
                 p_dict['highest_floor'] = p_dict['highest_round']

@@ -35,6 +35,7 @@ class DebriefController {
     this.hydrateRadar(run);
     this.hydrateTelemetry(run);
     this.hydrateSyllabus(run);
+    this.checkEnrollmentOffer(SM);
     this.bindExitActions();
 
     const curtain = document.getElementById("debriefCurtain");
@@ -233,6 +234,27 @@ class DebriefController {
           .join("");
       } else {
         syllabusGrid.innerHTML = '<div class="syllabus-item-card"><span class="syllabus-item-desc">No perks acquired during run.</span></div>';
+      }
+    }
+  }
+
+  static checkEnrollmentOffer(SM) {
+    if (!SM) return;
+    const store = typeof SM.getStore === "function" ? SM.getStore() : null;
+    if (!store) return;
+    const isEnrolled = !!(store.user && store.user.isEnrolled);
+    const isEligible = typeof SM.isEnrollmentEligible === "function" ? SM.isEnrollmentEligible() : false;
+    const enrollCard = document.getElementById("debriefEnrollmentCard");
+    const enrollBtn = document.getElementById("btnDebriefEnroll");
+    if (!isEnrolled && isEligible && enrollCard) {
+      enrollCard.style.display = "block";
+      if (enrollBtn) {
+        enrollBtn.addEventListener("click", () => {
+          if (window.settingsManager) {
+            window.settingsManager.open();
+            window.settingsManager.setActiveTab("account");
+          }
+        });
       }
     }
   }

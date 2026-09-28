@@ -10,7 +10,9 @@ class StorageManager {
         presencePref: "DEFAULT",
         pfpData: null,
         pfpShape: "circle",
+        isEnrolled: false,
         matriculated: false,
+        studentId: null,
         accountNumber: null,
         id: null,
         pfpPath: null,
@@ -25,6 +27,7 @@ class StorageManager {
         dynamicScaling: false,
         ghostPacing: true,
         virtualKeyboard: "auto",
+        hasViewedEnrollmentAlert: false,
       },
       audio: {
         masterVolume: 0.7,
@@ -95,6 +98,14 @@ class StorageManager {
     }
     if (!result.run.pbSplits || typeof result.run.pbSplits !== "object") {
       result.run.pbSplits = {};
+    }
+
+    result.user.studentId = result.user.studentId || result.user.accountNumber || null;
+    result.user.accountNumber = result.user.accountNumber || result.user.studentId || null;
+    result.user.isEnrolled = !!(result.user.isEnrolled || result.user.matriculated);
+    result.user.matriculated = result.user.isEnrolled;
+    if (result.settings.hasViewedEnrollmentAlert === undefined) {
+      result.settings.hasViewedEnrollmentAlert = false;
     }
 
     result.version = 1;
@@ -458,6 +469,35 @@ class StorageManager {
     } catch (e) {}
   }
 
+  static isEnrollmentEligible() {
+    const store = this.getStore();
+    return (
+      (store.run.totalRuns >= 3 || store.run.hasVictory) &&
+      !store.user.isEnrolled
+    );
+  }
+
+  static isMatriculationEligible() {
+    return this.isEnrollmentEligible();
+  }
+
+  static dismissEnrollmentAlert() {
+    const store = this.getStore();
+    store.settings.hasViewedEnrollmentAlert = true;
+    this.setStore(store);
+  }
+
+  static resetToDefaults() {
+    const defaults = this.DEFAULT_SCHEMA;
+    if (typeof localStorage !== "undefined") {
+      try {
+        localStorage.removeItem(this.STORE_KEY);
+        localStorage.setItem(this.STORE_KEY, JSON.stringify(defaults));
+      } catch (e) {}
+    }
+    return defaults;
+  }
+
   static hydrateFromCloud(cloudData) {
     if (!cloudData || typeof cloudData !== "object") return;
     const store = this.getStore();
@@ -465,8 +505,12 @@ class StorageManager {
     const stats = cloudData.stats || {};
 
     store.user.matriculated = true;
+    store.user.isEnrolled = true;
     if (player.id) store.user.id = player.id;
+    if (player.student_id) store.user.studentId = player.student_id;
     if (player.account_number) store.user.accountNumber = player.account_number;
+    if (!store.user.studentId && store.user.accountNumber) store.user.studentId = store.user.accountNumber;
+    if (!store.user.accountNumber && store.user.studentId) store.user.accountNumber = store.user.studentId;
     if (player.name) store.user.name = player.name;
     if (player.major && !store.codex.usedMajors.includes(player.major)) {
       store.codex.usedMajors.push(player.major);
