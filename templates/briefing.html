@@ -641,6 +641,7 @@ endblock %} {% block extra_css %}
       </button>
     </div>
   </footer>
+  <div class="cinematic-curtain" id="briefingCurtain"></div>
 </div>
 {% endblock %} {% block scripts %}
 <script src="{{ url_for('static', filename='js/render/geometry_factory.js') }}"></script>
@@ -1408,11 +1409,19 @@ endblock %} {% block extra_css %}
       sessionStorage.setItem("mathinik_difficulty", activeDifficulty);
     } catch (e) {}
 
+    const curtain = document.getElementById("briefingCurtain");
+    if (curtain) {
+      curtain.classList.add("active");
+    }
+
     const mutParam =
       activeMutators.length > 0
         ? `&mutators=${encodeURIComponent(activeMutators.join(","))}`
         : "";
-    window.location.href = `/battle?major=${activeMajor}&realm=${activeRealm}&difficulty=${activeDifficulty}${mutParam}`;
+    const targetUrl = `/battle?major=${activeMajor}&realm=${activeRealm}&difficulty=${activeDifficulty}${mutParam}`;
+    setTimeout(() => {
+      window.location.href = targetUrl;
+    }, curtain ? 1000 : 0);
   });
 
   const btnBriefingSettings = document.getElementById("btnBriefingSettings");

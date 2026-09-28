@@ -30,7 +30,7 @@ class CharacterCompositor {
     genetics: "FEMALE",
     quant: "MALE",
     law: "FEMALE",
-    cyber: "SYNTHETIC"
+    cyber: "SYNTHETIC",
   };
 
   static FALLBACK_ENEMY_GENDER = {
@@ -99,7 +99,7 @@ class CharacterCompositor {
     boss_tesla: "MALE",
     boss_maxwell: "MALE",
     boss_hilbert: "MALE",
-    boss_hawking: "MALE"
+    boss_hawking: "MALE",
   };
 
   static FALLBACK_ENEMY_COMBAT_CLASS = {
@@ -168,7 +168,7 @@ class CharacterCompositor {
     boss_tesla: "DISRUPTOR",
     boss_maxwell: "SPELLCASTER",
     boss_hilbert: "TANK",
-    boss_hawking: "SPELLCASTER"
+    boss_hawking: "SPELLCASTER",
   };
 
   static resolveGender(characterKey, role = "player", options = {}) {
@@ -179,19 +179,37 @@ class CharacterCompositor {
 
     if (role === "student" || role === "player") {
       if (typeof MAJORS_CATALOG !== "undefined") {
-        const matched = MAJORS_CATALOG[upperKey] || MAJORS_CATALOG[strippedKey.toUpperCase()] ||
-          Object.values(MAJORS_CATALOG).find(m => m.heroKey === cleanKey || m.id?.toLowerCase() === strippedKey || cleanKey === `student_${m.id?.toLowerCase()}`);
+        const matched =
+          MAJORS_CATALOG[upperKey] ||
+          MAJORS_CATALOG[strippedKey.toUpperCase()] ||
+          Object.values(MAJORS_CATALOG).find(
+            (m) =>
+              m.heroKey === cleanKey ||
+              m.id?.toLowerCase() === strippedKey ||
+              cleanKey === `student_${m.id?.toLowerCase()}`,
+          );
         if (matched?.gender) return matched.gender;
       }
       return CharacterCompositor.FALLBACK_MAJOR_GENDER[strippedKey] || "MALE";
     }
 
     if (typeof ENEMIES_CATALOG !== "undefined") {
-      const matched = ENEMIES_CATALOG[cleanKey] || ENEMIES_CATALOG[`boss_${cleanKey}`] ||
-        Object.values(ENEMIES_CATALOG).find(e => e.id === cleanKey || e.assetKey === cleanKey || cleanKey.includes(e.id));
+      const matched =
+        ENEMIES_CATALOG[cleanKey] ||
+        ENEMIES_CATALOG[`boss_${cleanKey}`] ||
+        Object.values(ENEMIES_CATALOG).find(
+          (e) =>
+            e.id === cleanKey ||
+            e.assetKey === cleanKey ||
+            cleanKey.includes(e.id),
+        );
       if (matched?.gender) return matched.gender;
     }
-    return CharacterCompositor.FALLBACK_ENEMY_GENDER[cleanKey] || CharacterCompositor.FALLBACK_ENEMY_GENDER[`boss_${cleanKey}`] || "MALE";
+    return (
+      CharacterCompositor.FALLBACK_ENEMY_GENDER[cleanKey] ||
+      CharacterCompositor.FALLBACK_ENEMY_GENDER[`boss_${cleanKey}`] ||
+      "MALE"
+    );
   }
 
   static resolveCombatClass(characterKey, role = "player", options = {}) {
@@ -202,24 +220,55 @@ class CharacterCompositor {
 
     if (role === "student" || role === "player") {
       if (typeof MAJORS_CATALOG !== "undefined") {
-        const matched = MAJORS_CATALOG[upperKey] || MAJORS_CATALOG[strippedKey.toUpperCase()] ||
-          Object.values(MAJORS_CATALOG).find(m => m.heroKey === cleanKey || m.id?.toLowerCase() === strippedKey || cleanKey === `student_${m.id?.toLowerCase()}`);
+        const matched =
+          MAJORS_CATALOG[upperKey] ||
+          MAJORS_CATALOG[strippedKey.toUpperCase()] ||
+          Object.values(MAJORS_CATALOG).find(
+            (m) =>
+              m.heroKey === cleanKey ||
+              m.id?.toLowerCase() === strippedKey ||
+              cleanKey === `student_${m.id?.toLowerCase()}`,
+          );
         if (matched?.combatType) return matched.combatType;
       }
       return "MELEE";
     }
 
     if (typeof ENEMIES_CATALOG !== "undefined") {
-      const matched = ENEMIES_CATALOG[cleanKey] || ENEMIES_CATALOG[`boss_${cleanKey}`] ||
-        Object.values(ENEMIES_CATALOG).find(e => e.id === cleanKey || e.assetKey === cleanKey || cleanKey.includes(e.id));
+      const matched =
+        ENEMIES_CATALOG[cleanKey] ||
+        ENEMIES_CATALOG[`boss_${cleanKey}`] ||
+        Object.values(ENEMIES_CATALOG).find(
+          (e) =>
+            e.id === cleanKey ||
+            e.assetKey === cleanKey ||
+            cleanKey.includes(e.id),
+        );
       if (matched?.combatClass) return matched.combatClass;
     }
-    return CharacterCompositor.FALLBACK_ENEMY_COMBAT_CLASS[cleanKey] || CharacterCompositor.FALLBACK_ENEMY_COMBAT_CLASS[`boss_${cleanKey}`] || "MELEE";
+    return (
+      CharacterCompositor.FALLBACK_ENEMY_COMBAT_CLASS[cleanKey] ||
+      CharacterCompositor.FALLBACK_ENEMY_COMBAT_CLASS[`boss_${cleanKey}`] ||
+      "MELEE"
+    );
   }
 
-  static render(characterKey = "student_crammer", size = 110, role = "player", options = {}) {
-    if (typeof GeometryFactory !== "undefined" && GeometryFactory.renderHumanoidCharacter) {
-      return GeometryFactory.renderHumanoidCharacter(characterKey, size, role, options);
+  static render(
+    characterKey = "student_crammer",
+    size = 110,
+    role = "player",
+    options = {},
+  ) {
+    if (
+      typeof GeometryFactory !== "undefined" &&
+      GeometryFactory.renderHumanoidCharacter
+    ) {
+      return GeometryFactory.renderHumanoidCharacter(
+        characterKey,
+        size,
+        role,
+        options,
+      );
     }
     const width = size;
     const height = Math.round(size * 1.36);

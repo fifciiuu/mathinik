@@ -36,9 +36,18 @@ class AudioDirector {
       }
     };
 
-    window.addEventListener("pointerdown", unlockHandler, { once: true, capture: true });
-    window.addEventListener("touchstart", unlockHandler, { once: true, capture: true });
-    window.addEventListener("keydown", unlockHandler, { once: true, capture: true });
+    window.addEventListener("pointerdown", unlockHandler, {
+      once: true,
+      capture: true,
+    });
+    window.addEventListener("touchstart", unlockHandler, {
+      once: true,
+      capture: true,
+    });
+    window.addEventListener("keydown", unlockHandler, {
+      once: true,
+      capture: true,
+    });
   }
 
   init() {

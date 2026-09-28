@@ -556,375 +556,215 @@
   </div>
 </div>
 
-<div class="graduate-modal hidden" id="graduateModal">
-  <div class="graduate-card">
-    <div class="graduate-header">COMMENCEMENT EXERCISES</div>
-    <div class="graduate-title">DEGREE CONFERRED</div>
-    <div class="graduate-subtitle">
-      You have conquered all Academic Titans across the academic corridors. Your
-      thesis is fully defended.
-    </div>
-    <div
-      class="graduate-modal-scroll-wrap"
-      style="overflow-y: auto; flex: 1 1 auto; padding-right: 6px; width: 100%"
-    >
-      <div
-        id="graduatePerksSection"
-        style="
-          margin-bottom: 16px;
-          text-align: left;
-          background: rgba(15, 23, 42, 0.6);
-          padding: 10px 12px;
-          border-radius: 8px;
-          border: 1px solid var(--border-subtle);
-        "
-      >
-        <div
-          style="
-            font-size: 10px;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.8px;
-            margin-bottom: 8px;
-          "
-        >
-          <span>DEFENDED SYLLABUS BUILD</span>
-        </div>
-        <div id="graduatePerksContainer"></div>
-      </div>
-    </div>
-    <div class="graduate-actions-grid">
-      <div class="graduate-choice-card graduate-choice-honors">
-        <div>
-          <div class="graduate-choice-title">GRADUATE WITH HONORS</div>
-          <div class="graduate-choice-desc">
-            Conclude your run in triumph. Record your final score and return to
-            the campus quadrangle.
-          </div>
-        </div>
-        <button type="button" class="btn-choice-honors" id="btnGraduateHonors">
-          GRADUATE (FINISH RUN)
-        </button>
-      </div>
-      <div class="graduate-choice-card graduate-choice-studies">
-        <div>
-          <div class="graduate-choice-title">GRADUATE STUDIES</div>
-          <div class="graduate-choice-desc">
-            Enter the endless gauntlet. Battle scaling ascended titans and
-            master your build.
-          </div>
-        </div>
-        <button
-          type="button"
-          class="btn-choice-studies"
-          id="btnGraduateStudies"
-        >
-          CONTINUE (ENDLESS)
-        </button>
-      </div>
-    </div>
-    <div
-      class="defeat-modal-actions"
-      style="
-        margin-top: 14px;
-        padding-top: 10px;
-        border-top: 1px solid var(--border-subtle);
-        display: flex;
-        justify-content: center;
-      "
-    >
-      <button
-        type="button"
-        class="btn-secondary defeat-action-btn"
-        id="btnGraduateViewTranscript"
-      >
-        VIEW TRANSCRIPT
-      </button>
-    </div>
-  </div>
-</div>
-
-<div class="modal-backdrop" id="defeatModal">
+<div class="modal-backdrop" id="compactEndModal">
   <div
-    class="modal-content"
+    class="modal-content compact-end-card"
     style="
+      max-width: 480px;
       text-align: center;
-      max-width: 740px;
-      max-height: 85vh;
-      display: flex;
-      flex-direction: column;
+      padding: 24px;
+      border-radius: 12px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.7);
     "
   >
-    <h2
-      style="font-size: 24px; color: var(--accent-rose); margin-bottom: 8px"
-      id="defeatModalTitle"
-    >
-      ACADEMIC PROBATION
-    </h2>
-    <p
-      style="font-size: 13px; color: var(--text-muted); margin-bottom: 14px"
-      id="defeatModalSubtitle"
-    >
-      You ran out of stamina before clearing the finals.
-    </p>
-
     <div
-      class="defeat-modal-scroll-wrap"
-      style="overflow-y: auto; flex: 1 1 auto; padding-right: 6px"
-    >
-      <div class="defeat-run-summary-strip">
-        <span class="summary-pill">ROUND <b id="defeatRoundReached">1</b></span>
-        <span class="summary-pill">MAX COMBO <b id="defeatMaxCombo">0</b></span>
-        <span class="summary-pill"
-          >FAST SOLVES <b id="defeatFastSolves">0</b></span
-        >
-        <span class="summary-pill"
-          >FAST RATE <b id="defeatAccuracyRate">0%</b></span
-        >
-      </div>
-
-      <div class="performance-diagnostics-card" id="performanceDiagnosticsCard">
-        <div class="diagnostics-card-title">
-          PERFORMANCE DIAGNOSTICS & TELEMETRY
-        </div>
-        <div class="diagnostics-2x5-grid">
-          <div class="diag-metric-box">
-            <span class="diag-val" id="diagTotalDmg">0</span>
-            <span class="diag-lbl">TOTAL DAMAGE</span>
-          </div>
-          <div class="diag-metric-box">
-            <span class="diag-val" id="diagPenDmg">0</span>
-            <span class="diag-lbl">PEN DAMAGE</span>
-          </div>
-          <div class="diag-metric-box">
-            <span class="diag-val" id="diagTrueDmg">0</span>
-            <span class="diag-lbl">TRUE DAMAGE</span>
-          </div>
-          <div class="diag-metric-box">
-            <span class="diag-val" id="diagDotDmg">0</span>
-            <span class="diag-lbl">DOT DAMAGE</span>
-          </div>
-          <div class="diag-metric-box">
-            <span class="diag-val" id="diagCcTurns">0t</span>
-            <span class="diag-lbl">CC APPLIED</span>
-          </div>
-
-          <div class="diag-metric-box">
-            <span class="diag-val" id="diagDmgTaken">0</span>
-            <span class="diag-lbl">DAMAGE TAKEN</span>
-          </div>
-          <div class="diag-metric-box">
-            <span class="diag-val" id="diagMitigatedDmg">0</span>
-            <span class="diag-lbl">MITIGATED</span>
-          </div>
-          <div class="diag-metric-box">
-            <span class="diag-val" id="diagFastSolvesMetric">0</span>
-            <span class="diag-lbl">FAST SOLVES</span>
-          </div>
-          <div class="diag-metric-box">
-            <span class="diag-val" id="diagAvgThinkTime">0.0s</span>
-            <span class="diag-lbl">AVG THINK TIME</span>
-          </div>
-          <div class="diag-metric-box">
-            <span class="diag-val" id="diagHighestStreak">0</span>
-            <span class="diag-lbl">HIGHEST STREAK</span>
-          </div>
-        </div>
-      </div>
-
-      <div id="combatStatsOverview" class="combat-stats-overview">
-        <div class="combat-stats-section-title">COMBAT STATISTICS OVERVIEW</div>
-        <div class="combat-stats-columns">
-          <div class="combat-stats-col player-stats-col">
-            <div class="combat-stats-col-header">
-              <span class="intel-badge player-badge" id="overviewPlayerBadge"
-                >{{ major }}</span
-              >
-              <span class="combat-char-name" id="overviewPlayerName"
-                >Student</span
-              >
-            </div>
-            <div class="combat-stats-grid" id="overviewPlayerGrid"></div>
-          </div>
-          <div class="combat-stats-col enemy-stats-col">
-            <div class="combat-stats-col-header">
-              <span class="intel-badge" id="overviewEnemyBadge">OPPONENT</span>
-              <span class="combat-char-name" id="overviewEnemyName"
-                >Opponent</span
-              >
-            </div>
-            <div class="combat-stats-grid" id="overviewEnemyGrid"></div>
-          </div>
-        </div>
-      </div>
-
-      <div
-        id="defeatPerksSection"
-        style="
-          margin-bottom: 20px;
-          text-align: left;
-          background: rgba(15, 23, 42, 0.6);
-          padding: 10px 12px;
-          border-radius: 8px;
-          border: 1px solid var(--border-subtle);
-        "
-      >
-        <div
-          style="
-            font-size: 10px;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.8px;
-            margin-bottom: 8px;
-            display: flex;
-            justify-content: space-between;
-          "
-        >
-          <span>ACQUIRED SYLLABUS PERKS</span>
-          <span id="defeatTotalSolvesCount">0 problems solved</span>
-        </div>
-        <div id="defeatPerksContainer"></div>
-      </div>
-    </div>
-
-    <div
-      class="defeat-modal-actions"
+      class="compact-end-badge"
+      id="compactEndBadge"
       style="
-        display: flex;
-        justify-content: center;
-        gap: 12px;
-        padding-top: 12px;
-        border-top: 1px solid var(--border-subtle);
-      "
-    >
-      <button
-        type="button"
-        class="btn-secondary defeat-action-btn"
-        id="btnDefeatViewTranscript"
-      >
-        VIEW TRANSCRIPT
-      </button>
-      <button class="btn-primary defeat-action-btn" id="btnRestartRun">
-        RETAKE EXAM
-      </button>
-      <a
-        href="{{ url_for('home') }}"
-        class="btn-secondary defeat-action-btn"
-        style="
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-        "
-        >RETURN HOME</a
-      >
-    </div>
-  </div>
-</div>
-
-<div class="modal-backdrop" id="modalAcademicTranscript">
-  <div
-    class="modal-content"
-    style="
-      position: relative;
-      text-align: center;
-      max-width: 740px;
-      max-height: 85vh;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    "
-  >
-    <button
-      type="button"
-      class="nav-close-btn modal-close-btn"
-      id="btnCloseTranscript"
-      data-action="close-modal"
-      aria-label="Close"
-    >
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2.5"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      >
-        <line x1="18" y1="6" x2="6" y2="18"></line>
-        <line x1="6" y1="6" x2="18" y2="18"></line>
-      </svg>
-    </button>
-    <h2
-      style="
-        font-size: 20px;
+        display: inline-block;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        padding: 4px 10px;
+        border-radius: 9999px;
+        margin-bottom: 8px;
+        background: rgba(56, 189, 248, 0.12);
         color: var(--accent-cyan);
-        margin-bottom: 6px;
-        letter-spacing: 0.8px;
-        padding-left: 36px;
-        padding-right: 36px;
+        border: 1px solid rgba(56, 189, 248, 0.3);
       "
-      id="transcriptModalTitle"
     >
-      ACADEMIC DIPLOMA TRANSCRIPT • CANDIDATE DOSSIER
+      EXAMINATION CONCLUDED
+    </div>
+    <h2
+      class="compact-end-title"
+      id="compactModalTitle"
+      style="
+        font-size: 26px;
+        font-weight: 900;
+        letter-spacing: 1px;
+        margin-bottom: 6px;
+        color: var(--accent-gold);
+      "
+    >
+      SUMMA CUM LAUDE
     </h2>
     <p
-      style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px"
-      id="transcriptModalSubtitle"
+      class="compact-end-subtitle"
+      id="compactModalSubtitle"
+      style="font-size: 13px; color: var(--text-muted); margin-bottom: 18px"
     >
-      Operational Think-Time Diagnostics &amp; Syllabus Competency
+      Final defense evaluated across academic disciplines.
     </p>
 
     <div
-      class="transcript-modal-scroll-wrap"
-      style="overflow-y: auto; flex: 1 1 auto; padding-right: 6px"
+      class="compact-telemetry-strip"
+      style="
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        margin-bottom: 20px;
+        background: var(--bg-card);
+        padding: 12px;
+        border-radius: 8px;
+        border: 1px solid var(--border-subtle);
+      "
     >
-      <div class="transcript-telemetry-strip">
-        <div class="transcript-telemetry-pod">
-          <span class="telemetry-label">OVERALL MEDIAN THINK TIME</span>
-          <span class="telemetry-value" id="transcriptOverallMedian">—</span>
-        </div>
-        <div class="transcript-telemetry-pod">
-          <span class="telemetry-label">OVERALL ACCURACY</span>
-          <span class="telemetry-value" id="transcriptOverallAccuracy">—</span>
-        </div>
-        <div class="transcript-telemetry-pod">
-          <span class="telemetry-label">EXAM STATUS</span>
-          <span class="telemetry-value" id="transcriptExamStatus">—</span>
-        </div>
-      </div>
-
       <div
-        class="transcript-operations-grid"
-        id="transcriptOperationsGrid"
-      ></div>
+        class="compact-telemetry-pod"
+        style="display: flex; flex-direction: column; gap: 2px"
+      >
+        <span
+          class="telemetry-label"
+          style="
+            font-size: 10px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            font-family: var(--font-mono);
+          "
+          >ROUNDS</span
+        >
+        <span
+          class="telemetry-value"
+          id="compactRoundsCleared"
+          style="
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--text-main);
+            font-family: var(--font-mono);
+          "
+          >30</span
+        >
+      </div>
+      <div
+        class="compact-telemetry-pod"
+        style="display: flex; flex-direction: column; gap: 2px"
+      >
+        <span
+          class="telemetry-label"
+          style="
+            font-size: 10px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            font-family: var(--font-mono);
+          "
+          >ELAPSED</span
+        >
+        <span
+          class="telemetry-value"
+          id="compactElapsedTime"
+          style="
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--accent-cyan);
+            font-family: var(--font-mono);
+          "
+          >00:00</span
+        >
+      </div>
+      <div
+        class="compact-telemetry-pod"
+        style="display: flex; flex-direction: column; gap: 2px"
+      >
+        <span
+          class="telemetry-label"
+          style="
+            font-size: 10px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            font-family: var(--font-mono);
+          "
+          >FINAL BLOW</span
+        >
+        <span
+          class="telemetry-value"
+          id="compactFinalBlow"
+          style="
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-main);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+          "
+          >-</span
+        >
+      </div>
     </div>
 
     <div
-      class="defeat-modal-actions"
-      style="
-        display: flex;
-        justify-content: center;
-        gap: 12px;
-        padding-top: 12px;
-        border-top: 1px solid var(--border-subtle);
-      "
+      class="compact-end-actions"
+      style="display: flex; flex-direction: column; gap: 10px"
     >
       <button
         type="button"
-        class="btn-secondary defeat-action-btn"
-        id="btnTranscriptBack"
+        class="btn-primary"
+        id="btnCompactExamineDebrief"
+        style="
+          width: 100%;
+          padding: 12px 18px;
+          font-weight: 800;
+          font-size: 14px;
+          letter-spacing: 0.5px;
+          border-radius: 8px;
+          background: var(--accent-cyan);
+          color: #020617;
+          border: none;
+          cursor: pointer;
+        "
       >
-        &lt; RETURN TO SUMMARY
+        EXAMINE DEBRIEF DOSSIER &rarr;
       </button>
       <button
         type="button"
-        class="btn-primary defeat-action-btn"
-        id="btnTranscriptRestart"
+        class="btn-secondary hidden"
+        id="btnCompactContinueEndless"
+        style="
+          width: 100%;
+          padding: 10px 18px;
+          font-weight: 700;
+          font-size: 13px;
+          letter-spacing: 0.5px;
+          border-radius: 8px;
+          background: rgba(56, 189, 248, 0.12);
+          color: var(--accent-cyan);
+          border: 1px solid rgba(56, 189, 248, 0.3);
+          cursor: pointer;
+        "
       >
-        COMMENCE NEW RUN
+        CONTINUE TO ENDLESS
       </button>
     </div>
   </div>
 </div>
+
+<div class="performance-diagnostics-card" style="display: none;" aria-hidden="true">
+  <div class="diag-metric-box"><span id="diagTotalDmg">0</span></div>
+  <div class="diag-metric-box"><span id="diagPenDmg">0</span></div>
+  <div class="diag-metric-box"><span id="diagTrueDmg">0</span></div>
+  <div class="diag-metric-box"><span id="diagDotDmg">0</span></div>
+  <div class="diag-metric-box"><span id="diagCcTurns">0t</span></div>
+  <div class="diag-metric-box"><span id="diagDmgTaken">0</span></div>
+  <div class="diag-metric-box"><span id="diagMitigatedDmg">0</span></div>
+  <div class="diag-metric-box"><span id="diagFastSolvesMetric">0</span></div>
+  <div class="diag-metric-box"><span id="diagAvgThinkTime">0.0s</span></div>
+  <div class="diag-metric-box"><span id="diagHighestStreak">0</span></div>
+</div>
+
+<div class="cinematic-curtain active" id="battleCurtain"></div>
 
 <div class="modal-backdrop stacked-backdrop" id="scratchpadModal">
   <div

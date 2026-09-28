@@ -99,4 +99,3 @@ if (typeof module !== "undefined" && module.exports) {
   EventBus.defaultEventBus = defaultEventBus;
   module.exports = EventBus;
 }
-

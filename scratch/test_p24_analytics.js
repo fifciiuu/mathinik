@@ -240,24 +240,16 @@ function testCareerStoragePipelineAndSafeguards() {
 }
 
 function testBattleHtmlTranscriptModalElements() {
-  const htmlPath = path.join(__dirname, "../templates/battle.html");
+  const htmlPath = path.join(__dirname, "../templates/debrief.html");
   const html = fs.readFileSync(htmlPath, "utf-8");
 
   assert.ok(
-    html.includes('id="btnDefeatViewTranscript"'),
-    "btnDefeatViewTranscript must be present in battle.html",
-  );
-  assert.ok(
-    html.includes('id="btnGraduateViewTranscript"'),
-    "btnGraduateViewTranscript must be present in battle.html",
-  );
-  assert.ok(
     html.includes('id="modalAcademicTranscript"'),
-    "modalAcademicTranscript must be present in battle.html",
+    "modalAcademicTranscript must be present in debrief.html",
   );
   assert.ok(
     html.includes("ACADEMIC DIPLOMA TRANSCRIPT • CANDIDATE DOSSIER"),
-    "Modal title must be present",
+    "Modal title must be present in debrief.html",
   );
   assert.ok(
     html.includes('id="transcriptOverallMedian"'),

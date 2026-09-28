@@ -579,7 +579,7 @@ if (typeof document !== "undefined") {
           if (combatEngine && typeof combatEngine.pauseCombat === "function") {
             combatEngine.pauseCombat();
           }
-        }
+        },
       });
       window.Mathinik.Core.SceneManager.transitionTo("battle");
     }
@@ -754,7 +754,19 @@ if (typeof document !== "undefined") {
       btnDraftConfirm: document.getElementById("btnDraftConfirm"),
       draftBasketCount: document.getElementById("draftBasketCount"),
       draftBasketQuota: document.getElementById("draftBasketQuota"),
-      defeatModal: document.getElementById("defeatModal"),
+      compactEndModal: document.getElementById("compactEndModal"),
+      compactModalTitle: document.getElementById("compactModalTitle"),
+      compactModalSubtitle: document.getElementById("compactModalSubtitle"),
+      compactEndBadge: document.getElementById("compactEndBadge"),
+      compactRoundsCleared: document.getElementById("compactRoundsCleared"),
+      compactElapsedTime: document.getElementById("compactElapsedTime"),
+      compactFinalBlow: document.getElementById("compactFinalBlow"),
+      btnCompactExamineDebrief: document.getElementById("btnCompactExamineDebrief"),
+      btnCompactContinueEndless: document.getElementById("btnCompactContinueEndless"),
+      battleCurtain: document.getElementById("battleCurtain"),
+      defeatModal:
+        document.getElementById("compactEndModal") ||
+        document.getElementById("defeatModal"),
       defeatRoundReached:
         document.getElementById("defeatRoundReached") ||
         document.getElementById("defeatFloorReached"),
@@ -826,6 +838,11 @@ if (typeof document !== "undefined") {
     }
     if (dom.tierBadge) {
       dom.tierBadge.textContent = activeDifficulty.toUpperCase();
+    }
+    if (dom.battleCurtain) {
+      setTimeout(() => {
+        dom.battleCurtain.classList.remove("active");
+      }, 100);
     }
 
     let currentDraftCallback = null;
@@ -1601,9 +1618,9 @@ if (typeof document !== "undefined") {
         dom.enemySpd.textContent = enemy.spd;
         if (dom.enemyBlunder) {
           const blunderPct = Math.round(
-            ((combatEngine && combatEngine.calculateEnemyBlunderChance)
+            (combatEngine && combatEngine.calculateEnemyBlunderChance
               ? combatEngine.calculateEnemyBlunderChance()
-              : (combatEngine && combatEngine.getEnemyBlunderChance)
+              : combatEngine && combatEngine.getEnemyBlunderChance
                 ? combatEngine.getEnemyBlunderChance()
                 : Math.min(
                     0.5,
@@ -2028,8 +2045,14 @@ if (typeof document !== "undefined") {
     }
 
     function updateTimelineFit() {
-      if (typeof window !== "undefined" && window.Mathinik?.UI?.TimelineController) {
-        return window.Mathinik.UI.TimelineController.updateTimelineFit(dom.avTrack, combatEngine);
+      if (
+        typeof window !== "undefined" &&
+        window.Mathinik?.UI?.TimelineController
+      ) {
+        return window.Mathinik.UI.TimelineController.updateTimelineFit(
+          dom.avTrack,
+          combatEngine,
+        );
       }
       if (!dom.avTrack) return 8;
       const h = dom.avTrack.clientHeight || 490;
@@ -2039,8 +2062,14 @@ if (typeof document !== "undefined") {
     }
 
     function createTimelineUnitElement(unit, isFirst) {
-      if (typeof window !== "undefined" && window.Mathinik?.UI?.TimelineController) {
-        return window.Mathinik.UI.TimelineController.createTimelineUnitElement(unit, isFirst);
+      if (
+        typeof window !== "undefined" &&
+        window.Mathinik?.UI?.TimelineController
+      ) {
+        return window.Mathinik.UI.TimelineController.createTimelineUnitElement(
+          unit,
+          isFirst,
+        );
       }
       const unitEl = document.createElement("div");
       unitEl.className = `av-unit ${unit.isPlayer ? "unit-player" : "unit-enemy"}`;
@@ -2048,27 +2077,53 @@ if (typeof document !== "undefined") {
     }
 
     function updateTimelineUnitElement(el, unit, isFirst) {
-      if (typeof window !== "undefined" && window.Mathinik?.UI?.TimelineController) {
-        window.Mathinik.UI.TimelineController.updateTimelineUnitElement(el, unit, isFirst);
+      if (
+        typeof window !== "undefined" &&
+        window.Mathinik?.UI?.TimelineController
+      ) {
+        window.Mathinik.UI.TimelineController.updateTimelineUnitElement(
+          el,
+          unit,
+          isFirst,
+        );
       }
     }
 
     function spawnEmeraldParticleTrail(targetEl) {
-      if (typeof window !== "undefined" && window.Mathinik?.UI?.TimelineController) {
-        window.Mathinik.UI.TimelineController.spawnEmeraldParticleTrail(targetEl, dom.avTrack);
+      if (
+        typeof window !== "undefined" &&
+        window.Mathinik?.UI?.TimelineController
+      ) {
+        window.Mathinik.UI.TimelineController.spawnEmeraldParticleTrail(
+          targetEl,
+          dom.avTrack,
+        );
       }
     }
 
     function handleActionAdvanceAnimation(data) {
-      if (typeof window !== "undefined" && window.Mathinik?.UI?.TimelineController) {
-        window.Mathinik.UI.TimelineController.handleActionAdvanceAnimation(dom.avTrack, data);
+      if (
+        typeof window !== "undefined" &&
+        window.Mathinik?.UI?.TimelineController
+      ) {
+        window.Mathinik.UI.TimelineController.handleActionAdvanceAnimation(
+          dom.avTrack,
+          data,
+        );
       }
     }
 
     function renderAvTimeline(timeline, currentState) {
       if (!isEngineBootstrapped) return;
-      if (typeof window !== "undefined" && window.Mathinik?.UI?.TimelineController) {
-        window.Mathinik.UI.TimelineController.render(dom.avTrack, timeline, currentState);
+      if (
+        typeof window !== "undefined" &&
+        window.Mathinik?.UI?.TimelineController
+      ) {
+        window.Mathinik.UI.TimelineController.render(
+          dom.avTrack,
+          timeline,
+          currentState,
+        );
       }
     }
 
@@ -4653,10 +4708,16 @@ if (typeof document !== "undefined") {
         : entry;
     }
 
-
     function renderEntityStatItems(entity, isPlayer, gridEl) {
-      if (typeof window !== "undefined" && window.Mathinik?.UI?.IntelInspector) {
-        return window.Mathinik.UI.IntelInspector.renderEntityStatItems(entity, isPlayer, gridEl);
+      if (
+        typeof window !== "undefined" &&
+        window.Mathinik?.UI?.IntelInspector
+      ) {
+        return window.Mathinik.UI.IntelInspector.renderEntityStatItems(
+          entity,
+          isPlayer,
+          gridEl,
+        );
       }
     }
 
@@ -4666,8 +4727,16 @@ if (typeof document !== "undefined") {
       playerGridEl,
       enemyGridEl,
     ) {
-      if (typeof window !== "undefined" && window.Mathinik?.UI?.IntelInspector) {
-        return window.Mathinik.UI.IntelInspector.renderCombatStatsOverview(player, enemy, playerGridEl, enemyGridEl);
+      if (
+        typeof window !== "undefined" &&
+        window.Mathinik?.UI?.IntelInspector
+      ) {
+        return window.Mathinik.UI.IntelInspector.renderCombatStatsOverview(
+          player,
+          enemy,
+          playerGridEl,
+          enemyGridEl,
+        );
       }
     }
 
@@ -4908,9 +4977,9 @@ if (typeof document !== "undefined") {
         const activeFamilies = player.activeSetFamilies || [];
         const isEndless = Boolean(
           combatEngine &&
-            (combatEngine.isEndlessMode ||
-              combatEngine.round > 30 ||
-              (player && player.isEndless)),
+          (combatEngine.isEndlessMode ||
+            combatEngine.round > 30 ||
+            (player && player.isEndless)),
         );
         const maxActive = isEndless ? Infinity : 3;
 
@@ -5128,7 +5197,10 @@ if (typeof document !== "undefined") {
     }
 
     function addCombatLogEntry(msg) {
-      if (typeof window !== "undefined" && window.Mathinik?.UI?.CombatLogController) {
+      if (
+        typeof window !== "undefined" &&
+        window.Mathinik?.UI?.CombatLogController
+      ) {
         return window.Mathinik.UI.CombatLogController.addEntry(msg);
       }
     }
@@ -5330,8 +5402,15 @@ if (typeof document !== "undefined") {
 
     function renderEntityStatuses(statuses, target) {
       if (!isEngineBootstrapped) return;
-      if (typeof window !== "undefined" && window.Mathinik?.UI?.StatusTrayController) {
-        return window.Mathinik.UI.StatusTrayController.render(statuses, target, dom);
+      if (
+        typeof window !== "undefined" &&
+        window.Mathinik?.UI?.StatusTrayController
+      ) {
+        return window.Mathinik.UI.StatusTrayController.render(
+          statuses,
+          target,
+          dom,
+        );
       }
     }
 
@@ -5567,24 +5646,113 @@ if (typeof document !== "undefined") {
       checkAndSavePbSplits();
       updateGhostPacingHud();
       activeGraduateDoneCallback = done;
-      if (!dom.graduateModal) {
-        if (done) done("GRADUATE");
-        return;
-      }
-      const gradContainer =
-        document.getElementById("graduatePerksContainer") ||
-        (dom.graduateModal
-          ? dom.graduateModal.querySelector("#graduatePerksContainer")
-          : null);
-      if (gradContainer) {
-        const owned =
+
+      const elapsedSec = (combatEngine && combatEngine.elapsedTime) || 0;
+      const finalTimeStr = formatTime(elapsedSec);
+      const totalQ =
+        (combatEngine &&
+          combatEngine.player &&
+          combatEngine.player.totalQuestions) ||
+        0;
+      const correctA =
+        (combatEngine &&
+          combatEngine.player &&
+          combatEngine.player.correctAnswers) ||
+        0;
+      const accuracyRate =
+        totalQ > 0 ? Math.round((correctA / totalQ) * 100) : 100;
+      const fastSolvesCount =
+        (combatEngine &&
+          combatEngine.player &&
+          combatEngine.player.fastSolvesCount) ||
+        0;
+
+      const runSummary = {
+        major:
+          (combatEngine && combatEngine.player && combatEngine.player.major) ||
+          config.major ||
+          "CRAM",
+        playerName:
+          (combatEngine && combatEngine.player && combatEngine.player.name) ||
+          config.player_name ||
+          "Student",
+        realm:
+          (combatEngine && combatEngine.realm) || config.realm || "OVERWORLD",
+        difficulty:
+          (combatEngine && combatEngine.difficulty) ||
+          config.difficulty ||
+          "medium",
+        roundsCleared: 30,
+        totalTime: finalTimeStr,
+        outcome: "VICTORY",
+        causeOfDeath: "Thesis Defended (Valedictorian)",
+        accuracy: accuracyRate,
+        fastSolves: fastSolvesCount,
+        totalSolves: correctA,
+        operationStats:
+          combatEngine && typeof combatEngine.getOperationSummary === "function"
+            ? combatEngine.getOperationSummary()
+            : {},
+        ownedPerks:
           (combatEngine &&
             combatEngine.player &&
             combatEngine.player.ownedPerks) ||
-          [];
-        renderSyllabusMatrix(gradContainer, owned);
+          [],
+        diagnostics: (combatEngine && combatEngine.runDiagnostics) || {},
+        splits: (combatEngine && combatEngine.splits) || [],
+      };
+
+      const SM =
+        (typeof window !== "undefined" &&
+          window.Mathinik &&
+          window.Mathinik.Core &&
+          window.Mathinik.Core.StorageManager) ||
+        (typeof StorageManager !== "undefined" ? StorageManager : null);
+
+      if (SM && typeof SM.setCompletedRun === "function") {
+        SM.setCompletedRun(runSummary);
+      } else if (typeof sessionStorage !== "undefined") {
+        try {
+          sessionStorage.setItem(
+            "mathinik_completed_run",
+            JSON.stringify(runSummary),
+          );
+        } catch (e) {}
       }
-      dom.graduateModal.classList.remove("hidden");
+
+      if (
+        window.Mathinik &&
+        window.Mathinik.UI &&
+        window.Mathinik.UI.ModalManager &&
+        dom.compactEndModal
+      ) {
+        window.Mathinik.UI.ModalManager.renderCompactPostBattle(
+          dom.compactEndModal,
+          {
+            isVictory: true,
+            roundsCleared: 30,
+            finalTime: finalTimeStr,
+            causeOfDeath: "Thesis Defended",
+            runSummary: runSummary,
+            onContinueEndless: () => {
+              if (activeGraduateDoneCallback) {
+                const cb = activeGraduateDoneCallback;
+                activeGraduateDoneCallback = null;
+                cb("CONTINUE");
+              }
+              updateGhostPacingHud();
+            },
+          },
+        );
+        openModal(dom.compactEndModal);
+        return;
+      }
+
+      if (dom.graduateModal) {
+        dom.graduateModal.classList.remove("hidden");
+      } else if (done) {
+        done("GRADUATE");
+      }
     }
 
     if (dom.btnGraduateHonors) {
@@ -5595,33 +5763,6 @@ if (typeof document !== "undefined") {
           const cb = activeGraduateDoneCallback;
           activeGraduateDoneCallback = null;
           cb("GRADUATE");
-        }
-        if (dom.defeatModal) {
-          if (dom.defeatModalTitle) {
-            dom.defeatModalTitle.textContent = "VALEDICTORIAN GRADUATION";
-            dom.defeatModalTitle.style.color = "var(--accent-gold)";
-          }
-          if (dom.defeatModalSubtitle) {
-            dom.defeatModalSubtitle.textContent =
-              "Conferred Summa Cum Laude across all academic halls.";
-          }
-          if (dom.defeatPerksContainer) {
-            const owned =
-              (combatEngine &&
-                combatEngine.player &&
-                combatEngine.player.ownedPerks) ||
-              [];
-            renderSyllabusMatrix(dom.defeatPerksContainer, owned);
-          }
-          dom.defeatModal.classList.add("visible");
-          if (
-            combatEngine &&
-            !combatEngine.careerStatsRecorded &&
-            typeof combatEngine.getOperationSummary === "function"
-          ) {
-            const summary = combatEngine.getOperationSummary();
-            updateCareerAnalytics(summary);
-          }
         }
       });
     }
@@ -6105,7 +6246,8 @@ if (typeof document !== "undefined") {
           const isWideSet = totalPieces > 3 || setKey === "AVATAR";
 
           if (isWideSet) {
-            clusterEl.className = "syllabus-set-cluster syllabus-set-cluster-wide";
+            clusterEl.className =
+              "syllabus-set-cluster syllabus-set-cluster-wide";
             clusterEl.style.gridColumn = "1 / -1";
             clusterEl.style.width = "100%";
           }
@@ -6522,7 +6664,82 @@ if (typeof document !== "undefined") {
         overviewPlayerBadge.textContent = combatEngine.player.major || "CRAM";
       }
 
-      openModal(dom.defeatModal);
+      const runSummary = {
+        major:
+          combatEngine && combatEngine.player
+            ? combatEngine.player.major
+            : config.major || "CRAM",
+        playerName:
+          (combatEngine && combatEngine.player && combatEngine.player.name) ||
+          config.player_name ||
+          "Student",
+        realm: combatEngine ? combatEngine.realm : config.realm || "OVERWORLD",
+        difficulty:
+          combatEngine ? combatEngine.difficulty : config.difficulty || "medium",
+        roundsCleared: roundVal,
+        totalTime: formatTime(
+          (combatEngine && combatEngine.elapsedTime) || 0,
+        ),
+        outcome: outcome || "DEFEAT",
+        causeOfDeath:
+          (combatEngine && combatEngine.enemy && combatEngine.enemy.name) ||
+          (outcome === "FORFEIT" ? "Exam Withdrawal" : "Academic Probation"),
+        accuracy: fastRate,
+        fastSolves: fastSolves,
+        totalSolves: totalSolves,
+        operationStats:
+          combatEngine && typeof combatEngine.getOperationSummary === "function"
+            ? combatEngine.getOperationSummary()
+            : {},
+        ownedPerks:
+          (combatEngine &&
+            combatEngine.player &&
+            combatEngine.player.ownedPerks) ||
+          [],
+        diagnostics: (combatEngine && combatEngine.runDiagnostics) || {},
+        splits: (combatEngine && combatEngine.splits) || [],
+      };
+
+      const SM =
+        (typeof window !== "undefined" &&
+          window.Mathinik &&
+          window.Mathinik.Core &&
+          window.Mathinik.Core.StorageManager) ||
+        (typeof StorageManager !== "undefined" ? StorageManager : null);
+
+      if (SM && typeof SM.setCompletedRun === "function") {
+        SM.setCompletedRun(runSummary);
+      } else if (typeof sessionStorage !== "undefined") {
+        try {
+          sessionStorage.setItem(
+            "mathinik_completed_run",
+            JSON.stringify(runSummary),
+          );
+        } catch (e) {}
+      }
+
+      if (
+        window.Mathinik &&
+        window.Mathinik.UI &&
+        window.Mathinik.UI.ModalManager &&
+        dom.compactEndModal
+      ) {
+        window.Mathinik.UI.ModalManager.renderCompactPostBattle(
+          dom.compactEndModal,
+          {
+            isVictory: outcome === "VICTORY" || outcome === "GRADUATE",
+            roundsCleared: roundVal,
+            finalTime: formatTime(
+              (combatEngine && combatEngine.elapsedTime) || 0,
+            ),
+            causeOfDeath: runSummary.causeOfDeath,
+            runSummary: runSummary,
+          },
+        );
+        openModal(dom.compactEndModal);
+      } else if (dom.defeatModal) {
+        openModal(dom.defeatModal);
+      }
 
       if (
         combatEngine &&

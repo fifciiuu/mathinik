@@ -36,7 +36,7 @@ class CurriculumEngine {
         correctAnswer: (a + b).toString(),
         acceptedAnswers: [(a + b).toString()],
         inputType: "NUMERIC",
-        signature: `add_${a}_${b}`
+        signature: `add_${a}_${b}`,
       };
     }
 
@@ -52,7 +52,7 @@ class CurriculumEngine {
       signature: p.signature,
       isSuperSpike: Boolean(p.isSuperSpike),
       inputType: p.inputType || "NUMERIC",
-      rawProblem: p
+      rawProblem: p,
     });
   }
 
@@ -60,8 +60,14 @@ class CurriculumEngine {
     const elapsedSec = elapsedMs / 1000;
     const timeLimit = problem.timeLimitSec || problem.timeLimit || 15;
     const isTimeout = elapsedSec > timeLimit;
-    const cleanUser = (userAnswer !== null && userAnswer !== undefined) ? String(userAnswer).trim().toLowerCase() : "";
-    const cleanExpected = (problem.expectedAnswer !== null && problem.expectedAnswer !== undefined) ? String(problem.expectedAnswer).trim().toLowerCase() : "";
+    const cleanUser =
+      userAnswer !== null && userAnswer !== undefined
+        ? String(userAnswer).trim().toLowerCase()
+        : "";
+    const cleanExpected =
+      problem.expectedAnswer !== null && problem.expectedAnswer !== undefined
+        ? String(problem.expectedAnswer).trim().toLowerCase()
+        : "";
 
     let isAccepted = false;
     if (!isTimeout) {
@@ -69,7 +75,7 @@ class CurriculumEngine {
         const sub = this.mathEngine.evaluateSubmission({
           problem: problem.rawProblem,
           rawInput: userAnswer,
-          elapsedSeconds: elapsedSec
+          elapsedSeconds: elapsedSec,
         });
         isAccepted = sub.isCorrect;
       } else {
@@ -77,7 +83,7 @@ class CurriculumEngine {
       }
     }
 
-    const isFastSolve = isAccepted && elapsedSec <= (timeLimit * 0.4);
+    const isFastSolve = isAccepted && elapsedSec <= timeLimit * 0.4;
     const score = isAccepted ? (isFastSolve ? 150 : 100) : 0;
 
     return {
@@ -86,7 +92,7 @@ class CurriculumEngine {
       isFastSolve,
       score,
       elapsedMs,
-      expectedAnswer: cleanExpected
+      expectedAnswer: cleanExpected,
     };
   }
 }
@@ -104,6 +110,6 @@ if (typeof window !== "undefined") {
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     CurriculumEngine,
-    defaultCurriculumEngine
+    defaultCurriculumEngine,
   };
 }

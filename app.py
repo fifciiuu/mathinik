@@ -91,6 +91,17 @@ def battle():
 
     return render_template('battle.html', major=major, realm=realm, difficulty=difficulty, player_name=player_name)
 
+@app.route('/debrief')
+def debrief():
+    player_id = session.get('player_id')
+    if not player_id:
+        return redirect(url_for('home'))
+    stats = db_helper.get_player_stats(player_id)
+    player = stats.get('player') if stats else {}
+    major = player.get('major', 'CRAM') if player else 'CRAM'
+    player_name = player.get('name', 'Student') if player else 'Student'
+    return render_template('debrief.html', major=major, stats=stats, player_name=player_name)
+
 @app.route('/api/run/record', methods=['POST'])
 def record_run():
     data = request.get_json() or {}

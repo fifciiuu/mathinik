@@ -28,7 +28,7 @@ class InputManager {
       const offset = Math.max(0, Math.round(vh - vvh));
       document.documentElement.style.setProperty(
         "--keyboard-offset",
-        `${offset}px`
+        `${offset}px`,
       );
       if (offset > 120) {
         document.body.classList.add("keyboard-active");

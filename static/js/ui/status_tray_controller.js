@@ -2,7 +2,7 @@ class StatusTrayController {
   constructor() {
     this.lastKnownDurations = {
       player: {},
-      enemy: {}
+      enemy: {},
     };
 
     this.LEGIT_AFFLICTIONS = new Set([
@@ -30,7 +30,7 @@ class StatusTrayController {
       "EMPOWER",
       "FORTIFY",
       "WARD",
-      "PIERCE"
+      "PIERCE",
     ]);
 
     this.boundHandleStatus = (payload) => {
@@ -40,7 +40,10 @@ class StatusTrayController {
     };
 
     if (typeof window !== "undefined" && window.Mathinik?.Core?.EventBus) {
-      window.Mathinik.Core.EventBus.on("STATUS_APPLIED", this.boundHandleStatus);
+      window.Mathinik.Core.EventBus.on(
+        "STATUS_APPLIED",
+        this.boundHandleStatus,
+      );
     }
   }
 
@@ -61,12 +64,28 @@ class StatusTrayController {
     const isEnemy = target === "enemy";
     const domObj = domRefs || (typeof dom !== "undefined" ? dom : {});
     const containerEl = isEnemy
-      ? domObj.enemyBossStatusRow || domObj.enemyStatusTray || domObj.enemyStatusList || (typeof document !== "undefined" ? document.getElementById("enemyBossStatusRow") || document.getElementById("enemyStatusTray") : null)
-      : domObj.playerStatusTray || domObj.playerStatusList || (typeof document !== "undefined" ? document.getElementById("playerStatusTray") : null);
+      ? domObj.enemyBossStatusRow ||
+        domObj.enemyStatusTray ||
+        domObj.enemyStatusList ||
+        (typeof document !== "undefined"
+          ? document.getElementById("enemyBossStatusRow") ||
+            document.getElementById("enemyStatusTray")
+          : null)
+      : domObj.playerStatusTray ||
+        domObj.playerStatusList ||
+        (typeof document !== "undefined"
+          ? document.getElementById("playerStatusTray")
+          : null);
 
     const avatarSlot = isEnemy
-      ? domObj.enemyAvatarSlot || (typeof document !== "undefined" ? document.getElementById("enemyAvatarSlot") : null)
-      : domObj.playerAvatarSlot || (typeof document !== "undefined" ? document.getElementById("playerAvatarSlot") : null);
+      ? domObj.enemyAvatarSlot ||
+        (typeof document !== "undefined"
+          ? document.getElementById("enemyAvatarSlot")
+          : null)
+      : domObj.playerAvatarSlot ||
+        (typeof document !== "undefined"
+          ? document.getElementById("playerAvatarSlot")
+          : null);
 
     if (avatarSlot) {
       const hasSleep = (statuses || []).some((s) => s.type === "SLEEP");
@@ -78,13 +97,13 @@ class StatusTrayController {
     if (!containerEl) return;
 
     const validStatuses = (statuses || []).filter((st) =>
-      this.LEGIT_AFFLICTIONS.has(st.type)
+      this.LEGIT_AFFLICTIONS.has(st.type),
     );
 
     if (isEnemy && domObj.enemyBossStatusRow) {
       domObj.enemyBossStatusRow.classList.toggle(
         "hidden",
-        validStatuses.length === 0
+        validStatuses.length === 0,
       );
     }
 
@@ -104,13 +123,13 @@ class StatusTrayController {
           type: st.type,
           duration: st.duration,
           count: 1,
-          value: st.value || 0
+          value: st.value || 0,
         };
       } else {
         grouped[st.type].count += 1;
         grouped[st.type].duration = Math.max(
           grouped[st.type].duration,
-          st.duration
+          st.duration,
         );
       }
     });
@@ -128,14 +147,18 @@ class StatusTrayController {
       currentMap[info.type] = info.duration;
       const durationsMap =
         this.lastKnownDurations[target] ||
-        (typeof lastKnownDurations !== "undefined" && lastKnownDurations && lastKnownDurations[target] ? lastKnownDurations[target] : {});
+        (typeof lastKnownDurations !== "undefined" &&
+        lastKnownDurations &&
+        lastKnownDurations[target]
+          ? lastKnownDurations[target]
+          : {});
       const prevDur = durationsMap[info.type];
       const isTick = prevDur !== undefined && info.duration < prevDur;
       const label = info.count > 1 ? `x${info.count}` : `${info.duration}t`;
       const stackCount = info.count || 1;
 
       let badge = containerEl.querySelector(
-        `[data-status-type="${info.type}"]`
+        `[data-status-type="${info.type}"]`,
       );
       if (badge) {
         const durSpan = badge.querySelector(".status-dur");
@@ -205,7 +228,10 @@ class StatusTrayController {
 
   destroy() {
     if (typeof window !== "undefined" && window.Mathinik?.Core?.EventBus) {
-      window.Mathinik.Core.EventBus.off("STATUS_APPLIED", this.boundHandleStatus);
+      window.Mathinik.Core.EventBus.off(
+        "STATUS_APPLIED",
+        this.boundHandleStatus,
+      );
     }
   }
 }
@@ -223,6 +249,6 @@ if (typeof window !== "undefined") {
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     StatusTrayController,
-    defaultStatusTrayController
+    defaultStatusTrayController,
   };
 }

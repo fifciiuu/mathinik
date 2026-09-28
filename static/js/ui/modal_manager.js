@@ -27,7 +27,9 @@ class ModalManager {
     }
     this.modalStack.push(modalEl);
 
-    const focusable = modalEl.querySelector("button, input, select, textarea, [tabindex]:not([tabindex='-1'])");
+    const focusable = modalEl.querySelector(
+      "button, input, select, textarea, [tabindex]:not([tabindex='-1'])",
+    );
     if (focusable) {
       try {
         focusable.focus();
@@ -74,7 +76,10 @@ class ModalManager {
   serializeCompletedRun(runSummary = {}) {
     if (typeof sessionStorage !== "undefined") {
       try {
-        sessionStorage.setItem("mathinik_completed_run", JSON.stringify(runSummary));
+        sessionStorage.setItem(
+          "mathinik_completed_run",
+          JSON.stringify(runSummary),
+        );
       } catch (e) {}
     }
   }
@@ -89,30 +94,61 @@ class ModalManager {
       finalTime = "00:00",
       causeOfDeath = "Academic Probation",
       onContinueEndless = null,
-      onDebrief = null
+      onDebrief = null,
     } = options;
 
-    const titleText = isVictory ? "SUMMA CUM LAUDE" : "ACADEMIC PROBATION";
-    const titleClass = isVictory ? "text-cyan" : "text-rose";
-
-    const titleEl = el.querySelector(".post-battle-title") || el.querySelector("h2");
-    if (titleEl) {
-      titleEl.textContent = titleText;
-      titleEl.className = `post-battle-title ${titleClass}`;
+    let titleText = isVictory ? "SUMMA CUM LAUDE" : "ACADEMIC PROBATION";
+    let titleColor = isVictory ? "var(--accent-gold)" : "var(--accent-rose)";
+    if (!isVictory && roundsCleared > 30) {
+      titleText = "HONORARY RETIREMENT";
+      titleColor = "var(--accent-gold)";
     }
 
-    const roundsEl = el.querySelector(".rounds-cleared-val");
+    const titleEl =
+      el.querySelector("#compactModalTitle") ||
+      el.querySelector(".post-battle-title") ||
+      el.querySelector("h2");
+    if (titleEl) {
+      titleEl.textContent = titleText;
+      titleEl.style.color = titleColor;
+    }
+
+    const subtitleEl = el.querySelector("#compactModalSubtitle");
+    if (subtitleEl) {
+      subtitleEl.textContent = isVictory
+        ? "Conferred across all academic halls. Your thesis is fully defended."
+        : roundsCleared > 30
+          ? "You concluded your advanced graduate studies with emeritus distinction."
+          : "You ran out of stamina before clearing the finals. Review syllabus and attempt examination again.";
+    }
+
+    const roundsEl =
+      el.querySelector("#compactRoundsCleared") ||
+      el.querySelector(".rounds-cleared-val");
     if (roundsEl) roundsEl.textContent = `${roundsCleared}`;
 
-    const timeEl = el.querySelector(".final-time-val");
+    const timeEl =
+      el.querySelector("#compactElapsedTime") ||
+      el.querySelector(".final-time-val");
     if (timeEl) timeEl.textContent = `${finalTime}`;
 
-    const causeEl = el.querySelector(".cause-of-death-val");
-    if (causeEl) causeEl.textContent = isVictory ? "Final Boss Vanquished" : causeOfDeath;
+    const causeEl =
+      el.querySelector("#compactFinalBlow") ||
+      el.querySelector(".cause-of-death-val");
+    if (causeEl)
+      causeEl.textContent = isVictory ? "Final Boss Vanquished" : causeOfDeath;
 
-    const endlessBtn = el.querySelector(".btn-continue-endless");
+    const endlessBtn =
+      el.querySelector("#btnCompactContinueEndless") ||
+      el.querySelector(".btn-continue-endless");
     if (endlessBtn) {
-      endlessBtn.style.display = isVictory ? "inline-flex" : "none";
+      if (isVictory) {
+        endlessBtn.classList.remove("hidden");
+        endlessBtn.style.display = "inline-flex";
+      } else {
+        endlessBtn.classList.add("hidden");
+        endlessBtn.style.display = "none";
+      }
       if (onContinueEndless) {
         endlessBtn.onclick = (e) => {
           e.preventDefault();
@@ -122,20 +158,32 @@ class ModalManager {
       }
     }
 
-    const debriefBtn = el.querySelector(".btn-examine-debrief");
+    const debriefBtn =
+      el.querySelector("#btnCompactExamineDebrief") ||
+      el.querySelector(".btn-examine-debrief");
     if (debriefBtn) {
       debriefBtn.onclick = (e) => {
         e.preventDefault();
-        this.serializeCompletedRun(options.runSummary || {
-          isVictory,
-          roundsCleared,
-          finalTime,
-          causeOfDeath
-        });
+        this.serializeCompletedRun(
+          options.runSummary || {
+            isVictory,
+            roundsCleared,
+            finalTime,
+            causeOfDeath,
+          },
+        );
         if (onDebrief) {
           onDebrief();
         } else if (typeof window !== "undefined") {
-          window.location.href = "/debrief";
+          const curtain = document.getElementById("battleCurtain");
+          if (curtain) {
+            curtain.classList.add("active");
+            setTimeout(() => {
+              window.location.href = "/debrief";
+            }, 500);
+          } else {
+            window.location.href = "/debrief";
+          }
         }
       };
     }
@@ -155,6 +203,6 @@ if (typeof window !== "undefined") {
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     ModalManager,
-    defaultModalManager
+    defaultModalManager,
   };
 }

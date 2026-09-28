@@ -3,7 +3,11 @@ class TimelineController {
     this.trackContainer = trackContainer;
     this.boundHandleTick = (payload) => {
       if (payload && payload.timeline) {
-        this.render(this.trackContainer, payload.timeline, payload.currentState);
+        this.render(
+          this.trackContainer,
+          payload.timeline,
+          payload.currentState,
+        );
       }
     };
 
@@ -26,7 +30,9 @@ class TimelineController {
   }
 
   updateTimelineFit(trackEl = null, combatEngine = null) {
-    const track = trackEl || this.trackContainer ||
+    const track =
+      trackEl ||
+      this.trackContainer ||
       (typeof dom !== "undefined" && dom && dom.avTrack) ||
       (typeof document !== "undefined" && document.getElementById("avTrack"));
     if (!track) return 8;
@@ -44,7 +50,7 @@ class TimelineController {
     unitEl.className = `av-unit ${isPlayer ? "unit-player" : "unit-enemy"}`;
     unitEl.setAttribute(
       "data-uid",
-      unit.uid || (isPlayer ? "player" : "enemy")
+      unit.uid || (isPlayer ? "player" : "enemy"),
     );
 
     if (isFirst) {
@@ -70,7 +76,7 @@ class TimelineController {
   updateTimelineUnitElement(el, unit, isFirst) {
     el.setAttribute(
       "data-uid",
-      unit.uid || (unit.isPlayer ? "player" : "enemy")
+      unit.uid || (unit.isPlayer ? "player" : "enemy"),
     );
     if (isFirst) {
       el.classList.add("active-turn", "active-turn-card");
@@ -128,7 +134,9 @@ class TimelineController {
   }
 
   handleActionAdvanceAnimation(trackEl, data) {
-    const track = trackEl || this.trackContainer ||
+    const track =
+      trackEl ||
+      this.trackContainer ||
       (typeof dom !== "undefined" && dom && dom.avTrack);
     if (!track) return;
     const targetSelector =
@@ -148,7 +156,9 @@ class TimelineController {
   }
 
   render(trackContainer = null, timeline = [], currentState = null) {
-    const track = trackContainer || this.trackContainer ||
+    const track =
+      trackContainer ||
+      this.trackContainer ||
       (typeof dom !== "undefined" && dom && dom.avTrack) ||
       (typeof document !== "undefined" && document.getElementById("avTrack"));
     if (!track) return;
@@ -174,7 +184,7 @@ class TimelineController {
     }
 
     const existingNodes = Array.from(
-      track.querySelectorAll(".av-unit:not(.unit-pop-exit)")
+      track.querySelectorAll(".av-unit:not(.unit-pop-exit)"),
     );
 
     if (existingNodes.length === 0) {
@@ -187,8 +197,7 @@ class TimelineController {
     const isSameSequence =
       existingNodes.length === timeline.length &&
       timeline.every(
-        (unit, idx) =>
-          existingNodes[idx].getAttribute("data-uid") === unit.uid
+        (unit, idx) => existingNodes[idx].getAttribute("data-uid") === unit.uid,
       );
 
     if (isSameSequence) {
@@ -208,7 +217,7 @@ class TimelineController {
           el: el,
           slotIndex: idx,
           visualTop: rect.top - trackRect.top,
-          layoutTop: el.offsetTop
+          layoutTop: el.offsetTop,
         });
       }
     });
@@ -337,6 +346,6 @@ if (typeof window !== "undefined") {
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     TimelineController,
-    defaultTimelineController
+    defaultTimelineController,
   };
 }

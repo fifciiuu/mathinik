@@ -632,7 +632,7 @@ class CombatEngine {
       major:
         ((options.major || options.candidateMajor) === "CRAMMER"
           ? "CRAM"
-          : (options.major || options.candidateMajor)) || "CRAM",
+          : options.major || options.candidateMajor) || "CRAM",
       combatClass: "RANGED",
       get isMelee() {
         if (this.combatClass === "HYBRID") {
@@ -713,7 +713,10 @@ class CombatEngine {
       if (typeof window !== "undefined" && window.Mathinik?.Core?.EventBus) {
         window.Mathinik.Core.EventBus.emit("STATE_CHANGE", state);
         if (state && state.avTimeline) {
-          window.Mathinik.Core.EventBus.emit("TIMELINE_TICK", { timeline: state.avTimeline, currentState: state });
+          window.Mathinik.Core.EventBus.emit("TIMELINE_TICK", {
+            timeline: state.avTimeline,
+            currentState: state,
+          });
         }
       }
     };
@@ -729,7 +732,13 @@ class CombatEngine {
     this.onDamageText = (text, isCrit, target, damageType, delay) => {
       rawDamageText(text, isCrit, target, damageType, delay);
       if (typeof window !== "undefined" && window.Mathinik?.Core?.EventBus) {
-        window.Mathinik.Core.EventBus.emit("DAMAGE_TEXT", { text, isCrit, target, damageType, delay });
+        window.Mathinik.Core.EventBus.emit("DAMAGE_TEXT", {
+          text,
+          isCrit,
+          target,
+          damageType,
+          delay,
+        });
       }
     };
     this.onDraftPrompt = options.onDraftPrompt || (() => {});
@@ -952,8 +961,7 @@ class CombatEngine {
       enumerable: true,
     });
 
-    let catalog =
-      typeof MAJORS_CATALOG !== "undefined" ? MAJORS_CATALOG : null;
+    let catalog = typeof MAJORS_CATALOG !== "undefined" ? MAJORS_CATALOG : null;
     if (!catalog && typeof require !== "undefined") {
       try {
         catalog = require("./data/majors_catalog.js").MAJORS_CATALOG;
@@ -1957,7 +1965,11 @@ class CombatEngine {
     }
 
     const baseDamage = 34;
-    if (this.enemy && this.enemy.statuses && this.enemy.statuses.some((s) => s.type === "CATATONIA")) {
+    if (
+      this.enemy &&
+      this.enemy.statuses &&
+      this.enemy.statuses.some((s) => s.type === "CATATONIA")
+    ) {
       evalResult.isFastSolve = true;
       evalResult.isCrit = true;
     }
@@ -2332,76 +2344,188 @@ class CombatEngine {
     }
 
     if (this.enemy) {
-      if (this.hasPerk("thermo_plasma") ? Math.random() < 0.7 : this.hasPerk("thermo_convection") ? Math.random() < 0.5 : this.hasPerk("thermo_burner") ? Math.random() < 0.3 : false) {
-        const stacks = this.hasPerk("thermo_plasma") ? 3 : this.hasPerk("thermo_convection") ? 2 : 1;
-        this.applyStatus(this.enemy, { type: "BURN", stacks: stacks, duration: stacks, shieldMelt: 15 });
-        this.log(`Thermal Convection: Ignited ${this.enemy.name} with ${stacks}x Burn stacks!`);
+      if (
+        this.hasPerk("thermo_plasma")
+          ? Math.random() < 0.7
+          : this.hasPerk("thermo_convection")
+            ? Math.random() < 0.5
+            : this.hasPerk("thermo_burner")
+              ? Math.random() < 0.3
+              : false
+      ) {
+        const stacks = this.hasPerk("thermo_plasma")
+          ? 3
+          : this.hasPerk("thermo_convection")
+            ? 2
+            : 1;
+        this.applyStatus(this.enemy, {
+          type: "BURN",
+          stacks: stacks,
+          duration: stacks,
+          shieldMelt: 15,
+        });
+        this.log(
+          `Thermal Convection: Ignited ${this.enemy.name} with ${stacks}x Burn stacks!`,
+        );
       }
 
-      if (this.hasPerk("phlebotomy_arterial") ? Math.random() < 0.7 : this.hasPerk("phlebotomy_tourniquet") ? Math.random() < 0.5 : this.hasPerk("phlebotomy_lancet") ? Math.random() < 0.3 : false) {
-        const stacks = this.hasPerk("phlebotomy_arterial") ? 3 : this.hasPerk("phlebotomy_tourniquet") ? 2 : 1;
-        this.applyStatus(this.enemy, { type: "BLEED", stacks: stacks, duration: stacks });
-        this.log(`Arterial Puncture: Inflicted ${stacks}x Bleed stacks on ${this.enemy.name}!`);
+      if (
+        this.hasPerk("phlebotomy_arterial")
+          ? Math.random() < 0.7
+          : this.hasPerk("phlebotomy_tourniquet")
+            ? Math.random() < 0.5
+            : this.hasPerk("phlebotomy_lancet")
+              ? Math.random() < 0.3
+              : false
+      ) {
+        const stacks = this.hasPerk("phlebotomy_arterial")
+          ? 3
+          : this.hasPerk("phlebotomy_tourniquet")
+            ? 2
+            : 1;
+        this.applyStatus(this.enemy, {
+          type: "BLEED",
+          stacks: stacks,
+          duration: stacks,
+        });
+        this.log(
+          `Arterial Puncture: Inflicted ${stacks}x Bleed stacks on ${this.enemy.name}!`,
+        );
       }
 
-      if (this.hasPerk("toxicology_catalyst") ? Math.random() < 0.7 : this.hasPerk("toxicology_corrosive") ? Math.random() < 0.5 : this.hasPerk("toxicology_vial") ? Math.random() < 0.3 : false) {
-        const stacks = this.hasPerk("toxicology_catalyst") ? 3 : this.hasPerk("toxicology_corrosive") ? 2 : 1;
-        this.applyStatus(this.enemy, { type: "POISON", stacks: stacks, duration: stacks });
-        this.log(`Toxicology Titration: Inflicted ${stacks}x Poison stacks on ${this.enemy.name}!`);
+      if (
+        this.hasPerk("toxicology_catalyst")
+          ? Math.random() < 0.7
+          : this.hasPerk("toxicology_corrosive")
+            ? Math.random() < 0.5
+            : this.hasPerk("toxicology_vial")
+              ? Math.random() < 0.3
+              : false
+      ) {
+        const stacks = this.hasPerk("toxicology_catalyst")
+          ? 3
+          : this.hasPerk("toxicology_corrosive")
+            ? 2
+            : 1;
+        this.applyStatus(this.enemy, {
+          type: "POISON",
+          stacks: stacks,
+          duration: stacks,
+        });
+        this.log(
+          `Toxicology Titration: Inflicted ${stacks}x Poison stacks on ${this.enemy.name}!`,
+        );
       }
 
-      if (this.hasPerk("necrotic_sepsis_core") ? Math.random() < 0.7 : this.hasPerk("necrotic_culture") ? Math.random() < 0.5 : this.hasPerk("necrotic_scalpel") ? Math.random() < 0.3 : false) {
-        const stacks = this.hasPerk("necrotic_sepsis_core") ? 3 : this.hasPerk("necrotic_culture") ? 2 : 1;
-        this.applyStatus(this.enemy, { type: "SEPSIS", stacks: stacks, duration: stacks });
-        this.log(`Necrotic Cascade: Inflicted ${stacks}x Sepsis stacks on ${this.enemy.name}!`);
+      if (
+        this.hasPerk("necrotic_sepsis_core")
+          ? Math.random() < 0.7
+          : this.hasPerk("necrotic_culture")
+            ? Math.random() < 0.5
+            : this.hasPerk("necrotic_scalpel")
+              ? Math.random() < 0.3
+              : false
+      ) {
+        const stacks = this.hasPerk("necrotic_sepsis_core")
+          ? 3
+          : this.hasPerk("necrotic_culture")
+            ? 2
+            : 1;
+        this.applyStatus(this.enemy, {
+          type: "SEPSIS",
+          stacks: stacks,
+          duration: stacks,
+        });
+        this.log(
+          `Necrotic Cascade: Inflicted ${stacks}x Sepsis stacks on ${this.enemy.name}!`,
+        );
       }
 
       if (evalResult.isFastSolve) {
         if (this.hasPerk("debuff_disgraced") && Math.random() < 0.25) {
-          this.applyStatus(this.enemy, { type: "DISGRACED", duration: 3, value: 0.15 });
-          this.log(`Academic Probation: Inflicted Disgraced (-15% DEF/RES) on ${this.enemy.name}!`);
+          this.applyStatus(this.enemy, {
+            type: "DISGRACED",
+            duration: 3,
+            value: 0.15,
+          });
+          this.log(
+            `Academic Probation: Inflicted Disgraced (-15% DEF/RES) on ${this.enemy.name}!`,
+          );
         }
         if (this.hasPerk("debuff_slow") && Math.random() < 0.25) {
           this.applyActionDelay(this.enemy, 15);
-          this.applyStatus(this.enemy, { type: "SLOW", duration: 3, value: 0.2 });
-          this.log(`Temporal Drag: Inflicted Slow on ${this.enemy.name} (+15 AV delay)!`);
+          this.applyStatus(this.enemy, {
+            type: "SLOW",
+            duration: 3,
+            value: 0.2,
+          });
+          this.log(
+            `Temporal Drag: Inflicted Slow on ${this.enemy.name} (+15 AV delay)!`,
+          );
         }
         if (this.hasPerk("debuff_weak") && Math.random() < 0.25) {
-          this.applyStatus(this.enemy, { type: "WEAK", duration: 3, value: 0.2 });
-          this.log(`Enervation Rune: Inflicted Weak (-20% DMG) on ${this.enemy.name}!`);
+          this.applyStatus(this.enemy, {
+            type: "WEAK",
+            duration: 3,
+            value: 0.2,
+          });
+          this.log(
+            `Enervation Rune: Inflicted Weak (-20% DMG) on ${this.enemy.name}!`,
+          );
         }
         if (this.hasPerk("debuff_armor_break") && Math.random() < 0.25) {
-          this.applyStatus(this.enemy, { type: "ARMOR_BREAK", duration: 3, value: 15 });
-          this.log(`Sundered Armor: Inflicted Armor Break (-15 DEF) on ${this.enemy.name}!`);
+          this.applyStatus(this.enemy, {
+            type: "ARMOR_BREAK",
+            duration: 3,
+            value: 15,
+          });
+          this.log(
+            `Sundered Armor: Inflicted Armor Break (-15 DEF) on ${this.enemy.name}!`,
+          );
         }
         if (this.hasPerk("debuff_vulnerable") && Math.random() < 0.25) {
-          this.applyStatus(this.enemy, { type: "VULNERABLE", duration: 3, value: 0.2 });
-          this.log(`Exposed Weakpoint: Inflicted Vulnerable (+20% DMG taken) on ${this.enemy.name}!`);
+          this.applyStatus(this.enemy, {
+            type: "VULNERABLE",
+            duration: 3,
+            value: 0.2,
+          });
+          this.log(
+            `Exposed Weakpoint: Inflicted Vulnerable (+20% DMG taken) on ${this.enemy.name}!`,
+          );
         }
         if (this.hasPerk("debuff_grievous_wounds") && Math.random() < 0.25) {
-          this.applyStatus(this.enemy, { type: "GRIEVOUS_WOUNDS", duration: 3 });
-          this.log(`Anti-Siphon Cross: Inflicted Grievous Wounds on ${this.enemy.name}!`);
+          this.applyStatus(this.enemy, {
+            type: "GRIEVOUS_WOUNDS",
+            duration: 3,
+          });
+          this.log(
+            `Anti-Siphon Cross: Inflicted Grievous Wounds on ${this.enemy.name}!`,
+          );
         }
         if (this.hasPerk("cc_stun") && Math.random() < 0.15) {
           if (!this.player.hardCcCooldown || this.player.hardCcCooldown <= 0) {
             this.applyStatus(this.enemy, { type: "STUN", duration: 1 });
             this.player.hardCcCooldown = 3;
-            this.log(`Concussive Shock: Inflicted Stun for 1 turn on ${this.enemy.name}!`);
+            this.log(
+              `Concussive Shock: Inflicted Stun for 1 turn on ${this.enemy.name}!`,
+            );
           }
         }
         if (this.hasPerk("cc_sleep") && Math.random() < 0.15) {
           if (!this.player.hardCcCooldown || this.player.hardCcCooldown <= 0) {
             this.applyStatus(this.enemy, { type: "SLEEP", duration: 1 });
             this.player.hardCcCooldown = 3;
-            this.log(`Somnambulist Mist: Inflicted Sleep for 1 turn on ${this.enemy.name}!`);
+            this.log(
+              `Somnambulist Mist: Inflicted Sleep for 1 turn on ${this.enemy.name}!`,
+            );
           }
         }
       }
 
       const isUltraFast = Boolean(
         (evalResult && evalResult.remainingRatio >= 0.85) ||
-          (evalResult && evalResult.isUltraFast) ||
-          (evalResult && evalResult.solveTier === "ultrafast"),
+        (evalResult && evalResult.isUltraFast) ||
+        (evalResult && evalResult.solveTier === "ultrafast"),
       );
       if (isUltraFast) {
         this.triggerUltraFastBuffProc();
@@ -2614,7 +2738,7 @@ class CombatEngine {
       solveTier:
         evalResult.remainingRatio >= 0.85
           ? "ultrafast"
-          : evalResult.remainingRatio >= 0.70
+          : evalResult.remainingRatio >= 0.7
             ? "fast"
             : evalResult.remainingRatio > 0.4
               ? "standard"
@@ -4715,12 +4839,18 @@ class CombatEngine {
       this.enemy.isDesperate
     ) {
       lifestealRate += 0.15;
-    }    if (resolvedAttacker === this.enemy && this.getStatus(this.enemy, "GRIEVOUS_WOUNDS")) {
+    }
+    if (
+      resolvedAttacker === this.enemy &&
+      this.getStatus(this.enemy, "GRIEVOUS_WOUNDS")
+    ) {
       lifestealRate = 0;
       const baseDots = ["BURN", "BLEED", "POISON", "SEPSIS"];
       const randomDot = baseDots[Math.floor(Math.random() * baseDots.length)];
       this.applyStatus(this.enemy, { type: randomDot, stacks: 1, duration: 1 });
-      this.log(`${this.enemy.name}'s siphon was inverted by Grievous Wounds! Incurred 1 stack of ${randomDot}.`);
+      this.log(
+        `${this.enemy.name}'s siphon was inverted by Grievous Wounds! Incurred 1 stack of ${randomDot}.`,
+      );
     }
 
     if (lifestealRate > 0 && unblockedHpDamage > 0) {
@@ -4950,7 +5080,9 @@ class CombatEngine {
           duration: 5,
           isBuff: true,
         });
-        this.log(`Avatar Aegis: Granted ${shieldVal} temporary Shield for 5 turns!`);
+        this.log(
+          `Avatar Aegis: Granted ${shieldVal} temporary Shield for 5 turns!`,
+        );
       } else if (bId === "buff_haste") {
         this.applyStatus(this.player, {
           type: "HASTE",
@@ -5013,10 +5145,18 @@ class CombatEngine {
 
   checkDoTFusions(target) {
     if (!target || !target.statuses) return;
-    const hasBurn = target.statuses.some((s) => s.type === "BURN" && (s.stacks || 1) > 0);
-    const hasBleed = target.statuses.some((s) => s.type === "BLEED" && (s.stacks || 1) > 0);
-    const hasPoison = target.statuses.some((s) => s.type === "POISON" && (s.stacks || 1) > 0);
-    const hasSepsis = target.statuses.some((s) => s.type === "SEPSIS" && (s.stacks || 1) > 0);
+    const hasBurn = target.statuses.some(
+      (s) => s.type === "BURN" && (s.stacks || 1) > 0,
+    );
+    const hasBleed = target.statuses.some(
+      (s) => s.type === "BLEED" && (s.stacks || 1) > 0,
+    );
+    const hasPoison = target.statuses.some(
+      (s) => s.type === "POISON" && (s.stacks || 1) > 0,
+    );
+    const hasSepsis = target.statuses.some(
+      (s) => s.type === "SEPSIS" && (s.stacks || 1) > 0,
+    );
 
     const baseAtk = (this.player && this.player.atk) || 20;
 
@@ -5026,21 +5166,27 @@ class CombatEngine {
       const burstDmg = Math.round(baseAtk * 1.5);
       this.applyDamageTo(target, burstDmg, DAMAGE_TYPES.TRUE, this.player);
       this.applyStatus(target, { type: "ARMOR_BREAK", value: 15, duration: 2 });
-      this.log(`Combustion Synthesis: Burn + Bleed fused into CAUTERIZE! Dealt ${burstDmg} True damage & shredded DEF!`);
+      this.log(
+        `Combustion Synthesis: Burn + Bleed fused into CAUTERIZE! Dealt ${burstDmg} True damage & shredded DEF!`,
+      );
     } else if (hasBurn && hasPoison) {
       this.consumePrimer(target, "BURN");
       this.consumePrimer(target, "POISON");
       const blastDmg = Math.round(baseAtk * 1.5);
       this.applyDamageTo(target, blastDmg, DAMAGE_TYPES.MAGIC, this.player);
       this.applyActionDelay(target, 20);
-      this.log(`Combustion Synthesis: Burn + Poison fused into VOLATILE COMBUSTION! Dealt ${blastDmg} damage & delayed target by +20 AV!`);
+      this.log(
+        `Combustion Synthesis: Burn + Poison fused into VOLATILE COMBUSTION! Dealt ${blastDmg} damage & delayed target by +20 AV!`,
+      );
     } else if (hasBurn && hasSepsis) {
       this.consumePrimer(target, "BURN");
       this.consumePrimer(target, "SEPSIS");
       target.shield = 0;
       const fireDmg = Math.round(baseAtk * 1.5);
       this.applyDamageTo(target, fireDmg, DAMAGE_TYPES.TRUE, this.player);
-      this.log(`Combustion Synthesis: Burn + Sepsis fused into ACIDIC PYRE! Vaporized active shields & dealt ${fireDmg} True fire damage!`);
+      this.log(
+        `Combustion Synthesis: Burn + Sepsis fused into ACIDIC PYRE! Vaporized active shields & dealt ${fireDmg} True fire damage!`,
+      );
     } else if (hasBleed && hasPoison) {
       this.consumePrimer(target, "BLEED");
       this.consumePrimer(target, "POISON");
@@ -5055,7 +5201,9 @@ class CombatEngine {
           spdDrag: 0.15,
         });
       }
-      this.log("Combustion Synthesis: Bleed + Poison fused into HEMOTOXIN! Inflicted hybrid attrition & -15% Speed drag for 2 turns!");
+      this.log(
+        "Combustion Synthesis: Bleed + Poison fused into HEMOTOXIN! Inflicted hybrid attrition & -15% Speed drag for 2 turns!",
+      );
     } else if (hasBleed && hasSepsis) {
       this.consumePrimer(target, "BLEED");
       this.consumePrimer(target, "SEPSIS");
@@ -5071,11 +5219,15 @@ class CombatEngine {
         });
       }
       if (target.composure) target.composure.recoveryFrozen = true;
-      this.log("Combustion Synthesis: Bleed + Sepsis fused into GANGRENE! Froze composure recovery & shredded 10 DEF/RES for 2 turns!");
+      this.log(
+        "Combustion Synthesis: Bleed + Sepsis fused into GANGRENE! Froze composure recovery & shredded 10 DEF/RES for 2 turns!",
+      );
     } else if (hasPoison && hasSepsis) {
       this.consumePrimer(target, "POISON");
       this.consumePrimer(target, "SEPSIS");
-      const existing = target.statuses.find((s) => s.type === "CYTOTOXIC_SHOCK");
+      const existing = target.statuses.find(
+        (s) => s.type === "CYTOTOXIC_SHOCK",
+      );
       if (existing) {
         existing.duration = 2;
       } else {
@@ -5086,7 +5238,9 @@ class CombatEngine {
         });
       }
       this.applyStatus(target, { type: "STUN", duration: 1 });
-      this.log("Combustion Synthesis: Poison + Sepsis fused into CYTOTOXIC SHOCK! Inflicted necrotic attrition & 1-turn Stun!");
+      this.log(
+        "Combustion Synthesis: Poison + Sepsis fused into CYTOTOXIC SHOCK! Inflicted necrotic attrition & 1-turn Stun!",
+      );
     }
   }
 
@@ -5095,7 +5249,9 @@ class CombatEngine {
     const hasStun = target.statuses.some((s) => s.type === "STUN");
     const hasSleep = target.statuses.some((s) => s.type === "SLEEP");
     if (hasStun && hasSleep) {
-      target.statuses = target.statuses.filter((s) => s.type !== "STUN" && s.type !== "SLEEP");
+      target.statuses = target.statuses.filter(
+        (s) => s.type !== "STUN" && s.type !== "SLEEP",
+      );
       if (target.isDesperate) {
         this.applyActionDelay(target, 20);
         const shieldShred = Math.round((target.shield || 0) * 0.2);
@@ -5109,10 +5265,14 @@ class CombatEngine {
       this.applyActionDelay(target, 30);
       target.shield = 0;
       target.statuses = target.statuses.filter(
-        (s) => !s.isBuff && !["HASTE", "EMPOWER", "FORTIFY", "WARD", "PIERCE"].includes(s.type),
+        (s) =>
+          !s.isBuff &&
+          !["HASTE", "EMPOWER", "FORTIFY", "WARD", "PIERCE"].includes(s.type),
       );
       if (this.player) this.player.hardCcCooldown = 3;
-      this.log(`NEURAL COMA! Stun + Sleep synthesized into CATATONIA! ${target.name} silenced, delayed by +30 AV, and all buffs/shields purged!`);
+      this.log(
+        `NEURAL COMA! Stun + Sleep synthesized into CATATONIA! ${target.name} silenced, delayed by +30 AV, and all buffs/shields purged!`,
+      );
     }
   }
 
@@ -5168,12 +5328,12 @@ class CombatEngine {
       const hasMastery = Boolean(
         (statusObj.type === "BURN" &&
           setBonuses.some((b) => b.bonus.type === "THERMODYNAMICIST_3PC")) ||
-          (statusObj.type === "BLEED" &&
-            setBonuses.some((b) => b.bonus.type === "PHLEBOTOMIST_3PC")) ||
-          (statusObj.type === "POISON" &&
-            setBonuses.some((b) => b.bonus.type === "TOXICOLOGIST_3PC")) ||
-          (statusObj.type === "SEPSIS" &&
-            setBonuses.some((b) => b.bonus.type === "NECROTICIST_3PC")),
+        (statusObj.type === "BLEED" &&
+          setBonuses.some((b) => b.bonus.type === "PHLEBOTOMIST_3PC")) ||
+        (statusObj.type === "POISON" &&
+          setBonuses.some((b) => b.bonus.type === "TOXICOLOGIST_3PC")) ||
+        (statusObj.type === "SEPSIS" &&
+          setBonuses.some((b) => b.bonus.type === "NECROTICIST_3PC")),
       );
       const maxCap = hasMastery ? 5 : 3;
       const stacksToAdd = statusObj.stacks || 1;
@@ -5183,7 +5343,10 @@ class CombatEngine {
           maxCap,
           (existing.stacks || 1) + stacksToAdd,
         );
-        existing.duration = Math.max(existing.duration || 0, statusObj.duration || existing.stacks);
+        existing.duration = Math.max(
+          existing.duration || 0,
+          statusObj.duration || existing.stacks,
+        );
         if (statusObj.shieldMelt) existing.shieldMelt = statusObj.shieldMelt;
         if (statusObj.value) existing.value = statusObj.value;
       } else {
@@ -5285,12 +5448,12 @@ class CombatEngine {
         const hasMastery = Boolean(
           (st.type === "BURN" &&
             setBonuses.some((b) => b.bonus.type === "THERMODYNAMICIST_3PC")) ||
-            (st.type === "BLEED" &&
-              setBonuses.some((b) => b.bonus.type === "PHLEBOTOMIST_3PC")) ||
-            (st.type === "POISON" &&
-              setBonuses.some((b) => b.bonus.type === "TOXICOLOGIST_3PC")) ||
-            (st.type === "SEPSIS" &&
-              setBonuses.some((b) => b.bonus.type === "NECROTICIST_3PC")),
+          (st.type === "BLEED" &&
+            setBonuses.some((b) => b.bonus.type === "PHLEBOTOMIST_3PC")) ||
+          (st.type === "POISON" &&
+            setBonuses.some((b) => b.bonus.type === "TOXICOLOGIST_3PC")) ||
+          (st.type === "SEPSIS" &&
+            setBonuses.some((b) => b.bonus.type === "NECROTICIST_3PC")),
         );
         const maxCap = hasMastery ? 5 : 3;
         const hpPct = hasMastery ? 0.035 : 0.02;
@@ -5308,13 +5471,18 @@ class CombatEngine {
           }
         }
         if (st.type === "BURN" && st.shieldMelt && target.shield > 0) {
-          const melted = Math.min(target.shield, (st.shieldMelt || 15) * stacks);
+          const melted = Math.min(
+            target.shield,
+            (st.shieldMelt || 15) * stacks,
+          );
           target.shield -= melted;
           this.log(
             `Thermal Convection: Melted ${melted} of ${targetName}'s shield!`,
           );
         }
-        this.log(`${targetName} took ${dmg} ${st.type} damage (${stacks}x stacks).`);
+        this.log(
+          `${targetName} took ${dmg} ${st.type} damage (${stacks}x stacks).`,
+        );
         if (hasInitialSleep && !wokeFromDot) {
           wokeFromDot = st.type;
         }
@@ -5505,9 +5673,7 @@ class CombatEngine {
         mutators: this.mutators,
         hasFloatingPoint: this.hasMutator("floating_point"),
         chainedTerms: this.hasMutator("pop_quiz") ? 1 : 0,
-        maskedOperatorChance: this.hasMutator("surprise_inspection")
-          ? 0.2
-          : 0,
+        maskedOperatorChance: this.hasMutator("surprise_inspection") ? 0.2 : 0,
         compositeModuli: this.hasMutator("recursion_depth"),
       },
     );
@@ -5572,7 +5738,12 @@ class CombatEngine {
   }
 
   addPerk(perkId) {
-    const catalog = typeof PERKS_CATALOG !== "undefined" ? PERKS_CATALOG : typeof require !== "undefined" ? require("./data/perks_catalog.js").PERKS_CATALOG : {};
+    const catalog =
+      typeof PERKS_CATALOG !== "undefined"
+        ? PERKS_CATALOG
+        : typeof require !== "undefined"
+          ? require("./data/perks_catalog.js").PERKS_CATALOG
+          : {};
     const perk = catalog[perkId];
     if (!perk) return;
 
@@ -5655,7 +5826,12 @@ class CombatEngine {
   }
 
   getActiveSetBonuses() {
-    const pdm = typeof PerkDraftingManager !== "undefined" ? PerkDraftingManager : typeof require !== "undefined" ? require("./data/perks_catalog.js").PerkDraftingManager : null;
+    const pdm =
+      typeof PerkDraftingManager !== "undefined"
+        ? PerkDraftingManager
+        : typeof require !== "undefined"
+          ? require("./data/perks_catalog.js").PerkDraftingManager
+          : null;
     if (!pdm) return [];
     return pdm.getActiveSetBonuses(
       this.player.ownedPerks,
@@ -5670,7 +5846,12 @@ class CombatEngine {
   getSetRarityWeight(setName) {
     const tierWeights = { COMMON: 1, RARE: 2, EPIC: 3, LEGENDARY: 4 };
     let total = 0;
-    const catalog = typeof PERKS_CATALOG !== "undefined" ? PERKS_CATALOG : typeof require !== "undefined" ? require("./data/perks_catalog.js").PERKS_CATALOG : {};
+    const catalog =
+      typeof PERKS_CATALOG !== "undefined"
+        ? PERKS_CATALOG
+        : typeof require !== "undefined"
+          ? require("./data/perks_catalog.js").PERKS_CATALOG
+          : {};
     (this.player.ownedPerks || []).forEach((id) => {
       const p = catalog[id];
       if (p && p.set === setName) {
@@ -5698,7 +5879,11 @@ class CombatEngine {
         : typeof require !== "undefined"
           ? require("./data/perks_catalog.js").PERK_SETS
           : {};
-    const isEndless = Boolean(this.isEndlessMode || this.round > STANDARD_RUN_LENGTH || (this.player && this.player.isEndless));
+    const isEndless = Boolean(
+      this.isEndlessMode ||
+      this.round > STANDARD_RUN_LENGTH ||
+      (this.player && this.player.isEndless),
+    );
     const maxActive = isEndless ? Infinity : 3;
 
     const targetSetKeys = changedSetKey ? [changedSetKey] : Object.keys(counts);

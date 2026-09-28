@@ -143,11 +143,26 @@ class GeometryFactory {
     options = {},
   ) {
     const cacheKey = `char_${characterKey}_${size}_${role}_${JSON.stringify(options)}`;
-    const engine = (typeof window !== "undefined" && window.SvgEngine) ? window.SvgEngine : null;
+    const engine =
+      typeof window !== "undefined" && window.SvgEngine
+        ? window.SvgEngine
+        : null;
     if (engine && engine.compile) {
-      return engine.compile(cacheKey, () => GeometryFactory._renderHumanoidCharacterDirect(characterKey, size, role, options));
+      return engine.compile(cacheKey, () =>
+        GeometryFactory._renderHumanoidCharacterDirect(
+          characterKey,
+          size,
+          role,
+          options,
+        ),
+      );
     }
-    return GeometryFactory._renderHumanoidCharacterDirect(characterKey, size, role, options);
+    return GeometryFactory._renderHumanoidCharacterDirect(
+      characterKey,
+      size,
+      role,
+      options,
+    );
   }
 
   static _renderHumanoidCharacterDirect(

@@ -93,12 +93,30 @@
   color: var(--text-main);
 }
 
-.stat-chip-hp { border-color: rgba(16, 185, 129, 0.35); color: var(--accent-emerald); }
-.stat-chip-atk { border-color: rgba(244, 63, 94, 0.35); color: var(--accent-rose); }
-.stat-chip-spd { border-color: rgba(192, 132, 252, 0.35); color: var(--accent-purple); }
-.stat-chip-def { border-color: rgba(100, 116, 139, 0.35); color: var(--text-muted); }
-.stat-chip-res { border-color: rgba(56, 189, 248, 0.35); color: var(--accent-cyan); }
-.stat-chip-pen { border-color: rgba(250, 204, 21, 0.35); color: var(--accent-gold); }
+.stat-chip-hp {
+  border-color: rgba(16, 185, 129, 0.35);
+  color: var(--accent-emerald);
+}
+.stat-chip-atk {
+  border-color: rgba(244, 63, 94, 0.35);
+  color: var(--accent-rose);
+}
+.stat-chip-spd {
+  border-color: rgba(192, 132, 252, 0.35);
+  color: var(--accent-purple);
+}
+.stat-chip-def {
+  border-color: rgba(100, 116, 139, 0.35);
+  color: var(--text-muted);
+}
+.stat-chip-res {
+  border-color: rgba(56, 189, 248, 0.35);
+  color: var(--accent-cyan);
+}
+.stat-chip-pen {
+  border-color: rgba(250, 204, 21, 0.35);
+  color: var(--accent-gold);
+}
 
 .modal-shell {
   background: var(--bg-panel);

@@ -122,12 +122,15 @@ class StorageManager {
       if (legacyShake) store.settings.shake = legacyShake;
 
       const legacyDynamic = localStorage.getItem("mathinik_dynamic_scaling");
-      if (legacyDynamic) store.settings.dynamicScaling = legacyDynamic === "true";
+      if (legacyDynamic)
+        store.settings.dynamicScaling = legacyDynamic === "true";
 
       const legacyGhost = localStorage.getItem("mathinik_ghost_pacing");
       if (legacyGhost) store.settings.ghostPacing = legacyGhost === "true";
 
-      const legacyVirtualKbd = localStorage.getItem("mathinik_virtual_keyboard");
+      const legacyVirtualKbd = localStorage.getItem(
+        "mathinik_virtual_keyboard",
+      );
       if (legacyVirtualKbd) store.settings.virtualKeyboard = legacyVirtualKbd;
 
       const legacyMVol =
@@ -320,24 +323,28 @@ class StorageManager {
         break;
       case "mathinik_last_run":
         try {
-          store.run.lastRun = typeof value === "string" ? JSON.parse(value) : value;
+          store.run.lastRun =
+            typeof value === "string" ? JSON.parse(value) : value;
         } catch (e) {}
         break;
       case "mathinik_beaten_enemies":
         try {
-          store.codex.beatenEnemies = typeof value === "string" ? JSON.parse(value) : value;
+          store.codex.beatenEnemies =
+            typeof value === "string" ? JSON.parse(value) : value;
         } catch (e) {}
         break;
       case "mathinik_used_majors":
         try {
-          store.codex.usedMajors = typeof value === "string" ? JSON.parse(value) : value;
+          store.codex.usedMajors =
+            typeof value === "string" ? JSON.parse(value) : value;
         } catch (e) {}
         break;
       default:
         if (key.startsWith("mathinik_pb_splits_")) {
           const subKey = key.replace("mathinik_pb_splits_", "");
           try {
-            store.run.pbSplits[subKey] = typeof value === "string" ? JSON.parse(value) : value;
+            store.run.pbSplits[subKey] =
+              typeof value === "string" ? JSON.parse(value) : value;
           } catch (e) {}
         }
         if (typeof localStorage !== "undefined") {
@@ -360,7 +367,10 @@ class StorageManager {
   static setSession(key, value) {
     if (typeof sessionStorage === "undefined") return;
     try {
-      sessionStorage.setItem(key, typeof value === "string" ? value : JSON.stringify(value));
+      sessionStorage.setItem(
+        key,
+        typeof value === "string" ? value : JSON.stringify(value),
+      );
     } catch (e) {}
   }
 
@@ -384,6 +394,47 @@ class StorageManager {
     } catch (e) {
       return null;
     }
+  }
+
+  static getLastRun() {
+    const store = this.getStore();
+    if (store && store.run && store.run.lastRun) {
+      return store.run.lastRun;
+    }
+    const raw = this.getItem("mathinik_last_run");
+    if (!raw) return null;
+    try {
+      return typeof raw === "string" ? JSON.parse(raw) : raw;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  static recordRun(runData) {
+    if (!runData) return;
+    const store = this.getStore();
+    store.run.lastRun = runData;
+    if (runData.splits && typeof runData.splits === "object") {
+      const realm = runData.realm || "OVERWORLD";
+      const major = runData.major || "CRAM";
+      const key = `${realm}_${major}`.toLowerCase();
+      store.run.pbSplits[key] = runData.splits;
+    }
+    if (runData.major && !store.codex.usedMajors.includes(runData.major)) {
+      store.codex.usedMajors.push(runData.major);
+    }
+    if (
+      runData.beatenEnemy &&
+      !store.codex.beatenEnemies.includes(runData.beatenEnemy)
+    ) {
+      store.codex.beatenEnemies.push(runData.beatenEnemy);
+    }
+    this.setStore(store);
+    try {
+      if (typeof localStorage !== "undefined") {
+        localStorage.setItem("mathinik_last_run", JSON.stringify(runData));
+      }
+    } catch (e) {}
   }
 }
 

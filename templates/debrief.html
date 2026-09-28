@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block title %}MATHINIK | ACADEMIC EVALUATION DOSSIER{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/debrief.css') }}" />
+{% endblock %}
+
+{% block body_class %}debrief-page{% endblock %}
+
+{% block content %}
+<div class="cinematic-curtain active" id="debriefCurtain"></div>
+
+<div id="modalAcademicTranscript" class="debrief-viewport">
+  <header class="debrief-header">
+    <a href="{{ url_for('home') }}" class="debrief-nav-btn btn-back" id="btnDebriefHome">
+      &larr; RETURN TO CAMPUS
+    </a>
+    <div class="debrief-header-title">
+      <span class="debrief-title-text">ACADEMIC DIPLOMA TRANSCRIPT • CANDIDATE DOSSIER</span>
+    </div>
+    <a href="{{ url_for('briefing') }}" class="debrief-nav-btn btn-restart" id="btnDebriefRestart">
+      RESTART GAUNTLET &#x21bb;
+    </a>
+  </header>
+
+  <div class="debrief-body">
+    <div class="debrief-col">
+      <div class="debrief-card candidate-summary-card">
+        <div class="debrief-card-header">
+          <span class="debrief-card-title">CANDIDATE SUMMARY</span>
+          <span class="candidate-meta-chip" id="debriefRunDate">&mdash;</span>
+        </div>
+        <div class="candidate-summary-row">
+          <div class="candidate-avatar-frame" id="candidateAvatarContainer"></div>
+          <div class="candidate-info-block">
+            <div class="candidate-name-row">
+              <span class="candidate-name" id="candidatePlayerName">{{ player_name or 'Student' }}</span>
+              <span class="candidate-major-badge" id="candidateMajorBadge">{{ major or 'CRAM' }}</span>
+            </div>
+            <div class="candidate-rank-banner" id="candidateGradRank">SUMMA CUM LAUDE</div>
+          </div>
+        </div>
+        <div class="candidate-meta-strip">
+          <span class="candidate-meta-chip">REALM: <b id="debriefRealm">OVERWORLD</b></span>
+          <span class="candidate-meta-chip">DIFFICULTY: <b id="debriefDifficulty">MEDIUM</b></span>
+          <span class="candidate-meta-chip">STATUS: <b id="debriefCauseOfDeath">GRADUATION</b></span>
+        </div>
+      </div>
+
+      <div class="debrief-card radar-card">
+        <div class="debrief-card-header">
+          <span class="debrief-card-title">ACADEMIC CAPABILITY RADAR</span>
+          <span class="candidate-meta-chip">SYLLABUS MASTERY</span>
+        </div>
+
+        <div class="transcript-telemetry-strip" id="radarSummaryStrip">
+          <div class="transcript-telemetry-pod">
+            <span class="telemetry-label">OVERALL MEDIAN THINK TIME</span>
+            <span class="telemetry-value" id="transcriptOverallMedian">&mdash;</span>
+          </div>
+          <div class="transcript-telemetry-pod">
+            <span class="telemetry-label">OVERALL ACCURACY</span>
+            <span class="telemetry-value" id="transcriptOverallAccuracy">&mdash;</span>
+          </div>
+          <div class="transcript-telemetry-pod">
+            <span class="telemetry-label">EXAM STATUS</span>
+            <span class="telemetry-value" id="transcriptExamStatus">&mdash;</span>
+          </div>
+        </div>
+
+        <div class="radar-wrap" id="radarChartContainer"></div>
+        <div class="transcript-operations-grid" id="transcriptOperationsGrid"></div>
+      </div>
+    </div>
+
+    <div class="debrief-col">
+      <div class="debrief-card telemetry-card">
+        <div class="debrief-card-header">
+          <span class="debrief-card-title">PERFORMANCE TELEMETRY &amp; PB SPLITS</span>
+          <span class="candidate-meta-chip">ROUNDS: <b id="debriefRoundsCleared">30</b></span>
+        </div>
+
+        <div class="telemetry-2x3-grid">
+          <div class="telemetry-box">
+            <span class="box-val" id="telemetryTotalTime">00:00</span>
+            <span class="box-lbl">TOTAL TIME</span>
+          </div>
+          <div class="telemetry-box">
+            <span class="box-val" id="telemetryAccuracy">0%</span>
+            <span class="box-lbl">ACCURACY</span>
+          </div>
+          <div class="telemetry-box">
+            <span class="box-val" id="telemetrySolves">0</span>
+            <span class="box-lbl">FAST SOLVES</span>
+          </div>
+          <div class="telemetry-box">
+            <span class="box-val" id="telemetryDmgDealt">0</span>
+            <span class="box-lbl">DAMAGE DEALT</span>
+          </div>
+          <div class="telemetry-box">
+            <span class="box-val" id="telemetryDmgTaken">0</span>
+            <span class="box-lbl">DAMAGE TAKEN</span>
+          </div>
+          <div class="telemetry-box">
+            <span class="box-val" id="telemetryMitigated">0</span>
+            <span class="box-lbl">MITIGATED</span>
+          </div>
+        </div>
+
+        <div class="split-summary-grid" id="splitSummaryGrid"></div>
+      </div>
+
+      <div class="debrief-card syllabus-card">
+        <div class="debrief-card-header">
+          <span class="debrief-card-title">ACQUIRED SYLLABUS BUILD</span>
+          <span class="candidate-meta-chip" id="debriefPerksCount">0 PERKS</span>
+        </div>
+        <div class="syllabus-grid" id="syllabusGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display: none;" aria-hidden="true">
+    <button type="button" id="btnTranscriptBack">RETURN TO SUMMARY</button>
+    <button type="button" id="btnTranscriptRestart">COMMENCE NEW RUN</button>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/render/vector_registry.js') }}"></script>
+<script src="{{ url_for('static', filename='js/render/svg_engine.js') }}"></script>
+<script src="{{ url_for('static', filename='js/render/character_compositor.js') }}"></script>
+<script src="{{ url_for('static', filename='js/render/geometry_factory.js') }}"></script>
+<script src="{{ url_for('static', filename='js/data/majors_catalog.js') }}"></script>
+<script src="{{ url_for('static', filename='js/data/perks_catalog.js') }}"></script>
+<script src="{{ url_for('static', filename='js/global.js') }}"></script>
+<script src="{{ url_for('static', filename='js/ui/debrief_controller.js') }}"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    if (window.Mathinik && window.Mathinik.UI && window.Mathinik.UI.DebriefController) {
+      window.Mathinik.UI.DebriefController.init();
+    }
+  });
+</script>
+{% endblock %}

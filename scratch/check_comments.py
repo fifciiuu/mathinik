@@ -92,6 +92,10 @@ files = [
     "scratch/test_vector_engine.py",
     "scratch/test_storage_migrations.py",
     "scratch/test_architectural_unification.py",
+    "templates/debrief.html",
+    "static/css/debrief.css",
+    "static/js/ui/debrief_controller.js",
+    "scratch/test_p41_debrief.py",
 ]
 
 total_comments = 0

@@ -3,7 +3,12 @@ class CombatLogController {
     this.container = container;
     this.maxEntries = 40;
     this.boundHandleLog = (payload) => {
-      const msg = typeof payload === "string" ? payload : (payload && payload.message ? payload.message : "");
+      const msg =
+        typeof payload === "string"
+          ? payload
+          : payload && payload.message
+            ? payload.message
+            : "";
       if (msg) this.addEntry(msg);
     };
 
@@ -26,9 +31,15 @@ class CombatLogController {
   }
 
   addEntry(msg, targetContainer = null) {
-    const container = targetContainer || this.container ||
-      (typeof dom !== "undefined" && dom && (dom.combatLogContainer || dom.combatFeed)) ||
-      (typeof document !== "undefined" && (document.getElementById("combatLogContainer") || document.getElementById("combatFeed")));
+    const container =
+      targetContainer ||
+      this.container ||
+      (typeof dom !== "undefined" &&
+        dom &&
+        (dom.combatLogContainer || dom.combatFeed)) ||
+      (typeof document !== "undefined" &&
+        (document.getElementById("combatLogContainer") ||
+          document.getElementById("combatFeed")));
 
     if (!container) return null;
 
@@ -134,6 +145,6 @@ if (typeof window !== "undefined") {
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     CombatLogController,
-    defaultCombatLogController
+    defaultCombatLogController,
   };
 }

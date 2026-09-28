@@ -15,7 +15,10 @@ class SceneManager {
 
     if (typeof window !== "undefined") {
       window.addEventListener("resize", () => {
-        if (this.currentScene && typeof this.currentScene.onResize === "function") {
+        if (
+          this.currentScene &&
+          typeof this.currentScene.onResize === "function"
+        ) {
           this.currentScene.onResize({
             width: window.innerWidth,
             height: window.innerHeight,
@@ -75,7 +78,11 @@ class SceneManager {
     target.removeEventListener(type, listener, options);
     this.activeListeners = this.activeListeners.filter(
       (entry) =>
-        !(entry.target === target && entry.type === type && entry.listener === listener)
+        !(
+          entry.target === target &&
+          entry.type === type &&
+          entry.listener === listener
+        ),
     );
   }
 
