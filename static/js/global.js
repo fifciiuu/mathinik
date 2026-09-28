@@ -814,23 +814,6 @@ if (typeof document !== "undefined") {
       btnScratchDraw: document.getElementById("btnScratchDraw"),
       btnScratchErase: document.getElementById("btnScratchErase"),
       btnScratchClear: document.getElementById("btnScratchClear"),
-      enemyIntelTooltip: document.getElementById("enemyIntelTooltip"),
-      intelEnemyName: document.getElementById("intelEnemyName"),
-      intelEnemyMeta: document.getElementById("intelEnemyMeta"),
-      intelEnemyTierBadge: document.getElementById("intelEnemyTierBadge"),
-      intelIntentPill: document.getElementById("intelIntentPill"),
-      intelIntentName: document.getElementById("intelIntentName"),
-      intelIntentDesc: document.getElementById("intelIntentDesc"),
-      intelAbilitiesList: document.getElementById("intelAbilitiesList"),
-      intelBlunderText: document.getElementById("intelBlunderText"),
-      playerIntelTooltip: document.getElementById("playerIntelTooltip"),
-      intelPlayerName: document.getElementById("intelPlayerName"),
-      intelPlayerMeta: document.getElementById("intelPlayerMeta"),
-      intelPlayerBadge: document.getElementById("intelPlayerBadge"),
-      intelPlayerAbilitiesList: document.getElementById(
-        "intelPlayerAbilitiesList",
-      ),
-      intelPlayerPerksList: document.getElementById("intelPlayerPerksList"),
     };
 
     if (dom.equationEquals) {
@@ -1284,8 +1267,6 @@ if (typeof document !== "undefined") {
     window.addEventListener("resize", () => {
       updateTimelineFit();
     });
-
-    initSingleActiveTooltipManager();
 
     isEngineBootstrapped = true;
     combatEngine.notifyState();
@@ -2489,56 +2470,6 @@ if (typeof document !== "undefined") {
             spawnDeathDustParticles(playerSlot, pacing === "reduced" ? 10 : 22);
           }, dustDelay);
         }
-      }
-    }
-
-    function initSingleActiveTooltipManager() {
-      const playerPlate = document.getElementById("playerCard");
-      const enemyPlate = document.getElementById("enemyCard");
-      const playerTip = document.getElementById("playerIntelTooltip");
-      const enemyTip = document.getElementById("enemyIntelTooltip");
-
-      function suppress(tip) {
-        if (tip) tip.classList.add("tooltip-suppressed");
-      }
-      function unsuppress(tip) {
-        if (tip) tip.classList.remove("tooltip-suppressed");
-      }
-
-      if (playerPlate) {
-        playerPlate.addEventListener("mouseenter", () => {
-          suppress(enemyTip);
-          unsuppress(playerTip);
-        });
-        playerPlate.addEventListener("mouseleave", () => {
-          unsuppress(enemyTip);
-        });
-      }
-      if (playerTip) {
-        playerTip.addEventListener("mouseenter", () => {
-          suppress(enemyTip);
-        });
-        playerTip.addEventListener("mouseleave", () => {
-          unsuppress(enemyTip);
-        });
-      }
-
-      if (enemyPlate) {
-        enemyPlate.addEventListener("mouseenter", () => {
-          suppress(playerTip);
-          unsuppress(enemyTip);
-        });
-        enemyPlate.addEventListener("mouseleave", () => {
-          unsuppress(playerTip);
-        });
-      }
-      if (enemyTip) {
-        enemyTip.addEventListener("mouseenter", () => {
-          suppress(playerTip);
-        });
-        enemyTip.addEventListener("mouseleave", () => {
-          unsuppress(playerTip);
-        });
       }
     }
 
@@ -7463,62 +7394,6 @@ if (typeof document !== "undefined") {
         }
       });
 
-      if (dom.enemyIntelTooltip) {
-        let intelHideTimer = null;
-
-        const showIntel = () => {
-          if (intelHideTimer) {
-            clearTimeout(intelHideTimer);
-            intelHideTimer = null;
-          }
-          dom.enemyIntelTooltip.classList.add("visible");
-        };
-
-        const hideIntel = () => {
-          if (intelHideTimer) clearTimeout(intelHideTimer);
-          intelHideTimer = setTimeout(() => {
-            dom.enemyIntelTooltip.classList.remove("visible");
-            intelHideTimer = null;
-          }, 250);
-        };
-
-        const targets = [dom.enemyCard, dom.enemyIntelTooltip];
-
-        targets.forEach((target) => {
-          if (!target) return;
-          target.addEventListener("mouseenter", showIntel);
-          target.addEventListener("mouseleave", hideIntel);
-        });
-      }
-
-      if (dom.playerIntelTooltip) {
-        let playerIntelHideTimer = null;
-
-        const showPlayerIntel = () => {
-          if (playerIntelHideTimer) {
-            clearTimeout(playerIntelHideTimer);
-            playerIntelHideTimer = null;
-          }
-          dom.playerIntelTooltip.classList.add("visible");
-        };
-
-        const hidePlayerIntel = () => {
-          if (playerIntelHideTimer) clearTimeout(playerIntelHideTimer);
-          playerIntelHideTimer = setTimeout(() => {
-            dom.playerIntelTooltip.classList.remove("visible");
-            playerIntelHideTimer = null;
-          }, 250);
-        };
-
-        const playerTargets = [dom.playerCard, dom.playerIntelTooltip];
-
-        playerTargets.forEach((target) => {
-          if (!target) return;
-          target.addEventListener("mouseenter", showPlayerIntel);
-          target.addEventListener("mouseleave", hidePlayerIntel);
-        });
-      }
-
       if (sfx) {
         sfx.ensureReady();
         sfx.startBgm("battle");
@@ -7563,7 +7438,13 @@ if (typeof document !== "undefined") {
           tag !== "CANVAS"
         ) {
           if (dom.answerInput && !dom.answerInput.disabled) {
-            dom.answerInput.focus();
+            if (
+              window.matchMedia &&
+              window.matchMedia("(pointer: coarse)").matches
+            ) {
+              dom.answerInput.setAttribute("inputmode", "none");
+            }
+            dom.answerInput.focus({ preventScroll: true });
           }
         }
       });
@@ -7578,7 +7459,13 @@ if (typeof document !== "undefined") {
           dom.answerInput &&
           !dom.answerInput.disabled
         ) {
-          dom.answerInput.focus();
+          if (
+            window.matchMedia &&
+            window.matchMedia("(pointer: coarse)").matches
+          ) {
+            dom.answerInput.setAttribute("inputmode", "none");
+          }
+          dom.answerInput.focus({ preventScroll: true });
         }
       });
 

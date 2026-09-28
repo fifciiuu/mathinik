@@ -161,18 +161,11 @@ class SettingsManager {
     } catch (e) {}
     this.ghostPacing = storedGhostPacing;
 
-    let storedVirtualKeyboard = false;
-    try {
-      const isMobilePortrait =
-        typeof window !== "undefined" &&
-        window.matchMedia &&
-        window.matchMedia("(max-width: 768px) and (orientation: portrait)")
-          .matches;
-      const storedVal = localStorage.getItem("mathinik_virtual_keyboard");
-      storedVirtualKeyboard =
-        storedVal !== null ? storedVal === "true" : Boolean(isMobilePortrait);
-    } catch (e) {}
-    this.virtualKeyboard = storedVirtualKeyboard;
+    const isTouch =
+      typeof window !== "undefined" &&
+      window.matchMedia &&
+      window.matchMedia("(pointer: coarse)").matches;
+    this.virtualKeyboard = Boolean(isTouch);
 
     this.sfx = null;
     this.domBound = false;
@@ -194,7 +187,6 @@ class SettingsManager {
     this.particleBtns = [];
     this.dynamicScalingBtns = [];
     this.ghostPacingBtns = [];
-    this.virtualKeyboardBtns = [];
     this.pacingCards = [];
     this.vfxCards = [];
     this.shakeCards = [];
@@ -211,7 +203,6 @@ class SettingsManager {
       screenShake: this.screenShake,
       dynamicMathScaling: this.dynamicMathScaling,
       ghostPacing: this.ghostPacing,
-      virtualKeyboard: this.virtualKeyboard,
       masterMuted: this.masterMuted,
       masterVolume: this.masterVolume,
       bgmMuted: this.bgmMuted,
@@ -574,17 +565,6 @@ class SettingsManager {
     this.ghostPacingBtns.forEach((btn) => {
       btn.addEventListener("click", () => {
         this.setGhostPacing(!this.ghostPacing);
-      });
-    });
-
-    this.virtualKeyboardBtns = [
-      document.getElementById("btnSettingsVirtualKeyboard"),
-      document.getElementById("btnPauseSettingsVirtualKeyboard"),
-    ].filter(Boolean);
-
-    this.virtualKeyboardBtns.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        this.setVirtualKeyboard(!this.virtualKeyboard);
       });
     });
 
@@ -1109,17 +1089,11 @@ class SettingsManager {
       hudPacingContainer.classList.add("hidden");
     }
 
-    this.virtualKeyboardBtns.forEach((btn) => {
-      if (this.virtualKeyboard) {
-        btn.textContent = "ON";
-        btn.classList.add("active");
-        btn.setAttribute("data-enabled", "true");
-      } else {
-        btn.textContent = "OFF";
-        btn.classList.remove("active");
-        btn.setAttribute("data-enabled", "false");
-      }
-    });
+    const isTouch =
+      typeof window !== "undefined" &&
+      window.matchMedia &&
+      window.matchMedia("(pointer: coarse)").matches;
+    this.virtualKeyboard = Boolean(isTouch);
 
     const virtualNumpadEl =
       typeof document !== "undefined" && document.getElementById
@@ -1276,26 +1250,6 @@ class SettingsManager {
       localStorage.setItem(
         "mathinik_ghost_pacing",
         this.ghostPacing ? "true" : "false",
-      );
-    } catch (e) {}
-    this.syncDom();
-    if (
-      this.sfx &&
-      !this.masterMuted &&
-      !this.sfxMuted &&
-      this.sfx.playKeyClick
-    ) {
-      this.sfx.playKeyClick();
-    }
-    this.emitChange();
-  }
-
-  setVirtualKeyboard(enabled) {
-    this.virtualKeyboard = Boolean(enabled);
-    try {
-      localStorage.setItem(
-        "mathinik_virtual_keyboard",
-        this.virtualKeyboard ? "true" : "false",
       );
     } catch (e) {}
     this.syncDom();

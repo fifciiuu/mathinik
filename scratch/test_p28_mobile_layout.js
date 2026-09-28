@@ -41,10 +41,8 @@ const numpadKeys = [
   'data-key="7"',
   'data-key="8"',
   'data-key="9"',
-  'data-key="-"',
-  'data-key="0"',
-  'data-key="."',
   'data-action="delete"',
+  'data-key="0"',
   'data-action="submit"',
 ];
 numpadKeys.forEach((keyAttr) => {
@@ -55,12 +53,12 @@ numpadKeys.forEach((keyAttr) => {
 });
 
 assert(
-  baseHtml.includes('id="btnSettingsVirtualKeyboard"'),
-  "base.html must define #btnSettingsVirtualKeyboard",
+  !baseHtml.includes('id="btnSettingsVirtualKeyboard"'),
+  "base.html must not define #btnSettingsVirtualKeyboard",
 );
 assert(
-  battleHtml.includes('id="btnPauseSettingsVirtualKeyboard"'),
-  "battle.html must define #btnPauseSettingsVirtualKeyboard",
+  !battleHtml.includes('id="btnPauseSettingsVirtualKeyboard"'),
+  "battle.html must not define #btnPauseSettingsVirtualKeyboard",
 );
 
 assert(
@@ -73,41 +71,31 @@ assert(
 );
 assert(battleCss.includes(".numpad-btn"), "battle.css must style .numpad-btn");
 assert(
-  battleCss.includes(".has-virtual-keyboard #btnSubmitAnswer"),
-  "battle.css must hide inline submit button when has-virtual-keyboard is active",
+  battleCss.includes("#btnSubmitAnswer"),
+  "battle.css must style submit button",
 );
 assert(
-  battleCss.includes(".has-virtual-keyboard .input-control-row") &&
-    battleCss.includes("margin: 0 auto;"),
-  "battle.css must center input-control-row when has-virtual-keyboard is active",
+  battleCss.includes(".battle-container") &&
+    battleCss.includes("overflow: hidden !important;"),
+  "battle.css must enforce strict overflow: hidden !important on battle container",
 );
 assert(
-  battleCss.includes(".has-virtual-keyboard #answerInput") &&
-    battleCss.includes("margin: 0 auto;"),
-  "battle.css must center #answerInput when has-virtual-keyboard is active",
-);
-assert(
-  battleCss.includes(".battle-container.has-virtual-keyboard") &&
-    battleCss.includes("overflow-y: auto !important;") &&
-    battleCss.includes("overflow-x: hidden !important;"),
-  "battle.css must enable vertical scroll and suppress horizontal scroll on .has-virtual-keyboard",
-);
-assert(
-  battleCss.includes("@media (max-width: 768px) and (orientation: portrait)"),
-  "battle.css must include mobile portrait media query",
+  !battleCss.includes(".battle-container.has-virtual-keyboard") ||
+    !battleCss.includes("overflow-y: auto !important;"),
+  "battle.css must not have overflow-y: auto on battle-container",
 );
 
 assert(
-  settingsJs.includes("this.virtualKeyboard = storedVirtualKeyboard;"),
-  "settings_manager must initialize virtualKeyboard state",
+  settingsJs.includes("(pointer: coarse)"),
+  "settings_manager must detect pointer: coarse",
 );
 assert(
-  settingsJs.includes("setVirtualKeyboard(enabled)"),
-  "settings_manager must expose setVirtualKeyboard(enabled)",
+  !settingsJs.includes("setVirtualKeyboard(enabled)"),
+  "settings_manager must not expose setVirtualKeyboard",
 );
 assert(
-  settingsJs.includes("mathinik_virtual_keyboard"),
-  "settings_manager must persist virtualKeyboard to localStorage",
+  !settingsJs.includes("mathinik_virtual_keyboard"),
+  "settings_manager must not persist virtualKeyboard to localStorage",
 );
 assert(
   settingsJs.includes("has-virtual-keyboard"),
@@ -140,7 +128,7 @@ global.localStorage = {
 };
 global.window = {
   matchMedia: (query) => ({
-    matches: query.includes("max-width: 768px"),
+    matches: query.includes("pointer: coarse") || query.includes("max-width: 768px"),
   }),
   dispatchEvent: () => true,
 };
@@ -244,7 +232,7 @@ const manager = new SettingsManager();
 assert.strictEqual(
   manager.virtualKeyboard,
   true,
-  "virtualKeyboard defaults to true when mobile portrait matches",
+  "virtualKeyboard defaults to true when pointer: coarse matches",
 );
 
 manager.syncDom();
@@ -262,33 +250,6 @@ assert.strictEqual(
   fakeNumpad.classList.contains("hidden"),
   false,
   "syncDom must remove hidden from virtual numpad",
-);
-
-manager.setVirtualKeyboard(false);
-assert.strictEqual(
-  manager.virtualKeyboard,
-  false,
-  "setVirtualKeyboard(false) turns off virtual keyboard",
-);
-assert.strictEqual(
-  storageMap["mathinik_virtual_keyboard"],
-  "false",
-  "setVirtualKeyboard(false) persists false to localStorage",
-);
-assert.strictEqual(
-  fakeInput.attrs["inputmode"],
-  undefined,
-  "setVirtualKeyboard(false) removes inputmode=none",
-);
-assert.strictEqual(
-  fakeContainer.classList.contains("has-virtual-keyboard"),
-  false,
-  "setVirtualKeyboard(false) removes has-virtual-keyboard class",
-);
-assert.strictEqual(
-  fakeNumpad.classList.contains("hidden"),
-  true,
-  "setVirtualKeyboard(false) adds hidden class to numpad",
 );
 
 function simulateVirtualKeypress(currentVal, key) {

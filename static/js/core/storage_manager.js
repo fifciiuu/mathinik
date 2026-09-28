@@ -26,7 +26,6 @@ class StorageManager {
         pacing: "normal",
         dynamicScaling: false,
         ghostPacing: true,
-        virtualKeyboard: "auto",
         hasViewedEnrollmentAlert: false,
       },
       audio: {
@@ -146,11 +145,6 @@ class StorageManager {
       const legacyGhost = localStorage.getItem("mathinik_ghost_pacing");
       if (legacyGhost) store.settings.ghostPacing = legacyGhost === "true";
 
-      const legacyVirtualKbd = localStorage.getItem(
-        "mathinik_virtual_keyboard",
-      );
-      if (legacyVirtualKbd) store.settings.virtualKeyboard = legacyVirtualKbd;
-
       const legacyMVol =
         localStorage.getItem("mathinik_volume_master") ||
         localStorage.getItem("mathinik_master_volume");
@@ -246,8 +240,6 @@ class StorageManager {
         return String(store.settings.dynamicScaling);
       case "mathinik_ghost_pacing":
         return String(store.settings.ghostPacing);
-      case "mathinik_virtual_keyboard":
-        return store.settings.virtualKeyboard;
       case "mathinik_volume_master":
       case "mathinik_master_volume":
         return String(Math.round(store.audio.masterVolume * 100));
@@ -311,9 +303,6 @@ class StorageManager {
         break;
       case "mathinik_ghost_pacing":
         store.settings.ghostPacing = value === "true" || value === true;
-        break;
-      case "mathinik_virtual_keyboard":
-        store.settings.virtualKeyboard = value;
         break;
       case "mathinik_volume_master":
       case "mathinik_master_volume":
