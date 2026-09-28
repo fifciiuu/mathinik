@@ -172,3 +172,12 @@
   transform-box: fill-box;
 }
 
+.char-pattern-overlay {
+  pointer-events: none;
+}
+
+.char-specular-glint {
+  transform-origin: center;
+  transform-box: fill-box;
+}
+
