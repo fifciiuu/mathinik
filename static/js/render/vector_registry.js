@@ -135,6 +135,843 @@ class VectorRegistry {
         return `<rect x="${pad}" y="${pad}" width="${s - 2 * pad}" height="${s - 2 * pad}" rx="${s * 0.12}" />`;
     }
   }
+  static BOSS_KEYS = [
+    "boss_pythagoras",
+    "boss_newton",
+    "boss_gauss",
+    "boss_euler",
+    "boss_descartes",
+    "boss_einstein",
+    "boss_babbage",
+    "boss_tesla",
+    "boss_lovelace",
+    "boss_neumann",
+    "boss_shannon",
+    "boss_turing",
+  ];
+
+  static isBoss(characterKey) {
+    if (!characterKey) return false;
+    const cleanKey = (characterKey || "").toLowerCase().trim();
+    const stripped = cleanKey.replace(/^boss_/, "");
+    return VectorRegistry.BOSS_KEYS.some(
+      (k) => k === cleanKey || k.replace(/^boss_/, "") === stripped,
+    );
+  }
+
+  static getBossLayers(characterKey, options = {}) {
+    const cleanKey = (characterKey || "").toLowerCase().trim();
+    const k = cleanKey.replace(/^boss_/, "");
+    const idPrefix = options.idPrefix || "p45";
+    const uid = options.uniqueId || Math.random().toString(36).substring(2, 7);
+    const p = idPrefix + "_" + k + "_" + uid;
+
+    let defs = "";
+    let aura = "";
+    let mantle = "";
+    let body = "";
+    let head = "";
+    let gear = "";
+
+  if (k === 'pythagoras') {
+    defs = `
+      <linearGradient id="${p}_chiton" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fffbeb" />
+        <stop offset="100%" stop-color="#fef3c7" />
+      </linearGradient>
+      <linearGradient id="${p}_gold" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fde047" />
+        <stop offset="100%" stop-color="#d97706" />
+      </linearGradient>
+    `;
+    aura = `
+      <polygon points="48,10 20,56 76,56" stroke="#f59e0b" stroke-width="1.8" fill="none" class="halo-pulse-harmonic" />
+      <circle cx="48" cy="34" r="32" stroke="#38bdf8" stroke-width="1" stroke-dasharray="3 3" fill="none" opacity="0.65" class="halo-spin-cw" />
+      <circle cx="48" cy="14" r="3" fill="#facc15" stroke="#f59e0b" stroke-width="1" />
+      <circle cx="41" cy="26" r="3" fill="#facc15" stroke="#f59e0b" stroke-width="1" />
+      <circle cx="55" cy="26" r="3" fill="#facc15" stroke="#f59e0b" stroke-width="1" />
+      <circle cx="34" cy="38" r="3" fill="#facc15" stroke="#f59e0b" stroke-width="1" />
+      <circle cx="48" cy="38" r="3" fill="#facc15" stroke="#f59e0b" stroke-width="1" />
+      <circle cx="62" cy="38" r="3" fill="#facc15" stroke="#f59e0b" stroke-width="1" />
+      <circle cx="27" cy="50" r="3" fill="#facc15" stroke="#f59e0b" stroke-width="1" />
+      <circle cx="41" cy="50" r="3" fill="#facc15" stroke="#f59e0b" stroke-width="1" />
+      <circle cx="55" cy="50" r="3" fill="#facc15" stroke="#f59e0b" stroke-width="1" />
+      <circle cx="69" cy="50" r="3" fill="#facc15" stroke="#f59e0b" stroke-width="1" />
+    `;
+    mantle = `
+      <path d="M 30 50 C 22 66 22 96 26 118 C 34 120 44 118 48 95 C 45 70 38 52 30 50 Z" fill="#fef3c7" stroke="#d97706" stroke-width="1" />
+    `;
+    body = `
+      <g class="char-limb char-shadow">
+        <ellipse cx="48" cy="130" rx="26" ry="4.5" fill="rgba(0,0,0,0.35)" />
+      </g>
+      <g class="char-limb char-leg char-leg-left">
+        <rect x="39" y="85" width="8" height="38" rx="2" fill="#fed7aa" />
+        <path d="M 39 96 L 47 104 M 47 96 L 39 104 M 39 108 L 47 116 M 47 108 L 39 116" stroke="#92400e" stroke-width="1.2" />
+        <rect x="36" y="120" width="13" height="7" rx="2" fill="#78350f" />
+      </g>
+      <g class="char-limb char-leg char-leg-right">
+        <rect x="49" y="85" width="8" height="38" rx="2" fill="#fed7aa" />
+        <path d="M 49 96 L 57 104 M 57 96 L 49 104 M 49 108 L 57 116 M 57 108 L 49 116" stroke="#92400e" stroke-width="1.2" />
+        <rect x="47" y="120" width="13" height="7" rx="2" fill="#78350f" />
+      </g>
+      <g class="char-limb char-torso">
+        <path d="M 33 48 L 63 48 L 59 88 L 37 88 Z" fill="url(#${p}_chiton)" stroke="#d97706" stroke-width="1" />
+        <path d="M 36 68 L 60 68 L 58 74 L 38 74 Z" fill="#b91c1c" />
+        <path d="M 45 48 L 51 48 L 49 68 L 47 68 Z" fill="url(#${p}_gold)" />
+      </g>
+      <g class="char-limb char-left-arm">
+        <path d="M 34 52 Q 25 64 28 74" stroke="#fffbeb" stroke-width="7" stroke-linecap="round" fill="none" />
+        <circle cx="28" cy="75" r="3.5" fill="#fed7aa" />
+        <rect x="20" y="68" width="12" height="16" rx="1.5" fill="#fef3c7" stroke="#b45309" stroke-width="1" />
+        <polygon points="23,80 29,80 23,73" fill="none" stroke="#b91c1c" stroke-width="1" />
+      </g>
+    `;
+    head = `
+      <circle cx="48" cy="30" r="14" fill="#fed7aa" />
+      <g class="char-eyes">
+        <g class="char-eyes-normal">
+          <circle cx="43" cy="30" r="1.5" fill="#0f172a" />
+          <circle cx="53" cy="30" r="1.5" fill="#0f172a" />
+        </g>
+      </g>
+      <path d="M 40 33 C 40 48 48 53 48 53 C 48 53 56 48 56 33 Z" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8" />
+      <path d="M 33 26 Q 48 13 63 26 C 60 16 54 14 48 14 C 42 14 36 16 33 26 Z" fill="#e2e8f0" />
+      <path d="M 34 22 Q 48 16 62 22" stroke="#f59e0b" stroke-width="2" fill="none" />
+      <circle cx="40" cy="19" r="2" fill="#facc15" />
+      <circle cx="48" cy="17" r="2.2" fill="#38bdf8" />
+      <circle cx="56" cy="19" r="2" fill="#facc15" />
+    `;
+    gear = `
+      <path d="M 60 52 Q 72 58 78 64" stroke="#fffbeb" stroke-width="7" stroke-linecap="round" fill="none" />
+      <circle cx="79" cy="65" r="4" fill="#fed7aa" />
+      <g class="weapon-container char-weapon-visual relic-float-subtle">
+        <rect x="78" y="22" width="4" height="62" rx="1.5" fill="#78350f" stroke="#b45309" stroke-width="1" />
+        <line x1="80" y1="26" x2="80" y2="80" stroke="#38bdf8" stroke-width="1.2" />
+        <path d="M 76 36 Q 80 42 84 36 M 76 50 Q 80 56 84 50 M 76 64 Q 80 70 84 64" stroke="#38bdf8" stroke-width="1.2" fill="none" />
+        <circle cx="80" cy="22" r="4" fill="#facc15" stroke="#f59e0b" stroke-width="1" />
+      </g>
+    `;
+  } else if (k === 'newton') {
+    defs = `
+      <linearGradient id="${p}_coat" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#1e1b4b" />
+        <stop offset="100%" stop-color="#0f172a" />
+      </linearGradient>
+    `;
+    aura = `
+      <ellipse cx="48" cy="40" rx="34" ry="14" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4 3" class="halo-spin-cw" />
+      <ellipse cx="48" cy="40" rx="14" ry="34" fill="none" stroke="#0284c7" stroke-width="1.5" stroke-dasharray="4 3" class="halo-spin-ccw" />
+      <polygon points="48,16 41,28 55,28" fill="rgba(255,255,255,0.3)" stroke="#e0f2fe" stroke-width="1" />
+      <line x1="53" y1="23" x2="68" y2="15" stroke="#ef4444" stroke-width="1.2" />
+      <line x1="53" y1="24" x2="70" y2="19" stroke="#f59e0b" stroke-width="1.2" />
+      <line x1="53" y1="25" x2="71" y2="23" stroke="#10b981" stroke-width="1.2" />
+      <line x1="53" y1="26" x2="70" y2="27" stroke="#38bdf8" stroke-width="1.2" />
+      <line x1="53" y1="27" x2="68" y2="31" stroke="#8b5cf6" stroke-width="1.2" />
+    `;
+    mantle = `
+      <path d="M 28 50 C 20 70 20 105 24 122 C 34 125 62 125 72 122 C 76 105 76 70 68 50 Z" fill="#0f172a" stroke="#1e293b" stroke-width="1" />
+    `;
+    body = `
+      <g class="char-limb char-shadow">
+        <ellipse cx="48" cy="130" rx="26" ry="4.5" fill="rgba(0,0,0,0.35)" />
+      </g>
+      <g class="char-limb char-leg char-leg-left">
+        <rect x="39" y="85" width="8" height="36" rx="2" fill="#1e293b" />
+        <rect x="36" y="118" width="13" height="8" rx="2" fill="#090d16" />
+        <rect x="38" y="119" width="5" height="4" fill="#e2e8f0" />
+      </g>
+      <g class="char-limb char-leg char-leg-right">
+        <rect x="49" y="85" width="8" height="36" rx="2" fill="#1e293b" />
+        <rect x="47" y="118" width="13" height="8" rx="2" fill="#090d16" />
+        <rect x="49" y="119" width="5" height="4" fill="#e2e8f0" />
+      </g>
+      <g class="char-limb char-torso">
+        <path d="M 33 48 L 63 48 L 59 88 L 37 88 Z" fill="url(#${p}_coat)" stroke="#312e81" stroke-width="1" />
+        <path d="M 44 48 L 52 48 L 50 62 L 46 62 Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.8" />
+        <circle cx="49" cy="54" r="1.5" fill="#facc15" />
+        <circle cx="49" cy="62" r="1.5" fill="#facc15" />
+        <circle cx="49" cy="70" r="1.5" fill="#facc15" />
+      </g>
+      <g class="char-limb char-left-arm">
+        <path d="M 34 52 Q 24 62 26 74" stroke="#1e1b4b" stroke-width="7" stroke-linecap="round" fill="none" />
+        <circle cx="26" cy="75" r="3.5" fill="#fed7aa" />
+        <rect x="18" y="70" width="12" height="15" rx="1.5" fill="#7f1d1d" stroke="#facc15" stroke-width="1" />
+        <line x1="20" y1="74" x2="28" y2="74" stroke="#facc15" stroke-width="0.8" />
+      </g>
+    `;
+    head = `
+      <circle cx="48" cy="30" r="14" fill="#fed7aa" />
+      <g class="char-eyes">
+        <g class="char-eyes-normal">
+          <circle cx="43" cy="30" r="1.5" fill="#0f172a" />
+          <circle cx="53" cy="30" r="1.5" fill="#0f172a" />
+        </g>
+      </g>
+      <path d="M 31 26 Q 48 10 65 26 C 63 15 56 12 48 12 C 40 12 33 15 31 26 Z" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="1" />
+      <path d="M 30 26 C 26 38 27 54 31 66 C 34 68 36 62 35 50 C 34 38 34 30 30 26 Z" fill="#cbd5e1" />
+      <path d="M 66 26 C 70 38 69 54 65 66 C 62 68 60 62 61 50 C 62 38 62 30 66 26 Z" fill="#cbd5e1" />
+    `;
+    gear = `
+      <path d="M 60 52 Q 72 58 78 64" stroke="#1e1b4b" stroke-width="7" stroke-linecap="round" fill="none" />
+      <circle cx="79" cy="65" r="4" fill="#fed7aa" />
+      <g class="weapon-container char-weapon-visual relic-float-subtle">
+        <circle cx="82" cy="50" r="8" fill="#facc15" stroke="#f59e0b" stroke-width="1.2" />
+        <path d="M 82 42 Q 84 37 87 38" stroke="#15803d" stroke-width="1.5" fill="none" />
+        <ellipse cx="82" cy="50" rx="14" ry="4" stroke="#38bdf8" stroke-width="1.2" fill="none" class="halo-spin-cw" />
+        <ellipse cx="82" cy="50" rx="4" ry="14" stroke="#38bdf8" stroke-width="1.2" fill="none" class="halo-spin-ccw" />
+      </g>
+    `;
+  } else if (k === 'gauss') {
+    defs = `
+      <linearGradient id="${p}_prussian" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#312e81" />
+        <stop offset="100%" stop-color="#1e1b4b" />
+      </linearGradient>
+    `;
+    aura = `
+      <path d="M 16 52 C 32 52 38 48 42 32 C 45 20 48 16 48 16 C 48 16 51 20 54 32 C 58 48 64 52 80 52" stroke="#4f46e5" stroke-width="2.5" fill="none" class="halo-pulse-harmonic" />
+      <path d="M 16 52 C 32 52 38 48 42 32 C 45 20 48 16 48 16 C 48 16 51 20 54 32 C 58 48 64 52 80 52 Z" fill="rgba(79, 70, 229, 0.15)" />
+      <text x="48" y="12" text-anchor="middle" font-size="7" fill="#facc15" font-family="JetBrains Mono, monospace">Σ i = 5050</text>
+    `;
+    mantle = `
+      <path d="M 28 52 C 22 70 22 105 26 120 C 35 122 61 122 70 120 C 74 105 74 70 68 52 Z" fill="url(#${p}_prussian)" stroke="#1e1b4b" stroke-width="1" />
+      <path d="M 34 50 Q 48 58 62 50 Q 48 54 34 50 Z" fill="#d97706" />
+    `;
+    body = `
+      <g class="char-limb char-shadow">
+        <ellipse cx="48" cy="130" rx="26" ry="4.5" fill="rgba(0,0,0,0.35)" />
+      </g>
+      <g class="char-limb char-leg char-leg-left">
+        <rect x="39" y="85" width="8" height="36" rx="2" fill="#1e1b4b" />
+        <rect x="36" y="118" width="13" height="8" rx="2" fill="#0f172a" />
+      </g>
+      <g class="char-limb char-leg char-leg-right">
+        <rect x="49" y="85" width="8" height="36" rx="2" fill="#1e1b4b" />
+        <rect x="47" y="118" width="13" height="8" rx="2" fill="#0f172a" />
+      </g>
+      <g class="char-limb char-torso">
+        <path d="M 34 48 L 62 48 L 58 86 L 38 86 Z" fill="#1e1b4b" />
+        <line x1="43" y1="52" x2="43" y2="78" stroke="#facc15" stroke-width="1" stroke-dasharray="2 3" />
+        <line x1="53" y1="52" x2="53" y2="78" stroke="#facc15" stroke-width="1" stroke-dasharray="2 3" />
+      </g>
+      <g class="char-limb char-left-arm">
+        <path d="M 34 52 Q 24 64 26 74" stroke="#312e81" stroke-width="7" stroke-linecap="round" fill="none" />
+        <circle cx="26" cy="75" r="3.5" fill="#fed7aa" />
+        <rect x="18" y="68" width="14" height="18" rx="1.5" fill="#0f172a" stroke="#cbd5e1" stroke-width="1" />
+        <text x="25" y="80" text-anchor="middle" font-size="5" fill="#facc15">≡ mod m</text>
+      </g>
+    `;
+    head = `
+      <circle cx="48" cy="30" r="14" fill="#fed7aa" />
+      <g class="char-eyes">
+        <g class="char-eyes-normal">
+          <circle cx="43" cy="30" r="1.5" fill="#0f172a" />
+          <circle cx="53" cy="30" r="1.5" fill="#0f172a" />
+        </g>
+      </g>
+      <ellipse cx="48" cy="18" rx="15" ry="6" fill="#1e1b4b" stroke="#facc15" stroke-width="1" />
+      <circle cx="48" cy="14" r="2" fill="#facc15" />
+      <circle cx="44" cy="30" r="3.2" stroke="#facc15" stroke-width="1" fill="none" />
+      <circle cx="52" cy="30" r="3.2" stroke="#facc15" stroke-width="1" fill="none" />
+      <line x1="47.2" y1="30" x2="48.8" y2="30" stroke="#facc15" stroke-width="1" />
+    `;
+    gear = `
+      <path d="M 60 52 Q 72 58 78 64" stroke="#312e81" stroke-width="7" stroke-linecap="round" fill="none" />
+      <circle cx="79" cy="65" r="4" fill="#fed7aa" />
+      <g class="weapon-container char-weapon-visual relic-float-subtle">
+        <path d="M 80 32 L 74 68 M 80 32 L 86 68 M 76 52 L 84 52" stroke="#facc15" stroke-width="2" stroke-linecap="round" fill="none" />
+        <circle cx="80" cy="32" r="3.5" fill="#d97706" stroke="#facc15" stroke-width="1" />
+        <circle cx="80" cy="50" r="16" stroke="#4f46e5" stroke-width="1" stroke-dasharray="2 2" fill="none" class="halo-spin-cw" />
+      </g>
+    `;
+  } else if (k === 'euler') {
+    defs = `
+      <linearGradient id="${p}_silk" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#0ea5e9" />
+        <stop offset="100%" stop-color="#0369a1" />
+      </linearGradient>
+    `;
+    aura = `
+      <circle cx="48" cy="38" r="30" stroke="#0ea5e9" stroke-width="1.8" stroke-dasharray="6 3" fill="none" class="halo-spin-cw" />
+      <text x="48" y="10" text-anchor="middle" font-size="7" fill="#38bdf8" font-family="JetBrains Mono, monospace">e^(iπ)+1=0</text>
+      <polygon points="48,18 64,34 58,56 38,56 32,34" stroke="#38bdf8" stroke-width="1.2" fill="none" opacity="0.6" class="halo-spin-ccw" />
+    `;
+    mantle = `
+      <path d="M 28 50 C 18 70 18 105 22 122 C 34 125 62 125 74 122 C 78 105 78 70 68 50 Z" fill="#0369a1" stroke="#0284c7" stroke-width="1" />
+    `;
+    body = `
+      <g class="char-limb char-shadow">
+        <ellipse cx="48" cy="130" rx="26" ry="4.5" fill="rgba(0,0,0,0.35)" />
+      </g>
+      <g class="char-limb char-leg char-leg-left">
+        <rect x="39" y="85" width="8" height="36" rx="2" fill="#0c4a6e" />
+        <rect x="36" y="118" width="13" height="8" rx="2" fill="#0f172a" />
+      </g>
+      <g class="char-limb char-leg char-leg-right">
+        <rect x="49" y="85" width="8" height="36" rx="2" fill="#0c4a6e" />
+        <rect x="47" y="118" width="13" height="8" rx="2" fill="#0f172a" />
+      </g>
+      <g class="char-limb char-torso">
+        <path d="M 33 48 L 63 48 L 59 86 L 37 86 Z" fill="url(#${p}_silk)" stroke="#38bdf8" stroke-width="1" />
+        <path d="M 45 48 L 51 48 L 49 68 L 47 68 Z" fill="#fbbf24" />
+      </g>
+      <g class="char-limb char-left-arm">
+        <path d="M 34 52 Q 24 64 26 74" stroke="#0369a1" stroke-width="7" stroke-linecap="round" fill="none" />
+        <circle cx="26" cy="75" r="3.5" fill="#fed7aa" />
+        <rect x="18" y="68" width="12" height="16" rx="1.5" fill="#f8fafc" stroke="#0284c7" stroke-width="0.8" />
+        <text x="24" y="78" text-anchor="middle" font-size="5" fill="#0284c7">π²/6</text>
+      </g>
+    `;
+    head = `
+      <circle cx="48" cy="30" r="14" fill="#fed7aa" />
+      <g class="char-eyes">
+        <circle cx="43" cy="30" r="1.5" fill="#0f172a" />
+        <circle cx="53" cy="30" r="2.5" fill="#0ea5e9" stroke="#38bdf8" stroke-width="1" />
+        <circle cx="53" cy="30" r="1" fill="#ffffff" />
+      </g>
+      <path d="M 34 22 C 34 12 44 8 48 8 C 52 8 62 12 62 22 C 60 26 36 26 34 22 Z" fill="#fef3c7" stroke="#fbbf24" stroke-width="1.2" />
+    `;
+    gear = `
+      <path d="M 60 52 Q 72 58 78 64" stroke="#0369a1" stroke-width="7" stroke-linecap="round" fill="none" />
+      <circle cx="79" cy="65" r="4" fill="#fed7aa" />
+      <g class="weapon-container char-weapon-visual relic-float-subtle">
+        <rect x="78" y="26" width="3" height="58" rx="1.5" fill="#fbbf24" stroke="#d97706" stroke-width="0.8" />
+        <polygon points="79.5,18 85,26 79.5,34 74,26" fill="#38bdf8" stroke="#0284c7" stroke-width="1.2" />
+        <circle cx="79.5" cy="26" r="1.5" fill="#ffffff" />
+        <circle cx="79.5" cy="26" r="12" stroke="#38bdf8" stroke-width="1" stroke-dasharray="2 2" fill="none" class="halo-spin-cw" />
+      </g>
+    `;
+  } else if (k === 'descartes') {
+    defs = `
+      <linearGradient id="${p}_violet" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#6366f1" />
+        <stop offset="100%" stop-color="#4338ca" />
+      </linearGradient>
+    `;
+    aura = `
+      <line x1="14" y1="40" x2="82" y2="40" stroke="#6366f1" stroke-width="1.8" stroke-linecap="round" />
+      <line x1="48" y1="6" x2="48" y2="74" stroke="#6366f1" stroke-width="1.8" stroke-linecap="round" />
+      <line x1="26" y1="62" x2="70" y2="18" stroke="#a5b4fc" stroke-width="1.5" stroke-linecap="round" />
+      <text x="80" y="37" font-size="7" fill="#a5b4fc" font-family="JetBrains Mono, monospace">X</text>
+      <text x="51" y="10" font-size="7" fill="#a5b4fc" font-family="JetBrains Mono, monospace">Y</text>
+      <text x="70" y="16" font-size="7" fill="#a5b4fc" font-family="JetBrains Mono, monospace">Z</text>
+      <circle cx="48" cy="40" r="28" stroke="#6366f1" stroke-width="1" stroke-dasharray="3 3" fill="none" class="halo-spin-ccw" />
+    `;
+    mantle = `
+      <path d="M 28 50 C 20 68 20 100 24 116 C 34 118 48 116 52 95 C 48 70 40 52 28 50 Z" fill="#4338ca" stroke="#312e81" stroke-width="1" />
+    `;
+    body = `
+      <g class="char-limb char-shadow">
+        <ellipse cx="48" cy="130" rx="26" ry="4.5" fill="rgba(0,0,0,0.35)" />
+      </g>
+      <g class="char-limb char-leg char-leg-left">
+        <rect x="39" y="85" width="8" height="36" rx="2" fill="#1e1b4b" />
+        <rect x="36" y="118" width="13" height="8" rx="2" fill="#0f172a" />
+      </g>
+      <g class="char-limb char-leg char-leg-right">
+        <rect x="49" y="85" width="8" height="36" rx="2" fill="#1e1b4b" />
+        <rect x="47" y="118" width="13" height="8" rx="2" fill="#0f172a" />
+      </g>
+      <g class="char-limb char-torso">
+        <path d="M 33 48 L 63 48 L 59 86 L 37 86 Z" fill="url(#${p}_violet)" />
+        <path d="M 38 48 L 58 48 L 56 55 L 40 55 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.8" />
+        <line x1="36" y1="52" x2="60" y2="78" stroke="#92400e" stroke-width="2" />
+      </g>
+      <g class="char-limb char-left-arm">
+        <path d="M 34 52 Q 24 64 26 74" stroke="#4338ca" stroke-width="7" stroke-linecap="round" fill="none" />
+        <circle cx="26" cy="75" r="3.5" fill="#fed7aa" />
+        <rect x="18" y="70" width="12" height="16" rx="1.5" fill="#451a03" stroke="#f59e0b" stroke-width="0.8" />
+      </g>
+    `;
+    head = `
+      <circle cx="48" cy="30" r="14" fill="#fed7aa" />
+      <g class="char-eyes">
+        <g class="char-eyes-normal">
+          <circle cx="43" cy="30" r="1.5" fill="#0f172a" />
+          <circle cx="53" cy="30" r="1.5" fill="#0f172a" />
+        </g>
+      </g>
+      <path d="M 32 26 Q 48 13 64 26 C 61 17 55 15 48 15 C 41 15 35 17 32 26 Z" fill="#1e1b4b" />
+      <path d="M 31 26 C 27 38 28 50 32 58 C 35 59 36 54 35 44 Z" fill="#1e1b4b" />
+      <path d="M 65 26 C 69 38 68 50 64 58 C 61 59 60 54 61 44 Z" fill="#1e1b4b" />
+      <path d="M 43 35 Q 48 37 53 35 Q 48 38 43 35 Z" fill="#0f172a" />
+      <polygon points="48,39 46,44 50,44" fill="#0f172a" />
+    `;
+    gear = `
+      <path d="M 60 52 Q 72 58 78 64" stroke="#4338ca" stroke-width="7" stroke-linecap="round" fill="none" />
+      <circle cx="79" cy="65" r="4" fill="#fed7aa" />
+      <g class="weapon-container char-weapon-visual relic-float-subtle">
+        <line x1="80" y1="20" x2="80" y2="78" stroke="#e2e8f0" stroke-width="1.8" stroke-linecap="round" />
+        <ellipse cx="80" cy="65" rx="6" ry="3" fill="#cbd5e1" stroke="#64748b" stroke-width="0.8" />
+        <circle cx="80" cy="74" r="2" fill="#cbd5e1" />
+        <path d="M 76 28 Q 80 18 84 28" stroke="#a5b4fc" stroke-width="1" fill="none" />
+      </g>
+    `;
+  } else if (k === 'einstein') {
+    defs = `
+      <linearGradient id="${p}_cosmic" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#a855f7" />
+        <stop offset="100%" stop-color="#6b21a8" />
+      </linearGradient>
+    `;
+    aura = `
+      <ellipse cx="48" cy="40" rx="36" ry="16" stroke="#a855f7" stroke-width="1.8" stroke-dasharray="4 2" fill="none" class="halo-spin-cw" />
+      <ellipse cx="48" cy="40" rx="26" ry="10" stroke="#c084fc" stroke-width="1.4" fill="none" class="halo-spin-ccw" />
+      <circle cx="48" cy="40" r="7" fill="#090d16" stroke="#a855f7" stroke-width="2" class="halo-pulse-harmonic" />
+      <text x="48" y="10" text-anchor="middle" font-size="7" fill="#fbbf24" font-family="JetBrains Mono, monospace">E = mc²</text>
+    `;
+    mantle = `
+      <path d="M 28 50 C 22 68 22 100 26 118 C 36 120 60 120 70 118 C 74 100 74 68 68 50 Z" fill="#374151" stroke="#1f2937" stroke-width="1" />
+    `;
+    body = `
+      <g class="char-limb char-shadow">
+        <ellipse cx="48" cy="130" rx="26" ry="4.5" fill="rgba(0,0,0,0.35)" />
+      </g>
+      <g class="char-limb char-leg char-leg-left">
+        <rect x="39" y="85" width="8" height="36" rx="2" fill="#4b5563" />
+        <rect x="36" y="118" width="13" height="8" rx="2" fill="#1f2937" />
+      </g>
+      <g class="char-limb char-leg char-leg-right">
+        <rect x="49" y="85" width="8" height="36" rx="2" fill="#4b5563" />
+        <rect x="47" y="118" width="13" height="8" rx="2" fill="#1f2937" />
+      </g>
+      <g class="char-limb char-torso">
+        <path d="M 33 48 L 63 48 L 59 86 L 37 86 Z" fill="#4b5563" />
+        <path d="M 44 48 L 52 48 L 48 54 Z" fill="#f8fafc" />
+      </g>
+      <g class="char-limb char-left-arm">
+        <path d="M 34 52 Q 24 64 26 74" stroke="#4b5563" stroke-width="7" stroke-linecap="round" fill="none" />
+        <circle cx="26" cy="75" r="3.5" fill="#fed7aa" />
+        <rect x="18" y="68" width="14" height="18" rx="1.5" fill="#064e3b" stroke="#92400e" stroke-width="1" />
+        <text x="25" y="78" text-anchor="middle" font-size="5" fill="#ffffff">R_μν</text>
+      </g>
+    `;
+    head = `
+      <circle cx="48" cy="30" r="14" fill="#fed7aa" />
+      <g class="char-eyes">
+        <g class="char-eyes-normal">
+          <circle cx="43" cy="30" r="1.5" fill="#0f172a" />
+          <circle cx="53" cy="30" r="1.5" fill="#0f172a" />
+        </g>
+      </g>
+      <path d="M 30 26 C 22 14 36 6 48 6 C 60 6 74 14 66 26 C 72 34 70 46 64 50 C 60 42 62 32 60 26 C 54 20 42 20 36 26 C 34 32 36 42 32 50 C 26 46 24 34 30 26 Z" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.2" class="halo-pulse-harmonic" />
+      <path d="M 41 35 Q 48 39 55 35 Q 48 42 41 35 Z" fill="#e2e8f0" />
+    `;
+    gear = `
+      <path d="M 60 52 Q 72 58 78 64" stroke="#4b5563" stroke-width="7" stroke-linecap="round" fill="none" />
+      <circle cx="79" cy="65" r="4" fill="#fed7aa" />
+      <g class="weapon-container char-weapon-visual relic-float-subtle">
+        <circle cx="82" cy="48" r="9" fill="#090d16" stroke="#fbbf24" stroke-width="2" />
+        <circle cx="82" cy="48" r="4" fill="#a855f7" class="halo-pulse-harmonic" />
+        <ellipse cx="82" cy="48" rx="15" ry="5" stroke="#facc15" stroke-width="1.2" fill="none" class="halo-spin-cw" />
+      </g>
+    `;
+  } else if (k === 'babbage') {
+    defs = `
+      <linearGradient id="${p}_brass" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#f59e0b" />
+        <stop offset="100%" stop-color="#b45309" />
+      </linearGradient>
+    `;
+    aura = `
+      <g class="halo-spin-cw">
+        <circle cx="36" cy="36" r="18" stroke="#d97706" stroke-width="3" stroke-dasharray="4 2" fill="none" />
+        <circle cx="36" cy="36" r="6" fill="#78350f" />
+      </g>
+      <g class="halo-spin-ccw">
+        <circle cx="60" cy="36" r="14" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="3 2" fill="none" />
+        <circle cx="60" cy="36" r="4" fill="#78350f" />
+      </g>
+    `;
+    mantle = `
+      <path d="M 28 50 C 20 70 20 105 24 122 C 34 125 62 125 72 122 C 76 105 76 70 68 50 Z" fill="#1e293b" stroke="#0f172a" stroke-width="1" />
+    `;
+    body = `
+      <g class="char-limb char-shadow">
+        <ellipse cx="48" cy="130" rx="26" ry="4.5" fill="rgba(0,0,0,0.35)" />
+      </g>
+      <g class="char-limb char-leg char-leg-left">
+        <rect x="39" y="85" width="8" height="36" rx="2" fill="#334155" />
+        <rect x="36" y="118" width="13" height="8" rx="2" fill="#0f172a" />
+      </g>
+      <g class="char-limb char-leg char-leg-right">
+        <rect x="49" y="85" width="8" height="36" rx="2" fill="#334155" />
+        <rect x="47" y="118" width="13" height="8" rx="2" fill="#0f172a" />
+      </g>
+      <g class="char-limb char-torso">
+        <path d="M 33 48 L 63 48 L 59 86 L 37 86 Z" fill="#78350f" />
+        <path d="M 44 64 Q 50 68 54 62" stroke="#facc15" stroke-width="1.2" fill="none" />
+      </g>
+      <g class="char-limb char-left-arm">
+        <path d="M 34 52 Q 24 64 26 74" stroke="#1e293b" stroke-width="7" stroke-linecap="round" fill="none" />
+        <circle cx="26" cy="75" r="3.5" fill="#fed7aa" />
+        <path d="M 22 68 L 26 84 M 24 74 L 28 74" stroke="#d97706" stroke-width="1.2" stroke-linecap="round" />
+      </g>
+    `;
+    head = `
+      <circle cx="48" cy="30" r="14" fill="#fed7aa" />
+      <g class="char-eyes">
+        <g class="char-eyes-normal">
+          <circle cx="43" cy="30" r="1.5" fill="#0f172a" />
+          <circle cx="53" cy="30" r="1.5" fill="#0f172a" />
+        </g>
+      </g>
+      <path d="M 31 30 C 31 42 35 46 37 46" stroke="#94a3b8" stroke-width="3" fill="none" />
+      <path d="M 65 30 C 65 42 61 46 59 46" stroke="#94a3b8" stroke-width="3" fill="none" />
+      <path d="M 32 26 Q 48 14 64 26 C 61 17 55 15 48 15 C 41 15 35 17 32 26 Z" fill="#64748b" />
+    `;
+    gear = `
+      <path d="M 60 52 Q 72 58 78 64" stroke="#1e293b" stroke-width="7" stroke-linecap="round" fill="none" />
+      <circle cx="79" cy="65" r="4" fill="#fed7aa" />
+      <g class="weapon-container char-weapon-visual relic-float-subtle">
+        <rect x="76" y="24" width="10" height="54" rx="2" fill="#78350f" stroke="#d97706" stroke-width="1.5" />
+        <line x1="76" y1="34" x2="86" y2="34" stroke="#fde68a" stroke-width="1.2" />
+        <line x1="76" y1="44" x2="86" y2="44" stroke="#fde68a" stroke-width="1.2" />
+        <line x1="76" y1="54" x2="86" y2="54" stroke="#fde68a" stroke-width="1.2" />
+        <line x1="76" y1="64" x2="86" y2="64" stroke="#fde68a" stroke-width="1.2" />
+        <circle cx="81" cy="20" r="3" fill="#f59e0b" />
+      </g>
+    `;
+  } else if (k === 'tesla') {
+    defs = `
+      <linearGradient id="${p}_tux" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#0f172a" />
+        <stop offset="100%" stop-color="#020617" />
+      </linearGradient>
+    `;
+    aura = `
+      <circle cx="48" cy="38" r="28" stroke="#eab308" stroke-width="1.8" stroke-dasharray="5 3" fill="none" class="halo-spin-cw" />
+      <path d="M 30 22 L 36 28 L 32 34 L 40 38" stroke="#c084fc" stroke-width="1.5" fill="none" class="halo-pulse-harmonic" />
+      <path d="M 66 22 L 60 28 L 64 34 L 56 38" stroke="#c084fc" stroke-width="1.5" fill="none" class="halo-pulse-harmonic" />
+    `;
+    mantle = `
+      <path d="M 28 50 C 20 68 20 105 24 122 C 34 125 62 125 72 122 C 76 105 76 68 68 50 Z" fill="#090d16" stroke="#1e293b" stroke-width="1" />
+    `;
+    body = `
+      <g class="char-limb char-shadow">
+        <ellipse cx="48" cy="130" rx="26" ry="4.5" fill="rgba(0,0,0,0.35)" />
+      </g>
+      <g class="char-limb char-leg char-leg-left">
+        <rect x="39" y="85" width="8" height="36" rx="2" fill="#0f172a" />
+        <rect x="36" y="118" width="13" height="8" rx="2" fill="#020617" />
+      </g>
+      <g class="char-limb char-leg char-leg-right">
+        <rect x="49" y="85" width="8" height="36" rx="2" fill="#0f172a" />
+        <rect x="47" y="118" width="13" height="8" rx="2" fill="#020617" />
+      </g>
+      <g class="char-limb char-torso">
+        <path d="M 33 48 L 63 48 L 59 86 L 37 86 Z" fill="url(#${p}_tux)" />
+        <path d="M 44 48 L 52 48 L 48 64 Z" fill="#ffffff" />
+        <polygon points="46,50 50,50 48,53" fill="#000000" />
+      </g>
+      <g class="char-limb char-left-arm">
+        <path d="M 34 52 Q 24 64 26 74" stroke="#0f172a" stroke-width="7" stroke-linecap="round" fill="none" />
+        <circle cx="26" cy="75" r="3.5" fill="#fed7aa" />
+        <circle cx="24" cy="74" r="5" fill="#fef9c3" stroke="#eab308" stroke-width="1" class="halo-pulse-harmonic" />
+      </g>
+    `;
+    head = `
+      <circle cx="48" cy="30" r="14" fill="#fed7aa" />
+      <g class="char-eyes">
+        <g class="char-eyes-normal">
+          <circle cx="43" cy="30" r="1.5" fill="#0f172a" />
+          <circle cx="53" cy="30" r="1.5" fill="#0f172a" />
+        </g>
+      </g>
+      <path d="M 33 26 C 36 16 46 14 48 14 C 50 14 60 16 63 26 C 56 20 50 20 48 24 C 46 20 40 20 33 26 Z" fill="#090d16" />
+      <line x1="43" y1="35" x2="53" y2="35" stroke="#090d16" stroke-width="1.5" stroke-linecap="round" />
+    `;
+    gear = `
+      <path d="M 60 52 Q 72 58 78 64" stroke="#0f172a" stroke-width="7" stroke-linecap="round" fill="none" />
+      <circle cx="79" cy="65" r="4" fill="#fed7aa" />
+      <g class="weapon-container char-weapon-visual relic-float-subtle">
+        <rect x="79" y="28" width="3" height="54" rx="1.5" fill="#a16207" stroke="#eab308" stroke-width="1" />
+        <circle cx="80.5" cy="24" r="6" fill="#fef9c3" stroke="#eab308" stroke-width="1.5" />
+        <path d="M 76 18 L 80.5 12 L 85 18" stroke="#c084fc" stroke-width="1.5" fill="none" class="halo-pulse-harmonic" />
+      </g>
+    `;
+  } else if (k === 'lovelace') {
+    defs = `
+      <linearGradient id="${p}_violet" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#7c3aed" />
+        <stop offset="100%" stop-color="#4c1d95" />
+      </linearGradient>
+    `;
+    aura = `
+      <path d="M 22 28 C 30 12 66 12 74 28 C 82 44 48 60 48 68 C 48 76 68 84 76 96" stroke="#34d399" stroke-width="2" stroke-dasharray="3 3" fill="none" class="halo-spin-cw" />
+      <text x="48" y="10" text-anchor="middle" font-size="7" fill="#34d399" font-family="JetBrains Mono, monospace">B_n = Bernoulli</text>
+    `;
+    mantle = `
+      <path d="M 30 64 C 20 80 18 108 22 122 C 34 125 62 125 74 122 C 78 108 76 80 66 64 Z" fill="#4c1d95" stroke="#7c3aed" stroke-width="1" />
+    `;
+    body = `
+      <g class="char-limb char-shadow">
+        <ellipse cx="48" cy="130" rx="26" ry="4.5" fill="rgba(0,0,0,0.35)" />
+      </g>
+      <g class="char-limb char-leg char-leg-left">
+        <rect x="40" y="85" width="7" height="38" rx="2" fill="#4c1d95" />
+        <rect x="38" y="120" width="11" height="7" rx="2" fill="#0b101d" />
+      </g>
+      <g class="char-limb char-leg char-leg-right">
+        <rect x="49" y="85" width="7" height="38" rx="2" fill="#4c1d95" />
+        <rect x="47" y="120" width="11" height="7" rx="2" fill="#0b101d" />
+      </g>
+      <g class="char-limb char-torso">
+        <path d="M 34 48 L 62 48 L 57 66 L 65 92 L 31 92 L 39 66 Z" fill="url(#${p}_violet)" />
+        <path d="M 43 54 L 53 54 L 51 68 L 45 68 Z" fill="#34d399" />
+      </g>
+      <g class="char-limb char-left-arm">
+        <path d="M 34 52 Q 24 64 26 74" stroke="#7c3aed" stroke-width="7" stroke-linecap="round" fill="none" />
+        <circle cx="26" cy="75" r="3.5" fill="#fed7aa" />
+        <rect x="18" y="70" width="12" height="16" rx="1" fill="#fef3c7" stroke="#78350f" stroke-width="0.8" />
+        <circle cx="22" cy="74" r="0.8" fill="#000" />
+        <circle cx="26" cy="78" r="0.8" fill="#000" />
+      </g>
+    `;
+    head = `
+      <circle cx="48" cy="30" r="14" fill="#fed7aa" />
+      <g class="char-eyes">
+        <g class="char-eyes-normal">
+          <circle cx="43" cy="30" r="1.5" fill="#0f172a" />
+          <circle cx="53" cy="30" r="1.5" fill="#0f172a" />
+        </g>
+      </g>
+      <circle cx="33" cy="28" r="5" fill="#451a03" />
+      <circle cx="63" cy="28" r="5" fill="#451a03" />
+      <path d="M 33 26 Q 48 13 63 26 C 60 17 54 15 48 15 C 42 15 36 17 33 26 Z" fill="#451a03" />
+      <circle cx="34" cy="24" r="1.5" fill="#ffffff" />
+      <circle cx="62" cy="24" r="1.5" fill="#ffffff" />
+    `;
+    gear = `
+      <path d="M 60 52 Q 72 58 78 64" stroke="#7c3aed" stroke-width="7" stroke-linecap="round" fill="none" />
+      <circle cx="79" cy="65" r="4" fill="#fed7aa" />
+      <g class="weapon-container char-weapon-visual relic-float-subtle">
+        <polygon points="80,20 84,48 80,76 76,48" fill="#facc15" stroke="#d97706" stroke-width="1" />
+        <circle cx="80" cy="48" r="3" fill="#34d399" />
+        <line x1="80" y1="20" x2="80" y2="12" stroke="#34d399" stroke-width="1.5" class="halo-pulse-harmonic" />
+      </g>
+    `;
+  } else if (k === 'neumann') {
+    defs = `
+      <linearGradient id="${p}_charcoal" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#334155" />
+        <stop offset="100%" stop-color="#1e293b" />
+      </linearGradient>
+    `;
+    aura = `
+      <g class="halo-spin-ccw">
+        <rect x="24" y="16" width="48" height="48" rx="3" stroke="#f43f5e" stroke-width="1.5" fill="none" opacity="0.6" />
+        <rect x="30" y="22" width="8" height="8" fill="#fda4af" />
+        <rect x="42" y="34" width="8" height="8" fill="#fda4af" />
+        <rect x="54" y="22" width="8" height="8" fill="#fda4af" />
+        <rect x="30" y="46" width="8" height="8" fill="#fda4af" />
+        <rect x="54" y="46" width="8" height="8" fill="#fda4af" />
+      </g>
+      <text x="48" y="10" text-anchor="middle" font-size="7" fill="#fda4af" font-family="JetBrains Mono, monospace">max min = min max</text>
+    `;
+    mantle = `
+      <path d="M 28 50 C 20 68 20 100 24 118 C 34 120 48 118 52 95 C 48 70 40 52 28 50 Z" fill="#1e293b" stroke="#0f172a" stroke-width="1" />
+    `;
+    body = `
+      <g class="char-limb char-shadow">
+        <ellipse cx="48" cy="130" rx="26" ry="4.5" fill="rgba(0,0,0,0.35)" />
+      </g>
+      <g class="char-limb char-leg char-leg-left">
+        <rect x="39" y="85" width="8" height="36" rx="2" fill="#1e293b" />
+        <rect x="36" y="118" width="13" height="8" rx="2" fill="#0f172a" />
+      </g>
+      <g class="char-limb char-leg char-leg-right">
+        <rect x="49" y="85" width="8" height="36" rx="2" fill="#1e293b" />
+        <rect x="47" y="118" width="13" height="8" rx="2" fill="#0f172a" />
+      </g>
+      <g class="char-limb char-torso">
+        <path d="M 33 48 L 63 48 L 59 86 L 37 86 Z" fill="url(#${p}_charcoal)" />
+        <path d="M 44 48 L 52 48 L 48 64 Z" fill="#ffffff" />
+        <line x1="48" y1="52" x2="48" y2="70" stroke="#be123c" stroke-width="2" />
+      </g>
+      <g class="char-limb char-left-arm">
+        <path d="M 34 52 Q 24 64 26 74" stroke="#334155" stroke-width="7" stroke-linecap="round" fill="none" />
+        <circle cx="26" cy="75" r="3.5" fill="#fed7aa" />
+        <rect x="18" y="70" width="14" height="16" rx="1" fill="#0284c7" stroke="#38bdf8" stroke-width="0.8" />
+        <text x="25" y="80" text-anchor="middle" font-size="4" fill="#ffffff">EDVAC</text>
+      </g>
+    `;
+    head = `
+      <circle cx="48" cy="30" r="14" fill="#fed7aa" />
+      <g class="char-eyes">
+        <g class="char-eyes-normal">
+          <circle cx="43" cy="30" r="1.5" fill="#0f172a" />
+          <circle cx="53" cy="30" r="1.5" fill="#0f172a" />
+        </g>
+      </g>
+      <path d="M 33 24 C 36 16 46 14 48 14 C 50 14 60 16 63 24 C 60 21 54 20 48 20 C 42 20 36 21 33 24 Z" fill="#1e293b" />
+      <path d="M 44 36 Q 48 39 52 36" stroke="#0f172a" stroke-width="1.2" fill="none" />
+    `;
+    gear = `
+      <path d="M 60 52 Q 72 58 78 64" stroke="#334155" stroke-width="7" stroke-linecap="round" fill="none" />
+      <circle cx="79" cy="65" r="4" fill="#fed7aa" />
+      <g class="weapon-container char-weapon-visual relic-float-subtle">
+        <rect x="74" y="32" width="16" height="32" rx="2" fill="#0f172a" stroke="#f43f5e" stroke-width="1.5" />
+        <circle cx="82" cy="48" r="4" fill="#fda4af" class="halo-pulse-harmonic" />
+        <line x1="70" y1="40" x2="74" y2="40" stroke="#f43f5e" stroke-width="1.2" />
+        <line x1="70" y1="48" x2="74" y2="48" stroke="#f43f5e" stroke-width="1.2" />
+        <line x1="70" y1="56" x2="74" y2="56" stroke="#f43f5e" stroke-width="1.2" />
+        <line x1="90" y1="40" x2="94" y2="40" stroke="#f43f5e" stroke-width="1.2" />
+        <line x1="90" y1="48" x2="94" y2="48" stroke="#f43f5e" stroke-width="1.2" />
+        <line x1="90" y1="56" x2="94" y2="56" stroke="#f43f5e" stroke-width="1.2" />
+      </g>
+    `;
+  } else if (k === 'shannon') {
+    defs = `
+      <linearGradient id="${p}_teal" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#14b8a6" />
+        <stop offset="100%" stop-color="#0f766e" />
+      </linearGradient>
+    `;
+    aura = `
+      <path d="M 18 42 C 30 20 42 20 48 38 C 54 56 66 56 78 34" stroke="#14b8a6" stroke-width="2" fill="none" class="halo-spin-cw" />
+      <circle cx="28" cy="28" r="3" fill="#5eead4" />
+      <circle cx="68" cy="48" r="3" fill="#5eead4" />
+      <line x1="28" y1="28" x2="48" y2="38" stroke="#5eead4" stroke-width="1" stroke-dasharray="2 2" />
+      <line x1="48" y1="38" x2="68" y2="48" stroke="#5eead4" stroke-width="1" stroke-dasharray="2 2" />
+      <text x="48" y="10" text-anchor="middle" font-size="7" fill="#5eead4" font-family="JetBrains Mono, monospace">H(X)=-Σ P log P</text>
+    `;
+    mantle = `
+      <path d="M 28 50 C 22 68 22 100 26 118 C 36 120 60 120 70 118 C 74 100 74 68 68 50 Z" fill="#0f766e" stroke="#042f2e" stroke-width="1" />
+    `;
+    body = `
+      <g class="char-limb char-shadow">
+        <ellipse cx="48" cy="130" rx="26" ry="4.5" fill="rgba(0,0,0,0.35)" />
+      </g>
+      <g class="char-limb char-leg char-leg-left">
+        <rect x="39" y="85" width="8" height="36" rx="2" fill="#78350f" />
+        <rect x="36" y="118" width="13" height="8" rx="2" fill="#451a03" />
+      </g>
+      <g class="char-limb char-leg char-leg-right">
+        <rect x="49" y="85" width="8" height="36" rx="2" fill="#78350f" />
+        <rect x="47" y="118" width="13" height="8" rx="2" fill="#451a03" />
+      </g>
+      <g class="char-limb char-torso">
+        <path d="M 33 48 L 63 48 L 59 86 L 37 86 Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1" />
+        <line x1="48" y1="52" x2="48" y2="68" stroke="#0f766e" stroke-width="2" />
+      </g>
+      <g class="char-limb char-left-arm">
+        <path d="M 34 52 Q 24 64 26 74" stroke="#f8fafc" stroke-width="7" stroke-linecap="round" fill="none" />
+        <circle cx="26" cy="75" r="3.5" fill="#fed7aa" />
+        <circle cx="24" cy="74" r="5" fill="#f59e0b" stroke="#78350f" stroke-width="1" />
+      </g>
+    `;
+    head = `
+      <circle cx="48" cy="30" r="14" fill="#fed7aa" />
+      <g class="char-eyes">
+        <g class="char-eyes-normal">
+          <circle cx="43" cy="30" r="1.5" fill="#0f172a" />
+          <circle cx="53" cy="30" r="1.5" fill="#0f172a" />
+        </g>
+      </g>
+      <path d="M 33 26 C 36 16 44 14 48 14 C 52 14 60 16 63 26 Z" fill="#475569" />
+      <circle cx="44" cy="30" r="3" stroke="#14b8a6" stroke-width="1" fill="none" />
+      <circle cx="52" cy="30" r="3" stroke="#14b8a6" stroke-width="1" fill="none" />
+    `;
+    gear = `
+      <path d="M 60 52 Q 72 58 78 64" stroke="#f8fafc" stroke-width="7" stroke-linecap="round" fill="none" />
+      <circle cx="79" cy="65" r="4" fill="#fed7aa" />
+      <g class="weapon-container char-weapon-visual relic-float-subtle">
+        <rect x="76" y="36" width="12" height="34" rx="2" fill="#0f766e" stroke="#5eead4" stroke-width="1.5" />
+        <line x1="82" y1="22" x2="82" y2="36" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" />
+        <circle cx="82" cy="20" r="3" fill="#5eead4" class="halo-pulse-harmonic" />
+      </g>
+    `;
+  } else if (k === 'turing') {
+    defs = `
+      <linearGradient id="${p}_tweed" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#78350f" />
+        <stop offset="100%" stop-color="#451a03" />
+      </linearGradient>
+    `;
+    aura = `
+      <path d="M 16 38 C 16 18 36 12 48 12 C 60 12 80 18 80 38 C 80 58 60 64 48 64 C 36 64 16 58 16 38 Z" stroke="#10b981" stroke-width="3" stroke-dasharray="8 4" fill="none" class="halo-spin-cw" />
+      <circle cx="48" cy="38" r="22" stroke="#065f46" stroke-width="1.5" fill="none" class="halo-spin-ccw" />
+      <text x="48" y="42" text-anchor="middle" font-size="7" fill="#d1fae5" font-family="JetBrains Mono, monospace">δ(q,w)⊢q_acc</text>
+      <text x="24" y="24" font-size="6" fill="#10b981">0</text>
+      <text x="72" y="24" font-size="6" fill="#10b981">1</text>
+      <text x="24" y="56" font-size="6" fill="#10b981">1</text>
+      <text x="72" y="56" font-size="6" fill="#10b981">0</text>
+    `;
+    mantle = `
+      <path d="M 28 50 C 20 70 20 105 24 122 C 34 125 62 125 72 122 C 76 105 76 70 68 50 Z" fill="#064e3b" stroke="#065f46" stroke-width="1" />
+    `;
+    body = `
+      <g class="char-limb char-shadow">
+        <ellipse cx="48" cy="130" rx="26" ry="4.5" fill="rgba(0,0,0,0.35)" />
+      </g>
+      <g class="char-limb char-leg char-leg-left">
+        <rect x="39" y="85" width="8" height="36" rx="2" fill="#4b5563" />
+        <rect x="36" y="118" width="13" height="8" rx="2" fill="#0f172a" />
+      </g>
+      <g class="char-limb char-leg char-leg-right">
+        <rect x="49" y="85" width="8" height="36" rx="2" fill="#4b5563" />
+        <rect x="47" y="118" width="13" height="8" rx="2" fill="#0f172a" />
+      </g>
+      <g class="char-limb char-torso">
+        <path d="M 33 48 L 63 48 L 59 86 L 37 86 Z" fill="url(#${p}_tweed)" />
+        <path d="M 43 54 L 53 54 L 51 80 L 45 80 Z" fill="#065f46" />
+      </g>
+      <g class="char-limb char-left-arm">
+        <path d="M 34 52 Q 24 64 26 74" stroke="#78350f" stroke-width="7" stroke-linecap="round" fill="none" />
+        <circle cx="26" cy="75" r="3.5" fill="#fed7aa" />
+        <rect x="18" y="68" width="13" height="17" rx="1" fill="#fef3c7" stroke="#78350f" stroke-width="0.8" />
+        <line x1="20" y1="72" x2="28" y2="72" stroke="#065f46" stroke-width="0.8" stroke-dasharray="1 1" />
+        <line x1="20" y1="76" x2="28" y2="76" stroke="#065f46" stroke-width="0.8" stroke-dasharray="1 1" />
+      </g>
+    `;
+    head = `
+      <circle cx="48" cy="30" r="14" fill="#fed7aa" />
+      <g class="char-eyes">
+        <g class="char-eyes-normal">
+          <circle cx="43" cy="30" r="1.5" fill="#0f172a" />
+          <circle cx="53" cy="30" r="1.5" fill="#0f172a" />
+        </g>
+      </g>
+      <path d="M 33 26 C 35 15 45 13 48 13 C 53 13 61 15 63 26 C 58 20 52 20 48 24 C 44 19 38 20 33 26 Z" fill="#1e293b" />
+      <path d="M 44 26 C 44 21 47 18 49 18" stroke="#1e293b" stroke-width="1.5" stroke-linecap="round" fill="none" />
+    `;
+    gear = `
+      <path d="M 60 52 Q 72 58 78 64" stroke="#78350f" stroke-width="7" stroke-linecap="round" fill="none" />
+      <circle cx="79" cy="65" r="4" fill="#fed7aa" />
+      <g class="weapon-container char-weapon-visual relic-float-subtle">
+        <circle cx="82" cy="46" r="11" fill="#065f46" stroke="#10b981" stroke-width="2" />
+        <circle cx="82" cy="46" r="5" fill="#d1fae5" class="halo-pulse-harmonic" />
+        <rect x="80" y="57" width="4" height="24" rx="1.5" fill="#f59e0b" stroke="#78350f" stroke-width="1" />
+        <line x1="82" y1="68" x2="86" y2="68" stroke="#78350f" stroke-width="1.5" />
+        <line x1="82" y1="74" x2="87" y2="74" stroke="#78350f" stroke-width="1.5" />
+        <circle cx="82" cy="46" r="16" stroke="#10b981" stroke-width="1" stroke-dasharray="3 2" fill="none" class="halo-spin-cw" />
+      </g>
+    `;
+  }
+
+
+    return { defs, aura, mantle, body, head, gear };
+  }
+
+  static renderBossSvg(
+    characterKey,
+    size = 110,
+    role = "enemy",
+    options = {},
+  ) {
+    const width = size;
+    const height = Math.round(size * 1.36);
+    const layers = VectorRegistry.getBossLayers(characterKey, options);
+    const cleanKey = (characterKey || "").toLowerCase().trim();
+    const roleClass =
+      role === "player" || role === "student"
+        ? "character-player"
+        : "character-enemy";
+    return `<svg width="${width}" height="${height}" viewBox="0 0 96 130" class="character-humanoid-svg ${roleClass} boss-avatar boss-${cleanKey}"><defs>${layers.defs}</defs><g class="char-layer char-aura-layer">${layers.aura}</g><g class="char-layer char-mantle-layer">${layers.mantle}</g><g class="char-layer char-body-layer">${layers.body}</g><g class="char-layer char-head-layer">${layers.head}</g><g class="char-layer char-weapon-gear">${layers.gear}</g></svg>`.trim();
+  }
+
 }
 
 if (typeof window !== "undefined") {

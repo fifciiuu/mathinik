@@ -253,12 +253,45 @@ class CharacterCompositor {
     );
   }
 
+  static isBoss(characterKey) {
+    const vr =
+      typeof VectorRegistry !== "undefined"
+        ? VectorRegistry
+        : typeof require !== "undefined"
+          ? require("./vector_registry.js")
+          : null;
+    return vr && typeof vr.isBoss === "function"
+      ? vr.isBoss(characterKey)
+      : false;
+  }
+
+  static renderBoss(
+    characterKey,
+    size = 110,
+    role = "enemy",
+    options = {},
+  ) {
+    const vr =
+      typeof VectorRegistry !== "undefined"
+        ? VectorRegistry
+        : typeof require !== "undefined"
+          ? require("./vector_registry.js")
+          : null;
+    if (vr && typeof vr.renderBossSvg === "function") {
+      return vr.renderBossSvg(characterKey, size, role, options);
+    }
+    return CharacterCompositor.render(characterKey, size, role, options);
+  }
+
   static render(
     characterKey = "student_crammer",
     size = 110,
     role = "player",
     options = {},
   ) {
+    if (CharacterCompositor.isBoss(characterKey)) {
+      return CharacterCompositor.renderBoss(characterKey, size, role, options);
+    }
     if (
       typeof GeometryFactory !== "undefined" &&
       GeometryFactory.renderHumanoidCharacter

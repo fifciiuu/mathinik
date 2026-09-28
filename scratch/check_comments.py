@@ -100,6 +100,7 @@ files = [
     "scratch/test_p43_account_lifecycle.py",
     "scratch/test_p44a_responsive_arena.py",
     "scratch/test_p44b_responsive_portals.py",
+    "scratch/test_p45_boss_wardrobes.py",
 ]
 
 total_comments = 0

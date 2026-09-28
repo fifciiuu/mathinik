@@ -429,10 +429,18 @@
   text-transform: uppercase;
 }
 
-.tier-common { color: var(--rarity-common); }
-.tier-rare { color: var(--rarity-rare); }
-.tier-epic { color: var(--rarity-epic); }
-.tier-legendary { color: var(--rarity-legendary); }
+.tier-common {
+  color: var(--rarity-common);
+}
+.tier-rare {
+  color: var(--rarity-rare);
+}
+.tier-epic {
+  color: var(--rarity-epic);
+}
+.tier-legendary {
+  color: var(--rarity-legendary);
+}
 
 .syllabus-item-name {
   font-size: 12px;

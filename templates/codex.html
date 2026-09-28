@@ -838,6 +838,8 @@
 {% endblock %} {% block scripts %}
 <script src="{{ url_for('static', filename='js/data/asset_manifest.js') }}"></script>
 <script src="{{ url_for('static', filename='js/data/afflictions_catalog.js') }}"></script>
+<script src="{{ url_for('static', filename='js/render/vector_registry.js') }}"></script>
+<script src="{{ url_for('static', filename='js/render/character_compositor.js') }}"></script>
 <script src="{{ url_for('static', filename='js/render/geometry_factory.js') }}"></script>
 <script src="{{ url_for('static', filename='js/render/asset_resolver.js') }}"></script>
 <script src="{{ url_for('static', filename='js/data/enemies_catalog.js') }}"></script>
@@ -875,7 +877,7 @@
       rank: "STANDARD",
     },
     { id: "textbook_scalper", round: 4, realm: "OVERWORLD", rank: "STANDARD" },
-    { id: "boss_pythagoras", round: 5, realm: "OVERWORLD", rank: "MINIBOSS" },
+    { id: "boss_pythagoras", round: 5, realm: "OVERWORLD", rank: "BOSS" },
     { id: "honor_gatekeeper", round: 6, realm: "OVERWORLD", rank: "STANDARD" },
     {
       id: "red_pen_perfectionist",
@@ -895,7 +897,7 @@
       realm: "OVERWORLD",
       rank: "STANDARD",
     },
-    { id: "boss_newton", round: 10, realm: "OVERWORLD", rank: "BOSS" },
+    { id: "boss_newton", round: 10, realm: "OVERWORLD", rank: "TITAN BOSS" },
     { id: "tenured_lecturer", round: 11, realm: "OVERWORLD", rank: "STANDARD" },
     { id: "euclidean_purist", round: 12, realm: "OVERWORLD", rank: "STANDARD" },
     {
@@ -910,7 +912,7 @@
       realm: "OVERWORLD",
       rank: "STANDARD",
     },
-    { id: "boss_gauss", round: 15, realm: "OVERWORLD", rank: "MINIBOSS" },
+    { id: "boss_gauss", round: 15, realm: "OVERWORLD", rank: "BOSS" },
     {
       id: "axiomatic_inquisitor",
       round: 16,
@@ -930,7 +932,7 @@
       realm: "OVERWORLD",
       rank: "STANDARD",
     },
-    { id: "boss_euler", round: 20, realm: "OVERWORLD", rank: "BOSS" },
+    { id: "boss_euler", round: 20, realm: "OVERWORLD", rank: "TITAN BOSS" },
     {
       id: "stochastic_analyst",
       round: 21,
@@ -955,7 +957,7 @@
       realm: "OVERWORLD",
       rank: "STANDARD",
     },
-    { id: "boss_descartes", round: 25, realm: "OVERWORLD", rank: "MINIBOSS" },
+    { id: "boss_descartes", round: 25, realm: "OVERWORLD", rank: "BOSS" },
     {
       id: "fourier_transformer",
       round: 26,
@@ -975,7 +977,7 @@
       realm: "OVERWORLD",
       rank: "STANDARD",
     },
-    { id: "boss_einstein", round: 30, realm: "OVERWORLD", rank: "PINNACLE" },
+    { id: "boss_einstein", round: 30, realm: "OVERWORLD", rank: "PINNACLE BOSS" },
     { id: "silicon_freshman", round: 1, realm: "NETHERCORE", rank: "STANDARD" },
     { id: "overclocked_ta", round: 2, realm: "NETHERCORE", rank: "STANDARD" },
     {
@@ -990,7 +992,7 @@
       realm: "NETHERCORE",
       rank: "STANDARD",
     },
-    { id: "boss_babbage", round: 5, realm: "NETHERCORE", rank: "MINIBOSS" },
+    { id: "boss_babbage", round: 5, realm: "NETHERCORE", rank: "BOSS" },
     { id: "bitwise_zealot", round: 6, realm: "NETHERCORE", rank: "STANDARD" },
     {
       id: "algorithmic_arbitrator",
@@ -1005,7 +1007,7 @@
       rank: "STANDARD",
     },
     { id: "recursive_daemon", round: 9, realm: "NETHERCORE", rank: "STANDARD" },
-    { id: "boss_tesla", round: 10, realm: "NETHERCORE", rank: "BOSS" },
+    { id: "boss_tesla", round: 10, realm: "NETHERCORE", rank: "TITAN BOSS" },
     {
       id: "quantum_logic_warden",
       round: 11,
@@ -1025,7 +1027,7 @@
       realm: "NETHERCORE",
       rank: "STANDARD",
     },
-    { id: "boss_lovelace", round: 15, realm: "NETHERCORE", rank: "MINIBOSS" },
+    { id: "boss_lovelace", round: 15, realm: "NETHERCORE", rank: "BOSS" },
     {
       id: "asymptotic_executioner",
       round: 16,
@@ -1050,7 +1052,7 @@
       realm: "NETHERCORE",
       rank: "STANDARD",
     },
-    { id: "boss_neumann", round: 20, realm: "NETHERCORE", rank: "BOSS" },
+    { id: "boss_neumann", round: 20, realm: "NETHERCORE", rank: "TITAN BOSS" },
     {
       id: "distributed_consensus_node",
       round: 21,
@@ -1075,7 +1077,7 @@
       realm: "NETHERCORE",
       rank: "STANDARD",
     },
-    { id: "boss_shannon", round: 25, realm: "NETHERCORE", rank: "MINIBOSS" },
+    { id: "boss_shannon", round: 25, realm: "NETHERCORE", rank: "BOSS" },
     {
       id: "quantum_entangler",
       round: 26,
@@ -1100,7 +1102,7 @@
       realm: "NETHERCORE",
       rank: "STANDARD",
     },
-    { id: "boss_turing", round: 30, realm: "NETHERCORE", rank: "PINNACLE" },
+    { id: "boss_turing", round: 30, realm: "NETHERCORE", rank: "PINNACLE BOSS" },
   ];
 
   const TITAN_LORE = {
@@ -1271,8 +1273,8 @@
       boss: all.filter(
         (it) =>
           it.rank === "BOSS" ||
-          it.rank === "MINIBOSS" ||
-          it.rank === "PINNACLE",
+          it.rank === "TITAN BOSS" ||
+          it.rank === "PINNACLE BOSS",
       ).length,
     };
   }
@@ -1524,8 +1526,8 @@
         items = items.filter(
           (it) =>
             it.rank === "BOSS" ||
-            it.rank === "MINIBOSS" ||
-            it.rank === "PINNACLE",
+            it.rank === "TITAN BOSS" ||
+            it.rank === "PINNACLE BOSS",
         );
       }
     } else {
@@ -1566,12 +1568,12 @@
       const card = document.createElement("div");
       let tierClass = "tier-common";
       if (activeCodexTab === "OPPONENTS" || activeCodexTab === "TITANS") {
-        if (item.rank === "PINNACLE") {
+        if (item.rank === "PINNACLE BOSS" || item.rank === "PINNACLE") {
           tierClass = "tier-pinnacle";
+        } else if (item.rank === "TITAN BOSS") {
+          tierClass = "tier-titan";
         } else if (item.rank === "BOSS") {
           tierClass = "tier-boss";
-        } else if (item.rank === "MINIBOSS") {
-          tierClass = "tier-mini";
         }
       }
       card.className = `codex-card ${tierClass} ${item.id === selectedCodexId ? "selected" : ""}`;
@@ -1675,18 +1677,18 @@
       let rankColor = "#94a3b8";
       let rankBorder = "rgba(148, 163, 184, 0.3)";
       let rankLabel = "COMMON";
-      if (item.rank === "MINIBOSS") {
+      if (item.rank === "BOSS") {
         rankColor = "#c084fc";
         rankBorder = "rgba(168, 85, 247, 0.4)";
-        rankLabel = "MINIBOSS";
-      } else if (item.rank === "BOSS") {
+        rankLabel = "BOSS";
+      } else if (item.rank === "TITAN BOSS") {
         rankColor = "#ef4444";
         rankBorder = "rgba(239, 68, 68, 0.4)";
         rankLabel = "TITAN BOSS";
-      } else if (item.rank === "PINNACLE") {
+      } else if (item.rank === "PINNACLE BOSS" || item.rank === "PINNACLE") {
         rankColor = "#facc15";
         rankBorder = "rgba(250, 204, 21, 0.45)";
-        rankLabel = "PINNACLE TITAN";
+        rankLabel = "PINNACLE BOSS";
       }
 
       let abilitiesHtml = "";

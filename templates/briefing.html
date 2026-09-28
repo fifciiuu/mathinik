@@ -451,22 +451,30 @@ endblock %} {% block extra_css %}
                 type="button"
                 class="diff-pill-btn diff-easy"
                 data-difficulty="easy"
-              >EASY</button>
+              >
+                EASY
+              </button>
               <button
                 type="button"
                 class="diff-pill-btn diff-medium active"
                 data-difficulty="medium"
-              >MEDIUM</button>
+              >
+                MEDIUM
+              </button>
               <button
                 type="button"
                 class="diff-pill-btn diff-hard"
                 data-difficulty="hard"
-              >HARD</button>
+              >
+                HARD
+              </button>
               <button
                 type="button"
                 class="diff-pill-btn diff-nightmare"
                 data-difficulty="nightmare"
-              >NIGHTMARE</button>
+              >
+                NIGHTMARE
+              </button>
             </div>
           </div>
         </div>
@@ -477,7 +485,9 @@ endblock %} {% block extra_css %}
               <div class="recon-avatar-box" id="reconAvatarBox"></div>
               <div class="recon-meta">
                 <div class="recon-header-row">
-                  <span class="recon-round-tag recon-boss-tag" id="reconRoundTag"
+                  <span
+                    class="recon-round-tag recon-boss-tag"
+                    id="reconRoundTag"
                     >ROUND 5 ENCOUNTER • MINIBOSS</span
                   >
                   <div class="recon-milestone-stepper">
@@ -486,14 +496,18 @@ endblock %} {% block extra_css %}
                       class="recon-step-btn"
                       id="btnReconPrev"
                       aria-label="Previous boss"
-                    >‹</button>
+                    >
+                      ‹
+                    </button>
                     <span id="reconStepCounter">1/6</span>
                     <button
                       type="button"
                       class="recon-step-btn"
                       id="btnReconNext"
                       aria-label="Next boss"
-                    >›</button>
+                    >
+                      ›
+                    </button>
                   </div>
                 </div>
                 <div class="recon-enemy-name" id="reconEnemyName">
@@ -514,7 +528,10 @@ endblock %} {% block extra_css %}
               </div>
             </div>
 
-            <div class="realm-intel-box tactical-recon-dossier" id="realmIntelBox">
+            <div
+              class="realm-intel-box tactical-recon-dossier"
+              id="realmIntelBox"
+            >
               <div class="intel-header-row">
                 <span class="intel-tag" id="reconCallsignTag"
                   >TACTICAL RECON DOSSIER</span
@@ -605,7 +622,9 @@ endblock %} {% block extra_css %}
           <span class="major-combat-badge badge-ranged" id="dockCombatBadge"
             >RANGED</span
           >
-          <span id="dockDmgBadge" class="dock-dmg-badges-wrap"><span class="badge-capsule badge-dmg-magic">MAGIC</span></span>
+          <span id="dockDmgBadge" class="dock-dmg-badges-wrap"
+            ><span class="badge-capsule badge-dmg-magic">MAGIC</span></span
+          >
         </div>
       </div>
       <div class="dock-divider"></div>
@@ -644,6 +663,8 @@ endblock %} {% block extra_css %}
   <div class="cinematic-curtain" id="briefingCurtain"></div>
 </div>
 {% endblock %} {% block scripts %}
+<script src="{{ url_for('static', filename='js/render/vector_registry.js') }}"></script>
+<script src="{{ url_for('static', filename='js/render/character_compositor.js') }}"></script>
 <script src="{{ url_for('static', filename='js/render/geometry_factory.js') }}"></script>
 <script src="{{ url_for('static', filename='js/data/enemies_catalog.js') }}"></script>
 <script src="{{ url_for('static', filename='js/data/majors_catalog.js') }}"></script>
@@ -907,7 +928,8 @@ endblock %} {% block extra_css %}
     );
     const validIdx = currentIdx !== -1 ? currentIdx : 0;
     const nextIdx =
-      (validIdx + direction + MILESTONE_CONFIG.length) % MILESTONE_CONFIG.length;
+      (validIdx + direction + MILESTONE_CONFIG.length) %
+      MILESTONE_CONFIG.length;
     selectedMilestoneRound = MILESTONE_CONFIG[nextIdx].round;
     renderReconAndMilestones();
   }
@@ -1014,7 +1036,11 @@ endblock %} {% block extra_css %}
       } else {
         hazardsList.innerHTML = intents
           .map((it) => {
-            const dmgType = (it.damageType || it.type || "PHYSICAL").toUpperCase();
+            const dmgType = (
+              it.damageType ||
+              it.type ||
+              "PHYSICAL"
+            ).toUpperCase();
             const dmgCls = `badge-damage-${dmgType.toLowerCase()}`;
             const hName = it.name || it.label || it.type || "Hostile Strike";
             const hDesc = it.desc || "Hostile operational strike telegraphed.";
@@ -1419,9 +1445,12 @@ endblock %} {% block extra_css %}
         ? `&mutators=${encodeURIComponent(activeMutators.join(","))}`
         : "";
     const targetUrl = `/battle?major=${activeMajor}&realm=${activeRealm}&difficulty=${activeDifficulty}${mutParam}`;
-    setTimeout(() => {
-      window.location.href = targetUrl;
-    }, curtain ? 1000 : 0);
+    setTimeout(
+      () => {
+        window.location.href = targetUrl;
+      },
+      curtain ? 1000 : 0,
+    );
   });
 
   const btnBriefingSettings = document.getElementById("btnBriefingSettings");

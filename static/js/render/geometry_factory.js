@@ -185,6 +185,16 @@ class GeometryFactory {
     const upperKey = cleanKey.toUpperCase();
     const strippedKey = cleanKey.replace(/^student_/, "");
 
+    const vr =
+      typeof VectorRegistry !== "undefined"
+        ? VectorRegistry
+        : typeof require !== "undefined"
+          ? require("./vector_registry.js")
+          : null;
+    if (vr && typeof vr.isBoss === "function" && vr.isBoss(cleanKey)) {
+      return vr.renderBossSvg(cleanKey, size, role, options);
+    }
+
     let resolvedGender = options.gender || null;
     let resolvedCombatClass = options.combatClass || null;
 

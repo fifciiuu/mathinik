@@ -1158,11 +1158,11 @@ class CombatEngine {
 
     const compStacks =
       template.composureStacks ||
-      (template.isPinnacleBoss || template.id === "boss_einstein"
+      (template.isPinnacleBoss || template.rank === "PINNACLE BOSS" || template.id === "boss_einstein" || template.id === "boss_turing"
         ? 10
-        : template.isBoss
+        : template.isTitanBoss || template.rank === "TITAN BOSS"
           ? 6
-          : template.isMiniBoss
+          : template.isBoss || template.rank === "BOSS"
             ? 3
             : 1);
 
@@ -1173,8 +1173,11 @@ class CombatEngine {
       moniker: template.moniker || template.academicMoniker || "",
       realm: template.realm,
       tier: template.tier,
-      isBoss: !!(template.isBoss || template.tier === "BOSS"),
-      isMiniBoss: !!(template.isMiniBoss || template.tier === "MINIBOSS"),
+      rank: template.rank || (template.isPinnacleBoss ? "PINNACLE BOSS" : template.isTitanBoss ? "TITAN BOSS" : template.isBoss ? "BOSS" : "STANDARD"),
+      isBoss: !!(template.isBoss || template.tier === "BOSS" || template.isTitanBoss || template.isPinnacleBoss || template.rank === "BOSS" || template.rank === "TITAN BOSS" || template.rank === "PINNACLE BOSS"),
+      isTitanBoss: !!(template.isTitanBoss || template.rank === "TITAN BOSS"),
+      isPinnacleBoss: !!(template.isPinnacleBoss || template.rank === "PINNACLE BOSS" || template.tier === "PINNACLE"),
+      isMiniBoss: false,
       isDesperate: false,
       maxHp: template.hp,
       hp: template.hp,
@@ -1279,25 +1282,30 @@ class CombatEngine {
 
     const isBossEncounter = !!(
       this.enemy.isBoss ||
+      this.enemy.isTitanBoss ||
+      this.enemy.isPinnacleBoss ||
       this.enemy.tier === "BOSS" ||
       this.enemy.tier === "MINIBOSS" ||
       this.enemy.isMiniBoss ||
-      this.round % 10 === 0
+      this.round % 5 === 0
     );
     if (isBossEncounter && this.onBossEncounter) {
-      let tierCategory = "mini";
+      let tierCategory = "boss";
       if (
         this.round === STANDARD_RUN_LENGTH ||
+        this.enemy.isPinnacleBoss ||
+        this.enemy.rank === "PINNACLE BOSS" ||
         this.enemy.tier === "PINNACLE" ||
         (this.enemy.tier === "BOSS" && this.round >= STANDARD_RUN_LENGTH)
       ) {
         tierCategory = "pinnacle";
       } else if (
-        this.enemy.isBoss ||
-        this.enemy.tier === "BOSS" ||
-        this.round % 10 === 0
+        this.enemy.isTitanBoss ||
+        this.enemy.rank === "TITAN BOSS" ||
+        this.round === 10 ||
+        this.round === 20
       ) {
-        tierCategory = "boss";
+        tierCategory = "titan";
       }
       this.onBossEncounter({
         enemy: this.enemy,
@@ -4995,11 +5003,11 @@ class CombatEngine {
     if (
       this.round === 10 ||
       this.round === 20 ||
-      (this.enemy && this.enemy.isBoss)
+      (this.enemy && (this.enemy.isPinnacleBoss || this.enemy.isTitanBoss))
     ) {
       return Math.round(missingHp * 0.85);
     }
-    if (this.enemy && this.enemy.isMiniBoss) {
+    if (this.enemy && (this.enemy.isBoss || this.enemy.isMiniBoss)) {
       return Math.round(missingHp * 0.6);
     }
     return Math.round(missingHp * 0.25);

@@ -259,13 +259,27 @@ endblock %} {% block extra_css %}
     background: rgba(56, 189, 248, 0.04);
   }
 
-  .history-table .col-realm { width: 18%; }
-  .history-table .col-round { width: 16%; }
-  .history-table .col-outcome { width: 16%; }
-  .history-table .col-combo { width: 12%; }
-  .history-table .col-fast { width: 12%; }
-  .history-table .col-total { width: 12%; }
-  .history-table .col-date { width: 14%; }
+  .history-table .col-realm {
+    width: 18%;
+  }
+  .history-table .col-round {
+    width: 16%;
+  }
+  .history-table .col-outcome {
+    width: 16%;
+  }
+  .history-table .col-combo {
+    width: 12%;
+  }
+  .history-table .col-fast {
+    width: 12%;
+  }
+  .history-table .col-total {
+    width: 12%;
+  }
+  .history-table .col-date {
+    width: 14%;
+  }
 
   @media (max-width: 680px) {
     .history-table .col-date,
@@ -273,19 +287,33 @@ endblock %} {% block extra_css %}
     .history-table .col-fast {
       display: none !important;
     }
-    .history-table .col-realm { width: 28% !important; }
-    .history-table .col-round { width: 26% !important; }
-    .history-table .col-outcome { width: 26% !important; }
-    .history-table .col-total { width: 20% !important; }
+    .history-table .col-realm {
+      width: 28% !important;
+    }
+    .history-table .col-round {
+      width: 26% !important;
+    }
+    .history-table .col-outcome {
+      width: 26% !important;
+    }
+    .history-table .col-total {
+      width: 20% !important;
+    }
   }
 
   @media (max-width: 480px) {
     .history-table .col-total {
       display: none !important;
     }
-    .history-table .col-realm { width: 34% !important; }
-    .history-table .col-round { width: 33% !important; }
-    .history-table .col-outcome { width: 33% !important; }
+    .history-table .col-realm {
+      width: 34% !important;
+    }
+    .history-table .col-round {
+      width: 33% !important;
+    }
+    .history-table .col-outcome {
+      width: 33% !important;
+    }
     .history-table th,
     .history-table td {
       padding: 8px 6px !important;
@@ -730,8 +758,8 @@ endblock %} {% block extra_css %}
 </style>
 {% endblock %} {% block content %}
 <div class="profile-container">
-  <div class="profile-top-nav" style="justify-content: flex-end;">
-    <div style="display: flex; gap: 8px; align-items: center;">
+  <div class="profile-top-nav" style="justify-content: flex-end">
+    <div style="display: flex; gap: 8px; align-items: center">
       <button
         type="button"
         class="nav-action-btn nav-settings-btn"
@@ -740,42 +768,42 @@ endblock %} {% block extra_css %}
         title="Settings"
         aria-label="Settings"
       >
-      <svg
-        class="nav-icon-svg"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
+        <svg
+          class="nav-icon-svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="3"></circle>
+          <path
+            d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"
+          ></path>
+        </svg>
+      </button>
+      <a
+        href="/"
+        class="nav-close-btn"
+        id="btnProfileHome"
+        title="Close"
+        aria-label="Close"
       >
-        <circle cx="12" cy="12" r="3"></circle>
-        <path
-          d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"
-        ></path>
-      </svg>
-    </button>
-    <a
-      href="/"
-      class="nav-close-btn"
-      id="btnProfileHome"
-      title="Close"
-      aria-label="Close"
-    >
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2.5"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
-      >
-        <line x1="18" y1="6" x2="6" y2="18"></line>
-        <line x1="6" y1="6" x2="18" y2="18"></line>
-      </svg>
-    </a>
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </a>
     </div>
   </div>
 
@@ -900,7 +928,8 @@ endblock %} {% block extra_css %}
         >
           <span class="meta-id-label">STUDENT ID:</span>
           <span class="meta-id-val" id="playerIdVal"
-            >{{ stats.player.student_id if stats.player and stats.player.student_id else 'AUDITING STUDENT' }}</span
+            >{{ stats.player.student_id if stats.player and
+            stats.player.student_id else 'AUDITING STUDENT' }}</span
           >
           <svg
             class="meta-copy-svg"
@@ -918,10 +947,25 @@ endblock %} {% block extra_css %}
             ></path>
           </svg>
         </button>
-        <button type="button" id="btnCopyAccountNumber" style="display: none;" data-account-number="{{ stats.player.student_id if stats.player and stats.player.student_id else '' }}"></button>
+        <button
+          type="button"
+          id="btnCopyAccountNumber"
+          style="display: none"
+          data-account-number="{{ stats.player.student_id if stats.player and stats.player.student_id else '' }}"
+        ></button>
 
-        <span class="meta-status-badge {% if stats.player and stats.player.student_id %}badge-emerald{% else %}badge-gold{% endif %}" id="profileEnrollmentBadge" style="font-size: 11px; font-weight: bold; padding: 4px 10px; border-radius: 6px;">
-          {% if stats.player and stats.player.student_id %}ENROLLED STUDENT{% else %}AUDITING STUDENT{% endif %}
+        <span
+          class="meta-status-badge {% if stats.player and stats.player.student_id %}badge-emerald{% else %}badge-gold{% endif %}"
+          id="profileEnrollmentBadge"
+          style="
+            font-size: 11px;
+            font-weight: bold;
+            padding: 4px 10px;
+            border-radius: 6px;
+          "
+        >
+          {% if stats.player and stats.player.student_id %}ENROLLED STUDENT{%
+          else %}AUDITING STUDENT{% endif %}
         </span>
 
         <button
@@ -1131,7 +1175,10 @@ endblock %} {% block extra_css %}
                   >{{ r.realm }}</span
                 >
               </td>
-              <td class="col-round" style="font-weight: 700; color: var(--accent-gold)">
+              <td
+                class="col-round"
+                style="font-weight: 700; color: var(--accent-gold)"
+              >
                 Round {{ r.round_reached or 1 }}
               </td>
               <td class="col-outcome">
@@ -1142,12 +1189,22 @@ endblock %} {% block extra_css %}
                   {{ r.outcome or 'DEFEAT' }}
                 </span>
               </td>
-              <td class="col-combo" style="color: var(--accent-gold); font-weight: 600">
+              <td
+                class="col-combo"
+                style="color: var(--accent-gold); font-weight: 600"
+              >
                 x{{ r.max_combo }}
               </td>
-              <td class="col-fast" style="color: var(--accent-emerald)">{{ r.fast_solves }}</td>
-              <td class="col-total" style="color: var(--text-main)">{{ r.total_solves }}</td>
-              <td class="col-date" style="color: var(--text-muted); font-size: 11px">
+              <td class="col-fast" style="color: var(--accent-emerald)">
+                {{ r.fast_solves }}
+              </td>
+              <td class="col-total" style="color: var(--text-main)">
+                {{ r.total_solves }}
+              </td>
+              <td
+                class="col-date"
+                style="color: var(--text-muted); font-size: 11px"
+              >
                 {{ r.ended_at }}
               </td>
             </tr>
@@ -1186,7 +1243,10 @@ endblock %} {% block extra_css %}
                   >{{ r.realm }}</span
                 >
               </td>
-              <td class="col-round" style="font-weight: 700; color: var(--accent-cyan)">
+              <td
+                class="col-round"
+                style="font-weight: 700; color: var(--accent-cyan)"
+              >
                 Round {{ r.round_reached or 1 }}
               </td>
               <td class="col-outcome">
@@ -1197,12 +1257,22 @@ endblock %} {% block extra_css %}
                   {{ r.outcome or 'DEFEAT' }}
                 </span>
               </td>
-              <td class="col-combo" style="color: var(--accent-gold); font-weight: 600">
+              <td
+                class="col-combo"
+                style="color: var(--accent-gold); font-weight: 600"
+              >
                 x{{ r.max_combo }}
               </td>
-              <td class="col-fast" style="color: var(--accent-emerald)">{{ r.fast_solves }}</td>
-              <td class="col-total" style="color: var(--text-main)">{{ r.total_solves }}</td>
-              <td class="col-date" style="color: var(--text-muted); font-size: 11px">
+              <td class="col-fast" style="color: var(--accent-emerald)">
+                {{ r.fast_solves }}
+              </td>
+              <td class="col-total" style="color: var(--text-main)">
+                {{ r.total_solves }}
+              </td>
+              <td
+                class="col-date"
+                style="color: var(--text-muted); font-size: 11px"
+              >
                 {{ r.ended_at }}
               </td>
             </tr>
@@ -1508,78 +1578,92 @@ endblock %} {% block extra_css %}
         </button>
       </div>
     </div>
-</div>
-{% endblock %} {% block scripts %}
-<script src="{{ url_for('static', filename='js/render/geometry_factory.js') }}"></script>
-<script src="{{ url_for('static', filename='js/global.js') }}"></script>
-<script>
-  if (typeof initProfileTranscript === "function") {
-    initProfileTranscript();
-  }
+  </div>
+  {% endblock %} {% block scripts %}
+  <script src="{{ url_for('static', filename='js/render/geometry_factory.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/global.js') }}"></script>
+  <script>
+    if (typeof initProfileTranscript === "function") {
+      initProfileTranscript();
+    }
 
-  const btnEditName = document.getElementById("btnEditName");
-  const nameEditForm = document.getElementById("nameEditForm");
-  const profileNameDisplay = document.getElementById("profileNameDisplay");
-  const profileNameInput = document.getElementById("profileNameInput");
-  const btnSaveName = document.getElementById("btnSaveName");
-  const btnCancelEditName = document.getElementById("btnCancelEditName");
+    const btnEditName = document.getElementById("btnEditName");
+    const nameEditForm = document.getElementById("nameEditForm");
+    const profileNameDisplay = document.getElementById("profileNameDisplay");
+    const profileNameInput = document.getElementById("profileNameInput");
+    const btnSaveName = document.getElementById("btnSaveName");
+    const btnCancelEditName = document.getElementById("btnCancelEditName");
 
-  if (btnEditName) {
-    btnEditName.addEventListener("click", () => {
-      btnEditName.style.display = "none";
-      profileNameDisplay.style.display = "none";
-      nameEditForm.style.display = "flex";
-      profileNameInput.focus();
-      profileNameInput.select();
-    });
-  }
+    if (btnEditName) {
+      btnEditName.addEventListener("click", () => {
+        btnEditName.style.display = "none";
+        profileNameDisplay.style.display = "none";
+        nameEditForm.style.display = "flex";
+        profileNameInput.focus();
+        profileNameInput.select();
+      });
+    }
 
-  if (btnCancelEditName) {
-    btnCancelEditName.addEventListener("click", () => {
-      nameEditForm.style.display = "none";
-      profileNameDisplay.style.display = "inline";
-      btnEditName.style.display = "inline-flex";
-    });
-  }
+    if (btnCancelEditName) {
+      btnCancelEditName.addEventListener("click", () => {
+        nameEditForm.style.display = "none";
+        profileNameDisplay.style.display = "inline";
+        btnEditName.style.display = "inline-flex";
+      });
+    }
 
-  if (btnSaveName) {
-    btnSaveName.addEventListener("click", async () => {
-      const newName = profileNameInput.value.trim();
-      if (!newName) return;
-      try {
-        const res = await fetch("/api/profile/update", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name: newName }),
-        });
-        if (res.ok) {
-          const data = await res.json();
-          if (data.player && data.player.name) {
-            profileNameDisplay.textContent = data.player.name;
+    if (btnSaveName) {
+      btnSaveName.addEventListener("click", async () => {
+        const newName = profileNameInput.value.trim();
+        if (!newName) return;
+        try {
+          const res = await fetch("/api/profile/update", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name: newName }),
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (data.player && data.player.name) {
+              profileNameDisplay.textContent = data.player.name;
+            }
           }
+        } catch (err) {}
+        nameEditForm.style.display = "none";
+        profileNameDisplay.style.display = "inline";
+        btnEditName.style.display = "inline-flex";
+      });
+    }
+
+    const btnCopyPlayerId = document.getElementById("btnCopyPlayerId");
+    if (btnCopyPlayerId) {
+      btnCopyPlayerId.addEventListener("click", () => {
+        const accNum =
+          btnCopyPlayerId.getAttribute("data-student-id") ||
+          btnCopyPlayerId.getAttribute("data-account-number") ||
+          btnCopyPlayerId.getAttribute("data-player-id");
+        if (
+          accNum &&
+          accNum !== "None" &&
+          accNum !== "PROVISIONAL CANDIDATE" &&
+          accNum !== "AUDITING STUDENT"
+        ) {
+          navigator.clipboard
+            .writeText(accNum)
+            .then(() => {
+              const valEl = document.getElementById("playerIdVal");
+              if (valEl) {
+                const prev = valEl.textContent;
+                valEl.textContent = "COPIED!";
+                setTimeout(() => {
+                  valEl.textContent = prev;
+                }, 1500);
+              }
+            })
+            .catch(() => {});
         }
-      } catch (err) {}
-      nameEditForm.style.display = "none";
-      profileNameDisplay.style.display = "inline";
-      btnEditName.style.display = "inline-flex";
-    });
-  }
-
-  const btnCopyPlayerId = document.getElementById("btnCopyPlayerId");
-  if (btnCopyPlayerId) {
-    btnCopyPlayerId.addEventListener("click", () => {
-      const accNum = btnCopyPlayerId.getAttribute("data-student-id") || btnCopyPlayerId.getAttribute("data-account-number") || btnCopyPlayerId.getAttribute("data-player-id");
-      if (accNum && accNum !== "None" && accNum !== "PROVISIONAL CANDIDATE" && accNum !== "AUDITING STUDENT") {
-        navigator.clipboard.writeText(accNum).then(() => {
-          const valEl = document.getElementById("playerIdVal");
-          if (valEl) {
-            const prev = valEl.textContent;
-            valEl.textContent = "COPIED!";
-            setTimeout(() => { valEl.textContent = prev; }, 1500);
-          }
-        }).catch(() => {});
-      }
-    });
-  }
-</script>
-{% endblock %}
+      });
+    }
+  </script>
+  {% endblock %}
+</div>

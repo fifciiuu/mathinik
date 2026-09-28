@@ -4256,16 +4256,16 @@ if (typeof document !== "undefined") {
       const tierClass =
         encounterData.tierCategory === "pinnacle"
           ? "tier-pinnacle"
-          : encounterData.tierCategory === "boss"
-            ? "tier-boss"
-            : "tier-mini";
+          : encounterData.tierCategory === "titan"
+            ? "tier-titan"
+            : "tier-boss";
 
       const stampText =
         encounterData.tierCategory === "pinnacle"
-          ? "APEX TITAN DETECTED"
-          : encounterData.tierCategory === "boss"
-            ? "TITAN ENCOUNTER"
-            : "ELITE ADVERSARY";
+          ? "PINNACLE BOSS DETECTED"
+          : encounterData.tierCategory === "titan"
+            ? "TITAN BOSS DETECTED"
+            : "ACADEMIC BOSS DETECTED";
 
       if (dom.encounterStampBadge) {
         dom.encounterStampBadge.className = `encounter-stamp-badge ${tierClass}`;

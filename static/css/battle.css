@@ -7863,19 +7863,28 @@ body.vfx-off .major-impact-svg {
   }
 }
 
-.threat-miniboss {
+.threat-miniboss,
+.threat-boss {
   background: rgba(168, 85, 247, 0.15) !important;
   border: 1px solid #a855f7 !important;
   color: #d8b4fe !important;
   font-weight: 700 !important;
 }
 
-.threat-boss {
-  background: rgba(245, 158, 11, 0.15) !important;
-  border: 1px solid #f59e0b !important;
+.threat-titan {
+  background: rgba(239, 68, 68, 0.15) !important;
+  border: 1px solid #ef4444 !important;
+  color: #f87171 !important;
+  font-weight: 700 !important;
+  text-shadow: 0 0 8px rgba(239, 68, 68, 0.4) !important;
+}
+
+.threat-pinnacle {
+  background: rgba(250, 204, 21, 0.15) !important;
+  border: 1px solid #facc15 !important;
   color: #fde047 !important;
   font-weight: 700 !important;
-  text-shadow: 0 0 8px rgba(245, 158, 11, 0.4) !important;
+  text-shadow: 0 0 10px rgba(250, 204, 21, 0.5) !important;
 }
 
 .heal-burst-overlay {
@@ -8206,14 +8215,15 @@ body.perf-low .crit-shockwave-ring {
   }
 }
 
-.encounter-stamp-badge.tier-mini {
-  border-color: #f59e0b;
-  color: #fbbf24;
-  background: rgba(245, 158, 11, 0.15);
-  box-shadow: 0 0 12px rgba(245, 158, 11, 0.4);
+.encounter-stamp-badge.tier-mini,
+.encounter-stamp-badge.tier-boss {
+  border-color: #a855f7;
+  color: #d8b4fe;
+  background: rgba(168, 85, 247, 0.15);
+  box-shadow: 0 0 12px rgba(168, 85, 247, 0.4);
 }
 
-.encounter-stamp-badge.tier-boss {
+.encounter-stamp-badge.tier-titan {
   border-color: #ef4444;
   color: #f87171;
   background: rgba(239, 68, 68, 0.15);
@@ -8221,10 +8231,20 @@ body.perf-low .crit-shockwave-ring {
 }
 
 .encounter-stamp-badge.tier-pinnacle {
-  border-color: #c084fc;
-  color: #e879f9;
-  background: rgba(192, 132, 252, 0.2);
-  box-shadow: 0 0 20px rgba(192, 132, 252, 0.8);
+  border-color: #facc15;
+  color: #fde047;
+  background: rgba(250, 204, 21, 0.2);
+  box-shadow: 0 0 20px rgba(250, 204, 21, 0.8);
+}
+
+.codex-card.tier-titan {
+  border-color: rgba(239, 68, 68, 0.4);
+}
+
+.codex-card.tier-titan:hover,
+.codex-card.tier-titan.selected {
+  border-color: #ef4444;
+  box-shadow: 0 0 14px rgba(239, 68, 68, 0.35);
 }
 
 .encounter-boss-name {
