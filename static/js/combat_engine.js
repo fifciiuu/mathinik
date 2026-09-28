@@ -707,16 +707,55 @@ class CombatEngine {
       highestStreak: 0,
     };
 
-    this.onStateChange = options.onStateChange || (() => {});
+    const rawStateChange = options.onStateChange || (() => {});
+    this.onStateChange = (state) => {
+      rawStateChange(state);
+      if (typeof window !== "undefined" && window.Mathinik?.Core?.EventBus) {
+        window.Mathinik.Core.EventBus.emit("STATE_CHANGE", state);
+        if (state && state.avTimeline) {
+          window.Mathinik.Core.EventBus.emit("TIMELINE_TICK", { timeline: state.avTimeline, currentState: state });
+        }
+      }
+    };
     this.onImpact = options.onImpact || (() => {});
-    this.onCombatLog = options.onCombatLog || (() => {});
-    this.onDamageText = options.onDamageText || (() => {});
+    const rawCombatLog = options.onCombatLog || (() => {});
+    this.onCombatLog = (msg) => {
+      rawCombatLog(msg);
+      if (typeof window !== "undefined" && window.Mathinik?.Core?.EventBus) {
+        window.Mathinik.Core.EventBus.emit("COMBAT_LOG", { message: msg });
+      }
+    };
+    const rawDamageText = options.onDamageText || (() => {});
+    this.onDamageText = (text, isCrit, target, damageType, delay) => {
+      rawDamageText(text, isCrit, target, damageType, delay);
+      if (typeof window !== "undefined" && window.Mathinik?.Core?.EventBus) {
+        window.Mathinik.Core.EventBus.emit("DAMAGE_TEXT", { text, isCrit, target, damageType, delay });
+      }
+    };
     this.onDraftPrompt = options.onDraftPrompt || (() => {});
     this.onVictory = options.onVictory || (() => {});
-    this.onDefeat = options.onDefeat || (() => {});
-    this.onPlayerAttackCast =
+    const rawDefeat = options.onDefeat || (() => {});
+    this.onDefeat = (data) => {
+      rawDefeat(data);
+      if (typeof window !== "undefined" && window.Mathinik?.Core?.EventBus) {
+        window.Mathinik.Core.EventBus.emit("DEFEAT", data);
+      }
+    };
+    const rawPlayerAttackCast =
       options.onPlayerAttackCast || options.onPlayerSpellCast || (() => {});
-    this.onEnemySpellCast = options.onEnemySpellCast || (() => {});
+    this.onPlayerAttackCast = (data) => {
+      rawPlayerAttackCast(data);
+      if (typeof window !== "undefined" && window.Mathinik?.Core?.EventBus) {
+        window.Mathinik.Core.EventBus.emit("PLAYER_ATTACK", data);
+      }
+    };
+    const rawEnemySpellCast = options.onEnemySpellCast || (() => {});
+    this.onEnemySpellCast = (data) => {
+      rawEnemySpellCast(data);
+      if (typeof window !== "undefined" && window.Mathinik?.Core?.EventBus) {
+        window.Mathinik.Core.EventBus.emit("ENEMY_CAST", data);
+      }
+    };
     this.onEnemyEquationRevealed =
       options.onEnemyEquationRevealed || (() => {});
     this.onProblemReady = options.onProblemReady || (() => {});
@@ -732,8 +771,20 @@ class CombatEngine {
     this.onAutoSolve = options.onAutoSolve || (() => {});
     this.onStatusTick = options.onStatusTick || (() => {});
     this.onBossEncounter = options.onBossEncounter || (() => {});
-    this.onShieldBreak = options.onShieldBreak || (() => {});
-    this.onStaggerBreak = options.onStaggerBreak || (() => {});
+    const rawShieldBreak = options.onShieldBreak || (() => {});
+    this.onShieldBreak = (data) => {
+      rawShieldBreak(data);
+      if (typeof window !== "undefined" && window.Mathinik?.Core?.EventBus) {
+        window.Mathinik.Core.EventBus.emit("SHIELD_BREAK", data);
+      }
+    };
+    const rawStaggerBreak = options.onStaggerBreak || (() => {});
+    this.onStaggerBreak = (data) => {
+      rawStaggerBreak(data);
+      if (typeof window !== "undefined" && window.Mathinik?.Core?.EventBus) {
+        window.Mathinik.Core.EventBus.emit("STAGGER_BREAK", data);
+      }
+    };
     this.onComposureRefill = options.onComposureRefill || (() => {});
     this.onComposureLock = options.onComposureLock || (() => {});
     this.onStanceChange = options.onStanceChange || (() => {});
@@ -6449,14 +6500,19 @@ CombatEngine.DAMAGE_TYPES = DAMAGE_TYPES;
 CombatEngine.STANDARD_RUN_LENGTH = STANDARD_RUN_LENGTH;
 CombatEngine.EffectRegistry = EffectRegistry;
 
+if (typeof window !== "undefined") {
+  window.Mathinik = window.Mathinik || {};
+  window.Mathinik.Engine = window.Mathinik.Engine || {};
+  window.Mathinik.Engine.CombatEngine = CombatEngine;
+  window.CombatEngine = CombatEngine;
+  window.EffectRegistry = EffectRegistry;
+  window.STANDARD_RUN_LENGTH = STANDARD_RUN_LENGTH;
+}
+
 if (typeof module !== "undefined" && module.exports) {
   module.exports = CombatEngine;
   module.exports.CombatEngine = CombatEngine;
   module.exports.EffectRegistry = EffectRegistry;
   module.exports.DAMAGE_TYPES = DAMAGE_TYPES;
   module.exports.STANDARD_RUN_LENGTH = STANDARD_RUN_LENGTH;
-} else if (typeof window !== "undefined") {
-  window.CombatEngine = CombatEngine;
-  window.EffectRegistry = EffectRegistry;
-  window.STANDARD_RUN_LENGTH = STANDARD_RUN_LENGTH;
 }

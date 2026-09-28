@@ -450,6 +450,7 @@
       </div>
     </div>
   </div>
+  <div class="arena-overlay-layer" id="arenaOverlayLayer"></div>
 
   <div class="tactical-feed-wrapper" id="tacticalFeedWrapper">
     <div class="tactical-feed-header">
@@ -1610,6 +1611,9 @@
 {% endblock %} {% block scripts %}
 <script src="{{ url_for('static', filename='js/data/asset_manifest.js') }}"></script>
 <script src="{{ url_for('static', filename='js/data/afflictions_catalog.js') }}"></script>
+<script src="{{ url_for('static', filename='js/render/vector_registry.js') }}"></script>
+<script src="{{ url_for('static', filename='js/render/svg_engine.js') }}"></script>
+<script src="{{ url_for('static', filename='js/render/character_compositor.js') }}"></script>
 <script src="{{ url_for('static', filename='js/render/geometry_factory.js') }}"></script>
 <script src="{{ url_for('static', filename='js/render/asset_resolver.js') }}"></script>
 <script src="{{ url_for('static', filename='js/data/enemies_catalog.js') }}"></script>
@@ -1620,7 +1624,13 @@
 <script src="{{ url_for('static', filename='js/data/enemy_dialogue_catalog.js') }}"></script>
 <script src="{{ url_for('static', filename='js/data/equation_generator.js') }}"></script>
 <script src="{{ url_for('static', filename='js/math_engine.js') }}"></script>
+<script src="{{ url_for('static', filename='js/engine/curriculum_engine.js') }}"></script>
 <script src="{{ url_for('static', filename='js/combat_engine.js') }}"></script>
+<script src="{{ url_for('static', filename='js/ui/combat_log_controller.js') }}"></script>
+<script src="{{ url_for('static', filename='js/ui/timeline_controller.js') }}"></script>
+<script src="{{ url_for('static', filename='js/ui/status_tray_controller.js') }}"></script>
+<script src="{{ url_for('static', filename='js/ui/modal_manager.js') }}"></script>
+<script src="{{ url_for('static', filename='js/ui/intel_inspector.js') }}"></script>
 <script>
   window.BATTLE_CONFIG = {
     major: "{{ major }}",

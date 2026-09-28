@@ -572,6 +572,18 @@ if (typeof document !== "undefined") {
     let isEngineBootstrapped = false;
     let combatEngine = null;
 
+    if (typeof window !== "undefined" && window.Mathinik?.Core?.SceneManager) {
+      window.Mathinik.Core.SceneManager.registerScene("battle", {
+        mount: () => {},
+        unmount: () => {
+          if (combatEngine && typeof combatEngine.pauseCombat === "function") {
+            combatEngine.pauseCombat();
+          }
+        }
+      });
+      window.Mathinik.Core.SceneManager.transitionTo("battle");
+    }
+
     const dom = {
       container: document.getElementById("battleContainer"),
       roundBadge:
@@ -2016,286 +2028,48 @@ if (typeof document !== "undefined") {
     }
 
     function updateTimelineFit() {
+      if (typeof window !== "undefined" && window.Mathinik?.UI?.TimelineController) {
+        return window.Mathinik.UI.TimelineController.updateTimelineFit(dom.avTrack, combatEngine);
+      }
       if (!dom.avTrack) return 8;
       const h = dom.avTrack.clientHeight || 490;
       const count = Math.max(6, Math.floor((h - 8 + 4) / 46));
-      if (combatEngine) {
-        combatEngine.timelineTurnCount = count;
-      }
+      if (combatEngine) combatEngine.timelineTurnCount = count;
       return count;
     }
 
     function createTimelineUnitElement(unit, isFirst) {
-      const unitEl = document.createElement("div");
-      const isPlayer = unit.isPlayer;
-      unitEl.className = `av-unit ${isPlayer ? "unit-player" : "unit-enemy"}`;
-      unitEl.setAttribute(
-        "data-uid",
-        unit.uid || (isPlayer ? "player" : "enemy"),
-      );
-
-      if (isFirst) {
-        unitEl.classList.add("active-turn", "active-turn-card");
+      if (typeof window !== "undefined" && window.Mathinik?.UI?.TimelineController) {
+        return window.Mathinik.UI.TimelineController.createTimelineUnitElement(unit, isFirst);
       }
-
-      const roleIcon = isPlayer ? "YOU" : "FOE";
-      const nextBadgeHtml = isFirst
-        ? '<span class="av-next-badge">NEXT</span>'
-        : "";
-      const cleanAv = Math.round(unit.av);
-      unitEl.innerHTML = `
-      ${nextBadgeHtml}
-      <div class="av-unit-top">
-        <span class="av-unit-badge">${roleIcon}</span>
-        <span class="av-unit-name" title="${escapeHtml(unit.name)}">${escapeHtml(unit.name)}</span>
-      </div>
-      <span class="av-unit-val">${cleanAv}</span>
-    `;
+      const unitEl = document.createElement("div");
+      unitEl.className = `av-unit ${unit.isPlayer ? "unit-player" : "unit-enemy"}`;
       return unitEl;
     }
 
     function updateTimelineUnitElement(el, unit, isFirst) {
-      el.setAttribute(
-        "data-uid",
-        unit.uid || (unit.isPlayer ? "player" : "enemy"),
-      );
-      if (isFirst) {
-        el.classList.add("active-turn", "active-turn-card");
-        if (!el.querySelector(".av-next-badge")) {
-          const badge = document.createElement("span");
-          badge.className = "av-next-badge";
-          badge.textContent = "NEXT";
-          el.prepend(badge);
-        }
-      } else {
-        el.classList.remove("active-turn", "active-turn-card");
-        const badge = el.querySelector(".av-next-badge");
-        if (badge) {
-          badge.remove();
-        }
-      }
-
-      const valEl = el.querySelector(".av-unit-val");
-      if (valEl) {
-        const nextText = `${Math.round(unit.av)}`;
-        if (valEl.textContent !== nextText) {
-          valEl.textContent = nextText;
-        }
-      }
-
-      const nameEl = el.querySelector(".av-unit-name");
-      if (nameEl && nameEl.textContent !== unit.name) {
-        nameEl.textContent = unit.name;
-        nameEl.title = unit.name;
+      if (typeof window !== "undefined" && window.Mathinik?.UI?.TimelineController) {
+        window.Mathinik.UI.TimelineController.updateTimelineUnitElement(el, unit, isFirst);
       }
     }
 
     function spawnEmeraldParticleTrail(targetEl) {
-      if (!targetEl || !dom.avTrack) return;
-      const count = 6;
-      const rect = targetEl.getBoundingClientRect();
-      const trackRect = dom.avTrack.getBoundingClientRect();
-      const startX = rect.left - trackRect.left + rect.width / 2;
-      const startY = rect.top - trackRect.top + rect.height / 2;
-
-      for (let i = 0; i < count; i++) {
-        const particle = document.createElement("div");
-        particle.className = "av-emerald-particle";
-        const offsetX = (Math.random() - 0.5) * 24;
-        const offsetY = (Math.random() - 0.5) * 16;
-        particle.style.left = `${startX + offsetX}px`;
-        particle.style.top = `${startY + offsetY}px`;
-        dom.avTrack.appendChild(particle);
-        setTimeout(() => {
-          if (particle.parentNode) {
-            particle.parentNode.removeChild(particle);
-          }
-        }, 250);
+      if (typeof window !== "undefined" && window.Mathinik?.UI?.TimelineController) {
+        window.Mathinik.UI.TimelineController.spawnEmeraldParticleTrail(targetEl, dom.avTrack);
       }
     }
 
     function handleActionAdvanceAnimation(data) {
-      if (!dom.avTrack) return;
-      const targetSelector =
-        data && data.target === "enemy" ? ".unit-enemy" : ".unit-player";
-      const targetToken = dom.avTrack.querySelector(targetSelector);
-      if (targetToken) {
-        targetToken.classList.remove("unit-action-advance");
-        void targetToken.offsetWidth;
-        targetToken.classList.add("unit-action-advance");
-        spawnEmeraldParticleTrail(targetToken);
-        setTimeout(() => {
-          if (targetToken) {
-            targetToken.classList.remove("unit-action-advance");
-          }
-        }, 350);
+      if (typeof window !== "undefined" && window.Mathinik?.UI?.TimelineController) {
+        window.Mathinik.UI.TimelineController.handleActionAdvanceAnimation(dom.avTrack, data);
       }
     }
 
     function renderAvTimeline(timeline, currentState) {
       if (!isEngineBootstrapped) return;
-      if (!dom.avTrack) return;
-      if (!timeline || timeline.length === 0) {
-        dom.avTrack.innerHTML = "";
-        return;
+      if (typeof window !== "undefined" && window.Mathinik?.UI?.TimelineController) {
+        window.Mathinik.UI.TimelineController.render(dom.avTrack, timeline, currentState);
       }
-
-      const isAnimOff =
-        document.body &&
-        document.body.classList &&
-        typeof document.body.classList.contains === "function"
-          ? document.body.classList.contains("anim-off")
-          : false;
-      if (isAnimOff) {
-        dom.avTrack.innerHTML = "";
-        timeline.forEach((unit, idx) => {
-          dom.avTrack.appendChild(createTimelineUnitElement(unit, idx === 0));
-        });
-        return;
-      }
-
-      const existingNodes = Array.from(
-        dom.avTrack.querySelectorAll(".av-unit:not(.unit-pop-exit)"),
-      );
-
-      if (existingNodes.length === 0) {
-        timeline.forEach((unit, idx) => {
-          dom.avTrack.appendChild(createTimelineUnitElement(unit, idx === 0));
-        });
-        return;
-      }
-
-      const isSameSequence =
-        existingNodes.length === timeline.length &&
-        timeline.every(
-          (unit, idx) =>
-            existingNodes[idx].getAttribute("data-uid") === unit.uid,
-        );
-
-      if (isSameSequence) {
-        timeline.forEach((unit, idx) => {
-          updateTimelineUnitElement(existingNodes[idx], unit, idx === 0);
-        });
-        return;
-      }
-
-      const trackRect = dom.avTrack.getBoundingClientRect();
-      const oldCards = new Map();
-      existingNodes.forEach((el, idx) => {
-        const uid = el.getAttribute("data-uid");
-        if (uid) {
-          const rect = el.getBoundingClientRect();
-          oldCards.set(uid, {
-            el: el,
-            slotIndex: idx,
-            visualTop: rect.top - trackRect.top,
-            layoutTop: el.offsetTop,
-          });
-        }
-      });
-
-      const newUids = new Set(timeline.map((u) => u.uid));
-
-      oldCards.forEach((card, uid) => {
-        if (!newUids.has(uid)) {
-          const el = card.el;
-          el.classList.remove("active-turn", "unit-overtaking", "unit-delayed");
-          el.style.position = "absolute";
-          el.style.top = `${card.layoutTop}px`;
-          el.style.left = "3px";
-          el.style.right = "3px";
-          el.style.width = "calc(100% - 6px)";
-          el.style.pointerEvents = "none";
-          el.style.zIndex = "1";
-          el.classList.add("unit-pop-exit");
-          setTimeout(() => {
-            if (el.parentNode === dom.avTrack) {
-              el.remove();
-            }
-          }, 300);
-        }
-      });
-
-      const fragment = document.createDocumentFragment();
-      const activeElements = [];
-
-      timeline.forEach((unit, idx) => {
-        const existing = oldCards.get(unit.uid);
-        let el;
-        if (existing) {
-          el = existing.el;
-          updateTimelineUnitElement(el, unit, idx === 0);
-        } else {
-          el = createTimelineUnitElement(unit, idx === 0);
-        }
-        activeElements.push({ el, unit, isNew: !existing });
-        fragment.appendChild(el);
-      });
-
-      dom.avTrack.appendChild(fragment);
-
-      const newTrackRect = dom.avTrack.getBoundingClientRect();
-      const animationEntries = [];
-
-      activeElements.forEach(({ el, unit, isNew }) => {
-        if (isNew) {
-          el.style.transition = "none";
-          el.style.opacity = "0.15";
-          el.style.transform = "translateY(46px)";
-          void el.offsetHeight;
-          animationEntries.push({ el, type: "enter" });
-        } else {
-          const oldPos = oldCards.get(unit.uid);
-          const newRect = el.getBoundingClientRect();
-          const newVisualTop = newRect.top - newTrackRect.top;
-          const deltaY = oldPos ? oldPos.visualTop - newVisualTop : 0;
-
-          if (Math.abs(deltaY) > 1) {
-            el.style.transition = "none";
-            el.style.transform = `translateY(${deltaY}px)`;
-            if (deltaY > 0) {
-              el.style.zIndex = "12";
-              el.classList.add("unit-overtaking");
-              el.classList.remove("unit-delayed");
-            } else {
-              el.style.zIndex = "4";
-              el.classList.add("unit-delayed");
-              el.classList.remove("unit-overtaking");
-            }
-            animationEntries.push({ el, type: "move" });
-          } else {
-            el.style.transform = "translateY(0)";
-            el.style.zIndex = "2";
-            el.classList.remove("unit-overtaking", "unit-delayed");
-          }
-        }
-      });
-
-      void dom.avTrack.offsetHeight;
-
-      requestAnimationFrame(() => {
-        animationEntries.forEach(({ el, type }) => {
-          if (type === "enter") {
-            el.style.transition =
-              "transform 0.44s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease-out";
-            el.style.opacity = "1";
-            el.style.transform = "translateY(0)";
-          } else if (type === "move") {
-            el.style.transition =
-              "transform 0.4s cubic-bezier(0.2, 0.85, 0.25, 1), box-shadow 0.3s ease";
-            el.style.transform = "translateY(0)";
-          }
-        });
-      });
-
-      setTimeout(() => {
-        activeElements.forEach(({ el }) => {
-          el.style.transition = "";
-          el.style.transform = "";
-          el.style.zIndex = "";
-          el.classList.remove("unit-overtaking", "unit-delayed");
-        });
-      }, 460);
     }
 
     function clearPlayerBubble() {
@@ -4881,141 +4655,9 @@ if (typeof document !== "undefined") {
 
 
     function renderEntityStatItems(entity, isPlayer, gridEl) {
-      if (!gridEl) return;
-      gridEl.innerHTML = "";
-      if (!entity) {
-        const emptyDiv = document.createElement("div");
-        emptyDiv.className = "combat-stat-item";
-        emptyDiv.innerHTML =
-          '<span class="combat-stat-label">Status</span><span class="combat-stat-val" style="color: var(--text-dim)">None</span>';
-        gridEl.appendChild(emptyDiv);
-        return;
+      if (typeof window !== "undefined" && window.Mathinik?.UI?.IntelInspector) {
+        return window.Mathinik.UI.IntelInspector.renderEntityStatItems(entity, isPlayer, gridEl);
       }
-
-      STAT_ROW_DEFINITIONS.forEach((row) => {
-        const itemEl = document.createElement("div");
-        itemEl.className = `combat-stat-item${row.isTop ? " row-top" : ""}`;
-
-        const label = row.label || (row.getLabel ? row.getLabel(isPlayer) : "");
-        const tooltipTitle =
-          row.tooltipTitle ||
-          (row.getTooltipTitle ? row.getTooltipTitle(isPlayer) : label);
-        const tooltipDesc =
-          row.tooltipDesc ||
-          (row.getTooltipDesc ? row.getTooltipDesc(isPlayer) : "");
-        const valClass =
-          row.valClass !== undefined
-            ? row.valClass
-            : row.getValClass
-              ? row.getValClass(isPlayer)
-              : "";
-
-        const labelEl = document.createElement("span");
-        labelEl.className = "combat-stat-label";
-        labelEl.textContent = label;
-        itemEl.appendChild(labelEl);
-
-        if (row.isAffliction) {
-          const statuses = (entity.statuses || []).filter((st) =>
-            LEGIT_AFFLICTIONS.has(st.type),
-          );
-          if (statuses.length === 0) {
-            const valEl = document.createElement("span");
-            valEl.className = "combat-stat-val";
-            valEl.style.color = "var(--text-dim)";
-            valEl.textContent = "None";
-            itemEl.appendChild(valEl);
-          } else {
-            const listEl = document.createElement("div");
-            listEl.className = "combat-afflictions-list";
-            const grouped = {};
-            statuses.forEach((st) => {
-              if (!grouped[st.type]) {
-                grouped[st.type] = {
-                  type: st.type,
-                  duration: st.duration,
-                  count: 1,
-                  value: st.value || 0,
-                };
-              } else {
-                grouped[st.type].count += 1;
-                grouped[st.type].duration = Math.max(
-                  grouped[st.type].duration,
-                  st.duration,
-                );
-              }
-            });
-            Object.values(grouped).forEach((info) => {
-              const badge = document.createElement("div");
-              badge.className = `status-effect-badge st-${info.type.toLowerCase()}`;
-
-              const iconSlot = document.createElement("span");
-              iconSlot.className = "status-icon-slot";
-              if (
-                typeof GeometryFactory !== "undefined" &&
-                GeometryFactory.renderStatusSvg
-              ) {
-                iconSlot.innerHTML = GeometryFactory.renderStatusSvg(
-                  info.type,
-                  14,
-                );
-              }
-              badge.appendChild(iconSlot);
-
-              const durSpan = document.createElement("span");
-              durSpan.className = "status-dur";
-              durSpan.textContent =
-                info.count > 1 ? `x${info.count}` : `${info.duration}t`;
-              badge.appendChild(durSpan);
-
-              const sttTip = document.createElement("div");
-              sttTip.className = "status-mini-tooltip";
-              sttTip.style.display = "none";
-              const sttTitle = document.createElement("div");
-              sttTitle.className = "stt-title";
-              const sttStackCount = info.count || 1;
-              sttTitle.textContent = `${info.type} • ${sttStackCount} ${sttStackCount === 1 ? "Stack" : "Stacks"}`;
-              sttTip.appendChild(sttTitle);
-              const sttDesc = document.createElement("div");
-              sttDesc.className = "stt-desc";
-              sttDesc.textContent = getStatusDescription(info.type);
-              sttTip.appendChild(sttDesc);
-              badge.appendChild(sttTip);
-
-              badge.addEventListener("mouseenter", () => {
-                sttTip.style.display = "block";
-              });
-              badge.addEventListener("mouseleave", () => {
-                sttTip.style.display = "none";
-              });
-
-              listEl.appendChild(badge);
-            });
-            itemEl.appendChild(listEl);
-          }
-        } else {
-          const valEl = document.createElement("span");
-          valEl.className = `combat-stat-val ${valClass}`.trim();
-          valEl.textContent = row.getValue
-            ? row.getValue(entity, isPlayer)
-            : "";
-          itemEl.appendChild(valEl);
-        }
-
-        const tooltipEl = document.createElement("div");
-        tooltipEl.className = "stat-hover-tooltip";
-        const ttTitle = document.createElement("div");
-        ttTitle.className = "stt-title";
-        ttTitle.textContent = tooltipTitle;
-        tooltipEl.appendChild(ttTitle);
-        const ttDesc = document.createElement("div");
-        ttDesc.className = "stt-desc";
-        ttDesc.textContent = tooltipDesc;
-        tooltipEl.appendChild(ttDesc);
-        itemEl.appendChild(tooltipEl);
-
-        gridEl.appendChild(itemEl);
-      });
     }
 
     function renderCombatStatsOverview(
@@ -5024,11 +4666,8 @@ if (typeof document !== "undefined") {
       playerGridEl,
       enemyGridEl,
     ) {
-      if (playerGridEl) {
-        renderEntityStatItems(player, true, playerGridEl);
-      }
-      if (enemyGridEl) {
-        renderEntityStatItems(enemy, false, enemyGridEl);
+      if (typeof window !== "undefined" && window.Mathinik?.UI?.IntelInspector) {
+        return window.Mathinik.UI.IntelInspector.renderCombatStatsOverview(player, enemy, playerGridEl, enemyGridEl);
       }
     }
 
@@ -5489,85 +5128,8 @@ if (typeof document !== "undefined") {
     }
 
     function addCombatLogEntry(msg) {
-      const entry = document.createElement("div");
-      entry.className = "log-entry combat-log-entry";
-
-      let pillClass = "pill-system";
-      let pillText = "INFO";
-
-      if (
-        msg.includes("[SET]") ||
-        msg.includes("SET ACTIVATED") ||
-        msg.includes("SET NOT ACTIVATED")
-      ) {
-        pillClass = "pill-set";
-        pillText = "SET";
-        entry.classList.add("log-entry-set");
-      } else if (msg.includes("Fast Solve") || msg.includes("Critical")) {
-        pillClass = "pill-crit";
-        pillText = "CRIT";
-        entry.classList.add("log-entry-crit");
-      } else if (
-        msg.includes("fumbled") ||
-        msg.includes("Mistake") ||
-        msg.includes("Time expired") ||
-        msg.includes("MISS") ||
-        msg.includes("TIMEOUT")
-      ) {
-        pillClass = "pill-blunder";
-        pillText = "BLUNDER";
-        entry.classList.add("log-entry-blunder");
-      } else if (
-        msg.includes("Shield") ||
-        msg.includes("gained") ||
-        msg.includes("Ward")
-      ) {
-        pillClass = "pill-shield";
-        pillText = "DEFENSE";
-        entry.classList.add("log-entry-shield");
-      } else if (
-        msg.includes("defeated") ||
-        msg.includes("VICTORY") ||
-        msg.includes("cleared")
-      ) {
-        pillClass = "pill-victory";
-        pillText = "VICTORY";
-        entry.classList.add("log-entry-victory");
-      } else if (
-        msg.includes("deals") ||
-        msg.includes("Normal Hit") ||
-        msg.includes("Solve:") ||
-        msg.includes("Cheat Sheet")
-      ) {
-        pillClass = "pill-player";
-        pillText = "PLAYER";
-        entry.classList.add("log-entry-player");
-      } else if (msg.includes("cast") || msg.includes("used")) {
-        pillClass = "pill-enemy";
-        pillText = "ENEMY";
-        entry.classList.add("log-entry-enemy");
-      }
-
-      const now = new Date();
-      const timeStr = `${String(now.getMinutes()).padStart(2, "0")}:${String(now.getSeconds()).padStart(2, "0")}`;
-
-      entry.innerHTML = `
-      <span class="log-time">${timeStr}</span>
-      <span class="log-pill ${pillClass}">${pillText}</span>
-      <span class="log-text">${escapeHtml(msg)}</span>
-    `;
-
-      const container =
-        (typeof dom !== "undefined" && dom && (dom.combatLogContainer || dom.combatFeed)) ||
-        document.getElementById("combatLogContainer") ||
-        document.getElementById("combatFeed");
-
-      if (container) {
-        container.appendChild(entry);
-        if (container.children && container.children.length > 40) {
-          container.firstElementChild.remove();
-        }
-        container.scrollTop = container.scrollHeight;
+      if (typeof window !== "undefined" && window.Mathinik?.UI?.CombatLogController) {
+        return window.Mathinik.UI.CombatLogController.addEntry(msg);
       }
     }
 
@@ -5768,140 +5330,8 @@ if (typeof document !== "undefined") {
 
     function renderEntityStatuses(statuses, target) {
       if (!isEngineBootstrapped) return;
-      const isEnemy = target === "enemy";
-      const containerEl = isEnemy
-        ? dom.enemyBossStatusRow || dom.enemyStatusTray || dom.enemyStatusList
-        : dom.playerStatusTray || dom.playerStatusList;
-      const avatarSlot = isEnemy ? dom.enemyAvatarSlot : dom.playerAvatarSlot;
-
-      if (avatarSlot) {
-        const hasSleep = (statuses || []).some((s) => s.type === "SLEEP");
-        const hasStun = (statuses || []).some((s) => s.type === "STUN");
-        avatarSlot.classList.toggle("status-sleep", hasSleep);
-        avatarSlot.classList.toggle("status-stun", hasStun && !hasSleep);
-      }
-
-      if (!containerEl) return;
-
-      const validStatuses = (statuses || []).filter((st) =>
-        LEGIT_AFFLICTIONS.has(st.type),
-      );
-
-      if (isEnemy && dom.enemyBossStatusRow) {
-        dom.enemyBossStatusRow.classList.toggle(
-          "hidden",
-          validStatuses.length === 0,
-        );
-      }
-
-      if (validStatuses.length === 0) {
-        containerEl.innerHTML = "";
-        if (typeof lastKnownDurations !== "undefined" && lastKnownDurations) {
-          lastKnownDurations[target] = {};
-        }
-        return;
-      }
-
-      const grouped = {};
-      validStatuses.forEach((st) => {
-        if (!grouped[st.type]) {
-          grouped[st.type] = {
-            type: st.type,
-            duration: st.duration,
-            count: 1,
-            value: st.value || 0,
-          };
-        } else {
-          grouped[st.type].count += 1;
-          grouped[st.type].duration = Math.max(
-            grouped[st.type].duration,
-            st.duration,
-          );
-        }
-      });
-
-      const existingBadges = containerEl.querySelectorAll("[data-status-type]");
-      existingBadges.forEach((badge) => {
-        const type = badge.getAttribute("data-status-type");
-        if (!grouped[type]) {
-          badge.remove();
-        }
-      });
-
-      const currentMap = {};
-      Object.values(grouped).forEach((info) => {
-        currentMap[info.type] = info.duration;
-        const durationsMap =
-          typeof lastKnownDurations !== "undefined" &&
-          lastKnownDurations &&
-          lastKnownDurations[target]
-            ? lastKnownDurations[target]
-            : {};
-        const prevDur = durationsMap[info.type];
-        const isTick = prevDur !== undefined && info.duration < prevDur;
-        const label = info.count > 1 ? `x${info.count}` : `${info.duration}t`;
-        const stackCount = info.count || 1;
-
-        let badge = containerEl.querySelector(
-          `[data-status-type="${info.type}"]`,
-        );
-        if (badge) {
-          const durSpan = badge.querySelector(".status-dur");
-          if (durSpan) durSpan.textContent = label;
-          const titleDiv = badge.querySelector(".stt-title");
-          if (titleDiv)
-            titleDiv.textContent = `${info.type} • ${stackCount} ${stackCount === 1 ? "Stack" : "Stacks"}`;
-          if (isTick) {
-            badge.classList.add("status-dur-tick");
-            setTimeout(() => badge.classList.remove("status-dur-tick"), 300);
-          }
-        } else {
-          badge = document.createElement("div");
-          badge.setAttribute("data-status-type", info.type);
-          badge.className = `status-effect-badge st-${info.type.toLowerCase()}${isTick ? " status-dur-tick" : ""}`;
-          badge.style.transform = "scale(1)";
-
-          const iconSlot = document.createElement("span");
-          iconSlot.className = "status-icon-slot";
-          if (
-            typeof GeometryFactory !== "undefined" &&
-            GeometryFactory.renderStatusSvg
-          ) {
-            iconSlot.innerHTML = GeometryFactory.renderStatusSvg(info.type, 16);
-          }
-          badge.appendChild(iconSlot);
-
-          const durSpan = document.createElement("span");
-          durSpan.className = "status-dur";
-          durSpan.textContent = label;
-          badge.appendChild(durSpan);
-
-          const tooltip = document.createElement("div");
-          tooltip.className = "status-mini-tooltip";
-          tooltip.style.display = "none";
-          const titleDiv = document.createElement("div");
-          titleDiv.className = "stt-title";
-          titleDiv.textContent = `${info.type} • ${stackCount} ${stackCount === 1 ? "Stack" : "Stacks"}`;
-          tooltip.appendChild(titleDiv);
-          const descDiv = document.createElement("div");
-          descDiv.className = "stt-desc";
-          descDiv.textContent = getStatusDescription(info.type);
-          tooltip.appendChild(descDiv);
-          badge.appendChild(tooltip);
-
-          badge.addEventListener("mouseenter", () => {
-            tooltip.style.display = "block";
-          });
-          badge.addEventListener("mouseleave", () => {
-            tooltip.style.display = "none";
-          });
-
-          containerEl.appendChild(badge);
-        }
-      });
-
-      if (typeof lastKnownDurations !== "undefined" && lastKnownDurations) {
-        lastKnownDurations[target] = currentMap;
+      if (typeof window !== "undefined" && window.Mathinik?.UI?.StatusTrayController) {
+        return window.Mathinik.UI.StatusTrayController.render(statuses, target, dom);
       }
     }
 
@@ -7162,11 +6592,17 @@ if (typeof document !== "undefined") {
     }
 
     function openModal(modalEl) {
+      if (typeof window !== "undefined" && window.Mathinik?.UI?.ModalManager) {
+        return window.Mathinik.UI.ModalManager.open(modalEl);
+      }
       modalEl.classList.remove("closing");
       modalEl.classList.add("active");
     }
 
     function closeModal(modalEl) {
+      if (typeof window !== "undefined" && window.Mathinik?.UI?.ModalManager) {
+        return window.Mathinik.UI.ModalManager.close(modalEl);
+      }
       modalEl.classList.add("closing");
       setTimeout(() => {
         modalEl.classList.remove("active");

@@ -1,6 +1,8 @@
 body.codex-page {
   height: 100vh;
+  height: 100dvh;
   max-height: 100vh;
+  max-height: 100dvh;
   overflow: hidden;
   margin: 0;
   padding: 0;
@@ -21,8 +23,11 @@ body.codex-page {
   box-sizing: border-box;
   gap: 12px;
   height: 100vh;
+  height: 100dvh;
   max-height: 100vh;
+  max-height: 100dvh;
   overflow: hidden;
+  contain: layout size;
 }
 
 .codex-top-nav {

@@ -142,6 +142,20 @@ class GeometryFactory {
     role = "player",
     options = {},
   ) {
+    const cacheKey = `char_${characterKey}_${size}_${role}_${JSON.stringify(options)}`;
+    const engine = (typeof window !== "undefined" && window.SvgEngine) ? window.SvgEngine : null;
+    if (engine && engine.compile) {
+      return engine.compile(cacheKey, () => GeometryFactory._renderHumanoidCharacterDirect(characterKey, size, role, options));
+    }
+    return GeometryFactory._renderHumanoidCharacterDirect(characterKey, size, role, options);
+  }
+
+  static _renderHumanoidCharacterDirect(
+    characterKey = "student_crammer",
+    size = 110,
+    role = "player",
+    options = {},
+  ) {
     const isPlayer = role === "player" || role === "student";
     const width = size;
     const height = Math.round(size * 1.36);
@@ -2373,8 +2387,12 @@ GeometryFactory.FALLBACK_ENEMY_COMBAT_CLASS = {
   shannon: "HYBRID",
 };
 
+if (typeof window !== "undefined") {
+  window.Mathinik = window.Mathinik || {};
+  window.Mathinik.Render = window.Mathinik.Render || {};
+  window.Mathinik.Render.GeometryFactory = GeometryFactory;
+  window.GeometryFactory = GeometryFactory;
+}
 if (typeof module !== "undefined" && module.exports) {
   module.exports = GeometryFactory;
-} else if (typeof window !== "undefined") {
-  window.GeometryFactory = GeometryFactory;
 }

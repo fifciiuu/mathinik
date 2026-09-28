@@ -32,6 +32,17 @@ class SfxSynth {
   }
 
   init() {
+    if (typeof window !== "undefined" && window.AudioDirector) {
+      window.AudioDirector.init();
+      if (window.AudioDirector.ctx) {
+        this.ctx = window.AudioDirector.ctx;
+        this.masterGain = window.AudioDirector.masterGain;
+        this.bgmGain = window.AudioDirector.bgmGain;
+        this.sfxGain = window.AudioDirector.sfxGain;
+        this.bgmFilter = window.AudioDirector.bgmFilter;
+        return;
+      }
+    }
     if (this.ctx) {
       if (this.ctx.state === "suspended") {
         this.ctx.resume();
@@ -2007,8 +2018,12 @@ class SfxSynth {
   }
 }
 
+if (typeof window !== "undefined") {
+  window.Mathinik = window.Mathinik || {};
+  window.Mathinik.Audio = window.Mathinik.Audio || {};
+  window.Mathinik.Audio.SfxSynth = SfxSynth;
+  window.SfxSynth = SfxSynth;
+}
 if (typeof module !== "undefined" && module.exports) {
   module.exports = SfxSynth;
-} else if (typeof window !== "undefined") {
-  window.SfxSynth = SfxSynth;
 }

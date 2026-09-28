@@ -278,7 +278,10 @@
     "{{ stats.player.major if stats.player and stats.player.major else 'CRAM' }}";
   if (selectedMajor === "CRAMMER") selectedMajor = "CRAM";
   try {
-    const lastRunRaw = localStorage.getItem("mathinik_last_run");
+    const lastRunRaw =
+      typeof StorageManager !== "undefined"
+        ? StorageManager.getItem("mathinik_last_run")
+        : localStorage.getItem("mathinik_last_run");
     if (lastRunRaw) {
       const lastRun = JSON.parse(lastRunRaw);
       if (lastRun && lastRun.major) {
@@ -341,7 +344,10 @@
 
     let raw = null;
     try {
-      raw = localStorage.getItem("mathinik_last_run");
+      raw =
+        typeof StorageManager !== "undefined"
+          ? StorageManager.getItem("mathinik_last_run")
+          : localStorage.getItem("mathinik_last_run");
     } catch (e) {}
 
     if (!raw) {

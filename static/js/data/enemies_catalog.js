@@ -901,7 +901,7 @@ const ENEMIES_CATALOG = {
     isMiniBoss: true,
     hp: 920,
     atk: 50,
-    spd: 126,
+    spd: 130,
     assetKey: "boss_lovelace",
     intents: [
       {

@@ -6,6 +6,14 @@
     <title>{% block title %}MATHINIK{% endblock %}</title>
     <link
       rel="stylesheet"
+      href="{{ url_for('static', filename='css/tokens.css') }}"
+    />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/components.css') }}"
+    />
+    <link
+      rel="stylesheet"
       href="{{ url_for('static', filename='css/global.css') }}"
     />
     <link
@@ -529,6 +537,11 @@
       </div>
     </div>
 
+    <script src="{{ url_for('static', filename='js/core/event_bus.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/core/storage_manager.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/core/scene_manager.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/core/input_manager.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/audio/audio_director.js') }}"></script>
     <script src="{{ url_for('static', filename='js/audio/sfx_synth.js') }}"></script>
     <script src="{{ url_for('static', filename='js/settings_manager.js') }}"></script>
     <script>
