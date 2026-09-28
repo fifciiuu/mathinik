@@ -664,12 +664,22 @@ endblock %} {% block extra_css %}
   <div class="profile-top-nav">
     <button
       type="button"
-      class="nav-action-btn nav-settings-btn"
-      id="btnProfileSettings"
-      data-action="open-settings"
-      title="Settings"
-      aria-label="Settings"
+      class="btn-secondary"
+      id="btnOpenLinkModal"
+      title="Link Existing Dossier"
+      style="font-size: 11px; padding: 6px 14px; border-color: rgba(56, 189, 248, 0.4); color: var(--accent-cyan); font-weight: bold; border-radius: 6px;"
     >
+      [ LINK EXISTING DOSSIER ]
+    </button>
+    <div style="display: flex; gap: 8px; align-items: center;">
+      <button
+        type="button"
+        class="nav-action-btn nav-settings-btn"
+        id="btnProfileSettings"
+        data-action="open-settings"
+        title="Settings"
+        aria-label="Settings"
+      >
       <svg
         class="nav-icon-svg"
         viewBox="0 0 24 24"
@@ -706,6 +716,7 @@ endblock %} {% block extra_css %}
         <line x1="6" y1="6" x2="18" y2="18"></line>
       </svg>
     </a>
+    </div>
   </div>
 
   <div class="profile-hero-card">
@@ -823,12 +834,12 @@ endblock %} {% block extra_css %}
           class="meta-id-chip"
           id="btnCopyPlayerId"
           data-player-id="{{ stats.player.id if stats.player else '' }}"
-          title="Click to copy Player ID"
+          data-account-number="{{ stats.player.account_number if stats.player and stats.player.account_number else '' }}"
+          title="Click to copy Candidate Dossier ID"
         >
-          <span class="meta-id-label">ID:</span>
+          <span class="meta-id-label">DOSSIER ID:</span>
           <span class="meta-id-val" id="playerIdVal"
-            >CADET #{{ stats.player.id[-5:].upper() if stats.player and
-            stats.player.id else '00000' }}</span
+            >{{ stats.player.account_number if stats.player and stats.player.account_number else 'PROVISIONAL CANDIDATE' }}</span
           >
           <svg
             class="meta-copy-svg"
@@ -846,6 +857,32 @@ endblock %} {% block extra_css %}
             ></path>
           </svg>
         </button>
+        <button type="button" id="btnCopyAccountNumber" style="display: none;" data-account-number="{{ stats.player.account_number if stats.player and stats.player.account_number else '' }}"></button>
+
+        {% if stats.player and stats.player.account_number %}
+        <div class="meta-id-chip pin-chip" id="pinDisplayContainer" style="display: inline-flex; align-items: center; gap: 6px; cursor: default;">
+          <span class="meta-id-label">PIN:</span>
+          <span class="meta-id-val" id="pinMaskedDisplay" data-pin="{{ transfer_pin }}">••••••</span>
+          <button type="button" id="btnRevealPin" title="Reveal or Hide PIN" style="background: none; border: none; color: var(--accent-cyan); cursor: pointer; padding: 0 4px; font-size: 13px;">
+            👁
+          </button>
+          <button type="button" id="btnEditPin" title="Edit Transfer PIN" style="background: none; border: none; color: var(--accent-gold); cursor: pointer; padding: 0 4px; font-size: 10px; font-weight: bold;">
+            [EDIT]
+          </button>
+        </div>
+        {% else %}
+        <button
+          type="button"
+          class="btn-submit"
+          id="btnMatriculate"
+          style="display: none; font-size: 11px; padding: 5px 12px; background: rgba(56, 189, 248, 0.2); border: 1px solid var(--accent-cyan); color: var(--accent-cyan); border-radius: 6px; font-weight: bold; cursor: pointer;"
+        >
+          [ ISSUE OFFICIAL DOSSIER ]
+        </button>
+        <span class="meta-tag" id="provisionalLockHint" style="color: var(--text-muted); font-size: 11px;">
+          Official Dossier: Complete 3 exam attempts (or 1 graduation) to matriculate.
+        </span>
+        {% endif %}
 
         <button
           type="button"
@@ -1431,6 +1468,92 @@ endblock %} {% block extra_css %}
         </button>
       </div>
     </div>
+  <div class="modal-backdrop stacked-backdrop" id="modalLinkAccount" style="display: none;">
+    <div class="modal-content stacked-modal" style="max-width: 440px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+        <span style="font-weight: bold; color: var(--accent-cyan); font-size: 14px; letter-spacing: 0.5px;">LINK EXISTING DOSSIER</span>
+        <button type="button" class="nav-close-btn modal-close-btn" id="btnCloseLinkModal" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px; line-height: 1.5;">
+        Migrate your academic career from another device using your Candidate Dossier ID and Transfer PIN.
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px;">
+        <div>
+          <label style="display: block; font-size: 10px; font-weight: bold; color: var(--text-muted); margin-bottom: 4px;">DOSSIER ID</label>
+          <input type="text" id="inputTransferAccountNumber" class="profile-name-input" placeholder="MNK-XXXXX" maxlength="9" style="width: 100%; box-sizing: border-box; text-transform: uppercase;" />
+        </div>
+        <div>
+          <label style="display: block; font-size: 10px; font-weight: bold; color: var(--text-muted); margin-bottom: 4px;">TRANSFER PIN</label>
+          <input type="password" id="inputTransferPin" class="profile-name-input" placeholder="4-6 digit PIN" maxlength="6" style="width: 100%; box-sizing: border-box;" />
+        </div>
+        <div id="linkAccountError" style="display: none; color: #fb7185; font-size: 11px; font-weight: bold;"></div>
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 8px;">
+        <button type="button" class="btn-secondary" id="btnCancelLinkModal" style="font-size: 11px; padding: 6px 12px;">CANCEL</button>
+        <button type="button" class="btn-submit" id="btnSubmitTransfer" style="font-size: 11px; padding: 6px 16px; background: var(--accent-cyan); color: #020617; font-weight: bold;">TRANSFER DOSSIER</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop stacked-backdrop" id="modalMatriculate" style="display: none;">
+    <div class="modal-content stacked-modal" style="max-width: 440px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+        <span style="font-weight: bold; color: var(--accent-cyan); font-size: 14px; letter-spacing: 0.5px;">OFFICIAL ACADEMIC MATRICULATION</span>
+        <button type="button" class="nav-close-btn modal-close-btn" id="btnCloseMatriculateModal" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px; line-height: 1.5;">
+        Congratulations on reaching the matriculation threshold! Choose a 4-to-6 digit Transfer PIN to establish your permanent Dossier ID.
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px;">
+        <div>
+          <label style="display: block; font-size: 10px; font-weight: bold; color: var(--text-muted); margin-bottom: 4px;">CHOOSE TRANSFER PIN (4-6 DIGITS)</label>
+          <input type="password" id="inputMatriculatePin" class="profile-name-input" placeholder="4-6 digit PIN" maxlength="6" style="width: 100%; box-sizing: border-box;" />
+        </div>
+        <div id="matriculateError" style="display: none; color: #fb7185; font-size: 11px; font-weight: bold;"></div>
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 8px;">
+        <button type="button" class="btn-secondary" id="btnCancelMatriculateModal" style="font-size: 11px; padding: 6px 12px;">CANCEL</button>
+        <button type="button" class="btn-submit" id="btnSubmitMatriculate" style="font-size: 11px; padding: 6px 16px; background: var(--accent-cyan); color: #020617; font-weight: bold;">ISSUE DOSSIER</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop stacked-backdrop" id="modalSetPin" style="display: none;">
+    <div class="modal-content stacked-modal" style="max-width: 400px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+        <span style="font-weight: bold; color: var(--accent-cyan); font-size: 14px; letter-spacing: 0.5px;">UPDATE TRANSFER PIN</span>
+        <button type="button" class="nav-close-btn modal-close-btn" id="btnCloseSetPinModal" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px; line-height: 1.5;">
+        Enter your new 4-to-6 digit PIN for cross-device authentication.
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px;">
+        <div>
+          <label style="display: block; font-size: 10px; font-weight: bold; color: var(--text-muted); margin-bottom: 4px;">NEW PIN (4-6 DIGITS)</label>
+          <input type="password" id="inputNewPin" class="profile-name-input" placeholder="New 4-6 digit PIN" maxlength="6" style="width: 100%; box-sizing: border-box;" />
+        </div>
+        <div id="setPinError" style="display: none; color: #fb7185; font-size: 11px; font-weight: bold;"></div>
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 8px;">
+        <button type="button" class="btn-secondary" id="btnCancelSetPinModal" style="font-size: 11px; padding: 6px 12px;">CANCEL</button>
+        <button type="button" class="btn-submit" id="btnSubmitSetPin" style="font-size: 11px; padding: 6px 16px; background: var(--accent-cyan); color: #020617; font-weight: bold;">SAVE PIN</button>
+      </div>
+    </div>
   </div>
 </div>
 {% endblock %} {% block scripts %}
@@ -1487,6 +1610,195 @@ endblock %} {% block extra_css %}
       profileNameDisplay.style.display = "inline";
       btnEditName.style.display = "inline-flex";
     });
+  }
+
+  const btnCopyPlayerId = document.getElementById("btnCopyPlayerId");
+  if (btnCopyPlayerId) {
+    btnCopyPlayerId.addEventListener("click", () => {
+      const accNum = btnCopyPlayerId.getAttribute("data-account-number") || btnCopyPlayerId.getAttribute("data-player-id");
+      if (accNum && accNum !== "None" && accNum !== "PROVISIONAL CANDIDATE") {
+        navigator.clipboard.writeText(accNum).then(() => {
+          const valEl = document.getElementById("playerIdVal");
+          if (valEl) {
+            const prev = valEl.textContent;
+            valEl.textContent = "COPIED!";
+            setTimeout(() => { valEl.textContent = prev; }, 1500);
+          }
+        }).catch(() => {});
+      }
+    });
+  }
+
+  const btnRevealPin = document.getElementById("btnRevealPin");
+  const pinMaskedDisplay = document.getElementById("pinMaskedDisplay");
+  if (btnRevealPin && pinMaskedDisplay) {
+    let isRevealed = false;
+    btnRevealPin.addEventListener("click", () => {
+      isRevealed = !isRevealed;
+      if (isRevealed) {
+        const storedPin = pinMaskedDisplay.getAttribute("data-pin") || "";
+        pinMaskedDisplay.textContent = storedPin || "••••••";
+        btnRevealPin.textContent = "🔒";
+      } else {
+        pinMaskedDisplay.textContent = "••••••";
+        btnRevealPin.textContent = "👁";
+      }
+    });
+  }
+
+  const btnEditPin = document.getElementById("btnEditPin");
+  const modalSetPin = document.getElementById("modalSetPin");
+  const btnCloseSetPinModal = document.getElementById("btnCloseSetPinModal");
+  const btnCancelSetPinModal = document.getElementById("btnCancelSetPinModal");
+  const btnSubmitSetPin = document.getElementById("btnSubmitSetPin");
+  const inputNewPin = document.getElementById("inputNewPin");
+  const setPinError = document.getElementById("setPinError");
+
+  if (btnEditPin && modalSetPin) {
+    btnEditPin.addEventListener("click", () => {
+      modalSetPin.style.display = "flex";
+      if (setPinError) setPinError.style.display = "none";
+      if (inputNewPin) { inputNewPin.value = ""; inputNewPin.focus(); }
+    });
+    const closeSetPin = () => { modalSetPin.style.display = "none"; };
+    if (btnCloseSetPinModal) btnCloseSetPinModal.addEventListener("click", closeSetPin);
+    if (btnCancelSetPinModal) btnCancelSetPinModal.addEventListener("click", closeSetPin);
+    if (btnSubmitSetPin) {
+      btnSubmitSetPin.addEventListener("click", async () => {
+        const pin = (inputNewPin ? inputNewPin.value.trim() : "");
+        if (!/^\d{4,6}$/.test(pin)) {
+          if (setPinError) { setPinError.textContent = "PIN must be between 4 and 6 digits."; setPinError.style.display = "block"; }
+          return;
+        }
+        try {
+          const res = await fetch("/api/account/set-pin", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ new_pin: pin }),
+          });
+          const data = await res.json();
+          if (res.ok && data.success) {
+            if (pinMaskedDisplay) pinMaskedDisplay.setAttribute("data-pin", pin);
+            closeSetPin();
+          } else {
+            if (setPinError) { setPinError.textContent = data.error || "Failed to update PIN"; setPinError.style.display = "block"; }
+          }
+        } catch (e) {
+          if (setPinError) { setPinError.textContent = "Network error"; setPinError.style.display = "block"; }
+        }
+      });
+    }
+  }
+
+  const btnOpenLinkModal = document.getElementById("btnOpenLinkModal");
+  const modalLinkAccount = document.getElementById("modalLinkAccount");
+  const btnCloseLinkModal = document.getElementById("btnCloseLinkModal");
+  const btnCancelLinkModal = document.getElementById("btnCancelLinkModal");
+  const btnSubmitTransfer = document.getElementById("btnSubmitTransfer");
+  const inputTransferAccountNumber = document.getElementById("inputTransferAccountNumber");
+  const inputTransferPin = document.getElementById("inputTransferPin");
+  const linkAccountError = document.getElementById("linkAccountError");
+
+  if (btnOpenLinkModal && modalLinkAccount) {
+    btnOpenLinkModal.addEventListener("click", () => {
+      modalLinkAccount.style.display = "flex";
+      if (linkAccountError) linkAccountError.style.display = "none";
+      if (inputTransferAccountNumber) { inputTransferAccountNumber.value = ""; inputTransferAccountNumber.focus(); }
+      if (inputTransferPin) inputTransferPin.value = "";
+    });
+    const closeLink = () => { modalLinkAccount.style.display = "none"; };
+    if (btnCloseLinkModal) btnCloseLinkModal.addEventListener("click", closeLink);
+    if (btnCancelLinkModal) btnCancelLinkModal.addEventListener("click", closeLink);
+    if (btnSubmitTransfer) {
+      btnSubmitTransfer.addEventListener("click", async () => {
+        const accNum = (inputTransferAccountNumber ? inputTransferAccountNumber.value.trim() : "");
+        const pin = (inputTransferPin ? inputTransferPin.value.trim() : "");
+        if (!accNum || !pin) {
+          if (linkAccountError) { linkAccountError.textContent = "Please enter Dossier ID and PIN."; linkAccountError.style.display = "block"; }
+          return;
+        }
+        try {
+          const res = await fetch("/api/account/transfer", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ account_number: accNum, pin: pin }),
+          });
+          const data = await res.json();
+          if (res.ok && data.success) {
+            if (window.StorageManager && window.StorageManager.hydrateFromCloud) {
+              window.StorageManager.hydrateFromCloud(data);
+            }
+            window.location.reload();
+          } else {
+            if (linkAccountError) { linkAccountError.textContent = data.error || "Transfer failed"; linkAccountError.style.display = "block"; }
+          }
+        } catch (e) {
+          if (linkAccountError) { linkAccountError.textContent = "Network error"; linkAccountError.style.display = "block"; }
+        }
+      });
+    }
+  }
+
+  const btnMatriculate = document.getElementById("btnMatriculate");
+  const provisionalLockHint = document.getElementById("provisionalLockHint");
+  const modalMatriculate = document.getElementById("modalMatriculate");
+  const btnCloseMatriculateModal = document.getElementById("btnCloseMatriculateModal");
+  const btnCancelMatriculateModal = document.getElementById("btnCancelMatriculateModal");
+  const btnSubmitMatriculate = document.getElementById("btnSubmitMatriculate");
+  const inputMatriculatePin = document.getElementById("inputMatriculatePin");
+  const matriculateError = document.getElementById("matriculateError");
+
+  if (window.StorageManager && btnMatriculate) {
+    const isEligible = window.StorageManager.isMatriculationEligible && window.StorageManager.isMatriculationEligible();
+    if (isEligible) {
+      btnMatriculate.style.display = "inline-flex";
+      if (provisionalLockHint) provisionalLockHint.style.display = "none";
+    }
+  }
+
+  if (btnMatriculate && modalMatriculate) {
+    btnMatriculate.addEventListener("click", () => {
+      modalMatriculate.style.display = "flex";
+      if (matriculateError) matriculateError.style.display = "none";
+      if (inputMatriculatePin) { inputMatriculatePin.value = ""; inputMatriculatePin.focus(); }
+    });
+    const closeMatriculate = () => { modalMatriculate.style.display = "none"; };
+    if (btnCloseMatriculateModal) btnCloseMatriculateModal.addEventListener("click", closeMatriculate);
+    if (btnCancelMatriculateModal) btnCancelMatriculateModal.addEventListener("click", closeMatriculate);
+    if (btnSubmitMatriculate) {
+      btnSubmitMatriculate.addEventListener("click", async () => {
+        const pin = (inputMatriculatePin ? inputMatriculatePin.value.trim() : "");
+        if (!/^\d{4,6}$/.test(pin)) {
+          if (matriculateError) { matriculateError.textContent = "PIN must be between 4 and 6 digits."; matriculateError.style.display = "block"; }
+          return;
+        }
+        const store = window.StorageManager ? window.StorageManager.getStore() : {};
+        const runData = store.run || {};
+        try {
+          const res = await fetch("/api/account/matriculate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              pin: pin,
+              total_runs: runData.totalRuns || 0,
+              has_victory: runData.hasVictory ? 1 : 0,
+              highest_round: runData.highestRound || 1,
+            }),
+          });
+          const data = await res.json();
+          if (res.ok && data.success) {
+            if (window.StorageManager && window.StorageManager.hydrateFromCloud) {
+              window.StorageManager.hydrateFromCloud(data);
+            }
+            window.location.reload();
+          } else {
+            if (matriculateError) { matriculateError.textContent = data.error || "Matriculation failed"; matriculateError.style.display = "block"; }
+          }
+        } catch (e) {
+          if (matriculateError) { matriculateError.textContent = "Network error"; matriculateError.style.display = "block"; }
+        }
+      });
+    }
   }
 </script>
 {% endblock %}

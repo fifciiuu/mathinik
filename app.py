@@ -2,6 +2,7 @@ import os
 import time
 import json
 import uuid
+import re
 from flask import Flask, render_template, request, session, jsonify, redirect, url_for
 import db_helper
 
@@ -29,6 +30,28 @@ PHYSIOLOGICAL_THRESHOLDS = {
     'nightmare': 350
 }
 
+FAILED_TRANSFER_ATTEMPTS = {}
+TRANSFER_WINDOW_SEC = 900
+MAX_FAILED_TRANSFERS = 5
+
+def is_ip_rate_limited(ip):
+    now = time.time()
+    attempts = FAILED_TRANSFER_ATTEMPTS.get(ip, [])
+    valid_attempts = [t for t in attempts if now - t < TRANSFER_WINDOW_SEC]
+    FAILED_TRANSFER_ATTEMPTS[ip] = valid_attempts
+    return len(valid_attempts) >= MAX_FAILED_TRANSFERS
+
+def record_failed_transfer(ip):
+    now = time.time()
+    attempts = FAILED_TRANSFER_ATTEMPTS.get(ip, [])
+    valid_attempts = [t for t in attempts if now - t < TRANSFER_WINDOW_SEC]
+    valid_attempts.append(now)
+    FAILED_TRANSFER_ATTEMPTS[ip] = valid_attempts
+
+def clear_failed_transfers(ip):
+    if ip in FAILED_TRANSFER_ATTEMPTS:
+        del FAILED_TRANSFER_ATTEMPTS[ip]
+
 def safe_int(val, default=None):
     if val is None:
         return default
@@ -41,17 +64,38 @@ def safe_int(val, default=None):
 def ensure_session_identity():
     if 'player_id' not in session:
         session['player_id'] = f"ply_{uuid.uuid4().hex[:12]}"
-        db_helper.get_or_create_player(session['player_id'], 'Student', 'CRAM')
 
 @app.route('/')
 def home():
-    stats = db_helper.get_player_stats(session['player_id'])
+    player_id = session.get('player_id')
+    stats = db_helper.get_player_stats(player_id)
+    if not stats.get('player'):
+        stats['player'] = {
+            'id': player_id,
+            'name': session.get('provisional_name', 'Student'),
+            'major': session.get('provisional_major', 'CRAM'),
+            'account_number': None,
+            'is_provisional': True,
+            'pfp_path': None
+        }
     return render_template('home.html', stats=stats)
 
 @app.route('/briefing')
 def briefing():
-    stats = db_helper.get_player_stats(session['player_id'])
-    player = stats.get('player') if stats else {}
+    player_id = session.get('player_id')
+    stats = db_helper.get_player_stats(player_id)
+    player = stats.get('player') if stats else None
+    if not player:
+        player = {
+            'id': player_id,
+            'name': session.get('provisional_name', 'Student'),
+            'major': session.get('provisional_major', 'CRAM'),
+            'account_number': None,
+            'is_provisional': True,
+            'pfp_path': None
+        }
+        if stats:
+            stats['player'] = player
     session_major = player.get('major', 'CRAM') if player else 'CRAM'
     raw_major = request.args.get('major', session_major).upper()
     if raw_major == 'CRAMMER':
@@ -86,8 +130,13 @@ def battle():
         realm = 'OVERWORLD'
     if difficulty not in valid_difficulties:
         difficulty = 'medium'
-    player = db_helper.get_or_create_player(session['player_id'], 'Student', major)
-    player_name = player.get('name', 'Student') if player else 'Student'
+    
+    player_id = session.get('player_id')
+    player = db_helper.get_player_by_id(player_id)
+    if not player:
+        player_name = session.get('provisional_name', 'Student')
+    else:
+        player_name = player.get('name', 'Student')
 
     return render_template('battle.html', major=major, realm=realm, difficulty=difficulty, player_name=player_name)
 
@@ -97,12 +146,24 @@ def debrief():
     if not player_id:
         return redirect(url_for('home'))
     stats = db_helper.get_player_stats(player_id)
-    player = stats.get('player') if stats else {}
+    player = stats.get('player') if stats else None
+    if not player:
+        player = {
+            'id': player_id,
+            'name': session.get('provisional_name', 'Student'),
+            'major': session.get('provisional_major', 'CRAM'),
+            'account_number': None,
+            'is_provisional': True,
+            'pfp_path': None
+        }
+        if stats:
+            stats['player'] = player
     major = player.get('major', 'CRAM') if player else 'CRAM'
     player_name = player.get('name', 'Student') if player else 'Student'
     return render_template('debrief.html', major=major, stats=stats, player_name=player_name)
 
 @app.route('/api/run/record', methods=['POST'])
+@app.route('/api/run/complete', methods=['POST'])
 def record_run():
     data = request.get_json() or {}
     player_id = session.get('player_id')
@@ -137,6 +198,10 @@ def record_run():
 
     pinnacle_cleared = bool(data.get('pinnacle_cleared', False)) or (round_reached >= 30 and outcome in ['GRADUATE', 'CONTINUE', 'VICTORY'])
 
+    player = db_helper.get_player_by_id(player_id)
+    if not player:
+        return jsonify({'success': True, 'provisional': True, 'pinnacle_cleared': pinnacle_cleared})
+
     think_ms = safe_int(data.get('think_ms'))
     standard_run_think_ms = safe_int(data.get('standard_run_think_ms'))
     major = data.get('major')
@@ -158,14 +223,12 @@ def record_run():
 
     if total_solves > 2000:
         is_verified = 0
-        print(f"[AUDIT NOTICE] Excessive solve volume detected for run {run_id}: {total_solves} solves. Flagging is_verified=0.")
 
     threshold = PHYSIOLOGICAL_THRESHOLDS.get(difficulty, 140)
     check_think_ms = standard_run_think_ms if standard_run_think_ms is not None else think_ms
     if check_think_ms is not None and total_solves > 0:
         if check_think_ms < threshold * total_solves:
             is_verified = 0
-            print(f"[AUDIT NOTICE] Unrealistic think time detected for run {run_id}: {check_think_ms}ms across {total_solves} solves (threshold: {threshold}ms/solve). Flagging is_verified=0.")
 
     db_helper.save_run_record(
         run_id=run_id,
@@ -188,6 +251,81 @@ def record_run():
     )
 
     return jsonify({'success': True, 'run_id': run_id, 'pinnacle_cleared': pinnacle_cleared, 'is_verified': is_verified})
+
+@app.route('/api/account/matriculate', methods=['POST'])
+def matriculate_account():
+    player_id = session.get('player_id')
+    if not player_id:
+        return jsonify({'error': 'Unauthorized session'}), 401
+    data = request.get_json() or {}
+    pin = str(data.get('pin', '')).strip()
+    if not re.match(r'^\d{4,6}$', pin):
+        return jsonify({'error': 'PIN must be between 4 and 6 digits'}), 400
+    name = str(data.get('name', session.get('provisional_name', 'Student'))).strip()[:32] or 'Student'
+    major = str(data.get('major', session.get('provisional_major', 'CRAM'))).upper()
+    if major not in VALID_MAJORS:
+        major = 'CRAM'
+    total_runs = safe_int(data.get('total_runs', 0)) or 0
+    has_victory = 1 if data.get('has_victory') else 0
+    highest_round = safe_int(data.get('highest_round', 1)) or 1
+    
+    player = db_helper.create_player_with_account(
+        player_id=player_id,
+        name=name,
+        major=major,
+        pin=pin,
+        total_runs=total_runs,
+        has_victory=has_victory,
+        highest_round=highest_round
+    )
+    session['transfer_pin'] = pin
+    return jsonify({
+        'success': True,
+        'account_number': player['account_number'],
+        'player': player
+    })
+
+@app.route('/api/account/set-pin', methods=['POST'])
+def set_account_pin():
+    player_id = session.get('player_id')
+    if not player_id:
+        return jsonify({'error': 'Unauthorized session'}), 401
+    player = db_helper.get_player_by_id(player_id)
+    if not player:
+        return jsonify({'error': 'Player not matriculated'}), 400
+    data = request.get_json() or {}
+    new_pin = str(data.get('new_pin', '')).strip()
+    if not re.match(r'^\d{4,6}$', new_pin):
+        return jsonify({'error': 'PIN must be between 4 and 6 digits'}), 400
+    success = db_helper.update_transfer_pin(player_id, new_pin)
+    if success:
+        session['transfer_pin'] = new_pin
+        return jsonify({'success': True})
+    return jsonify({'error': 'Failed to update PIN'}), 500
+
+@app.route('/api/account/transfer', methods=['POST'])
+def transfer_account():
+    client_ip = request.remote_addr or '127.0.0.1'
+    if is_ip_rate_limited(client_ip):
+        return jsonify({'error': 'Too many failed transfer attempts. Please try again later.'}), 429
+    data = request.get_json() or {}
+    account_number = data.get('account_number')
+    pin = data.get('pin')
+    if not account_number or not pin:
+        return jsonify({'error': 'Account number and PIN required'}), 400
+    player = db_helper.verify_account_transfer(account_number, pin)
+    if not player:
+        record_failed_transfer(client_ip)
+        return jsonify({'error': 'Invalid Dossier ID or Transfer PIN'}), 401
+    clear_failed_transfers(client_ip)
+    session['player_id'] = player['id']
+    session['transfer_pin'] = str(pin).strip()
+    stats = db_helper.get_player_stats(player['id'])
+    return jsonify({
+        'success': True,
+        'player': player,
+        'stats': stats
+    })
 
 @app.route('/api/leaderboard/standard', methods=['GET'])
 def leaderboard_standard():
@@ -313,7 +451,19 @@ def leaderboard():
 def profile():
     player_id = session.get('player_id')
     stats = db_helper.get_player_stats(player_id)
-    return render_template('profile.html', stats=stats)
+    is_provisional = False
+    if not stats.get('player'):
+        is_provisional = True
+        stats['player'] = {
+            'id': player_id,
+            'name': session.get('provisional_name', 'Student'),
+            'major': session.get('provisional_major', 'CRAM'),
+            'account_number': None,
+            'is_provisional': True,
+            'pfp_path': None
+        }
+    transfer_pin = session.get('transfer_pin', '')
+    return render_template('profile.html', stats=stats, is_provisional=is_provisional, transfer_pin=transfer_pin)
 
 @app.route('/codex')
 def codex():
@@ -337,6 +487,22 @@ def update_profile():
         name = str(name).strip()[:32]
         if not name:
             name = 'Student'
+    
+    player = db_helper.get_player_by_id(player_id)
+    if not player:
+        session['provisional_name'] = name or session.get('provisional_name', 'Student')
+        if major:
+            session['provisional_major'] = major
+        provisional_player = {
+            'id': player_id,
+            'name': session['provisional_name'],
+            'major': session.get('provisional_major', 'CRAM'),
+            'is_provisional': True,
+            'account_number': None,
+            'pfp_path': None
+        }
+        return jsonify({'success': True, 'provisional': True, 'player': provisional_player})
+
     updated = db_helper.update_player_profile(player_id, name=name, major=major)
     return jsonify({'success': True, 'player': updated})
 
@@ -345,8 +511,10 @@ def upload_profile_picture():
     player_id = session.get('player_id')
     if not player_id:
         return jsonify({'error': 'Unauthorized session'}), 401
+    player = db_helper.get_player_by_id(player_id)
+    if not player:
+        return jsonify({'success': True, 'provisional': True, 'pfp_url': None})
     if request.method == 'DELETE':
-        player = db_helper.get_player_by_id(player_id)
         old_pfp = player.get('pfp_path') if player else None
         if old_pfp:
             upload_dir = os.path.abspath(os.path.join(app.static_folder, 'uploads', 'pfp'))
@@ -386,7 +554,6 @@ def upload_profile_picture():
     with open(target_path, 'wb') as f:
         f.write(content)
 
-    player = db_helper.get_player_by_id(player_id)
     old_pfp = player.get('pfp_path') if player else None
     if old_pfp:
         resolved_old = os.path.abspath(os.path.join(app.static_folder, old_pfp))

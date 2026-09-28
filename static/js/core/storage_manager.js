@@ -10,6 +10,10 @@ class StorageManager {
         presencePref: "DEFAULT",
         pfpData: null,
         pfpShape: "circle",
+        matriculated: false,
+        accountNumber: null,
+        id: null,
+        pfpPath: null,
       },
       settings: {
         graphicsPreset: "medium",
@@ -37,6 +41,9 @@ class StorageManager {
       run: {
         lastRun: null,
         pbSplits: {},
+        totalRuns: 0,
+        hasVictory: false,
+        highestRound: 1,
       },
     };
   }
@@ -410,10 +417,24 @@ class StorageManager {
     }
   }
 
+  static isMatriculationEligible() {
+    const store = this.getStore();
+    const runs = (store && store.run && typeof store.run.totalRuns === "number") ? store.run.totalRuns : 0;
+    const victory = Boolean(store && store.run && store.run.hasVictory);
+    return runs >= 3 || victory;
+  }
+
   static recordRun(runData) {
     if (!runData) return;
     const store = this.getStore();
     store.run.lastRun = runData;
+    store.run.totalRuns = (store.run.totalRuns || 0) + 1;
+    if (runData.outcome === "VICTORY" || runData.outcome === "GRADUATE" || (runData.roundReached && runData.roundReached >= 30) || runData.pinnacleCleared) {
+      store.run.hasVictory = true;
+    }
+    if (runData.roundReached && typeof runData.roundReached === "number") {
+      store.run.highestRound = Math.max(store.run.highestRound || 1, runData.roundReached);
+    }
     if (runData.splits && typeof runData.splits === "object") {
       const realm = runData.realm || "OVERWORLD";
       const major = runData.major || "CRAM";
@@ -435,6 +456,41 @@ class StorageManager {
         localStorage.setItem("mathinik_last_run", JSON.stringify(runData));
       }
     } catch (e) {}
+  }
+
+  static hydrateFromCloud(cloudData) {
+    if (!cloudData || typeof cloudData !== "object") return;
+    const store = this.getStore();
+    const player = cloudData.player || {};
+    const stats = cloudData.stats || {};
+
+    store.user.matriculated = true;
+    if (player.id) store.user.id = player.id;
+    if (player.account_number) store.user.accountNumber = player.account_number;
+    if (player.name) store.user.name = player.name;
+    if (player.major && !store.codex.usedMajors.includes(player.major)) {
+      store.codex.usedMajors.push(player.major);
+    }
+    if (player.pfp_path) store.user.pfpPath = player.pfp_path;
+
+    if (typeof player.total_runs === "number") {
+      store.run.totalRuns = Math.max(store.run.totalRuns || 0, player.total_runs);
+    }
+    if (player.has_victory) {
+      store.run.hasVictory = true;
+    }
+    if (typeof player.highest_round === "number") {
+      store.run.highestRound = Math.max(store.run.highestRound || 1, player.highest_round);
+    }
+
+    if (stats.recent_runs && Array.isArray(stats.recent_runs) && stats.recent_runs.length > 0) {
+      const latest = stats.recent_runs[0];
+      if (!store.run.lastRun) {
+        store.run.lastRun = latest;
+      }
+    }
+
+    this.setStore(store);
   }
 }
 

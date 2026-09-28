@@ -51,6 +51,27 @@
     <div class="nav-links-cluster">
       <button
         type="button"
+        class="nav-action-btn"
+        id="btnHomeLinkDossier"
+        title="Link Existing Dossier"
+        aria-label="Link Existing Dossier"
+      >
+        <svg
+          class="nav-icon-svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+          <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+        </svg>
+      </button>
+      <button
+        type="button"
         class="nav-btn-icon nav-settings-btn"
         id="btnHomeSettings"
         data-action="open-settings"
@@ -269,6 +290,38 @@
       </a>
     </div>
   </footer>
+
+  <div class="modal-backdrop stacked-backdrop" id="modalLinkAccount" style="display: none;">
+    <div class="modal-content stacked-modal" style="max-width: 440px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+        <span style="font-weight: bold; color: var(--accent-cyan); font-size: 14px; letter-spacing: 0.5px;">LINK EXISTING DOSSIER</span>
+        <button type="button" class="nav-close-btn modal-close-btn" id="btnCloseLinkModal" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px; line-height: 1.5;">
+        Migrate your academic career from another device using your Candidate Dossier ID and Transfer PIN.
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px;">
+        <div>
+          <label style="display: block; font-size: 10px; font-weight: bold; color: var(--text-muted); margin-bottom: 4px;">DOSSIER ID</label>
+          <input type="text" id="inputTransferAccountNumber" class="profile-name-input" placeholder="MNK-XXXXX" maxlength="9" style="width: 100%; box-sizing: border-box; text-transform: uppercase;" />
+        </div>
+        <div>
+          <label style="display: block; font-size: 10px; font-weight: bold; color: var(--text-muted); margin-bottom: 4px;">TRANSFER PIN</label>
+          <input type="password" id="inputTransferPin" class="profile-name-input" placeholder="4-6 digit PIN" maxlength="6" style="width: 100%; box-sizing: border-box;" />
+        </div>
+        <div id="linkAccountError" style="display: none; color: #fb7185; font-size: 11px; font-weight: bold;"></div>
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 8px;">
+        <button type="button" class="btn-secondary" id="btnCancelLinkModal" style="font-size: 11px; padding: 6px 12px;">CANCEL</button>
+        <button type="button" class="btn-submit" id="btnSubmitTransfer" style="font-size: 11px; padding: 6px 16px; background: var(--accent-cyan); color: #020617; font-weight: bold;">TRANSFER DOSSIER</button>
+      </div>
+    </div>
+  </div>
 </div>
 {% endblock %} {% block scripts %}
 <script src="{{ url_for('static', filename='js/render/geometry_factory.js') }}"></script>
@@ -646,6 +699,55 @@
         window.settingsManager.open();
       }
     });
+  }
+
+  const btnHomeLinkDossier = document.getElementById("btnHomeLinkDossier");
+  const modalLinkAccount = document.getElementById("modalLinkAccount");
+  const btnCloseLinkModal = document.getElementById("btnCloseLinkModal");
+  const btnCancelLinkModal = document.getElementById("btnCancelLinkModal");
+  const btnSubmitTransfer = document.getElementById("btnSubmitTransfer");
+  const inputTransferAccountNumber = document.getElementById("inputTransferAccountNumber");
+  const inputTransferPin = document.getElementById("inputTransferPin");
+  const linkAccountError = document.getElementById("linkAccountError");
+
+  if (btnHomeLinkDossier && modalLinkAccount) {
+    btnHomeLinkDossier.addEventListener("click", () => {
+      modalLinkAccount.style.display = "flex";
+      if (linkAccountError) linkAccountError.style.display = "none";
+      if (inputTransferAccountNumber) { inputTransferAccountNumber.value = ""; inputTransferAccountNumber.focus(); }
+      if (inputTransferPin) inputTransferPin.value = "";
+    });
+    const closeLink = () => { modalLinkAccount.style.display = "none"; };
+    if (btnCloseLinkModal) btnCloseLinkModal.addEventListener("click", closeLink);
+    if (btnCancelLinkModal) btnCancelLinkModal.addEventListener("click", closeLink);
+    if (btnSubmitTransfer) {
+      btnSubmitTransfer.addEventListener("click", async () => {
+        const accNum = (inputTransferAccountNumber ? inputTransferAccountNumber.value.trim() : "");
+        const pin = (inputTransferPin ? inputTransferPin.value.trim() : "");
+        if (!accNum || !pin) {
+          if (linkAccountError) { linkAccountError.textContent = "Please enter Dossier ID and PIN."; linkAccountError.style.display = "block"; }
+          return;
+        }
+        try {
+          const res = await fetch("/api/account/transfer", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ account_number: accNum, pin: pin }),
+          });
+          const data = await res.json();
+          if (res.ok && data.success) {
+            if (window.StorageManager && window.StorageManager.hydrateFromCloud) {
+              window.StorageManager.hydrateFromCloud(data);
+            }
+            window.location.reload();
+          } else {
+            if (linkAccountError) { linkAccountError.textContent = data.error || "Transfer failed"; linkAccountError.style.display = "block"; }
+          }
+        } catch (e) {
+          if (linkAccountError) { linkAccountError.textContent = "Network error"; linkAccountError.style.display = "block"; }
+        }
+      });
+    }
   }
 
   updateDisciplineUI();
