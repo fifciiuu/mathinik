@@ -194,6 +194,9 @@ class GeometryFactory {
     if (vr && typeof vr.isBoss === "function" && vr.isBoss(cleanKey)) {
       return vr.renderBossSvg(cleanKey, size, role, options);
     }
+    if (vr && typeof vr.isMajor === "function" && vr.isMajor(cleanKey)) {
+      return vr.renderMajorSvg(cleanKey, size, role, options);
+    }
 
     let resolvedGender = options.gender || null;
     let resolvedCombatClass = options.combatClass || null;

@@ -955,6 +955,1678 @@ class VectorRegistry {
     return { defs, aura, mantle, body, head, gear };
   }
 
+
+  static MAJOR_KEYS = [
+    "student_crammer",
+    "student_cs",
+    "student_eng",
+    "student_acct",
+    "student_phys",
+    "student_med",
+    "student_arch",
+    "student_phil",
+    "student_chem",
+    "student_pharm",
+    "student_civil",
+    "student_crim",
+    "student_kines",
+    "student_chef",
+    "student_archae",
+    "student_finearts",
+    "student_dent",
+    "student_agri",
+    "student_geo",
+    "student_law",
+    "student_biochem",
+    "student_datasci",
+    "student_robotics",
+    "student_astro",
+    "student_neuro",
+    "student_materials",
+    "student_cyber",
+    "student_forensics",
+    "student_quant",
+    "student_genetics",
+  ];
+
+  static normalizeMajorKey(characterKey) {
+    const cleanKey = (characterKey || "").toLowerCase().trim();
+    const stripped = cleanKey.replace(/^student_/, "");
+    if (stripped === "cram" || stripped === "crammer") return "crammer";
+    if (stripped === "data_sci" || stripped === "datasci") return "datasci";
+    if (stripped === "fine_arts" || stripped === "finearts") return "finearts";
+    return stripped;
+  }
+
+  static isMajor(characterKey) {
+    if (!characterKey) return false;
+    const cleanKey = (characterKey || "").toLowerCase().trim();
+    const stripped = cleanKey.replace(/^student_/, "");
+    const norm = VectorRegistry.normalizeMajorKey(characterKey);
+    return VectorRegistry.MAJOR_KEYS.some((k) => {
+      const kStripped = k.replace(/^student_/, "");
+      return k === cleanKey || kStripped === stripped || kStripped === norm;
+    });
+  }
+
+  static getMajorLayers(characterKey, options = {}) {
+    const k = VectorRegistry.normalizeMajorKey(characterKey);
+    const idPrefix = options.idPrefix || "p46";
+    const uid = options.uniqueId || Math.random().toString(36).substring(2, 8);
+    const p = `${idPrefix}_${k}_${uid}`;
+    const role = options.role || "player";
+
+    const mathComp = ["crammer", "cs", "datasci", "cyber", "quant", "phil"];
+    const physAstro = ["phys", "astro", "chem", "materials", "geo", "archae"];
+    const engineering = ["eng", "civil", "arch", "robotics", "finearts", "chef"];
+    const lifeMedical = ["med", "pharm", "biochem", "neuro", "genetics", "dent"];
+    const socialJuridical = ["acct", "crim", "law", "forensics", "agri", "kines"];
+
+    if (mathComp.includes(k)) {
+      return VectorRegistry._buildMathCompMajorLayers(k, p, role);
+    }
+    if (physAstro.includes(k)) {
+      return VectorRegistry._buildPhysicalAstroMajorLayers(k, p, role);
+    }
+    if (engineering.includes(k)) {
+      return VectorRegistry._buildEngineeringMajorLayers(k, p, role);
+    }
+    if (lifeMedical.includes(k)) {
+      return VectorRegistry._buildLifeMedicalMajorLayers(k, p, role);
+    }
+    if (socialJuridical.includes(k)) {
+      return VectorRegistry._buildSocialJuridicalMajorLayers(k, p, role);
+    }
+
+    return VectorRegistry._buildMathCompMajorLayers("crammer", p, role);
+  }
+
+  static renderMajorSvg(
+    characterKey,
+    size = 110,
+    role = "player",
+    options = {},
+  ) {
+    const width = size;
+    const height = Math.round(size * 1.36);
+    const opts = Object.assign({}, options, { role });
+    const layers = VectorRegistry.getMajorLayers(characterKey, opts);
+    const cleanKey = VectorRegistry.normalizeMajorKey(characterKey);
+    const roleClass =
+      role === "enemy" ? "character-enemy" : "character-player";
+    const flipTransform =
+      role === "enemy" ? 'transform="translate(96, 0) scale(-1, 1)"' : "";
+
+    return `<svg width="${width}" height="${height}" viewBox="0 0 96 130" style="overflow: visible !important;" class="character-humanoid-svg ${roleClass} major-avatar major-${cleanKey}"><defs>${layers.defs}</defs><g class="char-limb char-shadow">${layers.shadow}</g><g class="avatar-rig-inner" ${flipTransform}><g class="char-limb char-legs">${layers.legs}</g><g class="char-layer char-attire-layer">${layers.attire}</g><g class="char-layer char-head-layer">${layers.head}</g><g class="char-layer char-instrument-layer">${layers.instrument}</g></g></svg>`.trim();
+  }
+
+  static _buildMathCompMajorLayers(k, p, role) {
+    let defs = "";
+    let shadow = `<ellipse cx="48" cy="130" rx="26" ry="4.5" fill="rgba(0,0,0,0.35)" />`;
+    let legs = "";
+    let attire = "";
+    let head = "";
+    let instrument = "";
+
+    if (k === "crammer" || k === "cram") {
+      defs = `
+        <linearGradient id="${p}_blazer" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#1e3a8a" />
+          <stop offset="100%" stop-color="#172554" />
+        </linearGradient>
+      `;
+      legs = `
+        <g class="char-limb char-leg char-leg-left">
+          <rect x="39" y="85" width="8" height="36" rx="2" fill="#334155" />
+          <rect x="36" y="119" width="13" height="7" rx="2" fill="#f8fafc" stroke="#dc2626" stroke-width="0.8" />
+        </g>
+        <g class="char-limb char-leg char-leg-right">
+          <rect x="49" y="85" width="8" height="36" rx="2" fill="#334155" />
+          <rect x="47" y="119" width="13" height="7" rx="2" fill="#f8fafc" stroke="#dc2626" stroke-width="0.8" />
+        </g>
+      `;
+      attire = `
+        <g class="char-limb char-torso">
+          <path d="M 33 48 L 63 48 L 59 86 L 37 86 Z" fill="url(#${p}_blazer)" stroke="#1e293b" stroke-width="1" />
+          <path d="M 44 48 L 52 48 L 49 66 L 47 66 Z" fill="#ffffff" />
+          <path d="M 47 52 L 50 52 L 49 68 L 47 68 Z" fill="#ef4444" />
+          <rect x="36" y="60" width="7" height="6" rx="1" fill="#1e293b" />
+          <line x1="39" y1="58" x2="39" y2="61" stroke="#fbbf24" stroke-width="1" />
+        </g>
+        <g class="char-limb char-left-arm">
+          <path d="M 34 52 Q 24 64 26 74" stroke="#1e3a8a" stroke-width="7" stroke-linecap="round" fill="none" />
+          <circle cx="26" cy="75" r="3.5" fill="#fed7aa" />
+          <rect x="18" y="70" width="11" height="13" rx="1" fill="#fef3c7" stroke="#94a3b8" stroke-width="0.8" transform="rotate(8 23 76)" />
+        </g>
+      `;
+      head = `
+        <circle cx="48" cy="30" r="14" fill="#fed7aa" />
+        <g class="char-eyes char-eyes-normal">
+          <circle cx="43" cy="30" r="1.5" fill="#0f172a" />
+          <circle cx="53" cy="30" r="1.5" fill="#0f172a" />
+          <path d="M 41 33 Q 44 35 46 33" stroke="#94a3b8" stroke-width="0.8" fill="none" />
+          <path d="M 50 33 Q 53 35 55 33" stroke="#94a3b8" stroke-width="0.8" fill="none" />
+        </g>
+        <path d="M 32 26 C 28 16 38 12 42 16 C 46 10 58 10 60 16 C 66 14 68 24 64 28 C 60 18 54 18 48 18 C 42 18 36 20 32 26 Z" fill="#78350f" />
+        <line x1="56" y1="20" x2="62" y2="12" stroke="#facc15" stroke-width="2" stroke-linecap="round" />
+        <path d="M 45 36 Q 48 39 51 36" stroke="#0f172a" stroke-width="1.2" fill="none" />
+      `;
+      instrument = `
+        <path d="M 60 52 Q 72 58 78 64" stroke="#1e3a8a" stroke-width="7" stroke-linecap="round" fill="none" />
+        <circle cx="79" cy="65" r="4" fill="#fed7aa" />
+        <g class="academic-instrument relic-float-subtle">
+          <rect x="74" y="38" width="14" height="22" rx="2" fill="#b91c1c" stroke="#7f1d1d" stroke-width="1" />
+          <rect x="76" y="40" width="10" height="18" fill="#ffffff" />
+          <line x1="77" y1="44" x2="84" y2="44" stroke="#eab308" stroke-width="1.5" />
+          <line x1="77" y1="48" x2="83" y2="48" stroke="#0284c7" stroke-width="1" />
+          <line x1="77" y1="52" x2="85" y2="52" stroke="#eab308" stroke-width="1.5" />
+          <rect x="85" y="34" width="4" height="12" rx="1" fill="#facc15" stroke="#ca8a04" stroke-width="0.8" transform="rotate(-20 87 40)" />
+        </g>
+      `;
+    } else if (k === "cs") {
+      defs = `
+        <linearGradient id="${p}_hoodie" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#090d16" />
+          <stop offset="100%" stop-color="#1e293b" />
+        </linearGradient>
+      `;
+      legs = `
+        <g class="char-limb char-leg char-leg-left">
+          <rect x="39" y="85" width="8" height="20" fill="#090d16" />
+          <rect x="40" y="105" width="6" height="14" fill="#020617" />
+          <rect x="36" y="119" width="13" height="7" rx="2" fill="#06b6d4" stroke="#22d3ee" stroke-width="1" />
+        </g>
+        <g class="char-limb char-leg char-leg-right">
+          <rect x="49" y="85" width="8" height="20" fill="#090d16" />
+          <rect x="50" y="105" width="6" height="14" fill="#020617" />
+          <rect x="47" y="119" width="13" height="7" rx="2" fill="#06b6d4" stroke="#22d3ee" stroke-width="1" />
+        </g>
+      `;
+      attire = `
+        <g class="char-limb char-torso">
+          <path d="M 32 46 L 64 46 L 60 86 L 36 86 Z" fill="url(#${p}_hoodie)" stroke="#06b6d4" stroke-width="0.8" />
+          <path d="M 38 46 L 44 64 L 52 64 L 58 46 Z" fill="#020617" />
+          <path d="M 40 50 L 40 76 M 56 50 L 56 76" stroke="#00e5ff" stroke-width="1" stroke-dasharray="3 2" />
+        </g>
+        <g class="char-limb char-left-arm">
+          <path d="M 34 50 Q 24 62 26 72" stroke="#090d16" stroke-width="7" stroke-linecap="round" fill="none" />
+          <circle cx="26" cy="73" r="3.5" fill="#fed7aa" />
+          <line x1="26" y1="74" x2="24" y2="82" stroke="#00e5ff" stroke-width="1.2" />
+        </g>
+      `;
+      head = `
+        <circle cx="48" cy="30" r="14" fill="#fed7aa" />
+        <g class="char-eyes char-eyes-normal">
+          <circle cx="43" cy="30" r="1.5" fill="#0f172a" />
+          <circle cx="53" cy="30" r="1.5" fill="#0f172a" />
+        </g>
+        <path d="M 32 26 C 30 14 42 12 48 12 C 54 12 66 14 64 26 C 68 34 66 44 63 48 C 60 42 62 30 58 24 C 52 20 44 20 38 24 C 34 30 35 40 31 32 Z" fill="#1e1b4b" />
+        <rect x="36" y="27" width="13" height="6" rx="1.5" fill="#00e5ff" opacity="0.85" />
+        <line x1="38" y1="30" x2="47" y2="30" stroke="#0f172a" stroke-width="1" />
+        <path d="M 28 44 Q 48 36 68 44" stroke="#090d16" stroke-width="5" fill="none" stroke-linecap="round" />
+      `;
+      instrument = `
+        <path d="M 60 50 Q 72 56 78 62" stroke="#090d16" stroke-width="7" stroke-linecap="round" fill="none" />
+        <circle cx="79" cy="63" r="4" fill="#fed7aa" />
+        <g class="academic-instrument relic-float-subtle">
+          <rect x="74" y="44" width="16" height="20" rx="2" fill="#0f172a" stroke="#00e5ff" stroke-width="1.2" />
+          <rect x="76" y="46" width="12" height="9" fill="#020617" />
+          <rect x="77" y="48" width="3" height="1.5" fill="#22d3ee" />
+          <rect x="81" y="48" width="3" height="1.5" fill="#22d3ee" />
+          <rect x="77" y="51" width="5" height="1.5" fill="#22d3ee" />
+          <circle cx="78" cy="59" r="1" fill="#00e5ff" />
+          <circle cx="82" cy="59" r="1" fill="#00e5ff" />
+          <circle cx="86" cy="59" r="1" fill="#00e5ff" />
+          <circle cx="82" cy="40" r="6" stroke="#00e5ff" stroke-width="0.8" stroke-dasharray="2 1" fill="none" class="halo-spin-cw" />
+        </g>
+      `;
+    } else if (k === "datasci") {
+      defs = `
+        <linearGradient id="${p}_vest" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#1e293b" />
+          <stop offset="100%" stop-color="#0f172a" />
+        </linearGradient>
+      `;
+      legs = `
+        <g class="char-limb char-leg char-leg-left">
+          <rect x="39" y="85" width="8" height="36" rx="2" fill="#334155" />
+          <rect x="36" y="119" width="13" height="7" rx="2" fill="#090d16" />
+        </g>
+        <g class="char-limb char-leg char-leg-right">
+          <rect x="49" y="85" width="8" height="36" rx="2" fill="#334155" />
+          <rect x="47" y="119" width="13" height="7" rx="2" fill="#090d16" />
+        </g>
+      `;
+      attire = `
+        <g class="char-limb char-torso">
+          <path d="M 33 48 L 63 48 L 59 86 L 37 86 Z" fill="#93c5fd" />
+          <path d="M 35 48 L 61 48 L 58 86 L 38 86 Z" fill="url(#${p}_vest)" />
+          <line x1="48" y1="48" x2="48" y2="86" stroke="#06b6d4" stroke-width="1.2" />
+          <rect x="40" y="56" width="5" height="8" rx="1" fill="#334155" />
+          <rect x="51" y="56" width="5" height="8" rx="1" fill="#334155" />
+        </g>
+        <g class="char-limb char-left-arm">
+          <path d="M 34 52 Q 24 64 26 74" stroke="#93c5fd" stroke-width="6" stroke-linecap="round" fill="none" />
+          <circle cx="26" cy="75" r="3.5" fill="#fed7aa" />
+        </g>
+      `;
+      head = `
+        <circle cx="48" cy="30" r="14" fill="#fed7aa" />
+        <g class="char-eyes char-eyes-normal">
+          <circle cx="43" cy="30" r="1.5" fill="#0f172a" />
+          <circle cx="53" cy="30" r="1.5" fill="#0f172a" />
+        </g>
+        <path d="M 33 26 C 35 15 44 14 48 14 C 52 14 62 16 63 26 Z" fill="#1e293b" />
+        <line x1="38" y1="28" x2="46" y2="28" stroke="#cbd5e1" stroke-width="1" />
+        <circle cx="53" cy="30" r="3.5" stroke="#06b6d4" stroke-width="1.2" fill="none" />
+      `;
+      instrument = `
+        <path d="M 60 52 Q 72 58 78 64" stroke="#93c5fd" stroke-width="6" stroke-linecap="round" fill="none" />
+        <circle cx="79" cy="65" r="4" fill="#fed7aa" />
+        <g class="academic-instrument relic-float-subtle">
+          <rect x="74" y="36" width="16" height="24" rx="2" fill="rgba(6,182,212,0.25)" stroke="#06b6d4" stroke-width="1.2" />
+          <rect x="76" y="50" width="2.5" height="7" fill="#0284c7" />
+          <rect x="80" y="46" width="2.5" height="11" fill="#06b6d4" />
+          <rect x="84" y="42" width="2.5" height="15" fill="#38bdf8" />
+          <path d="M 76 45 Q 82 42 86 38" stroke="#facc15" stroke-width="1" fill="none" />
+        </g>
+      `;
+    } else if (k === "cyber") {
+      defs = `
+        <linearGradient id="${p}_trench" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#1e1b4b" />
+          <stop offset="100%" stop-color="#0f172a" />
+        </linearGradient>
+      `;
+      legs = `
+        <g class="char-limb char-leg char-leg-left">
+          <rect x="39" y="85" width="8" height="36" rx="1.5" fill="#1e293b" />
+          <rect x="36" y="118" width="13" height="8" rx="2" fill="#090d16" />
+        </g>
+        <g class="char-limb char-leg char-leg-right">
+          <rect x="49" y="85" width="8" height="36" rx="1.5" fill="#1e293b" />
+          <rect x="47" y="118" width="13" height="8" rx="2" fill="#090d16" />
+        </g>
+      `;
+      attire = `
+        <g class="char-limb char-torso">
+          <path d="M 30 48 L 66 48 L 60 90 L 36 90 Z" fill="url(#${p}_trench)" stroke="#4338ca" stroke-width="1" />
+          <path d="M 44 48 L 52 48 L 50 74 L 46 74 Z" fill="#020617" />
+          <line x1="36" y1="58" x2="33" y2="76" stroke="#818cf8" stroke-width="1" />
+          <line x1="60" y1="58" x2="63" y2="76" stroke="#00e5ff" stroke-width="1" />
+        </g>
+        <g class="char-limb char-left-arm">
+          <path d="M 33 52 Q 23 64 25 74" stroke="#1e1b4b" stroke-width="7" stroke-linecap="round" fill="none" />
+          <circle cx="25" cy="75" r="3.5" fill="#fed7aa" />
+        </g>
+      `;
+      head = `
+        <circle cx="48" cy="30" r="14" fill="#fed7aa" />
+        <g class="char-eyes char-eyes-normal">
+          <circle cx="43" cy="30" r="1.5" fill="#0f172a" />
+          <circle cx="53" cy="30" r="1.5" fill="#0f172a" />
+        </g>
+        <path d="M 32 26 C 34 16 46 14 48 14 C 54 14 64 18 64 24 C 64 28 58 32 54 32 C 48 32 44 26 36 28 Z" fill="#090d16" />
+        <line x1="34" y1="30" x2="34" y2="40" stroke="#818cf8" stroke-width="1.5" />
+        <circle cx="34" cy="40" r="1.5" fill="#00e5ff" />
+      `;
+      instrument = `
+        <path d="M 61 52 Q 73 58 79 64" stroke="#1e1b4b" stroke-width="7" stroke-linecap="round" fill="none" />
+        <circle cx="80" cy="65" r="4" fill="#fed7aa" />
+        <g class="academic-instrument relic-float-subtle">
+          <rect x="78" y="32" width="6" height="34" rx="2" fill="#020617" stroke="#6366f1" stroke-width="1" />
+          <line x1="81" y1="32" x2="81" y2="24" stroke="#e0e7ff" stroke-width="1.8" stroke-linecap="round" />
+          <circle cx="81" cy="23" r="2.5" fill="#818cf8" class="halo-pulse-harmonic" />
+          <circle cx="81" cy="42" r="1.2" fill="#10b981" />
+          <circle cx="81" cy="48" r="1.2" fill="#ef4444" />
+          <circle cx="81" cy="54" r="1.2" fill="#facc15" />
+        </g>
+      `;
+    } else if (k === "quant") {
+      defs = `
+        <linearGradient id="${p}_waistcoat" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#18181b" />
+          <stop offset="100%" stop-color="#09090b" />
+        </linearGradient>
+      `;
+      legs = `
+        <g class="char-limb char-leg char-leg-left">
+          <rect x="39" y="85" width="8" height="36" rx="1.5" fill="#27272a" />
+          <line x1="43" y1="85" x2="43" y2="118" stroke="#3f3f46" stroke-width="0.8" />
+          <rect x="36" y="119" width="13" height="7" rx="2" fill="#09090b" />
+        </g>
+        <g class="char-limb char-leg char-leg-right">
+          <rect x="49" y="85" width="8" height="36" rx="1.5" fill="#27272a" />
+          <line x1="53" y1="85" x2="53" y2="118" stroke="#3f3f46" stroke-width="0.8" />
+          <rect x="47" y="119" width="13" height="7" rx="2" fill="#09090b" />
+        </g>
+      `;
+      attire = `
+        <g class="char-limb char-torso">
+          <path d="M 33 48 L 63 48 L 59 86 L 37 86 Z" fill="url(#${p}_waistcoat)" stroke="#3f3f46" stroke-width="0.8" />
+          <path d="M 44 48 L 52 48 L 48 64 Z" fill="#ffffff" />
+          <line x1="48" y1="52" x2="48" y2="70" stroke="#ca8a04" stroke-width="1.5" />
+          <path d="M 44 68 Q 50 72 54 66" stroke="#facc15" stroke-width="1.2" fill="none" />
+        </g>
+        <g class="char-limb char-left-arm">
+          <path d="M 34 52 Q 24 64 26 74" stroke="#ffffff" stroke-width="6" stroke-linecap="round" fill="none" />
+          <rect x="23" y="60" width="8" height="3" rx="1" fill="#09090b" />
+          <circle cx="26" cy="75" r="3.5" fill="#fed7aa" />
+        </g>
+      `;
+      head = `
+        <circle cx="48" cy="30" r="14" fill="#fed7aa" />
+        <g class="char-eyes char-eyes-normal">
+          <circle cx="43" cy="30" r="1.5" fill="#0f172a" />
+          <circle cx="53" cy="30" r="1.5" fill="#0f172a" />
+        </g>
+        <path d="M 34 26 C 36 15 48 13 52 14 C 58 15 63 18 63 26 C 58 22 52 22 48 24 C 44 22 38 22 34 26 Z" fill="#1c1917" />
+        <circle cx="48" cy="37" r="1" fill="#0f172a" />
+      `;
+      instrument = `
+        <path d="M 60 52 Q 72 58 78 64" stroke="#ffffff" stroke-width="6" stroke-linecap="round" fill="none" />
+        <rect x="71" y="60" width="8" height="3" rx="1" fill="#09090b" />
+        <circle cx="79" cy="65" r="4" fill="#fed7aa" />
+        <g class="academic-instrument relic-float-subtle">
+          <rect x="76" y="38" width="14" height="20" rx="2" fill="#27272a" stroke="#ca8a04" stroke-width="1.2" />
+          <circle cx="83" cy="44" r="3" fill="#09090b" stroke="#facc15" stroke-width="1" />
+          <path d="M 83 48 C 85 54 80 58 84 64" stroke="#fef08a" stroke-width="3" fill="none" stroke-linecap="round" />
+          <line x1="82" y1="52" x2="86" y2="52" stroke="#09090b" stroke-width="0.8" />
+          <line x1="81" y1="58" x2="85" y2="58" stroke="#09090b" stroke-width="0.8" />
+        </g>
+      `;
+    } else if (k === "phil") {
+      defs = `
+        <linearGradient id="${p}_robe" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#4a044e" />
+          <stop offset="100%" stop-color="#2e1065" />
+        </linearGradient>
+      `;
+      legs = `
+        <g class="char-limb char-leg char-leg-left">
+          <rect x="39" y="85" width="8" height="36" fill="#fed7aa" />
+          <path d="M 39 98 L 47 106 M 47 98 L 39 106" stroke="#92400e" stroke-width="1.2" />
+          <rect x="36" y="120" width="13" height="7" rx="2" fill="#78350f" />
+        </g>
+        <g class="char-limb char-leg char-leg-right">
+          <rect x="49" y="85" width="8" height="36" fill="#fed7aa" />
+          <path d="M 49 98 L 57 106 M 57 98 L 49 106" stroke="#92400e" stroke-width="1.2" />
+          <rect x="47" y="120" width="13" height="7" rx="2" fill="#78350f" />
+        </g>
+      `;
+      attire = `
+        <g class="char-limb char-torso">
+          <path d="M 30 48 C 24 66 22 96 26 116 C 36 118 60 118 70 116 C 74 96 72 66 66 48 Z" fill="url(#${p}_robe)" stroke="#c084fc" stroke-width="0.8" />
+          <path d="M 36 50 Q 48 64 60 50 L 56 80 L 40 80 Z" fill="#facc15" opacity="0.85" />
+        </g>
+        <g class="char-limb char-left-arm">
+          <path d="M 32 52 Q 22 64 24 74" stroke="#4a044e" stroke-width="7" stroke-linecap="round" fill="none" />
+          <circle cx="24" cy="75" r="3.5" fill="#fed7aa" />
+        </g>
+      `;
+      head = `
+        <circle cx="48" cy="30" r="14" fill="#fed7aa" />
+        <g class="char-eyes char-eyes-normal">
+          <circle cx="43" cy="30" r="1.5" fill="#0f172a" />
+          <circle cx="53" cy="30" r="1.5" fill="#0f172a" />
+        </g>
+        <path d="M 32 26 C 30 14 42 12 48 12 C 54 12 66 14 64 26 C 62 18 56 16 48 16 C 40 16 34 18 32 26 Z" fill="#e2e8f0" />
+        <circle cx="48" cy="22" r="14" stroke="#c084fc" stroke-width="1.2" stroke-dasharray="3 2" fill="none" />
+        <path d="M 42 34 Q 48 38 54 34" stroke="#cbd5e1" stroke-width="1.8" fill="none" />
+      `;
+      instrument = `
+        <path d="M 62 52 Q 74 58 80 64" stroke="#4a044e" stroke-width="7" stroke-linecap="round" fill="none" />
+        <circle cx="81" cy="65" r="4" fill="#fed7aa" />
+        <g class="academic-instrument relic-float-subtle">
+          <rect x="76" y="26" width="6" height="42" rx="2" fill="#fef3c7" stroke="#b45309" stroke-width="1" />
+          <circle cx="79" cy="26" r="3" fill="#d97706" />
+          <circle cx="79" cy="68" r="3" fill="#d97706" />
+          <line x1="77" y1="36" x2="81" y2="36" stroke="#92400e" stroke-width="1" />
+          <line x1="77" y1="44" x2="81" y2="44" stroke="#92400e" stroke-width="1" />
+          <line x1="77" y1="52" x2="81" y2="52" stroke="#92400e" stroke-width="1" />
+        </g>
+      `;
+    }
+
+    return { defs, shadow, legs, attire, head, instrument };
+  }
+
+  static _buildPhysicalAstroMajorLayers(k, p, role) {
+    let defs = "";
+    let shadow = `<ellipse cx="48" cy="130" rx="26" ry="4.5" fill="rgba(0,0,0,0.35)" />`;
+    let legs = "";
+    let attire = "";
+    let head = "";
+    let instrument = "";
+
+    if (k === "phys") {
+      defs = `
+        <linearGradient id="${p}_sweater" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#334155" />
+          <stop offset="100%" stop-color="#1e293b" />
+        </linearGradient>
+      `;
+      legs = `
+        <g class="char-limb char-leg char-leg-left">
+          <rect x="39" y="85" width="8" height="36" rx="2" fill="#1e293b" />
+          <rect x="36" y="119" width="13" height="7" rx="2" fill="#451a03" />
+        </g>
+        <g class="char-limb char-leg char-leg-right">
+          <rect x="49" y="85" width="8" height="36" rx="2" fill="#1e293b" />
+          <rect x="47" y="119" width="13" height="7" rx="2" fill="#451a03" />
+        </g>
+      `;
+      attire = `
+        <g class="char-limb char-torso">
+          <path d="M 32 48 L 64 48 L 60 86 L 36 86 Z" fill="url(#${p}_sweater)" stroke="#0f172a" stroke-width="1" />
+          <path d="M 44 48 L 52 48 L 48 54 Z" fill="#f8fafc" />
+          <line x1="36" y1="62" x2="36" y2="76" stroke="#475569" stroke-width="1.2" stroke-dasharray="2 1" />
+          <line x1="60" y1="62" x2="60" y2="76" stroke="#475569" stroke-width="1.2" stroke-dasharray="2 1" />
+        </g>
+        <g class="char-limb char-left-arm">
+          <path d="M 34 52 Q 24 64 26 74" stroke="#334155" stroke-width="7" stroke-linecap="round" fill="none" />
+          <ellipse cx="23" cy="62" rx="3" ry="5" fill="#78350f" transform="rotate(-15 23 62)" />
+          <circle cx="26" cy="75" r="3.5" fill="#fed7aa" />
+        </g>
+      `;
+      head = `
+        <circle cx="48" cy="30" r="14" fill="#fed7aa" />
+        <g class="char-eyes char-eyes-normal">
+          <circle cx="43" cy="30" r="1.5" fill="#0f172a" />
+          <circle cx="53" cy="30" r="1.5" fill="#0f172a" />
+        </g>
+        <path d="M 30 26 C 26 14 38 8 48 8 C 58 8 70 14 66 26 C 70 32 68 40 64 44 C 60 38 62 28 58 24 C 52 20 44 20 38 24 C 34 28 36 38 32 44 Z" fill="#94a3b8" />
+        <circle cx="43" cy="30" r="3" stroke="#cbd5e1" stroke-width="1" fill="none" />
+        <circle cx="53" cy="30" r="3" stroke="#cbd5e1" stroke-width="1" fill="none" />
+        <line x1="46" y1="30" x2="50" y2="30" stroke="#cbd5e1" stroke-width="1" />
+        <path d="M 42 37 Q 48 40 54 37" stroke="#64748b" stroke-width="1.5" fill="none" />
+      `;
+      instrument = `
+        <path d="M 60 52 Q 72 58 78 64" stroke="#334155" stroke-width="7" stroke-linecap="round" fill="none" />
+        <ellipse cx="73" cy="60" rx="3" ry="5" fill="#78350f" transform="rotate(15 73 60)" />
+        <circle cx="79" cy="65" r="4" fill="#fed7aa" />
+        <g class="academic-instrument relic-float-subtle">
+          <rect x="74" y="36" width="16" height="22" rx="1.5" fill="#0f172a" stroke="#92400e" stroke-width="1.2" />
+          <rect x="76" y="38" width="12" height="18" fill="#1e293b" />
+          <text x="82" y="46" font-size="4" fill="#f8fafc" text-anchor="middle" font-family="monospace">∂_μ F</text>
+          <text x="82" y="52" font-size="4" fill="#facc15" text-anchor="middle" font-family="monospace">= J^ν</text>
+        </g>
+      `;
+    } else if (k === "astro") {
+      defs = `
+        <linearGradient id="${p}_coat" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#020617" />
+          <stop offset="100%" stop-color="#0f172a" />
+        </linearGradient>
+      `;
+      legs = `
+        <g class="char-limb char-leg char-leg-left">
+          <rect x="39" y="85" width="8" height="36" rx="2" fill="#0f172a" />
+          <rect x="36" y="119" width="13" height="7" rx="2" fill="#020617" />
+        </g>
+        <g class="char-limb char-leg char-leg-right">
+          <rect x="49" y="85" width="8" height="36" rx="2" fill="#0f172a" />
+          <rect x="47" y="119" width="13" height="7" rx="2" fill="#020617" />
+        </g>
+      `;
+      attire = `
+        <g class="char-limb char-torso">
+          <path d="M 32 48 L 64 48 L 60 88 L 36 88 Z" fill="url(#${p}_coat)" stroke="#1e293b" stroke-width="1" />
+          <path d="M 44 48 L 52 48 L 50 68 L 46 68 Z" fill="#fbbf24" opacity="0.8" />
+          <circle cx="48" cy="54" r="1.2" fill="#facc15" />
+          <circle cx="48" cy="62" r="1.2" fill="#facc15" />
+          <circle cx="48" cy="70" r="1.2" fill="#facc15" />
+        </g>
+        <g class="char-limb char-left-arm">
+          <path d="M 34 52 Q 24 64 26 74" stroke="#020617" stroke-width="7" stroke-linecap="round" fill="none" />
+          <circle cx="26" cy="75" r="3.5" fill="#fed7aa" />
+        </g>
+      `;
+      head = `
+        <circle cx="48" cy="30" r="14" fill="#fed7aa" />
+        <g class="char-eyes char-eyes-normal">
+          <circle cx="43" cy="30" r="1.5" fill="#0f172a" />
+          <circle cx="53" cy="30" r="1.5" fill="#0f172a" />
+        </g>
+        <circle cx="48" cy="14" r="6" fill="#1e1b4b" />
+        <line x1="42" y1="12" x2="54" y2="16" stroke="#facc15" stroke-width="1.5" stroke-linecap="round" />
+        <path d="M 33 26 C 36 18 44 16 48 16 C 52 16 60 18 63 26 Z" fill="#1e1b4b" />
+      `;
+      instrument = `
+        <path d="M 60 52 Q 72 58 78 64" stroke="#020617" stroke-width="7" stroke-linecap="round" fill="none" />
+        <circle cx="79" cy="65" r="4" fill="#fed7aa" />
+        <g class="academic-instrument relic-float-subtle">
+          <path d="M 76 38 A 12 12 0 0 1 88 50 L 76 50 Z" fill="rgba(250,204,21,0.2)" stroke="#facc15" stroke-width="1.2" />
+          <line x1="76" y1="50" x2="85" y2="41" stroke="#38bdf8" stroke-width="1.5" stroke-linecap="round" />
+          <circle cx="76" cy="50" r="2" fill="#d97706" />
+          <circle cx="82" cy="44" r="7" stroke="#38bdf8" stroke-width="0.8" stroke-dasharray="2 1" fill="none" class="halo-spin-cw" />
+        </g>
+      `;
+    } else if (k === "chem") {
+      defs = `
+        <linearGradient id="${p}_flask" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#f97316" />
+          <stop offset="100%" stop-color="#ea580c" />
+        </linearGradient>
+      `;
+      legs = `
+        <g class="char-limb char-leg char-leg-left">
+          <rect x="39" y="85" width="8" height="36" rx="2" fill="#1e293b" />
+          <rect x="36" y="119" width="13" height="7" rx="2" fill="#0f172a" />
+        </g>
+        <g class="char-limb char-leg char-leg-right">
+          <rect x="49" y="85" width="8" height="36" rx="2" fill="#1e293b" />
+          <rect x="47" y="119" width="13" height="7" rx="2" fill="#0f172a" />
+        </g>
+      `;
+      attire = `
+        <g class="char-limb char-torso">
+          <path d="M 33 48 L 63 48 L 59 86 L 37 86 Z" fill="#f8fafc" />
+          <path d="M 37 54 L 59 54 L 56 86 L 40 86 Z" fill="#374151" stroke="#1f2937" stroke-width="1" />
+          <line x1="39" y1="50" x2="39" y2="54" stroke="#1f2937" stroke-width="1.5" />
+          <line x1="57" y1="50" x2="57" y2="54" stroke="#1f2937" stroke-width="1.5" />
+        </g>
+        <g class="char-limb char-left-arm">
+          <path d="M 34 52 Q 24 64 26 74" stroke="#f8fafc" stroke-width="7" stroke-linecap="round" fill="none" />
+          <circle cx="26" cy="75" r="3.5" fill="#facc15" />
+        </g>
+      `;
+      head = `
+        <circle cx="48" cy="30" r="14" fill="#fed7aa" />
+        <g class="char-eyes char-eyes-normal">
+          <circle cx="43" cy="30" r="1.5" fill="#0f172a" />
+          <circle cx="53" cy="30" r="1.5" fill="#0f172a" />
+        </g>
+        <path d="M 33 26 C 36 16 46 14 48 14 C 52 14 60 16 63 26 Z" fill="#78350f" />
+        <circle cx="60" cy="22" r="5" fill="#78350f" />
+        <rect x="37" y="27" width="22" height="6" rx="2" fill="rgba(56,189,248,0.3)" stroke="#38bdf8" stroke-width="1.2" />
+        <line x1="35" y1="30" x2="37" y2="30" stroke="#0f172a" stroke-width="1" />
+        <line x1="59" y1="30" x2="61" y2="30" stroke="#0f172a" stroke-width="1" />
+      `;
+      instrument = `
+        <path d="M 60 52 Q 72 58 78 64" stroke="#f8fafc" stroke-width="7" stroke-linecap="round" fill="none" />
+        <circle cx="79" cy="65" r="4" fill="#facc15" />
+        <g class="academic-instrument relic-float-subtle">
+          <polygon points="80,44 84,44 87,58 77,58" fill="url(#${p}_flask)" stroke="#f8fafc" stroke-width="1" />
+          <rect x="80" y="38" width="4" height="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="0.8" />
+          <circle cx="82" cy="48" r="1" fill="#ffffff" opacity="0.8" />
+          <circle cx="80" cy="52" r="1.2" fill="#ffffff" opacity="0.8" />
+          <circle cx="84" cy="54" r="1" fill="#ffffff" opacity="0.8" />
+          <circle cx="82" cy="34" r="2" fill="none" stroke="#f97316" stroke-width="0.8" opacity="0.6" class="halo-pulse-harmonic" />
+        </g>
+      `;
+    } else if (k === "materials") {
+      defs = `
+        <linearGradient id="${p}_apron" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#78350f" />
+          <stop offset="100%" stop-color="#451a03" />
+        </linearGradient>
+      `;
+      legs = `
+        <g class="char-limb char-leg char-leg-left">
+          <rect x="39" y="85" width="8" height="36" rx="2" fill="#334155" />
+          <rect x="36" y="118" width="13" height="8" rx="2" fill="#1e293b" stroke="#64748b" stroke-width="1" />
+        </g>
+        <g class="char-limb char-leg char-leg-right">
+          <rect x="49" y="85" width="8" height="36" rx="2" fill="#334155" />
+          <rect x="47" y="118" width="13" height="8" rx="2" fill="#1e293b" stroke="#64748b" stroke-width="1" />
+        </g>
+      `;
+      attire = `
+        <g class="char-limb char-torso">
+          <path d="M 33 48 L 63 48 L 59 86 L 37 86 Z" fill="#3b82f6" />
+          <path d="M 36 50 L 60 50 L 58 88 L 38 88 Z" fill="url(#${p}_apron)" stroke="#292524" stroke-width="1" />
+          <rect x="43" y="54" width="10" height="12" rx="1.5" fill="#cbd5e1" stroke="#94a3b8" stroke-width="0.8" />
+        </g>
+        <g class="char-limb char-left-arm">
+          <path d="M 34 52 Q 24 64 26 74" stroke="#3b82f6" stroke-width="7" stroke-linecap="round" fill="none" />
+          <circle cx="26" cy="75" r="4" fill="#94a3b8" stroke="#475569" stroke-width="1" />
+        </g>
+      `;
+      head = `
+        <circle cx="48" cy="30" r="14" fill="#fed7aa" />
+        <g class="char-eyes char-eyes-normal">
+          <circle cx="43" cy="30" r="1.5" fill="#0f172a" />
+          <circle cx="53" cy="30" r="1.5" fill="#0f172a" />
+        </g>
+        <path d="M 33 26 C 36 15 46 14 48 14 C 52 14 62 16 63 26 Z" fill="#1e293b" />
+        <rect x="36" y="24" width="24" height="10" rx="1.5" fill="#064e3b" stroke="#022c22" stroke-width="1.2" opacity="0.9" />
+        <line x1="36" y1="24" x2="60" y2="24" stroke="#10b981" stroke-width="1" />
+      </g>
+      `;
+      instrument = `
+        <path d="M 60 52 Q 72 58 78 64" stroke="#3b82f6" stroke-width="7" stroke-linecap="round" fill="none" />
+        <circle cx="79" cy="65" r="4" fill="#94a3b8" stroke="#475569" stroke-width="1" />
+        <g class="academic-instrument relic-float-subtle">
+          <line x1="77" y1="62" x2="81" y2="34" stroke="#64748b" stroke-width="2" stroke-linecap="round" />
+          <line x1="83" y1="62" x2="85" y2="34" stroke="#64748b" stroke-width="2" stroke-linecap="round" />
+          <polygon points="83,28 89,34 83,40 77,34" fill="#3b82f6" stroke="#60a5fa" stroke-width="1.2" class="halo-pulse-harmonic" />
+          <circle cx="83" cy="34" r="2" fill="#ffffff" />
+        </g>
+      `;
+    } else if (k === "geo") {
+      defs = `
+        <linearGradient id="${p}_vest" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#44403c" />
+          <stop offset="100%" stop-color="#292524" />
+        </linearGradient>
+      `;
+      legs = `
+        <g class="char-limb char-leg char-leg-left">
+          <rect x="39" y="85" width="8" height="36" rx="2" fill="#78716c" />
+          <rect x="36" y="118" width="13" height="8" rx="2" fill="#451a03" stroke="#292524" stroke-width="1" />
+        </g>
+        <g class="char-limb char-leg char-leg-right">
+          <rect x="49" y="85" width="8" height="36" rx="2" fill="#78716c" />
+          <rect x="47" y="118" width="13" height="8" rx="2" fill="#451a03" stroke="#292524" stroke-width="1" />
+        </g>
+      `;
+      attire = `
+        <g class="char-limb char-torso">
+          <path d="M 33 48 L 63 48 L 59 86 L 37 86 Z" fill="#b91c1c" />
+          <path d="M 35 48 L 61 48 L 58 86 L 38 86 Z" fill="url(#${p}_vest)" />
+          <rect x="39" y="56" width="6" height="8" rx="1" fill="#57534e" />
+          <rect x="51" y="56" width="6" height="8" rx="1" fill="#57534e" />
+        </g>
+        <g class="char-limb char-left-arm">
+          <path d="M 34 52 Q 24 64 26 74" stroke="#b91c1c" stroke-width="7" stroke-linecap="round" fill="none" />
+          <circle cx="26" cy="75" r="3.5" fill="#fed7aa" />
+        </g>
+      `;
+      head = `
+        <circle cx="48" cy="30" r="14" fill="#fed7aa" />
+        <g class="char-eyes char-eyes-normal">
+          <circle cx="43" cy="30" r="1.5" fill="#0f172a" />
+          <circle cx="53" cy="30" r="1.5" fill="#0f172a" />
+        </g>
+        <path d="M 33 26 C 36 15 46 14 48 14 C 52 14 62 16 63 26 Z" fill="#292524" />
+        <rect x="36" y="20" width="24" height="5" rx="1" fill="#b45309" />
+        <circle cx="48" cy="18" r="3" fill="#facc15" stroke="#78350f" stroke-width="0.8" />
+        <circle cx="48" cy="18" r="1.5" fill="#ffffff" />
+      `;
+      instrument = `
+        <path d="M 60 52 Q 72 58 78 64" stroke="#b91c1c" stroke-width="7" stroke-linecap="round" fill="none" />
+        <circle cx="79" cy="65" r="4" fill="#fed7aa" />
+        <g class="academic-instrument relic-float-subtle">
+          <line x1="79" y1="72" x2="81" y2="34" stroke="#0284c7" stroke-width="3" stroke-linecap="round" />
+          <polygon points="73,34 89,34 87,40 75,40" fill="#94a3b8" stroke="#475569" stroke-width="1" />
+          <polygon points="73,34 76,34 75,40" fill="#cbd5e1" />
+        </g>
+      `;
+    } else if (k === "archae") {
+      defs = `
+        <linearGradient id="${p}_safari" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#92400e" />
+          <stop offset="100%" stop-color="#78350f" />
+        </linearGradient>
+      `;
+      legs = `
+        <g class="char-limb char-leg char-leg-left">
+          <rect x="39" y="85" width="8" height="36" rx="2" fill="#d97706" />
+          <rect x="36" y="118" width="13" height="8" rx="2" fill="#78350f" />
+        </g>
+        <g class="char-limb char-leg char-leg-right">
+          <rect x="49" y="85" width="8" height="36" rx="2" fill="#d97706" />
+          <rect x="47" y="118" width="13" height="8" rx="2" fill="#78350f" />
+        </g>
+      `;
+      attire = `
+        <g class="char-limb char-torso">
+          <path d="M 33 48 L 63 48 L 59 86 L 37 86 Z" fill="url(#${p}_safari)" stroke="#451a03" stroke-width="1" />
+          <line x1="36" y1="52" x2="60" y2="78" stroke="#451a03" stroke-width="2" />
+          <rect x="42" y="58" width="5" height="7" rx="1" fill="#78350f" />
+          <rect x="49" y="58" width="5" height="7" rx="1" fill="#78350f" />
+        </g>
+        <g class="char-limb char-left-arm">
+          <path d="M 34 52 Q 24 64 26 74" stroke="#92400e" stroke-width="7" stroke-linecap="round" fill="none" />
+          <circle cx="26" cy="75" r="3.5" fill="#fed7aa" />
+          <rect x="18" y="70" width="10" height="4" rx="1" fill="#d97706" stroke="#451a03" stroke-width="0.8" />
+          <line x1="18" y1="74" x2="28" y2="82" stroke="#fef3c7" stroke-width="1.2" stroke-linecap="round" />
+        </g>
+      `;
+      head = `
+        <circle cx="48" cy="30" r="14" fill="#fed7aa" />
+        <g class="char-eyes char-eyes-normal">
+          <circle cx="43" cy="30" r="1.5" fill="#0f172a" />
+          <circle cx="53" cy="30" r="1.5" fill="#0f172a" />
+        </g>
+        <ellipse cx="48" cy="20" rx="17" ry="5" fill="#78350f" stroke="#451a03" stroke-width="1" />
+        <path d="M 36 20 C 38 12 58 12 60 20 Z" fill="#78350f" />
+        <rect x="42" y="17" width="12" height="3" fill="#090d16" />
+      `;
+      instrument = `
+        <path d="M 60 52 Q 72 58 78 64" stroke="#92400e" stroke-width="7" stroke-linecap="round" fill="none" />
+        <circle cx="79" cy="65" r="4" fill="#fed7aa" />
+        <g class="academic-instrument relic-float-subtle">
+          <line x1="79" y1="62" x2="81" y2="44" stroke="#78350f" stroke-width="2.5" stroke-linecap="round" />
+          <polygon points="81,32 87,44 75,44" fill="#cbd5e1" stroke="#64748b" stroke-width="1" />
+        </g>
+      `;
+    }
+
+    return { defs, shadow, legs, attire, head, instrument };
+  }
+
+  static _buildEngineeringMajorLayers(k, p, role) {
+    let defs = "";
+    let shadow = `<ellipse cx="48" cy="130" rx="26" ry="4.5" fill="rgba(0,0,0,0.35)" />`;
+    let legs = "";
+    let attire = "";
+    let head = "";
+    let instrument = "";
+
+    if (k === "eng") {
+      defs = `
+        <linearGradient id="${p}_overalls" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#374151" />
+          <stop offset="100%" stop-color="#1f2937" />
+        </linearGradient>
+      `;
+      legs = `
+        <g class="char-limb char-leg char-leg-left">
+          <rect x="39" y="85" width="8" height="36" rx="2" fill="#374151" />
+          <rect x="36" y="118" width="13" height="8" rx="2" fill="#1e293b" />
+        </g>
+        <g class="char-limb char-leg char-leg-right">
+          <rect x="49" y="85" width="8" height="36" rx="2" fill="#374151" />
+          <rect x="47" y="118" width="13" height="8" rx="2" fill="#1e293b" />
+        </g>
+      `;
+      attire = `
+        <g class="char-limb char-torso">
+          <path d="M 33 48 L 63 48 L 59 86 L 37 86 Z" fill="#d97706" />
+          <path d="M 36 52 L 60 52 L 58 86 L 38 86 Z" fill="url(#${p}_overalls)" />
+          <rect x="42" y="56" width="12" height="10" rx="1.5" fill="#1f2937" stroke="#4b5563" stroke-width="0.8" />
+          <line x1="45" y1="53" x2="45" y2="57" stroke="#facc15" stroke-width="1.5" />
+          <line x1="51" y1="53" x2="51" y2="57" stroke="#facc15" stroke-width="1.5" />
+        </g>
+        <g class="char-limb char-left-arm">
+          <path d="M 34 52 Q 24 64 26 74" stroke="#d97706" stroke-width="7" stroke-linecap="round" fill="none" />
+          <circle cx="26" cy="75" r="4" fill="#78350f" />
+        </g>
+      `;
+      head = `
+        <circle cx="48" cy="30" r="14" fill="#fed7aa" />
+        <g class="char-eyes char-eyes-normal">
+          <circle cx="43" cy="30" r="1.5" fill="#0f172a" />
+          <circle cx="53" cy="30" r="1.5" fill="#0f172a" />
+        </g>
+        <path d="M 33 26 C 36 15 46 14 48 14 C 52 14 62 16 63 26 Z" fill="#b45309" />
+        <rect x="36" y="16" width="24" height="10" rx="2" fill="#374151" stroke="#f59e0b" stroke-width="1" />
+        <rect x="40" y="19" width="16" height="4" rx="1" fill="#090d16" />
+        <circle cx="37" cy="21" r="1.5" fill="#facc15" />
+        <circle cx="59" cy="21" r="1.5" fill="#facc15" />
+      `;
+      instrument = `
+        <path d="M 60 52 Q 72 58 78 64" stroke="#d97706" stroke-width="7" stroke-linecap="round" fill="none" />
+        <circle cx="79" cy="65" r="4" fill="#78350f" />
+        <g class="academic-instrument relic-float-subtle">
+          <line x1="78" y1="68" x2="82" y2="30" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" />
+          <rect x="76" y="26" width="12" height="6" rx="1.5" fill="#64748b" stroke="#334155" stroke-width="1" />
+          <circle cx="82" cy="29" r="2" fill="#facc15" />
+        </g>
+      `;
+    } else if (k === "civil") {
+      defs = `
+        <linearGradient id="${p}_hivis" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#f59e0b" />
+          <stop offset="100%" stop-color="#d97706" />
+        </linearGradient>
+      `;
+      legs = `
+        <g class="char-limb char-leg char-leg-left">
+          <rect x="39" y="85" width="8" height="36" rx="2" fill="#1e293b" />
+          <rect x="36" y="118" width="13" height="8" rx="2" fill="#78350f" />
+        </g>
+        <g class="char-limb char-leg char-leg-right">
+          <rect x="49" y="85" width="8" height="36" rx="2" fill="#1e293b" />
+          <rect x="47" y="118" width="13" height="8" rx="2" fill="#78350f" />
+        </g>
+      `;
+      attire = `
+        <g class="char-limb char-torso">
+          <path d="M 33 48 L 63 48 L 59 86 L 37 86 Z" fill="url(#${p}_hivis)" />
+          <path d="M 36 50 L 60 76 M 60 50 L 36 76" stroke="#f8fafc" stroke-width="2.5" />
+          <line x1="34" y1="68" x2="62" y2="68" stroke="#f8fafc" stroke-width="2" />
+        </g>
+        <g class="char-limb char-left-arm">
+          <path d="M 34 52 Q 24 64 26 74" stroke="#d97706" stroke-width="7" stroke-linecap="round" fill="none" />
+          <circle cx="26" cy="75" r="3.5" fill="#fed7aa" />
+        </g>
+      `;
+      head = `
+        <circle cx="48" cy="30" r="14" fill="#fed7aa" />
+        <g class="char-eyes char-eyes-normal">
+          <circle cx="43" cy="30" r="1.5" fill="#0f172a" />
+          <circle cx="53" cy="30" r="1.5" fill="#0f172a" />
+        </g>
+        <path d="M 32 24 C 34 12 62 12 64 24 Z" fill="#eab308" stroke="#ca8a04" stroke-width="1.2" />
+        <rect x="30" y="23" width="36" height="3" rx="1.5" fill="#eab308" />
+      `;
+      instrument = `
+        <path d="M 60 52 Q 72 58 78 64" stroke="#d97706" stroke-width="7" stroke-linecap="round" fill="none" />
+        <circle cx="79" cy="65" r="4" fill="#fed7aa" />
+        <g class="academic-instrument relic-float-subtle">
+          <rect x="79" y="24" width="4" height="52" fill="#f8fafc" stroke="#dc2626" stroke-width="1" />
+          <line x1="79" y1="34" x2="83" y2="34" stroke="#000" stroke-width="1.5" />
+          <line x1="79" y1="44" x2="83" y2="44" stroke="#000" stroke-width="1.5" />
+          <line x1="79" y1="54" x2="83" y2="54" stroke="#000" stroke-width="1.5" />
+          <line x1="79" y1="64" x2="83" y2="64" stroke="#000" stroke-width="1.5" />
+          <circle cx="81" cy="22" r="3" fill="#f59e0b" />
+        </g>
+      `;
+    } else if (k === "arch") {
+      defs = `
+        <linearGradient id="${p}_turtleneck" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#18181b" />
+          <stop offset="100%" stop-color="#09090b" />
+        </linearGradient>
+      `;
+      legs = `
+        <g class="char-limb char-leg char-leg-left">
+          <rect x="39" y="85" width="8" height="36" rx="2" fill="#27272a" />
+          <rect x="36" y="119" width="13" height="7" rx="2" fill="#09090b" />
+        </g>
+        <g class="char-limb char-leg char-leg-right">
+          <rect x="49" y="85" width="8" height="36" rx="2" fill="#27272a" />
+          <rect x="47" y="119" width="13" height="7" rx="2" fill="#09090b" />
+        </g>
+      `;
+      attire = `
+        <g class="char-limb char-torso">
+          <path d="M 33 46 L 63 46 L 59 86 L 37 86 Z" fill="url(#${p}_turtleneck)" stroke="#27272a" stroke-width="0.8" />
+          <rect x="42" y="44" width="12" height="6" rx="2" fill="#18181b" />
+          <line x1="36" y1="50" x2="60" y2="76" stroke="#451a03" stroke-width="2" />
+        </g>
+        <g class="char-limb char-left-arm">
+          <path d="M 34 50 Q 24 64 26 74" stroke="#18181b" stroke-width="6" stroke-linecap="round" fill="none" />
+          <circle cx="26" cy="75" r="3.5" fill="#fed7aa" />
+        </g>
+      `;
+      head = `
+        <circle cx="48" cy="30" r="14" fill="#fed7aa" />
+        <g class="char-eyes char-eyes-normal">
+          <circle cx="43" cy="30" r="1.5" fill="#0f172a" />
+          <circle cx="53" cy="30" r="1.5" fill="#0f172a" />
+        </g>
+        <path d="M 32 26 C 30 16 42 14 48 14 C 54 14 66 16 64 26 L 64 36 L 60 36 L 60 26 C 56 22 40 22 36 26 L 36 36 L 32 36 Z" fill="#09090b" />
+        <circle cx="43" cy="30" r="3.5" stroke="#09090b" stroke-width="1.2" fill="none" />
+        <circle cx="53" cy="30" r="3.5" stroke="#09090b" stroke-width="1.2" fill="none" />
+        <line x1="46.5" y1="30" x2="49.5" y2="30" stroke="#09090b" stroke-width="1.2" />
+      `;
+      instrument = `
+        <path d="M 60 50 Q 72 58 78 64" stroke="#18181b" stroke-width="6" stroke-linecap="round" fill="none" />
+        <circle cx="79" cy="65" r="4" fill="#fed7aa" />
+        <g class="academic-instrument relic-float-subtle">
+          <rect x="79" y="24" width="4" height="48" rx="1" fill="#fde68a" stroke="#d97706" stroke-width="1" />
+          <rect x="71" y="24" width="20" height="4" rx="1" fill="#fde68a" stroke="#d97706" stroke-width="1" />
+          <polygon points="76,46 80,36 84,46" fill="none" stroke="#d97706" stroke-width="1.2" />
+        </g>
+      `;
+    } else if (k === "robotics") {
+      defs = `
+        <linearGradient id="${p}_mech" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#0f172a" />
+          <stop offset="100%" stop-color="#020617" />
+        </linearGradient>
+      `;
+      legs = `
+        <g class="char-limb char-leg char-leg-left">
+          <rect x="39" y="85" width="8" height="36" rx="1.5" fill="#1e293b" />
+          <circle cx="43" cy="103" r="2" fill="#06b6d4" />
+          <rect x="36" y="119" width="13" height="7" rx="2" fill="#090d16" />
+        </g>
+        <g class="char-limb char-leg char-leg-right">
+          <rect x="49" y="85" width="8" height="36" rx="1.5" fill="#1e293b" />
+          <circle cx="53" cy="103" r="2" fill="#06b6d4" />
+          <rect x="47" y="119" width="13" height="7" rx="2" fill="#090d16" />
+        </g>
+      `;
+      attire = `
+        <g class="char-limb char-torso">
+          <path d="M 33 48 L 63 48 L 59 86 L 37 86 Z" fill="url(#${p}_mech)" stroke="#06b6d4" stroke-width="1" />
+          <line x1="48" y1="48" x2="48" y2="86" stroke="#facc15" stroke-width="1.2" />
+          <rect x="40" y="56" width="6" height="8" rx="1" fill="#334155" />
+        </g>
+        <g class="char-limb char-left-arm">
+          <path d="M 34 52 Q 24 64 26 74" stroke="#0f172a" stroke-width="7" stroke-linecap="round" fill="none" />
+          <circle cx="26" cy="75" r="3.5" fill="#fed7aa" />
+        </g>
+      `;
+      head = `
+        <circle cx="48" cy="30" r="14" fill="#fed7aa" />
+        <g class="char-eyes char-eyes-normal">
+          <circle cx="43" cy="30" r="1.5" fill="#0f172a" />
+          <circle cx="53" cy="30" r="1.5" fill="#0f172a" />
+        </g>
+        <path d="M 33 26 C 36 15 46 14 48 14 C 52 14 62 16 63 26 Z" fill="#334155" />
+        <rect x="36" y="27" width="13" height="6" rx="2" fill="#06b6d4" opacity="0.9" />
+        <line x1="36" y1="30" x2="33" y2="30" stroke="#06b6d4" stroke-width="1.5" />
+        <circle cx="32" cy="30" r="1.5" fill="#00e5ff" />
+      `;
+      instrument = `
+        <path d="M 60 52 Q 72 58 78 64" stroke="#0f172a" stroke-width="7" stroke-linecap="round" fill="none" />
+        <rect x="71" y="55" width="8" height="10" rx="1.5" fill="#64748b" stroke="#06b6d4" stroke-width="1" />
+        <circle cx="79" cy="65" r="4" fill="#fed7aa" />
+        <g class="academic-instrument relic-float-subtle">
+          <line x1="79" y1="62" x2="83" y2="32" stroke="#0f172a" stroke-width="3" stroke-linecap="round" />
+          <line x1="83" y1="32" x2="84" y2="24" stroke="#e0e7ff" stroke-width="1.5" stroke-linecap="round" />
+          <circle cx="84" cy="23" r="2.5" fill="#f97316" class="halo-pulse-harmonic" />
+        </g>
+      `;
+    } else if (k === "finearts") {
+      defs = `
+        <linearGradient id="${p}_smock" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#f8fafc" />
+          <stop offset="100%" stop-color="#e2e8f0" />
+        </linearGradient>
+      `;
+      legs = `
+        <g class="char-limb char-leg char-leg-left">
+          <rect x="39" y="85" width="8" height="36" rx="2" fill="#1e3a8a" />
+          <circle cx="43" cy="98" r="1.2" fill="#ec4899" />
+          <rect x="36" y="119" width="13" height="7" rx="2" fill="#3b0764" />
+        </g>
+        <g class="char-limb char-leg char-leg-right">
+          <rect x="49" y="85" width="8" height="36" rx="2" fill="#1e3a8a" />
+          <circle cx="53" cy="106" r="1.2" fill="#06b6d4" />
+          <rect x="47" y="119" width="13" height="7" rx="2" fill="#3b0764" />
+        </g>
+      `;
+      attire = `
+        <g class="char-limb char-torso">
+          <path d="M 32 48 L 64 48 L 60 88 L 36 88 Z" fill="url(#${p}_smock)" stroke="#cbd5e1" stroke-width="1" />
+          <circle cx="42" cy="60" r="2" fill="#ec4899" />
+          <circle cx="52" cy="68" r="2.5" fill="#06b6d4" />
+          <circle cx="46" cy="76" r="1.8" fill="#facc15" />
+        </g>
+        <g class="char-limb char-left-arm">
+          <path d="M 34 52 Q 24 64 26 74" stroke="#f8fafc" stroke-width="7" stroke-linecap="round" fill="none" />
+          <circle cx="26" cy="75" r="3.5" fill="#fed7aa" />
+        </g>
+      `;
+      head = `
+        <circle cx="48" cy="30" r="14" fill="#fed7aa" />
+        <g class="char-eyes char-eyes-normal">
+          <circle cx="43" cy="30" r="1.5" fill="#0f172a" />
+          <circle cx="53" cy="30" r="1.5" fill="#0f172a" />
+        </g>
+        <path d="M 33 26 C 36 15 46 14 48 14 C 52 14 62 16 63 26 Z" fill="#451a03" />
+        <ellipse cx="46" cy="18" rx="14" ry="6" fill="#3b0764" transform="rotate(-12 46 18)" />
+        <circle cx="46" cy="12" r="1.5" fill="#3b0764" />
+      `;
+      instrument = `
+        <path d="M 60 52 Q 72 58 78 64" stroke="#f8fafc" stroke-width="7" stroke-linecap="round" fill="none" />
+        <circle cx="79" cy="65" r="4" fill="#fed7aa" />
+        <g class="academic-instrument relic-float-subtle">
+          <ellipse cx="82" cy="50" rx="9" ry="14" fill="#d97706" stroke="#92400e" stroke-width="1" />
+          <circle cx="82" cy="42" r="1.5" fill="#ec4899" />
+          <circle cx="85" cy="48" r="1.5" fill="#06b6d4" />
+          <circle cx="83" cy="54" r="1.5" fill="#facc15" />
+          <circle cx="78" cy="50" r="1.5" fill="#10b981" />
+          <line x1="74" y1="62" x2="84" y2="34" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" />
+          <polygon points="84,34 86,30 83,31" fill="#cbd5e1" />
+        </g>
+      `;
+    } else if (k === "chef") {
+      defs = `
+        <linearGradient id="${p}_chefcoat" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#ffffff" />
+          <stop offset="100%" stop-color="#f1f5f9" />
+        </linearGradient>
+      `;
+      legs = `
+        <g class="char-limb char-leg char-leg-left">
+          <rect x="39" y="85" width="8" height="36" rx="2" fill="#0f172a" />
+          <rect x="36" y="119" width="13" height="7" rx="2" fill="#020617" />
+        </g>
+        <g class="char-limb char-leg char-leg-right">
+          <rect x="49" y="85" width="8" height="36" rx="2" fill="#0f172a" />
+          <rect x="47" y="119" width="13" height="7" rx="2" fill="#020617" />
+        </g>
+      `;
+      attire = `
+        <g class="char-limb char-torso">
+          <path d="M 33 48 L 63 48 L 59 86 L 37 86 Z" fill="url(#${p}_chefcoat)" stroke="#cbd5e1" stroke-width="1" />
+          <circle cx="44" cy="54" r="1.2" fill="#0f172a" />
+          <circle cx="52" cy="54" r="1.2" fill="#0f172a" />
+          <circle cx="44" cy="62" r="1.2" fill="#0f172a" />
+          <circle cx="52" cy="62" r="1.2" fill="#0f172a" />
+          <circle cx="44" cy="70" r="1.2" fill="#0f172a" />
+          <circle cx="52" cy="70" r="1.2" fill="#0f172a" />
+          <path d="M 37 76 L 59 76 L 58 86 L 38 86 Z" fill="#ea580c" />
+        </g>
+        <g class="char-limb char-left-arm">
+          <path d="M 34 52 Q 24 64 26 74" stroke="#ffffff" stroke-width="7" stroke-linecap="round" fill="none" />
+          <circle cx="26" cy="75" r="3.5" fill="#fed7aa" />
+        </g>
+      `;
+      head = `
+        <circle cx="48" cy="30" r="14" fill="#fed7aa" />
+        <g class="char-eyes char-eyes-normal">
+          <circle cx="43" cy="30" r="1.5" fill="#0f172a" />
+          <circle cx="53" cy="30" r="1.5" fill="#0f172a" />
+        </g>
+        <path d="M 34 26 C 36 18 60 18 62 26 Z" fill="#451a03" />
+        <path d="M 38 22 C 34 10 40 4 48 4 C 56 4 62 10 58 22 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
+        <rect x="37" y="21" width="22" height="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
+      `;
+      instrument = `
+        <path d="M 60 52 Q 72 58 78 64" stroke="#ffffff" stroke-width="7" stroke-linecap="round" fill="none" />
+        <circle cx="79" cy="65" r="4" fill="#fed7aa" />
+        <g class="academic-instrument relic-float-subtle">
+          <rect x="78" y="56" width="4" height="18" rx="1.5" fill="#78350f" stroke="#451a03" stroke-width="0.8" />
+          <path d="M 76 34 L 88 34 L 88 56 L 76 56 Z" fill="#cbd5e1" stroke="#64748b" stroke-width="1" />
+          <path d="M 76 34 L 88 34" stroke="#f8fafc" stroke-width="1.5" />
+        </g>
+      `;
+    }
+
+    return { defs, shadow, legs, attire, head, instrument };
+  }
+  static _buildLifeMedicalMajorLayers(k, p, role) {
+    let defs = "";
+    let shadow = `<ellipse cx="48" cy="130" rx="26" ry="4.5" fill="rgba(0,0,0,0.35)" />`;
+    let legs = "";
+    let attire = "";
+    let head = "";
+    let instrument = "";
+
+    if (k === "med") {
+      defs = `
+        <linearGradient id="${p}_medcoat" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#ffffff" />
+          <stop offset="100%" stop-color="#f8fafc" />
+        </linearGradient>
+      `;
+      legs = `
+        <g class="char-limb char-leg char-leg-left">
+          <rect x="39" y="85" width="8" height="36" rx="2" fill="#0284c7" />
+          <rect x="36" y="119" width="13" height="7" rx="2" fill="#f8fafc" />
+        </g>
+        <g class="char-limb char-leg char-leg-right">
+          <rect x="49" y="85" width="8" height="36" rx="2" fill="#0284c7" />
+          <rect x="47" y="119" width="13" height="7" rx="2" fill="#f8fafc" />
+        </g>
+      `;
+      attire = `
+        <g class="char-limb char-torso">
+          <path d="M 33 48 L 63 48 L 59 88 L 37 88 Z" fill="url(#${p}_medcoat)" stroke="#cbd5e1" stroke-width="1" />
+          <path d="M 44 48 L 52 48 L 50 68 L 46 68 Z" fill="#0284c7" />
+          <path d="M 40 48 C 38 60 44 68 48 68 C 52 68 58 60 56 48" stroke="#334155" stroke-width="1.8" fill="none" />
+          <circle cx="48" cy="70" r="2.5" fill="#94a3b8" stroke="#475569" stroke-width="0.8" />
+        </g>
+        <g class="char-limb char-left-arm">
+          <path d="M 34 52 Q 24 64 26 74" stroke="#ffffff" stroke-width="7" stroke-linecap="round" fill="none" />
+          <circle cx="26" cy="75" r="3.5" fill="#fed7aa" />
+          <rect x="18" y="68" width="12" height="15" rx="1.5" fill="#f8fafc" stroke="#94a3b8" stroke-width="0.8" />
+          <line x1="20" y1="72" x2="28" y2="72" stroke="#dc2626" stroke-width="1" />
+          <line x1="20" y1="76" x2="26" y2="76" stroke="#64748b" stroke-width="0.8" />
+        </g>
+      `;
+      head = `
+        <circle cx="48" cy="30" r="14" fill="#fed7aa" />
+        <g class="char-eyes char-eyes-normal">
+          <circle cx="43" cy="30" r="1.5" fill="#0f172a" />
+          <circle cx="53" cy="30" r="1.5" fill="#0f172a" />
+        </g>
+        <path d="M 33 26 C 36 14 60 14 63 26 Z" fill="#0284c7" />
+        <rect x="34" y="22" width="28" height="5" rx="2" fill="#0369a1" />
+      `;
+      instrument = `
+        <path d="M 60 52 Q 72 58 78 64" stroke="#ffffff" stroke-width="7" stroke-linecap="round" fill="none" />
+        <circle cx="79" cy="65" r="4" fill="#fed7aa" />
+        <g class="academic-instrument relic-float-subtle">
+          <line x1="78" y1="64" x2="82" y2="40" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round" />
+          <polygon points="82,40 85,32 82,34 79,32" fill="#e2e8f0" stroke="#64748b" stroke-width="0.8" />
+          <circle cx="82" cy="34" r="1.5" fill="#ffffff" />
+        </g>
+      `;
+    } else if (k === "pharm") {
+      defs = `
+        <linearGradient id="${p}_apoth" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#14532d" />
+          <stop offset="100%" stop-color="#052e16" />
+        </linearGradient>
+      `;
+      legs = `
+        <g class="char-limb char-leg char-leg-left">
+          <rect x="39" y="85" width="8" height="36" rx="2" fill="#1e293b" />
+          <rect x="36" y="118" width="13" height="8" rx="2" fill="#78350f" />
+        </g>
+        <g class="char-limb char-leg char-leg-right">
+          <rect x="49" y="85" width="8" height="36" rx="2" fill="#1e293b" />
+          <rect x="47" y="118" width="13" height="8" rx="2" fill="#78350f" />
+        </g>
+      `;
+      attire = `
+        <g class="char-limb char-torso">
+          <path d="M 33 48 L 63 48 L 59 86 L 37 86 Z" fill="url(#${p}_apoth)" stroke="#166534" stroke-width="1" />
+          <line x1="36" y1="52" x2="60" y2="78" stroke="#78350f" stroke-width="2.5" />
+          <circle cx="42" cy="58" r="1.8" fill="#84cc16" stroke="#365314" stroke-width="0.8" />
+          <circle cx="48" cy="65" r="1.8" fill="#f97316" stroke="#7c2d12" stroke-width="0.8" />
+          <circle cx="54" cy="72" r="1.8" fill="#38bdf8" stroke="#0369a1" stroke-width="0.8" />
+        </g>
+        <g class="char-limb char-left-arm">
+          <path d="M 34 52 Q 24 64 26 74" stroke="#14532d" stroke-width="7" stroke-linecap="round" fill="none" />
+          <circle cx="26" cy="75" r="3.5" fill="#fed7aa" />
+        </g>
+      `;
+      head = `
+        <circle cx="48" cy="30" r="14" fill="#fed7aa" />
+        <g class="char-eyes char-eyes-normal">
+          <circle cx="43" cy="30" r="1.5" fill="#0f172a" />
+          <circle cx="53" cy="30" r="1.5" fill="#0f172a" />
+        </g>
+        <path d="M 33 26 C 36 15 46 14 48 14 C 52 14 62 16 63 26 Z" fill="#292524" />
+        <rect x="36" y="24" width="24" height="4" fill="#78350f" />
+        <circle cx="44" cy="24" r="3" stroke="#facc15" stroke-width="1.2" fill="none" />
+      `;
+      instrument = `
+        <path d="M 60 52 Q 72 58 78 64" stroke="#14532d" stroke-width="7" stroke-linecap="round" fill="none" />
+        <circle cx="79" cy="65" r="4" fill="#fed7aa" />
+        <g class="academic-instrument relic-float-subtle">
+          <ellipse cx="80" cy="54" rx="8" ry="6" fill="#57534e" stroke="#292524" stroke-width="1" />
+          <line x1="80" y1="52" x2="84" y2="40" stroke="#78350f" stroke-width="2.5" stroke-linecap="round" />
+          <circle cx="80" cy="52" r="4" fill="#65a30d" />
+        </g>
+      `;
+    } else if (k === "biochem") {
+      defs = `
+        <linearGradient id="${p}_hazmat" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#312e81" />
+          <stop offset="100%" stop-color="#1e1b4b" />
+        </linearGradient>
+      `;
+      legs = `
+        <g class="char-limb char-leg char-leg-left">
+          <rect x="39" y="85" width="8" height="36" rx="2" fill="#312e81" />
+          <rect x="36" y="118" width="13" height="8" rx="2" fill="#0f172a" />
+        </g>
+        <g class="char-limb char-leg char-leg-right">
+          <rect x="49" y="85" width="8" height="36" rx="2" fill="#312e81" />
+          <rect x="47" y="118" width="13" height="8" rx="2" fill="#0f172a" />
+        </g>
+      `;
+      attire = `
+        <g class="char-limb char-torso">
+          <path d="M 33 48 L 63 48 L 59 86 L 37 86 Z" fill="url(#${p}_hazmat)" stroke="#4338ca" stroke-width="1" />
+          <circle cx="48" cy="64" r="5" fill="#f97316" stroke="#c2410c" stroke-width="0.8" />
+          <circle cx="48" cy="64" r="2" fill="#0f172a" />
+        </g>
+        <g class="char-limb char-left-arm">
+          <path d="M 34 52 Q 24 64 26 74" stroke="#312e81" stroke-width="7" stroke-linecap="round" fill="none" />
+          <circle cx="26" cy="75" r="4" fill="#f97316" stroke="#c2410c" stroke-width="1" />
+        </g>
+      `;
+      head = `
+        <circle cx="48" cy="30" r="14" fill="#fed7aa" />
+        <g class="char-eyes char-eyes-normal">
+          <circle cx="43" cy="30" r="1.5" fill="#0f172a" />
+          <circle cx="53" cy="30" r="1.5" fill="#0f172a" />
+        </g>
+        <path d="M 33 26 C 36 15 46 14 48 14 C 52 14 62 16 63 26 Z" fill="#312e81" />
+        <rect x="36" y="24" width="24" height="12" rx="3" fill="rgba(249,115,22,0.3)" stroke="#f97316" stroke-width="1.2" />
+        <circle cx="48" cy="36" r="2.5" fill="#475569" />
+      `;
+      instrument = `
+        <path d="M 60 52 Q 72 58 78 64" stroke="#312e81" stroke-width="7" stroke-linecap="round" fill="none" />
+        <circle cx="79" cy="65" r="4" fill="#f97316" stroke="#c2410c" stroke-width="1" />
+        <g class="academic-instrument relic-float-subtle">
+          <rect x="79" y="34" width="4" height="26" rx="1.5" fill="#f8fafc" stroke="#94a3b8" stroke-width="1" />
+          <rect x="76" y="52" width="10" height="4" rx="1" fill="#4f46e5" />
+          <line x1="77" y1="56" x2="77" y2="62" stroke="#f97316" stroke-width="1" />
+          <line x1="81" y1="56" x2="81" y2="62" stroke="#f97316" stroke-width="1" />
+          <line x1="85" y1="56" x2="85" y2="62" stroke="#f97316" stroke-width="1" />
+        </g>
+      `;
+    } else if (k === "neuro") {
+      defs = `
+        <linearGradient id="${p}_neuro" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#2e1065" />
+          <stop offset="100%" stop-color="#1e1b4b" />
+        </linearGradient>
+      `;
+      legs = `
+        <g class="char-limb char-leg char-leg-left">
+          <rect x="39" y="85" width="8" height="36" rx="2" fill="#1e1b4b" />
+          <rect x="36" y="119" width="13" height="7" rx="2" fill="#090d16" />
+        </g>
+        <g class="char-limb char-leg char-leg-right">
+          <rect x="49" y="85" width="8" height="36" rx="2" fill="#1e1b4b" />
+          <rect x="47" y="119" width="13" height="7" rx="2" fill="#090d16" />
+        </g>
+      `;
+      attire = `
+        <g class="char-limb char-torso">
+          <path d="M 33 46 L 63 46 L 59 86 L 37 86 Z" fill="url(#${p}_neuro)" stroke="#6d28d9" stroke-width="1" />
+          <path d="M 40 48 L 40 76 M 56 48 L 56 76" stroke="#c084fc" stroke-width="1" />
+          <path d="M 44 64 Q 48 58 52 64" stroke="#c084fc" stroke-width="1.2" fill="none" />
+        </g>
+        <g class="char-limb char-left-arm">
+          <path d="M 34 50 Q 24 64 26 74" stroke="#2e1065" stroke-width="7" stroke-linecap="round" fill="none" />
+          <rect x="23" y="66" width="6" height="6" rx="1" fill="#0f172a" stroke="#8b5cf6" stroke-width="0.8" />
+          <circle cx="26" cy="75" r="3.5" fill="#fed7aa" />
+        </g>
+      `;
+      head = `
+        <circle cx="48" cy="30" r="14" fill="#fed7aa" />
+        <g class="char-eyes char-eyes-normal">
+          <circle cx="43" cy="30" r="1.5" fill="#0f172a" />
+          <circle cx="53" cy="30" r="1.5" fill="#0f172a" />
+        </g>
+        <path d="M 33 26 C 36 15 46 14 48 14 C 52 14 62 16 63 26 Z" fill="#090d16" />
+        <rect x="36" y="24" width="24" height="3" fill="#8b5cf6" />
+        <circle cx="40" cy="25" r="1.5" fill="#c084fc" />
+        <circle cx="48" cy="25" r="1.5" fill="#c084fc" />
+        <circle cx="56" cy="25" r="1.5" fill="#c084fc" />
+      `;
+      instrument = `
+        <path d="M 60 50 Q 72 58 78 64" stroke="#2e1065" stroke-width="7" stroke-linecap="round" fill="none" />
+        <circle cx="79" cy="65" r="4" fill="#fed7aa" />
+        <g class="academic-instrument relic-float-subtle">
+          <line x1="79" y1="62" x2="83" y2="34" stroke="#8b5cf6" stroke-width="2" stroke-linecap="round" />
+          <circle cx="83" cy="34" r="3" fill="#c084fc" class="halo-pulse-harmonic" />
+          <path d="M 80 28 L 83 20 L 86 28" stroke="#8b5cf6" stroke-width="1.2" fill="none" />
+        </g>
+      `;
+    } else if (k === "genetics") {
+      defs = `
+        <linearGradient id="${p}_cleanroom" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#f0fdfa" />
+          <stop offset="100%" stop-color="#ccfbf1" />
+        </linearGradient>
+      `;
+      legs = `
+        <g class="char-limb char-leg char-leg-left">
+          <rect x="39" y="85" width="8" height="36" rx="2" fill="url(#${p}_cleanroom)" stroke="#0d9488" stroke-width="0.8" />
+          <rect x="36" y="118" width="13" height="8" rx="2" fill="#0f766e" />
+        </g>
+        <g class="char-limb char-leg char-leg-right">
+          <rect x="49" y="85" width="8" height="36" rx="2" fill="url(#${p}_cleanroom)" stroke="#0d9488" stroke-width="0.8" />
+          <rect x="47" y="118" width="13" height="8" rx="2" fill="#0f766e" />
+        </g>
+      `;
+      attire = `
+        <g class="char-limb char-torso">
+          <path d="M 32 46 L 64 46 L 60 88 L 36 88 Z" fill="url(#${p}_cleanroom)" stroke="#0d9488" stroke-width="1" />
+          <line x1="48" y1="46" x2="48" y2="88" stroke="#0f766e" stroke-width="1.5" />
+        </g>
+        <g class="char-limb char-left-arm">
+          <path d="M 34 50 Q 24 64 26 74" stroke="#f0fdfa" stroke-width="7" stroke-linecap="round" fill="none" />
+          <circle cx="26" cy="75" r="3.5" fill="#00e5ff" />
+        </g>
+      `;
+      head = `
+        <circle cx="48" cy="30" r="15" fill="#ccfbf1" stroke="#0d9488" stroke-width="1" />
+        <rect x="38" y="26" width="20" height="7" rx="3" fill="#0f766e" />
+        <line x1="40" y1="29.5" x2="56" y2="29.5" stroke="#00e5ff" stroke-width="1.5" />
+      `;
+      instrument = `
+        <path d="M 60 50 Q 72 58 78 64" stroke="#f0fdfa" stroke-width="7" stroke-linecap="round" fill="none" />
+        <circle cx="79" cy="65" r="4" fill="#00e5ff" />
+        <g class="academic-instrument relic-float-subtle">
+          <rect x="74" y="38" width="16" height="22" rx="2" fill="#0f172a" stroke="#00e5ff" stroke-width="1" />
+          <rect x="76" y="40" width="12" height="18" fill="#042f2e" />
+          <line x1="78" y1="44" x2="86" y2="44" stroke="#00e5ff" stroke-width="1.5" />
+          <line x1="78" y1="48" x2="83" y2="48" stroke="#00e5ff" stroke-width="1.5" />
+          <line x1="80" y1="52" x2="86" y2="52" stroke="#00e5ff" stroke-width="1.5" />
+        </g>
+      `;
+    } else if (k === "dent") {
+      defs = `
+        <linearGradient id="${p}_dent" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#0891b2" />
+          <stop offset="100%" stop-color="#0e7490" />
+        </linearGradient>
+      `;
+      legs = `
+        <g class="char-limb char-leg char-leg-left">
+          <rect x="39" y="85" width="8" height="36" rx="2" fill="#155e75" />
+          <rect x="36" y="119" width="13" height="7" rx="2" fill="#f8fafc" />
+        </g>
+        <g class="char-limb char-leg char-leg-right">
+          <rect x="49" y="85" width="8" height="36" rx="2" fill="#155e75" />
+          <rect x="47" y="119" width="13" height="7" rx="2" fill="#f8fafc" />
+        </g>
+      `;
+      attire = `
+        <g class="char-limb char-torso">
+          <path d="M 33 48 L 63 48 L 59 86 L 37 86 Z" fill="url(#${p}_dent)" stroke="#164e63" stroke-width="1" />
+          <circle cx="56" cy="54" r="1.5" fill="#f8fafc" />
+          <circle cx="56" cy="62" r="1.5" fill="#f8fafc" />
+        </g>
+        <g class="char-limb char-left-arm">
+          <path d="M 34 52 Q 24 64 26 74" stroke="#0891b2" stroke-width="7" stroke-linecap="round" fill="none" />
+          <circle cx="26" cy="75" r="3.5" fill="#06b6d4" />
+        </g>
+      `;
+      head = `
+        <circle cx="48" cy="30" r="14" fill="#fed7aa" />
+        <g class="char-eyes char-eyes-normal">
+          <circle cx="43" cy="30" r="1.5" fill="#0f172a" />
+          <circle cx="53" cy="30" r="1.5" fill="#0f172a" />
+        </g>
+        <path d="M 33 26 C 36 15 46 14 48 14 C 52 14 62 16 63 26 Z" fill="#155e75" />
+        <rect x="36" y="24" width="24" height="4" fill="#1e293b" />
+        <circle cx="48" cy="23" r="2.5" fill="#f8fafc" stroke="#38bdf8" stroke-width="0.8" />
+      `;
+      instrument = `
+        <path d="M 60 52 Q 72 58 78 64" stroke="#0891b2" stroke-width="7" stroke-linecap="round" fill="none" />
+        <circle cx="79" cy="65" r="4" fill="#06b6d4" />
+        <g class="academic-instrument relic-float-subtle">
+          <line x1="78" y1="64" x2="82" y2="38" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round" />
+          <circle cx="84" cy="34" r="4" stroke="#94a3b8" stroke-width="1.2" fill="none" />
+        </g>
+      `;
+    }
+
+    return { defs, shadow, legs, attire, head, instrument };
+  }
+
+  static _buildSocialJuridicalMajorLayers(k, p, role) {
+    let defs = "";
+    let shadow = `<ellipse cx="48" cy="130" rx="26" ry="4.5" fill="rgba(0,0,0,0.35)" />`;
+    let legs = "";
+    let attire = "";
+    let head = "";
+    let instrument = "";
+
+    if (k === "acct") {
+      defs = `
+        <linearGradient id="${p}_vest" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#0f172a" />
+          <stop offset="100%" stop-color="#020617" />
+        </linearGradient>
+      `;
+      legs = `
+        <g class="char-limb char-leg char-leg-left">
+          <rect x="39" y="85" width="8" height="36" rx="2" fill="#1e293b" />
+          <rect x="36" y="119" width="13" height="7" rx="2" fill="#090d16" />
+        </g>
+        <g class="char-limb char-leg char-leg-right">
+          <rect x="49" y="85" width="8" height="36" rx="2" fill="#1e293b" />
+          <rect x="47" y="119" width="13" height="7" rx="2" fill="#090d16" />
+        </g>
+      `;
+      attire = `
+        <g class="char-limb char-torso">
+          <path d="M 33 48 L 63 48 L 59 86 L 37 86 Z" fill="url(#${p}_vest)" stroke="#334155" stroke-width="0.8" />
+          <path d="M 44 48 L 52 48 L 48 64 Z" fill="#ffffff" />
+          <circle cx="48" cy="68" r="1.2" fill="#facc15" />
+          <circle cx="48" cy="74" r="1.2" fill="#facc15" />
+        </g>
+        <g class="char-limb char-left-arm">
+          <path d="M 34 52 Q 24 64 26 74" stroke="#ffffff" stroke-width="6" stroke-linecap="round" fill="none" />
+          <rect x="23" y="62" width="7" height="3" rx="1" fill="#090d16" />
+          <circle cx="26" cy="75" r="3.5" fill="#fed7aa" />
+        </g>
+      `;
+      head = `
+        <circle cx="48" cy="30" r="14" fill="#fed7aa" />
+        <g class="char-eyes char-eyes-normal">
+          <circle cx="43" cy="30" r="1.5" fill="#0f172a" />
+          <circle cx="53" cy="30" r="1.5" fill="#0f172a" />
+        </g>
+        <path d="M 33 26 C 36 15 46 14 48 14 C 52 14 62 16 63 26 Z" fill="#1e293b" />
+        <circle cx="48" cy="14" r="5" fill="#1e293b" />
+        <path d="M 40 33 Q 44 37 46 33 M 50 33 Q 52 37 56 33" stroke="#f59e0b" stroke-width="1" fill="none" />
+      `;
+      instrument = `
+        <path d="M 60 52 Q 72 58 78 64" stroke="#ffffff" stroke-width="6" stroke-linecap="round" fill="none" />
+        <rect x="71" y="62" width="7" height="3" rx="1" fill="#090d16" />
+        <circle cx="79" cy="65" r="4" fill="#fed7aa" />
+        <g class="academic-instrument relic-float-subtle">
+          <rect x="76" y="38" width="14" height="20" rx="1.5" fill="#78350f" stroke="#451a03" stroke-width="1" />
+          <line x1="79" y1="41" x2="79" y2="55" stroke="#facc15" stroke-width="0.8" />
+          <line x1="83" y1="41" x2="83" y2="55" stroke="#facc15" stroke-width="0.8" />
+          <line x1="87" y1="41" x2="87" y2="55" stroke="#facc15" stroke-width="0.8" />
+          <circle cx="79" cy="44" r="1.2" fill="#facc15" />
+          <circle cx="83" cy="48" r="1.2" fill="#facc15" />
+          <circle cx="87" cy="46" r="1.2" fill="#facc15" />
+        </g>
+      `;
+    } else if (k === "crim") {
+      defs = `
+        <linearGradient id="${p}_detective" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#18181b" />
+          <stop offset="100%" stop-color="#09090b" />
+        </linearGradient>
+      `;
+      legs = `
+        <g class="char-limb char-leg char-leg-left">
+          <rect x="39" y="85" width="8" height="36" rx="2" fill="#18181b" />
+          <rect x="36" y="118" width="13" height="8" rx="2" fill="#000000" />
+        </g>
+        <g class="char-limb char-leg char-leg-right">
+          <rect x="49" y="85" width="8" height="36" rx="2" fill="#18181b" />
+          <rect x="47" y="118" width="13" height="8" rx="2" fill="#000000" />
+        </g>
+      `;
+      attire = `
+        <g class="char-limb char-torso">
+          <path d="M 30 48 L 66 48 L 60 90 L 36 90 Z" fill="url(#${p}_detective)" stroke="#27272a" stroke-width="1" />
+          <polygon points="34,48 40,62 30,56" fill="#27272a" />
+          <polygon points="62,48 56,62 66,56" fill="#27272a" />
+          <line x1="36" y1="68" x2="60" y2="68" stroke="#3f3f46" stroke-width="2.5" />
+        </g>
+        <g class="char-limb char-left-arm">
+          <path d="M 33 52 Q 23 64 25 74" stroke="#18181b" stroke-width="7" stroke-linecap="round" fill="none" />
+          <circle cx="25" cy="75" r="4" fill="#09090b" />
+        </g>
+      `;
+      head = `
+        <circle cx="48" cy="30" r="14" fill="#fed7aa" />
+        <g class="char-eyes char-eyes-normal">
+          <circle cx="43" cy="30" r="1.5" fill="#0f172a" />
+          <circle cx="53" cy="30" r="1.5" fill="#0f172a" />
+        </g>
+        <ellipse cx="48" cy="22" rx="17" ry="5" fill="#18181b" stroke="#09090b" stroke-width="1" transform="rotate(-5 48 22)" />
+        <path d="M 36 22 C 38 12 58 12 60 22 Z" fill="#18181b" />
+        <rect x="40" y="20" width="16" height="2" fill="#fbbf24" />
+      `;
+      instrument = `
+        <path d="M 61 52 Q 73 58 79 64" stroke="#18181b" stroke-width="7" stroke-linecap="round" fill="none" />
+        <circle cx="80" cy="65" r="4" fill="#09090b" />
+        <g class="academic-instrument relic-float-subtle">
+          <circle cx="82" cy="40" r="8" fill="rgba(251,191,36,0.2)" stroke="#fbbf24" stroke-width="1.8" />
+          <line x1="77" y1="46" x2="73" y2="58" stroke="#78350f" stroke-width="3" stroke-linecap="round" />
+          <circle cx="82" cy="40" r="3" fill="#ffffff" opacity="0.6" />
+        </g>
+      `;
+    } else if (k === "law") {
+      defs = `
+        <linearGradient id="${p}_lawgown" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#09090b" />
+          <stop offset="100%" stop-color="#18181b" />
+        </linearGradient>
+      `;
+      legs = `
+        <g class="char-limb char-leg char-leg-left">
+          <rect x="39" y="85" width="8" height="36" rx="2" fill="#09090b" />
+          <rect x="36" y="119" width="13" height="7" rx="2" fill="#000000" />
+        </g>
+        <g class="char-limb char-leg char-leg-right">
+          <rect x="49" y="85" width="8" height="36" rx="2" fill="#09090b" />
+          <rect x="47" y="119" width="13" height="7" rx="2" fill="#000000" />
+        </g>
+      `;
+      attire = `
+        <g class="char-limb char-torso">
+          <path d="M 31 48 C 24 68 24 100 28 118 C 38 120 58 120 68 118 C 72 100 72 68 65 48 Z" fill="url(#${p}_lawgown)" stroke="#27272a" stroke-width="1" />
+          <rect x="44" y="48" width="3.5" height="14" fill="#ffffff" />
+          <rect x="48.5" y="48" width="3.5" height="14" fill="#ffffff" />
+        </g>
+        <g class="char-limb char-left-arm">
+          <path d="M 33 52 Q 22 64 24 74" stroke="#09090b" stroke-width="7" stroke-linecap="round" fill="none" />
+          <circle cx="24" cy="75" r="3.5" fill="#fed7aa" />
+        </g>
+      `;
+      head = `
+        <circle cx="48" cy="30" r="14" fill="#fed7aa" />
+        <g class="char-eyes char-eyes-normal">
+          <circle cx="43" cy="30" r="1.5" fill="#0f172a" />
+          <circle cx="53" cy="30" r="1.5" fill="#0f172a" />
+        </g>
+        <path d="M 32 24 C 32 14 42 12 48 12 C 54 12 64 14 64 24 C 64 36 68 44 64 52 C 60 48 60 36 60 26 C 54 20 42 20 36 26 C 36 36 36 48 32 52 C 28 44 32 36 32 24 Z" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8" />
+      `;
+      instrument = `
+        <path d="M 63 52 Q 74 58 80 64" stroke="#09090b" stroke-width="7" stroke-linecap="round" fill="none" />
+        <circle cx="81" cy="65" r="4" fill="#fed7aa" />
+        <g class="academic-instrument relic-float-subtle">
+          <line x1="80" y1="62" x2="82" y2="34" stroke="#78350f" stroke-width="2.5" stroke-linecap="round" />
+          <rect x="74" y="32" width="16" height="8" rx="2" fill="#b45309" stroke="#78350f" stroke-width="1" />
+          <circle cx="74" cy="36" r="2" fill="#facc15" />
+          <circle cx="90" cy="36" r="2" fill="#facc15" />
+        </g>
+      `;
+    } else if (k === "forensics") {
+      defs = `
+        <linearGradient id="${p}_tyvek" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#e0f2fe" />
+          <stop offset="100%" stop-color="#bae6fd" />
+        </linearGradient>
+      `;
+      legs = `
+        <g class="char-limb char-leg char-leg-left">
+          <rect x="39" y="85" width="8" height="36" rx="2" fill="url(#${p}_tyvek)" stroke="#0284c7" stroke-width="0.8" />
+          <rect x="36" y="118" width="13" height="8" rx="2" fill="#0284c7" />
+        </g>
+        <g class="char-limb char-leg char-leg-right">
+          <rect x="49" y="85" width="8" height="36" rx="2" fill="url(#${p}_tyvek)" stroke="#0284c7" stroke-width="0.8" />
+          <rect x="47" y="118" width="13" height="8" rx="2" fill="#0284c7" />
+        </g>
+      `;
+      attire = `
+        <g class="char-limb char-torso">
+          <path d="M 32 46 L 64 46 L 60 88 L 36 88 Z" fill="url(#${p}_tyvek)" stroke="#0284c7" stroke-width="1" />
+          <line x1="48" y1="46" x2="48" y2="88" stroke="#0369a1" stroke-width="1.5" />
+          <rect x="38" y="54" width="6" height="6" fill="#0284c7" />
+        </g>
+        <g class="char-limb char-left-arm">
+          <path d="M 34 50 Q 24 64 26 74" stroke="#e0f2fe" stroke-width="7" stroke-linecap="round" fill="none" />
+          <circle cx="26" cy="75" r="3.5" fill="#a855f7" />
+        </g>
+      `;
+      head = `
+        <circle cx="48" cy="30" r="15" fill="#bae6fd" stroke="#0284c7" stroke-width="1" />
+        <circle cx="48" cy="30" r="12" fill="#fed7aa" />
+        <g class="char-eyes char-eyes-normal">
+          <circle cx="43" cy="30" r="1.5" fill="#0f172a" />
+          <circle cx="53" cy="30" r="1.5" fill="#0f172a" />
+        </g>
+        <rect x="38" y="27" width="20" height="6" rx="2" fill="#a855f7" opacity="0.85" />
+      `;
+      instrument = `
+        <path d="M 60 50 Q 72 58 78 64" stroke="#e0f2fe" stroke-width="7" stroke-linecap="round" fill="none" />
+        <circle cx="79" cy="65" r="4" fill="#a855f7" />
+        <g class="academic-instrument relic-float-subtle">
+          <rect x="76" y="38" width="10" height="22" rx="2" fill="#0f172a" stroke="#a855f7" stroke-width="1.2" />
+          <circle cx="81" cy="36" r="3" fill="#c084fc" class="halo-pulse-harmonic" />
+          <polygon points="81,36 96,24 96,48" fill="rgba(192,132,252,0.3)" />
+        </g>
+      `;
+    } else if (k === "agri") {
+      defs = `
+        <linearGradient id="${p}_denim" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#1e3a8a" />
+          <stop offset="100%" stop-color="#1e293b" />
+        </linearGradient>
+      `;
+      legs = `
+        <g class="char-limb char-leg char-leg-left">
+          <rect x="39" y="85" width="8" height="36" rx="2" fill="url(#${p}_denim)" />
+          <rect x="36" y="118" width="13" height="8" rx="2" fill="#78350f" />
+        </g>
+        <g class="char-limb char-leg char-leg-right">
+          <rect x="49" y="85" width="8" height="36" rx="2" fill="url(#${p}_denim)" />
+          <rect x="47" y="118" width="13" height="8" rx="2" fill="#78350f" />
+        </g>
+      `;
+      attire = `
+        <g class="char-limb char-torso">
+          <path d="M 33 48 L 63 48 L 59 86 L 37 86 Z" fill="#b91c1c" />
+          <path d="M 37 54 L 59 54 L 58 86 L 38 86 Z" fill="url(#${p}_denim)" />
+          <line x1="40" y1="48" x2="40" y2="54" stroke="#ca8a04" stroke-width="2" />
+          <line x1="56" y1="48" x2="56" y2="54" stroke="#ca8a04" stroke-width="2" />
+        </g>
+        <g class="char-limb char-left-arm">
+          <path d="M 34 52 Q 24 64 26 74" stroke="#b91c1c" stroke-width="7" stroke-linecap="round" fill="none" />
+          <circle cx="26" cy="75" r="3.5" fill="#fed7aa" />
+        </g>
+      `;
+      head = `
+        <circle cx="48" cy="30" r="14" fill="#fed7aa" />
+        <g class="char-eyes char-eyes-normal">
+          <circle cx="43" cy="30" r="1.5" fill="#0f172a" />
+          <circle cx="53" cy="30" r="1.5" fill="#0f172a" />
+        </g>
+        <ellipse cx="48" cy="22" rx="18" ry="6" fill="#fef08a" stroke="#ca8a04" stroke-width="1.2" />
+        <path d="M 38 22 C 40 12 56 12 58 22 Z" fill="#fef08a" stroke="#ca8a04" stroke-width="1.2" />
+      `;
+      instrument = `
+        <path d="M 60 52 Q 72 58 78 64" stroke="#b91c1c" stroke-width="7" stroke-linecap="round" fill="none" />
+        <circle cx="79" cy="65" r="4" fill="#fed7aa" />
+        <g class="academic-instrument relic-float-subtle">
+          <line x1="78" y1="64" x2="82" y2="44" stroke="#78350f" stroke-width="2.5" stroke-linecap="round" />
+          <path d="M 82 44 C 84 32 74 30 72 32 C 70 34 80 38 82 44" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1" />
+        </g>
+      `;
+    } else if (k === "kines") {
+      defs = `
+        <linearGradient id="${p}_track" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#0284c7" />
+          <stop offset="100%" stop-color="#0369a1" />
+        </linearGradient>
+      `;
+      legs = `
+        <g class="char-limb char-leg char-leg-left">
+          <rect x="39" y="85" width="8" height="20" fill="#0f172a" />
+          <rect x="40" y="105" width="6" height="14" fill="#0284c7" />
+          <rect x="36" y="119" width="13" height="7" rx="2" fill="#38bdf8" />
+        </g>
+        <g class="char-limb char-leg char-leg-right">
+          <rect x="49" y="85" width="8" height="20" fill="#0f172a" />
+          <rect x="50" y="105" width="6" height="14" fill="#0284c7" />
+          <rect x="47" y="119" width="13" height="7" rx="2" fill="#38bdf8" />
+        </g>
+      `;
+      attire = `
+        <g class="char-limb char-torso">
+          <path d="M 33 48 L 63 48 L 59 86 L 37 86 Z" fill="url(#${p}_track)" stroke="#0369a1" stroke-width="1" />
+          <polygon points="48,48 54,64 48,68 42,64" fill="#38bdf8" />
+          <line x1="48" y1="48" x2="48" y2="86" stroke="#ffffff" stroke-width="1" />
+        </g>
+        <g class="char-limb char-left-arm">
+          <path d="M 34 52 Q 24 64 26 74" stroke="#0284c7" stroke-width="7" stroke-linecap="round" fill="none" />
+          <circle cx="26" cy="75" r="3.5" fill="#fed7aa" />
+        </g>
+      `;
+      head = `
+        <circle cx="48" cy="30" r="14" fill="#fed7aa" />
+        <g class="char-eyes char-eyes-normal">
+          <circle cx="43" cy="30" r="1.5" fill="#0f172a" />
+          <circle cx="53" cy="30" r="1.5" fill="#0f172a" />
+        </g>
+        <path d="M 34 26 C 36 16 60 16 62 26 Z" fill="#1e293b" />
+        <rect x="34" y="24" width="28" height="4" rx="1.5" fill="#38bdf8" />
+      `;
+      instrument = `
+        <path d="M 60 52 Q 72 58 78 64" stroke="#0284c7" stroke-width="7" stroke-linecap="round" fill="none" />
+        <circle cx="79" cy="65" r="4" fill="#fed7aa" />
+        <g class="academic-instrument relic-float-subtle">
+          <circle cx="82" cy="46" r="7" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5" />
+          <rect x="80.5" y="37" width="3" height="3" fill="#cbd5e1" />
+          <circle cx="82" cy="46" r="4.5" fill="#f8fafc" />
+          <line x1="82" y1="46" x2="82" y2="43" stroke="#dc2626" stroke-width="1" />
+          <line x1="82" y1="46" x2="85" y2="46" stroke="#0f172a" stroke-width="1" />
+        </g>
+      `;
+    }
+
+    return { defs, shadow, legs, attire, head, instrument };
+  }
+
   static renderBossSvg(
     characterKey,
     size = 110,
@@ -969,7 +2641,7 @@ class VectorRegistry {
       role === "player" || role === "student"
         ? "character-player"
         : "character-enemy";
-    return `<svg width="${width}" height="${height}" viewBox="0 0 96 130" class="character-humanoid-svg ${roleClass} boss-avatar boss-${cleanKey}"><defs>${layers.defs}</defs><g class="char-layer char-aura-layer">${layers.aura}</g><g class="char-layer char-mantle-layer">${layers.mantle}</g><g class="char-layer char-body-layer">${layers.body}</g><g class="char-layer char-head-layer">${layers.head}</g><g class="char-layer char-weapon-gear">${layers.gear}</g></svg>`.trim();
+    return `<svg width="${width}" height="${height}" viewBox="0 0 96 130" style="overflow: visible !important;" class="character-humanoid-svg ${roleClass} boss-avatar boss-${cleanKey}"><defs>${layers.defs}</defs><g class="char-layer char-aura-layer">${layers.aura}</g><g class="char-layer char-mantle-layer">${layers.mantle}</g><g class="char-layer char-body-layer">${layers.body}</g><g class="char-layer char-head-layer">${layers.head}</g><g class="char-layer char-weapon-gear">${layers.gear}</g></svg>`.trim();
   }
 
 }

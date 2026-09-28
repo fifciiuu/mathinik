@@ -265,6 +265,36 @@ class CharacterCompositor {
       : false;
   }
 
+  static isMajor(characterKey) {
+    const vr =
+      typeof VectorRegistry !== "undefined"
+        ? VectorRegistry
+        : typeof require !== "undefined"
+          ? require("./vector_registry.js")
+          : null;
+    return vr && typeof vr.isMajor === "function"
+      ? vr.isMajor(characterKey)
+      : false;
+  }
+
+  static renderMajor(
+    characterKey,
+    size = 110,
+    role = "player",
+    options = {},
+  ) {
+    const vr =
+      typeof VectorRegistry !== "undefined"
+        ? VectorRegistry
+        : typeof require !== "undefined"
+          ? require("./vector_registry.js")
+          : null;
+    if (vr && typeof vr.renderMajorSvg === "function") {
+      return vr.renderMajorSvg(characterKey, size, role, options);
+    }
+    return CharacterCompositor.render(characterKey, size, role, options);
+  }
+
   static renderBoss(
     characterKey,
     size = 110,
@@ -291,6 +321,9 @@ class CharacterCompositor {
   ) {
     if (CharacterCompositor.isBoss(characterKey)) {
       return CharacterCompositor.renderBoss(characterKey, size, role, options);
+    }
+    if (CharacterCompositor.isMajor(characterKey)) {
+      return CharacterCompositor.renderMajor(characterKey, size, role, options);
     }
     if (
       typeof GeometryFactory !== "undefined" &&

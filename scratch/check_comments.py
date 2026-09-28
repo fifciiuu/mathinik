@@ -101,6 +101,7 @@ files = [
     "scratch/test_p44a_responsive_arena.py",
     "scratch/test_p44b_responsive_portals.py",
     "scratch/test_p45_boss_wardrobes.py",
+    "scratch/test_p46_major_wardrobes.py",
 ]
 
 total_comments = 0

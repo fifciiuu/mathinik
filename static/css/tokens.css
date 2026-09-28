@@ -155,3 +155,20 @@
   transform-box: fill-box;
 }
 
+.character-humanoid-svg,
+.major-avatar,
+.boss-avatar,
+.fighter-avatar-wrapper {
+  overflow: visible !important;
+}
+
+.char-attire-layer {
+  transform-origin: center;
+  transform-box: fill-box;
+}
+
+.char-instrument-layer {
+  transform-origin: center;
+  transform-box: fill-box;
+}
+
