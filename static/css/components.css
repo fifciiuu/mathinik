@@ -247,3 +247,29 @@
     opacity: 0.6;
   }
 }
+
+.nav-action-btn,
+.nav-btn-icon,
+.nav-close-btn,
+.modal-close-btn,
+.briefing-nav-btn-icon {
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.table-fixed-adaptive {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.table-fixed-adaptive th,
+.table-fixed-adaptive td {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

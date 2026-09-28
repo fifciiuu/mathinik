@@ -27,10 +27,10 @@
 }
 
 .briefing-nav-btn-icon {
-  width: 36px;
-  height: 36px;
-  min-width: 36px;
-  min-height: 36px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
   background: rgba(15, 23, 42, 0.85);
   border: 1px solid var(--border-subtle);
   border-radius: 8px;
@@ -42,6 +42,7 @@
   transition: all 0.18s ease;
   text-decoration: none;
   padding: 0;
+  box-sizing: border-box;
 }
 
 .briefing-nav-btn-icon svg {
@@ -1400,7 +1401,8 @@
   opacity: 1;
 }
 
-.briefing-bottom-dock {
+.briefing-bottom-dock,
+.briefing-dock-footer {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -1410,6 +1412,9 @@
   border: 1px solid var(--border-subtle);
   border-radius: 8px;
   padding: 6px 14px;
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
 }
 
 .dock-summary-strip {
@@ -1506,6 +1511,11 @@
   color: var(--text-main);
   cursor: pointer;
   transition: all 0.18s ease;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
 }
 
 .dock-btn-secondary:hover {
@@ -1525,6 +1535,11 @@
   cursor: pointer;
   transition: all 0.18s ease;
   box-shadow: 0 0 14px rgba(56, 189, 248, 0.25);
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
 }
 
 .dock-btn-primary:hover {
@@ -1547,6 +1562,9 @@
   gap: 8px;
   transition: all 0.18s ease;
   box-shadow: 0 0 16px rgba(16, 185, 129, 0.35);
+  min-height: 44px;
+  justify-content: center;
+  box-sizing: border-box;
 }
 
 .btn-briefing-launch:hover {
@@ -1582,5 +1600,63 @@
   }
   .briefing-flow-pills {
     display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .briefing-viewport {
+    padding: 8px 10px 8px;
+    gap: 6px;
+  }
+  .briefing-bottom-dock,
+  .briefing-dock-footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    padding: 6px 10px;
+  }
+  .dock-summary-strip {
+    justify-content: space-between;
+  }
+  .dock-actions-row {
+    width: 100%;
+    justify-content: stretch;
+  }
+  .dock-btn-primary,
+  .btn-briefing-launch,
+  .dock-btn-secondary {
+    flex: 1;
+    text-align: center;
+  }
+}
+
+@media (max-height: 600px) and (orientation: landscape) {
+  .briefing-viewport {
+    padding: 6px 14px 6px;
+    gap: 4px;
+  }
+  .briefing-top-nav {
+    padding-bottom: 4px;
+  }
+  .briefing-title {
+    font-size: 15px;
+  }
+  .briefing-flow-pills {
+    display: none;
+  }
+  .stage-header {
+    margin-bottom: 4px;
+  }
+  .briefing-bottom-dock,
+  .briefing-dock-footer {
+    padding: 4px 10px;
+    gap: 8px;
+  }
+  .dock-btn-secondary,
+  .dock-btn-primary,
+  .btn-briefing-launch {
+    min-height: 38px;
+    padding: 6px 14px;
+    font-size: 10px;
   }
 }

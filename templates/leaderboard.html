@@ -254,9 +254,17 @@ endblock %} {% block extra_css %}
 
   .leaderboard-table {
     width: 100%;
+    table-layout: fixed;
     border-collapse: collapse;
     font-size: 11.5px;
     text-align: left;
+  }
+
+  .leaderboard-table th,
+  .leaderboard-table td {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .leaderboard-table thead th {
@@ -661,15 +669,15 @@ endblock %} {% block extra_css %}
     <table class="leaderboard-table">
       <thead>
         <tr>
-          <th style="width: 50px">RANK</th>
-          <th>CANDIDATE</th>
-          <th>
+          <th class="col-rank" style="width: 48px">RANK</th>
+          <th class="col-candidate">CANDIDATE</th>
+          <th class="col-metric">
             {% if board == 'standard' %}THINK TIME{% else %}ROUNDS (THINK
             TIME){% endif %}
           </th>
-          <th>SOLVES</th>
-          <th>DRAFTED SYLLABUS</th>
-          <th style="text-align: right">DATE</th>
+          <th class="col-solves">SOLVES</th>
+          <th class="col-syllabus">DRAFTED SYLLABUS</th>
+          <th class="col-date" style="text-align: right">DATE</th>
         </tr>
       </thead>
       <tbody>
@@ -677,10 +685,10 @@ endblock %} {% block extra_css %}
         <tr
           class="{% if r.rank == 1 %}rank-1{% elif r.rank == 2 %}rank-2{% elif r.rank == 3 %}rank-3{% endif %} {% if r.is_active_player %}active-player-row{% endif %}"
         >
-          <td>
+          <td class="col-rank">
             <span class="rank-badge">{{ r.rank }}</span>
           </td>
-          <td>
+          <td class="col-candidate">
             <div class="candidate-cell">
               <span class="candidate-name"
                 >{{ r.player_name or 'Candidate' }}</span
@@ -691,17 +699,17 @@ endblock %} {% block extra_css %}
               {% endif %}
             </div>
           </td>
-          <td>
+          <td class="col-metric">
             <span class="metric-value">
               {% if board == 'standard' %} {{ r.formatted_standard_think_time }}
               {% else %} Round {{ r.round_reached }} ({{ r.formatted_think_time
               }}) {% endif %}
             </span>
           </td>
-          <td>
+          <td class="col-solves">
             <span class="solves-value">{{ r.total_solves }} solves</span>
           </td>
-          <td>
+          <td class="col-syllabus">
             {% if (r.perks and r.perks|length > 0) or (r.parsed_perks and
             r.parsed_perks|length > 0) %} {% set perks_list = r.perks if
             (r.perks and r.perks|length > 0) else r.parsed_perks %}
@@ -714,7 +722,7 @@ endblock %} {% block extra_css %}
             <span class="empty-perk-dash" style="color: #64748b">—</span>
             {% endif %}
           </td>
-          <td style="text-align: right">
+          <td class="col-date" style="text-align: right">
             <span class="date-value">{{ r.date_str }}</span>
           </td>
         </tr>

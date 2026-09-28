@@ -128,8 +128,10 @@
   background: rgba(15, 23, 42, 0.85);
   border: 1px solid var(--border-subtle);
   color: var(--text-main);
-  width: 36px;
-  height: 36px;
+  min-width: 44px;
+  min-height: 44px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border-radius: 8px;
   display: inline-flex;
@@ -138,6 +140,7 @@
   text-decoration: none;
   cursor: pointer;
   transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  box-sizing: border-box;
 }
 
 .nav-action-btn:hover {
@@ -151,8 +154,10 @@
   background: rgba(15, 23, 42, 0.85);
   border: 1px solid var(--border-subtle);
   color: var(--text-main);
-  width: 36px;
-  height: 36px;
+  min-width: 44px;
+  min-height: 44px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border-radius: 8px;
   display: inline-flex;
@@ -160,6 +165,7 @@
   justify-content: center;
   cursor: pointer;
   transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  box-sizing: border-box;
 }
 
 .nav-btn-icon:hover {
@@ -903,5 +909,57 @@
   .hub-center-grid {
     grid-template-columns: 1fr;
     overflow-y: auto;
+  }
+}
+
+@media (max-width: 600px) {
+  .home-viewport {
+    padding: 8px 12px;
+    gap: 8px;
+  }
+  .candidate-meta {
+    max-width: 140px;
+    overflow: hidden;
+  }
+  .candidate-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .candidate-discipline-tag {
+    display: none;
+  }
+  .hub-bottom-cta {
+    padding: 8px 12px;
+  }
+}
+
+@media (max-height: 600px) and (orientation: landscape) {
+  .home-viewport {
+    padding: 6px 14px;
+    gap: 6px;
+  }
+  .home-top-nav {
+    gap: 8px;
+  }
+  .candidate-dossier-pill {
+    padding: 2px 10px 2px 4px;
+  }
+  .home-hero-strip {
+    padding: 4px 12px;
+  }
+  .title-logo-sm {
+    font-size: 18px;
+  }
+  .hub-center-grid {
+    gap: 8px;
+    overflow-y: auto;
+  }
+  .hub-bottom-cta {
+    padding: 6px 12px;
+  }
+  .btn-launch-gauntlet {
+    min-height: 44px;
+    padding: 8px 18px;
   }
 }

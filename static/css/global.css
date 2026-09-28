@@ -511,10 +511,20 @@ body.vignette-disabled .screen-vignette {
   padding: 4px;
   border-radius: 8px;
   border: 1px solid var(--border-subtle);
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  flex-wrap: nowrap;
+}
+
+.settings-tab-nav::-webkit-scrollbar {
+  display: none;
 }
 
 .settings-tab-btn {
-  flex: 1;
+  flex: 1 0 auto;
+  min-width: max-content;
+  min-height: 44px;
   background: transparent;
   border: none;
   border-radius: 6px;
@@ -522,12 +532,16 @@ body.vignette-disabled .screen-vignette {
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.5px;
-  padding: 8px 12px;
+  padding: 8px 14px;
   cursor: pointer;
   transition:
     background 0.15s ease,
     color 0.15s ease;
   text-align: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
 }
 
 .settings-tab-btn:hover {
