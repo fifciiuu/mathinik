@@ -6,7 +6,9 @@ class Scene {
 
 class SceneManager {
   constructor() {
+    this.scenes = new Map();
     this.currentScene = null;
+    this.currentSceneName = null;
     this.rootEl = null;
     this.activeTimers = new Set();
     this.activeIntervals = new Set();
@@ -19,13 +21,37 @@ class SceneManager {
           this.currentScene &&
           typeof this.currentScene.onResize === "function"
         ) {
-          this.currentScene.onResize({
-            width: window.innerWidth,
-            height: window.innerHeight,
-          });
+          try {
+            this.currentScene.onResize({
+              width: window.innerWidth,
+              height: window.innerHeight,
+            });
+          } catch (e) {}
         }
       });
     }
+  }
+
+  registerScene(name, scene) {
+    if (!name) return this;
+    this.scenes.set(name, scene);
+    return this;
+  }
+
+  unregisterScene(name) {
+    if (this.currentSceneName === name) {
+      this.teardown();
+    }
+    this.scenes.delete(name);
+    return this;
+  }
+
+  getScene(name) {
+    return this.scenes.get(name) || null;
+  }
+
+  hasScene(name) {
+    return this.scenes.has(name);
   }
 
   setTimeout(fn, delay = 0) {
@@ -88,11 +114,29 @@ class SceneManager {
 
   transitionTo(nextScene, rootEl = null) {
     this.teardown();
-    this.currentScene = nextScene;
+    let scene = null;
+    let sceneName = null;
+    if (typeof nextScene === "string") {
+      sceneName = nextScene;
+      scene = this.scenes.get(nextScene) || null;
+    } else if (nextScene && typeof nextScene === "object") {
+      scene = nextScene;
+      for (const [key, val] of this.scenes.entries()) {
+        if (val === nextScene) {
+          sceneName = key;
+          break;
+        }
+      }
+    }
+    this.currentScene = scene;
+    this.currentSceneName = sceneName;
     this.rootEl = rootEl || this.rootEl;
     if (this.currentScene && typeof this.currentScene.mount === "function") {
-      this.currentScene.mount(this.rootEl);
+      try {
+        this.currentScene.mount(this.rootEl);
+      } catch (e) {}
     }
+    return this.currentScene;
   }
 
   teardown() {
@@ -119,6 +163,31 @@ class SceneManager {
     this.activeListeners = [];
 
     this.currentScene = null;
+    this.currentSceneName = null;
+  }
+
+  static registerScene(name, scene) {
+    return defaultSceneManager.registerScene(name, scene);
+  }
+
+  static unregisterScene(name) {
+    return defaultSceneManager.unregisterScene(name);
+  }
+
+  static getScene(name) {
+    return defaultSceneManager.getScene(name);
+  }
+
+  static hasScene(name) {
+    return defaultSceneManager.hasScene(name);
+  }
+
+  static transitionTo(nextScene, rootEl = null) {
+    return defaultSceneManager.transitionTo(nextScene, rootEl);
+  }
+
+  static teardown() {
+    return defaultSceneManager.teardown();
   }
 }
 

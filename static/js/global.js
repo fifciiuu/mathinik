@@ -572,7 +572,11 @@ if (typeof document !== "undefined") {
     let isEngineBootstrapped = false;
     let combatEngine = null;
 
-    if (typeof window !== "undefined" && window.Mathinik?.Core?.SceneManager) {
+    if (
+      typeof window !== "undefined" &&
+      window.Mathinik?.Core?.SceneManager &&
+      typeof window.Mathinik.Core.SceneManager.registerScene === "function"
+    ) {
       window.Mathinik.Core.SceneManager.registerScene("battle", {
         mount: () => {},
         unmount: () => {

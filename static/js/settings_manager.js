@@ -43,11 +43,11 @@ class SettingsManager {
     } catch (e) {}
     this.screenShake = storedShake;
 
-    let storedTab = "graphics";
     try {
-      storedTab = sessionStorage.getItem("mathinik_settings_tab") || "graphics";
+      sessionStorage.removeItem("mathinik_settings_tab");
+      localStorage.removeItem("mathinik_settings_tab");
     } catch (e) {}
-    this.activeTab = storedTab;
+    this.activeTab = "graphics";
 
     this.masterMuted = false;
     try {
@@ -209,7 +209,6 @@ class SettingsManager {
       bgmVolume: this.bgmVolume,
       sfxMuted: this.sfxMuted,
       sfxVolume: this.sfxVolume,
-      activeTab: this.activeTab,
     };
   }
 
@@ -368,9 +367,6 @@ class SettingsManager {
       tabName = "graphics";
     }
     this.activeTab = tabName;
-    try {
-      sessionStorage.setItem("mathinik_settings_tab", tabName);
-    } catch (e) {}
     this.syncTabs();
     if (tabName === "account") {
       this.syncAccountTab();
@@ -1188,12 +1184,13 @@ class SettingsManager {
     );
   }
 
-  open() {
+  open(defaultTab = "graphics") {
     if (this.modalEl) {
       if (typeof StorageManager !== "undefined" && StorageManager.dismissEnrollmentAlert) {
         StorageManager.dismissEnrollmentAlert();
       }
       this.dismissAlertDots();
+      this.setActiveTab(defaultTab);
       this.syncDom();
       this.modalEl.classList.remove("closing");
       this.modalEl.classList.add("active");
