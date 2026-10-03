@@ -1862,10 +1862,12 @@ if (typeof document !== "undefined") {
             ? data.remainingTurnSeconds
             : totalTime;
         const timerPct = Math.max(0, Math.min(100, (rem / totalTime) * 100));
+        dom.turnTimerBar.style.transition = "";
         dom.turnTimerBar.style.height = `${timerPct}%`;
         dom.turnTimerBar.style.width = "100%";
         const equationTimerEdge = document.getElementById("equationTimerEdge");
         if (equationTimerEdge) {
+          equationTimerEdge.style.transition = "";
           equationTimerEdge.style.strokeDashoffset = 100 - timerPct;
         }
 
@@ -1908,9 +1910,13 @@ if (typeof document !== "undefined") {
           dom.turnTimerBar.classList.remove(z);
           if (equationTimerEdge) equationTimerEdge.classList.remove(z);
         });
+        dom.turnTimerBar.style.transition = "none";
         dom.turnTimerBar.style.height = "100%";
         dom.turnTimerBar.style.width = "100%";
-        if (equationTimerEdge) equationTimerEdge.style.strokeDashoffset = "0";
+        if (equationTimerEdge) {
+          equationTimerEdge.style.transition = "none";
+          equationTimerEdge.style.strokeDashoffset = "0";
+        }
 
         if (data.state === "VICTORY") {
           const roundNum =
@@ -2130,7 +2136,7 @@ if (typeof document !== "undefined") {
       }
     }
 
-    function shoutPlayerBubble(text, durationMs = 1800, tierClass = "") {
+    function shoutPlayerBubble(text, durationMs = 1200, tierClass = "") {
       if (!dom.playerBubble) return;
       if (playerBubbleDismissTimer) {
         clearTimeout(playerBubbleDismissTimer);
@@ -3083,30 +3089,113 @@ if (typeof document !== "undefined") {
         }
       }
 
-      if (spellData.equation) {
-        let bubbleTierClass = "bubble-tier-standard";
-        let punct = "!";
-        if (spellData.solveTier === "ultrafast") {
-          bubbleTierClass = "bubble-tier-ultrafast";
-          punct = "!!!";
-        } else if (spellData.solveTier === "fast" || spellData.isCrit) {
-          bubbleTierClass = "bubble-tier-fast";
-          punct = "!!";
-        } else if (spellData.solveTier === "dud" || spellData.isLateSolve) {
-          bubbleTierClass = "bubble-tier-dud";
-          punct = "...";
-        } else {
-          bubbleTierClass = "bubble-tier-standard";
-          punct = "!";
-        }
-        shoutPlayerBubble(
-          `${spellData.equation} ${punct}`,
-          1800,
-          bubbleTierClass,
-        );
+      const majorKey = String(
+        spellData.major ||
+        (combatEngine && combatEngine.player && combatEngine.player.major) ||
+        config.major ||
+        "CRAMMER",
+      ).toUpperCase();
+
+      const MAJOR_COMBAT_QUIPS = {
+        PHYS: [
+          "Quantum collapse observed!",
+          "Relativistic burst confirmed!",
+          "Curving local geodesics!",
+        ],
+        CS: [
+          "Zero compilation warnings!",
+          "Buffer allocated & executed!",
+          "Runtime optimized!",
+        ],
+        MATH: ["Q.E.D.!", "Proof established!", "Deduction absolute!"],
+        CRAMMER: [
+          "All-nighter paid off!",
+          "Straight from the syllabus!",
+          "Exam passed!",
+        ],
+        CHEM: [
+          "Exothermic titration!",
+          "Stoichiometric balance!",
+          "Catalytic discharge!",
+        ],
+        BIOCHEM: [
+          "Enzymatic synthesis!",
+          "ATP surge activated!",
+          "Molecular cascade!",
+        ],
+        MED: [
+          "Clinical incision complete!",
+          "Vital indicators secured!",
+          "Surgical extraction!",
+        ],
+        CIVIL: [
+          "Structural load verified!",
+          "Tensile strength holding!",
+          "Zero deflection!",
+        ],
+        ARCH: [
+          "Golden ratio locked!",
+          "Structural blueprint verified!",
+          "Form follows function!",
+        ],
+        MATERIALS: [
+          "Lattice defect cleared!",
+          "Fullerene impact delivered!",
+          "Work hardening active!",
+        ],
+        NEURO: [
+          "Synaptic spike firing!",
+          "Neural reflex dialed!",
+          "Action potential peaked!",
+        ],
+        ROBOTICS: [
+          "Zero backlash detected!",
+          "Servo routine complete!",
+          "Automated precision!",
+        ],
+        STAT: [
+          "Statistically significant!",
+          "Null hypothesis rejected!",
+          "Variance minimized!",
+        ],
+        LAW: [
+          "Precedent established!",
+          "Summary judgment granted!",
+          "Irrefutable argument!",
+        ],
+        FIN: [
+          "Arbitrage executed!",
+          "Compounding returns!",
+          "Margin secured!",
+        ],
+      };
+
+      const quipList =
+        MAJOR_COMBAT_QUIPS[majorKey] || MAJOR_COMBAT_QUIPS.CRAMMER;
+      const selectedQuip =
+        quipList[Math.floor(Math.random() * quipList.length)];
+
+      let bubbleTierClass = "bubble-tier-standard";
+      let bubbleText = `${spellData.equation || spellData.incantation || ""} !`;
+
+      if (spellData.solveTier === "ultrafast") {
+        bubbleTierClass = "bubble-tier-ultrafast";
+        bubbleText = `${selectedQuip} (${spellData.equation || spellData.rawInput}!)`;
+      } else if (spellData.solveTier === "fast" || spellData.isCrit) {
+        bubbleTierClass = "bubble-tier-fast";
+        bubbleText = `${selectedQuip}`;
+      } else if (spellData.solveTier === "dud" || spellData.isLateSolve) {
+        bubbleTierClass = "bubble-tier-dud";
+        bubbleText = `${spellData.equation || "Fumble"}...`;
+      } else if (spellData.equation) {
+        bubbleTierClass = "bubble-tier-standard";
+        bubbleText = `${spellData.equation} !`;
       } else if (spellData.incantation) {
-        shoutPlayerBubble(spellData.incantation, 1800, "bubble-tier-standard");
+        bubbleTierClass = "bubble-tier-standard";
+        bubbleText = `${spellData.incantation}`;
       }
+
+      shoutPlayerBubble(bubbleText, 1200, bubbleTierClass);
 
       const triggerImpactEffects = (isMeleeImpact = false) => {
         const isSuppressed =
@@ -3344,6 +3433,23 @@ if (typeof document !== "undefined") {
             const courseClass = `spell-${(spellData.major === "CRAMMER" ? "cram" : spellData.major || "cram").toLowerCase()}`;
             proj.className = `spell-projectile ${courseClass}${spellData.isCrit ? " crit" : ""}`;
           }
+
+          const stageRect = (dom.hallwayDuelStage || dom.spellLane).getBoundingClientRect();
+          const pSlot = dom.playerAvatarSlot || dom.playerFighterPod;
+          const eSlot = dom.enemyAvatarSlot || dom.enemyFighterPod;
+          const pRect = pSlot ? pSlot.getBoundingClientRect() : null;
+          const eRect = eSlot ? eSlot.getBoundingClientRect() : null;
+          const isBoss = Boolean(combatEngine && combatEngine.enemy && combatEngine.enemy.isBoss);
+
+          const originX = pRect ? Math.round(pRect.left + pRect.width * 0.7 - stageRect.left) : Math.round(stageRect.width * 0.2);
+          const originY = pRect ? Math.round(pRect.top + pRect.height * 0.45 - stageRect.top) : Math.round(stageRect.height * 0.45);
+          const targetX = eRect ? Math.round(eRect.left + eRect.width * 0.3 - stageRect.left) : Math.round(stageRect.width * 0.82);
+          const targetY = eRect ? Math.round(eRect.top + eRect.height * (isBoss ? 0.40 : 0.46) - stageRect.top) : originY;
+
+          proj.style.left = `${originX}px`;
+          proj.style.top = `${originY}px`;
+          proj.style.setProperty("--fly-delta-x", `${targetX - originX}px`);
+          proj.style.setProperty("--fly-delta-y", `${targetY - originY}px`);
           dom.spellLane.appendChild(proj);
 
           let trailInterval = null;
@@ -4279,6 +4385,22 @@ if (typeof document !== "undefined") {
                 }
                 proj.className = `spell-projectile ${projType}${spellData.isCrit ? " crit" : ""}`;
               }
+              const stageRect = (dom.hallwayDuelStage || dom.spellLane).getBoundingClientRect();
+              const pSlot = dom.playerAvatarSlot || dom.playerFighterPod;
+              const eSlot = dom.enemyAvatarSlot || dom.enemyFighterPod;
+              const pRect = pSlot ? pSlot.getBoundingClientRect() : null;
+              const eRect = eSlot ? eSlot.getBoundingClientRect() : null;
+              const isBoss = Boolean(combatEngine && combatEngine.enemy && combatEngine.enemy.isBoss);
+
+              const originX = eRect ? Math.round(eRect.left + eRect.width * 0.3 - stageRect.left) : Math.round(stageRect.width * 0.82);
+              const originY = eRect ? Math.round(eRect.top + eRect.height * (isBoss ? 0.40 : 0.46) - stageRect.top) : Math.round(stageRect.height * 0.45);
+              const targetX = pRect ? Math.round(pRect.left + pRect.width * 0.7 - stageRect.left) : Math.round(stageRect.width * 0.2);
+              const targetY = pRect ? Math.round(pRect.top + pRect.height * 0.45 - stageRect.top) : originY;
+
+              proj.style.left = `${originX}px`;
+              proj.style.top = `${originY}px`;
+              proj.style.setProperty("--fly-delta-x", `${targetX - originX}px`);
+              proj.style.setProperty("--fly-delta-y", `${targetY - originY}px`);
               dom.spellLane.appendChild(proj);
               setTimeout(() => {
                 proj.remove();
@@ -5162,6 +5284,48 @@ if (typeof document !== "undefined") {
             ${descHtml}
           `;
 
+            const weightBadge = card.querySelector(".pause-set-weight-badge");
+            if (weightBadge) {
+              let tooltipTimer = null;
+              let tooltipEl = null;
+
+              weightBadge.addEventListener("mouseenter", () => {
+                tooltipTimer = setTimeout(() => {
+                  tooltipEl = document.createElement("div");
+                  tooltipEl.className = "pause-set-weight-tooltip";
+                  const twoText = setDef.twoPiece
+                    ? `${count >= 2 ? "ACTIVE" : `${count}/2`}: ${setDef.twoPiece.desc || ""}`
+                    : "None";
+                  const threeText = setDef.threePiece
+                    ? `${count >= 3 ? "ACTIVE" : `${count}/3`}: ${setDef.threePiece.desc || ""}`
+                    : "None";
+                  tooltipEl.innerHTML = `
+                    <div class="tooltip-title">${escapeHtml(setDef.name)} (Weight: ★ ${weight})</div>
+                    <div class="tooltip-row"><strong>2pc Synergy</strong>: ${escapeHtml(twoText)}</div>
+                    <div class="tooltip-row"><strong>3pc Synergy</strong>: ${escapeHtml(threeText)}</div>
+                    <div class="tooltip-hint">Higher weight prioritizes set pieces during perk drafting.</div>
+                  `;
+                  document.body.appendChild(tooltipEl);
+                  const bRect = weightBadge.getBoundingClientRect();
+                  tooltipEl.style.position = "fixed";
+                  tooltipEl.style.zIndex = "99999";
+                  tooltipEl.style.left = `${Math.min(window.innerWidth - 300, Math.max(10, bRect.left - 40))}px`;
+                  tooltipEl.style.top = `${Math.max(10, bRect.top - tooltipEl.offsetHeight - 8)}px`;
+                }, 50);
+              });
+
+              weightBadge.addEventListener("mouseleave", () => {
+                if (tooltipTimer) {
+                  clearTimeout(tooltipTimer);
+                  tooltipTimer = null;
+                }
+                if (tooltipEl) {
+                  tooltipEl.remove();
+                  tooltipEl = null;
+                }
+              });
+            }
+
             dom.pausePerkSetsList.appendChild(card);
           });
         }
@@ -6009,7 +6173,11 @@ if (typeof document !== "undefined") {
             : "";
           const descContent =
             draftViewMode === "SIMPLE"
-              ? perk.shortDesc || perk.desc.split(".")[0] + "."
+              ? (perk.simpleDesc ||
+                (typeof PerkDraftingManager !== "undefined" &&
+                typeof PerkDraftingManager.getSimpleDescription === "function"
+                  ? PerkDraftingManager.getSimpleDescription(perk)
+                  : perk.desc))
               : perk.desc;
 
           card.innerHTML = `

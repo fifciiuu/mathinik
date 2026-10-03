@@ -1426,7 +1426,6 @@ class VectorRegistry {
         <g class="char-limb char-left-arm">
           <path d="M 34 52 Q 24 64 26 74" stroke="#78350f" stroke-width="7" stroke-linecap="round" fill="none" />
           <circle cx="26" cy="75" r="3.5" fill="#fed7aa" />
-          <circle cx="25" cy="62" r="4" fill="#451a03" />
         </g>
       `;
       head = `

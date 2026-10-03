@@ -862,7 +862,10 @@ const PERKS_CATALOG = {
     set: "MED",
     assetKey: "rare_shield",
     type: "CONDITIONAL",
-    desc: "All player HP restoration effects are amplified by +50%",
+    effect: "HEAL_AMP",
+    value: 0.18,
+    desc: "All player HP restoration effects are amplified by +18%",
+    simpleDesc: "Amplifies all health restoration effects.",
   },
   med_defibrillator: {
     id: "med_defibrillator",
@@ -1291,7 +1294,9 @@ const PERKS_CATALOG = {
     set: "ROBOTICS",
     assetKey: "rare_robotics_pid",
     type: "PASSIVE",
-    desc: "+10 DEF and corrects posture, reducing all self-damage from mistakes by 50%",
+    def: 6,
+    desc: "+6 DEF and corrects posture, reducing all self-damage from mistakes by 20%",
+    simpleDesc: "Provides bonus defense and reduces recoil self-damage from mistakes.",
   },
   robotics_hydraulic_actuator: {
     id: "robotics_hydraulic_actuator",
@@ -1345,9 +1350,10 @@ const PERKS_CATALOG = {
     set: "NEURO",
     assetKey: "rare_neuro_myelin",
     type: "PASSIVE",
-    spd: 12,
-    avDelayReduction: 0.5,
-    desc: "+12 SPD and 50% AV delay reduction",
+    spd: 8,
+    avDelayReduction: 0.2,
+    desc: "+8 SPD and 20% AV delay reduction",
+    simpleDesc: "Increases turn speed and cushions against enemy action delays.",
   },
   neuro_dopamine_reward: {
     id: "neuro_dopamine_reward",
@@ -2692,6 +2698,162 @@ class PerkDraftingManager {
     return rate;
   }
 
+  static isPerkEligibleForDraft(
+    p,
+    ownedPerkIds = [],
+    roundNumber = 1,
+    ownedSetCounts = {},
+  ) {
+    if (!p || !p.id) return false;
+    if (ownedPerkIds.includes(p.id)) return false;
+    if (p.minRound && roundNumber < p.minRound) return false;
+    if (p.prereq && !ownedPerkIds.includes(p.prereq)) return false;
+
+    const setPieceCap =
+      (PERK_SETS[p.set] &&
+        Array.isArray(PERK_SETS[p.set].pieces) &&
+        PERK_SETS[p.set].pieces.length) ||
+      3;
+    if (p.set && (ownedSetCounts[p.set] || 0) >= setPieceCap) {
+      return false;
+    }
+
+    if (p.set) {
+      const setPerks = Object.values(PERKS_CATALOG).filter(
+        (x) => x.set === p.set,
+      );
+      const setHasCommon = setPerks.some((x) => x.tier === "COMMON");
+      const setHasRare = setPerks.some((x) => x.tier === "RARE");
+
+      if (p.tier === "RARE" && setHasCommon) {
+        const hasCommonOwned = ownedPerkIds.some(
+          (id) =>
+            PERKS_CATALOG[id] &&
+            PERKS_CATALOG[id].set === p.set &&
+            PERKS_CATALOG[id].tier === "COMMON",
+        );
+        if (!hasCommonOwned) return false;
+      }
+
+      if (p.tier === "EPIC" && setHasRare) {
+        const hasRareOwned = ownedPerkIds.some(
+          (id) =>
+            PERKS_CATALOG[id] &&
+            PERKS_CATALOG[id].set === p.set &&
+            PERKS_CATALOG[id].tier === "RARE",
+        );
+        if (!hasRareOwned) return false;
+      }
+    }
+
+    return true;
+  }
+
+  static getSimpleDescription(perk) {
+    if (!perk) return "";
+    if (perk.simpleDesc) return perk.simpleDesc;
+
+    const name = perk.name || "";
+    const desc = perk.desc || "";
+    const type = perk.type || "";
+    const stat = perk.stat || "";
+
+    if (type === "FLAT_STAT") {
+      if (stat === "atk") return "Increases base attack damage.";
+      if (stat === "maxHp") return "Increases maximum health pool.";
+      if (stat === "spd") return "Accelerates combat action speed.";
+      if (stat === "def") return "Strengthens physical damage defense.";
+      if (stat === "res") return "Strengthens magical damage resistance.";
+      if (stat === "pen") return "Increases defensive penetration.";
+    }
+    if (type === "FLAT_STAT_DUAL") {
+      return "Increases multiple core combat attributes.";
+    }
+    if (type === "LIFESTEAL" || type === "LIFESTEAL_DUAL") {
+      return "Attacks absorb enemy vitality to restore health.";
+    }
+    if (type === "DOT_PROC") {
+      if (desc.includes("Poison"))
+        return "Chance to inflict toxic poison damage over time.";
+      if (desc.includes("Bleed"))
+        return "Chance to inflict physical bleeding damage over time.";
+      if (desc.includes("Burn"))
+        return "Chance to ignite targets with shield-melting burn.";
+      if (desc.includes("Sepsis"))
+        return "Chance to inflict necrotic sepsis damage over time.";
+    }
+    if (desc.includes("Shield") || desc.includes("shield")) {
+      return "Generates protective barrier against incoming damage.";
+    }
+    if (
+      desc.includes("Fast Solve") ||
+      desc.includes("Fast solve") ||
+      desc.includes("Fast Solves")
+    ) {
+      if (desc.includes("Action") || desc.includes("advance"))
+        return "Rapid solves grant instantaneous action advance.";
+      if (desc.includes("Critical") || desc.includes("crit"))
+        return "Rapid solves unleash amplified critical strikes.";
+      return "Grants tactical enhancements upon rapid problem solves.";
+    }
+    if (desc.includes("dodge") || desc.includes("Dodge")) {
+      return "Improves agility to evade enemy strikes.";
+    }
+    if (desc.includes("Blunder") || desc.includes("blunder")) {
+      return "Heightens psychological pressure to induce enemy errors.";
+    }
+    if (desc.includes("Poison") || desc.includes("poison")) {
+      return "Inflicts compounding toxic attrition on strikes.";
+    }
+    if (desc.includes("Bleed") || desc.includes("bleed")) {
+      return "Lacerates targets to inflict ongoing physical damage.";
+    }
+    if (desc.includes("Burn") || desc.includes("burn")) {
+      return "Engulfs enemies in shield-melting thermal fire.";
+    }
+    if (desc.includes("Sepsis") || desc.includes("sepsis")) {
+      return "Corrupts target vitality with necrotic deterioration.";
+    }
+    if (
+      desc.includes("lethal") ||
+      desc.includes("fatal") ||
+      desc.includes("fainting")
+    ) {
+      return "Withstands fatal blows to prevent defeat once per battle.";
+    }
+    if (desc.includes("True Damage") || desc.includes("true damage")) {
+      return "Deals pure unmitigated damage piercing all defenses.";
+    }
+    if (desc.includes("Action Advance") || desc.includes("AV")) {
+      return "Hastens turn pacing to seize initiative.";
+    }
+    if (
+      desc.includes("Restore") ||
+      desc.includes("restore") ||
+      desc.includes("heal") ||
+      desc.includes("Heal")
+    ) {
+      return "Replenishes vitality during combat.";
+    }
+    if (
+      desc.includes("Defense") ||
+      desc.includes("defense") ||
+      desc.includes("DEF") ||
+      desc.includes("RES")
+    ) {
+      return "Reinforces defensive resilience against enemy blows.";
+    }
+    if (
+      desc.includes("Damage") ||
+      desc.includes("damage") ||
+      desc.includes("ATK") ||
+      desc.includes("Strike")
+    ) {
+      return "Amplifies combat damage potential.";
+    }
+    return "Provides specialized academic combat enhancement.";
+  }
+
   static generateDraftPool(
     ownedPerkIds = [],
     roundNumber = 1,
@@ -2701,20 +2863,9 @@ class PerkDraftingManager {
     draftCount = 3,
   ) {
     const ownedSetCounts = this.getSetCounts(ownedPerkIds);
-    let allPerks = Object.values(PERKS_CATALOG).filter((p) => {
-      if (ownedPerkIds.includes(p.id)) return false;
-      if (p.minRound && roundNumber < p.minRound) return false;
-      if (p.prereq && !ownedPerkIds.includes(p.prereq)) return false;
-      const setPieceCap =
-        (PERK_SETS[p.set] &&
-          Array.isArray(PERK_SETS[p.set].pieces) &&
-          PERK_SETS[p.set].pieces.length) ||
-        3;
-      if (p.set && (ownedSetCounts[p.set] || 0) >= setPieceCap) {
-        return false;
-      }
-      return true;
-    });
+    let allPerks = Object.values(PERKS_CATALOG).filter((p) =>
+      this.isPerkEligibleForDraft(p, ownedPerkIds, roundNumber, ownedSetCounts),
+    );
 
     let commonWeight = 0.55;
     let rareWeight = 0.30;
@@ -2839,20 +2990,9 @@ class PerkDraftingManager {
     const currentLifesteal = this.calculateTotalLifesteal(ownedPerkIds);
     const hasHypervolemia = ownedPerkIds.includes("epic_hypervolemia");
 
-    let pool = Object.values(PERKS_CATALOG).filter((p) => {
-      if (ownedPerkIds.includes(p.id)) return false;
-      if (p.minRound && roundNumber < p.minRound) return false;
-      if (p.prereq && !ownedPerkIds.includes(p.prereq)) return false;
-      const setPieceCap =
-        (PERK_SETS[p.set] &&
-          Array.isArray(PERK_SETS[p.set].pieces) &&
-          PERK_SETS[p.set].pieces.length) ||
-        3;
-      if (p.set && (ownedSetCounts[p.set] || 0) >= setPieceCap) {
-        return false;
-      }
-      return true;
-    });
+    let pool = Object.values(PERKS_CATALOG).filter((p) =>
+      this.isPerkEligibleForDraft(p, ownedPerkIds, roundNumber, ownedSetCounts),
+    );
 
     const newDraft = [];
     const chosenIds = new Set();

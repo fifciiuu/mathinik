@@ -2361,19 +2361,19 @@ class CombatEngine {
               ? Math.random() < 0.3
               : false
       ) {
-        const stacks = this.hasPerk("thermo_plasma")
-          ? 3
+        const dur = this.hasPerk("thermo_plasma")
+          ? 4
           : this.hasPerk("thermo_convection")
-            ? 2
-            : 1;
+            ? 3
+            : 2;
         this.applyStatus(this.enemy, {
           type: "BURN",
-          stacks: stacks,
-          duration: stacks,
+          stacks: 1,
+          duration: dur,
           shieldMelt: 15,
         });
         this.log(
-          `Thermal Convection: Ignited ${this.enemy.name} with ${stacks}x Burn stacks!`,
+          `Thermal Convection: Ignited ${this.enemy.name} with 1x Burn stack!`,
         );
       }
 
@@ -2386,18 +2386,18 @@ class CombatEngine {
               ? Math.random() < 0.3
               : false
       ) {
-        const stacks = this.hasPerk("phlebotomy_arterial")
-          ? 3
+        const dur = this.hasPerk("phlebotomy_arterial")
+          ? 4
           : this.hasPerk("phlebotomy_tourniquet")
-            ? 2
-            : 1;
+            ? 3
+            : 2;
         this.applyStatus(this.enemy, {
           type: "BLEED",
-          stacks: stacks,
-          duration: stacks,
+          stacks: 1,
+          duration: dur,
         });
         this.log(
-          `Arterial Puncture: Inflicted ${stacks}x Bleed stacks on ${this.enemy.name}!`,
+          `Arterial Puncture: Inflicted 1x Bleed stack on ${this.enemy.name}!`,
         );
       }
 
@@ -2410,18 +2410,18 @@ class CombatEngine {
               ? Math.random() < 0.3
               : false
       ) {
-        const stacks = this.hasPerk("toxicology_catalyst")
-          ? 3
+        const dur = this.hasPerk("toxicology_catalyst")
+          ? 4
           : this.hasPerk("toxicology_corrosive")
-            ? 2
-            : 1;
+            ? 3
+            : 2;
         this.applyStatus(this.enemy, {
           type: "POISON",
-          stacks: stacks,
-          duration: stacks,
+          stacks: 1,
+          duration: dur,
         });
         this.log(
-          `Toxicology Titration: Inflicted ${stacks}x Poison stacks on ${this.enemy.name}!`,
+          `Toxicology Titration: Inflicted 1x Poison stack on ${this.enemy.name}!`,
         );
       }
 
@@ -2434,18 +2434,18 @@ class CombatEngine {
               ? Math.random() < 0.3
               : false
       ) {
-        const stacks = this.hasPerk("necrotic_sepsis_core")
-          ? 3
+        const dur = this.hasPerk("necrotic_sepsis_core")
+          ? 4
           : this.hasPerk("necrotic_culture")
-            ? 2
-            : 1;
+            ? 3
+            : 2;
         this.applyStatus(this.enemy, {
           type: "SEPSIS",
-          stacks: stacks,
-          duration: stacks,
+          stacks: 1,
+          duration: dur,
         });
         this.log(
-          `Necrotic Cascade: Inflicted ${stacks}x Sepsis stacks on ${this.enemy.name}!`,
+          `Necrotic Cascade: Inflicted 1x Sepsis stack on ${this.enemy.name}!`,
         );
       }
 
@@ -3045,21 +3045,27 @@ class CombatEngine {
     this.player.currentAv += baseInterval;
     this.playerActionCount++;
 
-    let postTurnDelay = 1750;
-    if (isLateSolve) postTurnDelay = 1850;
+    let postTurnDelay = 450;
+    if (
+      evalResult &&
+      (evalResult.isFastSolve || evalResult.remainingRatio >= 0.7)
+    ) {
+      postTurnDelay = 250;
+    }
+    if (isLateSolve) postTurnDelay = 550;
     if (hits > 1) {
       const finisherLandTime =
         impactDelay + (hits - 2) * hitIntervalMs + finisherDelayMs;
-      postTurnDelay = Math.max(postTurnDelay, finisherLandTime + 450);
+      postTurnDelay = Math.max(postTurnDelay, finisherLandTime + 200);
     }
     if (isRazorsEdge) {
       const lastHitTime =
         hits > 1
           ? impactDelay + (hits - 2) * hitIntervalMs + finisherDelayMs
           : impactDelay;
-      postTurnDelay = Math.max(postTurnDelay, lastHitTime + 100 + 650 + 200);
+      postTurnDelay = Math.max(postTurnDelay, lastHitTime + 100 + 450);
     }
-    if (pacing === "reduced") postTurnDelay = isRazorsEdge ? 700 : 450;
+    if (pacing === "reduced") postTurnDelay = isRazorsEdge ? 350 : 200;
     else if (pacing === "off") postTurnDelay = 0;
 
     if (this.isSync || postTurnDelay === 0) {
@@ -3170,6 +3176,9 @@ class CombatEngine {
 
     if (isCatastrophic) {
       selfDamage = 10;
+      if (this.hasPerk("robotics_pid_controller")) {
+        selfDamage = Math.round(selfDamage * 0.8);
+      }
       if (this.hasMutator("honor_code")) {
         selfDamage = Math.round(selfDamage * 1.5);
         this.player.shield = 0;
@@ -5144,6 +5153,9 @@ class CombatEngine {
 
   healPlayer(amount) {
     if (!amount || amount <= 0) return;
+    if (this.hasPerk("med_saline_drip")) {
+      amount = Math.round(amount * 1.18);
+    }
     if (this.getStatus(this.player, "GRIEVOUS_WOUNDS")) {
       amount = Math.round(amount * 0.5);
     }
@@ -5208,7 +5220,7 @@ class CombatEngine {
   applyActionDelay(target, avAmount) {
     let delay = avAmount;
     if (target === this.player && this.hasPerk("neuro_myelin_sheath")) {
-      delay = Math.round(delay * 0.5);
+      delay = Math.round(delay * 0.8);
     }
     target.currentAv += delay;
   }
@@ -6266,11 +6278,11 @@ class CombatEngine {
     }
 
     const pacing = this.animationPacing || "normal";
-    let animMs = 1200;
-    let pauseMs = 1000;
+    let animMs = 450;
+    let pauseMs = 200;
     if (pacing === "reduced") {
-      animMs = 500;
-      pauseMs = 400;
+      animMs = 250;
+      pauseMs = 150;
     } else if (pacing === "off" || this.isSync) {
       animMs = 0;
       pauseMs = 0;
