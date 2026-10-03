@@ -44,7 +44,7 @@ class TestP471ArenaLifecycle(unittest.TestCase):
         self.assertIn("@media (pointer: fine)", self.battle_css)
         self.assertIn("max-width: 1440px;", self.battle_css)
         self.assertIn("display: none !important;", self.battle_css)
-        self.assertIn("max-width: 640px;", self.battle_css)
+        self.assertIn("max-width: 440px;", self.battle_css)
 
     def test_battle_arena_layout_desktop_stacked_flex(self):
         fine_block = self.battle_css[self.battle_css.find("@media (pointer: fine)"):]

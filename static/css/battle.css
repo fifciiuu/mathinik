@@ -749,7 +749,6 @@ body.vfx-off .agi-pip.overdrive {
   stroke-linejoin: round;
   stroke-linecap: round;
   transition:
-    stroke-dashoffset 1s linear,
     stroke 0.25s ease,
     filter 0.25s ease;
 }
@@ -1500,12 +1499,14 @@ body.vfx-off .agi-pip.overdrive {
 }
 
 .hallway-stage-camera.camera-razors-edge {
-  transform: scale(1.32) translate3d(var(--cam-pan-x, -10%), var(--cam-pan-y, -2%), 0);
+  transform: scale(1.28) translate3d(var(--cam-pan-x, -6%), var(--cam-pan-y, -1%), 0);
+  transform-origin: 75% 38%;
   filter: contrast(1.08) saturate(1.15);
 }
 
 .hallway-stage-camera.camera-razors-edge-flurry {
-  transform: scale(1.15) translate3d(-5%, -1%, 0);
+  transform: scale(1.15) translate3d(-3%, -1%, 0);
+  transform-origin: 75% 38%;
   filter: contrast(1.04) saturate(1.08);
 }
 
@@ -1542,56 +1543,6 @@ body.vfx-off .agi-pip.overdrive {
 .impact-freeze,
 .impact-freeze * {
   animation-play-state: paused !important;
-}
-
-.razors-edge-badge {
-  position: absolute;
-  z-index: 120;
-  padding: 4px 12px;
-  border-radius: 4px;
-  font-size: 11px;
-  font-weight: 900;
-  letter-spacing: 1.2px;
-  text-transform: uppercase;
-  pointer-events: none;
-  animation: razorsEdgeBadgePop 1.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.85);
-}
-
-.razors-edge-badge.badge-overkill {
-  background: linear-gradient(135deg, rgba(239, 68, 68, 0.95), rgba(153, 27, 27, 0.95));
-  border: 1px solid #fca5a5;
-  color: #ffffff;
-  box-shadow: 0 0 16px rgba(239, 68, 68, 0.6);
-}
-
-.razors-edge-badge.badge-survival {
-  background: linear-gradient(135deg, rgba(245, 158, 11, 0.95), rgba(180, 83, 9, 0.95));
-  border: 1px solid #fde68a;
-  color: #ffffff;
-  box-shadow: 0 0 16px rgba(245, 158, 11, 0.6);
-}
-
-@keyframes razorsEdgeBadgePop {
-  0% {
-    opacity: 0;
-    transform: translate(-50%, 10px) scale(0.8);
-  }
-  15% {
-    opacity: 1;
-    transform: translate(-50%, -15px) scale(1.1);
-  }
-  30% {
-    transform: translate(-50%, -20px) scale(1.0);
-  }
-  80% {
-    opacity: 1;
-    transform: translate(-50%, -25px) scale(1.0);
-  }
-  100% {
-    opacity: 0;
-    transform: translate(-50%, -40px) scale(0.9);
-  }
 }
 
 body.anim-off .hallway-stage-camera,
@@ -2008,7 +1959,8 @@ body.razors-edge-disabled .hallway-duel-stage.razors-edge-active::after {
 }
 
 .status-tray,
-#playerStatusTray {
+#playerStatusTray,
+#enemyStatusTray {
   position: absolute;
   bottom: calc(100% + 6px);
   left: 8px;
@@ -2016,10 +1968,6 @@ body.razors-edge-disabled .hallway-duel-stage.razors-edge-active::after {
   display: flex;
   gap: 3px;
   pointer-events: auto;
-}
-
-#enemyStatusTray {
-  display: none !important;
 }
 
 .fighter-pod.player-pod {
@@ -2397,7 +2345,7 @@ body.razors-edge-disabled .hallway-duel-stage.razors-edge-active::after {
   color: #ffffff;
   position: absolute;
   bottom: calc(100% + 12px);
-  top: auto;
+  top: max(8px, calc(100% - 220px));
   left: 50%;
   transform: translateX(-50%) translateY(8px) scale(0.92);
   max-width: 290px;
@@ -2420,6 +2368,15 @@ body.razors-edge-disabled .hallway-duel-stage.razors-edge-active::after {
     opacity 0.35s ease,
     transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
     visibility 0.35s !important;
+}
+
+.fighter-pod:has(.speech-bubble.visible) {
+  z-index: 50 !important;
+}
+
+body.anim-reduced .speech-bubble,
+body.anim-off .speech-bubble {
+  display: none !important;
 }
 
 .bubble-equation {
@@ -2999,8 +2956,8 @@ body.particles-off .death-dust-particle {
 }
 
 .answer-input-wrapper:focus-within {
-  border-color: var(--accent-cyan);
-  box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+  border-color: var(--border-subtle);
+  box-shadow: none;
 }
 
 .answer-input-wrapper.spike-box {
@@ -3033,7 +2990,7 @@ body.particles-off .death-dust-particle {
   justify-content: center;
   letter-spacing: 0.10em;
   min-width: 0;
-  padding: 0 8px;
+  padding: 0 16px;
   box-sizing: border-box;
   overflow: visible;
   text-overflow: clip;
@@ -5259,10 +5216,51 @@ body.vignette-disabled .screen-vignette {
   text-transform: uppercase;
 }
 
-.pause-abilities-list {
+#pauseMajorTraitBox,
+.pause-major-trait-box {
+  margin-top: 8px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 4px;
+}
+
+.pause-major-trait-card {
+  background: rgba(14, 165, 233, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  border-radius: 6px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.pause-major-trait-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pause-major-trait-tag {
+  font-family: var(--font-mono, monospace);
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: rgba(56, 189, 248, 0.2);
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+}
+
+.pause-major-trait-name {
+  font-size: 11px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.pause-major-trait-desc {
+  font-size: 10px;
+  color: #94a3b8;
+  line-height: 1.35;
 }
 
 .pause-perks-list {
@@ -5362,12 +5360,51 @@ body.vignette-disabled .screen-vignette {
   box-shadow: 0 0 5px rgba(250, 204, 21, 0.5);
 }
 
-.pause-set-pip.pip-notch {
-  border-bottom: 2px solid var(--accent-cyan, #38bdf8);
+.pause-set-pip.pip-tier-common.pip-filled {
+  background: #94a3b8;
+  border-color: #cbd5e1;
+  box-shadow: 0 0 5px rgba(148, 163, 184, 0.5);
 }
 
-.pause-set-pip.pip-notch.pip-filled {
-  border-bottom: 2px solid #ffffff;
+.pause-set-pip.pip-tier-rare.pip-filled {
+  background: #38bdf8;
+  border-color: #7dd3fc;
+  box-shadow: 0 0 5px rgba(56, 189, 248, 0.5);
+}
+
+.pause-set-pip.pip-tier-epic.pip-filled {
+  background: #c084fc;
+  border-color: #e9d5ff;
+  box-shadow: 0 0 5px rgba(192, 132, 252, 0.5);
+}
+
+.pause-set-pip.pip-tier-legendary.pip-filled {
+  background: #facc15;
+  border-color: #fef08a;
+  box-shadow: 0 0 5px rgba(250, 204, 21, 0.5);
+}
+
+.pause-set-status-badge {
+  font-size: 9px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 3px;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.pause-set-status-badge.status-active {
+  background: rgba(168, 85, 247, 0.2);
+  color: #d8b4fe;
+  border: 1px solid rgba(168, 85, 247, 0.45);
+}
+
+.pause-set-status-badge.status-inactive {
+  background: rgba(148, 163, 184, 0.1);
+  color: #64748b;
+  border: 1px solid rgba(148, 163, 184, 0.2);
 }
 
 .btn-toggle-set {
@@ -9481,26 +9518,6 @@ body.is-boss-active #enemyCard #enemyCardComposureOuter {
   margin-top: 4px;
 }
 
-.enemy-boss-status-row {
-  display: flex;
-  gap: 3px;
-  flex-wrap: wrap;
-  margin-top: 3px;
-  min-height: 18px;
-}
-
-.enemy-boss-status-row.hidden {
-  display: none !important;
-}
-
-.is-boss-active #enemyCard .enemy-boss-status-row,
-#enemyCard.is-boss-active .enemy-boss-status-row {
-  display: flex;
-  gap: 3px;
-  flex-wrap: wrap;
-  margin-top: 3px;
-}
-
 .combatant-intent.intent-staggered {
   border-color: #f59e0b !important;
   background: rgba(245, 158, 11, 0.15) !important;
@@ -10124,7 +10141,7 @@ body.vfx-off .glass-fracture-shard {
   .combat-theater-col {
     display: grid;
     grid-template-columns: 96px 1fr;
-    grid-template-rows: 1fr 80px;
+    grid-template-rows: 1fr 70px;
     gap: 8px;
     flex: 1 1 auto;
     width: 100%;
@@ -10148,14 +10165,27 @@ body.vfx-off .glass-fracture-shard {
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
+    position: relative;
+  }
+
+  #hallwayDuelStage #combatEquationBox {
+    position: absolute;
+    bottom: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 35;
+    width: clamp(280px, 32vw, 440px);
+    max-width: 440px;
+    margin: 0;
+    pointer-events: auto;
   }
 
   .combat-theater-col .tactical-feed-wrapper {
     grid-column: 2;
     grid-row: 2;
-    height: 80px;
-    min-height: 80px;
-    max-height: 80px;
+    height: 70px;
+    min-height: 70px;
+    max-height: 70px;
     width: 100%;
     display: flex;
     flex-direction: column;
@@ -10169,32 +10199,13 @@ body.vfx-off .glass-fracture-shard {
   }
 
   .combat-theater-col .combat-log-container {
-    height: calc(100% - 26px);
-    max-height: 54px;
+    height: calc(100% - 24px);
+    max-height: 46px;
     overflow-y: auto;
   }
 
   .arithmetic-cockpit-col {
-    flex: 0 0 160px;
-    height: 160px;
-    max-height: 160px;
-    width: 100%;
-    max-width: 100%;
-    min-height: 160px;
-    display: flex;
-    flex-direction: row;
-    justify-content: center;
-    align-items: center;
-    flex-shrink: 0;
-    box-sizing: border-box;
-  }
-
-  .arithmetic-cockpit-col .combat-equation-box {
-    max-width: 640px;
-    width: 100%;
-    margin: 0 auto;
-    height: 100%;
-    box-sizing: border-box;
+    display: none !important;
   }
 }
 

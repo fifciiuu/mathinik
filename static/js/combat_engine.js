@@ -1582,11 +1582,6 @@ class CombatEngine {
       clearInterval(this.turnTimerId);
       this.turnTimerId = null;
     }
-    if (this.victoryProceedTimer) {
-      clearTimeout(this.victoryProceedTimer);
-      this.victoryProceedTimer = null;
-      this._pendingVictoryProceed = null;
-    }
   }
 
   submitAnswer(rawInput, options = {}) {
@@ -6331,7 +6326,7 @@ class CombatEngine {
           ? PerkDraftingManager.generateDraftPool(
               this.player.ownedPerks,
               this.round,
-              this.enemy.isBoss,
+              Boolean(this.enemy && this.enemy.isBoss),
               isEndless,
               this.player.major,
               draftCount,

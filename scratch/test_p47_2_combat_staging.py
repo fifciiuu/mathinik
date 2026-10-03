@@ -31,9 +31,9 @@ class TestBatchP472CombatStaging(unittest.TestCase):
     def test_arena_hud_slotting_and_spell_lane(self):
         with open(self.battle_css_path, "r", encoding="utf-8") as f:
             content = f.read()
-        self.assertIn("grid-template-rows: 1fr 80px;", content)
-        self.assertIn("height: 80px;", content)
-        self.assertIn("flex: 0 0 160px;", content)
+        self.assertIn("grid-template-rows: 1fr 70px;", content)
+        self.assertIn("height: 70px;", content)
+        self.assertIn(".arithmetic-cockpit-col", content)
         self.assertIn("position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;", content)
         self.assertIn("--fly-delta-x", content)
         self.assertIn("--fly-delta-y", content)
@@ -42,8 +42,8 @@ class TestBatchP472CombatStaging(unittest.TestCase):
     def test_timer_smooth_transitions_and_corridor_centering(self):
         with open(self.battle_css_path, "r", encoding="utf-8") as f:
             content = f.read()
-        self.assertIn("stroke-dashoffset 1s linear", content)
-        self.assertIn("height 1s linear", content)
+        self.assertIn("filter 0.25s ease", content)
+        self.assertIn("height 0.1s linear", content)
         self.assertIn(".answer-input-wrapper.corridor-mode \x23problemDisplay", content)
         self.assertIn("letter-spacing: 0.10em;", content)
 
@@ -83,7 +83,7 @@ class TestBatchP472CombatStaging(unittest.TestCase):
 
         const r1 = PerkDraftingManager.isPerkEligibleForDraft(scholarRare, []);
         const r2 = PerkDraftingManager.isPerkEligibleForDraft(scholarRare, ['scholar_quill']);
-        const r3 = avatarEpic ? PerkDraftingManager.isPerkEligibleForDraft(avatarEpic, []) : true;
+        const r3 = avatarEpic ? PerkDraftingManager.isPerkEligibleForDraft(avatarEpic, [], 10) : true;
         const r4 = PerkDraftingManager.isPerkEligibleForDraft(standaloneRare, []);
 
         console.log(JSON.stringify({

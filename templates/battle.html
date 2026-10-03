@@ -200,11 +200,77 @@
                 ></span
               >
             </div>
-            <div
-              class="enemy-boss-status-row hidden"
-              id="enemyBossStatusRow"
-            ></div>
           </div>
+        </div>
+      </div>
+
+      <div
+        class="combat-equation-box combat-docked-deck"
+        id="combatEquationBox"
+      >
+        <svg
+          class="equation-timer-svg"
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+        >
+          <path
+            class="equation-timer-track"
+            d="M 100,100 L 0,100 L 0,0 L 100,0 Z"
+            pathLength="100"
+            vector-effect="non-scaling-stroke"
+          />
+          <path
+            class="equation-timer-edge"
+            id="equationTimerEdge"
+            d="M 100,100 L 0,100 L 0,0 L 100,0 Z"
+            pathLength="100"
+            vector-effect="non-scaling-stroke"
+          />
+        </svg>
+        <div class="problem-meta-row">
+          <div class="problem-hint" id="problemHint"></div>
+        </div>
+        <form
+          class="input-control-row"
+          id="answerForm"
+          onsubmit="return false;"
+        >
+          <div
+            class="answer-input-wrapper equation-display"
+            id="problemPromptBox"
+          >
+            <span class="equation-prefix" id="problemDisplay"
+              >Starting battle...</span
+            >
+            <span id="equationEquals" class="equation-equals">=</span>
+            <input
+              type="text"
+              class="answer-input"
+              id="answerInput"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck="false"
+              placeholder="?"
+              maxlength="7"
+              inputmode="none"
+              autofocus
+            />
+          </div>
+          <button type="submit" class="btn-submit" id="btnSubmitAnswer">
+            CAST
+          </button>
+        </form>
+        <div class="action-tools-row">
+          <button type="button" class="tool-btn" id="btnToggleScratchpad">
+            SCRATCHPAD
+          </button>
+          <button type="button" class="tool-btn" id="btnVerbReroll">
+            REROLL (<span id="rerollCount">0</span>)
+          </button>
+          <button type="button" class="tool-btn" id="btnVerbSkip">
+            CHEAT SHEET (<span id="skipCount">0</span>)
+          </button>
         </div>
       </div>
 
@@ -306,75 +372,6 @@
     </div>
 
     <div class="arithmetic-cockpit-col" id="arithmeticCockpitCol">
-      <div
-        class="combat-equation-box combat-docked-deck"
-        id="combatEquationBox"
-      >
-        <svg
-          class="equation-timer-svg"
-          viewBox="0 0 100 100"
-          preserveAspectRatio="none"
-        >
-          <path
-            class="equation-timer-track"
-            d="M 100,100 L 0,100 L 0,0 L 100,0 Z"
-            pathLength="100"
-            vector-effect="non-scaling-stroke"
-          />
-          <path
-            class="equation-timer-edge"
-            id="equationTimerEdge"
-            d="M 100,100 L 0,100 L 0,0 L 100,0 Z"
-            pathLength="100"
-            vector-effect="non-scaling-stroke"
-          />
-        </svg>
-        <div class="problem-meta-row">
-          <div class="problem-hint" id="problemHint"></div>
-        </div>
-        <form
-          class="input-control-row"
-          id="answerForm"
-          onsubmit="return false;"
-        >
-          <div
-            class="answer-input-wrapper equation-display"
-            id="problemPromptBox"
-          >
-            <span class="equation-prefix" id="problemDisplay"
-              >Starting battle...</span
-            >
-            <span id="equationEquals" class="equation-equals">=</span>
-            <input
-              type="text"
-              class="answer-input"
-              id="answerInput"
-              autocomplete="off"
-              autocorrect="off"
-              autocapitalize="off"
-              spellcheck="false"
-              placeholder="?"
-              maxlength="7"
-              inputmode="none"
-              autofocus
-            />
-          </div>
-          <button type="submit" class="btn-submit" id="btnSubmitAnswer">
-            CAST
-          </button>
-        </form>
-        <div class="action-tools-row">
-          <button type="button" class="tool-btn" id="btnToggleScratchpad">
-            SCRATCHPAD
-          </button>
-          <button type="button" class="tool-btn" id="btnVerbReroll">
-            REROLL (<span id="rerollCount">0</span>)
-          </button>
-          <button type="button" class="tool-btn" id="btnVerbSkip">
-            CHEAT SHEET (<span id="skipCount">0</span>)
-          </button>
-        </div>
-      </div>
 
       <div class="virtual-numpad" id="virtualNumpad">
         <div class="numpad-grid">
@@ -860,6 +857,7 @@
 
           <div class="pause-section-title">1. COMBAT STATISTICS OVERVIEW</div>
           <div class="pause-stats-grid" id="pausePlayerStatsGrid"></div>
+          <div class="pause-major-trait-box" id="pauseMajorTraitBox"></div>
 
           <div
             class="pause-section-title"
@@ -891,12 +889,7 @@
           <div class="pause-perks-list" id="pausePlayerPerksList"></div>
 
           <div class="pause-section-title" style="margin-top: 6px">
-            4. TACTICAL ARSENAL & TRAITS
-          </div>
-          <div class="pause-abilities-list" id="pausePlayerAbilitiesList"></div>
-
-          <div class="pause-section-title" style="margin-top: 6px">
-            5. ACADEMIC TITAN RELICS
+            4. ACADEMIC TITAN RELICS
           </div>
           <div class="pause-relics-list" id="pausePlayerRelicsList"></div>
         </div>

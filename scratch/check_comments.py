@@ -107,6 +107,7 @@ files = [
     "scratch/test_p47_1_arena_lifecycle.py",
     "scratch/test_p48_razors_edge.py",
     "scratch/test_p47_2_combat_staging.py",
+    "scratch/test_p47_3_combat_overhaul.py",
 ]
 
 total_comments = 0

@@ -34,7 +34,7 @@ class TestRazorsEdgeFinisher(unittest.TestCase):
         self.assertIn(".hallway-duel-stage.razors-edge-active::after", css)
         self.assertIn(".impact-freeze", css)
         self.assertIn("animation-play-state: paused !important", css)
-        self.assertIn(".razors-edge-badge", css)
+        self.assertNotIn(".razors-edge-badge", css)
 
     def test_sfx_synth_heartbeat_and_impact(self):
         sfx_path = os.path.join("static", "js", "audio", "sfx_synth.js")

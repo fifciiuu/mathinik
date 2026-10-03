@@ -840,6 +840,8 @@ if (typeof document !== "undefined") {
     let lastPlayerAttackStyle = null;
     let bossEncounterTimer = null;
     let playerBubbleDismissTimer = null;
+    let enemyBubbleDismissTimer = null;
+    let activeTimerRafId = null;
     let castButtonFlashTimer = null;
     let draftShuffleClickHandler = null;
     let activeRelicDoneCallback = null;
@@ -1273,9 +1275,17 @@ if (typeof document !== "undefined") {
       console.error("Non-fatal error in bindUiEvents:", err);
     }
     updateTimelineFit();
+    slotEquationBoxForViewport();
     window.addEventListener("resize", () => {
       updateTimelineFit();
+      slotEquationBoxForViewport();
     });
+    if (typeof window !== "undefined" && window.matchMedia) {
+      const coarseMql = window.matchMedia("(pointer: coarse)");
+      if (coarseMql && typeof coarseMql.addEventListener === "function") {
+        coarseMql.addEventListener("change", slotEquationBoxForViewport);
+      }
+    }
 
     isEngineBootstrapped = true;
     combatEngine.notifyState();
@@ -1868,7 +1878,11 @@ if (typeof document !== "undefined") {
         const equationTimerEdge = document.getElementById("equationTimerEdge");
         if (equationTimerEdge) {
           equationTimerEdge.style.transition = "";
-          equationTimerEdge.style.strokeDashoffset = 100 - timerPct;
+          equationTimerEdge.style.strokeDasharray = "100";
+          equationTimerEdge.style.strokeDashoffset = `${timerPct - 100}`;
+        }
+        if (data.state === "PLAYER_TURN" && !activeTimerRafId) {
+          activeTimerRafId = requestAnimationFrame(runContinuousTimerFrame);
         }
 
         let zoneClass = "timer-zone-standard";
@@ -1898,6 +1912,10 @@ if (typeof document !== "undefined") {
         dom.turnTimerBar.classList.add(zoneClass);
         if (equationTimerEdge) equationTimerEdge.classList.add(zoneClass);
       } else {
+        if (activeTimerRafId) {
+          cancelAnimationFrame(activeTimerRafId);
+          activeTimerRafId = null;
+        }
         const equationTimerEdge = document.getElementById("equationTimerEdge");
         const allTimerZones = [
           "timer-zone-ultrafast",
@@ -1915,6 +1933,7 @@ if (typeof document !== "undefined") {
         dom.turnTimerBar.style.width = "100%";
         if (equationTimerEdge) {
           equationTimerEdge.style.transition = "none";
+          equationTimerEdge.style.strokeDasharray = "100";
           equationTimerEdge.style.strokeDashoffset = "0";
         }
 
@@ -1955,31 +1974,15 @@ if (typeof document !== "undefined") {
         dom.answerInput.disabled = false;
         dom.btnSubmit.disabled = false;
         dom.answerInput.focus();
-
-        if (dom.playerBubble) {
-          dom.playerBubble.classList.remove("hidden");
-          dom.playerBubble.classList.add("visible");
-        }
-        if (dom.enemyBubble) {
-          dom.enemyBubble.classList.remove("visible");
-          dom.enemyBubble.classList.add("hidden");
-        }
       } else {
+        if (activeTimerRafId) {
+          cancelAnimationFrame(activeTimerRafId);
+          activeTimerRafId = null;
+        }
         dom.answerInput.disabled = true;
         dom.btnSubmit.disabled = true;
         if (document.activeElement === dom.answerInput) {
           dom.answerInput.blur();
-        }
-
-        if (dom.playerBubble && !playerBubbleDismissTimer) {
-          dom.playerBubble.classList.remove("visible");
-          dom.playerBubble.classList.add("hidden");
-        }
-        if (data.state !== "IN_COMBAT") {
-          if (dom.enemyBubble) {
-            dom.enemyBubble.classList.remove("visible");
-            dom.enemyBubble.classList.add("hidden");
-          }
         }
       }
 
@@ -2055,6 +2058,38 @@ if (typeof document !== "undefined") {
       const count = Math.max(6, Math.floor((h - 8 + 4) / 46));
       if (combatEngine) combatEngine.timelineTurnCount = count;
       return count;
+    }
+
+    function slotEquationBoxForViewport() {
+      const eqBox =
+        dom.combatEquationBox || document.getElementById("combatEquationBox");
+      const duelStage =
+        dom.hallwayDuelStage || document.getElementById("hallwayDuelStage");
+      const cockpitCol = document.querySelector(".arithmetic-cockpit-col");
+      const numpad =
+        dom.virtualNumpad || document.getElementById("virtualNumpad");
+
+      if (!eqBox || !duelStage || !cockpitCol) return;
+
+      const isMobileTouch =
+        (typeof window !== "undefined" &&
+          window.matchMedia &&
+          window.matchMedia("(pointer: coarse)").matches) ||
+        (typeof window !== "undefined" && window.innerWidth <= 768);
+
+      if (isMobileTouch) {
+        if (eqBox.parentElement !== cockpitCol) {
+          if (numpad && numpad.parentElement === cockpitCol) {
+            cockpitCol.insertBefore(eqBox, numpad);
+          } else {
+            cockpitCol.appendChild(eqBox);
+          }
+        }
+      } else {
+        if (eqBox.parentElement !== duelStage) {
+          duelStage.appendChild(eqBox);
+        }
+      }
     }
 
     function createTimelineUnitElement(unit, isFirst) {
@@ -2149,6 +2184,90 @@ if (typeof document !== "undefined") {
         playerBubbleDismissTimer = setTimeout(() => {
           clearPlayerBubble();
         }, durationMs);
+      }
+    }
+
+    function clearEnemyBubble() {
+      if (enemyBubbleDismissTimer) {
+        clearTimeout(enemyBubbleDismissTimer);
+        enemyBubbleDismissTimer = null;
+      }
+      if (dom.enemyBubble) {
+        dom.enemyBubble.classList.remove("visible");
+        dom.enemyBubble.classList.add("hidden");
+        dom.enemyBubble.innerHTML = "";
+        dom.enemyBubble.className = "speech-bubble bubble-enemy hidden";
+      }
+    }
+
+    function shoutEnemyBubble(htmlContent, durationMs = 1200, extraClass = "") {
+      if (!dom.enemyBubble) return;
+      if (enemyBubbleDismissTimer) {
+        clearTimeout(enemyBubbleDismissTimer);
+        enemyBubbleDismissTimer = null;
+      }
+      dom.enemyBubble.className =
+        "speech-bubble bubble-enemy visible" +
+        (extraClass ? " " + extraClass : "");
+      dom.enemyBubble.innerHTML = htmlContent;
+      if (durationMs > 0) {
+        enemyBubbleDismissTimer = setTimeout(() => {
+          clearEnemyBubble();
+        }, durationMs);
+      }
+    }
+
+    function runContinuousTimerFrame() {
+      if (
+        combatEngine &&
+        combatEngine.state === "PLAYER_TURN" &&
+        combatEngine.currentProblem &&
+        combatEngine.problemStartTime
+      ) {
+        const totalTime = combatEngine.currentProblem.timeLimit || 30;
+        const elapsedSec = (Date.now() - combatEngine.problemStartTime) / 1000;
+        const rem = Math.max(0, totalTime - elapsedSec);
+        const timerPct = Math.max(0, Math.min(100, (rem / totalTime) * 100));
+
+        const equationTimerEdge = document.getElementById("equationTimerEdge");
+        if (equationTimerEdge) {
+          equationTimerEdge.style.strokeDasharray = "100";
+          equationTimerEdge.style.strokeDashoffset = `${timerPct - 100}`;
+        }
+        if (dom.turnTimerBar) {
+          dom.turnTimerBar.style.height = `${timerPct}%`;
+        }
+
+        let zoneClass = "timer-zone-standard";
+        if (timerPct >= 85) {
+          zoneClass = "timer-zone-ultrafast";
+        } else if (timerPct >= 70) {
+          zoneClass = "timer-zone-fast";
+        } else if (timerPct > 40) {
+          zoneClass = "timer-zone-standard";
+        } else if (timerPct > 10) {
+          zoneClass = "timer-zone-dud";
+        } else {
+          zoneClass = "timer-zone-fail";
+        }
+
+        const allTimerZones = [
+          "timer-zone-ultrafast",
+          "timer-zone-fast",
+          "timer-zone-standard",
+          "timer-zone-dud",
+          "timer-zone-fail",
+        ];
+        allTimerZones.forEach((z) => {
+          if (dom.turnTimerBar) dom.turnTimerBar.classList.remove(z);
+          if (equationTimerEdge) equationTimerEdge.classList.remove(z);
+        });
+        if (dom.turnTimerBar) dom.turnTimerBar.classList.add(zoneClass);
+        if (equationTimerEdge) equationTimerEdge.classList.add(zoneClass);
+
+        activeTimerRafId = requestAnimationFrame(runContinuousTimerFrame);
+      } else {
+        activeTimerRafId = null;
       }
     }
 
@@ -2308,39 +2427,29 @@ if (typeof document !== "undefined") {
           pillCls = "pill-normal";
         }
 
-        dom.enemyBubble.className = cls;
         const pillHtml = `<div class="bubble-pill ${pillCls}">${pillText}</div>`;
-        if (payload.quote) {
-          dom.enemyBubble.innerHTML = `
-          ${pillHtml}
-          <div class="bubble-equation">${escapeHtml(payload.equation)}</div>
-          <div class="bubble-quote quote-${escapeHtml(payload.outcomeType || "solve")}">"${escapeHtml(payload.quote)}"</div>
-        `;
-        } else {
-          dom.enemyBubble.innerHTML = `
-          ${pillHtml}
-          <div class="bubble-equation">${escapeHtml(payload.equation)}</div>
-        `;
-        }
+        const contentHtml = payload.quote
+          ? `${pillHtml}<div class="bubble-equation">${escapeHtml(payload.equation)}</div><div class="bubble-quote quote-${escapeHtml(payload.outcomeType || "solve")}">"${escapeHtml(payload.quote)}"</div>`
+          : `${pillHtml}<div class="bubble-equation">${escapeHtml(payload.equation)}</div>`;
+        shoutEnemyBubble(
+          contentHtml,
+          1200,
+          cls.replace("speech-bubble bubble-enemy visible", "").trim(),
+        );
       }
     }
 
     function handleEnemyReaction(payload) {
       if (!dom.enemyBubble) return;
-      let cls = "speech-bubble bubble-enemy visible";
+      let extraClass = "";
       if (payload.reactionType === "player_red_solve") {
-        cls += " bubble-red-equation";
+        extraClass = "bubble-red-equation";
       }
-      dom.enemyBubble.className = cls;
-      dom.enemyBubble.innerHTML = `
-      <div class="bubble-quote quote-${escapeHtml(payload.reactionType || "solve")}">"${escapeHtml(payload.quote)}"</div>
-    `;
-      setTimeout(() => {
-        if (dom.enemyBubble && dom.enemyBubble.classList.contains("visible")) {
-          dom.enemyBubble.classList.remove("visible");
-          dom.enemyBubble.classList.add("hidden");
-        }
-      }, 2500);
+      shoutEnemyBubble(
+        `<div class="bubble-quote quote-${escapeHtml(payload.reactionType || "solve")}">"${escapeHtml(payload.quote)}"</div>`,
+        1200,
+        extraClass,
+      );
     }
 
     function spawnDeathDustParticles(slot, count = 22) {
@@ -3215,18 +3324,6 @@ if (typeof document !== "undefined") {
           if (dom.playerAvatarSlot) {
             dom.playerAvatarSlot.classList.add("impact-freeze");
           }
-
-          const badgeEl = document.createElement("div");
-          const isKill = spellData.razorsEdgeType === "OVERKILL";
-          badgeEl.className = `razors-edge-badge ${isKill ? "badge-overkill" : "badge-survival"}`;
-          badgeEl.textContent = isKill
-            ? `RAZOR FINISH [≤${spellData.razorsEdgeEpsilon || 3} HP OVERKILL]`
-            : `NARROW SURVIVAL [${spellData.razorsEdgeEpsilon || 3} HP LEFT]`;
-          const hostStage = dom.hallwayDuelStage || document.body;
-          badgeEl.style.left = "62%";
-          badgeEl.style.top = "38%";
-          hostStage.appendChild(badgeEl);
-          setTimeout(() => badgeEl.remove(), 1400);
 
           setTimeout(() => {
             if (dom.hallwayStageCamera) {
@@ -5110,53 +5207,19 @@ if (typeof document !== "undefined") {
         );
       }
 
-      if (dom.pausePlayerAbilitiesList) {
-        dom.pausePlayerAbilitiesList.innerHTML = "";
-        const abilities = [
-          {
-            tag: "PASSIVE",
-            typeClass: "type-passive",
-            name: `${majorLabel} Trait`,
-            desc: majorDesc,
-          },
-          {
-            tag: "CRIT",
-            typeClass: "type-crit",
-            name: "Fast Solve Window",
-            desc: `Submit the correct solution within the first ${critWindowPct}% of the turn timer to cast a Critical Spell (+50% bonus damage).`,
-          },
-          {
-            tag: "TOOL",
-            typeClass: "type-verb",
-            name: "Scratchpad Canvas",
-            desc: "Live interactive digital canvas to work out multi-step equations, formulas, and scratch calculations.",
-          },
-          {
-            tag: "VERB",
-            typeClass: "type-verb",
-            name: `Emergency Reroll (${player.activeVerbs ? player.activeVerbs.rerollCharges || 0 : 0} Remaining)`,
-            desc: "Instantly discard the current equation and roll a fresh problem for this turn.",
-          },
-          {
-            tag: "VERB",
-            typeClass: "type-verb",
-            name: `Cheat Sheet (${player.activeVerbs ? player.activeVerbs.autoSolveCharges || 0 : 0} Remaining)`,
-            desc: "Instantly auto-solve the active equation and cast the spell without penalty.",
-          },
-        ];
-
-        abilities.forEach((ab) => {
-          const row = document.createElement("div");
-          row.className = "intel-ability-item";
-          row.innerHTML = `
-          <div class="intel-ability-top">
-            <span class="intel-ability-type-tag ${ab.typeClass}">${ab.tag}</span>
-            <span class="intel-ability-name">${escapeHtml(ab.name)}</span>
+      const pauseMajorBox =
+        document.getElementById("pauseMajorTraitBox") ||
+        (dom && dom.pauseMajorTraitBox);
+      if (pauseMajorBox) {
+        pauseMajorBox.innerHTML = `
+          <div class="pause-major-trait-card">
+            <div class="pause-major-trait-header">
+              <span class="pause-major-trait-tag">[${escapeHtml(major || "GEN")}]</span>
+              <span class="pause-major-trait-name">${escapeHtml(majorLabel)} Discipline</span>
+            </div>
+            <div class="pause-major-trait-desc">${escapeHtml(majorDesc)}</div>
           </div>
-          <div class="intel-ability-desc">${escapeHtml(ab.desc)}</div>
         `;
-          dom.pausePlayerAbilitiesList.appendChild(row);
-        });
       }
 
       if (dom.pausePerkSetsList) {
@@ -5240,11 +5303,26 @@ if (typeof document !== "undefined") {
             let pipsHtml = '<div class="pause-set-pips">';
             for (let i = 1; i <= totalPieces; i++) {
               const isFilled = i <= count;
-              const isNotch = i === 2 && Boolean(setDef.twoPiece);
+              const pieceId =
+                Array.isArray(setDef.pieces) && setDef.pieces[i - 1]
+                  ? setDef.pieces[i - 1]
+                  : null;
+              const piecePerk =
+                pieceId && typeof PERKS_CATALOG !== "undefined"
+                  ? PERKS_CATALOG[pieceId]
+                  : null;
+              const tier =
+                piecePerk && piecePerk.tier
+                  ? piecePerk.tier.toLowerCase()
+                  : i === 1
+                    ? "common"
+                    : i === 2
+                      ? "rare"
+                      : "epic";
               const pipClasses = [
                 "pause-set-pip",
+                `pip-tier-${tier}`,
                 isFilled ? "pip-filled" : "",
-                isNotch ? "pip-notch" : "",
               ]
                 .filter(Boolean)
                 .join(" ");
@@ -5256,17 +5334,26 @@ if (typeof document !== "undefined") {
             if (isEligible) {
               toggleBtnHtml = `<button type="button" class="btn-toggle-set ${isActive ? "btn-set-active" : ""}" data-set="${escapeHtml(setName)}">${isActive ? "ACTIVE" : "INACTIVE"}</button>`;
             } else {
-              toggleBtnHtml = `<button type="button" class="btn-toggle-set" disabled style="opacity: 0.4; cursor: not-allowed;">INCOMPLETE</button>`;
+              toggleBtnHtml = `<span class="pause-set-status-badge status-inactive">INCOMPLETE</span>`;
             }
 
+            const twoDesc =
+              setDef.twoPieceDesc ||
+              (setDef.twoPiece && setDef.twoPiece.desc) ||
+              "";
+            const threeDesc =
+              setDef.threePieceDesc ||
+              (setDef.threePiece && setDef.threePiece.desc) ||
+              "";
+
             let descHtml = '<div class="pause-set-desc">';
-            if (setDef.twoPiece) {
+            if (twoDesc) {
               const isTwoActive = isActive && count >= 2;
-              descHtml += `<div class="${isTwoActive ? "synergy-active" : "synergy-inactive"}">2pc: ${escapeHtml(setDef.twoPiece.desc || "")}</div>`;
+              descHtml += `<div class="${isTwoActive ? "synergy-active" : "synergy-inactive"}">2pc: ${escapeHtml(twoDesc)}</div>`;
             }
-            if (setDef.threePiece) {
+            if (threeDesc) {
               const isThreeActive = isActive && count >= 3;
-              descHtml += `<div class="${isThreeActive ? "synergy-active" : "synergy-inactive"}">3pc: ${escapeHtml(setDef.threePiece.desc || "")}</div>`;
+              descHtml += `<div class="${isThreeActive ? "synergy-active" : "synergy-inactive"}">3pc: ${escapeHtml(threeDesc)}</div>`;
             }
             descHtml += "</div>";
 
@@ -5293,11 +5380,11 @@ if (typeof document !== "undefined") {
                 tooltipTimer = setTimeout(() => {
                   tooltipEl = document.createElement("div");
                   tooltipEl.className = "pause-set-weight-tooltip";
-                  const twoText = setDef.twoPiece
-                    ? `${count >= 2 ? "ACTIVE" : `${count}/2`}: ${setDef.twoPiece.desc || ""}`
+                  const twoText = twoDesc
+                    ? `[${count >= 2 ? "ACTIVE" : `${count}/2`}] ${twoDesc}`
                     : "None";
-                  const threeText = setDef.threePiece
-                    ? `${count >= 3 ? "ACTIVE" : `${count}/3`}: ${setDef.threePiece.desc || ""}`
+                  const threeText = threeDesc
+                    ? `[${count >= 3 ? "ACTIVE" : `${count}/3`}] ${threeDesc}`
                     : "None";
                   tooltipEl.innerHTML = `
                     <div class="tooltip-title">${escapeHtml(setDef.name)} (Weight: ★ ${weight})</div>

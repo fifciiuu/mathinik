@@ -64,12 +64,10 @@ class StatusTrayController {
     const isEnemy = target === "enemy";
     const domObj = domRefs || (typeof dom !== "undefined" ? dom : {});
     const containerEl = isEnemy
-      ? domObj.enemyBossStatusRow ||
-        domObj.enemyStatusTray ||
+      ? domObj.enemyStatusTray ||
         domObj.enemyStatusList ||
         (typeof document !== "undefined"
-          ? document.getElementById("enemyBossStatusRow") ||
-            document.getElementById("enemyStatusTray")
+          ? document.getElementById("enemyStatusTray")
           : null)
       : domObj.playerStatusTray ||
         domObj.playerStatusList ||
@@ -99,13 +97,6 @@ class StatusTrayController {
     const validStatuses = (statuses || []).filter((st) =>
       this.LEGIT_AFFLICTIONS.has(st.type),
     );
-
-    if (isEnemy && domObj.enemyBossStatusRow) {
-      domObj.enemyBossStatusRow.classList.toggle(
-        "hidden",
-        validStatuses.length === 0,
-      );
-    }
 
     if (validStatuses.length === 0) {
       containerEl.innerHTML = "";

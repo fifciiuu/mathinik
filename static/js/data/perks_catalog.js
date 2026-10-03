@@ -2719,6 +2719,9 @@ class PerkDraftingManager {
     }
 
     if (p.set) {
+      if (p.tier === "EPIC" && roundNumber < 10) return false;
+      if (p.tier === "LEGENDARY" && roundNumber < 15) return false;
+
       const setPerks = Object.values(PERKS_CATALOG).filter(
         (x) => x.set === p.set,
       );
