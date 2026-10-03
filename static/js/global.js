@@ -1266,7 +1266,11 @@ if (typeof document !== "undefined") {
     initPlayerAvatar();
     buildAgiPips();
     initScratchpad();
-    bindUiEvents();
+    try {
+      bindUiEvents();
+    } catch (err) {
+      console.error("Non-fatal error in bindUiEvents:", err);
+    }
     updateTimelineFit();
     window.addEventListener("resize", () => {
       updateTimelineFit();
@@ -6763,17 +6767,21 @@ if (typeof document !== "undefined") {
     }
 
     function bindUiEvents() {
-      dom.answerForm.addEventListener("submit", (e) => {
-        e.preventDefault();
-        submitCurrentInput();
-      });
-
-      dom.answerInput.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") {
+      if (dom.answerForm) {
+        dom.answerForm.addEventListener("submit", (e) => {
           e.preventDefault();
           submitCurrentInput();
-        }
-      });
+        });
+      }
+
+      if (dom.answerInput) {
+        dom.answerInput.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            submitCurrentInput();
+          }
+        });
+      }
 
       if (dom.virtualNumpad) {
         dom.virtualNumpad.addEventListener("pointerdown", (e) => {
@@ -7210,22 +7218,28 @@ if (typeof document !== "undefined") {
         }
       });
 
-      dom.btnVerbReroll.addEventListener("click", () => {
-        sfx.playKeyClick();
-        combatEngine.useVerbReroll();
-      });
+      if (dom.btnVerbReroll) {
+        dom.btnVerbReroll.addEventListener("click", () => {
+          sfx.playKeyClick();
+          combatEngine.useVerbReroll();
+        });
+      }
 
-      dom.btnVerbSkip.addEventListener("click", () => {
-        sfx.playKeyClick();
-        combatEngine.useVerbAutoSolve();
-      });
+      if (dom.btnVerbSkip) {
+        dom.btnVerbSkip.addEventListener("click", () => {
+          sfx.playKeyClick();
+          combatEngine.useVerbAutoSolve();
+        });
+      }
 
-      dom.btnRestartRun.addEventListener("click", () => {
-        if (sfx && typeof sfx.teardownAudioContext === "function") {
-          sfx.teardownAudioContext();
-        }
-        window.location.reload();
-      });
+      if (dom.btnRestartRun) {
+        dom.btnRestartRun.addEventListener("click", () => {
+          if (sfx && typeof sfx.teardownAudioContext === "function") {
+            sfx.teardownAudioContext();
+          }
+          window.location.reload();
+        });
+      }
 
       const openAcademicTranscriptModal = (fromModal) => {
         transcriptReturnModal = fromModal;
@@ -7433,25 +7447,29 @@ if (typeof document !== "undefined") {
         });
       }
 
-      dom.container.addEventListener("click", (e) => {
-        const tag = e.target.tagName;
-        if (
-          tag !== "BUTTON" &&
-          tag !== "A" &&
-          tag !== "INPUT" &&
-          tag !== "CANVAS"
-        ) {
-          if (dom.answerInput && !dom.answerInput.disabled) {
-            if (
-              window.matchMedia &&
-              window.matchMedia("(pointer: coarse)").matches
-            ) {
-              dom.answerInput.setAttribute("inputmode", "none");
+      if (dom.container) {
+        dom.container.addEventListener("click", (e) => {
+          const tag = e.target.tagName;
+          if (
+            tag !== "BUTTON" &&
+            tag !== "A" &&
+            tag !== "INPUT" &&
+            tag !== "CANVAS"
+          ) {
+            if (dom.answerInput && !dom.answerInput.disabled) {
+              if (
+                window.matchMedia &&
+                window.matchMedia("(pointer: coarse)").matches
+              ) {
+                dom.answerInput.setAttribute("inputmode", "none");
+              } else {
+                dom.answerInput.removeAttribute("inputmode");
+              }
+              dom.answerInput.focus({ preventScroll: true });
             }
-            dom.answerInput.focus({ preventScroll: true });
           }
-        }
-      });
+        });
+      }
 
       window.addEventListener("focus", () => {
         if (
@@ -7619,23 +7637,29 @@ if (typeof document !== "undefined") {
         isDrawing = false;
       });
 
-      dom.btnScratchDraw.addEventListener("click", () => {
-        mode = "PEN";
-        dom.btnScratchDraw.classList.add("btn-primary");
-        dom.btnScratchErase.classList.remove("btn-primary");
-      });
+      if (dom.btnScratchDraw) {
+        dom.btnScratchDraw.addEventListener("click", () => {
+          mode = "PEN";
+          dom.btnScratchDraw.classList.add("btn-primary");
+          if (dom.btnScratchErase) dom.btnScratchErase.classList.remove("btn-primary");
+        });
+      }
 
-      dom.btnScratchErase.addEventListener("click", () => {
-        mode = "ERASE";
-        dom.btnScratchErase.classList.add("btn-primary");
-        dom.btnScratchDraw.classList.remove("btn-primary");
-      });
+      if (dom.btnScratchErase) {
+        dom.btnScratchErase.addEventListener("click", () => {
+          mode = "ERASE";
+          dom.btnScratchErase.classList.add("btn-primary");
+          if (dom.btnScratchDraw) dom.btnScratchDraw.classList.remove("btn-primary");
+        });
+      }
 
-      dom.btnScratchClear.addEventListener("click", () => {
-        ctx.fillStyle = "#0f172a";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        drawNibbleRuler(ctx);
-      });
+      if (dom.btnScratchClear) {
+        dom.btnScratchClear.addEventListener("click", () => {
+          ctx.fillStyle = "#0f172a";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          drawNibbleRuler(ctx);
+        });
+      }
     }
 
     window.addEventListener("settingsChange", () => {

@@ -9644,7 +9644,7 @@ body.vfx-off .glass-fracture-shard {
 }
 
 @media (pointer: coarse) and (orientation: landscape),
-  (max-height: 600px) and (orientation: landscape) {
+  (pointer: coarse) and (max-height: 600px) and (orientation: landscape) {
   .battle-container {
     padding: 2px 8px 4px 8px;
     gap: 4px;
@@ -9905,15 +9905,21 @@ body.vfx-off .glass-fracture-shard {
 }
 
 @media (pointer: fine) {
+  .battle-container {
+    max-width: 1440px;
+    width: 96vw;
+    padding: 4px 16px 8px 16px;
+  }
+
   .virtual-numpad {
     display: none !important;
   }
 
   .battle-arena-layout {
-    display: grid;
-    grid-template-columns: 1fr;
-    grid-template-rows: 1fr auto;
+    display: flex;
+    flex-direction: column;
     flex: 1;
+    width: 100%;
     height: calc(100% - 44px);
     min-height: 0;
     gap: 6px;
@@ -9925,7 +9931,9 @@ body.vfx-off .glass-fracture-shard {
     grid-template-columns: 96px 1fr;
     grid-template-rows: 1fr 100px;
     gap: 8px;
-    flex: 1;
+    flex: 1 1 auto;
+    width: 100%;
+    max-width: 100%;
     min-height: 0;
   }
 
@@ -9941,7 +9949,7 @@ body.vfx-off .glass-fracture-shard {
     grid-column: 2;
     grid-row: 1;
     min-height: clamp(340px, 48vh, 440px);
-    height: clamp(340px, 48vh, 440px);
+    height: 100%;
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
@@ -9950,22 +9958,40 @@ body.vfx-off .glass-fracture-shard {
   .combat-theater-col .tactical-feed-wrapper {
     grid-column: 2;
     grid-row: 2;
+    height: 100px;
+    min-height: 100px;
     max-height: 100px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+  }
+
+  .combat-theater-col .tactical-feed-header {
+    display: flex !important;
+  }
+
+  .combat-theater-col .combat-log-container {
+    height: calc(100% - 26px);
+    max-height: 74px;
+    overflow-y: auto;
   }
 
   .arithmetic-cockpit-col {
-    grid-column: 1;
-    grid-row: 2;
+    flex: 0 0 auto;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    min-height: 0;
     display: flex;
     flex-direction: row;
     justify-content: center;
     align-items: center;
-    width: 100%;
     flex-shrink: 0;
   }
 
   .arithmetic-cockpit-col .combat-equation-box {
-    max-width: 520px;
+    max-width: 640px;
     width: 100%;
     margin: 0 auto;
   }
