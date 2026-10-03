@@ -865,8 +865,12 @@ class CombatEngine {
   }
 
   setAnimationPacing(pacing) {
-    if (["normal", "reduced", "off"].includes(pacing)) {
-      this.animationPacing = pacing;
+    let p = (pacing || "").toLowerCase();
+    if (p === "off") p = "snappy";
+    if (p === "reduced") p = "standard";
+    if (p === "full" || p === "normal") p = "cinematic";
+    if (["snappy", "standard", "cinematic"].includes(p)) {
+      this.animationPacing = p;
     }
   }
 
@@ -2252,6 +2256,12 @@ class CombatEngine {
       }
     }
 
+    const isUltraFast = Boolean(
+      (evalResult && evalResult.remainingRatio >= 0.85) ||
+        (evalResult && evalResult.isUltraFast) ||
+        (evalResult && evalResult.solveTier === "ultrafast"),
+    );
+
     if (evalResult.isFastSolve) {
       this.player.fastSolveCount = (this.player.fastSolveCount || 0) + 1;
       this.player.fastSolvesCount = this.player.fastSolveCount;
@@ -2261,6 +2271,12 @@ class CombatEngine {
       if (this.player.fastSolveCount % 2 === 0) {
         const maxAgi = this.hasRelic("relic_kinetic_overdrive") ? 10 : 5;
         this.player.agi = Math.min(maxAgi, (this.player.agi || 0) + 1);
+      }
+      if (isUltraFast) {
+        const maxAgi = this.hasRelic("relic_kinetic_overdrive") ? 10 : 5;
+        this.player.agi = Math.min(maxAgi, (this.player.agi || 0) + 1);
+        this.log("Ultra-Fast Solve: Awarded +1 additional Agility pip!");
+        this.log("[CRIT] Ultra-Fast execution! Critical precision achieved.");
       }
 
       let advancePct =
@@ -2584,10 +2600,10 @@ class CombatEngine {
     } else if (isLateSolve) {
       impactDelay = 950;
     }
-    const pacing = this.animationPacing || "normal";
-    if (pacing === "reduced") {
+    const pacing = this.animationPacing || "standard";
+    if (pacing === "reduced" || pacing === "standard") {
       impactDelay = this.player.isMelee ? 220 : 200;
-    } else if (pacing === "off" || this.isSync) {
+    } else if (pacing === "off" || pacing === "snappy" || this.isSync) {
       impactDelay = 0;
     }
 
@@ -2863,7 +2879,7 @@ class CombatEngine {
       });
     };
 
-    if (this.isSync || pacing === "off") {
+    if (this.isSync || pacing === "off" || pacing === "snappy") {
       for (let h = 0; h < hits; h++) {
         executePlayerDamage(hitDamages[h], h);
       }
@@ -3060,8 +3076,9 @@ class CombatEngine {
           : impactDelay;
       postTurnDelay = Math.max(postTurnDelay, lastHitTime + 100 + 450);
     }
-    if (pacing === "reduced") postTurnDelay = isRazorsEdge ? 350 : 200;
-    else if (pacing === "off") postTurnDelay = 0;
+    if (pacing === "reduced" || pacing === "standard")
+      postTurnDelay = isRazorsEdge ? 350 : 200;
+    else if (pacing === "off" || pacing === "snappy") postTurnDelay = 0;
 
     if (this.isSync || postTurnDelay === 0) {
       this.finishPlayerTurn();
@@ -3146,9 +3163,13 @@ class CombatEngine {
       const baseInterval = this.calculateBaseAv(this.player.spd);
       this.player.currentAv += baseInterval;
       this.playerActionCount++;
-      const pacing = this.animationPacing || "normal";
+      const pacing = this.animationPacing || "standard";
       const postTurnDelay =
-        pacing === "off" ? 0 : pacing === "reduced" ? 200 : 300;
+        pacing === "off" || pacing === "snappy"
+          ? 0
+          : pacing === "reduced" || pacing === "standard"
+            ? 200
+            : 300;
       if (this.isSync || postTurnDelay === 0) {
         this.finishPlayerTurn();
       } else {
@@ -3283,9 +3304,13 @@ class CombatEngine {
     this.player.currentAv += baseInterval;
     this.playerActionCount++;
 
-    const pacing = this.animationPacing || "normal";
+    const pacing = this.animationPacing || "standard";
     const postTurnDelay =
-      pacing === "off" ? 0 : pacing === "reduced" ? 200 : 300;
+      pacing === "off" || pacing === "snappy"
+        ? 0
+        : pacing === "reduced" || pacing === "standard"
+          ? 200
+          : 300;
 
     if (this.isSync || postTurnDelay === 0) {
       this.finishPlayerTurn();
@@ -3367,9 +3392,13 @@ class CombatEngine {
       const baseInterval = this.calculateBaseAv(this.player.spd);
       this.player.currentAv += baseInterval;
       this.playerActionCount++;
-      const pacing = this.animationPacing || "normal";
+      const pacing = this.animationPacing || "standard";
       const postTurnDelay =
-        pacing === "off" ? 0 : pacing === "reduced" ? 200 : 300;
+        pacing === "off" || pacing === "snappy"
+          ? 0
+          : pacing === "reduced" || pacing === "standard"
+            ? 200
+            : 300;
       if (this.isSync || postTurnDelay === 0) {
         this.finishPlayerTurn();
       } else {
@@ -3469,9 +3498,13 @@ class CombatEngine {
     this.player.currentAv += baseInterval;
     this.playerActionCount++;
 
-    const pacing = this.animationPacing || "normal";
+    const pacing = this.animationPacing || "standard";
     const postTurnDelay =
-      pacing === "off" ? 0 : pacing === "reduced" ? 200 : 300;
+      pacing === "off" || pacing === "snappy"
+        ? 0
+        : pacing === "reduced" || pacing === "standard"
+          ? 200
+          : 300;
 
     if (this.isSync || postTurnDelay === 0) {
       this.finishPlayerTurn();
@@ -3607,13 +3640,13 @@ class CombatEngine {
         }
       }
 
-      const pacing = this.animationPacing || "normal";
+      const pacing = this.animationPacing || "standard";
       let enemySpeechMs = 1500;
       let spellFlightMs = 450;
-      if (pacing === "reduced") {
+      if (pacing === "reduced" || pacing === "standard") {
         enemySpeechMs = 500;
         spellFlightMs = 200;
-      } else if (pacing === "off") {
+      } else if (pacing === "off" || pacing === "snappy") {
         enemySpeechMs = 0;
         spellFlightMs = 0;
       }
@@ -3657,8 +3690,8 @@ class CombatEngine {
         const flurryDur = 740 + (eHits - 2) * hInt + fDel + 450;
         attackDuration = Math.max(attackDuration, flurryDur);
       }
-      if (pacing === "reduced") attackDuration = 450;
-      else if (pacing === "off") attackDuration = 0;
+      if (pacing === "reduced" || pacing === "standard") attackDuration = 450;
+      else if (pacing === "off" || pacing === "snappy") attackDuration = 0;
 
       if (this.isSync || enemySpeechMs === 0) {
         this.resolveEnemyIntent(intent, spell);
@@ -3679,7 +3712,12 @@ class CombatEngine {
       }
     };
 
-    if (dotTicks.length > 0 && !this.isSync && this.animationPacing !== "off") {
+    if (
+      dotTicks.length > 0 &&
+      !this.isSync &&
+      this.animationPacing !== "off" &&
+      this.animationPacing !== "snappy"
+    ) {
       this.dispatchStaggeredDotTicks(dotTicks, () => {
         this.notifyState();
         proceedAfterDot();
@@ -4453,10 +4491,10 @@ class CombatEngine {
       } else {
         enemyImpactDelay = spell.isBlunder ? 850 : 740;
       }
-      const pacingVal = this.animationPacing || "normal";
-      if (pacingVal === "reduced") {
+      const pacingVal = this.animationPacing || "standard";
+      if (pacingVal === "reduced" || pacingVal === "standard") {
         enemyImpactDelay = isMeleeIntent ? 220 : 200;
-      } else if (pacingVal === "off" || this.isSync) {
+      } else if (pacingVal === "off" || pacingVal === "snappy" || this.isSync) {
         enemyImpactDelay = 0;
       }
 
@@ -4579,10 +4617,10 @@ class CombatEngine {
       } else {
         enemyImpactDelay = spell.isBlunder ? 850 : 740;
       }
-      const pacingVal = this.animationPacing || "normal";
-      if (pacingVal === "reduced") {
+      const pacingVal = this.animationPacing || "standard";
+      if (pacingVal === "reduced" || pacingVal === "standard") {
         enemyImpactDelay = isMeleeIntent ? 220 : 200;
-      } else if (pacingVal === "off" || this.isSync) {
+      } else if (pacingVal === "off" || pacingVal === "snappy" || this.isSync) {
         enemyImpactDelay = 0;
       }
 
@@ -4675,7 +4713,7 @@ class CombatEngine {
         }
       };
 
-      if (this.isSync || pacingVal === "off") {
+      if (this.isSync || pacingVal === "off" || pacingVal === "snappy") {
         for (let h = 0; h < hits; h++) {
           executeHit(h);
         }
@@ -6272,13 +6310,13 @@ class CombatEngine {
       defeatQuote = "My calculation... was flawed... *collapses*";
     }
 
-    const pacing = this.animationPacing || "normal";
+    const pacing = this.animationPacing || "standard";
     let animMs = 450;
     let pauseMs = 200;
-    if (pacing === "reduced") {
+    if (pacing === "reduced" || pacing === "standard") {
       animMs = 250;
       pauseMs = 150;
-    } else if (pacing === "off" || this.isSync) {
+    } else if (pacing === "off" || pacing === "snappy" || this.isSync) {
       animMs = 0;
       pauseMs = 0;
     }
@@ -6722,13 +6760,13 @@ class CombatEngine {
       enemyVictoryQuote = "Class dismissed! Better luck next semester!";
     }
 
-    const pacing = this.animationPacing || "normal";
+    const pacing = this.animationPacing || "standard";
     let animMs = 1200;
     let pauseMs = 1000;
-    if (pacing === "reduced") {
+    if (pacing === "reduced" || pacing === "standard") {
       animMs = 500;
       pauseMs = 400;
-    } else if (pacing === "off" || this.isSync) {
+    } else if (pacing === "off" || pacing === "snappy" || this.isSync) {
       animMs = 0;
       pauseMs = 0;
     }

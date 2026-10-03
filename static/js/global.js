@@ -1287,21 +1287,91 @@ if (typeof document !== "undefined") {
       }
     }
 
+    function resetRazorCamera() {
+      if (dom.hallwayStageCamera) {
+        dom.hallwayStageCamera.classList.remove(
+          "camera-razors-edge",
+          "camera-razors-edge-flurry",
+        );
+      }
+      if (dom.hallwayDuelStage) {
+        dom.hallwayDuelStage.classList.remove("razors-edge-active");
+      }
+    }
+
     isEngineBootstrapped = true;
+
+    let hydratedRound = 1;
+    let cachedSession = null;
+    try {
+      if (typeof sessionStorage !== "undefined") {
+        const rawSession = sessionStorage.getItem("mathinik_battle_session");
+        if (rawSession) {
+          cachedSession = JSON.parse(rawSession);
+        }
+      }
+    } catch (e) {}
+
+    if (
+      cachedSession &&
+      cachedSession.round &&
+      cachedSession.round >= 1 &&
+      cachedSession.player &&
+      cachedSession.player.hp > 0
+    ) {
+      hydratedRound = cachedSession.round;
+      combatEngine.round = hydratedRound;
+      if (cachedSession.player) {
+        if (cachedSession.player.hp !== undefined) combatEngine.player.hp = cachedSession.player.hp;
+        if (cachedSession.player.maxHp !== undefined) combatEngine.player.maxHp = cachedSession.player.maxHp;
+        if (cachedSession.player.shield !== undefined) combatEngine.player.shield = cachedSession.player.shield;
+        if (cachedSession.player.atk !== undefined) combatEngine.player.atk = cachedSession.player.atk;
+        if (cachedSession.player.spd !== undefined) combatEngine.player.spd = cachedSession.player.spd;
+        if (cachedSession.player.def !== undefined) combatEngine.player.def = cachedSession.player.def;
+        if (cachedSession.player.res !== undefined) combatEngine.player.res = cachedSession.player.res;
+        if (cachedSession.player.pen !== undefined) combatEngine.player.pen = cachedSession.player.pen;
+        if (cachedSession.player.agi !== undefined) combatEngine.player.agi = cachedSession.player.agi;
+        if (cachedSession.player.score !== undefined) combatEngine.player.score = cachedSession.player.score;
+        if (Array.isArray(cachedSession.player.ownedPerks)) {
+          combatEngine.player.ownedPerks = [...cachedSession.player.ownedPerks];
+        }
+        if (Array.isArray(cachedSession.player.relics)) {
+          if (!combatEngine.player.relics) combatEngine.player.relics = [];
+          combatEngine.player.relics = [...cachedSession.player.relics];
+        }
+      }
+      combatEngine.isTurnResolving = false;
+      if (combatEngine.turnTimer) {
+        clearInterval(combatEngine.turnTimer);
+        combatEngine.turnTimer = null;
+      }
+      if (typeof combatEngine.syncSetFamilyActivations === "function") {
+        combatEngine.syncSetFamilyActivations();
+      }
+    }
+
     combatEngine.notifyState();
 
     startInitialCorridorTraversal(() => {
       combatEngine.startBattle(
-        combatEngine.selectEnemyForRound(1, config.realm),
+        combatEngine.selectEnemyForRound(hydratedRound, config.realm),
       );
     });
 
     function startInitialCorridorTraversal(onArrive) {
+      resetRazorCamera();
+      if (dom.problemPromptBox) {
+        dom.problemPromptBox.classList.remove("defeat-mode");
+      }
       if (dom.spellLane) {
         dom.spellLane.replaceChildren();
       }
-      const isAnimOff = document.body.classList.contains("anim-off");
-      const isAnimReduced = document.body.classList.contains("anim-reduced");
+      const isAnimOff =
+        document.body.classList.contains("pacing-snappy") ||
+        document.body.classList.contains("anim-off");
+      const isAnimReduced =
+        document.body.classList.contains("pacing-standard") ||
+        document.body.classList.contains("anim-reduced");
 
       if (isAnimOff) {
         if (dom.problemPromptBox) {
@@ -1518,6 +1588,75 @@ if (typeof document !== "undefined") {
               ? `${combatEngine.player.hp} (+${combatEngine.player.shield}) / ${combatEngine.player.maxHp}`
               : `${combatEngine.player.hp} / ${combatEngine.player.maxHp}`;
         }
+      }
+    }
+
+    function applyDynamicTimerGlow(timerPct) {
+      let color = "#38bdf8";
+      let glow = "0 0 16px rgba(56, 189, 248, 0.4)";
+      let isDanger = false;
+
+      if (timerPct >= 85) {
+        color = "#ffffff";
+        glow = "0 0 16px rgba(255, 255, 255, 0.5)";
+      } else if (timerPct >= 70) {
+        color = "#f59e0b";
+        glow = "0 0 16px rgba(245, 158, 11, 0.45)";
+      } else {
+        if (timerPct <= 10) {
+          isDanger = true;
+        }
+        if (timerPct >= 35) {
+          const ratio = (70 - timerPct) / 35;
+          const r = Math.round(56 + (249 - 56) * ratio);
+          const g = Math.round(189 + (115 - 189) * ratio);
+          const b = Math.round(248 + (22 - 248) * ratio);
+          color = `rgb(${r}, ${g}, ${b})`;
+          glow = `0 0 16px rgba(${r}, ${g}, ${b}, 0.5)`;
+        } else {
+          const ratio = Math.max(0, Math.min(1, (35 - timerPct) / 35));
+          const r = Math.round(249 + (244 - 249) * ratio);
+          const g = Math.round(115 + (63 - 115) * ratio);
+          const b = Math.round(22 + (94 - 22) * ratio);
+          color = `rgb(${r}, ${g}, ${b})`;
+          glow = `0 0 16px rgba(${r}, ${g}, ${b}, 0.5)`;
+        }
+      }
+
+      if (dom.problemPromptBox) {
+        dom.problemPromptBox.style.setProperty("--timer-color", color);
+        dom.problemPromptBox.style.setProperty("--timer-glow", glow);
+        if (isDanger) {
+          dom.problemPromptBox.classList.add("timer-pulse-danger");
+        } else {
+          dom.problemPromptBox.classList.remove("timer-pulse-danger");
+        }
+      }
+      if (dom.turnTimerBar) {
+        dom.turnTimerBar.style.setProperty("--timer-color", color);
+        dom.turnTimerBar.style.setProperty("--timer-glow", glow);
+        dom.turnTimerBar.style.backgroundColor = color;
+        dom.turnTimerBar.style.boxShadow = glow;
+        if (isDanger) {
+          dom.turnTimerBar.classList.add("timer-pulse-danger");
+        } else {
+          dom.turnTimerBar.classList.remove("timer-pulse-danger");
+        }
+      }
+    }
+
+    function resetDynamicTimerGlow() {
+      if (dom.problemPromptBox) {
+        dom.problemPromptBox.style.removeProperty("--timer-color");
+        dom.problemPromptBox.style.removeProperty("--timer-glow");
+        dom.problemPromptBox.classList.remove("timer-pulse-danger");
+      }
+      if (dom.turnTimerBar) {
+        dom.turnTimerBar.style.removeProperty("--timer-color");
+        dom.turnTimerBar.style.removeProperty("--timer-glow");
+        dom.turnTimerBar.style.backgroundColor = "";
+        dom.turnTimerBar.style.boxShadow = "";
+        dom.turnTimerBar.classList.remove("timer-pulse-danger");
       }
     }
 
@@ -1875,67 +2014,19 @@ if (typeof document !== "undefined") {
         dom.turnTimerBar.style.transition = "";
         dom.turnTimerBar.style.height = `${timerPct}%`;
         dom.turnTimerBar.style.width = "100%";
-        const equationTimerEdge = document.getElementById("equationTimerEdge");
-        if (equationTimerEdge) {
-          equationTimerEdge.style.transition = "";
-          equationTimerEdge.style.strokeDasharray = "100";
-          equationTimerEdge.style.strokeDashoffset = `${timerPct - 100}`;
-        }
+        applyDynamicTimerGlow(timerPct);
         if (data.state === "PLAYER_TURN" && !activeTimerRafId) {
           activeTimerRafId = requestAnimationFrame(runContinuousTimerFrame);
         }
-
-        let zoneClass = "timer-zone-standard";
-        if (timerPct >= 85) {
-          zoneClass = "timer-zone-ultrafast";
-        } else if (timerPct >= 70) {
-          zoneClass = "timer-zone-fast";
-        } else if (timerPct > 40) {
-          zoneClass = "timer-zone-standard";
-        } else if (timerPct > 10) {
-          zoneClass = "timer-zone-dud";
-        } else {
-          zoneClass = "timer-zone-fail";
-        }
-
-        const allTimerZones = [
-          "timer-zone-ultrafast",
-          "timer-zone-fast",
-          "timer-zone-standard",
-          "timer-zone-dud",
-          "timer-zone-fail",
-        ];
-        allTimerZones.forEach((z) => {
-          dom.turnTimerBar.classList.remove(z);
-          if (equationTimerEdge) equationTimerEdge.classList.remove(z);
-        });
-        dom.turnTimerBar.classList.add(zoneClass);
-        if (equationTimerEdge) equationTimerEdge.classList.add(zoneClass);
       } else {
         if (activeTimerRafId) {
           cancelAnimationFrame(activeTimerRafId);
           activeTimerRafId = null;
         }
-        const equationTimerEdge = document.getElementById("equationTimerEdge");
-        const allTimerZones = [
-          "timer-zone-ultrafast",
-          "timer-zone-fast",
-          "timer-zone-standard",
-          "timer-zone-dud",
-          "timer-zone-fail",
-        ];
-        allTimerZones.forEach((z) => {
-          dom.turnTimerBar.classList.remove(z);
-          if (equationTimerEdge) equationTimerEdge.classList.remove(z);
-        });
+        resetDynamicTimerGlow();
         dom.turnTimerBar.style.transition = "none";
         dom.turnTimerBar.style.height = "100%";
         dom.turnTimerBar.style.width = "100%";
-        if (equationTimerEdge) {
-          equationTimerEdge.style.transition = "none";
-          equationTimerEdge.style.strokeDasharray = "100";
-          equationTimerEdge.style.strokeDashoffset = "0";
-        }
 
         if (data.state === "VICTORY") {
           const roundNum =
@@ -1951,6 +2042,9 @@ if (typeof document !== "undefined") {
         } else if (data.state === "DEFEAT") {
           if (sfx) sfx.startBgm("defeat");
           dom.problemDisplay.textContent = "EXAM FAILED";
+          if (dom.problemPromptBox) {
+            dom.problemPromptBox.classList.add("defeat-mode");
+          }
         } else if (data.state === "GRADUATED") {
           if (sfx) sfx.startBgm("victory");
         }
@@ -2013,6 +2107,8 @@ if (typeof document !== "undefined") {
                   res: player.res || 0,
                   pen: player.pen || 0,
                   agi: player.agi || 0,
+                  score: (player && player.score) || 0,
+                  relics: player && Array.isArray(player.relics) ? [...player.relics] : [],
                   ownedPerks: player.ownedPerks || [],
                 }
               : null,
@@ -2173,17 +2269,30 @@ if (typeof document !== "undefined") {
 
     function shoutPlayerBubble(text, durationMs = 1200, tierClass = "") {
       if (!dom.playerBubble) return;
+      if (
+        document.body.classList.contains("pacing-snappy") ||
+        document.body.classList.contains("anim-off")
+      ) {
+        return;
+      }
       if (playerBubbleDismissTimer) {
         clearTimeout(playerBubbleDismissTimer);
         playerBubbleDismissTimer = null;
       }
+      let effectiveDuration = durationMs;
+      if (
+        document.body.classList.contains("pacing-standard") ||
+        document.body.classList.contains("anim-reduced")
+      ) {
+        effectiveDuration = 800;
+      }
       dom.playerBubble.className =
         "speech-bubble visible" + (tierClass ? " " + tierClass : "");
       dom.playerBubble.textContent = text;
-      if (durationMs > 0) {
+      if (effectiveDuration > 0) {
         playerBubbleDismissTimer = setTimeout(() => {
           clearPlayerBubble();
-        }, durationMs);
+        }, effectiveDuration);
       }
     }
 
@@ -2200,20 +2309,33 @@ if (typeof document !== "undefined") {
       }
     }
 
-    function shoutEnemyBubble(htmlContent, durationMs = 1200, extraClass = "") {
+    function shoutEnemyBubble(htmlContent, durationMs = 800, extraClass = "") {
       if (!dom.enemyBubble) return;
+      if (
+        document.body.classList.contains("pacing-snappy") ||
+        document.body.classList.contains("anim-off")
+      ) {
+        return;
+      }
       if (enemyBubbleDismissTimer) {
         clearTimeout(enemyBubbleDismissTimer);
         enemyBubbleDismissTimer = null;
+      }
+      let effectiveDuration = durationMs;
+      if (
+        document.body.classList.contains("pacing-standard") ||
+        document.body.classList.contains("anim-reduced")
+      ) {
+        effectiveDuration = 800;
       }
       dom.enemyBubble.className =
         "speech-bubble bubble-enemy visible" +
         (extraClass ? " " + extraClass : "");
       dom.enemyBubble.innerHTML = htmlContent;
-      if (durationMs > 0) {
+      if (effectiveDuration > 0) {
         enemyBubbleDismissTimer = setTimeout(() => {
           clearEnemyBubble();
-        }, durationMs);
+        }, effectiveDuration);
       }
     }
 
@@ -2229,41 +2351,10 @@ if (typeof document !== "undefined") {
         const rem = Math.max(0, totalTime - elapsedSec);
         const timerPct = Math.max(0, Math.min(100, (rem / totalTime) * 100));
 
-        const equationTimerEdge = document.getElementById("equationTimerEdge");
-        if (equationTimerEdge) {
-          equationTimerEdge.style.strokeDasharray = "100";
-          equationTimerEdge.style.strokeDashoffset = `${timerPct - 100}`;
-        }
         if (dom.turnTimerBar) {
           dom.turnTimerBar.style.height = `${timerPct}%`;
         }
-
-        let zoneClass = "timer-zone-standard";
-        if (timerPct >= 85) {
-          zoneClass = "timer-zone-ultrafast";
-        } else if (timerPct >= 70) {
-          zoneClass = "timer-zone-fast";
-        } else if (timerPct > 40) {
-          zoneClass = "timer-zone-standard";
-        } else if (timerPct > 10) {
-          zoneClass = "timer-zone-dud";
-        } else {
-          zoneClass = "timer-zone-fail";
-        }
-
-        const allTimerZones = [
-          "timer-zone-ultrafast",
-          "timer-zone-fast",
-          "timer-zone-standard",
-          "timer-zone-dud",
-          "timer-zone-fail",
-        ];
-        allTimerZones.forEach((z) => {
-          if (dom.turnTimerBar) dom.turnTimerBar.classList.remove(z);
-          if (equationTimerEdge) equationTimerEdge.classList.remove(z);
-        });
-        if (dom.turnTimerBar) dom.turnTimerBar.classList.add(zoneClass);
-        if (equationTimerEdge) equationTimerEdge.classList.add(zoneClass);
+        applyDynamicTimerGlow(timerPct);
 
         activeTimerRafId = requestAnimationFrame(runContinuousTimerFrame);
       } else {
@@ -2456,6 +2547,7 @@ if (typeof document !== "undefined") {
       if (!slot) return;
       if (
         document.body.classList.contains("vfx-off") ||
+        document.body.classList.contains("pacing-snappy") ||
         document.body.classList.contains("anim-off") ||
         document.body.classList.contains("particles-off") ||
         document.body.classList.contains("perf-low")
@@ -2478,6 +2570,7 @@ if (typeof document !== "undefined") {
       ];
       const isReduced =
         document.body.classList.contains("vfx-reduced") ||
+        document.body.classList.contains("pacing-standard") ||
         document.body.classList.contains("anim-reduced");
       const actualCount = isReduced ? Math.floor(count / 2) : count;
 
@@ -2514,7 +2607,10 @@ if (typeof document !== "undefined") {
       if (sfx && typeof sfx.playDeath === "function") {
         sfx.playDeath();
       }
-      if (dom.enemyBubble) {
+      const isSnappy =
+        document.body.classList.contains("pacing-snappy") ||
+        document.body.classList.contains("anim-off");
+      if (!isSnappy && dom.enemyBubble) {
         dom.enemyBubble.className =
           "speech-bubble bubble-enemy bubble-blunder visible";
         dom.enemyBubble.innerHTML = `
@@ -2536,15 +2632,22 @@ if (typeof document !== "undefined") {
         );
         void enemySlot.offsetWidth;
         enemySlot.classList.add("fighter-defeat-collapse", "enemy-collapse");
-        const pacing = combatEngine.animationPacing || "normal";
+        const pacing = combatEngine.animationPacing || "standard";
         if (
           pacing !== "off" &&
+          pacing !== "snappy" &&
           !document.body.classList.contains("vfx-off") &&
+          !document.body.classList.contains("pacing-snappy") &&
           !document.body.classList.contains("anim-off")
         ) {
-          const dustDelay = pacing === "reduced" ? 250 : 650;
+          const isReduced =
+            pacing === "standard" ||
+            pacing === "reduced" ||
+            document.body.classList.contains("pacing-standard") ||
+            document.body.classList.contains("anim-reduced");
+          const dustDelay = isReduced ? 250 : 650;
           setTimeout(() => {
-            spawnDeathDustParticles(enemySlot, pacing === "reduced" ? 10 : 22);
+            spawnDeathDustParticles(enemySlot, isReduced ? 10 : 22);
           }, dustDelay);
         }
       }
@@ -2554,18 +2657,23 @@ if (typeof document !== "undefined") {
       if (sfx && typeof sfx.playDeath === "function") {
         sfx.playDeath();
       }
-      if (dom.playerBubble) {
-        dom.playerBubble.className = "speech-bubble visible";
-        dom.playerBubble.innerHTML = `
-        <div class="bubble-quote quote-dud">"${escapeHtml(payload.quote || "")}"</div>
-      `;
-      }
-      if (dom.enemyBubble && payload.enemyQuote) {
-        dom.enemyBubble.className =
-          "speech-bubble bubble-enemy bubble-enemy-normal visible";
-        dom.enemyBubble.innerHTML = `
-        <div class="bubble-quote quote-solve">"${escapeHtml(payload.enemyQuote)}"</div>
-      `;
+      const isSnappy =
+        document.body.classList.contains("pacing-snappy") ||
+        document.body.classList.contains("anim-off");
+      if (!isSnappy) {
+        if (dom.playerBubble) {
+          dom.playerBubble.className = "speech-bubble visible";
+          dom.playerBubble.innerHTML = `
+          <div class="bubble-quote quote-dud">"${escapeHtml(payload.quote || "")}"</div>
+        `;
+        }
+        if (dom.enemyBubble && payload.enemyQuote) {
+          dom.enemyBubble.className =
+            "speech-bubble bubble-enemy bubble-enemy-normal visible";
+          dom.enemyBubble.innerHTML = `
+          <div class="bubble-quote quote-solve">"${escapeHtml(payload.enemyQuote)}"</div>
+        `;
+        }
       }
       const playerSlot =
         dom.playerAvatarSlot ||
@@ -2583,15 +2691,22 @@ if (typeof document !== "undefined") {
         );
         void playerSlot.offsetWidth;
         playerSlot.classList.add("fighter-defeat-collapse", "player-collapse");
-        const pacing = combatEngine.animationPacing || "normal";
+        const pacing = combatEngine.animationPacing || "standard";
         if (
           pacing !== "off" &&
+          pacing !== "snappy" &&
           !document.body.classList.contains("vfx-off") &&
+          !document.body.classList.contains("pacing-snappy") &&
           !document.body.classList.contains("anim-off")
         ) {
-          const dustDelay = pacing === "reduced" ? 250 : 650;
+          const isReduced =
+            pacing === "standard" ||
+            pacing === "reduced" ||
+            document.body.classList.contains("pacing-standard") ||
+            document.body.classList.contains("anim-reduced");
+          const dustDelay = isReduced ? 250 : 650;
           setTimeout(() => {
-            spawnDeathDustParticles(playerSlot, pacing === "reduced" ? 10 : 22);
+            spawnDeathDustParticles(playerSlot, isReduced ? 10 : 22);
           }, dustDelay);
         }
       }
@@ -2622,14 +2737,17 @@ if (typeof document !== "undefined") {
       }, 600);
     }
 
-    function triggerCombatShockwave(targetEl, scale = 18, vBias = 0.48) {
+    function triggerCombatShockwave(targetEl, scale = 8, vBias = 0.48) {
       const currentPacing =
-        (combatEngine && combatEngine.animationPacing) || "normal";
+        (combatEngine && combatEngine.animationPacing) || "standard";
       if (
         !dom.critShockwaveRing ||
         !dom.hallwayDuelStage ||
         !targetEl ||
         currentPacing === "off" ||
+        currentPacing === "snappy" ||
+        document.body.classList.contains("pacing-snappy") ||
+        document.body.classList.contains("anim-off") ||
         document.body.classList.contains("vfx-off")
       ) {
         return;
@@ -2638,11 +2756,12 @@ if (typeof document !== "undefined") {
       const slotRect = targetEl.getBoundingClientRect();
       const cx = slotRect.left + slotRect.width / 2 - stageRect.left;
       const cy = slotRect.top + slotRect.height * vBias - stageRect.top;
+      const clampedScale = Math.min(12, Math.max(3, scale));
       dom.critShockwaveRing.style.left = `${cx}px`;
       dom.critShockwaveRing.style.top = `${cy}px`;
       dom.critShockwaveRing.style.setProperty(
         "--shock-scale",
-        scale.toString(),
+        clampedScale.toString(),
       );
       dom.critShockwaveRing.classList.remove("active");
       void dom.critShockwaveRing.offsetWidth;
@@ -2836,14 +2955,15 @@ if (typeof document !== "undefined") {
       if (
         !parentEl ||
         document.body.classList.contains("vfx-off") ||
+        document.body.classList.contains("pacing-snappy") ||
         document.body.classList.contains("anim-off") ||
         document.body.classList.contains("particles-off") ||
         document.body.classList.contains("perf-low")
       ) {
         return;
       }
-      const pacing = combatEngine.animationPacing || "normal";
-      if (pacing === "off") return;
+      const pacing = combatEngine.animationPacing || "standard";
+      if (pacing === "off" || pacing === "snappy") return;
       const colors = {
         PHYS: ["#06b6d4", "#a855f7", "#ffffff", "#38bdf8"],
         MED: ["#10b981", "#f43f5e", "#6ee7b7", "#ffffff"],
@@ -2973,15 +3093,17 @@ if (typeof document !== "undefined") {
       if (sfx) {
         sfx.playSpellCast(spellData.major, spellData.isCrit, isMelee);
       }
-      const pacing = combatEngine.animationPacing || "normal";
+      const pacing = combatEngine.animationPacing || "standard";
       const isRazorsEdgeActive = Boolean(
         spellData &&
           spellData.isRazorsEdge &&
           (!window.settingsManager ||
             window.settingsManager.razorsEdge !== "off") &&
+          !document.body.classList.contains("pacing-snappy") &&
           !document.body.classList.contains("anim-off") &&
           !document.body.classList.contains("razors-edge-disabled") &&
-          pacing !== "off",
+          pacing !== "off" &&
+          pacing !== "snappy",
       );
 
       if (isRazorsEdgeActive) {
@@ -3352,15 +3474,7 @@ if (typeof document !== "undefined") {
               }, 400);
             }
             setTimeout(() => {
-              if (dom.hallwayStageCamera) {
-                dom.hallwayStageCamera.classList.remove(
-                  "camera-razors-edge",
-                  "camera-razors-edge-flurry",
-                );
-              }
-              if (dom.hallwayDuelStage) {
-                dom.hallwayDuelStage.classList.remove("razors-edge-active");
-              }
+              resetRazorCamera();
             }, 350);
           }, 90);
         }
@@ -3374,7 +3488,11 @@ if (typeof document !== "undefined") {
           const isBoss =
             combatEngine && combatEngine.enemy && combatEngine.enemy.isBoss;
           const vBias = isBoss ? 0.38 : 0.48;
-          const shockScale = spellData.isCrit ? 27 : 18;
+          const isDudOrGlance =
+            Boolean(spellData.isDud) ||
+            Boolean(spellData.isGlance) ||
+            spellData.outcomeType === "dud";
+          const shockScale = isDudOrGlance ? 4 : (spellData.isCrit ? 12 : 8);
           triggerCombatShockwave(enemySlot, shockScale, vBias);
         }
 
@@ -3451,6 +3569,7 @@ if (typeof document !== "undefined") {
             strikeEl.className = `melee-strike-fx ${strikeClass}${spellData.isCrit ? " strike-crit" : ""}`;
             if (
               !document.body.classList.contains("vfx-off") &&
+              !document.body.classList.contains("pacing-snappy") &&
               !document.body.classList.contains("anim-off") &&
               typeof GeometryFactory !== "undefined" &&
               typeof GeometryFactory.getAttackImpactSvg === "function"
@@ -3606,6 +3725,7 @@ if (typeof document !== "undefined") {
               }
             } else if (
               !document.body.classList.contains("vfx-off") &&
+              !document.body.classList.contains("pacing-snappy") &&
               !document.body.classList.contains("anim-off") &&
               typeof GeometryFactory !== "undefined" &&
               typeof GeometryFactory.getAttackImpactSvg === "function"
@@ -3656,6 +3776,7 @@ if (typeof document !== "undefined") {
         if (
           !spellData.isLateSolve &&
           !document.body.classList.contains("vfx-off") &&
+          !document.body.classList.contains("pacing-snappy") &&
           !document.body.classList.contains("anim-off") &&
           typeof GeometryFactory !== "undefined" &&
           typeof GeometryFactory.getAttackImpactSvg === "function"
@@ -4355,7 +4476,12 @@ if (typeof document !== "undefined") {
               (dom.playerFighterPod
                 ? dom.playerFighterPod.querySelector(".fighter-avatar-wrapper")
                 : null);
-            const shockScale = spellData.isCrit ? 18 : 12;
+            const isDudOrGlance =
+              Boolean(spellData.isDud) ||
+              Boolean(spellData.isFizzle) ||
+              spellData.outcomeType === "dud" ||
+              spellData.outcomeType === "fizzle";
+            const shockScale = isDudOrGlance ? 4 : (spellData.isCrit ? 12 : 8);
             triggerCombatShockwave(playerSlot, shockScale, 0.48);
           }
 
@@ -4605,7 +4731,12 @@ if (typeof document !== "undefined") {
 
     function handleBossEncounter(encounterData) {
       if (!dom.bossEncounterOverlay || !encounterData) return;
-      if (document.body.classList.contains("anim-off")) return;
+      if (
+        document.body.classList.contains("pacing-snappy") ||
+        document.body.classList.contains("anim-off")
+      ) {
+        return;
+      }
 
       if (bossEncounterTimer) {
         clearTimeout(bossEncounterTimer);
@@ -4670,9 +4801,11 @@ if (typeof document !== "undefined") {
         }
       };
 
-      const duration = document.body.classList.contains("anim-reduced")
-        ? 1200
-        : 2600;
+      const duration =
+        document.body.classList.contains("pacing-standard") ||
+        document.body.classList.contains("anim-reduced")
+          ? 1200
+          : 2600;
 
       bossEncounterTimer = setTimeout(dismissOverlay, duration);
 
@@ -5737,6 +5870,10 @@ if (typeof document !== "undefined") {
     }
 
     function handleRoundTransition(done) {
+      resetRazorCamera();
+      if (dom.problemPromptBox) {
+        dom.problemPromptBox.classList.remove("defeat-mode");
+      }
       if (sfx && typeof sfx.resetBgmTempo === "function") {
         sfx.resetBgmTempo();
       }
@@ -5744,8 +5881,12 @@ if (typeof document !== "undefined") {
       if (dom.spellLane) {
         dom.spellLane.replaceChildren();
       }
-      const isAnimOff = document.body.classList.contains("anim-off");
-      const isAnimReduced = document.body.classList.contains("anim-reduced");
+      const isAnimOff =
+        document.body.classList.contains("pacing-snappy") ||
+        document.body.classList.contains("anim-off");
+      const isAnimReduced =
+        document.body.classList.contains("pacing-standard") ||
+        document.body.classList.contains("anim-reduced");
 
       if (isAnimOff) {
         if (dom.problemPromptBox) {
@@ -7044,6 +7185,7 @@ if (typeof document !== "undefined") {
         } catch (e) {}
       }
 
+      resetRazorCamera();
       if (
         window.Mathinik &&
         window.Mathinik.UI &&
@@ -7063,6 +7205,24 @@ if (typeof document !== "undefined") {
           },
         );
         openModal(dom.compactEndModal);
+
+        let debriefAutoRedirectTimer = null;
+        const redirectToDebrief = () => {
+          if (debriefAutoRedirectTimer) {
+            clearTimeout(debriefAutoRedirectTimer);
+            debriefAutoRedirectTimer = null;
+          }
+          if (typeof window !== "undefined") {
+            window.location.href = "/debrief";
+          }
+        };
+        if (dom.btnCompactExamineDebrief) {
+          dom.btnCompactExamineDebrief.onclick = (e) => {
+            if (e) e.preventDefault();
+            redirectToDebrief();
+          };
+        }
+        debriefAutoRedirectTimer = setTimeout(redirectToDebrief, 10000);
       } else if (dom.defeatModal) {
         openModal(dom.defeatModal);
       }
@@ -7128,6 +7288,17 @@ if (typeof document !== "undefined") {
     }
 
     function handleDefeatEvent(stats) {
+      if (dom.problemPromptBox) {
+        dom.problemPromptBox.classList.add("defeat-mode");
+      }
+      if (dom.problemDisplay) {
+        dom.problemDisplay.textContent = "EXAM FAILED";
+      }
+      if (dom.pauseModal) {
+        dom.pauseModal.classList.remove("active", "closing");
+        dom.pauseModal.style.display = "none";
+      }
+      resetRazorCamera();
       if (sfx && typeof sfx.resetBgmTempo === "function") {
         sfx.resetBgmTempo();
       }
@@ -7348,11 +7519,19 @@ if (typeof document !== "undefined") {
             }
           }
           if (dom.pauseModal) {
-            closeModal(dom.pauseModal);
+            dom.pauseModal.classList.remove("active", "closing");
+            dom.pauseModal.style.display = "none";
           }
+          resetRazorCamera();
           if (combatEngine) {
             combatEngine.clearTurnCountdown();
             combatEngine.state = isEndlessRetire ? "GRADUATED" : "DEFEAT";
+          }
+          if (!isEndlessRetire && dom.problemPromptBox) {
+            dom.problemPromptBox.classList.add("defeat-mode");
+            if (dom.problemDisplay) {
+              dom.problemDisplay.textContent = "EXAM FAILED";
+            }
           }
           showRunEndSummary(
             {
@@ -7546,6 +7725,13 @@ if (typeof document !== "undefined") {
         if (e.key === "Escape") {
           e.preventDefault();
           if (
+            (dom.compactEndModal && dom.compactEndModal.classList.contains("active")) ||
+            (dom.defeatModal && dom.defeatModal.classList.contains("active")) ||
+            (combatEngine && (combatEngine.state === "DEFEAT" || combatEngine.state === "GRADUATED"))
+          ) {
+            return;
+          }
+          if (
             dom.scratchpadModal &&
             dom.scratchpadModal.classList.contains("active")
           ) {
@@ -7625,6 +7811,15 @@ if (typeof document !== "undefined") {
             sfx.teardownAudioContext();
           }
           window.location.reload();
+        });
+      }
+
+      if (dom.btnCompactExamineDebrief) {
+        dom.btnCompactExamineDebrief.addEventListener("click", (e) => {
+          e.preventDefault();
+          if (typeof window !== "undefined") {
+            window.location.href = "/debrief";
+          }
         });
       }
 

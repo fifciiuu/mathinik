@@ -1,16 +1,26 @@
 class SettingsManager {
   constructor() {
-    let storedPacing = "full";
+    let storedPacing = "standard";
     try {
-      storedPacing =
+      let raw =
         localStorage.getItem("mathinik_pacing") ||
         localStorage.getItem("mathinik_anim_pacing") ||
-        "full";
-      if (storedPacing === "normal") storedPacing = "full";
+        "standard";
+      if (raw === "off") raw = "snappy";
+      else if (raw === "reduced") raw = "standard";
+      else if (raw === "full" || raw === "normal") raw = "cinematic";
+      storedPacing = ["snappy", "standard", "cinematic"].includes(raw)
+        ? raw
+        : "standard";
       localStorage.setItem("mathinik_pacing", storedPacing);
       localStorage.setItem("mathinik_anim_pacing", storedPacing);
     } catch (e) {}
     this.animPacing = storedPacing;
+    this.pacingDescriptions = {
+      snappy: "Hyper-fast arcade cadence with instant text reveals and zero animation delays.",
+      standard: "Balanced gameplay rhythm with crisp combat flow and responsive impact staging.",
+      cinematic: "Deliberate, dramatic choreography with full kinetic wind-ups and extended visual spectacle.",
+    };
 
     let storedPreset = "medium";
     try {
@@ -247,11 +257,22 @@ class SettingsManager {
   }
 
   applyBodyClasses() {
-    document.body.classList.remove("anim-reduced", "anim-off");
-    if (this.animPacing === "reduced") {
-      document.body.classList.add("anim-reduced");
-    } else if (this.animPacing === "off") {
-      document.body.classList.add("anim-off");
+    document.body.classList.remove(
+      "anim-reduced",
+      "anim-off",
+      "pacing-snappy",
+      "pacing-standard",
+      "pacing-cinematic",
+    );
+    if (this.animPacing === "snappy" || this.animPacing === "off") {
+      document.body.classList.add("pacing-snappy");
+    } else if (
+      this.animPacing === "standard" ||
+      this.animPacing === "reduced"
+    ) {
+      document.body.classList.add("pacing-standard");
+    } else {
+      document.body.classList.add("pacing-cinematic");
     }
 
     document.body.classList.remove("perf-low", "particles-off");
@@ -919,15 +940,11 @@ class SettingsManager {
     this.pacingCards.forEach((card) => {
       card.addEventListener("click", () => {
         let chosen = card.getAttribute("data-value");
-        if (chosen === "normal") chosen = "full";
+        if (chosen === "off") chosen = "snappy";
+        if (chosen === "reduced") chosen = "standard";
+        if (chosen === "full" || chosen === "normal") chosen = "cinematic";
         if (chosen) {
-          this.animPacing = chosen;
-          try {
-            localStorage.setItem("mathinik_pacing", chosen);
-            localStorage.setItem("mathinik_anim_pacing", chosen);
-          } catch (err) {}
-          this.applyBodyClasses();
-          this.syncDom();
+          this.setAnimPacing(chosen);
           if (
             this.sfx &&
             !this.masterMuted &&
@@ -936,7 +953,6 @@ class SettingsManager {
           ) {
             this.sfx.playKeyClick();
           }
-          this.emitChange();
         }
       });
     });
@@ -1184,11 +1200,15 @@ class SettingsManager {
 
     this.pacingCards.forEach((card) => {
       const val = card.getAttribute("data-value");
-      if (
-        val === this.animPacing ||
-        (val === "full" && this.animPacing === "normal") ||
-        (val === "normal" && this.animPacing === "full")
-      ) {
+      const norm =
+        val === "off"
+          ? "snappy"
+          : val === "reduced"
+            ? "standard"
+            : val === "full" || val === "normal"
+              ? "cinematic"
+              : val;
+      if (norm === this.animPacing) {
         card.classList.add("active");
       } else {
         card.classList.remove("active");
@@ -1262,12 +1282,15 @@ class SettingsManager {
   }
 
   setAnimPacing(pacing) {
-    if (pacing === "normal") pacing = "full";
-    if (["off", "reduced", "full"].includes(pacing)) {
-      this.animPacing = pacing;
+    let chosen = (pacing || "").toLowerCase();
+    if (chosen === "off") chosen = "snappy";
+    if (chosen === "reduced") chosen = "standard";
+    if (chosen === "full" || chosen === "normal") chosen = "cinematic";
+    if (["snappy", "standard", "cinematic"].includes(chosen)) {
+      this.animPacing = chosen;
       try {
-        localStorage.setItem("mathinik_pacing", pacing);
-        localStorage.setItem("mathinik_anim_pacing", pacing);
+        localStorage.setItem("mathinik_pacing", chosen);
+        localStorage.setItem("mathinik_anim_pacing", chosen);
       } catch (e) {}
       this.applyBodyClasses();
       this.syncDom();

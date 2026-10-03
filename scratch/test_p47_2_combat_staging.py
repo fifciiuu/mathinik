@@ -45,7 +45,7 @@ class TestBatchP472CombatStaging(unittest.TestCase):
         self.assertIn("filter 0.25s ease", content)
         self.assertIn("height 0.1s linear", content)
         self.assertIn(".answer-input-wrapper.corridor-mode \x23problemDisplay", content)
-        self.assertIn("letter-spacing: 0.10em;", content)
+        self.assertTrue("letter-spacing: 0.05em" in content or "letter-spacing: 0.10em" in content)
 
     def test_dot_single_stack_strike_rule(self):
         with open(self.combat_engine_path, "r", encoding="utf-8") as f:

@@ -722,110 +722,46 @@ body.vfx-off .agi-pip.overdrive {
   position: relative;
 }
 
-.equation-timer-svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 10;
-  overflow: visible;
-  border-radius: inherit;
-}
-
-.equation-timer-track {
-  fill: none;
-  stroke: rgba(255, 255, 255, 0.05);
-  stroke-width: 2.5;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-}
-
-.equation-timer-edge {
-  fill: none;
-  stroke-width: 2.5;
-  stroke-dasharray: 100;
-  stroke-dashoffset: 0;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-  transition:
-    stroke 0.25s ease,
-    filter 0.25s ease;
-}
-
-.timer-zone-ultrafast .vertical-timer-fill,
-.vertical-timer-fill.timer-zone-ultrafast {
-  background: linear-gradient(180deg, #ffffff 0%, #e0f2fe 100%);
-  box-shadow:
-    0 0 10px rgba(255, 255, 255, 0.95),
-    0 0 20px rgba(56, 189, 248, 0.7);
-}
-.equation-timer-edge.timer-zone-ultrafast {
-  stroke: #ffffff;
-  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.95))
-    drop-shadow(0 0 12px rgba(56, 189, 248, 0.75));
-}
-
-.timer-zone-fast .vertical-timer-fill,
-.vertical-timer-fill.timer-zone-fast {
-  background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
-  box-shadow:
-    0 0 8px rgba(245, 158, 11, 0.85),
-    0 0 16px rgba(217, 119, 6, 0.5);
-}
-.equation-timer-edge.timer-zone-fast {
-  stroke: #f59e0b;
-  filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.9))
-    drop-shadow(0 0 12px rgba(217, 119, 6, 0.5));
-}
-
-.timer-zone-standard .vertical-timer-fill,
-.vertical-timer-fill.timer-zone-standard {
-  background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
-  box-shadow: 0 0 6px rgba(56, 189, 248, 0.65);
-}
-.equation-timer-edge.timer-zone-standard {
-  stroke: #38bdf8;
-  filter: drop-shadow(0 0 5px rgba(56, 189, 248, 0.7));
-}
-
-.timer-zone-dud .vertical-timer-fill,
-.vertical-timer-fill.timer-zone-dud {
-  background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%);
-  box-shadow: 0 0 6px rgba(245, 158, 11, 0.6);
-}
-.equation-timer-edge.timer-zone-dud {
-  stroke: #f59e0b;
-  filter: drop-shadow(0 0 5px rgba(245, 158, 11, 0.65));
-}
-
 @keyframes emergencyTimerPulse {
   0%,
   100% {
-    opacity: 1;
-    filter: drop-shadow(0 0 8px rgba(244, 63, 94, 1))
-      drop-shadow(0 0 16px rgba(244, 63, 94, 0.8));
+    box-shadow: 0 0 18px rgba(244, 63, 94, 0.7);
   }
   50% {
-    opacity: 0.35;
-    filter: drop-shadow(0 0 2px rgba(244, 63, 94, 0.4));
+    box-shadow: 0 0 6px rgba(244, 63, 94, 0.3);
   }
 }
 
-.timer-zone-fail .vertical-timer-fill,
-.vertical-timer-fill.timer-zone-fail {
-  background: linear-gradient(180deg, #f43f5e 0%, #be123c 100%);
-  animation: emergencyTimerPulse 0.4s infinite alternate;
+.answer-input-wrapper.timer-pulse-danger,
+.vertical-timer-fill.timer-pulse-danger {
+  animation: emergencyTimerPulse 0.4s infinite alternate ease-in-out;
 }
-.equation-timer-edge.timer-zone-fail {
-  stroke: #f43f5e;
-  animation: emergencyTimerPulse 0.4s infinite alternate;
+
+.floating-dmg-text.crit-ultrafast {
+  color: #ffffff !important;
+  text-shadow:
+    0 0 10px #ffffff,
+    0 0 20px rgba(56, 189, 248, 0.8) !important;
+}
+
+.telemetry-badge-ultrafast {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid #ffffff;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.6);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-family: var(--font-mono, monospace);
+  font-weight: 800;
+  font-size: 10px;
+  display: inline-block;
 }
 
 .turn-timer-bar {
   transition:
     height 1s linear,
-    background 0.25s ease;
+    background 0.25s ease,
+    filter 0.25s ease;
 }
 
 .virtual-keypad {
@@ -1499,14 +1435,14 @@ body.vfx-off .agi-pip.overdrive {
 }
 
 .hallway-stage-camera.camera-razors-edge {
-  transform: scale(1.28) translate3d(var(--cam-pan-x, -6%), var(--cam-pan-y, -1%), 0);
-  transform-origin: 75% 38%;
+  transform: scale(1.28) translate3d(var(--cam-pan-x, -3%), var(--cam-pan-y, -1%), 0);
+  transform-origin: 68% 42%;
   filter: contrast(1.08) saturate(1.15);
 }
 
 .hallway-stage-camera.camera-razors-edge-flurry {
   transform: scale(1.15) translate3d(-3%, -1%, 0);
-  transform-origin: 75% 38%;
+  transform-origin: 68% 42%;
   filter: contrast(1.04) saturate(1.08);
 }
 
@@ -1545,16 +1481,16 @@ body.vfx-off .agi-pip.overdrive {
   animation-play-state: paused !important;
 }
 
-body.anim-off .hallway-stage-camera,
-body.anim-off .hallway-duel-stage.razors-edge-active::before,
-body.anim-off .hallway-duel-stage.razors-edge-active::after {
+body.pacing-snappy .hallway-stage-camera,
+body.pacing-snappy .hallway-duel-stage.razors-edge-active::before,
+body.pacing-snappy .hallway-duel-stage.razors-edge-active::after {
   transform: none !important;
   transition: none !important;
   filter: none !important;
 }
 
-body.anim-pacing-reduced .hallway-stage-camera.camera-razors-edge {
-  transform: scale(1.1) translate3d(-4%, -1%, 0);
+body.pacing-standard .hallway-stage-camera.camera-razors-edge {
+  transform: scale(1.1) translate3d(-3%, -1%, 0);
 }
 
 body.razors-edge-disabled .hallway-stage-camera,
@@ -1563,6 +1499,10 @@ body.razors-edge-disabled .hallway-duel-stage.razors-edge-active::after {
   transform: none !important;
   transition: none !important;
   filter: none !important;
+}
+
+#compactEndModal {
+  z-index: 1200 !important;
 }
 
 .hallway-depth-fog {
@@ -2374,8 +2314,7 @@ body.razors-edge-disabled .hallway-duel-stage.razors-edge-active::after {
   z-index: 50 !important;
 }
 
-body.anim-reduced .speech-bubble,
-body.anim-off .speech-bubble {
+body.pacing-snappy .speech-bubble {
   display: none !important;
 }
 
@@ -2829,7 +2768,7 @@ body.anim-off .speech-bubble {
 }
 
 body.vfx-reduced .fighter-defeat-collapse,
-body.anim-reduced .fighter-defeat-collapse {
+body.pacing-standard .fighter-defeat-collapse {
   animation: characterDefeatCollapseQuick 0.5s ease-out forwards !important;
 }
 
@@ -2842,14 +2781,14 @@ body.vfx-reduced .fighter-defeat-collapse .char-head {
 }
 
 body.vfx-off .fighter-defeat-collapse,
-body.anim-off .fighter-defeat-collapse {
+body.pacing-snappy .fighter-defeat-collapse {
   animation: none !important;
   opacity: 0 !important;
   transform: translateY(32px) rotate(75deg) !important;
 }
 
 body.vfx-off .death-dust-particle,
-body.anim-off .death-dust-particle,
+body.pacing-snappy .death-dust-particle,
 body.particles-off .death-dust-particle {
   display: none !important;
 }
@@ -2941,7 +2880,7 @@ body.particles-off .death-dust-particle {
   align-items: center;
   gap: 8px;
   background: #0b1220;
-  border: 2px solid var(--border-subtle);
+  border: 1.5px solid var(--timer-color, var(--border-subtle));
   border-radius: 6px;
   padding: 4px 12px;
   min-width: 0;
@@ -2949,15 +2888,15 @@ body.particles-off .death-dust-particle {
   min-height: 48px;
   max-height: 48px;
   box-sizing: border-box;
-  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.6);
+  box-shadow: var(--timer-glow, inset 0 2px 6px rgba(0, 0, 0, 0.6));
   transition:
-    border-color 0.15s ease,
-    box-shadow 0.15s ease;
+    border-color 0.1s ease,
+    box-shadow 0.1s ease;
 }
 
 .answer-input-wrapper:focus-within {
-  border-color: var(--border-subtle);
-  box-shadow: none;
+  border-color: var(--timer-color, var(--border-subtle));
+  box-shadow: var(--timer-glow, none);
 }
 
 .answer-input-wrapper.spike-box {
@@ -2988,12 +2927,38 @@ body.particles-off .death-dust-particle {
   width: 100%;
   text-align: center;
   justify-content: center;
-  letter-spacing: 0.10em;
+  font-size: clamp(13px, 1.6vw, 18px) !important;
+  letter-spacing: 0.05em !important;
+  white-space: nowrap !important;
   min-width: 0;
   padding: 0 16px;
   box-sizing: border-box;
   overflow: visible;
   text-overflow: clip;
+}
+
+.answer-input-wrapper.defeat-mode #answerInput,
+.answer-input-wrapper.defeat-mode #equationEquals,
+.answer-input-wrapper.defeat-mode .equation-question-mark,
+.equation-display.defeat-mode #answerInput,
+.equation-display.defeat-mode #equationEquals,
+.equation-display.defeat-mode .equation-question-mark {
+  display: none !important;
+}
+
+.answer-input-wrapper.defeat-mode,
+.equation-display.defeat-mode {
+  justify-content: center !important;
+  align-items: center !important;
+}
+
+.answer-input-wrapper.defeat-mode #problemDisplay,
+.equation-display.defeat-mode #problemDisplay {
+  width: 100% !important;
+  text-align: center !important;
+  justify-content: center !important;
+  font-size: clamp(14px, 1.8vw, 20px) !important;
+  min-width: 0 !important;
 }
 
 .equation-prefix,
@@ -4745,7 +4710,7 @@ body.particles-off .death-dust-particle {
   background: rgba(250, 204, 21, 0.08);
 }
 
-body.anim-off .perk-draft-card.selected {
+body.pacing-snappy .perk-draft-card.selected {
   transform: none;
 }
 
@@ -4941,70 +4906,70 @@ body.anim-off .perk-draft-card.selected {
   line-height: 1.35;
 }
 
-body.anim-reduced .player-wand-swing,
-body.anim-reduced .enemy-wand-swing {
+body.pacing-standard .player-wand-swing,
+body.pacing-standard .enemy-wand-swing {
   animation-duration: 0.2s !important;
 }
 
-body.anim-reduced .player-melee-rush,
-body.anim-reduced .player-melee-stumble,
-body.anim-reduced .player-melee-whiff,
-body.anim-reduced .enemy-melee-rush,
-body.anim-reduced .enemy-punch-dash,
-body.anim-reduced .melee-lunge-hold,
-body.anim-reduced .melee-two-step-retreat {
+body.pacing-standard .player-melee-rush,
+body.pacing-standard .player-melee-stumble,
+body.pacing-standard .player-melee-whiff,
+body.pacing-standard .enemy-melee-rush,
+body.pacing-standard .enemy-punch-dash,
+body.pacing-standard .melee-lunge-hold,
+body.pacing-standard .melee-two-step-retreat {
   animation-duration: 0.42s !important;
 }
 
-body.anim-reduced .spell-projectile {
+body.pacing-standard .spell-projectile {
   animation-duration: 0.2s !important;
 }
 
-body.anim-reduced .player-walking {
+body.pacing-standard .player-walking {
   animation-duration: 0.2s !important;
 }
 
-body.anim-reduced .enemy-pod.enemy-entering {
+body.pacing-standard .enemy-pod.enemy-entering {
   animation-duration: 0.25s !important;
 }
 
-body.anim-reduced .enemy-pod.enemy-defeated-exit {
+body.pacing-standard .enemy-pod.enemy-defeated-exit {
   animation-duration: 0.15s !important;
 }
 
-body.anim-off .spell-projectile {
+body.pacing-snappy .spell-projectile {
   display: none !important;
 }
 
-body.anim-off .player-wand-swing,
-body.anim-off .enemy-wand-swing,
-body.anim-off .player-melee-rush,
-body.anim-off .player-melee-stumble,
-body.anim-off .player-melee-whiff,
-body.anim-off .enemy-punch-dash,
-body.anim-off .enemy-melee-rush,
-body.anim-off .melee-lunge-hold,
-body.anim-off .melee-two-step-retreat,
-body.anim-off .jock-slip-fumble,
-body.anim-off .enemy-blunder-fumble,
-body.anim-off .character-flinch-enemy,
-body.anim-off .character-flinch-enemy-light,
-body.anim-off .character-flinch-player,
-body.anim-off .character-flinch-player-light,
-body.anim-off .shake-effect,
-body.anim-off .hit-flash,
-body.anim-off .player-walking,
-body.anim-off .enemy-pod.enemy-entering,
-body.anim-off .enemy-pod.enemy-defeated-exit {
+body.pacing-snappy .player-wand-swing,
+body.pacing-snappy .enemy-wand-swing,
+body.pacing-snappy .player-melee-rush,
+body.pacing-snappy .player-melee-stumble,
+body.pacing-snappy .player-melee-whiff,
+body.pacing-snappy .enemy-punch-dash,
+body.pacing-snappy .enemy-melee-rush,
+body.pacing-snappy .melee-lunge-hold,
+body.pacing-snappy .melee-two-step-retreat,
+body.pacing-snappy .jock-slip-fumble,
+body.pacing-snappy .enemy-blunder-fumble,
+body.pacing-snappy .character-flinch-enemy,
+body.pacing-snappy .character-flinch-enemy-light,
+body.pacing-snappy .character-flinch-player,
+body.pacing-snappy .character-flinch-player-light,
+body.pacing-snappy .shake-effect,
+body.pacing-snappy .hit-flash,
+body.pacing-snappy .player-walking,
+body.pacing-snappy .enemy-pod.enemy-entering,
+body.pacing-snappy .enemy-pod.enemy-defeated-exit {
   animation: none !important;
   transform: none !important;
   opacity: 1 !important;
 }
 
-body.anim-off .hallway-duel-stage.hallway-traveling .hallway-perspective-floor,
-body.anim-off .hallway-duel-stage.hallway-traveling .hallway-lockers-bg,
-body.anim-off .hallway-duel-stage.hallway-traveling .hallway-ceiling-lights,
-body.anim-off .hallway-duel-stage.hallway-traveling .hallway-receding-doors {
+body.pacing-snappy .hallway-duel-stage.hallway-traveling .hallway-perspective-floor,
+body.pacing-snappy .hallway-duel-stage.hallway-traveling .hallway-lockers-bg,
+body.pacing-snappy .hallway-duel-stage.hallway-traveling .hallway-ceiling-lights,
+body.pacing-snappy .hallway-duel-stage.hallway-traveling .hallway-receding-doors {
   animation: none !important;
 }
 
@@ -5905,13 +5870,13 @@ body.vfx-off .screen-shake {
   0% {
     transform: scale(0.2);
     opacity: 1;
-    border-width: 6px;
+    border-width: 4px;
   }
   50% {
     opacity: 0.8;
   }
   100% {
-    transform: scale(var(--shock-scale, 18));
+    transform: scale(clamp(3, var(--shock-scale, 8), 12));
     opacity: 0;
     border-width: 1px;
   }
@@ -6207,11 +6172,11 @@ body.vfx-off .timeline-card.active-turn-card::after {
   display: none !important;
 }
 
-body.anim-pacing-off .hp-bar-ghost {
+body.pacing-snappy .hp-bar-ghost {
   transition: none !important;
 }
 
-body.anim-pacing-reduced .violent-screen-rumble {
+body.pacing-standard .violent-screen-rumble {
   animation-duration: 0.2s !important;
 }
 
@@ -7734,7 +7699,7 @@ body.shake-reduced .violent-screen-rumble {
   }
 }
 
-body.anim-off .major-impact-svg {
+body.pacing-snappy .major-impact-svg {
   display: none !important;
   animation: none !important;
 }
@@ -8085,11 +8050,11 @@ body.vfx-off .major-impact-svg {
   animation: healBurstAnim 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-body.anim-reduced .heal-burst-overlay {
+body.pacing-standard .heal-burst-overlay {
   animation-duration: 0.3s !important;
 }
 
-body.anim-off .heal-burst-overlay {
+body.pacing-snappy .heal-burst-overlay {
   display: none !important;
 }
 
@@ -8548,28 +8513,28 @@ body.perf-low .crit-shockwave-ring {
   }
 }
 
-body.anim-off .character-evade-duck,
-body.anim-off .character-evade-sway,
-body.anim-off .character-evade-hop,
-body.anim-off .player-spike-backfire,
-body.anim-off .weapon-swapping,
-body.anim-off .weapon-swapping .weapon-container,
-body.anim-off .boss-encounter-overlay.active .encounter-stamp-badge,
-body.anim-off .spike-impact-frame-flash.active {
+body.pacing-snappy .character-evade-duck,
+body.pacing-snappy .character-evade-sway,
+body.pacing-snappy .character-evade-hop,
+body.pacing-snappy .player-spike-backfire,
+body.pacing-snappy .weapon-swapping,
+body.pacing-snappy .weapon-swapping .weapon-container,
+body.pacing-snappy .boss-encounter-overlay.active .encounter-stamp-badge,
+body.pacing-snappy .spike-impact-frame-flash.active {
   animation: none !important;
 }
 
-body.anim-reduced .character-evade-duck,
-body.anim-reduced .character-evade-sway,
-body.anim-reduced .character-evade-hop {
+body.pacing-standard .character-evade-duck,
+body.pacing-standard .character-evade-sway,
+body.pacing-standard .character-evade-hop {
   animation-duration: 0.2s !important;
 }
 
-body.anim-reduced .player-spike-backfire {
+body.pacing-standard .player-spike-backfire {
   animation-duration: 0.3s !important;
 }
 
-body.anim-reduced .boss-encounter-overlay.active .encounter-stamp-badge {
+body.pacing-standard .boss-encounter-overlay.active .encounter-stamp-badge {
   animation-duration: 0.15s !important;
 }
 
@@ -9033,29 +8998,29 @@ body.shake-off .boss-encounter-overlay {
   }
 }
 
-body.anim-off [class*="boss-aura"]::before,
-body.anim-off .projectile-charge-tip,
-body.anim-off .projectile-trail-particle,
-body.anim-off .fighter-avatar-wrapper.aura-flare-upward,
-body.anim-off .fighter-avatar-wrapper.powerup-charge-pose {
+body.pacing-snappy [class*="boss-aura"]::before,
+body.pacing-snappy .projectile-charge-tip,
+body.pacing-snappy .projectile-trail-particle,
+body.pacing-snappy .fighter-avatar-wrapper.aura-flare-upward,
+body.pacing-snappy .fighter-avatar-wrapper.powerup-charge-pose {
   animation: none !important;
   transform: none !important;
 }
 
-body.anim-off .spell-projectile {
+body.pacing-snappy .spell-projectile {
   display: none !important;
 }
 
-body.anim-reduced [class*="boss-aura"]::before {
+body.pacing-standard [class*="boss-aura"]::before {
   animation-duration: 4s !important;
 }
 
-body.anim-reduced .projectile-charge-tip {
+body.pacing-standard .projectile-charge-tip {
   animation-duration: 0.15s !important;
 }
 
-body.anim-reduced .fighter-avatar-wrapper.aura-flare-upward,
-body.anim-reduced .fighter-avatar-wrapper.powerup-charge-pose {
+body.pacing-standard .fighter-avatar-wrapper.aura-flare-upward,
+body.pacing-standard .fighter-avatar-wrapper.powerup-charge-pose {
   animation-duration: 0.2s !important;
 }
 
@@ -9525,37 +9490,37 @@ body.is-boss-active #enemyCard #enemyCardComposureOuter {
   box-shadow: 0 0 10px rgba(245, 158, 11, 0.3) !important;
 }
 
-body.anim-off #bossGrandBar {
+body.pacing-snappy #bossGrandBar {
   animation: none !important;
 }
 
-body.anim-off #bossGrandBar.boss-desperation {
+body.pacing-snappy #bossGrandBar.boss-desperation {
   animation: none !important;
   border-color: rgba(220, 38, 38, 0.6);
   box-shadow: 0 0 16px rgba(220, 38, 38, 0.4);
 }
 
-body.anim-off .boss-composure-track.stagger-break-shatter {
+body.pacing-snappy .boss-composure-track.stagger-break-shatter {
   animation: none !important;
 }
 
-body.anim-off .boss-composure-fill.composure-layer-refill {
+body.pacing-snappy .boss-composure-fill.composure-layer-refill {
   animation: none !important;
 }
 
-body.anim-off .screen-vignette.boss-desperation-vignette {
+body.pacing-snappy .screen-vignette.boss-desperation-vignette {
   animation: none !important;
 }
 
-body.anim-reduced #bossGrandBar {
+body.pacing-standard #bossGrandBar {
   animation-duration: 0.25s !important;
 }
 
-body.anim-reduced #bossGrandBar.boss-desperation {
+body.pacing-standard #bossGrandBar.boss-desperation {
   animation-duration: 2.8s !important;
 }
 
-body.anim-reduced .boss-composure-fill.composure-layer-refill {
+body.pacing-standard .boss-composure-fill.composure-layer-refill {
   animation-duration: 0.2s !important;
 }
 
@@ -10509,14 +10474,10 @@ body.vfx-off .glass-fracture-shard {
   }
 }
 
-.anim-off .boss-ultimate-overlay,
-body.anim-off .boss-ultimate-overlay,
-.anim-off .boss-vfx-svg,
-body.anim-off .boss-vfx-svg,
-.anim-pacing-off .boss-ultimate-overlay,
-body.anim-pacing-off .boss-ultimate-overlay,
-.anim-pacing-off .boss-vfx-svg,
-body.anim-pacing-off .boss-vfx-svg {
+.pacing-snappy .boss-ultimate-overlay,
+body.pacing-snappy .boss-ultimate-overlay,
+.pacing-snappy .boss-vfx-svg,
+body.pacing-snappy .boss-vfx-svg {
   animation: none !important;
   transition: none !important;
 }

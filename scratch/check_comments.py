@@ -108,6 +108,7 @@ files = [
     "scratch/test_p48_razors_edge.py",
     "scratch/test_p47_2_combat_staging.py",
     "scratch/test_p47_3_combat_overhaul.py",
+    "scratch/test_p47_4_softlocks_timers.py",
 ]
 
 total_comments = 0

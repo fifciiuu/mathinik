@@ -465,29 +465,29 @@ button {
   color: #f87171;
 }
 
-body.anim-reduced .player-wand-swing,
-body.anim-reduced .enemy-wand-swing {
+body.pacing-standard .player-wand-swing,
+body.pacing-standard .enemy-wand-swing {
   animation-duration: 0.2s !important;
 }
 
-body.anim-reduced .spell-projectile {
+body.pacing-standard .spell-projectile {
   animation-duration: 0.2s !important;
 }
 
-body.anim-off .spell-projectile {
+body.pacing-snappy .spell-projectile {
   display: none !important;
 }
 
-body.anim-off .player-wand-swing,
-body.anim-off .enemy-wand-swing,
-body.anim-off .enemy-punch-dash,
-body.anim-off .enemy-blunder-stumble,
-body.anim-off .character-flinch-enemy,
-body.anim-off .character-flinch-player,
-body.anim-off .player-blunder-fumble,
-body.anim-off .enemy-blunder-fumble,
-body.anim-off .shake-effect,
-body.anim-off .hit-flash {
+body.pacing-snappy .player-wand-swing,
+body.pacing-snappy .enemy-wand-swing,
+body.pacing-snappy .enemy-punch-dash,
+body.pacing-snappy .enemy-blunder-stumble,
+body.pacing-snappy .character-flinch-enemy,
+body.pacing-snappy .character-flinch-player,
+body.pacing-snappy .player-blunder-fumble,
+body.pacing-snappy .enemy-blunder-fumble,
+body.pacing-snappy .shake-effect,
+body.pacing-snappy .hit-flash {
   animation: none !important;
 }
 
