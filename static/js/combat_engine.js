@@ -2713,6 +2713,53 @@ class CombatEngine {
       }
     }
 
+    let isRazorsEdge = false;
+    let razorsEdgeType = null;
+    let razorsEdgeEpsilon = 0;
+
+    if (
+      this.enemy &&
+      this.enemy.hp > 0 &&
+      !evalResult.isDud &&
+      !evalResult.isTimeout &&
+      (!this.animationPacing || this.animationPacing !== "off") &&
+      !this.isSync
+    ) {
+      const sim = this.simulatePlayerAttack(
+        this.enemy,
+        finalDamage,
+        playerDamageType,
+        hits,
+        hitDamages,
+      );
+      const eps = Math.max(1, Math.min(30, Math.ceil(this.enemy.maxHp * 0.03)));
+      if (sim.simulatedHp <= 0 && sim.overkill <= eps) {
+        isRazorsEdge = true;
+        razorsEdgeType = "OVERKILL";
+        razorsEdgeEpsilon = eps;
+      } else if (sim.simulatedHp > 0 && sim.simulatedHp <= eps) {
+        isRazorsEdge = true;
+        razorsEdgeType = "SURVIVAL";
+        razorsEdgeEpsilon = eps;
+      }
+    }
+
+    if (isRazorsEdge) {
+      if (hits === 1) {
+        if (pacing === "reduced") {
+          impactDelay += 150;
+        } else if (pacing !== "off" && !this.isSync) {
+          impactDelay += 600;
+        }
+      } else {
+        if (pacing === "reduced") {
+          finisherDelayMs += 200;
+        } else if (pacing !== "off" && !this.isSync) {
+          finisherDelayMs += 650;
+        }
+      }
+    }
+
     if (evalResult.isFastSolve) {
       if (this.sfx) this.sfx.playFastSolve();
       this.log(
@@ -2771,6 +2818,9 @@ class CombatEngine {
       finisherDelayMs: finisherDelayMs,
       damageDistribution: damageDistribution,
       intentType: "ATTACK",
+      isRazorsEdge: isRazorsEdge,
+      razorsEdgeType: razorsEdgeType,
+      razorsEdgeEpsilon: razorsEdgeEpsilon,
       appliedStatuses:
         this.enemy && this.enemy.statuses
           ? this.enemy.statuses.map((s) => s.type || s.id)
@@ -3002,7 +3052,14 @@ class CombatEngine {
         impactDelay + (hits - 2) * hitIntervalMs + finisherDelayMs;
       postTurnDelay = Math.max(postTurnDelay, finisherLandTime + 450);
     }
-    if (pacing === "reduced") postTurnDelay = 450;
+    if (isRazorsEdge) {
+      const lastHitTime =
+        hits > 1
+          ? impactDelay + (hits - 2) * hitIntervalMs + finisherDelayMs
+          : impactDelay;
+      postTurnDelay = Math.max(postTurnDelay, lastHitTime + 100 + 650 + 200);
+    }
+    if (pacing === "reduced") postTurnDelay = isRazorsEdge ? 700 : 450;
     else if (pacing === "off") postTurnDelay = 0;
 
     if (this.isSync || postTurnDelay === 0) {
@@ -4638,6 +4695,124 @@ class CombatEngine {
         }
       }
     }
+  }
+
+  simulatePlayerAttack(
+    target,
+    totalDamage,
+    damageType = DAMAGE_TYPES.PHYSICAL,
+    hits = 1,
+    hitDamages = null,
+  ) {
+    if (!target) {
+      return {
+        predictedRemainingHp: 0,
+        simulatedHp: 0,
+        overkill: 0,
+        totalDamageDealt: 0,
+      };
+    }
+    const resolvedAttacker = this.player || {};
+    let simHp = target.hp;
+    let simShield = target.shield || 0;
+    const effectiveHits = hits || 1;
+    const damages =
+      Array.isArray(hitDamages) && hitDamages.length === effectiveHits
+        ? hitDamages
+        : [totalDamage];
+
+    let totalDealtToHp = 0;
+
+    for (let i = 0; i < damages.length; i++) {
+      let amount = damages[i];
+      let curType = damageType;
+
+      let mitigatedDamage = amount;
+      if (curType !== DAMAGE_TYPES.TRUE) {
+        const K = 100;
+        const pierceBonus = this.getStatusValue(resolvedAttacker, "PIERCE");
+        const effectivePen = Math.max(
+          0,
+          (resolvedAttacker.pen || 0) + pierceBonus,
+        );
+
+        let rawStat = 0;
+        const armorBreak = this.getStatusValue(target, "ARMOR_BREAK");
+        if (curType === DAMAGE_TYPES.PHYSICAL) {
+          rawStat = Math.max(
+            0,
+            (target.def || 0) +
+              this.getStatusValue(target, "FORTIFY") -
+              armorBreak,
+          );
+        } else if (curType === DAMAGE_TYPES.MAGIC) {
+          rawStat = Math.max(
+            0,
+            (target.res || 0) +
+              this.getStatusValue(target, "WARD") -
+              armorBreak,
+          );
+          if (target === this.enemy && this.hasMutator("recursion_depth")) {
+            rawStat = Math.floor(rawStat * 0.75);
+          }
+        }
+        if (target.isStaggered || this.getStatus(target, "STAGGER")) {
+          rawStat = 0;
+        }
+        if (
+          resolvedAttacker === this.player &&
+          this.player.combo >= 10 &&
+          this.hasPerk("thesis_asymptotic_mastery")
+        ) {
+          rawStat = 0;
+        }
+        const disgraced =
+          target.statuses && target.statuses.find((s) => s.type === "DISGRACED");
+        if (disgraced) {
+          rawStat = Math.floor(rawStat * (1 - (disgraced.value || 0.25)));
+        }
+        const effectiveStat = Math.max(0, rawStat || 0);
+        const stat_after_pen = effectiveStat * (K / (K + effectivePen));
+        const denom = stat_after_pen + K;
+        let mitigationMult = denom > 0 ? 1 - stat_after_pen / denom : 1.0;
+        mitigationMult = Math.min(1.0, Math.max(0.05, mitigationMult));
+        mitigatedDamage = Math.max(
+          1,
+          Math.round(mitigatedDamage * mitigationMult),
+        );
+      }
+
+      const vulnStatus =
+        target.statuses && target.statuses.find((s) => s.type === "VULNERABLE");
+      if (vulnStatus) {
+        const vulnMult = 1 + (vulnStatus.value || 0.3);
+        mitigatedDamage = Math.round(mitigatedDamage * vulnMult);
+      }
+
+      let unblocked = mitigatedDamage;
+      if (curType !== DAMAGE_TYPES.TRUE && simShield > 0) {
+        if (simShield >= unblocked) {
+          simShield -= unblocked;
+          unblocked = 0;
+        } else {
+          unblocked -= simShield;
+          simShield = 0;
+        }
+      }
+
+      totalDealtToHp += unblocked;
+      simHp -= unblocked;
+    }
+
+    const predictedRemainingHp = Math.max(0, simHp);
+    const overkill = simHp <= 0 ? Math.abs(simHp) : 0;
+
+    return {
+      predictedRemainingHp: predictedRemainingHp,
+      simulatedHp: simHp,
+      overkill: overkill,
+      totalDamageDealt: totalDealtToHp,
+    };
   }
 
   applyDamageTo(

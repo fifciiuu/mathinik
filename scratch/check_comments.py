@@ -105,6 +105,7 @@ files = [
     "scratch/test_p46_5_visual_depth.py",
     "scratch/test_p47_bugfixes.py",
     "scratch/test_p47_1_arena_lifecycle.py",
+    "scratch/test_p48_razors_edge.py",
 ]
 
 total_comments = 0

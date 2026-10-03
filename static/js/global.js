@@ -638,6 +638,7 @@ if (typeof document !== "undefined") {
       noSetsText: document.getElementById("noSetsText"),
       activeSetsList: document.getElementById("activeSetsList"),
       hallwayDuelStage: document.getElementById("hallwayDuelStage"),
+      hallwayStageCamera: document.getElementById("hallwayStageCamera"),
       playerFighterPod: document.getElementById("playerFighterPod"),
       playerBubble: document.getElementById("playerBubble"),
       enemyFighterPod: document.getElementById("enemyFighterPod"),
@@ -2858,6 +2859,36 @@ if (typeof document !== "undefined") {
         sfx.playSpellCast(spellData.major, spellData.isCrit, isMelee);
       }
       const pacing = combatEngine.animationPacing || "normal";
+      const isRazorsEdgeActive = Boolean(
+        spellData &&
+          spellData.isRazorsEdge &&
+          (!window.settingsManager ||
+            window.settingsManager.razorsEdge !== "off") &&
+          !document.body.classList.contains("anim-off") &&
+          !document.body.classList.contains("razors-edge-disabled") &&
+          pacing !== "off",
+      );
+
+      if (isRazorsEdgeActive) {
+        if (dom.hallwayDuelStage) {
+          dom.hallwayDuelStage.classList.add("razors-edge-active");
+        }
+        if (sfx) {
+          sfx.setMuffled(true);
+          sfx.playHeartbeatPulse(1.0);
+        }
+        const hitsCount = Math.max(1, spellData.hits || 1);
+        if (hitsCount > 1) {
+          if (dom.hallwayStageCamera) {
+            dom.hallwayStageCamera.classList.add("camera-razors-edge-flurry");
+          }
+        } else {
+          if (dom.hallwayStageCamera) {
+            dom.hallwayStageCamera.classList.add("camera-razors-edge");
+          }
+        }
+      }
+
       const currentAttackStyle = isMelee ? "MELEE" : "RANGED";
       if (
         lastPlayerAttackStyle &&
@@ -2925,7 +2956,7 @@ if (typeof document !== "undefined") {
               typeof spellData.hitIntervalMs === "number"
                 ? spellData.hitIntervalMs
                 : 120;
-            const finisherDelayMs =
+            let finisherDelayMs =
               typeof spellData.finisherDelayMs === "number"
                 ? spellData.finisherDelayMs
                 : 240;
@@ -2935,6 +2966,9 @@ if (typeof document !== "undefined") {
                 ? 850
                 : 740;
             if (pacing === "reduced") impactDelay = 220;
+            if (isRazorsEdgeActive) {
+              finisherDelayMs += pacing === "reduced" ? 200 : 650;
+            }
             const finisherLandTime =
               impactDelay + (hits - 2) * hitIntervalMs + finisherDelayMs;
             const holdStartDelay = Math.min(
@@ -2945,6 +2979,22 @@ if (typeof document !== "undefined") {
             dom.playerAvatarSlot.classList.add("player-melee-rush");
             if (spellData.isCrit)
               dom.playerAvatarSlot.classList.add("crit-rush");
+
+            if (isRazorsEdgeActive) {
+              const fullZoomDelay = Math.max(
+                0,
+                finisherLandTime - (finisherDelayMs || 240),
+              );
+              setTimeout(() => {
+                if (dom.hallwayStageCamera) {
+                  dom.hallwayStageCamera.classList.remove(
+                    "camera-razors-edge-flurry",
+                  );
+                  dom.hallwayStageCamera.classList.add("camera-razors-edge");
+                }
+                if (sfx) sfx.playHeartbeatPulse(1.5);
+              }, fullZoomDelay);
+            }
 
             setTimeout(() => {
               if (dom.playerAvatarSlot) {
@@ -2997,8 +3047,17 @@ if (typeof document !== "undefined") {
               { once: true },
             );
 
-            const meleeCleanTime =
+            let meleeCleanTime =
               pacing === "reduced" ? 450 : spellData.isLateSolve ? 1850 : 1800;
+            if (isRazorsEdgeActive) {
+              meleeCleanTime += pacing === "reduced" ? 200 : 700;
+              const pulseDelay = Math.round(
+                (pacing === "reduced" ? 370 : 1340) * 0.5,
+              );
+              setTimeout(() => {
+                if (sfx) sfx.playHeartbeatPulse(1.4);
+              }, pulseDelay);
+            }
             if (spellData.isLateSolve) {
               dom.playerAvatarSlot.classList.add("player-melee-stumble");
               cleanupTimer = setTimeout(cleanupMeleeLunge, meleeCleanTime);
@@ -3057,6 +3116,69 @@ if (typeof document !== "undefined") {
           spellData.outcomeType === "fizzle" ||
           spellData.outcomeType === "self_damage";
 
+        if (isRazorsEdgeActive) {
+          if (dom.hallwayStageCamera) {
+            dom.hallwayStageCamera.classList.add("impact-freeze");
+          }
+          if (dom.enemyAvatarSlot) {
+            dom.enemyAvatarSlot.classList.add("impact-freeze");
+          }
+          if (dom.playerAvatarSlot) {
+            dom.playerAvatarSlot.classList.add("impact-freeze");
+          }
+
+          const badgeEl = document.createElement("div");
+          const isKill = spellData.razorsEdgeType === "OVERKILL";
+          badgeEl.className = `razors-edge-badge ${isKill ? "badge-overkill" : "badge-survival"}`;
+          badgeEl.textContent = isKill
+            ? `RAZOR FINISH [≤${spellData.razorsEdgeEpsilon || 3} HP OVERKILL]`
+            : `NARROW SURVIVAL [${spellData.razorsEdgeEpsilon || 3} HP LEFT]`;
+          const hostStage = dom.hallwayDuelStage || document.body;
+          badgeEl.style.left = "62%";
+          badgeEl.style.top = "38%";
+          hostStage.appendChild(badgeEl);
+          setTimeout(() => badgeEl.remove(), 1400);
+
+          setTimeout(() => {
+            if (dom.hallwayStageCamera) {
+              dom.hallwayStageCamera.classList.remove("impact-freeze");
+            }
+            if (dom.enemyAvatarSlot) {
+              dom.enemyAvatarSlot.classList.remove("impact-freeze");
+            }
+            if (dom.playerAvatarSlot) {
+              dom.playerAvatarSlot.classList.remove("impact-freeze");
+            }
+            if (sfx) {
+              sfx.setMuffled(false);
+              sfx.playRazorImpact(isKill);
+            }
+            if (
+              dom.container &&
+              pacing === "normal" &&
+              !document.body.classList.contains("shake-off")
+            ) {
+              dom.container.classList.add("violent-screen-rumble");
+              setTimeout(() => {
+                if (dom.container) {
+                  dom.container.classList.remove("violent-screen-rumble");
+                }
+              }, 400);
+            }
+            setTimeout(() => {
+              if (dom.hallwayStageCamera) {
+                dom.hallwayStageCamera.classList.remove(
+                  "camera-razors-edge",
+                  "camera-razors-edge-flurry",
+                );
+              }
+              if (dom.hallwayDuelStage) {
+                dom.hallwayDuelStage.classList.remove("razors-edge-active");
+              }
+            }, 350);
+          }, 90);
+        }
+
         if (!isSuppressed && !isMeleeImpact && !isMelee) {
           const enemySlot =
             dom.enemyAvatarSlot ||
@@ -3070,7 +3192,7 @@ if (typeof document !== "undefined") {
           triggerCombatShockwave(enemySlot, shockScale, vBias);
         }
 
-        if (spellData.isCrit) {
+        if (spellData.isCrit && !isRazorsEdgeActive) {
           if (
             dom.stageImpactFlash &&
             pacing !== "off" &&
@@ -3093,7 +3215,8 @@ if (typeof document !== "undefined") {
           if (
             dom.container &&
             pacing === "normal" &&
-            !document.body.classList.contains("vfx-off")
+            !document.body.classList.contains("vfx-off") &&
+            !document.body.classList.contains("shake-off")
           ) {
             dom.container.classList.add("violent-screen-rumble");
             setTimeout(() => {
@@ -3112,7 +3235,7 @@ if (typeof document !== "undefined") {
       };
 
       if (isMelee) {
-        const meleeDelay =
+        let meleeDelay =
           pacing === "off"
             ? 0
             : pacing === "reduced"
@@ -3126,6 +3249,9 @@ if (typeof document !== "undefined") {
                 : spellData.isLateSolve
                   ? 850
                   : 740;
+        if (isRazorsEdgeActive && hits === 1) {
+          meleeDelay += pacing === "reduced" ? 150 : 600;
+        }
         const applyMeleeHit = () => {
           triggerImpactEffects(true);
           const enemySlot =
@@ -3176,7 +3302,7 @@ if (typeof document !== "undefined") {
         }
       } else if (pacing !== "off" && dom.spellLane) {
         const launchDelay = pacing === "reduced" ? 0 : 460;
-        const flightDuration =
+        let flightDuration =
           pacing === "reduced"
             ? spellData.isLateSolve
               ? 250
@@ -3184,6 +3310,12 @@ if (typeof document !== "undefined") {
             : spellData.isLateSolve
               ? 490
               : 360;
+        if (isRazorsEdgeActive) {
+          flightDuration += pacing === "reduced" ? 150 : 600;
+          setTimeout(() => {
+            if (sfx) sfx.playHeartbeatPulse(1.4);
+          }, Math.round(flightDuration * 0.5));
+        }
         let chargeTip = null;
         if (
           launchDelay > 0 &&

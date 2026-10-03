@@ -43,6 +43,12 @@ class SettingsManager {
     } catch (e) {}
     this.screenShake = storedShake;
 
+    let storedRazors = "on";
+    try {
+      storedRazors = localStorage.getItem("mathinik_razors_edge") || "on";
+    } catch (e) {}
+    this.razorsEdge = storedRazors;
+
     try {
       sessionStorage.removeItem("mathinik_settings_tab");
       localStorage.removeItem("mathinik_settings_tab");
@@ -201,6 +207,7 @@ class SettingsManager {
       vfxQuality: this.vfxQuality,
       vignette: this.vignette,
       screenShake: this.screenShake,
+      razorsEdge: this.razorsEdge,
       dynamicMathScaling: this.dynamicMathScaling,
       ghostPacing: this.ghostPacing,
       masterMuted: this.masterMuted,
@@ -282,6 +289,12 @@ class SettingsManager {
       document.body.classList.add("vignette-disabled");
     } else {
       document.body.classList.remove("vignette-disabled");
+    }
+
+    if (this.razorsEdge === "off") {
+      document.body.classList.add("razors-edge-disabled");
+    } else {
+      document.body.classList.remove("razors-edge-disabled");
     }
   }
 
@@ -491,6 +504,17 @@ class SettingsManager {
       document.getElementById("btnSettingsVignette"),
       document.getElementById("btnPauseVignette"),
     ].filter(Boolean);
+
+    this.razorsEdgeBtns = [
+      document.getElementById("btnSettingsRazorsEdge"),
+      document.getElementById("btnPauseRazorsEdge"),
+    ].filter(Boolean);
+
+    this.razorsEdgeBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        this.setRazorsEdge(this.razorsEdge === "on" ? "off" : "on");
+      });
+    });
 
     this.particleBtns = [
       document.getElementById("btnSettingsParticles"),
@@ -1030,6 +1054,16 @@ class SettingsManager {
       }
     });
 
+    (this.razorsEdgeBtns || []).forEach((btn) => {
+      btn.textContent =
+        this.razorsEdge === "on" ? "RAZOR'S EDGE: ON" : "RAZOR'S EDGE: OFF";
+      if (this.razorsEdge === "on") {
+        btn.classList.add("active");
+      } else {
+        btn.classList.remove("active");
+      }
+    });
+
     this.particleBtns.forEach((btn) => {
       btn.textContent =
         this.particles === "on" ? "PARTICLES: ON" : "PARTICLES: OFF";
@@ -1308,6 +1342,25 @@ class SettingsManager {
       localStorage.setItem("mathinik_vignette", val);
     } catch (e) {}
     this.evaluateGraphicsPreset();
+    this.applyBodyClasses();
+    this.syncDom();
+    if (
+      this.sfx &&
+      !this.masterMuted &&
+      !this.sfxMuted &&
+      this.sfx.playKeyClick
+    ) {
+      this.sfx.playKeyClick();
+    }
+    this.emitChange();
+  }
+
+  setRazorsEdge(val) {
+    const next = val === "off" || val === false ? "off" : "on";
+    this.razorsEdge = next;
+    try {
+      localStorage.setItem("mathinik_razors_edge", next);
+    } catch (e) {}
     this.applyBodyClasses();
     this.syncDom();
     if (

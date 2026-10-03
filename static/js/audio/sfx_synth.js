@@ -1337,6 +1337,75 @@ class SfxSynth {
     osc.stop(t + duration);
   }
 
+  playHeartbeatPulse(intensity = 1.0) {
+    if (this.masterMuted || this.sfxMuted) return;
+    this.ensureReady();
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    const gainVal = Math.min(0.6, 0.35 * intensity);
+
+    const osc1 = this.ctx.createOscillator();
+    const g1 = this.ctx.createGain();
+    osc1.type = "sine";
+    osc1.frequency.setValueAtTime(75, t);
+    osc1.frequency.exponentialRampToValueAtTime(38, t + 0.12);
+    g1.gain.setValueAtTime(gainVal, t);
+    g1.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+    osc1.connect(g1);
+    g1.connect(this.sfxGain);
+    osc1.onended = () => g1.disconnect();
+    osc1.start(t);
+    osc1.stop(t + 0.14);
+
+    const osc2 = this.ctx.createOscillator();
+    const g2 = this.ctx.createGain();
+    osc2.type = "sine";
+    osc2.frequency.setValueAtTime(65, t + 0.12);
+    osc2.frequency.exponentialRampToValueAtTime(32, t + 0.26);
+    g2.gain.setValueAtTime(gainVal * 0.85, t + 0.12);
+    g2.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+    osc2.connect(g2);
+    g2.connect(this.sfxGain);
+    osc2.onended = () => g2.disconnect();
+    osc2.start(t + 0.12);
+    osc2.stop(t + 0.28);
+  }
+
+  playRazorImpact(isKill = true) {
+    if (this.masterMuted || this.sfxMuted) return;
+    this.ensureReady();
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+
+    const subOsc = this.ctx.createOscillator();
+    const subGain = this.ctx.createGain();
+    subOsc.type = "triangle";
+    subOsc.frequency.setValueAtTime(100, t);
+    subOsc.frequency.exponentialRampToValueAtTime(30, t + 0.7);
+    subGain.gain.setValueAtTime(isKill ? 0.55 : 0.4, t);
+    subGain.gain.exponentialRampToValueAtTime(0.001, t + 0.75);
+    subOsc.connect(subGain);
+    subGain.connect(this.sfxGain);
+    subOsc.onended = () => subGain.disconnect();
+    subOsc.start(t);
+    subOsc.stop(t + 0.75);
+
+    if (isKill) {
+      const snapOsc = this.ctx.createOscillator();
+      const snapGain = this.ctx.createGain();
+      snapOsc.type = "sawtooth";
+      snapOsc.frequency.setValueAtTime(280, t);
+      snapOsc.frequency.exponentialRampToValueAtTime(60, t + 0.22);
+      snapGain.gain.setValueAtTime(0.3, t);
+      snapGain.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+      snapOsc.connect(snapGain);
+      snapGain.connect(this.sfxGain);
+      snapOsc.onended = () => snapGain.disconnect();
+      snapOsc.start(t);
+      snapOsc.stop(t + 0.25);
+    }
+  }
+
   playDigitalGlitch(duration = 0.4) {
     if (this.masterMuted || this.sfxMuted) return;
     this.ensureReady();

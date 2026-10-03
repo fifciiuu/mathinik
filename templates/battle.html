@@ -56,93 +56,14 @@
       </div>
 
       <div class="hallway-duel-stage" id="hallwayDuelStage">
-        <div class="hallway-depth-fog"></div>
-        <div class="hallway-ceiling-lights"></div>
-        <div class="hallway-receding-doors"></div>
-        <div class="hallway-lockers-bg"></div>
-        <div class="hallway-perspective-floor"></div>
-        <div class="crit-shockwave-ring" id="critShockwaveRing"></div>
-        <div class="stage-impact-flash" id="stageImpactFlash"></div>
-        <div class="toast-set-banner hidden" id="toastSetBanner">
-          <div class="set-banner-title">SET SYNERGY ACTIVATED!</div>
-          <div class="set-banner-sub" id="toastSetBannerSub">
-            Set (2pc Activated)
-          </div>
-        </div>
-        <div
-          class="boss-grand-bar hidden"
-          id="bossGrandBar"
-          aria-label="Grand Boss HUD"
-        >
-          <div class="boss-grand-title-group">
-            <span class="boss-grand-name" id="bossGrandName">BOSS NAME</span>
-            <span class="boss-grand-moniker" id="bossGrandMoniker">Moniker</span>
-          </div>
-          <div class="boss-grand-hp-row">
-            <div class="boss-grand-hp-track">
-              <div
-                class="boss-grand-hp-ghost"
-                id="bossGrandHpGhost"
-                style="width: 100%"
-              ></div>
-              <div
-                class="boss-grand-hp-fill"
-                id="bossGrandHpFill"
-                style="width: 100%"
-              ></div>
-              <div
-                class="boss-grand-shield-overlay"
-                id="bossGrandShieldOverlay"
-                style="width: 0%"
-              ></div>
-              <div class="boss-grand-hp-readout">
-                <span id="bossGrandHpText">0 / 0</span>
-                <span
-                  class="boss-grand-shield-pill hidden"
-                  id="bossGrandShieldPill"
-                  >+0 SHIELD</span
-                >
-              </div>
-            </div>
-          </div>
-          <div class="boss-grand-composure-row">
-            <div class="boss-composure-track" id="bossComposureTrack">
-              <div
-                class="boss-composure-underlay"
-                id="bossComposureUnderlay"
-              ></div>
-              <div class="boss-composure-fill" id="bossComposureFill"></div>
-            </div>
-            <div class="boss-composure-meta">
-              <span class="boss-composure-badge" id="bossComposureBadge">1x</span>
-              <span class="boss-composure-state" id="bossComposureState"
-                >[ COMPOSURE ]</span
-              >
-            </div>
-          </div>
-        </div>
-        <div
-          class="boss-encounter-overlay"
-          id="bossEncounterOverlay"
-          aria-hidden="true"
-        >
-          <div class="boss-encounter-bar encounter-bar-top"></div>
-          <div class="boss-encounter-strip">
-            <div class="encounter-stamp-badge" id="encounterStampBadge">
-              ENCOUNTER
-            </div>
-            <div class="encounter-boss-name" id="encounterBossName">
-              BOSS DETECTED
-            </div>
-            <div class="encounter-boss-moniker" id="encounterBossMoniker">
-              PREPARE FOR BATTLE
-            </div>
-          </div>
-          <div class="boss-encounter-bar encounter-bar-bottom"></div>
-        </div>
-        <div class="countdown-overlay hidden" id="countdownOverlay">
-          <div class="countdown-number" id="countdownNumber">3</div>
-        </div>
+        <div class="hallway-stage-camera" id="hallwayStageCamera">
+          <div class="hallway-depth-fog"></div>
+          <div class="hallway-ceiling-lights"></div>
+          <div class="hallway-receding-doors"></div>
+          <div class="hallway-lockers-bg"></div>
+          <div class="hallway-perspective-floor"></div>
+          <div class="crit-shockwave-ring" id="critShockwaveRing"></div>
+          <div class="stage-impact-flash" id="stageImpactFlash"></div>
 
         <div class="fighter-pod player-pod" id="playerFighterPod">
           <div class="fighter-avatar-wrapper" id="playerAvatarSlot">
@@ -286,6 +207,88 @@
           </div>
         </div>
       </div>
+
+      <div class="toast-set-banner hidden" id="toastSetBanner">
+        <div class="set-banner-title">SET SYNERGY ACTIVATED!</div>
+        <div class="set-banner-sub" id="toastSetBannerSub">
+          Set (2pc Activated)
+        </div>
+      </div>
+      <div
+        class="boss-grand-bar hidden"
+        id="bossGrandBar"
+        aria-label="Grand Boss HUD"
+      >
+        <div class="boss-grand-title-group">
+          <span class="boss-grand-name" id="bossGrandName">BOSS NAME</span>
+          <span class="boss-grand-moniker" id="bossGrandMoniker">Moniker</span>
+        </div>
+        <div class="boss-grand-hp-row">
+          <div class="boss-grand-hp-track">
+            <div
+              class="boss-grand-hp-ghost"
+              id="bossGrandHpGhost"
+              style="width: 100%"
+            ></div>
+            <div
+              class="boss-grand-hp-fill"
+              id="bossGrandHpFill"
+              style="width: 100%"
+            ></div>
+            <div
+              class="boss-grand-shield-overlay"
+              id="bossGrandShieldOverlay"
+              style="width: 0%"
+            ></div>
+            <div class="boss-grand-hp-readout">
+              <span id="bossGrandHpText">0 / 0</span>
+              <span
+                class="boss-grand-shield-pill hidden"
+                id="bossGrandShieldPill"
+                >+0 SHIELD</span
+              >
+            </div>
+          </div>
+        </div>
+        <div class="boss-grand-composure-row">
+          <div class="boss-composure-track" id="bossComposureTrack">
+            <div
+              class="boss-composure-underlay"
+              id="bossComposureUnderlay"
+            ></div>
+            <div class="boss-composure-fill" id="bossComposureFill"></div>
+          </div>
+          <div class="boss-composure-meta">
+            <span class="boss-composure-badge" id="bossComposureBadge">1x</span>
+            <span class="boss-composure-state" id="bossComposureState"
+              >[ COMPOSURE ]</span
+            >
+          </div>
+        </div>
+      </div>
+      <div
+        class="boss-encounter-overlay"
+        id="bossEncounterOverlay"
+        aria-hidden="true"
+      >
+        <div class="boss-encounter-bar encounter-bar-top"></div>
+        <div class="boss-encounter-strip">
+          <div class="encounter-stamp-badge" id="encounterStampBadge">
+            ENCOUNTER
+          </div>
+          <div class="encounter-boss-name" id="encounterBossName">
+            BOSS DETECTED
+          </div>
+          <div class="encounter-boss-moniker" id="encounterBossMoniker">
+            PREPARE FOR BATTLE
+          </div>
+        </div>
+        <div class="boss-encounter-bar encounter-bar-bottom"></div>
+      </div>
+      <div class="countdown-overlay hidden" id="countdownOverlay">
+        <div class="countdown-number" id="countdownNumber">3</div>
+      </div>
+    </div>
 
       <div class="tactical-feed-wrapper" id="tacticalFeedWrapper">
         <div class="tactical-feed-header">
