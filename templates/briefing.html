@@ -480,15 +480,15 @@ endblock %} {% block extra_css %}
         </div>
 
         <div class="realm-recon-column">
-          <div class="recon-card recon-dossier-card" id="reconThreatCard">
+          <div class="recon-card recon-dossier-card tier-boss" id="reconThreatCard">
             <div class="recon-hero-row">
               <div class="recon-avatar-box" id="reconAvatarBox"></div>
               <div class="recon-meta">
                 <div class="recon-header-row">
                   <span
-                    class="recon-round-tag recon-boss-tag"
+                    class="recon-round-tag recon-boss-tag tier-boss"
                     id="reconRoundTag"
-                    >ROUND 5 ENCOUNTER • MINIBOSS</span
+                    >ROUND 5 ENCOUNTER • BOSS</span
                   >
                   <div class="recon-milestone-stepper">
                     <button
@@ -710,7 +710,8 @@ endblock %} {% block extra_css %}
   const MILESTONE_CONFIG = [
     {
       round: 5,
-      label: "R05 MINIBOSS",
+      label: "R05 BOSS",
+      tier: "BOSS",
       spanId: "msR05",
       overworldId: "boss_pythagoras",
       nethercoreId: "boss_babbage",
@@ -719,7 +720,8 @@ endblock %} {% block extra_css %}
     },
     {
       round: 10,
-      label: "R10 BOSS",
+      label: "R10 TITAN BOSS",
+      tier: "TITAN BOSS",
       spanId: "msR10",
       overworldId: "boss_newton",
       nethercoreId: "boss_tesla",
@@ -728,7 +730,8 @@ endblock %} {% block extra_css %}
     },
     {
       round: 15,
-      label: "R15 MINIBOSS",
+      label: "R15 BOSS",
+      tier: "BOSS",
       spanId: "msR15",
       overworldId: "boss_gauss",
       nethercoreId: "boss_lovelace",
@@ -737,7 +740,8 @@ endblock %} {% block extra_css %}
     },
     {
       round: 20,
-      label: "R20 BOSS",
+      label: "R20 TITAN BOSS",
+      tier: "TITAN BOSS",
       spanId: "msR20",
       overworldId: "boss_euler",
       nethercoreId: "boss_neumann",
@@ -746,7 +750,8 @@ endblock %} {% block extra_css %}
     },
     {
       round: 25,
-      label: "R25 MINIBOSS",
+      label: "R25 BOSS",
+      tier: "BOSS",
       spanId: "msR25",
       overworldId: "boss_descartes",
       nethercoreId: "boss_shannon",
@@ -755,7 +760,8 @@ endblock %} {% block extra_css %}
     },
     {
       round: 30,
-      label: "R30 TITAN",
+      label: "R30 PINNACLE BOSS",
+      tier: "PINNACLE BOSS",
       spanId: "msR30",
       overworldId: "boss_einstein",
       nethercoreId: "boss_turing",
@@ -957,9 +963,23 @@ endblock %} {% block extra_css %}
     const enemy =
       typeof ENEMIES_CATALOG !== "undefined" ? ENEMIES_CATALOG[enemyId] : null;
 
+    let tierCls = "tier-boss";
+    if (activeCfg.tier === "TITAN BOSS") {
+      tierCls = "tier-titan";
+    } else if (activeCfg.tier === "PINNACLE BOSS") {
+      tierCls = "tier-pinnacle";
+    }
+
+    const threatCard = document.getElementById("reconThreatCard");
+    if (threatCard) {
+      threatCard.classList.remove("tier-boss", "tier-titan", "tier-pinnacle");
+      threatCard.classList.add(tierCls);
+    }
+
     const roundTag = document.getElementById("reconRoundTag");
     if (roundTag) {
-      roundTag.textContent = `ROUND ${activeCfg.round} ENCOUNTER • ${activeCfg.label.split(" ")[1]}`;
+      roundTag.className = `recon-round-tag recon-boss-tag ${tierCls}`;
+      roundTag.textContent = `ROUND ${activeCfg.round} ENCOUNTER • ${activeCfg.tier}`;
     }
 
     const stepCounter = document.getElementById("reconStepCounter");
@@ -1006,7 +1026,7 @@ endblock %} {% block extra_css %}
       reconAvatarBox.innerHTML = GeometryFactory.renderHumanoidCharacter(
         assetKey,
         70,
-        "enemy",
+        "inspect",
       );
     }
 

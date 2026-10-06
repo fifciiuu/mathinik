@@ -23,7 +23,7 @@ class AssetResolver {
     return this.manifest[category][key];
   }
 
-  render(category, key, size = 100, customClass = "") {
+  render(category, key, size = 100, customClass = "", role = null) {
     const descriptor = this.resolve(category, key);
 
     if (descriptor.src && descriptor.src.trim() !== "") {
@@ -33,12 +33,12 @@ class AssetResolver {
     if (typeof GeometryFactory !== "undefined") {
       if (category === "hero") {
         return `<div class="game-asset-svg humanoid-wrapper ${customClass}" style="width: ${size}px; height: ${Math.round(size * 1.36)}px; display: inline-flex; align-items: center; justify-content: center;">
-          ${GeometryFactory.renderHumanoidCharacter(key, size, "player")}
+          ${GeometryFactory.renderHumanoidCharacter(key, size, role || "player")}
         </div>`;
       }
       if (category === "enemies") {
         return `<div class="game-asset-svg humanoid-wrapper ${customClass}" style="width: ${size}px; height: ${Math.round(size * 1.36)}px; display: inline-flex; align-items: center; justify-content: center;">
-          ${GeometryFactory.renderHumanoidCharacter(key, size, "enemy")}
+          ${GeometryFactory.renderHumanoidCharacter(key, size, role || "enemy")}
         </div>`;
       }
       return `<div class="game-asset-svg ${customClass}" style="width: ${size}px; height: ${size}px; display: inline-flex; align-items: center; justify-content: center;">

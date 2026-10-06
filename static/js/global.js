@@ -341,7 +341,7 @@ function renderOperationStatsGrid(data, container, options = {}) {
 
     let badgeHtml = "";
     if (fastestOp === op) {
-      badgeHtml = '<div class="badge-honor-roll">HONOR ROLL • FASTEST</div>';
+      badgeHtml = '<div class="badge-honor-roll">HONOR ROLL</div>';
     } else if (slowestOp === op) {
       badgeHtml = '<div class="badge-remediation">REMEDIAL REQUIRED</div>';
     }

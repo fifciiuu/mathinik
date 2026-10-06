@@ -171,7 +171,7 @@ class GeometryFactory {
     role = "player",
     options = {},
   ) {
-    const isPlayer = role === "player" || role === "student";
+    const isPlayer = role === "player" || role === "student" || role === "inspect";
     const width = size;
     const height = Math.round(size * 1.36);
     const gradId = `char_grad_${Math.random().toString(36).substring(2, 8)}`;
@@ -1208,21 +1208,17 @@ class GeometryFactory {
     if (cleanWKey.includes("stressed_crammer")) {
       return `
         <line x1="72" y1="74" x2="82" y2="64" stroke="#78350f" stroke-width="4" stroke-linecap="round" />
-        <g class="unmirrored-prop">
-          <rect x="80" y="48" width="14" height="18" rx="2" fill="#b91c1c" stroke="#dc2626" stroke-width="1.5" transform="rotate(-15 87 57)" />
-          <path d="M 94 52 Q 100 57 94 62" stroke="#dc2626" stroke-width="2" fill="none" stroke-linecap="round" />
-          <line x1="84" y1="44" x2="84" y2="40" stroke="#cbd5e1" stroke-width="1.2" stroke-linecap="round" />
-          <line x1="88" y1="43" x2="88" y2="39" stroke="#cbd5e1" stroke-width="1.2" stroke-linecap="round" />
-        </g>
+        <rect x="80" y="48" width="14" height="18" rx="2" fill="#b91c1c" stroke="#dc2626" stroke-width="1.5" transform="rotate(-15 87 57)" />
+        <path d="M 94 52 Q 100 57 94 62" stroke="#dc2626" stroke-width="2" fill="none" stroke-linecap="round" />
+        <line x1="84" y1="44" x2="84" y2="40" stroke="#cbd5e1" stroke-width="1.2" stroke-linecap="round" />
+        <line x1="88" y1="43" x2="88" y2="39" stroke="#cbd5e1" stroke-width="1.2" stroke-linecap="round" />
       `;
     }
     if (cleanWKey.includes("freshman")) {
       return `
-        <g class="unmirrored-prop">
-          <rect x="80" y="48" width="13" height="22" rx="2.5" fill="#0f172a" stroke="#334155" stroke-width="1.2" transform="rotate(-18 86 59)" />
-          <rect x="82" y="50" width="9" height="16" rx="1" fill="#38bdf8" opacity="0.85" transform="rotate(-18 86 59)" />
-          <circle cx="86" cy="68" r="1" fill="#94a3b8" transform="rotate(-18 86 59)" />
-        </g>
+        <rect x="74" y="48" width="13" height="22" rx="2.5" fill="#0f172a" stroke="#334155" stroke-width="1.2" transform="rotate(12 80 59)" />
+        <rect x="76" y="50" width="9" height="16" rx="1" fill="#38bdf8" opacity="0.85" transform="rotate(12 80 59)" />
+        <circle cx="80" cy="67" r="1" fill="#94a3b8" transform="rotate(12 80 59)" />
       `;
     }
     if (cleanWKey.includes("scalper")) {
@@ -1257,13 +1253,11 @@ class GeometryFactory {
     }
     if (cleanWKey.includes("grader")) {
       return `
-        <g class="unmirrored-prop">
-          <rect x="78" y="44" width="18" height="24" rx="2" fill="#78350f" stroke="#451a03" stroke-width="1.2" transform="rotate(-15 87 56)" />
-          <rect x="80" y="46" width="14" height="20" rx="1" fill="#fef3c7" transform="rotate(-15 87 56)" />
-          <line x1="84" y1="52" x2="92" y2="52" stroke="#dc2626" stroke-width="1.2" transform="rotate(-15 87 56)" />
-          <line x1="84" y1="56" x2="90" y2="56" stroke="#dc2626" stroke-width="1.2" transform="rotate(-15 87 56)" />
-          <rect x="84" y="43" width="6" height="3" fill="#cbd5e1" transform="rotate(-15 87 56)" />
-        </g>
+        <rect x="72" y="44" width="18" height="25" rx="2" fill="#78350f" stroke="#451a03" stroke-width="1.2" transform="rotate(10 81 56)" />
+        <rect x="74" y="47" width="14" height="20" rx="1" fill="#fef3c7" transform="rotate(10 81 56)" />
+        <line x1="77" y1="53" x2="85" y2="53" stroke="#dc2626" stroke-width="1.2" transform="rotate(10 81 56)" />
+        <line x1="77" y1="57" x2="83" y2="57" stroke="#dc2626" stroke-width="1.2" transform="rotate(10 81 56)" />
+        <rect x="78" y="43" width="6" height="3" fill="#cbd5e1" transform="rotate(10 81 56)" />
       `;
     }
     if (cleanWKey.includes("lecturer")) {
@@ -1306,14 +1300,12 @@ class GeometryFactory {
       weaponKey === "student_datasci"
     ) {
       return `
-        <g class="unmirrored-prop">
-          <rect x="76" y="42" width="24" height="18" rx="2.5" fill="#0b1329" stroke="#00e5ff" stroke-width="1.5" transform="rotate(-8 88 51)" />
-          <rect x="78" y="44" width="20" height="12" rx="1.5" fill="#020617" stroke="rgba(0, 229, 255, 0.4)" stroke-width="0.8" transform="rotate(-8 88 51)" />
-          <line x1="80" y1="47" x2="92" y2="47" stroke="#22d3ee" stroke-width="1" stroke-dasharray="2 1" transform="rotate(-8 88 51)" />
-          <line x1="80" y1="50" x2="95" y2="50" stroke="#67e8f9" stroke-width="1" stroke-dasharray="1.5 1.5" transform="rotate(-8 88 51)" />
-          <line x1="80" y1="53" x2="88" y2="53" stroke="#38bdf8" stroke-width="1" transform="rotate(-8 88 51)" />
-          <circle cx="95" cy="57" r="1.5" fill="#a5f3fc" transform="rotate(-8 88 51)" />
-        </g>
+        <rect x="76" y="42" width="24" height="18" rx="2.5" fill="#0b1329" stroke="#00e5ff" stroke-width="1.5" transform="rotate(-8 88 51)" />
+        <rect x="78" y="44" width="20" height="12" rx="1.5" fill="#020617" stroke="rgba(0, 229, 255, 0.4)" stroke-width="0.8" transform="rotate(-8 88 51)" />
+        <line x1="80" y1="47" x2="92" y2="47" stroke="#22d3ee" stroke-width="1" stroke-dasharray="2 1" transform="rotate(-8 88 51)" />
+        <line x1="80" y1="50" x2="95" y2="50" stroke="#67e8f9" stroke-width="1" stroke-dasharray="1.5 1.5" transform="rotate(-8 88 51)" />
+        <line x1="80" y1="53" x2="88" y2="53" stroke="#38bdf8" stroke-width="1" transform="rotate(-8 88 51)" />
+        <circle cx="95" cy="57" r="1.5" fill="#a5f3fc" transform="rotate(-8 88 51)" />
       `;
     }
     if (weaponKey === "datasci_tensor_fist") {
@@ -1496,13 +1488,12 @@ class GeometryFactory {
       weaponKey.includes("bitwise")
     ) {
       return `
-        <line x1="74" y1="70" x2="84" y2="58" stroke="#334155" stroke-width="2" stroke-linecap="round" />
-        <rect x="80" y="38" width="18" height="25" rx="3" fill="#0f172a" stroke="#06b6d4" stroke-width="1.4" transform="rotate(-8 89 50)" />
-        <rect x="82" y="40" width="14" height="19" rx="1.5" fill="rgba(6, 182, 212, 0.22)" stroke="#22d3ee" stroke-width="0.8" transform="rotate(-8 89 50)" />
-        <line x1="84" y1="44" x2="94" y2="44" stroke="#67e8f9" stroke-width="1" stroke-linecap="round" transform="rotate(-8 89 50)" />
-        <line x1="84" y1="48" x2="92" y2="48" stroke="#38bdf8" stroke-width="1" stroke-linecap="round" transform="rotate(-8 89 50)" />
-        <line x1="84" y1="52" x2="95" y2="52" stroke="#a5f3fc" stroke-width="1" stroke-linecap="round" transform="rotate(-8 89 50)" />
-        <circle cx="89" cy="61" r="1.5" fill="#22d3ee" transform="rotate(-8 89 50)" />
+        <rect x="72" y="44" width="18" height="24" rx="3" fill="#0f172a" stroke="#06b6d4" stroke-width="1.4" transform="rotate(10 81 56)" />
+        <rect x="74" y="46" width="14" height="18" rx="1.5" fill="rgba(6, 182, 212, 0.22)" stroke="#22d3ee" stroke-width="0.8" transform="rotate(10 81 56)" />
+        <line x1="76" y1="50" x2="85" y2="50" stroke="#67e8f9" stroke-width="1" stroke-linecap="round" transform="rotate(10 81 56)" />
+        <line x1="76" y1="54" x2="83" y2="54" stroke="#38bdf8" stroke-width="1" stroke-linecap="round" transform="rotate(10 81 56)" />
+        <line x1="76" y1="58" x2="82" y2="58" stroke="#a5f3fc" stroke-width="1" stroke-linecap="round" transform="rotate(10 81 56)" />
+        <circle cx="81" cy="65" r="1.5" fill="#22d3ee" transform="rotate(10 81 56)" />
       `;
     }
     if (weaponKey === "student_eng") {

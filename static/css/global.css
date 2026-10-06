@@ -1209,13 +1209,20 @@ body.particles-off .dynamic-spark-particle {
 .shell-container,
 .home-viewport,
 .briefing-viewport,
-.codex-page-container,
-.profile-container,
 .leaderboard-container {
   max-width: var(--shell-max-width, 1060px);
   margin: 0 auto;
   padding: 16px 24px;
   width: 100%;
+  box-sizing: border-box;
+}
+
+.codex-page-container,
+.profile-container {
+  width: min(1440px, 96vw);
+  max-width: min(1440px, 96vw);
+  margin: 0 auto;
+  padding: 16px 24px;
   box-sizing: border-box;
 }
 

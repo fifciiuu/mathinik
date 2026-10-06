@@ -10,8 +10,8 @@ body.codex-page {
 
 .codex-container,
 .codex-page-container {
-  width: 100%;
-  max-width: var(--shell-max-width, 1060px);
+  width: min(1440px, 96vw);
+  max-width: min(1440px, 96vw);
   margin: 0 auto;
   padding: 16px 24px;
   position: relative;
@@ -925,8 +925,17 @@ body.tab-manual-active #codexInspectPane,
   justify-content: center;
   margin-top: 4px;
   flex-wrap: wrap;
-  max-height: 38px;
-  overflow: hidden;
+  min-height: 18px;
+  max-height: 44px;
+  padding-bottom: 2px;
+}
+
+.codex-card-badges-row .badge-capsule {
+  height: 16px;
+  line-height: 16px;
+  padding: 0 5px;
+  font-size: 8.5px;
+  box-sizing: border-box;
 }
 
 .codex-inspect-callsign {
@@ -1040,10 +1049,12 @@ body.tab-manual-active #codexInspectPane,
 .response-envelope-bar-wrap {
   display: flex;
   width: 100%;
-  height: 46px;
+  height: 48px;
   border-radius: 8px;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(10, 15, 30, 0.7);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.1);
 }
 
 .envelope-segment {
@@ -1071,32 +1082,32 @@ body.tab-manual-active #codexInspectPane,
 }
 
 .segment-ultrafast {
-  background: rgba(255, 255, 255, 0.22);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.14) 100%);
   border-right: 1px solid rgba(255, 255, 255, 0.45);
   color: #ffffff;
-  box-shadow: inset 0 0 10px rgba(255, 255, 255, 0.2);
+  box-shadow: inset 0 0 12px rgba(255, 255, 255, 0.25);
 }
 
 .segment-fast {
-  background: rgba(250, 204, 21, 0.18);
+  background: linear-gradient(180deg, rgba(250, 204, 21, 0.24) 0%, rgba(250, 204, 21, 0.12) 100%);
   border-right: 1px solid rgba(250, 204, 21, 0.35);
   color: #facc15;
 }
 
 .segment-standard {
-  background: rgba(56, 189, 248, 0.12);
+  background: linear-gradient(180deg, rgba(56, 189, 248, 0.18) 0%, rgba(56, 189, 248, 0.08) 100%);
   border-right: 1px solid rgba(56, 189, 248, 0.25);
   color: #38bdf8;
 }
 
 .segment-dud {
-  background: rgba(245, 158, 11, 0.15);
+  background: linear-gradient(180deg, rgba(245, 158, 11, 0.2) 0%, rgba(245, 158, 11, 0.08) 100%);
   border-right: 1px solid rgba(245, 158, 11, 0.3);
   color: #fbbf24;
 }
 
 .segment-timeout {
-  background: rgba(239, 68, 68, 0.22);
+  background: linear-gradient(180deg, rgba(239, 68, 68, 0.28) 0%, rgba(239, 68, 68, 0.12) 100%);
   color: #f87171;
   animation: emergencyTimerPulse 1.2s ease-in-out infinite alternate;
 }
@@ -1598,3 +1609,87 @@ body.tab-manual-active #codexInspectPane,
 .affliction-tactical-card.status-pierce {
   border-left: 3px solid #eab308;
 }
+
+.affliction-group-head .manual-tag {
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  font-weight: 900;
+}
+
+.char-head {
+  transform-origin: 48px 46px;
+  animation: charHeadIdle 2.4s ease-in-out infinite;
+}
+
+@keyframes charHeadIdle {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-1.8px) rotate(1.2deg);
+  }
+}
+
+.char-torso {
+  transform-origin: 50% 100%;
+  animation: charTorsoBreathe 2.4s ease-in-out infinite;
+}
+
+@keyframes charTorsoBreathe {
+  0%,
+  100% {
+    transform: translateY(0) scaleY(1);
+  }
+  50% {
+    transform: translateY(-1.5px) scaleY(1.025);
+  }
+}
+
+.char-left-arm {
+  transform-origin: 34px 52px;
+  animation: charLeftArmIdle 2.4s ease-in-out infinite;
+}
+
+@keyframes charLeftArmIdle {
+  0%,
+  100% {
+    transform: rotate(0deg) translateY(0);
+  }
+  50% {
+    transform: rotate(-3.5deg) translateY(-1px);
+  }
+}
+
+.char-right-arm {
+  transform-origin: 60px 52px;
+  animation: charWandArmIdle 2.4s ease-in-out infinite;
+}
+
+@keyframes charWandArmIdle {
+  0%,
+  100% {
+    transform: rotate(0deg) translateY(0);
+  }
+  50% {
+    transform: rotate(4.5deg) translateY(-1.8px);
+  }
+}
+
+.char-shadow {
+  transform-origin: 48px 130px;
+  animation: charShadowIdle 2.4s ease-in-out infinite;
+}
+
+@keyframes charShadowIdle {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.3;
+  }
+  50% {
+    transform: scale(0.92);
+    opacity: 0.22;
+  }
+}
+

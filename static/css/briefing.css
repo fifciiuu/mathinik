@@ -556,6 +556,7 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+  height: 100%;
 }
 
 .realm-recon-column {
@@ -570,6 +571,7 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+  flex: 1;
 }
 
 .parameters-subheading {
@@ -786,13 +788,15 @@
   grid-template-columns: repeat(2, 1fr);
   gap: 10px;
   width: 100%;
+  flex: 1;
 }
 
 .diff-pill-btn {
   background: rgba(15, 23, 42, 0.8);
   border: 1px solid var(--border-subtle);
   border-radius: 6px;
-  height: 56px;
+  min-height: 56px;
+  height: 100%;
   padding: 8px;
   font-size: 11px;
   font-weight: 700;
@@ -1048,7 +1052,7 @@
   flex-shrink: 0;
   background: radial-gradient(
     circle,
-    rgba(239, 68, 68, 0.12) 0%,
+    rgba(56, 189, 248, 0.12) 0%,
     rgba(15, 23, 42, 0.8) 100%
   );
   border: 1px solid var(--border-subtle);
@@ -1057,6 +1061,7 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  transition: all 0.2s ease;
 }
 
 .recon-avatar-box svg {
@@ -1077,7 +1082,79 @@
   font-size: 8px;
   font-weight: 900;
   letter-spacing: 1px;
-  color: #ef4444;
+  padding: 1px 6px;
+  border-radius: 3px;
+  display: inline-block;
+  font-family: var(--font-mono, monospace);
+  color: #c084fc;
+}
+
+.tier-boss .recon-round-tag,
+.tier-boss.recon-boss-tag,
+.recon-boss-tag.tier-boss {
+  color: #c084fc;
+  background: rgba(168, 85, 247, 0.18);
+  border: 1px solid rgba(168, 85, 247, 0.45);
+}
+
+.tier-titan .recon-round-tag,
+.tier-titan.recon-boss-tag,
+.recon-boss-tag.tier-titan {
+  color: #fbbf24;
+  background: rgba(245, 158, 11, 0.18);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+}
+
+.tier-pinnacle .recon-round-tag,
+.tier-pinnacle.recon-boss-tag,
+.recon-boss-tag.tier-pinnacle {
+  color: #ffffff;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(200, 230, 255, 0.12) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.35);
+}
+
+#reconThreatCard.tier-boss {
+  border-color: rgba(168, 85, 247, 0.4);
+  box-shadow: 0 0 16px rgba(168, 85, 247, 0.12);
+}
+#reconThreatCard.tier-boss .recon-avatar-box {
+  background: radial-gradient(
+    circle,
+    rgba(168, 85, 247, 0.18) 0%,
+    rgba(15, 23, 42, 0.8) 100%
+  );
+  border-color: rgba(168, 85, 247, 0.35);
+}
+
+#reconThreatCard.tier-titan {
+  border-color: rgba(245, 158, 11, 0.4);
+  box-shadow: 0 0 16px rgba(245, 158, 11, 0.12);
+}
+#reconThreatCard.tier-titan .recon-avatar-box {
+  background: radial-gradient(
+    circle,
+    rgba(245, 158, 11, 0.18) 0%,
+    rgba(15, 23, 42, 0.8) 100%
+  );
+  border-color: rgba(245, 158, 11, 0.35);
+}
+
+#reconThreatCard.tier-pinnacle {
+  border-color: rgba(255, 255, 255, 0.5);
+  box-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+}
+#reconThreatCard.tier-pinnacle .recon-avatar-box {
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.2) 0%,
+    rgba(15, 23, 42, 0.8) 100%
+  );
+  border-color: rgba(255, 255, 255, 0.5);
 }
 
 .recon-enemy-name {
@@ -1159,13 +1236,31 @@
 
 .mutators-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 8px;
   flex: 1;
   min-height: 0;
   overflow-y: auto;
   padding-right: 6px;
   align-content: start;
+}
+
+@media (max-width: 1200px) {
+  .mutators-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .mutators-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .mutators-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .mutator-toggle-card {

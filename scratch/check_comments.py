@@ -118,6 +118,7 @@ files = [
     "static/js/dev/combat_lab_app.js",
     "scratch/test_p48_combat_lab.py",
     "scratch/test_p48_1_lab_codex.py",
+    "scratch/test_p48_2_codex_briefing.py",
 ]
 
 total_comments = 0
