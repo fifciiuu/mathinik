@@ -117,6 +117,7 @@ files = [
     "static/js/controllers/combat_ui_bridge.js",
     "static/js/dev/combat_lab_app.js",
     "scratch/test_p48_combat_lab.py",
+    "scratch/test_p48_1_lab_codex.py",
 ]
 
 total_comments = 0

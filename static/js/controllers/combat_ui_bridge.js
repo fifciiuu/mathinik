@@ -155,7 +155,12 @@ class CombatUIBridge {
   }
 
   injectAffliction(target = "enemy", statusKey = "BURN", stacks = 1, intervalMs = 1000) {
-    const validStatuses = ["BURN", "BLEED", "POISON", "VULNERABLE", "SLEEP", "STUN"];
+    const validStatuses = [
+      "CAUTERIZE", "VOLATILE_COMBUSTION", "ACIDIC_PYRE", "HEMOTOXIN", "GANGRENE", "CYTOTOXIC_SHOCK", "CATATONIA",
+      "BURN", "BLEED", "POISON", "SEPSIS",
+      "DISGRACED", "SLOW", "WEAK", "ARMOR_BREAK", "VULNERABLE", "SLEEP", "STUN", "GRIEVOUS_WOUNDS",
+      "SHIELD", "HASTE", "EMPOWER", "FORTIFY", "WARD", "PIERCE"
+    ];
     const normalizedKey = String(statusKey).toUpperCase();
     if (!validStatuses.includes(normalizedKey)) return null;
 
@@ -175,6 +180,7 @@ class CombatUIBridge {
         const tickAmt = normalizedKey === "BURN" ? 8 * record.stacks
           : normalizedKey === "BLEED" ? 6 * record.stacks
           : normalizedKey === "POISON" ? 5 * record.stacks
+          : normalizedKey === "SEPSIS" ? 7 * record.stacks
           : 0;
         if (tickAmt > 0) {
           const tickType = normalizedKey === "BURN" ? "MAGIC" : "PHYSICAL";
@@ -207,32 +213,60 @@ class CombatUIBridge {
     this.activeAfflictions = [];
   }
 
-  detonateStatusFusion(target = "enemy", comboName = "INFERNO_CATALYSIS") {
+  detonateStatusFusion(target = "enemy", comboName = "CAUTERIZE") {
     const fusions = {
-      INFERNO_CATALYSIS: {
-        name: "Inferno Catalysis",
+      CAUTERIZE: {
+        name: "Cauterize",
+        req: ["BURN", "BLEED"],
+        dmg: 80,
+        type: "TRUE",
+        desc: "Instant True damage burst and shreds enemy defense by 15%.",
+      },
+      VOLATILE_COMBUSTION: {
+        name: "Volatile Combustion",
         req: ["BURN", "POISON"],
         dmg: 75,
         type: "TRUE",
-        desc: "Thermal combustion detonates toxic blight into true damage firestorm!",
+        desc: "Thermal detonation dealing unmitigated damage and delaying target by +20 AV.",
       },
-      HEMORRHAGIC_RUPTURE: {
-        name: "Hemorrhagic Rupture",
-        req: ["BLEED", "VULNERABLE"],
+      ACIDIC_PYRE: {
+        name: "Acidic Pyre",
+        req: ["BURN", "SEPSIS"],
+        dmg: 85,
+        type: "MAGIC",
+        desc: "Corrosive firestorm that completely vaporizes all active enemy shields and deals unmitigated fire burst.",
+      },
+      HEMOTOXIN: {
+        name: "Hemotoxin",
+        req: ["BLEED", "POISON"],
+        dmg: 70,
+        type: "PHYSICAL",
+        desc: "Virulent circulatory venom dealing ongoing hybrid periodic damage and reducing speed by -15%.",
+      },
+      GANGRENE: {
+        name: "Gangrene",
+        req: ["BLEED", "SEPSIS"],
         dmg: 90,
         type: "PHYSICAL",
-        desc: "Lacerations violently rupture against exposed biological weak points!",
+        desc: "Necrotic tissue collapse freezing composure recovery and sundering 10 DEF/RES.",
+      },
+      CYTOTOXIC_SHOCK: {
+        name: "Cytotoxic Shock",
+        req: ["POISON", "SEPSIS"],
+        dmg: 95,
+        type: "MAGIC",
+        desc: "Virulent cellular lysis amplifying incoming damage vulnerability by +25%.",
       },
       CATATONIA: {
         name: "Catatonia",
         req: ["SLEEP", "STUN"],
         dmg: 60,
         type: "MAGIC",
-        desc: "Neuro-cognitive syncope fractures the mind into shattered stasis!",
+        desc: "Neural syncope locks the target into complete paralysis.",
       },
     };
 
-    const fusion = fusions[comboName] || fusions.INFERNO_CATALYSIS;
+    const fusion = fusions[comboName] || fusions.CAUTERIZE;
 
     if (this.arena) {
       this.arena.spawnFloatingCombatText(target, fusion.dmg, fusion.type, true);
@@ -349,3 +383,4 @@ if (typeof window !== "undefined") {
 if (typeof module !== "undefined" && module.exports) {
   module.exports = CombatUIBridge;
 }
+

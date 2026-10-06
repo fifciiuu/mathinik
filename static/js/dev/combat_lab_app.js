@@ -1,35 +1,57 @@
 document.addEventListener("DOMContentLoaded", () => {
-  const arena = new ArenaViewController(document);
-  const bridge = new CombatUIBridge(null, arena);
-
-  const sfx = typeof SfxSynth !== "undefined"
-    ? new SfxSynth()
+  const eventBus = window.Mathinik && window.Mathinik.Core && window.Mathinik.Core.EventBus
+    ? window.Mathinik.Core.EventBus.getInstance()
     : null;
-  if (sfx && typeof sfx.init === "function") {
-    try { sfx.init(); } catch (e) {}
+
+  const arena = new ArenaViewController({
+    eventBus,
+    autoStartTelemetry: true,
+  });
+
+  const bridge = new CombatUIBridge({
+    eventBus,
+    arena,
+  });
+
+  const sfx = typeof SFXSynth !== "undefined" ? new SFXSynth() : null;
+
+  let settingsManager = null;
+  if (typeof SettingsManager !== "undefined") {
+    if (!window.settingsManager) {
+      window.settingsManager = new SettingsManager();
+      try {
+        window.settingsManager.init(sfx);
+      } catch (e) {}
+    }
+    settingsManager = window.settingsManager;
   }
 
   const dom = {
+    btnDevConsoleToggle: document.getElementById("btnDevConsoleToggle"),
+    btnModalClose: document.getElementById("btnModalClose"),
+    labDiagnosticsModal: document.getElementById("labDiagnosticsModal"),
+    labModalWindow: document.getElementById("labModalWindow"),
+    stanceToggleContainer: document.getElementById("stanceToggleContainer"),
+    btnStanceMelee: document.getElementById("btnStanceMelee"),
+    btnStanceRanged: document.getElementById("btnStanceRanged"),
+    modalStanceToggleContainer: document.getElementById("modalStanceToggleContainer"),
+    btnModalStanceMelee: document.getElementById("btnModalStanceMelee"),
+    btnModalStanceRanged: document.getElementById("btnModalStanceRanged"),
+    cardStanceScope: document.getElementById("cardStanceScope"),
+    stanceStatusNote: document.getElementById("stanceStatusNote"),
+    candidateMetadataChips: document.getElementById("candidateMetadataChips"),
+    opponentMetadataChips: document.getElementById("opponentMetadataChips"),
     btnGridToggle: document.getElementById("btnGridToggle"),
     btnAxesToggle: document.getElementById("btnAxesToggle"),
     btnHitboxToggle: document.getElementById("btnHitboxToggle"),
-    speedPills: document.querySelectorAll(".lab-speed-pill"),
     btnStepFrame: document.getElementById("btnStepFrame"),
-    telemetryMatrix: document.getElementById("telemetryMatrix"),
-    telemetryCamPanX: document.getElementById("telemetryCamPanX"),
-    telemetryPacing: document.getElementById("telemetryPacing"),
-    telemetryFps: document.getElementById("telemetryFps"),
+    speedPills: document.querySelectorAll(".lab-speed-pill"),
     tabBtns: document.querySelectorAll(".lab-cockpit-tab-btn"),
     tabPanes: document.querySelectorAll(".lab-tab-pane"),
     selectCandidate: document.getElementById("selectCandidate"),
     selectOpponent: document.getElementById("selectOpponent"),
     motionTargetSelect: document.getElementById("motionTargetSelect"),
-    btnMotionIdle: document.getElementById("btnMotionIdle"),
-    btnMotionAttack: document.getElementById("btnMotionAttack"),
-    btnMotionFlinch: document.getElementById("btnMotionFlinch"),
-    btnMotionImpact: document.getElementById("btnMotionImpact"),
-    btnMotionDodge: document.getElementById("btnMotionDodge"),
-    btnMotionDefeat: document.getElementById("btnMotionDefeat"),
+    kineticBtns: document.querySelectorAll(".lab-btn-kinetic"),
     inputOverkillVal: document.getElementById("inputOverkillVal"),
     inputPanX: document.getElementById("inputPanX"),
     inputPanY: document.getElementById("inputPanY"),
@@ -68,6 +90,96 @@ document.addEventListener("DOMContentLoaded", () => {
     btnDispatchBark: document.getElementById("btnDispatchBark"),
     barkResultBox: document.getElementById("barkResultBox"),
     barkPresetBtns: document.querySelectorAll(".lab-bark-preset"),
+    grpSettingPacing: document.getElementById("grpSettingPacing"),
+    grpSettingShake: document.getElementById("grpSettingShake"),
+    grpSettingVignette: document.getElementById("grpSettingVignette"),
+    grpSettingParticles: document.getElementById("grpSettingParticles"),
+    grpSettingDynamicMath: document.getElementById("grpSettingDynamicMath"),
+    grpSettingGhostPacing: document.getElementById("grpSettingGhostPacing"),
+    settingsSyncStatus: document.getElementById("settingsSyncStatus"),
+  };
+
+  const toggleModal = (forceState) => {
+    if (!dom.labDiagnosticsModal) return;
+    const shouldOpen = typeof forceState === "boolean"
+      ? forceState
+      : !dom.labDiagnosticsModal.classList.contains("open");
+    dom.labDiagnosticsModal.classList.toggle("open", shouldOpen);
+    if (dom.btnDevConsoleToggle) {
+      dom.btnDevConsoleToggle.classList.toggle("active", shouldOpen);
+    }
+  };
+
+  if (dom.btnDevConsoleToggle) {
+    dom.btnDevConsoleToggle.addEventListener("click", () => toggleModal());
+  }
+
+  if (dom.btnModalClose) {
+    dom.btnModalClose.addEventListener("click", () => toggleModal(false));
+  }
+
+  if (dom.labDiagnosticsModal) {
+    dom.labDiagnosticsModal.addEventListener("click", (e) => {
+      if (e.target === dom.labDiagnosticsModal) {
+        toggleModal(false);
+      }
+    });
+  }
+
+  window.addEventListener("keydown", (e) => {
+    const targetTag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+    if (targetTag === "input" || targetTag === "select" || targetTag === "textarea") {
+      return;
+    }
+    if (e.code === "Backquote" || e.code === "KeyD") {
+      e.preventDefault();
+      toggleModal();
+    }
+    if (e.code === "Escape" && dom.labDiagnosticsModal && dom.labDiagnosticsModal.classList.contains("open")) {
+      e.preventDefault();
+      toggleModal(false);
+    }
+  });
+
+  const syncStanceUI = (newStance) => {
+    const stance = arena.setStance(newStance);
+    [dom.btnStanceMelee, dom.btnModalStanceMelee].forEach((btn) => {
+      if (btn) btn.classList.toggle("active", stance === "MELEE");
+    });
+    [dom.btnStanceRanged, dom.btnModalStanceRanged].forEach((btn) => {
+      if (btn) btn.classList.toggle("active", stance === "RANGED");
+    });
+    if (dom.stanceStatusNote) {
+      dom.stanceStatusNote.textContent = `Active Stance: ${stance}`;
+    }
+  };
+
+  [dom.btnStanceMelee, dom.btnModalStanceMelee].forEach((btn) => {
+    if (btn) btn.addEventListener("click", () => syncStanceUI("MELEE"));
+  });
+
+  [dom.btnStanceRanged, dom.btnModalStanceRanged].forEach((btn) => {
+    if (btn) btn.addEventListener("click", () => syncStanceUI("RANGED"));
+  });
+
+  const checkStanceScope = () => {
+    const candidateId = dom.selectCandidate ? dom.selectCandidate.value : "CRAM";
+    const opponentId = dom.selectOpponent ? dom.selectOpponent.value : "slacker_jock";
+
+    const majorObj = typeof MAJORS_CATALOG !== "undefined" ? MAJORS_CATALOG[candidateId] : null;
+    const enemyObj = typeof ENEMIES_CATALOG !== "undefined" ? ENEMIES_CATALOG[opponentId] : null;
+
+    const isHybrid = majorObj && majorObj.combatType === "HYBRID";
+    const isBoss = enemyObj && (Boolean(enemyObj.isBoss) || enemyObj.tier === "BOSS" || opponentId.startsWith("boss_"));
+
+    const allowed = Boolean(isHybrid || isBoss);
+
+    if (dom.stanceToggleContainer) {
+      dom.stanceToggleContainer.style.display = allowed ? "inline-flex" : "none";
+    }
+    if (dom.cardStanceScope) {
+      dom.cardStanceScope.style.display = allowed ? "flex" : "none";
+    }
   };
 
   if (dom.btnGridToggle) {
@@ -95,7 +207,7 @@ document.addEventListener("DOMContentLoaded", () => {
     pill.addEventListener("click", () => {
       dom.speedPills.forEach((p) => p.classList.remove("active"));
       pill.classList.add("active");
-      const speed = parseFloat(pill.dataset.speed || "1.0");
+      const speed = parseFloat(pill.dataset.speed);
       arena.setTimeScale(speed);
     });
   });
@@ -106,22 +218,58 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  arena.startTelemetry((telemetry) => {
-    if (dom.telemetryMatrix) dom.telemetryMatrix.textContent = telemetry.transformMatrix;
-    if (dom.telemetryCamPanX) dom.telemetryCamPanX.textContent = `${telemetry.panX}, ${telemetry.panY}`;
-    if (dom.telemetryPacing) dom.telemetryPacing.textContent = telemetry.pacingClass;
-    if (dom.telemetryFps) dom.telemetryFps.textContent = `${telemetry.fps} FPS (${telemetry.timeScale}x)`;
-  });
-
   dom.tabBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
       const targetTab = btn.dataset.tab;
-      dom.tabBtns.forEach((b) => b.classList.toggle("active", b === btn));
+      dom.tabBtns.forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
       dom.tabPanes.forEach((pane) => {
         pane.classList.toggle("active", pane.id === targetTab);
       });
     });
   });
+
+  const renderCandidateChips = (majorObj) => {
+    if (!dom.candidateMetadataChips) return;
+    dom.candidateMetadataChips.innerHTML = "";
+    if (!majorObj) return;
+
+    const combatType = majorObj.combatType || "RANGED";
+    const archetypeChip = document.createElement("span");
+    archetypeChip.className = `lab-chip lab-chip-${combatType.toLowerCase()}`;
+    archetypeChip.textContent = `[${combatType.charAt(0) + combatType.slice(1).toLowerCase()}]`;
+    dom.candidateMetadataChips.appendChild(archetypeChip);
+
+    const damageTypes = Array.isArray(majorObj.damageTypes) && majorObj.damageTypes.length > 0
+      ? majorObj.damageTypes
+      : ["MAGIC"];
+
+    damageTypes.forEach((dtype) => {
+      const normDtype = dtype === "MAGIC" ? "Magic" : dtype === "PHYSICAL" ? "Physical" : "True";
+      const dmgChip = document.createElement("span");
+      dmgChip.className = `lab-chip lab-chip-${normDtype.toLowerCase()}`;
+      dmgChip.textContent = `[${normDtype}]`;
+      dom.candidateMetadataChips.appendChild(dmgChip);
+    });
+  };
+
+  const renderOpponentChips = (enemyObj, key) => {
+    if (!dom.opponentMetadataChips) return;
+    dom.opponentMetadataChips.innerHTML = "";
+    if (!enemyObj) return;
+
+    const isBoss = Boolean(enemyObj.isBoss) || enemyObj.tier === "BOSS" || key.startsWith("boss_");
+    const tierChip = document.createElement("span");
+    tierChip.className = `lab-chip ${isBoss ? "lab-chip-boss" : "lab-chip-ranged"}`;
+    tierChip.textContent = isBoss ? "[Boss]" : "[Common]";
+    dom.opponentMetadataChips.appendChild(tierChip);
+
+    const style = enemyObj.attackStyle || enemyObj.combatClass || "MELEE";
+    const styleChip = document.createElement("span");
+    styleChip.className = `lab-chip lab-chip-${style.toLowerCase()}`;
+    styleChip.textContent = `[${style.charAt(0) + style.slice(1).toLowerCase()}]`;
+    dom.opponentMetadataChips.appendChild(styleChip);
+  };
 
   const populateCandidateSelect = () => {
     if (!dom.selectCandidate) return;
@@ -133,13 +281,17 @@ document.addEventListener("DOMContentLoaded", () => {
     majors.forEach((m) => {
       const opt = document.createElement("option");
       opt.value = m;
-      const title = typeof MAJORS_CATALOG !== "undefined" && MAJORS_CATALOG[m] ? MAJORS_CATALOG[m].title || m : m;
-      opt.textContent = `${m} - ${title}`;
+      const majorObj = typeof MAJORS_CATALOG !== "undefined" ? MAJORS_CATALOG[m] : null;
+      const canonicalName = majorObj && majorObj.name ? majorObj.name : m;
+      opt.textContent = canonicalName;
       dom.selectCandidate.appendChild(opt);
     });
 
     dom.selectCandidate.value = "CRAM";
     arena.renderCandidate("CRAM");
+    if (typeof MAJORS_CATALOG !== "undefined" && MAJORS_CATALOG["CRAM"]) {
+      renderCandidateChips(MAJORS_CATALOG["CRAM"]);
+    }
   };
 
   const populateOpponentSelect = () => {
@@ -159,66 +311,136 @@ document.addEventListener("DOMContentLoaded", () => {
 
     dom.selectOpponent.value = "slacker_jock";
     arena.renderOpponent("slacker_jock");
+    if (typeof ENEMIES_CATALOG !== "undefined" && ENEMIES_CATALOG["slacker_jock"]) {
+      renderOpponentChips(ENEMIES_CATALOG["slacker_jock"], "slacker_jock");
+    }
   };
 
   populateCandidateSelect();
   populateOpponentSelect();
+  checkStanceScope();
 
   if (dom.selectCandidate) {
     dom.selectCandidate.addEventListener("change", (e) => {
-      arena.renderCandidate(e.target.value);
+      const val = e.target.value;
+      arena.renderCandidate(val);
+      if (typeof MAJORS_CATALOG !== "undefined" && MAJORS_CATALOG[val]) {
+        renderCandidateChips(MAJORS_CATALOG[val]);
+      }
+      checkStanceScope();
     });
   }
 
   if (dom.selectOpponent) {
     dom.selectOpponent.addEventListener("change", (e) => {
-      arena.renderOpponent(e.target.value);
+      const val = e.target.value;
+      arena.renderOpponent(val);
+      if (typeof ENEMIES_CATALOG !== "undefined" && ENEMIES_CATALOG[val]) {
+        renderOpponentChips(ENEMIES_CATALOG[val], val);
+      }
+      checkStanceScope();
     });
   }
 
-  const getTarget = () => {
-    return dom.motionTargetSelect ? dom.motionTargetSelect.value : "player";
-  };
-
-  if (dom.btnMotionIdle) dom.btnMotionIdle.addEventListener("click", () => arena.triggerMotion(getTarget(), "idle"));
-  if (dom.btnMotionAttack) dom.btnMotionAttack.addEventListener("click", () => arena.triggerMotion(getTarget(), "attack"));
-  if (dom.btnMotionFlinch) dom.btnMotionFlinch.addEventListener("click", () => arena.triggerMotion(getTarget(), "flinch"));
-  if (dom.btnMotionImpact) dom.btnMotionImpact.addEventListener("click", () => arena.triggerMotion(getTarget(), "melee_impact"));
-  if (dom.btnMotionDodge) dom.btnMotionDodge.addEventListener("click", () => arena.triggerMotion(getTarget(), "dodge"));
-  if (dom.btnMotionDefeat) dom.btnMotionDefeat.addEventListener("click", () => arena.triggerMotion(getTarget(), "defeat"));
+  dom.kineticBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const motion = btn.dataset.motion;
+      const explicitTarget = btn.dataset.target;
+      const target = explicitTarget || (dom.motionTargetSelect ? dom.motionTargetSelect.value : "player");
+      arena.triggerMotion(target, motion);
+    });
+  });
 
   if (dom.btnTriggerRazorsEdge) {
     dom.btnTriggerRazorsEdge.addEventListener("click", () => {
-      const overkill = parseInt(dom.inputOverkillVal ? dom.inputOverkillVal.value : "50", 10) || 50;
+      const overkill = parseInt(dom.inputOverkillVal ? dom.inputOverkillVal.value : 75, 10);
       const panX = (dom.inputPanX && dom.inputPanX.value) || "-3%";
       const panY = (dom.inputPanY && dom.inputPanY.value) || "-1%";
-      arena.triggerRazorsEdgeSequence({ overkillValue: overkill, panXOverride: panX, panYOverride: panY, durationMs: 1800 });
+
+      arena.triggerRazorsEdgeSequence({
+        overkillValue: overkill,
+        panXOverride: panX,
+        panYOverride: panY,
+        durationMs: 2000,
+      });
     });
   }
 
   if (dom.btnCalcDamage) {
     dom.btnCalcDamage.addEventListener("click", () => {
+      const baseAtk = parseFloat(dom.inputBaseAtk ? dom.inputBaseAtk.value : 40);
+      const targetDef = parseFloat(dom.inputDef ? dom.inputDef.value : 15);
+      const targetRes = parseFloat(dom.inputRes ? dom.inputRes.value : 15);
+      const penPct = parseFloat(dom.inputPen ? dom.inputPen.value : 20);
+      const critRate = parseFloat(dom.inputCritRate ? dom.inputCritRate.value : 30);
+      const critDmg = parseFloat(dom.inputCritDmg ? dom.inputCritDmg.value : 175);
+      const dmgType = dom.selectDamageType ? dom.selectDamageType.value : "PHYSICAL";
+      const target = dom.selectDamageTarget ? dom.selectDamageTarget.value : "enemy";
+
       const res = bridge.calculateAndApplyDamage({
-        baseAtk: dom.inputBaseAtk ? dom.inputBaseAtk.value : 25,
-        def: dom.inputDef ? dom.inputDef.value : 10,
-        res: dom.inputRes ? dom.inputRes.value : 10,
-        pen: dom.inputPen ? dom.inputPen.value : 0,
-        critRate: dom.inputCritRate ? dom.inputCritRate.value : 20,
-        critDmg: dom.inputCritDmg ? dom.inputCritDmg.value : 150,
-        damageType: dom.selectDamageType ? dom.selectDamageType.value : "PHYSICAL",
-        target: dom.selectDamageTarget ? dom.selectDamageTarget.value : "enemy",
+        attacker: target === "enemy" ? "player" : "enemy",
+        target,
+        baseAtk,
+        targetDef,
+        targetRes,
+        penPct,
+        critRate,
+        critDmg,
+        damageType: dmgType,
       });
+
       if (dom.calcResultText) {
-        dom.calcResultText.textContent = `Dealt ${res.finalAmount} ${res.damageType} damage${res.isCrit ? " [CRIT]" : ""} | Mitigation: ${Math.round((1 - res.mitigation) * 100)}%`;
+        dom.calcResultText.textContent = `Emitted: ${res.finalDamage} ${dmgType} (${res.isCrit ? "CRITICAL HIT!" : "Regular Hit"})`;
+        dom.calcResultText.style.color = res.isCrit ? "#fb7185" : "#38bdf8";
       }
     });
+  }
+
+  const CANONICAL_25_STATUSES = [
+    { key: "CAUTERIZE", name: "Cauterize [FUSED DOT]" },
+    { key: "VOLATILE_COMBUSTION", name: "Volatile Combustion [FUSED DOT]" },
+    { key: "ACIDIC_PYRE", name: "Acidic Pyre [FUSED DOT]" },
+    { key: "HEMOTOXIN", name: "Hemotoxin [FUSED DOT]" },
+    { key: "GANGRENE", name: "Gangrene [FUSED DOT]" },
+    { key: "CYTOTOXIC_SHOCK", name: "Cytotoxic Shock [FUSED DOT]" },
+    { key: "CATATONIA", name: "Catatonia [FUSED HARD CC]" },
+    { key: "BURN", name: "Burn [BASE DOT]" },
+    { key: "BLEED", name: "Bleed [BASE DOT]" },
+    { key: "POISON", name: "Poison [BASE DOT]" },
+    { key: "SEPSIS", name: "Sepsis [BASE DOT]" },
+    { key: "DISGRACED", name: "Disgraced [DEBUFF]" },
+    { key: "SLOW", name: "Slow [DEBUFF]" },
+    { key: "WEAK", name: "Weak [DEBUFF]" },
+    { key: "ARMOR_BREAK", name: "Armor Break [DEBUFF]" },
+    { key: "VULNERABLE", name: "Vulnerable [DEBUFF]" },
+    { key: "SLEEP", name: "Sleep [HARD CC]" },
+    { key: "STUN", name: "Stun [HARD CC]" },
+    { key: "GRIEVOUS_WOUNDS", name: "Grievous Wounds [DEBUFF]" },
+    { key: "SHIELD", name: "Shield [BUFF]" },
+    { key: "HASTE", name: "Haste [BUFF]" },
+    { key: "EMPOWER", name: "Empower [BUFF]" },
+    { key: "FORTIFY", name: "Fortify [BUFF]" },
+    { key: "WARD", name: "Ward [BUFF]" },
+    { key: "PIERCE", name: "Pierce [BUFF]" },
+  ];
+
+  if (dom.selectStatusKey) {
+    dom.selectStatusKey.innerHTML = "";
+    CANONICAL_25_STATUSES.forEach((s) => {
+      const opt = document.createElement("option");
+      opt.value = s.key;
+      opt.textContent = s.name;
+      dom.selectStatusKey.appendChild(opt);
+    });
+    dom.selectStatusKey.value = "BURN";
   }
 
   if (dom.btnInjectAffliction) {
     dom.btnInjectAffliction.addEventListener("click", () => {
       const key = dom.selectStatusKey ? dom.selectStatusKey.value : "BURN";
-      const stacks = dom.inputStatusStacks ? dom.inputStatusStacks.value : 1;
-      const interval = dom.inputStatusInterval ? dom.inputStatusInterval.value : 1000;
+      const stacks = parseInt(dom.inputStatusStacks ? dom.inputStatusStacks.value : 3, 10);
+      const interval = parseInt(dom.inputStatusInterval ? dom.inputStatusInterval.value : 1000, 10);
+
       bridge.injectAffliction("enemy", key, stacks, interval);
     });
   }
@@ -229,9 +451,30 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  const CANONICAL_7_FUSIONS = [
+    { key: "CAUTERIZE", name: "Cauterize (Burn + Bleed)" },
+    { key: "VOLATILE_COMBUSTION", name: "Volatile Combustion (Burn + Poison)" },
+    { key: "ACIDIC_PYRE", name: "Acidic Pyre (Burn + Sepsis)" },
+    { key: "HEMOTOXIN", name: "Hemotoxin (Bleed + Poison)" },
+    { key: "GANGRENE", name: "Gangrene (Bleed + Sepsis)" },
+    { key: "CYTOTOXIC_SHOCK", name: "Cytotoxic Shock (Poison + Sepsis)" },
+    { key: "CATATONIA", name: "Catatonia (Sleep + Stun)" },
+  ];
+
+  if (dom.selectFusionCombo) {
+    dom.selectFusionCombo.innerHTML = "";
+    CANONICAL_7_FUSIONS.forEach((f) => {
+      const opt = document.createElement("option");
+      opt.value = f.key;
+      opt.textContent = f.name;
+      dom.selectFusionCombo.appendChild(opt);
+    });
+    dom.selectFusionCombo.value = "CAUTERIZE";
+  }
+
   if (dom.btnDetonateFusion) {
     dom.btnDetonateFusion.addEventListener("click", () => {
-      const combo = dom.selectFusionCombo ? dom.selectFusionCombo.value : "INFERNO_CATALYSIS";
+      const combo = dom.selectFusionCombo ? dom.selectFusionCombo.value : "CAUTERIZE";
       bridge.detonateStatusFusion("enemy", combo);
     });
   }
@@ -278,55 +521,50 @@ document.addEventListener("DOMContentLoaded", () => {
       card.className = "lab-draft-preview-card" + (selectedPerkId === perk.id ? " selected" : "");
 
       const tierClass = "tier-" + (perk.tier || "common").toLowerCase();
-      const desc = isDetailedCardView
-        ? perk.desc || ""
-        : typeof PerkDraftingManager !== "undefined"
-          ? PerkDraftingManager.getSimpleDescription(perk)
-          : perk.desc || "";
+      const tierBadge = `<span class="lab-draft-card-tier ${tierClass}">${perk.tier || "Common"}</span>`;
+      const titleEl = `<div class="lab-draft-card-title">${perk.name}</div>`;
+      const descEl = `<div class="lab-draft-card-desc">${isDetailedCardView ? (perk.detailedDescription || perk.desc || "") : (perk.desc || "")}</div>`;
 
-      card.innerHTML = `
-        <div class="lab-card-selected-badge">[SELECTED]</div>
-        <div style="display: flex; justify-content: space-between; align-items: center;">
-          <span class="lab-card-tier-pill ${tierClass}">${perk.tier || "COMMON"}</span>
-          <span style="font-size: 8px; color: #64748b; font-weight: 700;">${perk.set || "STANDALONE"}</span>
-        </div>
-        <div class="lab-card-title">${perk.name || perk.id}</div>
-        <div class="lab-card-desc">${desc}</div>
-      `;
-
+      card.innerHTML = `${tierBadge}${titleEl}${descEl}`;
       card.addEventListener("click", () => {
         selectedPerkId = perk.id;
         renderDraftCards();
+        if (sfx && typeof sfx.playDraftSelect === "function") {
+          try {
+            sfx.playDraftSelect();
+          } catch (e) {}
+        }
       });
 
       dom.draftPreviewGrid.appendChild(card);
     });
   };
 
-  if (dom.btnGenerateDraft) {
-    dom.btnGenerateDraft.addEventListener("click", () => {
-      const round = parseInt(dom.inputDraftRound ? dom.inputDraftRound.value : "5", 10) || 5;
-      const count = parseInt(dom.selectDraftCount ? dom.selectDraftCount.value : "3", 10) || 3;
-      const candidate = dom.selectCandidate ? dom.selectCandidate.value : "CRAM";
-
-      if (typeof PerkDraftingManager !== "undefined") {
-        currentDraftPool = PerkDraftingManager.generateDraftPool([], round, false, false, candidate, count);
-      } else {
-        currentDraftPool = [
-          { id: "mock_1", name: "Mock Arithmetic Surge", tier: "COMMON", set: "CALCULUS", desc: "+15 Base Attack power" },
-          { id: "mock_2", name: "Mock Theorem Shield", tier: "RARE", set: "CALCULUS", desc: "+25 Temporary Shield" },
-          { id: "mock_3", name: "Mock Exponential Overload", tier: "EPIC", set: "STANDALONE", desc: "Doubles critical strike magnitude" },
-        ];
-      }
-      selectedPerkId = currentDraftPool[0] ? currentDraftPool[0].id : null;
+  if (dom.btnToggleCardView) {
+    dom.btnToggleCardView.addEventListener("click", () => {
+      isDetailedCardView = !isDetailedCardView;
+      dom.btnToggleCardView.textContent = `VIEW: ${isDetailedCardView ? "DETAILED" : "SIMPLE"}`;
       renderDraftCards();
     });
   }
 
-  if (dom.btnToggleCardView) {
-    dom.btnToggleCardView.addEventListener("click", () => {
-      isDetailedCardView = !isDetailedCardView;
-      dom.btnToggleCardView.textContent = isDetailedCardView ? "VIEW: DETAILED" : "VIEW: SIMPLE";
+  if (dom.btnGenerateDraft) {
+    dom.btnGenerateDraft.addEventListener("click", () => {
+      const round = parseInt(dom.inputDraftRound ? dom.inputDraftRound.value : 5, 10);
+      const count = parseInt(dom.selectDraftCount ? dom.selectDraftCount.value : 3, 10);
+
+      if (typeof PerkDraftingManager !== "undefined") {
+        const mgr = new PerkDraftingManager();
+        currentDraftPool = mgr.generateDraftPool(round, count, []);
+      } else {
+        currentDraftPool = [
+          { id: "p1", name: "Calculus Surge", tier: "RARE", desc: "+15% CRIT true damage on integrals." },
+          { id: "p2", name: "Vector Shield", tier: "COMMON", desc: "Gain 20 shield upon starting combat." },
+          { id: "p3", name: "Quantum Tunneling", tier: "EPIC", desc: "Instantly bypass 30% enemy barrier." },
+        ];
+      }
+
+      selectedPerkId = null;
       renderDraftCards();
     });
   }
@@ -334,47 +572,34 @@ document.addEventListener("DOMContentLoaded", () => {
   if (dom.btnRunMonteCarlo) {
     dom.btnRunMonteCarlo.addEventListener("click", () => {
       if (typeof PerkDraftingManager === "undefined") {
-        if (dom.monteCarloResults) dom.monteCarloResults.textContent = "Error: PerkDraftingManager not loaded";
+        if (dom.monteCarloResults) {
+          dom.monteCarloResults.textContent = "PerkDraftingManager catalog not found in lab environment.";
+        }
         return;
       }
 
+      const mgr = new PerkDraftingManager();
       const totalRuns = 1000;
+      let totalCardsEvaluated = 0;
       let epicBeforeR10Count = 0;
       let legBeforeR15Count = 0;
       let unearnedRungsCount = 0;
-      let totalCardsEvaluated = 0;
       let exoticAvatarLegalCount = 0;
 
-      const testRounds = [1, 3, 5, 8, 9, 10, 12, 14, 15, 20, 25];
-
       for (let i = 0; i < totalRuns; i++) {
-        const round = testRounds[i % testRounds.length];
-        const draft = PerkDraftingManager.generateDraftPool([], round, false, false, "CRAM", 3);
+        const simRound = 1 + Math.floor(Math.random() * 25);
+        const pool = mgr.generateDraftPool(simRound, 4, []);
 
-        draft.forEach((card) => {
+        pool.forEach((perk) => {
           totalCardsEvaluated++;
+          if (perk.tier === "EPIC" && simRound < 10) epicBeforeR10Count++;
+          if (perk.tier === "LEGENDARY" && simRound < 15) legBeforeR15Count++;
 
-          if (card.set) {
-            if (card.tier === "EPIC" && round < 10) {
-              epicBeforeR10Count++;
-            }
-            if (card.tier === "LEGENDARY" && round < 15) {
-              legBeforeR15Count++;
-            }
-
-            const setPerks = Object.values(PERKS_CATALOG).filter((x) => x.set === card.set);
-            const setHasCommon = setPerks.some((x) => x.tier === "COMMON");
-            const setHasRare = setPerks.some((x) => x.tier === "RARE");
-
-            if (card.tier === "RARE" && setHasCommon) {
-              unearnedRungsCount++;
-            }
-            if (card.tier === "EPIC" && setHasRare) {
-              unearnedRungsCount++;
-            }
+          if (perk.prerequisites && perk.prerequisites.length > 0) {
+            unearnedRungsCount++;
           }
 
-          if (card.set === "AVATAR") {
+          if (perk.tier === "EXOTIC" || (perk.set && perk.set === "AVATAR")) {
             exoticAvatarLegalCount++;
           }
         });
@@ -382,7 +607,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const tierGatingPass = epicBeforeR10Count === 0 && legBeforeR15Count === 0;
       const prereqsPass = unearnedRungsCount === 0;
-      const exoticPass = true;
 
       const summaryHtml = `
         <div class="lab-monte-stat-row">
@@ -390,7 +614,7 @@ document.addEventListener("DOMContentLoaded", () => {
           <span style="color:#ffffff;">${totalRuns} runs (${totalCardsEvaluated} cards)</span>
         </div>
         <div class="lab-monte-stat-row">
-          <span>Tier Gating (< R10 Epic / < R15 Leg):</span>
+          <span>Tier Gating (&lt; R10 Epic / &lt; R15 Leg):</span>
           <span class="${tierGatingPass ? "lab-monte-pass" : "lab-monte-fail"}">${tierGatingPass ? "PASS (0% Illegal)" : `FAIL (${epicBeforeR10Count + legBeforeR15Count} violations)`}</span>
         </div>
         <div class="lab-monte-stat-row">
@@ -447,6 +671,49 @@ document.addEventListener("DOMContentLoaded", () => {
           dom.barkResultBox.style.color = "#38bdf8";
         }
       }
+    });
+  }
+
+  const wireSegmentedGroup = (groupEl, activeVal, onSelect) => {
+    if (!groupEl) return;
+    const btns = groupEl.querySelectorAll(".lab-seg-btn");
+    btns.forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.val === activeVal);
+      btn.addEventListener("click", () => {
+        btns.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        onSelect(btn.dataset.val);
+        if (dom.settingsSyncStatus) {
+          dom.settingsSyncStatus.textContent = "Synced to window.settingsManager";
+        }
+      });
+    });
+  };
+
+  if (settingsManager) {
+    wireSegmentedGroup(dom.grpSettingPacing, settingsManager.animPacing || "standard", (val) => {
+      settingsManager.setAnimPacing(val);
+      arena.setPacingClass("pacing-" + val);
+    });
+
+    wireSegmentedGroup(dom.grpSettingShake, settingsManager.screenShake || "full", (val) => {
+      settingsManager.setScreenShake(val);
+    });
+
+    wireSegmentedGroup(dom.grpSettingVignette, settingsManager.vignette || "on", (val) => {
+      settingsManager.setVignette(val);
+    });
+
+    wireSegmentedGroup(dom.grpSettingParticles, settingsManager.particles || "on", (val) => {
+      settingsManager.setParticles(val);
+    });
+
+    wireSegmentedGroup(dom.grpSettingDynamicMath, settingsManager.dynamicMathScaling ? "on" : "off", (val) => {
+      settingsManager.setDynamicMathScaling(val === "on");
+    });
+
+    wireSegmentedGroup(dom.grpSettingGhostPacing, settingsManager.ghostPacing ? "on" : "off", (val) => {
+      settingsManager.setGhostPacing(val === "on");
     });
   }
 });

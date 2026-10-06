@@ -396,8 +396,20 @@ body.codex-page {
   box-shadow: 0 0 10px rgba(168, 85, 247, 0.25);
 }
 
-.codex-tab-content:not(.active) {
+.codex-tab-content:not(.active),
+body.tab-manual-active #codexListPane,
+body.tab-manual-active #codexInspectPane,
+.manual-active #codexListPane,
+.manual-active #codexInspectPane,
+#codexListPane:not(.active),
+#codexInspectPane:not(.active) {
   display: none !important;
+}
+
+#codexManualViewport.active {
+  display: flex !important;
+  width: 100% !important;
+  flex: 1 1 100% !important;
 }
 
 .codex-card-thumb {

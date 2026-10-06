@@ -114,8 +114,8 @@ class TestP48CombatLab(unittest.TestCase):
         self.assertIn("\x23ffffff", js)
         self.assertIn("\x23f59e0b", js)
         self.assertIn("timer-pulse-danger", js)
-        self.assertIn("INFERNO_CATALYSIS", js)
-        self.assertIn("HEMORRHAGIC_RUPTURE", js)
+        self.assertIn("CAUTERIZE", js)
+        self.assertIn("VOLATILE_COMBUSTION", js)
         self.assertIn("CATATONIA", js)
 
     def test_monte_carlo_perk_rules_integrity(self):

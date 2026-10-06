@@ -212,14 +212,26 @@ class ArenaViewController {
     this.dom.enemyAvatarSlot.className = "fighter-avatar-wrapper" + (isBoss ? " is-boss" : "");
   }
 
-  triggerMotion(target = "player", motionType = "idle") {
+  setStance(stance = "RANGED") {
+    this.activeStance = String(stance).toUpperCase();
+    return this.activeStance;
+  }
+
+  getStance() {
+    return this.activeStance || "RANGED";
+  }
+
+  triggerMotion(target = "player", motionType = "idle", options = {}) {
     const slot = target === "player" ? this.dom.playerAvatarSlot : this.dom.enemyAvatarSlot;
     if (!slot) return;
 
     slot.classList.remove(
       "player-wand-swing",
       "enemy-wand-swing",
+      "player-melee-rush",
+      "enemy-melee-rush",
       "character-flinch-player",
+      "character-flinch-player-light",
       "character-flinch-enemy",
       "character-flinch-enemy-light",
       "fighter-defeat-collapse",
@@ -227,71 +239,320 @@ class ArenaViewController {
       "impact-stagger-heavy",
       "player-cast-crit",
       "aura-flare-upward",
-      "stat-buff-pulse"
+      "stat-buff-pulse",
+      "player-blunder-fumble",
+      "player-spike-backfire",
+      "player-melee-whiff",
+      "stagger-break-shatter",
+      "staggered"
     );
 
     if (motionType === "idle") {
       return;
     }
 
-    if (motionType === "attack") {
-      if (target === "player") {
+    const norm = String(motionType).toLowerCase();
+    const isBoss = slot.classList.contains("is-boss");
+    const stance = this.getStance();
+
+    if (target === "player") {
+      if (norm === "solve_strike" || norm === "attack") {
+        if (stance === "MELEE") {
+          slot.classList.add("player-melee-rush");
+          setTimeout(() => {
+            this.spawnFloatingCombatText("enemy", 25, "PHYSICAL", false);
+            if (this.dom.enemyAvatarSlot) {
+              this.dom.enemyAvatarSlot.classList.add("character-flinch-enemy");
+              setTimeout(() => this.dom.enemyAvatarSlot?.classList.remove("character-flinch-enemy"), 350);
+            }
+          }, 250);
+          setTimeout(() => slot.classList.remove("player-melee-rush"), 650);
+        } else {
+          slot.classList.add("player-wand-swing");
+          this.spawnProjectileTrajectory("player", "enemy", "wand");
+          setTimeout(() => {
+            this.spawnFloatingCombatText("enemy", 25, "MAGIC", false);
+            if (this.dom.enemyAvatarSlot) {
+              this.dom.enemyAvatarSlot.classList.add("character-flinch-enemy");
+              setTimeout(() => this.dom.enemyAvatarSlot?.classList.remove("character-flinch-enemy"), 350);
+            }
+          }, 350);
+          setTimeout(() => slot.classList.remove("player-wand-swing"), 650);
+        }
+        return;
+      }
+
+      if (norm === "multi_hit_flurry") {
+        slot.classList.add("player-melee-rush");
+        setTimeout(() => this.spawnFloatingCombatText("enemy", 12, "PHYSICAL", false), 120);
+        setTimeout(() => this.spawnFloatingCombatText("enemy", 15, "PHYSICAL", false), 260);
+        setTimeout(() => {
+          this.spawnFloatingCombatText("enemy", 35, "PHYSICAL", true);
+          if (this.dom.camera) {
+            this.dom.camera.classList.add("camera-quick-punch");
+            setTimeout(() => this.dom.camera?.classList.remove("camera-quick-punch"), 280);
+          }
+          if (this.dom.stageImpactFlash) {
+            this.dom.stageImpactFlash.classList.add("flash-active");
+            setTimeout(() => this.dom.stageImpactFlash?.classList.remove("flash-active"), 200);
+          }
+        }, 440);
+        setTimeout(() => slot.classList.remove("player-melee-rush"), 750);
+        return;
+      }
+
+      if (norm === "fast_solve_crit") {
         slot.classList.add("player-wand-swing");
         this.spawnProjectileTrajectory("player", "enemy", "wand");
+        setTimeout(() => {
+          if (this.dom.critShockwaveRing) {
+            this.dom.critShockwaveRing.classList.add("ring-active");
+            setTimeout(() => this.dom.critShockwaveRing?.classList.remove("ring-active"), 450);
+          }
+          this.spawnFloatingCombatText("enemy", 48, "MAGIC", true);
+        }, 320);
         setTimeout(() => slot.classList.remove("player-wand-swing"), 650);
-      } else {
-        slot.classList.add("enemy-wand-swing");
-        this.spawnProjectileTrajectory("enemy", "player", "spark");
-        setTimeout(() => slot.classList.remove("enemy-wand-swing"), 650);
+        return;
       }
-      return;
-    }
 
-    if (motionType === "flinch") {
-      const isBoss = slot.classList.contains("is-boss");
-      if (target === "player") {
+      if (norm === "ultrafast_crit") {
+        slot.classList.add("player-cast-crit", "aura-flare-upward");
+        if (this.dom.camera) {
+          this.dom.camera.classList.add("camera-quick-punch");
+          setTimeout(() => this.dom.camera?.classList.remove("camera-quick-punch"), 320);
+        }
+        if (this.dom.critShockwaveRing) {
+          this.dom.critShockwaveRing.classList.add("ring-active");
+          setTimeout(() => this.dom.critShockwaveRing?.classList.remove("ring-active"), 450);
+        }
+        this.spawnFloatingCombatText("enemy", 72, "TRUE", true);
+        this.spawnFloatingCombatText("player", "+2 AGI", "TRUE", false);
+        setTimeout(() => slot.classList.remove("player-cast-crit", "aura-flare-upward"), 700);
+        return;
+      }
+
+      if (norm === "dud_glance") {
+        slot.classList.add("player-melee-whiff");
+        this.spawnFloatingCombatText("enemy", "GLANCE (0.1x)", "PHYSICAL", false);
+        setTimeout(() => slot.classList.remove("player-melee-whiff"), 550);
+        return;
+      }
+
+      if (norm === "backfire") {
+        slot.classList.add("player-spike-backfire", "player-blunder-fumble");
+        this.spawnFloatingCombatText("player", "BACKFIRE -18", "TRUE", false);
+        if (this.dom.camera) {
+          this.dom.camera.classList.add("camera-quick-punch");
+          setTimeout(() => this.dom.camera?.classList.remove("camera-quick-punch"), 300);
+        }
+        setTimeout(() => slot.classList.remove("player-spike-backfire", "player-blunder-fumble"), 650);
+        return;
+      }
+
+      if (norm === "fizzle") {
+        slot.classList.add("player-blunder-fumble");
+        this.spawnFloatingCombatText("player", "FIZZLE...", "MAGIC", false);
+        setTimeout(() => slot.classList.remove("player-blunder-fumble"), 550);
+        return;
+      }
+
+      if (norm === "self_buff") {
+        slot.classList.add("stat-buff-pulse", "aura-flare-upward");
+        this.spawnFloatingCombatText("player", "+20% ATK", "MAGIC", false);
+        setTimeout(() => slot.classList.remove("stat-buff-pulse", "aura-flare-upward"), 650);
+        return;
+      }
+
+      if (norm === "shield_gain") {
+        slot.classList.add("stat-buff-pulse");
+        this.spawnFloatingCombatText("player", "+25 SHIELD", "TRUE", false);
+        setTimeout(() => slot.classList.remove("stat-buff-pulse"), 600);
+        return;
+      }
+
+      if (norm === "shield_shatter") {
+        slot.classList.add("impact-stagger-heavy");
+        if (this.dom.stageImpactFlash) {
+          this.dom.stageImpactFlash.classList.add("flash-active");
+          setTimeout(() => this.dom.stageImpactFlash?.classList.remove("flash-active"), 220);
+        }
+        this.spawnFloatingCombatText("player", "SHIELD BROKEN", "TRUE", true);
+        setTimeout(() => slot.classList.remove("impact-stagger-heavy"), 550);
+        return;
+      }
+
+      if (norm === "stagger_loop") {
+        slot.classList.add("staggered");
+        return;
+      }
+
+      if (norm === "flinch") {
         slot.classList.add("character-flinch-player");
         setTimeout(() => slot.classList.remove("character-flinch-player"), 450);
-      } else {
+        return;
+      }
+
+      if (norm === "flinch_light") {
+        slot.classList.add("character-flinch-player-light");
+        setTimeout(() => slot.classList.remove("character-flinch-player-light"), 320);
+        return;
+      }
+
+      if (norm === "knockback_heavy" || norm === "melee_impact") {
+        slot.classList.add("impact-stagger-heavy");
+        if (this.dom.camera) {
+          this.dom.camera.classList.add("camera-quick-punch");
+          setTimeout(() => this.dom.camera?.classList.remove("camera-quick-punch"), 320);
+        }
+        if (this.dom.stageImpactFlash) {
+          this.dom.stageImpactFlash.classList.add("flash-active");
+          setTimeout(() => this.dom.stageImpactFlash?.classList.remove("flash-active"), 220);
+        }
+        if (this.dom.critShockwaveRing) {
+          this.dom.critShockwaveRing.classList.add("ring-active");
+          setTimeout(() => this.dom.critShockwaveRing?.classList.remove("ring-active"), 460);
+        }
+        setTimeout(() => slot.classList.remove("impact-stagger-heavy"), 550);
+        return;
+      }
+
+      if (norm === "dodge") {
+        slot.classList.add("fighter-dodge-evade");
+        this.spawnFloatingCombatText("player", "EVADED", "TRUE", false);
+        setTimeout(() => slot.classList.remove("fighter-dodge-evade"), 550);
+        return;
+      }
+
+      if (norm === "razor_overkill") {
+        this.triggerRazorsEdgeSequence({ overkillValue: 88, panXOverride: "-4%", panYOverride: "-1%", durationMs: 1800 });
+        return;
+      }
+
+      if (norm === "razor_survival") {
+        if (this.dom.camera) {
+          this.dom.camera.classList.add("camera-razors-edge");
+          setTimeout(() => this.dom.camera?.classList.remove("camera-razors-edge"), 1200);
+        }
+        slot.classList.add("stat-buff-pulse");
+        this.spawnFloatingCombatText("player", "1 HP CLUTCH!", "TRUE", true);
+        setTimeout(() => slot.classList.remove("stat-buff-pulse"), 1000);
+        return;
+      }
+
+      if (norm === "defeat") {
+        slot.classList.add("fighter-defeat-collapse");
+        return;
+      }
+    }
+
+    if (target === "enemy") {
+      if (norm === "basic_strike" || norm === "attack") {
+        if (stance === "MELEE") {
+          slot.classList.add("enemy-melee-rush");
+          setTimeout(() => {
+            this.spawnFloatingCombatText("player", 18, "PHYSICAL", false);
+            if (this.dom.playerAvatarSlot) {
+              this.dom.playerAvatarSlot.classList.add("character-flinch-player");
+              setTimeout(() => this.dom.playerAvatarSlot?.classList.remove("character-flinch-player"), 400);
+            }
+          }, 250);
+          setTimeout(() => slot.classList.remove("enemy-melee-rush"), 650);
+        } else {
+          slot.classList.add("enemy-wand-swing");
+          this.spawnProjectileTrajectory("enemy", "player", "spark");
+          setTimeout(() => {
+            this.spawnFloatingCombatText("player", 18, "PHYSICAL", false);
+            if (this.dom.playerAvatarSlot) {
+              this.dom.playerAvatarSlot.classList.add("character-flinch-player");
+              setTimeout(() => this.dom.playerAvatarSlot?.classList.remove("character-flinch-player"), 400);
+            }
+          }, 350);
+          setTimeout(() => slot.classList.remove("enemy-wand-swing"), 650);
+        }
+        return;
+      }
+
+      if (norm === "multi_hit_channel") {
+        slot.classList.add("enemy-wand-swing");
+        setTimeout(() => this.spawnFloatingCombatText("player", 8, "MAGIC", false), 120);
+        setTimeout(() => this.spawnFloatingCombatText("player", 10, "MAGIC", false), 260);
+        setTimeout(() => this.spawnFloatingCombatText("player", 14, "MAGIC", true), 440);
+        setTimeout(() => slot.classList.remove("enemy-wand-swing"), 700);
+        return;
+      }
+
+      if (norm === "heavy_strike") {
+        slot.classList.add("impact-stagger-heavy");
+        if (this.dom.camera) {
+          this.dom.camera.classList.add("camera-quick-punch");
+          setTimeout(() => this.dom.camera?.classList.remove("camera-quick-punch"), 320);
+        }
+        if (this.dom.stageImpactFlash) {
+          this.dom.stageImpactFlash.classList.add("flash-active");
+          setTimeout(() => this.dom.stageImpactFlash?.classList.remove("flash-active"), 220);
+        }
+        this.spawnFloatingCombatText("player", 45, "PHYSICAL", true);
+        setTimeout(() => slot.classList.remove("impact-stagger-heavy"), 600);
+        return;
+      }
+
+      if (norm === "self_shield_buff") {
+        slot.classList.add("stat-buff-pulse");
+        this.spawnFloatingCombatText("enemy", "+30 SHIELD", "TRUE", false);
+        setTimeout(() => slot.classList.remove("stat-buff-pulse"), 600);
+        return;
+      }
+
+      if (norm === "shield_shatter") {
+        slot.classList.add("impact-stagger-heavy");
+        if (this.dom.stageImpactFlash) {
+          this.dom.stageImpactFlash.classList.add("flash-active");
+          setTimeout(() => this.dom.stageImpactFlash?.classList.remove("flash-active"), 220);
+        }
+        this.spawnFloatingCombatText("enemy", "SHIELD BROKEN", "TRUE", true);
+        setTimeout(() => slot.classList.remove("impact-stagger-heavy"), 550);
+        return;
+      }
+
+      if (norm === "stagger_break") {
+        slot.classList.add("impact-stagger-heavy", "staggered");
+        if (this.dom.critShockwaveRing) {
+          this.dom.critShockwaveRing.classList.add("ring-active");
+          setTimeout(() => this.dom.critShockwaveRing?.classList.remove("ring-active"), 450);
+        }
+        this.spawnFloatingCombatText("enemy", "STAGGER BREAK (+50 AV)", "TRUE", true);
+        setTimeout(() => slot.classList.remove("impact-stagger-heavy"), 800);
+        return;
+      }
+
+      if (norm === "stagger_loop") {
+        slot.classList.add("staggered");
+        return;
+      }
+
+      if (norm === "flinch") {
         slot.classList.add("character-flinch-enemy");
         setTimeout(() => slot.classList.remove("character-flinch-enemy"), isBoss ? 350 : 450);
+        return;
       }
-      return;
-    }
 
-    if (motionType === "melee_impact") {
-      slot.classList.add("impact-stagger-heavy");
-      if (this.dom.camera) {
-        this.dom.camera.classList.add("camera-quick-punch");
-        setTimeout(() => {
-          if (this.dom.camera) this.dom.camera.classList.remove("camera-quick-punch");
-        }, 320);
+      if (norm === "flinch_light") {
+        slot.classList.add("character-flinch-enemy-light");
+        setTimeout(() => slot.classList.remove("character-flinch-enemy-light"), isBoss ? 260 : 350);
+        return;
       }
-      if (this.dom.stageImpactFlash) {
-        this.dom.stageImpactFlash.classList.add("flash-active");
-        setTimeout(() => {
-          if (this.dom.stageImpactFlash) this.dom.stageImpactFlash.classList.remove("flash-active");
-        }, 220);
-      }
-      if (this.dom.critShockwaveRing) {
-        this.dom.critShockwaveRing.classList.add("ring-active");
-        setTimeout(() => {
-          if (this.dom.critShockwaveRing) this.dom.critShockwaveRing.classList.remove("ring-active");
-        }, 460);
-      }
-      setTimeout(() => slot.classList.remove("impact-stagger-heavy"), 500);
-      return;
-    }
 
-    if (motionType === "dodge") {
-      slot.classList.add("fighter-dodge-evade");
-      setTimeout(() => slot.classList.remove("fighter-dodge-evade"), 550);
-      return;
-    }
+      if (norm === "dodge") {
+        slot.classList.add("fighter-dodge-evade");
+        this.spawnFloatingCombatText("enemy", "EVADED", "TRUE", false);
+        setTimeout(() => slot.classList.remove("fighter-dodge-evade"), 550);
+        return;
+      }
 
-    if (motionType === "defeat") {
-      slot.classList.add("fighter-defeat-collapse");
-      return;
+      if (norm === "defeat") {
+        slot.classList.add("fighter-defeat-collapse");
+        return;
+      }
     }
   }
 

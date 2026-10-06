@@ -140,6 +140,17 @@
           <circle cx="12" cy="7" r="4"></circle>
         </svg>
       </a>
+      {% if is_dev %}
+      <a
+        href="/dev/combat-lab"
+        class="nav-action-btn nav-dev-lab-btn"
+        id="btnHomeDevLab"
+        title="Combat Diagnostic Lab"
+        aria-label="Combat Lab"
+      >
+        <span class="dev-lab-tag">DEV LAB</span>
+      </a>
+      {% endif %}
     </div>
   </header>
 

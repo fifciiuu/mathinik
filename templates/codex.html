@@ -435,8 +435,20 @@
     box-shadow: 0 0 18px rgba(250, 204, 21, 0.6);
   }
 
-  .codex-tab-content:not(.active) {
+  .codex-tab-content:not(.active),
+  body.tab-manual-active #codexListPane,
+  body.tab-manual-active #codexInspectPane,
+  .manual-active #codexListPane,
+  .manual-active #codexInspectPane,
+  #codexListPane:not(.active),
+  #codexInspectPane:not(.active) {
     display: none !important;
+  }
+
+  #codexManualViewport.active {
+    display: flex !important;
+    width: 100% !important;
+    flex: 1 1 100% !important;
   }
 
   .codex-card-thumb {
@@ -1403,33 +1415,39 @@
     const inspectPane = document.getElementById("codexInspectPane");
 
     if (activeCodexTab === "MANUAL") {
+      document.body.classList.add("tab-manual-active");
+      const ctn = document.querySelector(".codex-page-container, .codex-container");
+      if (ctn) ctn.classList.add("manual-active");
       if (codexFiltersBar) codexFiltersBar.style.display = "none";
       if (listPane) {
-        listPane.style.display = "none";
         listPane.classList.remove("active");
+        listPane.style.setProperty("display", "none", "important");
       }
       if (inspectPane) {
-        inspectPane.style.display = "none";
         inspectPane.classList.remove("active");
+        inspectPane.style.setProperty("display", "none", "important");
       }
       if (manualVp) {
-        manualVp.style.display = "flex";
         manualVp.classList.add("active");
+        manualVp.style.setProperty("display", "flex", "important");
       }
       renderFieldManual();
     } else {
+      document.body.classList.remove("tab-manual-active");
+      const ctn = document.querySelector(".codex-page-container, .codex-container");
+      if (ctn) ctn.classList.remove("manual-active");
       if (codexFiltersBar) codexFiltersBar.style.display = "flex";
       if (manualVp) {
-        manualVp.style.display = "none";
         manualVp.classList.remove("active");
+        manualVp.style.setProperty("display", "none", "important");
       }
       if (listPane) {
-        listPane.style.display = "";
         listPane.classList.add("active");
+        listPane.style.display = "";
       }
       if (inspectPane) {
-        inspectPane.style.display = "";
         inspectPane.classList.add("active");
+        inspectPane.style.display = "";
       }
       renderCodexFilters();
       renderCodexList();
@@ -2286,50 +2304,76 @@
     `,
     get AFFLICTIONS() {
       if (typeof AFFLICTIONS_CATALOG === "undefined") return "";
+      const FUSION_RECIPES = {
+        CAUTERIZE: [
+          { label: "BURN", color: "#f97316" },
+          { label: "BLEED", color: "#ef4444" },
+        ],
+        VOLATILE_COMBUSTION: [
+          { label: "BURN", color: "#f97316" },
+          { label: "POISON", color: "#10b981" },
+        ],
+        ACIDIC_PYRE: [
+          { label: "BURN", color: "#f97316" },
+          { label: "SEPSIS", color: "#a855f7" },
+        ],
+        HEMOTOXIN: [
+          { label: "BLEED", color: "#ef4444" },
+          { label: "POISON", color: "#10b981" },
+        ],
+        GANGRENE: [
+          { label: "BLEED", color: "#ef4444" },
+          { label: "SEPSIS", color: "#a855f7" },
+        ],
+        CYTOTOXIC_SHOCK: [
+          { label: "POISON", color: "#10b981" },
+          { label: "SEPSIS", color: "#a855f7" },
+        ],
+        CATATONIA: [
+          { label: "SLEEP", color: "#6366f1" },
+          { label: "STUN", color: "#eab308" },
+        ],
+      };
       const categories = [
         {
-          key: "FUSED_DOT",
-          label: "COMBINATORY FUSED DoTs (6 REACTIONS)",
+          key: "COMBINATORY_FUSED",
+          label: "COMBINATORY FUSED AFFLICTIONS",
           tagClass: "tag-fused",
           cardClass: "card-debuff",
-        },
-        {
-          key: "FUSED_HARD_CC",
-          label: "FUSED HARD CC (1 NEURAL COMA)",
-          tagClass: "tag-hard-cc",
-          cardClass: "card-debuff",
+          filterFn: (a) => a.category === "FUSED_DOT" || a.category === "FUSED_HARD_CC" || a.id === "CATATONIA",
         },
         {
           key: "BASE_DOT",
-          label: "BASE DoTs (4 PRIMARY ATTRITIONS)",
+          label: "BASE DoTs",
           tagClass: "tag-dot",
           cardClass: "card-debuff",
+          filterFn: (a) => a.category === "BASE_DOT",
         },
         {
           key: "DEBUFF",
-          label: "DEBUFFS AND CONTROL (6 AFFLICTIONS)",
+          label: "DEBUFFS AND CONTROL",
           tagClass: "tag-debuff",
           cardClass: "card-debuff",
+          filterFn: (a) => a.category === "DEBUFF",
         },
         {
           key: "HARD_CC",
-          label: "HARD CROWD CONTROL (2 DISRUPTIONS)",
+          label: "HARD CROWD CONTROL",
           tagClass: "tag-hard-cc",
           cardClass: "card-debuff",
+          filterFn: (a) => a.category === "HARD_CC",
         },
         {
           key: "POSITIVE_BUFF",
-          label: "POSITIVE ENHANCEMENTS (6 BUFFS)",
+          label: "POSITIVE ENHANCEMENTS",
           tagClass: "tag-buff",
           cardClass: "card-buff",
+          filterFn: (a) => a.category === "POSITIVE_BUFF",
         },
       ];
-      let html =
-        '<div class="manual-section"><div class="manual-section-head"><span class="manual-tag">TACTICAL STATUS REGISTRY</span><h3 class="manual-heading">AFFLICTIONS, ENHANCEMENTS AND CLEANSE PROTOCOLS (ARMOR_BREAK, BURN, SEPSIS, DISGRACED, SHIELD - Can be cleansed. Cannot be cleansed.)</h3></div>';
+      let html = '<div class="manual-section">';
       categories.forEach((cat) => {
-        const items = Object.values(AFFLICTIONS_CATALOG).filter(
-          (a) => a.category === cat.key,
-        );
+        const items = Object.values(AFFLICTIONS_CATALOG).filter(cat.filterFn);
         if (items.length === 0) return;
         html +=
           '<div class="affliction-group-head"><span class="manual-tag">' +
@@ -2347,6 +2391,26 @@
           const capTag = item.maxMasteryCap
             ? "CAP: " + item.cap + " (" + item.maxMasteryCap + " w/ 3pc)"
             : "CAP: " + item.cap;
+
+          let categoryTag = item.category.replace(/_/g, " ");
+          let categoryBadgeClass = cat.tagClass;
+          if (cat.key === "COMBINATORY_FUSED") {
+            if (item.id === "CATATONIA" || item.category === "FUSED_HARD_CC") {
+              categoryTag = "FUSED HARD CC";
+              categoryBadgeClass = "tag-hard-cc";
+            } else {
+              categoryTag = "FUSED DOT";
+              categoryBadgeClass = "tag-fused";
+            }
+          }
+
+          let recipeHtml = "";
+          if (FUSION_RECIPES[item.id]) {
+            recipeHtml = '<div class="fusion-recipe-pills" style="display: flex; align-items: center; gap: 4px; margin-top: 4px;">' +
+              FUSION_RECIPES[item.id].map(r => `<span class="affliction-chip recipe-chip" style="border: 1px solid ${r.color}; color: ${r.color}; background: rgba(0,0,0,0.3); font-weight: 800; font-size: 8.5px; padding: 1px 5px; border-radius: 3px;">[${r.label}]</span>`).join('<span style="font-size: 8px; color: #64748b;">+</span>') +
+              '</div>';
+          }
+
           html +=
             '<div class="affliction-tactical-card ' +
             cat.cardClass +
@@ -2367,11 +2431,12 @@
             "</span>" +
             "</div>" +
             '<span class="' +
-            cat.tagClass +
+            categoryBadgeClass +
             '">' +
-            item.category.replace(/_/g, " ") +
+            categoryTag +
             "</span>" +
             "</div>" +
+            recipeHtml +
             '<div class="affliction-meta-row">' +
             '<span class="affliction-chip">' +
             capTag +

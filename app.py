@@ -82,7 +82,8 @@ def home():
             'enrollment_status': 'auditing',
             'pfp_path': None
         }
-    return render_template('home.html', stats=stats)
+    is_dev = bool(app.debug or os.environ.get("FLASK_ENV") == "development")
+    return render_template('home.html', stats=stats, is_dev=is_dev)
 
 @app.route('/briefing')
 def briefing():
