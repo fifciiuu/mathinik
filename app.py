@@ -3,7 +3,7 @@ import time
 import json
 import uuid
 import re
-from flask import Flask, render_template, request, session, jsonify, redirect, url_for
+from flask import Flask, render_template, request, session, jsonify, redirect, url_for, abort
 import db_helper
 
 app = Flask(__name__)
@@ -614,6 +614,12 @@ def upload_profile_picture():
     rel_path = f"uploads/pfp/{filename}"
     db_helper.update_player_pfp(player_id, rel_path)
     return jsonify({'success': True, 'pfp_url': url_for('static', filename=rel_path)})
+
+@app.route('/dev/combat-lab')
+def dev_combat_lab():
+    if not app.debug and os.environ.get("FLASK_ENV") != "development":
+        abort(404)
+    return render_template('debug_lab.html')
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000, debug=True, use_reloader=True)

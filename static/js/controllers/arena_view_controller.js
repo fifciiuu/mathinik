@@ -1,0 +1,458 @@
+class ArenaViewController {
+  constructor(container = null, options = {}) {
+    this.container = container;
+    this.options = options;
+    this.timeScale = 1.0;
+    this.gridEnabled = false;
+    this.axesEnabled = false;
+    this.hitboxEnabled = false;
+    this.pacingClass = "pacing-standard";
+    this.telemetryCallback = null;
+    this.telemetryRafId = null;
+    this.lastFrameTime = performance.now();
+    this.fps = 60;
+    this.frameCount = 0;
+    this.fpsTimer = performance.now();
+
+    this.dom = {
+      stage: null,
+      camera: null,
+      playerPod: null,
+      enemyPod: null,
+      playerAvatarSlot: null,
+      enemyAvatarSlot: null,
+      playerBubble: null,
+      enemyBubble: null,
+      critShockwaveRing: null,
+      stageImpactFlash: null,
+      spellLane: null,
+      overlayGrid: null,
+      overlayAxes: null,
+      overlayHitbox: null,
+    };
+
+    if (this.container || typeof document !== "undefined") {
+      this.bindDom(this.container);
+    }
+  }
+
+  bindDom(root = null) {
+    const doc = root || document;
+    this.dom.stage = doc.getElementById("hallwayDuelStage") || doc.querySelector(".hallway-duel-stage");
+    this.dom.camera = doc.getElementById("hallwayStageCamera") || doc.querySelector(".hallway-stage-camera");
+    this.dom.playerPod = doc.getElementById("playerFighterPod") || doc.querySelector(".player-pod");
+    this.dom.enemyPod = doc.getElementById("enemyFighterPod") || doc.querySelector(".enemy-pod");
+    this.dom.playerAvatarSlot = doc.getElementById("playerAvatarSlot");
+    this.dom.enemyAvatarSlot = doc.getElementById("enemyAvatarSlot");
+    this.dom.playerBubble = doc.getElementById("playerBubble");
+    this.dom.enemyBubble = doc.getElementById("enemyBubble");
+    this.dom.critShockwaveRing = doc.getElementById("critShockwaveRing");
+    this.dom.stageImpactFlash = doc.getElementById("stageImpactFlash");
+    this.dom.spellLane = doc.getElementById("spellLane") || doc.querySelector(".spell-lane");
+
+    this.ensureOverlayContainers();
+  }
+
+  ensureOverlayContainers() {
+    if (!this.dom.stage) return;
+
+    let grid = this.dom.stage.querySelector(".lab-overlay-grid");
+    if (!grid) {
+      grid = document.createElement("div");
+      grid.className = "lab-overlay-grid hidden";
+      grid.innerHTML = `
+        <svg class="lab-grid-svg" width="100%" height="100%">
+          <defs>
+            <pattern id="labGrid10" width="10" height="10" patternUnits="userSpaceOnUse">
+              <path d="M 10 0 L 0 0 0 10" fill="none" stroke="rgba(56, 189, 248, 0.12)" stroke-width="0.5"/>
+            </pattern>
+            <pattern id="labGrid50" width="50" height="50" patternUnits="userSpaceOnUse">
+              <rect width="50" height="50" fill="url(#labGrid10)"/>
+              <path d="M 50 0 L 0 0 0 50" fill="none" stroke="rgba(56, 189, 248, 0.35)" stroke-width="1.2"/>
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#labGrid50)"/>
+        </svg>
+      `;
+      this.dom.stage.appendChild(grid);
+    }
+    this.dom.overlayGrid = grid;
+
+    let axes = this.dom.stage.querySelector(".lab-overlay-axes");
+    if (!axes) {
+      axes = document.createElement("div");
+      axes.className = "lab-overlay-axes hidden";
+      axes.innerHTML = `
+        <div class="lab-axis-floor-baseline"></div>
+        <div class="lab-axis-player-center"></div>
+        <div class="lab-axis-enemy-center"></div>
+      `;
+      this.dom.stage.appendChild(axes);
+    }
+    this.dom.overlayAxes = axes;
+
+    let hitboxes = this.dom.stage.querySelector(".lab-overlay-hitbox");
+    if (!hitboxes) {
+      hitboxes = document.createElement("div");
+      hitboxes.className = "lab-overlay-hitbox hidden";
+      hitboxes.innerHTML = `
+        <div class="lab-hitbox-marker marker-spawn" title="Projectile Spawn (68% 42%)"></div>
+        <div class="lab-hitbox-marker marker-player" title="Player Target Center"></div>
+        <div class="lab-hitbox-marker marker-enemy" title="Enemy Target Center"></div>
+      `;
+      this.dom.stage.appendChild(hitboxes);
+    }
+    this.dom.overlayHitbox = hitboxes;
+  }
+
+  toggleGrid(forceState = null) {
+    this.gridEnabled = forceState !== null ? forceState : !this.gridEnabled;
+    if (this.dom.overlayGrid) {
+      this.dom.overlayGrid.classList.toggle("hidden", !this.gridEnabled);
+      this.dom.overlayGrid.classList.toggle("visible", this.gridEnabled);
+    }
+    return this.gridEnabled;
+  }
+
+  toggleAxes(forceState = null) {
+    this.axesEnabled = forceState !== null ? forceState : !this.axesEnabled;
+    if (this.dom.overlayAxes) {
+      this.dom.overlayAxes.classList.toggle("hidden", !this.axesEnabled);
+      this.dom.overlayAxes.classList.toggle("visible", this.axesEnabled);
+    }
+    return this.axesEnabled;
+  }
+
+  toggleHitboxes(forceState = null) {
+    this.hitboxEnabled = forceState !== null ? forceState : !this.hitboxEnabled;
+    if (this.dom.overlayHitbox) {
+      this.dom.overlayHitbox.classList.toggle("hidden", !this.hitboxEnabled);
+      this.dom.overlayHitbox.classList.toggle("visible", this.hitboxEnabled);
+    }
+    return this.hitboxEnabled;
+  }
+
+  setTimeScale(scale) {
+    const validScale = Math.max(0.01, Math.min(10.0, Number(scale) || 1.0));
+    this.timeScale = validScale;
+    const rootTarget = this.dom.stage || (typeof document !== "undefined" ? document.documentElement : null);
+    if (rootTarget && rootTarget.style) {
+      rootTarget.style.setProperty("--lab-anim-scale", String(validScale));
+    }
+    return this.timeScale;
+  }
+
+  getTimeScale() {
+    return this.timeScale;
+  }
+
+  stepFrame(ms = 16) {
+    const rootTarget = this.dom.stage || (typeof document !== "undefined" ? document.documentElement : null);
+    if (!rootTarget) return;
+    const prev = this.timeScale;
+    this.setTimeScale(1.0);
+    setTimeout(() => {
+      this.setTimeScale(prev);
+    }, ms);
+  }
+
+  setPacingClass(cls) {
+    const valid = ["pacing-snappy", "pacing-standard", "pacing-cinematic"];
+    if (!valid.includes(cls)) return;
+    this.pacingClass = cls;
+    if (typeof document !== "undefined" && document.body) {
+      document.body.classList.remove("pacing-snappy", "pacing-standard", "pacing-cinematic");
+      document.body.classList.add(cls);
+    }
+  }
+
+  getPacingClass() {
+    return this.pacingClass;
+  }
+
+  renderCandidate(majorKey = "CRAM", options = {}) {
+    if (!this.dom.playerAvatarSlot) return;
+    const compositor = typeof CharacterCompositor !== "undefined"
+      ? CharacterCompositor
+      : (typeof window !== "undefined" && window.CharacterCompositor);
+
+    if (compositor && typeof compositor.render === "function") {
+      const renderedSvg = compositor.render(majorKey, 110, "player", options);
+      this.dom.playerAvatarSlot.innerHTML = renderedSvg;
+    } else {
+      this.dom.playerAvatarSlot.innerHTML = `<svg width="110" height="150" viewBox="0 0 96 130"><rect x="36" y="50" width="24" height="40" rx="6" fill="#38bdf8"/><circle cx="48" cy="30" r="14" fill="#fed7aa"/></svg>`;
+    }
+    this.dom.playerAvatarSlot.className = "fighter-avatar-wrapper";
+  }
+
+  renderOpponent(enemyKey = "slacker_jock", options = {}) {
+    if (!this.dom.enemyAvatarSlot) return;
+    const compositor = typeof CharacterCompositor !== "undefined"
+      ? CharacterCompositor
+      : (typeof window !== "undefined" && window.CharacterCompositor);
+
+    const isBoss = compositor && typeof compositor.isBoss === "function"
+      ? compositor.isBoss(enemyKey)
+      : (typeof enemyKey === "string" && enemyKey.startsWith("boss_"));
+
+    if (this.dom.enemyPod) {
+      this.dom.enemyPod.classList.toggle("has-boss", isBoss);
+    }
+    if (typeof document !== "undefined" && document.body) {
+      document.body.classList.toggle("is-boss-active", isBoss);
+    }
+
+    if (compositor && typeof compositor.render === "function") {
+      const renderedSvg = compositor.render(enemyKey, 110, "enemy", options);
+      this.dom.enemyAvatarSlot.innerHTML = renderedSvg;
+    } else {
+      this.dom.enemyAvatarSlot.innerHTML = `<svg width="110" height="150" viewBox="0 0 96 130"><rect x="36" y="50" width="24" height="40" rx="6" fill="#f43f5e"/><circle cx="48" cy="30" r="14" fill="#fed7aa"/></svg>`;
+    }
+
+    this.dom.enemyAvatarSlot.className = "fighter-avatar-wrapper" + (isBoss ? " is-boss" : "");
+  }
+
+  triggerMotion(target = "player", motionType = "idle") {
+    const slot = target === "player" ? this.dom.playerAvatarSlot : this.dom.enemyAvatarSlot;
+    if (!slot) return;
+
+    slot.classList.remove(
+      "player-wand-swing",
+      "enemy-wand-swing",
+      "character-flinch-player",
+      "character-flinch-enemy",
+      "character-flinch-enemy-light",
+      "fighter-defeat-collapse",
+      "fighter-dodge-evade",
+      "impact-stagger-heavy",
+      "player-cast-crit",
+      "aura-flare-upward",
+      "stat-buff-pulse"
+    );
+
+    if (motionType === "idle") {
+      return;
+    }
+
+    if (motionType === "attack") {
+      if (target === "player") {
+        slot.classList.add("player-wand-swing");
+        this.spawnProjectileTrajectory("player", "enemy", "wand");
+        setTimeout(() => slot.classList.remove("player-wand-swing"), 650);
+      } else {
+        slot.classList.add("enemy-wand-swing");
+        this.spawnProjectileTrajectory("enemy", "player", "spark");
+        setTimeout(() => slot.classList.remove("enemy-wand-swing"), 650);
+      }
+      return;
+    }
+
+    if (motionType === "flinch") {
+      const isBoss = slot.classList.contains("is-boss");
+      if (target === "player") {
+        slot.classList.add("character-flinch-player");
+        setTimeout(() => slot.classList.remove("character-flinch-player"), 450);
+      } else {
+        slot.classList.add("character-flinch-enemy");
+        setTimeout(() => slot.classList.remove("character-flinch-enemy"), isBoss ? 350 : 450);
+      }
+      return;
+    }
+
+    if (motionType === "melee_impact") {
+      slot.classList.add("impact-stagger-heavy");
+      if (this.dom.camera) {
+        this.dom.camera.classList.add("camera-quick-punch");
+        setTimeout(() => {
+          if (this.dom.camera) this.dom.camera.classList.remove("camera-quick-punch");
+        }, 320);
+      }
+      if (this.dom.stageImpactFlash) {
+        this.dom.stageImpactFlash.classList.add("flash-active");
+        setTimeout(() => {
+          if (this.dom.stageImpactFlash) this.dom.stageImpactFlash.classList.remove("flash-active");
+        }, 220);
+      }
+      if (this.dom.critShockwaveRing) {
+        this.dom.critShockwaveRing.classList.add("ring-active");
+        setTimeout(() => {
+          if (this.dom.critShockwaveRing) this.dom.critShockwaveRing.classList.remove("ring-active");
+        }, 460);
+      }
+      setTimeout(() => slot.classList.remove("impact-stagger-heavy"), 500);
+      return;
+    }
+
+    if (motionType === "dodge") {
+      slot.classList.add("fighter-dodge-evade");
+      setTimeout(() => slot.classList.remove("fighter-dodge-evade"), 550);
+      return;
+    }
+
+    if (motionType === "defeat") {
+      slot.classList.add("fighter-defeat-collapse");
+      return;
+    }
+  }
+
+  triggerRazorsEdgeSequence(options = {}) {
+    const overkillValue = options.overkillValue !== undefined ? options.overkillValue : 50;
+    const panX = options.panXOverride || "-3%";
+    const panY = options.panYOverride || "-1%";
+    const durationMs = options.durationMs || 1800;
+
+    if (!this.dom.camera) return;
+
+    this.dom.camera.style.setProperty("--cam-pan-x", panX);
+    this.dom.camera.style.setProperty("--cam-pan-y", panY);
+    this.dom.camera.classList.add("camera-razors-edge");
+
+    if (this.dom.critShockwaveRing) {
+      this.dom.critShockwaveRing.classList.add("ring-active");
+    }
+
+    this.spawnFloatingCombatText("enemy", `OVERKILL +${overkillValue}`, "TRUE", true);
+
+    setTimeout(() => {
+      if (this.dom.camera) {
+        this.dom.camera.classList.remove("camera-razors-edge");
+      }
+      if (this.dom.critShockwaveRing) {
+        this.dom.critShockwaveRing.classList.remove("ring-active");
+      }
+    }, durationMs);
+  }
+
+  spawnFloatingCombatText(target = "enemy", amount = 10, type = "PHYSICAL", isCrit = false) {
+    if (!this.dom.stage) return;
+    const pod = target === "player" ? this.dom.playerPod : this.dom.enemyPod;
+    const badge = document.createElement("div");
+    badge.className = "lab-floating-dmg";
+
+    const typeClass = type === "TRUE"
+      ? "dmg-true"
+      : type === "MAGIC" || type === "ARCANE"
+        ? "dmg-magic"
+        : "dmg-phys";
+    badge.classList.add(typeClass);
+    if (isCrit) badge.classList.add("dmg-crit");
+
+    badge.textContent = (isCrit ? "CRIT " : "") + String(amount);
+
+    if (pod) {
+      pod.appendChild(badge);
+    } else {
+      this.dom.stage.appendChild(badge);
+    }
+
+    setTimeout(() => {
+      if (badge.parentNode) badge.parentNode.removeChild(badge);
+    }, 900);
+  }
+
+  spawnProjectileTrajectory(fromTarget = "player", toTarget = "enemy", spellType = "wand") {
+    if (!this.dom.spellLane) return;
+    const projectile = document.createElement("div");
+    projectile.className = `lab-lane-projectile projectile-${spellType} dir-${fromTarget}-to-${toTarget}`;
+    this.dom.spellLane.appendChild(projectile);
+
+    setTimeout(() => {
+      if (projectile.parentNode) projectile.parentNode.removeChild(projectile);
+    }, 600);
+  }
+
+  shoutBubble(target = "enemy", text = "Ready!", durationMs = 800, extraClass = "") {
+    const bubble = target === "player" ? this.dom.playerBubble : this.dom.enemyBubble;
+    if (!bubble) return;
+
+    if (
+      this.pacingClass === "pacing-snappy" ||
+      (typeof document !== "undefined" && document.body && document.body.classList.contains("anim-off"))
+    ) {
+      return;
+    }
+
+    let effectiveDuration = durationMs;
+    if (this.pacingClass === "pacing-standard") {
+      effectiveDuration = Math.min(800, durationMs);
+    }
+
+    bubble.className = `speech-bubble bubble-${target} visible` + (extraClass ? " " + extraClass : "");
+    bubble.textContent = text;
+
+    if (effectiveDuration > 0) {
+      setTimeout(() => {
+        this.clearBubble(target);
+      }, effectiveDuration);
+    }
+  }
+
+  clearBubble(target = "enemy") {
+    const bubble = target === "player" ? this.dom.playerBubble : this.dom.enemyBubble;
+    if (!bubble) return;
+    bubble.className = `speech-bubble bubble-${target} hidden`;
+    bubble.textContent = "";
+  }
+
+  getTelemetry() {
+    let transformMatrix = "matrix(1, 0, 0, 1, 0, 0)";
+    let panX = "var(--cam-pan-x, -3%)";
+    let panY = "var(--cam-pan-y, -1%)";
+
+    if (this.dom.camera && typeof window !== "undefined") {
+      const cs = window.getComputedStyle(this.dom.camera);
+      transformMatrix = cs.transform || transformMatrix;
+      panX = cs.getPropertyValue("--cam-pan-x") || panX;
+      panY = cs.getPropertyValue("--cam-pan-y") || panY;
+    }
+
+    return {
+      transformMatrix,
+      panX,
+      panY,
+      pacingClass: this.pacingClass,
+      fps: this.fps,
+      timeScale: this.timeScale,
+      gridEnabled: this.gridEnabled,
+      axesEnabled: this.axesEnabled,
+      hitboxEnabled: this.hitboxEnabled,
+    };
+  }
+
+  startTelemetry(callback = null) {
+    this.telemetryCallback = callback;
+    const tick = (now) => {
+      this.frameCount++;
+      if (now - this.fpsTimer >= 500) {
+        this.fps = Math.round((this.frameCount * 1000) / (now - this.fpsTimer));
+        this.frameCount = 0;
+        this.fpsTimer = now;
+      }
+      this.lastFrameTime = now;
+
+      if (typeof this.telemetryCallback === "function") {
+        this.telemetryCallback(this.getTelemetry());
+      }
+      this.telemetryRafId = requestAnimationFrame(tick);
+    };
+    this.telemetryRafId = requestAnimationFrame(tick);
+  }
+
+  stopTelemetry() {
+    if (this.telemetryRafId) {
+      cancelAnimationFrame(this.telemetryRafId);
+      this.telemetryRafId = null;
+    }
+  }
+}
+
+if (typeof window !== "undefined") {
+  window.Mathinik = window.Mathinik || {};
+  window.Mathinik.Controllers = window.Mathinik.Controllers || {};
+  window.Mathinik.Controllers.ArenaViewController = ArenaViewController;
+  window.ArenaViewController = ArenaViewController;
+}
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = ArenaViewController;
+}

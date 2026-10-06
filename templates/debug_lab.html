@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mathinik - Combat Diagnostic Lab & Monte Carlo Workbench</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/battle.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dev/combat_lab.css') }}">
+</head>
+<body class="combat-lab-body pacing-standard">
+  <div class="lab-workbench-container">
+    <section class="lab-stage-viewport">
+      <header class="lab-stage-header">
+        <div class="lab-header-title">
+          <span>Combat Lab</span>
+          <span class="lab-header-badge">/dev/combat-lab</span>
+        </div>
+        <div class="lab-toolbar-group">
+          <button class="lab-tool-btn" id="btnGridToggle" type="button">[GRID]</button>
+          <button class="lab-tool-btn" id="btnAxesToggle" type="button">[AXIS]</button>
+          <button class="lab-tool-btn" id="btnHitboxToggle" type="button">[HITBOX]</button>
+        </div>
+        <div class="lab-toolbar-group">
+          <div class="lab-scrubber-pills">
+            <button class="lab-speed-pill" data-speed="0.05" type="button">0.05x</button>
+            <button class="lab-speed-pill" data-speed="0.25" type="button">0.25x</button>
+            <button class="lab-speed-pill" data-speed="0.5" type="button">0.5x</button>
+            <button class="lab-speed-pill active" data-speed="1.0" type="button">1.0x</button>
+            <button class="lab-speed-pill" data-speed="2.0" type="button">2.0x</button>
+          </div>
+          <button class="lab-tool-btn" id="btnStepFrame" type="button">+16ms</button>
+        </div>
+      </header>
+
+      <div class="lab-stage-center">
+        <div class="hallway-duel-stage" id="hallwayDuelStage">
+          <div class="hallway-stage-camera" id="hallwayStageCamera">
+            <div class="hallway-depth-fog"></div>
+            <div class="hallway-ceiling-lights"></div>
+            <div class="hallway-receding-doors"></div>
+            <div class="hallway-lockers-bg"></div>
+            <div class="hallway-perspective-floor"></div>
+            <div class="crit-shockwave-ring" id="critShockwaveRing"></div>
+            <div class="stage-impact-flash" id="stageImpactFlash"></div>
+
+            <div class="fighter-pod player-pod" id="playerFighterPod">
+              <div class="fighter-avatar-wrapper" id="playerAvatarSlot">
+                <div class="speech-bubble bubble-player hidden" id="playerBubble"></div>
+              </div>
+              <div class="fighter-pedestal"></div>
+              <div class="fighter-stat-plate player-plate" id="playerCard">
+                <div class="combatant-name-row">
+                  <span class="combatant-name" id="playerName">Candidate</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="spell-lane" id="spellLane"></div>
+
+            <div class="fighter-pod enemy-pod" id="enemyFighterPod">
+              <div class="fighter-avatar-wrapper" id="enemyAvatarSlot">
+                <div class="speech-bubble bubble-enemy hidden" id="enemyBubble"></div>
+              </div>
+              <div class="fighter-pedestal"></div>
+              <div class="fighter-stat-plate enemy-plate" id="enemyCard">
+                <div class="combatant-name-row">
+                  <span class="combatant-name" id="enemyName">Opponent</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="lab-telemetry-hud">
+        <div class="lab-telemetry-item">
+          <span class="lab-telemetry-label">Stage Matrix</span>
+          <span class="lab-telemetry-val" id="telemetryMatrix">matrix(1, 0, 0, 1, 0, 0)</span>
+        </div>
+        <div class="lab-telemetry-item">
+          <span class="lab-telemetry-label">Razor Pan (X, Y)</span>
+          <span class="lab-telemetry-val" id="telemetryCamPanX">var(--cam-pan-x), var(--cam-pan-y)</span>
+        </div>
+        <div class="lab-telemetry-item">
+          <span class="lab-telemetry-label">Pacing Profile</span>
+          <span class="lab-telemetry-val" id="telemetryPacing">pacing-standard</span>
+        </div>
+        <div class="lab-telemetry-item">
+          <span class="lab-telemetry-label">Performance</span>
+          <span class="lab-telemetry-val" id="telemetryFps">60 FPS (1.0x)</span>
+        </div>
+      </footer>
+    </section>
+
+    <aside class="lab-cockpit-pane">
+      <nav class="lab-cockpit-tabs">
+        <button class="lab-cockpit-tab-btn active" data-tab="tabRigs" type="button">RIGS &amp; KINETICS</button>
+        <button class="lab-cockpit-tab-btn" data-tab="tabDamage" type="button">DAMAGE &amp; SPECTRUM</button>
+        <button class="lab-cockpit-tab-btn" data-tab="tabMonteCarlo" type="button">PERK MONTE CARLO</button>
+        <button class="lab-cockpit-tab-btn" data-tab="tabAudio" type="button">AUDIO &amp; BARKS</button>
+      </nav>
+
+      <main class="lab-cockpit-content">
+        <section class="lab-tab-pane active" id="tabRigs">
+          <div class="lab-panel-card">
+            <div class="lab-panel-title">Entity Rig Selectors</div>
+            <div class="lab-form-grid">
+              <div class="lab-form-item">
+                <label class="lab-form-label" for="selectCandidate">Candidate Major (1 of 30)</label>
+                <select class="lab-input" id="selectCandidate"></select>
+              </div>
+              <div class="lab-form-item">
+                <label class="lab-form-label" for="selectOpponent">Opponent Rig (Common / Boss)</label>
+                <select class="lab-input" id="selectOpponent"></select>
+              </div>
+            </div>
+          </div>
+
+          <div class="lab-panel-card">
+            <div class="lab-panel-title">Kinetics &amp; Motion Triggers</div>
+            <div class="lab-form-item" style="margin-bottom: 8px;">
+              <label class="lab-form-label" for="motionTargetSelect">Action Target</label>
+              <select class="lab-input" id="motionTargetSelect">
+                <option value="player">Player (Candidate)</option>
+                <option value="enemy">Enemy (Opponent)</option>
+              </select>
+            </div>
+            <div class="lab-btn-grid">
+              <button class="lab-btn" id="btnMotionIdle" type="button">IDLE</button>
+              <button class="lab-btn lab-btn-primary" id="btnMotionAttack" type="button">ATTACK</button>
+              <button class="lab-btn lab-btn-rose" id="btnMotionFlinch" type="button">FLINCH</button>
+              <button class="lab-btn lab-btn-amber" id="btnMotionImpact" type="button">MELEE IMPACT</button>
+              <button class="lab-btn lab-btn-emerald" id="btnMotionDodge" type="button">DODGE</button>
+              <button class="lab-btn lab-btn-purple" id="btnMotionDefeat" type="button">DEFEAT</button>
+            </div>
+          </div>
+
+          <div class="lab-panel-card">
+            <div class="lab-panel-title">Razor's Edge Finisher Workbench</div>
+            <div class="lab-form-grid-3">
+              <div class="lab-form-item">
+                <label class="lab-form-label" for="inputOverkillVal">Overkill Value</label>
+                <input class="lab-input" id="inputOverkillVal" type="number" value="75">
+              </div>
+              <div class="lab-form-item">
+                <label class="lab-form-label" for="inputPanX">Cam Pan X</label>
+                <input class="lab-input" id="inputPanX" type="text" value="-3%">
+              </div>
+              <div class="lab-form-item">
+                <label class="lab-form-label" for="inputPanY">Cam Pan Y</label>
+                <input class="lab-input" id="inputPanY" type="text" value="-1%">
+              </div>
+            </div>
+            <button class="lab-btn lab-btn-amber" id="btnTriggerRazorsEdge" type="button" style="margin-top: 4px;">TRIGGER RAZOR'S EDGE SEQUENCE</button>
+          </div>
+        </section>
+
+        <section class="lab-tab-pane" id="tabDamage">
+          <div class="lab-panel-card">
+            <div class="lab-panel-title">Damage Calculator &amp; Floating Numbers</div>
+            <div class="lab-form-grid">
+              <div class="lab-form-item">
+                <label class="lab-form-label" for="inputBaseAtk">Base ATK</label>
+                <input class="lab-input" id="inputBaseAtk" type="number" value="40">
+              </div>
+              <div class="lab-form-item">
+                <label class="lab-form-label" for="inputDef">Target DEF</label>
+                <input class="lab-input" id="inputDef" type="number" value="15">
+              </div>
+              <div class="lab-form-item">
+                <label class="lab-form-label" for="inputRes">Target RES</label>
+                <input class="lab-input" id="inputRes" type="number" value="15">
+              </div>
+              <div class="lab-form-item">
+                <label class="lab-form-label" for="inputPen">Penetration (PEN %)</label>
+                <input class="lab-input" id="inputPen" type="number" value="20">
+              </div>
+              <div class="lab-form-item">
+                <label class="lab-form-label" for="inputCritRate">CRIT Rate (%)</label>
+                <input class="lab-input" id="inputCritRate" type="number" value="30">
+              </div>
+              <div class="lab-form-item">
+                <label class="lab-form-label" for="inputCritDmg">CRIT Dmg (%)</label>
+                <input class="lab-input" id="inputCritDmg" type="number" value="175">
+              </div>
+              <div class="lab-form-item">
+                <label class="lab-form-label" for="selectDamageType">Damage Type</label>
+                <select class="lab-input" id="selectDamageType">
+                  <option value="PHYSICAL">Physical</option>
+                  <option value="MAGIC">Arcane / Magic</option>
+                  <option value="TRUE">True Damage</option>
+                </select>
+              </div>
+              <div class="lab-form-item">
+                <label class="lab-form-label" for="selectDamageTarget">Target</label>
+                <select class="lab-input" id="selectDamageTarget">
+                  <option value="enemy">Enemy (Opponent)</option>
+                  <option value="player">Player (Candidate)</option>
+                </select>
+              </div>
+            </div>
+            <button class="lab-btn lab-btn-primary" id="btnCalcDamage" type="button">CALCULATE &amp; EMIT DAMAGE</button>
+            <div id="calcResultText" style="font-size: 11px; font-weight: 700; color: #38bdf8;">Ready</div>
+          </div>
+
+          <div class="lab-panel-card">
+            <div class="lab-panel-title">Affliction &amp; Status Injection</div>
+            <div class="lab-form-grid-3">
+              <div class="lab-form-item">
+                <label class="lab-form-label" for="selectStatusKey">Affliction</label>
+                <select class="lab-input" id="selectStatusKey">
+                  <option value="BURN">Burn</option>
+                  <option value="BLEED">Bleed</option>
+                  <option value="POISON">Poison</option>
+                  <option value="VULNERABLE">Vulnerable</option>
+                  <option value="SLEEP">Sleep</option>
+                  <option value="STUN">Stun</option>
+                </select>
+              </div>
+              <div class="lab-form-item">
+                <label class="lab-form-label" for="inputStatusStacks">Stacks</label>
+                <input class="lab-input" id="inputStatusStacks" type="number" value="3">
+              </div>
+              <div class="lab-form-item">
+                <label class="lab-form-label" for="inputStatusInterval">Interval (ms)</label>
+                <input class="lab-input" id="inputStatusInterval" type="number" value="1000">
+              </div>
+            </div>
+            <div class="lab-btn-grid">
+              <button class="lab-btn lab-btn-rose" id="btnInjectAffliction" type="button">INJECT AFFLICTION</button>
+              <button class="lab-btn" id="btnClearAfflictions" type="button">CLEAR ACTIVE</button>
+            </div>
+          </div>
+
+          <div class="lab-panel-card">
+            <div class="lab-panel-title">Status Fusion Detonator</div>
+            <div class="lab-form-item">
+              <label class="lab-form-label" for="selectFusionCombo">Synergistic Combo</label>
+              <select class="lab-input" id="selectFusionCombo">
+                <option value="INFERNO_CATALYSIS">Inferno Catalysis (Burn + Poison)</option>
+                <option value="HEMORRHAGIC_RUPTURE">Hemorrhagic Rupture (Bleed + Vulnerable)</option>
+                <option value="CATATONIA">Catatonia (Sleep + Stun)</option>
+              </select>
+            </div>
+            <button class="lab-btn lab-btn-purple" id="btnDetonateFusion" type="button">FORCE DETONATE FUSION</button>
+          </div>
+
+          <div class="lab-panel-card">
+            <div class="lab-panel-title">Dynamic Spectrum Inspector (Turn Timer)</div>
+            <div class="lab-slider-row">
+              <span style="font-size: 11px; font-weight: 700; width: 40px;" id="timerValText">100%</span>
+              <input class="lab-range-slider" id="timerSlider" max="100" min="0" step="1" type="range" value="100">
+            </div>
+            <div class="lab-spectrum-preview" id="timerSpectrumBar">
+              DYNAMIC SPECTRUM OUTPUT
+            </div>
+            <div id="timerThresholdBadge" style="font-size: 10.5px; font-weight: 800; text-align: center; letter-spacing: 0.05em;">
+              WHITE (100% - 85%)
+            </div>
+          </div>
+        </section>
+
+        <section class="lab-tab-pane" id="tabMonteCarlo">
+          <div class="lab-panel-card">
+            <div class="lab-panel-title">Perk Pool Generator &amp; Sandbox</div>
+            <div class="lab-form-grid">
+              <div class="lab-form-item">
+                <label class="lab-form-label" for="inputDraftRound">Current Round Number</label>
+                <input class="lab-input" id="inputDraftRound" max="30" min="1" type="number" value="5">
+              </div>
+              <div class="lab-form-item">
+                <label class="lab-form-label" for="selectDraftCount">Draft Card Quota</label>
+                <select class="lab-input" id="selectDraftCount">
+                  <option value="3">3 Cards</option>
+                  <option value="4">4 Cards</option>
+                </select>
+              </div>
+            </div>
+            <div class="lab-btn-grid">
+              <button class="lab-btn lab-btn-primary" id="btnGenerateDraft" type="button">GENERATE DRAFT POOL</button>
+              <button class="lab-btn" id="btnToggleCardView" type="button">VIEW: SIMPLE</button>
+            </div>
+            <div class="lab-draft-preview-grid" id="draftPreviewGrid"></div>
+          </div>
+
+          <div class="lab-panel-card">
+            <div class="lab-panel-title">Monte Carlo Automated Gating Simulator</div>
+            <div style="font-size: 11px; color: #94a3b8; line-height: 1.4;">
+              Executes 1,000 automated draft rolls evaluating tier gating (Round &lt;10 Epic, Round &lt;15 Legendary), prerequisite ladder progression, and exotic sets.
+            </div>
+            <button class="lab-btn lab-btn-emerald" id="btnRunMonteCarlo" type="button">RUN 1,000 ITERATIONS (MONTE CARLO)</button>
+            <div class="lab-monte-carlo-results" id="monteCarloResults">
+              Click 'Run 1,000 Iterations' to execute diagnostic simulation.
+            </div>
+          </div>
+        </section>
+
+        <section class="lab-tab-pane" id="tabAudio">
+          <div class="lab-panel-card">
+            <div class="lab-panel-title">Audio Deck (Tone Synthesis Hooks)</div>
+            <div class="lab-btn-grid">
+              <button class="lab-btn lab-sfx-btn" data-sound="KeyClick" type="button">Key Click</button>
+              <button class="lab-btn lab-sfx-btn lab-btn-primary" data-sound="FastSolve" type="button">Fast Solve</button>
+              <button class="lab-btn lab-sfx-btn lab-btn-purple" data-sound="DraftSelect" type="button">Draft Select</button>
+              <button class="lab-btn lab-sfx-btn lab-btn-amber" data-sound="EnemyAttack" type="button">Enemy Attack</button>
+              <button class="lab-btn lab-sfx-btn lab-btn-rose" data-sound="PlayerHurt" type="button">Player Hurt</button>
+              <button class="lab-btn lab-sfx-btn lab-btn-rose" data-sound="ShieldBreak" type="button">Shield Break</button>
+              <button class="lab-btn lab-sfx-btn lab-btn-rose" data-sound="Death" type="button">Death</button>
+              <button class="lab-btn lab-sfx-btn lab-btn-emerald" data-sound="Victory" type="button">Victory</button>
+            </div>
+          </div>
+
+          <div class="lab-panel-card">
+            <div class="lab-panel-title">Dialogue Bark &amp; Speech Bubble Tester</div>
+            <div class="lab-form-item">
+              <label class="lab-form-label" for="inputBarkText">Speech Bubble Text</label>
+              <input class="lab-input" id="inputBarkText" type="text" value="Calculated to perfection!">
+            </div>
+            <div class="lab-btn-grid" style="margin-bottom: 6px;">
+              <button class="lab-btn lab-bark-preset" data-text="Q.E.D.!" type="button">Short Preset</button>
+              <button class="lab-btn lab-bark-preset" data-text="According to the syllabus, you lose!" type="button">Medium Preset</button>
+              <button class="lab-btn lab-bark-preset" data-text="The derivative of this function exceeds all academic tolerance limits and collapses the exam room timeline!" type="button">Long Overflow Preset</button>
+            </div>
+            <div class="lab-form-item">
+              <label class="lab-form-label" for="selectBarkPacing">Combat Pacing Profile</label>
+              <select class="lab-input" id="selectBarkPacing">
+                <option value="standard">Standard (800ms Cap)</option>
+                <option value="snappy">Snappy (Suppressed 0ms)</option>
+                <option value="cinematic">Cinematic (Extended)</option>
+              </select>
+            </div>
+            <button class="lab-btn lab-btn-primary" id="btnDispatchBark" type="button">DISPATCH BARK TO ARENA</button>
+            <div class="lab-bark-result-box" id="barkResultBox">
+              Ready to test dialogue barks.
+            </div>
+          </div>
+        </section>
+      </main>
+    </aside>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/core/event_bus.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/render/vector_registry.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/render/geometry_factory.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/render/character_compositor.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/data/majors_catalog.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/data/enemies_catalog.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/data/perks_catalog.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/data/enemy_dialogue_catalog.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/audio/sfx_synth.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/combat_engine.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/controllers/arena_view_controller.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/controllers/combat_ui_bridge.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/dev/combat_lab_app.js') }}"></script>
+</body>
+</html>

@@ -111,6 +111,12 @@ files = [
     "scratch/test_p47_4_softlocks_timers.py",
     "scratch/test_p47_5_pause_settings_drafting.py",
     "scratch/test_p47_6_rigs_codex.py",
+    "templates/debug_lab.html",
+    "static/css/dev/combat_lab.css",
+    "static/js/controllers/arena_view_controller.js",
+    "static/js/controllers/combat_ui_bridge.js",
+    "static/js/dev/combat_lab_app.js",
+    "scratch/test_p48_combat_lab.py",
 ]
 
 total_comments = 0
