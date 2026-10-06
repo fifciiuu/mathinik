@@ -5356,6 +5356,11 @@ class CombatEngine {
 
     this.player.buffProcCooldown = 5;
     this.updateLifestealAndSpeed();
+    if (buffsToProc.length > 0) {
+      if (typeof window !== "undefined" && typeof window.onCastPresentation === "function") {
+        window.onCastPresentation("buff");
+      }
+    }
   }
 
   consumePrimer(target, type) {
@@ -5545,9 +5550,15 @@ class CombatEngine {
           existingBuff.value || 0,
           statusObj.value || 0,
         );
+        if (target === this.player && typeof window !== "undefined" && typeof window.onCastPresentation === "function") {
+          window.onCastPresentation("buff");
+        }
         return;
       }
       target.statuses.push({ ...statusObj, isBuff: true });
+      if (target === this.player && typeof window !== "undefined" && typeof window.onCastPresentation === "function") {
+        window.onCastPresentation("buff");
+      }
       return;
     }
 

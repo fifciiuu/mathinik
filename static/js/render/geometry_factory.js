@@ -179,6 +179,8 @@ class GeometryFactory {
     const skinGradId = `skin_grad_${Math.random().toString(36).substring(2, 8)}`;
     const hairGradId = `hair_grad_${Math.random().toString(36).substring(2, 8)}`;
     const trimGradId = `trim_grad_${Math.random().toString(36).substring(2, 8)}`;
+    const armGradId = `arm_grad_${Math.random().toString(36).substring(2, 8)}`;
+    const shoeGradId = `shoe_grad_${Math.random().toString(36).substring(2, 8)}`;
     const wandGlowId = `wand_glow_${Math.random().toString(36).substring(2, 8)}`;
 
     const cleanKey = (characterKey || "").toLowerCase().trim();
@@ -489,7 +491,7 @@ class GeometryFactory {
       outfitAccent = "#38bdf8";
       wandTipColor = "#60a5fa";
       wandShaftColor = "#94a3b8";
-      headAccessory = `<rect x="52" y="26" width="10" height="15" rx="1.5" fill="#38bdf8" opacity="0.85" />`;
+      headAccessory = `<g class="unmirrored-prop"><rect x="52" y="26" width="10" height="15" rx="1.5" fill="#38bdf8" opacity="0.85" /></g>`;
       faceDetails += `<path d="M 45 35 Q 48 37 51 35" stroke="#0f172a" stroke-width="1.2" fill="none" />`;
     } else if (characterKey.includes("scalper")) {
       hairColor = "#09090b";
@@ -960,11 +962,11 @@ class GeometryFactory {
       legsSvg = `
         <g class="char-limb char-leg char-leg-left">
           <rect x="39" y="85" width="8" height="38" rx="3" fill="url(#${bodyGradId})" />
-          <rect x="36" y="120" width="13" height="7" rx="3" fill="#0b101d" />
+          <rect x="36" y="120" width="13" height="7" rx="3" fill="url(#${shoeGradId})" />
         </g>
         <g class="char-limb char-leg char-leg-right">
           <rect x="49" y="85" width="8" height="38" rx="3" fill="url(#${bodyGradId})" />
-          <rect x="47" y="120" width="13" height="7" rx="3" fill="#0b101d" />
+          <rect x="47" y="120" width="13" height="7" rx="3" fill="url(#${shoeGradId})" />
         </g>
       `;
       torsoSvg = `
@@ -980,11 +982,11 @@ class GeometryFactory {
 
     const flipGroup = isPlayer
       ? ""
-      : `<g transform="translate(100, 0) scale(-1, 1)">`;
+      : `<g transform="translate(96, 0) scale(-1, 1)">`;
     const flipClose = isPlayer ? "" : `</g>`;
 
     return `
-      <svg width="${width}" height="${height}" viewBox="-16 0 132 142" style="overflow: visible;" class="humanoid-fighter-svg">
+      <svg width="${width}" height="${height}" viewBox="0 0 96 130" style="overflow: visible;" class="humanoid-fighter-svg">
         <defs>
           <radialGradient id="${wandGlowId}" cx="50%" cy="50%" r="50%">
             <stop offset="0%" stop-color="${wandTipColor}" stop-opacity="1" />
@@ -1010,6 +1012,14 @@ class GeometryFactory {
             <stop offset="28%" stop-color="${outfitAccent}" />
             <stop offset="100%" stop-color="${outfitAccent}" stop-opacity="0.85" />
           </linearGradient>
+          <linearGradient id="${armGradId}" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="${outfitColor}" stop-opacity="1" />
+            <stop offset="100%" stop-color="#050914" stop-opacity="0.9" />
+          </linearGradient>
+          <linearGradient id="${shoeGradId}" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#334155" />
+            <stop offset="100%" stop-color="#0b101d" />
+          </linearGradient>
         </defs>
         ${flipGroup}
           <g class="char-limb char-shadow">
@@ -1020,7 +1030,7 @@ class GeometryFactory {
           ${torsoSvg}
 
           <g class="char-limb char-left-arm">
-            <path d="M 34 52 Q 26 64 29 74" stroke="${outfitColor}" stroke-width="7" stroke-linecap="round" fill="none" />
+            <path d="M 34 52 Q 26 64 29 74" stroke="url(#${armGradId})" stroke-width="7" stroke-linecap="round" fill="none" />
             <circle cx="29" cy="75" r="3.5" fill="url(#${skinGradId})" />
           </g>
 
@@ -1048,7 +1058,7 @@ class GeometryFactory {
           </g>
 
           <g class="char-limb char-right-arm character-right-arm">
-            <path d="M 60 52 Q 72 58 78 64" stroke="${outfitColor}" stroke-width="7" stroke-linecap="round" fill="none" />
+            <path d="M 60 52 Q 72 58 78 64" stroke="url(#${armGradId})" stroke-width="7" stroke-linecap="round" fill="none" />
             <circle cx="79" cy="65" r="4" fill="url(#${skinGradId})" />
             <g class="weapon-container char-weapon-visual" style="transform-box: fill-box; transform-origin: center;">
               ${weaponSvg}
@@ -1112,12 +1122,14 @@ class GeometryFactory {
     if (cleanWKey.includes("lovelace")) {
       return `
         <line x1="72" y1="74" x2="96" y2="48" stroke="#701a75" stroke-width="3" stroke-linecap="round" />
-        <rect x="86" y="40" width="16" height="22" rx="2" fill="#3b0764" stroke="#c084fc" stroke-width="1.5" transform="rotate(-15 94 51)" />
-        <circle cx="90" cy="46" r="1.2" fill="#34d399" />
-        <circle cx="96" cy="46" r="1.2" fill="#34d399" />
-        <circle cx="93" cy="52" r="1.2" fill="#34d399" />
-        <circle cx="98" cy="55" r="1.2" fill="#34d399" />
-        <line x1="94" y1="42" x2="104" y2="34" stroke="#34d399" stroke-width="2" stroke-linecap="round" />
+        <g class="unmirrored-prop">
+          <rect x="86" y="40" width="16" height="22" rx="2" fill="#3b0764" stroke="#c084fc" stroke-width="1.5" transform="rotate(-15 94 51)" />
+          <circle cx="90" cy="46" r="1.2" fill="#34d399" />
+          <circle cx="96" cy="46" r="1.2" fill="#34d399" />
+          <circle cx="93" cy="52" r="1.2" fill="#34d399" />
+          <circle cx="98" cy="55" r="1.2" fill="#34d399" />
+          <line x1="94" y1="42" x2="104" y2="34" stroke="#34d399" stroke-width="2" stroke-linecap="round" />
+        </g>
       `;
     }
     if (cleanWKey.includes("tesla")) {
@@ -1196,17 +1208,21 @@ class GeometryFactory {
     if (cleanWKey.includes("stressed_crammer")) {
       return `
         <line x1="72" y1="74" x2="82" y2="64" stroke="#78350f" stroke-width="4" stroke-linecap="round" />
-        <rect x="80" y="48" width="14" height="18" rx="2" fill="#b91c1c" stroke="#dc2626" stroke-width="1.5" transform="rotate(-15 87 57)" />
-        <path d="M 94 52 Q 100 57 94 62" stroke="#dc2626" stroke-width="2" fill="none" stroke-linecap="round" />
-        <line x1="84" y1="44" x2="84" y2="40" stroke="#cbd5e1" stroke-width="1.2" stroke-linecap="round" />
-        <line x1="88" y1="43" x2="88" y2="39" stroke="#cbd5e1" stroke-width="1.2" stroke-linecap="round" />
+        <g class="unmirrored-prop">
+          <rect x="80" y="48" width="14" height="18" rx="2" fill="#b91c1c" stroke="#dc2626" stroke-width="1.5" transform="rotate(-15 87 57)" />
+          <path d="M 94 52 Q 100 57 94 62" stroke="#dc2626" stroke-width="2" fill="none" stroke-linecap="round" />
+          <line x1="84" y1="44" x2="84" y2="40" stroke="#cbd5e1" stroke-width="1.2" stroke-linecap="round" />
+          <line x1="88" y1="43" x2="88" y2="39" stroke="#cbd5e1" stroke-width="1.2" stroke-linecap="round" />
+        </g>
       `;
     }
     if (cleanWKey.includes("freshman")) {
       return `
-        <rect x="80" y="48" width="13" height="22" rx="2.5" fill="#0f172a" stroke="#334155" stroke-width="1.2" transform="rotate(-18 86 59)" />
-        <rect x="82" y="50" width="9" height="16" rx="1" fill="#38bdf8" opacity="0.85" transform="rotate(-18 86 59)" />
-        <circle cx="86" cy="68" r="1" fill="#94a3b8" transform="rotate(-18 86 59)" />
+        <g class="unmirrored-prop">
+          <rect x="80" y="48" width="13" height="22" rx="2.5" fill="#0f172a" stroke="#334155" stroke-width="1.2" transform="rotate(-18 86 59)" />
+          <rect x="82" y="50" width="9" height="16" rx="1" fill="#38bdf8" opacity="0.85" transform="rotate(-18 86 59)" />
+          <circle cx="86" cy="68" r="1" fill="#94a3b8" transform="rotate(-18 86 59)" />
+        </g>
       `;
     }
     if (cleanWKey.includes("scalper")) {
@@ -1241,11 +1257,13 @@ class GeometryFactory {
     }
     if (cleanWKey.includes("grader")) {
       return `
-        <rect x="78" y="44" width="18" height="24" rx="2" fill="#78350f" stroke="#451a03" stroke-width="1.2" transform="rotate(-15 87 56)" />
-        <rect x="80" y="46" width="14" height="20" rx="1" fill="#fef3c7" transform="rotate(-15 87 56)" />
-        <line x1="84" y1="52" x2="92" y2="52" stroke="#dc2626" stroke-width="1.2" transform="rotate(-15 87 56)" />
-        <line x1="84" y1="56" x2="90" y2="56" stroke="#dc2626" stroke-width="1.2" transform="rotate(-15 87 56)" />
-        <rect x="84" y="43" width="6" height="3" fill="#cbd5e1" transform="rotate(-15 87 56)" />
+        <g class="unmirrored-prop">
+          <rect x="78" y="44" width="18" height="24" rx="2" fill="#78350f" stroke="#451a03" stroke-width="1.2" transform="rotate(-15 87 56)" />
+          <rect x="80" y="46" width="14" height="20" rx="1" fill="#fef3c7" transform="rotate(-15 87 56)" />
+          <line x1="84" y1="52" x2="92" y2="52" stroke="#dc2626" stroke-width="1.2" transform="rotate(-15 87 56)" />
+          <line x1="84" y1="56" x2="90" y2="56" stroke="#dc2626" stroke-width="1.2" transform="rotate(-15 87 56)" />
+          <rect x="84" y="43" width="6" height="3" fill="#cbd5e1" transform="rotate(-15 87 56)" />
+        </g>
       `;
     }
     if (cleanWKey.includes("lecturer")) {
@@ -1288,12 +1306,14 @@ class GeometryFactory {
       weaponKey === "student_datasci"
     ) {
       return `
-        <rect x="76" y="42" width="24" height="18" rx="2.5" fill="#0b1329" stroke="#00e5ff" stroke-width="1.5" transform="rotate(-8 88 51)" />
-        <rect x="78" y="44" width="20" height="12" rx="1.5" fill="#020617" stroke="rgba(0, 229, 255, 0.4)" stroke-width="0.8" transform="rotate(-8 88 51)" />
-        <line x1="80" y1="47" x2="92" y2="47" stroke="#22d3ee" stroke-width="1" stroke-dasharray="2 1" transform="rotate(-8 88 51)" />
-        <line x1="80" y1="50" x2="95" y2="50" stroke="#67e8f9" stroke-width="1" stroke-dasharray="1.5 1.5" transform="rotate(-8 88 51)" />
-        <line x1="80" y1="53" x2="88" y2="53" stroke="#38bdf8" stroke-width="1" transform="rotate(-8 88 51)" />
-        <circle cx="95" cy="57" r="1.5" fill="#a5f3fc" transform="rotate(-8 88 51)" />
+        <g class="unmirrored-prop">
+          <rect x="76" y="42" width="24" height="18" rx="2.5" fill="#0b1329" stroke="#00e5ff" stroke-width="1.5" transform="rotate(-8 88 51)" />
+          <rect x="78" y="44" width="20" height="12" rx="1.5" fill="#020617" stroke="rgba(0, 229, 255, 0.4)" stroke-width="0.8" transform="rotate(-8 88 51)" />
+          <line x1="80" y1="47" x2="92" y2="47" stroke="#22d3ee" stroke-width="1" stroke-dasharray="2 1" transform="rotate(-8 88 51)" />
+          <line x1="80" y1="50" x2="95" y2="50" stroke="#67e8f9" stroke-width="1" stroke-dasharray="1.5 1.5" transform="rotate(-8 88 51)" />
+          <line x1="80" y1="53" x2="88" y2="53" stroke="#38bdf8" stroke-width="1" transform="rotate(-8 88 51)" />
+          <circle cx="95" cy="57" r="1.5" fill="#a5f3fc" transform="rotate(-8 88 51)" />
+        </g>
       `;
     }
     if (weaponKey === "datasci_tensor_fist") {

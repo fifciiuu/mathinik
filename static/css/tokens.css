@@ -125,7 +125,7 @@
 .relic-float-subtle {
   transform-origin: center;
   transform-box: fill-box;
-  animation: relicFloatSubtle 3s ease-in-out infinite;
+  animation: relicFloatSubtle 2.4s ease-in-out infinite;
   will-change: transform;
 }
 

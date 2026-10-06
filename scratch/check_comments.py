@@ -110,6 +110,7 @@ files = [
     "scratch/test_p47_3_combat_overhaul.py",
     "scratch/test_p47_4_softlocks_timers.py",
     "scratch/test_p47_5_pause_settings_drafting.py",
+    "scratch/test_p47_6_rigs_codex.py",
 ]
 
 total_comments = 0

@@ -166,6 +166,11 @@ class VectorRegistry {
       { offset: "70%", color: "rgba(56,189,248,0.2)" },
       { offset: "100%", color: "rgba(14,165,233,0.6)" },
     ],
+    SKIN: [
+      { offset: "0%", color: "#ffffff", opacity: 0.35 },
+      { offset: "40%", color: "#fed7aa" },
+      { offset: "100%", color: "#fba760" },
+    ],
   };
 
   static _buildLinearGrad(id, stops, role = "player", subtleAngle = false) {
@@ -251,6 +256,7 @@ class VectorRegistry {
         ${VectorRegistry._buildLinearGrad(`${p}_chiton`, [{ offset: '0%', color: '#fffdf5' }, { offset: '60%', color: '#fef3c7' }, { offset: '100%', color: '#fde68a' }], role, true)}
         ${VectorRegistry._buildLinearGrad(`${p}_gold`, VectorRegistry.MATERIAL_PRESETS.GOLD, role, true)}
         ${VectorRegistry._buildLinearGrad(`${p}_mantle`, [{ offset: '0%', color: '#fde68a' }, { offset: '50%', color: '#f59e0b' }, { offset: '100%', color: '#92400e' }], role, true)}
+        ${VectorRegistry._buildLinearGrad(`${p}_skin`, VectorRegistry.MATERIAL_PRESETS.SKIN, role, true)}
         ${VectorRegistry._buildPatternTile(`${p}_pat_tetractys`, 'dots')}
       `;
       aura = `
@@ -276,12 +282,12 @@ class VectorRegistry {
           <ellipse cx="48" cy="130" rx="26" ry="4.5" fill="rgba(0,0,0,0.35)" />
         </g>
         <g class="char-limb char-leg char-leg-left">
-          <rect x="39" y="85" width="8" height="38" rx="2" fill="#fed7aa" />
+          <rect x="39" y="85" width="8" height="38" rx="2" fill="url(#${p}_skin)" />
           <path d="M 39 96 L 47 104 M 47 96 L 39 104 M 39 108 L 47 116 M 47 108 L 39 116" stroke="#92400e" stroke-width="1.2" />
           <rect x="36" y="120" width="13" height="7" rx="2" fill="#78350f" />
         </g>
         <g class="char-limb char-leg char-leg-right">
-          <rect x="49" y="85" width="8" height="38" rx="2" fill="#fed7aa" />
+          <rect x="49" y="85" width="8" height="38" rx="2" fill="url(#${p}_skin)" />
           <path d="M 49 96 L 57 104 M 57 96 L 49 104 M 49 108 L 57 116 M 57 108 L 49 116" stroke="#92400e" stroke-width="1.2" />
           <rect x="47" y="120" width="13" height="7" rx="2" fill="#78350f" />
         </g>
@@ -292,13 +298,13 @@ class VectorRegistry {
         </g>
         <g class="char-limb char-left-arm">
           <path d="M 34 52 Q 25 64 28 74" stroke="#fffbeb" stroke-width="7" stroke-linecap="round" fill="none" />
-          <circle cx="28" cy="75" r="3.5" fill="#fed7aa" />
+          <circle cx="28" cy="75" r="3.5" fill="url(#${p}_skin)" />
           <rect x="20" y="68" width="12" height="16" rx="1.5" fill="#fef3c7" stroke="#b45309" stroke-width="1" />
           <polygon points="23,80 29,80 23,73" fill="none" stroke="#b91c1c" stroke-width="1" />
         </g>
       `;
       head = `
-        <circle cx="48" cy="30" r="14" fill="#fed7aa" />
+        <circle cx="48" cy="30" r="14" fill="url(#${p}_skin)" />
         <g class="char-eyes">
           <g class="char-eyes-normal">
             <circle cx="43" cy="30" r="1.5" fill="#0f172a" />
@@ -314,7 +320,7 @@ class VectorRegistry {
       `;
       gear = `
         <path d="M 60 52 Q 72 58 78 64" stroke="#fffbeb" stroke-width="7" stroke-linecap="round" fill="none" />
-        <circle cx="79" cy="65" r="4" fill="#fed7aa" />
+        <circle cx="79" cy="65" r="4" fill="url(#${p}_skin)" />
         <g class="weapon-container char-weapon-visual relic-float-subtle">
           <rect x="78" y="22" width="4" height="62" rx="1.5" fill="url(#${p}_gold)" stroke="#b45309" stroke-width="1" />
           <line x1="80" y1="26" x2="80" y2="80" stroke="#38bdf8" stroke-width="1.2" />
@@ -746,7 +752,7 @@ class VectorRegistry {
       `;
       aura = `
         <path d="M 22 28 C 30 12 66 12 74 28 C 82 44 48 60 48 68 C 48 76 68 84 76 96" stroke="url(#${p}_punchcard_tape)" stroke-width="2.5" stroke-dasharray="4 2" fill="none" class="halo-spin-cw" />
-        <text x="48" y="10" text-anchor="middle" font-size="7" fill="#34d399" font-family="JetBrains Mono, monospace">B_n = Bernoulli</text>
+        <text x="48" y="10" text-anchor="middle" font-size="7" fill="#34d399" font-family="JetBrains Mono, monospace" class="unmirrored-prop">B_n = Bernoulli</text>
       `;
       mantle = `
         <path d="M 30 64 C 20 80 18 108 22 122 C 34 125 62 125 74 122 C 78 108 76 80 66 64 Z" fill="url(#${p}_violet)" stroke="#7c3aed" stroke-width="1" />
@@ -771,9 +777,11 @@ class VectorRegistry {
         <g class="char-limb char-left-arm">
           <path d="M 34 52 Q 24 64 26 74" stroke="#7c3aed" stroke-width="7" stroke-linecap="round" fill="none" />
           <circle cx="26" cy="75" r="3.5" fill="#fed7aa" />
-          <rect x="18" y="70" width="12" height="16" rx="1" fill="url(#${p}_punchcard_tape)" stroke="#78350f" stroke-width="0.8" />
-          <circle cx="22" cy="74" r="0.8" fill="#000" />
-          <circle cx="26" cy="78" r="0.8" fill="#000" />
+          <g class="unmirrored-prop">
+            <rect x="18" y="70" width="12" height="16" rx="1" fill="url(#${p}_punchcard_tape)" stroke="#78350f" stroke-width="0.8" />
+            <circle cx="22" cy="74" r="0.8" fill="#000" />
+            <circle cx="26" cy="78" r="0.8" fill="#000" />
+          </g>
         </g>
       `;
       head = `
@@ -1380,7 +1388,7 @@ class VectorRegistry {
       instrument = `
         <path d="M 60 52 Q 72 58 78 64" stroke="#f8fafc" stroke-width="7" stroke-linecap="round" fill="none" />
         <circle cx="79" cy="65" r="4" fill="#fed7aa" />
-        <g class="academic-instrument relic-float-subtle">
+        <g class="academic-instrument relic-float-subtle unmirrored-prop">
           <rect x="76" y="32" width="14" height="42" rx="2" fill="url(#${p}_parchment)" stroke="#b45309" stroke-width="1" />
           <line x1="79" y1="38" x2="87" y2="38" stroke="#78350f" stroke-width="0.8" />
           <line x1="79" y1="44" x2="87" y2="44" stroke="#78350f" stroke-width="0.8" />

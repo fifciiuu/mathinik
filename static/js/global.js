@@ -2737,6 +2737,91 @@ if (typeof document !== "undefined") {
       }, 600);
     }
 
+    function onCastPresentation(tier) {
+      if (!dom.playerAvatarSlot) return;
+      const pacing =
+        (combatEngine && combatEngine.animationPacing) || "standard";
+      if (pacing === "off" || document.body.classList.contains("anim-off"))
+        return;
+
+      const normTier = (typeof tier === "string" ? tier : "").toLowerCase();
+      const isUltraFast = normTier === "ultrafast" || normTier === "ultra";
+      const isFast = normTier === "fast";
+      const isCrit = normTier === "crit" || isUltraFast;
+      const isBuff = normTier === "buff";
+
+      if (isUltraFast || isFast || isCrit) {
+        if (!document.body.classList.contains("vfx-off")) {
+          dom.playerAvatarSlot.classList.remove("aura-flare-upward");
+          void dom.playerAvatarSlot.offsetWidth;
+          dom.playerAvatarSlot.classList.add("aura-flare-upward");
+          setTimeout(() => {
+            if (dom.playerAvatarSlot) {
+              dom.playerAvatarSlot.classList.remove("aura-flare-upward");
+            }
+          }, 460);
+        }
+
+        if (
+          dom.hallwayStageCamera &&
+          !document.body.classList.contains("shake-off")
+        ) {
+          dom.hallwayStageCamera.classList.remove("camera-quick-punch");
+          void dom.hallwayStageCamera.offsetWidth;
+          dom.hallwayStageCamera.classList.add("camera-quick-punch");
+          setTimeout(() => {
+            if (dom.hallwayStageCamera) {
+              dom.hallwayStageCamera.classList.remove("camera-quick-punch");
+            }
+          }, 380);
+        }
+      }
+
+      if (isCrit || isUltraFast) {
+        if (!document.body.classList.contains("vfx-off")) {
+          dom.playerAvatarSlot.classList.remove("player-cast-crit");
+          void dom.playerAvatarSlot.offsetWidth;
+          dom.playerAvatarSlot.classList.add("player-cast-crit");
+          setTimeout(() => {
+            if (dom.playerAvatarSlot) {
+              dom.playerAvatarSlot.classList.remove("player-cast-crit");
+            }
+          }, 520);
+        }
+      }
+
+      if (isBuff) {
+        if (!document.body.classList.contains("vfx-off")) {
+          dom.playerAvatarSlot.classList.remove(
+            "stat-buff-pulse",
+            "aura-flare-upward",
+          );
+          void dom.playerAvatarSlot.offsetWidth;
+          dom.playerAvatarSlot.classList.add(
+            "stat-buff-pulse",
+            "aura-flare-upward",
+          );
+          if (dom.playerCard) {
+            dom.playerCard.classList.remove("stat-buff-pulse");
+            void dom.playerCard.offsetWidth;
+            dom.playerCard.classList.add("stat-buff-pulse");
+          }
+          setTimeout(() => {
+            if (dom.playerAvatarSlot) {
+              dom.playerAvatarSlot.classList.remove(
+                "stat-buff-pulse",
+                "aura-flare-upward",
+              );
+            }
+            if (dom.playerCard) {
+              dom.playerCard.classList.remove("stat-buff-pulse");
+            }
+          }, 460);
+        }
+      }
+    }
+    window.onCastPresentation = onCastPresentation;
+
     function triggerCombatShockwave(targetEl, scale = 8, vBias = 0.48) {
       const currentPacing =
         (combatEngine && combatEngine.animationPacing) || "standard";
@@ -2917,6 +3002,20 @@ if (typeof document !== "undefined") {
       if (evalResult) {
         if (evalResult.correct) {
           if (!evalResult.isAutoSolve) {
+            const solveTier =
+              evalResult.solveTier ||
+              (evalResult.remainingRatio >= 0.85
+                ? "ultrafast"
+                : evalResult.isFastSolve || evalResult.remainingRatio >= 0.7
+                  ? "fast"
+                  : "standard");
+            if (solveTier === "ultrafast") {
+              onCastPresentation("ultrafast");
+            } else if (solveTier === "fast" || evalResult.isFastSolve) {
+              onCastPresentation("fast");
+            } else if (evalResult.isCrit) {
+              onCastPresentation("crit");
+            }
             if (
               evalResult.isFastSolve ||
               (currProb && (currProb.isSpike || currProb.isSuperSpike))
@@ -3427,6 +3526,14 @@ if (typeof document !== "undefined") {
       }
 
       shoutPlayerBubble(bubbleText, 1200, bubbleTierClass);
+
+      if (spellData.solveTier === "ultrafast") {
+        onCastPresentation("ultrafast");
+      } else if (spellData.solveTier === "fast") {
+        onCastPresentation("fast");
+      } else if (spellData.isCrit) {
+        onCastPresentation("crit");
+      }
 
       const triggerImpactEffects = (isMeleeImpact = false) => {
         const isSuppressed =
