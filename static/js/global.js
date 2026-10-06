@@ -5447,11 +5447,15 @@ if (typeof document !== "undefined") {
               const tier =
                 piecePerk && piecePerk.tier
                   ? piecePerk.tier.toLowerCase()
-                  : i === 1
-                    ? "common"
-                    : i === 2
-                      ? "rare"
-                      : "epic";
+                  : setDef.rarity
+                    ? setDef.rarity.toLowerCase()
+                    : i === 1
+                      ? "common"
+                      : i === 2
+                        ? "rare"
+                        : i === 3
+                          ? "epic"
+                          : "legendary";
               const pipClasses = [
                 "pause-set-pip",
                 `pip-tier-${tier}`,
@@ -5465,7 +5469,7 @@ if (typeof document !== "undefined") {
 
             let toggleBtnHtml = "";
             if (isEligible) {
-              toggleBtnHtml = `<button type="button" class="btn-toggle-set ${isActive ? "btn-set-active" : ""}" data-set="${escapeHtml(setName)}">${isActive ? "ACTIVE" : "INACTIVE"}</button>`;
+              toggleBtnHtml = `<button type="button" class="btn-toggle-set pause-set-status-badge ${isActive ? "btn-set-active status-active" : "status-inactive"}" data-set="${escapeHtml(setName)}">${isActive ? "ACTIVE" : "INACTIVE"}</button>`;
             } else {
               toggleBtnHtml = `<span class="pause-set-status-badge status-inactive">INCOMPLETE</span>`;
             }
@@ -5504,29 +5508,35 @@ if (typeof document !== "undefined") {
             ${descHtml}
           `;
 
-            const weightBadge = card.querySelector(".pause-set-weight-badge");
-            if (weightBadge) {
+            let synergyTooltipRows = "";
+            if (twoDesc) {
+              const twoStatus =
+                count >= 2 ? (isActive ? "ACTIVE" : "INACTIVE") : `${count}/2`;
+              synergyTooltipRows += `<div class="tooltip-row"><strong>2pc Synergy</strong>: [${twoStatus}] ${escapeHtml(twoDesc)}</div>`;
+            }
+            if (threeDesc) {
+              const threeStatus =
+                count >= 3 ? (isActive ? "ACTIVE" : "INACTIVE") : `${count}/3`;
+              synergyTooltipRows += `<div class="tooltip-row"><strong>3pc Synergy</strong>: [${threeStatus}] ${escapeHtml(threeDesc)}</div>`;
+            }
+
+            function attachSynergyTooltip(targetEl) {
+              if (!targetEl) return;
               let tooltipTimer = null;
               let tooltipEl = null;
 
-              weightBadge.addEventListener("mouseenter", () => {
+              targetEl.addEventListener("mouseenter", () => {
                 tooltipTimer = setTimeout(() => {
+                  if (document.querySelector(".pause-set-weight-tooltip")) return;
                   tooltipEl = document.createElement("div");
                   tooltipEl.className = "pause-set-weight-tooltip";
-                  const twoText = twoDesc
-                    ? `[${count >= 2 ? "ACTIVE" : `${count}/2`}] ${twoDesc}`
-                    : "None";
-                  const threeText = threeDesc
-                    ? `[${count >= 3 ? "ACTIVE" : `${count}/3`}] ${threeDesc}`
-                    : "None";
                   tooltipEl.innerHTML = `
                     <div class="tooltip-title">${escapeHtml(setDef.name)} (Weight: ★ ${weight})</div>
-                    <div class="tooltip-row"><strong>2pc Synergy</strong>: ${escapeHtml(twoText)}</div>
-                    <div class="tooltip-row"><strong>3pc Synergy</strong>: ${escapeHtml(threeText)}</div>
+                    ${synergyTooltipRows}
                     <div class="tooltip-hint">Higher weight prioritizes set pieces during perk drafting.</div>
                   `;
                   document.body.appendChild(tooltipEl);
-                  const bRect = weightBadge.getBoundingClientRect();
+                  const bRect = targetEl.getBoundingClientRect();
                   tooltipEl.style.position = "fixed";
                   tooltipEl.style.zIndex = "99999";
                   tooltipEl.style.left = `${Math.min(window.innerWidth - 300, Math.max(10, bRect.left - 40))}px`;
@@ -5534,17 +5544,22 @@ if (typeof document !== "undefined") {
                 }, 50);
               });
 
-              weightBadge.addEventListener("mouseleave", () => {
+              targetEl.addEventListener("mouseleave", () => {
                 if (tooltipTimer) {
                   clearTimeout(tooltipTimer);
                   tooltipTimer = null;
                 }
-                if (tooltipEl) {
-                  tooltipEl.remove();
-                  tooltipEl = null;
-                }
+                const existing = document.querySelectorAll(
+                  ".pause-set-weight-tooltip",
+                );
+                existing.forEach((el) => el.remove());
+                tooltipEl = null;
               });
             }
+
+            attachSynergyTooltip(card.querySelector(".pause-set-header"));
+            attachSynergyTooltip(card.querySelector(".pause-set-status-badge"));
+            attachSynergyTooltip(card.querySelector(".pause-set-weight-badge"));
 
             dom.pausePerkSetsList.appendChild(card);
           });
@@ -5571,11 +5586,13 @@ if (typeof document !== "undefined") {
               desc: "",
             };
             const perkRow = document.createElement("div");
-            perkRow.className = `intel-perk-item tier-${perk.tier || "COMMON"}`;
+            const tierStr = (perk.tier || "COMMON").toLowerCase();
+            const tierUpper = (perk.tier || "COMMON").toUpperCase();
+            perkRow.className = `intel-perk-item tier-${tierUpper}`;
             perkRow.innerHTML = `
             <div class="intel-perk-top">
-              <span class="intel-perk-title">${escapeHtml(cleanPerkName(perk.name))}</span>
-              <span class="intel-perk-tier">${escapeHtml(perk.tier || "COMMON")}</span>
+              <span class="intel-perk-title"><span class="pause-perk-tier-pill tier-${tierStr}">[${tierUpper}]</span>${escapeHtml(cleanPerkName(perk.name))}</span>
+              <span class="intel-perk-tier">${escapeHtml(tierUpper)}</span>
             </div>
             <div class="intel-perk-desc">${escapeHtml(perk.desc || "")}</div>
           `;
@@ -5640,7 +5657,7 @@ if (typeof document !== "undefined") {
                 ? combatEngine.getEnemyBlunderChance()
                 : 0.04) * 100,
           );
-          dom.pauseBlunderText.textContent = `Blunder Vulnerability: ${totalRate}% (Chance to fumble equations)`;
+          dom.pauseBlunderText.innerHTML = `Blunder Vulnerability: <span class="blunder-metric-pill">${totalRate}%</span>`;
         }
       }
     }
@@ -6032,8 +6049,7 @@ if (typeof document !== "undefined") {
         if (ownedRelics.length === 0) {
           const empty = document.createElement("div");
           empty.className = "pause-relics-empty";
-          empty.textContent =
-            "No Academic Titan relics claimed yet. Defeat round 5, 10, 15, and 20 bosses to claim their relics.";
+          empty.textContent = "No Academic Titan Relics obtained.";
           dom.pausePlayerRelicsList.appendChild(empty);
         } else {
           ownedRelics.forEach((relicId) => {
@@ -6310,13 +6326,40 @@ if (typeof document !== "undefined") {
       const btnToggleDesc = document.getElementById("btnDraftToggleDesc");
       let draftViewMode =
         localStorage.getItem("mathinik_draft_view_mode") || "DETAILED";
-      if (btnToggleDesc) {
-        btnToggleDesc.textContent = `VIEW: ${draftViewMode}`;
-        btnToggleDesc.onclick = () => {
-          draftViewMode = draftViewMode === "DETAILED" ? "SIMPLE" : "DETAILED";
-          localStorage.setItem("mathinik_draft_view_mode", draftViewMode);
+      function syncDraftViewModeUI() {
+        if (!btnToggleDesc) return;
+        const pills = btnToggleDesc.querySelectorAll(".draft-mode-pill");
+        if (pills.length > 0) {
+          pills.forEach((p) => {
+            if (p.getAttribute("data-mode") === draftViewMode) {
+              p.classList.add("active");
+            } else {
+              p.classList.remove("active");
+            }
+          });
+        } else {
           btnToggleDesc.textContent = `VIEW: ${draftViewMode}`;
-          renderDraftCards(currentDraft);
+        }
+      }
+      if (btnToggleDesc) {
+        syncDraftViewModeUI();
+        btnToggleDesc.onclick = (e) => {
+          const pill = e.target.closest(".draft-mode-pill");
+          if (pill) {
+            const targetMode = pill.getAttribute("data-mode");
+            if (targetMode && targetMode !== draftViewMode) {
+              draftViewMode = targetMode;
+              localStorage.setItem("mathinik_draft_view_mode", draftViewMode);
+              syncDraftViewModeUI();
+              renderDraftCards(currentDraft);
+            }
+          } else {
+            draftViewMode =
+              draftViewMode === "DETAILED" ? "SIMPLE" : "DETAILED";
+            localStorage.setItem("mathinik_draft_view_mode", draftViewMode);
+            syncDraftViewModeUI();
+            renderDraftCards(currentDraft);
+          }
         };
       }
 
@@ -6329,7 +6372,13 @@ if (typeof document !== "undefined") {
           dom.draftBasketQuota.textContent = activeQuota;
         }
         if (dom.btnDraftConfirm) {
-          dom.btnDraftConfirm.disabled = selectedBasket.length < activeQuota;
+          const isReady = selectedBasket.length >= activeQuota;
+          dom.btnDraftConfirm.disabled = !isReady;
+          if (isReady) {
+            dom.btnDraftConfirm.classList.add("ready-pulse");
+          } else {
+            dom.btnDraftConfirm.classList.remove("ready-pulse");
+          }
         }
       }
 
@@ -6409,6 +6458,7 @@ if (typeof document !== "undefined") {
               : perk.desc;
 
           card.innerHTML = `
+          <span class="draft-selected-badge">[SELECTED]</span>
           <div>${emblemSvg}</div>
           <div class="perk-card-title">${escapeHtml(cleanPerkName(perk.name))}</div>
           ${setTag}

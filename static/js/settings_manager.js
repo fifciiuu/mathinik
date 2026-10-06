@@ -412,26 +412,33 @@ class SettingsManager {
   }
 
   syncTabs() {
-    const tabBtns = document.querySelectorAll(".settings-tab-btn");
-    tabBtns.forEach((btn) => {
-      const target = btn.getAttribute("data-tab");
-      if (target === this.activeTab) {
-        btn.classList.add("active");
-      } else {
-        btn.classList.remove("active");
-      }
-    });
+    const containers = [
+      document.getElementById("settingsModal"),
+      document.getElementById("pauseTabSettings"),
+    ].filter(Boolean);
 
-    const panes = document.querySelectorAll(".settings-tab-pane");
-    panes.forEach((pane) => {
-      const paneTab = pane.getAttribute("data-tab");
-      if (paneTab === this.activeTab) {
-        pane.classList.add("active");
-        pane.style.display = "";
-      } else {
-        pane.classList.remove("active");
-        pane.style.display = "none";
-      }
+    containers.forEach((container) => {
+      const tabBtns = container.querySelectorAll(".settings-tab-btn");
+      tabBtns.forEach((btn) => {
+        const target = btn.getAttribute("data-tab");
+        if (target === this.activeTab) {
+          btn.classList.add("active");
+        } else {
+          btn.classList.remove("active");
+        }
+      });
+
+      const panes = container.querySelectorAll(".settings-tab-pane");
+      panes.forEach((pane) => {
+        const paneTab = pane.getAttribute("data-tab");
+        if (paneTab === this.activeTab) {
+          pane.classList.add("active");
+          pane.style.display = "";
+        } else {
+          pane.classList.remove("active");
+          pane.style.display = "none";
+        }
+      });
     });
   }
 
@@ -490,20 +497,27 @@ class SettingsManager {
       document.getElementById("btnPauseSfxMute"),
     ].filter(Boolean);
 
-    document.querySelectorAll(".settings-tab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const tab = btn.getAttribute("data-tab");
-        if (tab) {
-          this.setActiveTab(tab);
-          if (
-            this.sfx &&
-            !this.masterMuted &&
-            !this.sfxMuted &&
-            this.sfx.playKeyClick
-          ) {
-            this.sfx.playKeyClick();
+    const tabContainers = [
+      document.getElementById("settingsModal"),
+      document.getElementById("pauseTabSettings"),
+    ].filter(Boolean);
+
+    tabContainers.forEach((container) => {
+      container.querySelectorAll(".settings-tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const tab = btn.getAttribute("data-tab");
+          if (tab) {
+            this.setActiveTab(tab);
+            if (
+              this.sfx &&
+              !this.masterMuted &&
+              !this.sfxMuted &&
+              this.sfx.playKeyClick
+            ) {
+              this.sfx.playKeyClick();
+            }
           }
-        }
+        });
       });
     });
 
@@ -526,6 +540,12 @@ class SettingsManager {
       document.getElementById("btnPauseVignette"),
     ].filter(Boolean);
 
+    this.vignetteBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        this.setVignette(this.vignette === "on" ? "off" : "on");
+      });
+    });
+
     this.razorsEdgeBtns = [
       document.getElementById("btnSettingsRazorsEdge"),
       document.getElementById("btnPauseRazorsEdge"),
@@ -544,22 +564,7 @@ class SettingsManager {
 
     this.particleBtns.forEach((btn) => {
       btn.addEventListener("click", () => {
-        this.particles = this.particles === "on" ? "off" : "on";
-        try {
-          localStorage.setItem("mathinik_particles", this.particles);
-        } catch (err) {}
-        this.evaluateGraphicsPreset();
-        this.applyBodyClasses();
-        this.syncDom();
-        if (
-          this.sfx &&
-          !this.masterMuted &&
-          !this.sfxMuted &&
-          this.sfx.playKeyClick
-        ) {
-          this.sfx.playKeyClick();
-        }
-        this.emitChange();
+        this.setParticles(this.particles === "on" ? "off" : "on");
       });
     });
 
@@ -570,31 +575,7 @@ class SettingsManager {
 
     this.dynamicScalingBtns.forEach((btn) => {
       btn.addEventListener("click", () => {
-        if (
-          typeof window !== "undefined" &&
-          window.combatEngine &&
-          window.combatEngine.state &&
-          window.combatEngine.state !== "IDLE"
-        ) {
-          return;
-        }
-        this.dynamicMathScaling = !this.dynamicMathScaling;
-        try {
-          localStorage.setItem(
-            "mathinik_dynamic_scaling",
-            this.dynamicMathScaling ? "true" : "false",
-          );
-        } catch (err) {}
-        this.syncDom();
-        if (
-          this.sfx &&
-          !this.masterMuted &&
-          !this.sfxMuted &&
-          this.sfx.playKeyClick
-        ) {
-          this.sfx.playKeyClick();
-        }
-        this.emitChange();
+        this.setDynamicMathScaling(!this.dynamicMathScaling);
       });
     });
 
@@ -916,27 +897,6 @@ class SettingsManager {
       });
     });
 
-    this.vignetteBtns.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        this.vignette = this.vignette === "on" ? "off" : "on";
-        try {
-          localStorage.setItem("mathinik_vignette", this.vignette);
-        } catch (err) {}
-        this.evaluateGraphicsPreset();
-        this.applyBodyClasses();
-        this.syncDom();
-        if (
-          this.sfx &&
-          !this.masterMuted &&
-          !this.sfxMuted &&
-          this.sfx.playKeyClick
-        ) {
-          this.sfx.playKeyClick();
-        }
-        this.emitChange();
-      });
-    });
-
     this.pacingCards.forEach((card) => {
       card.addEventListener("click", () => {
         let chosen = card.getAttribute("data-value");
@@ -1060,35 +1020,22 @@ class SettingsManager {
       }
     });
 
-    this.vignetteBtns.forEach((btn) => {
-      btn.textContent =
-        this.vignette === "on" ? "VIGNETTE: ON" : "VIGNETTE: OFF";
-      if (this.vignette === "on") {
+    const applyToggleState = (btn, isOn) => {
+      if (!btn) return;
+      if (isOn) {
         btn.classList.add("active");
+        btn.setAttribute("data-state", "on");
+        btn.setAttribute("aria-checked", "true");
       } else {
         btn.classList.remove("active");
+        btn.setAttribute("data-state", "off");
+        btn.setAttribute("aria-checked", "false");
       }
-    });
+    };
 
-    (this.razorsEdgeBtns || []).forEach((btn) => {
-      btn.textContent =
-        this.razorsEdge === "on" ? "RAZOR'S EDGE: ON" : "RAZOR'S EDGE: OFF";
-      if (this.razorsEdge === "on") {
-        btn.classList.add("active");
-      } else {
-        btn.classList.remove("active");
-      }
-    });
-
-    this.particleBtns.forEach((btn) => {
-      btn.textContent =
-        this.particles === "on" ? "PARTICLES: ON" : "PARTICLES: OFF";
-      if (this.particles === "on") {
-        btn.classList.add("active");
-      } else {
-        btn.classList.remove("active");
-      }
-    });
+    this.vignetteBtns.forEach((btn) => applyToggleState(btn, this.vignette === "on"));
+    (this.razorsEdgeBtns || []).forEach((btn) => applyToggleState(btn, this.razorsEdge === "on"));
+    this.particleBtns.forEach((btn) => applyToggleState(btn, this.particles === "on"));
 
     const isCombatActive =
       typeof window !== "undefined" &&
@@ -1097,15 +1044,7 @@ class SettingsManager {
       window.combatEngine.state !== "IDLE";
 
     this.dynamicScalingBtns.forEach((btn) => {
-      if (this.dynamicMathScaling) {
-        btn.textContent = "ON";
-        btn.classList.add("active");
-        btn.setAttribute("data-enabled", "true");
-      } else {
-        btn.textContent = "OFF";
-        btn.classList.remove("active");
-        btn.setAttribute("data-enabled", "false");
-      }
+      applyToggleState(btn, this.dynamicMathScaling);
       if (isCombatActive) {
         btn.classList.add("locked-combat");
         btn.setAttribute("title", "Locked during active combat");
@@ -1115,17 +1054,7 @@ class SettingsManager {
       }
     });
 
-    this.ghostPacingBtns.forEach((btn) => {
-      if (this.ghostPacing) {
-        btn.textContent = "ON";
-        btn.classList.add("active");
-        btn.setAttribute("data-enabled", "true");
-      } else {
-        btn.textContent = "OFF";
-        btn.classList.remove("active");
-        btn.setAttribute("data-enabled", "false");
-      }
-    });
+    this.ghostPacingBtns.forEach((btn) => applyToggleState(btn, this.ghostPacing));
 
     const hudPacingContainer =
       typeof document !== "undefined"
