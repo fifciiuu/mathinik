@@ -82,9 +82,30 @@ class DebriefController {
       }
     }
 
+    const diffVal = String(run.difficulty || "MEDIUM").toUpperCase();
     const diffEl = document.getElementById("debriefDifficulty");
     if (diffEl) {
-      diffEl.textContent = String(run.difficulty || "MEDIUM").toUpperCase();
+      diffEl.textContent = diffVal;
+    }
+
+    const diffChip = document.getElementById("debriefDifficultyChip");
+    if (diffChip) {
+      diffChip.classList.remove(
+        "diff-easy",
+        "diff-medium",
+        "diff-normal",
+        "diff-hard",
+        "diff-nightmare",
+      );
+      if (diffVal.includes("EASY")) {
+        diffChip.classList.add("diff-easy");
+      } else if (diffVal.includes("HARD")) {
+        diffChip.classList.add("diff-hard");
+      } else if (diffVal.includes("NIGHTMARE")) {
+        diffChip.classList.add("diff-nightmare");
+      } else {
+        diffChip.classList.add("diff-medium");
+      }
     }
 
     const enemyEl = document.getElementById("debriefEnemyName");
@@ -99,9 +120,22 @@ class DebriefController {
       enemyEl.textContent = enemyName;
     }
 
-    const causeEl = document.getElementById("debriefCauseOfDeath");
+    const causeEl =
+      document.getElementById("debriefCauseOfDeath") ||
+      document.getElementById("debriefStatusChip");
+    const causeChip = document.getElementById("debriefCauseChip");
+    const outcome = String(run.outcome || "").toUpperCase();
+    const rounds = Number(run.roundsCleared || run.round_reached || 0);
+    const isGraduate =
+      rounds >= 30 ||
+      outcome.includes("VICTORY") ||
+      outcome.includes("GRADUATE");
     if (causeEl) {
-      causeEl.textContent = run.causeOfDeath || run.outcome || "GRADUATION";
+      causeEl.textContent = isGraduate ? "GRADUATE" : "FAILED";
+    }
+    if (causeChip) {
+      causeChip.classList.remove("status-graduate", "status-failed");
+      causeChip.classList.add(isGraduate ? "status-graduate" : "status-failed");
     }
 
     const avatarBox = document.getElementById("candidateAvatarContainer");
@@ -144,10 +178,10 @@ class DebriefController {
     const stats =
       (run && (run.operationStats || (run.analytics && run.analytics.operationStats))) || {};
     const cx = options.cx || 160;
-    const cy = options.cy || 110;
-    const rMax = options.radius || 70;
-    const rLabel = options.labelRadius || 88;
-    const viewBox = options.viewBox || "0 0 320 220";
+    const cy = options.cy || 160;
+    const rMax = options.radius || 110;
+    const rLabel = options.labelRadius || 135;
+    const viewBox = options.viewBox || "0 0 320 320";
 
     const rings = [0.25, 0.5, 0.75, 1.0];
     let ringsHtml = "";
@@ -389,12 +423,77 @@ class DebriefController {
     const totalCount = ownedIds.size;
     const countBadge = document.getElementById("debriefPerksTotalCount");
     if (countBadge) {
-      countBadge.textContent = `${totalCount} Perks`;
+      countBadge.textContent = `${totalCount} PERKS`;
     }
 
     const legacySyllabusCount = document.getElementById("debriefPerksCount");
     if (legacySyllabusCount) {
       legacySyllabusCount.textContent = `${totalCount} PERKS`;
+    }
+
+    const realmVal = String(run.realm || "OVERWORLD").toUpperCase();
+    const isNethercore = realmVal.includes("NETHER");
+    const bossList = isNethercore
+      ? [
+          { name: "Babbage", round: 5 },
+          { name: "Tesla", round: 10 },
+          { name: "Lovelace", round: 15 },
+          { name: "Von Neumann", round: 20 },
+          { name: "Shannon", round: 25 },
+          { name: "Turing", round: 30 },
+        ]
+      : [
+          { name: "Pythagoras", round: 5 },
+          { name: "Newton", round: 10 },
+          { name: "Gauss", round: 15 },
+          { name: "Euler", round: 20 },
+          { name: "Descartes", round: 25 },
+          { name: "Einstein", round: 30 },
+        ];
+
+    const roundsCleared = Number(run.roundsCleared || run.round_reached || 0);
+    const isBossDefeated = (boss) => {
+      if (Array.isArray(run.defeatedBosses)) {
+        if (
+          run.defeatedBosses.includes(boss.name) ||
+          run.defeatedBosses.includes(boss.round)
+        ) {
+          return true;
+        }
+      }
+      return roundsCleared >= boss.round;
+    };
+
+    const renderBossRow = (rowBosses) => {
+      let rowHtml = "";
+      rowBosses.forEach((boss, idx) => {
+        const def = isBossDefeated(boss);
+        const pillCls = def ? "boss-defeated" : "boss-undefeated";
+        rowHtml += `<div class="boss-relic-pill ${pillCls}">${boss.name}</div>`;
+        if (idx < rowBosses.length - 1) {
+          const nextDef = isBossDefeated(rowBosses[idx + 1]);
+          let bridgeCls = "bridge-undefeated-undefeated";
+          if (def && nextDef) {
+            bridgeCls = "bridge-defeated-defeated";
+          } else if (def && !nextDef) {
+            bridgeCls = "bridge-defeated-undefeated";
+          }
+          rowHtml += `<div class="boss-relic-bridge ${bridgeCls}"></div>`;
+        }
+      });
+      return `<div class="boss-relic-row">${rowHtml}</div>`;
+    };
+
+    const bossRelicsHtml = `
+      <div class="boss-relic-mesh">
+        ${renderBossRow(bossList.slice(0, 3))}
+        ${renderBossRow(bossList.slice(3, 6))}
+      </div>
+    `;
+
+    const bossContainer = document.getElementById("perkSectionBossRelics");
+    if (bossContainer) {
+      bossContainer.innerHTML = bossRelicsHtml;
     }
 
     const setPiecesMap = {};
@@ -433,29 +532,42 @@ class DebriefController {
 
     active3pcSets.sort((a, b) => b.setScore - a.setScore);
 
+    const getSlotColor = (tier, isOwned) => {
+      if (!isOwned) return "#334155";
+      const t = String(tier || "COMMON").toUpperCase();
+      if (t === "COMMON") return "#94a3b8";
+      if (t === "RARE") return "#38bdf8";
+      if (t === "EPIC") return "#c084fc";
+      if (t === "LEGENDARY") return "#f59e0b";
+      return "#94a3b8";
+    };
+
     let setsHtml = "";
     active3pcSets.forEach(({ pieces }) => {
-      const nodesHtml = pieces
-        .map((p, idx) => {
-          const isOwned = ownedIds.has(p.id);
-          const tier = String(p.tier || "common").toLowerCase();
-          const activeCls = isOwned ? `active node-${tier}` : "dormant";
-          const nodeBadge = `
-            <div class="synergy-node-badge ${activeCls}">
-              <span class="tier-${tier}">${p.tier}</span>
-              <span>${p.name}</span>
-            </div>
+      let rowHtml = "";
+      pieces.forEach((p, idx) => {
+        const isOwned = ownedIds.has(p.id);
+        const tier = String(p.tier || "common").toLowerCase();
+        const activeCls = isOwned
+          ? `slot-acquired slot-${tier} active node-${tier}`
+          : "slot-unacquired dormant";
+        rowHtml += `
+          <div class="relic-slot-pill synergy-node-badge ${activeCls}">
+            ${p.name}
+          </div>
+        `;
+        if (idx < pieces.length - 1) {
+          const nextPiece = pieces[idx + 1];
+          const nextOwned = ownedIds.has(nextPiece.id);
+          const colA = getSlotColor(p.tier, isOwned);
+          const colB = getSlotColor(nextPiece.tier, nextOwned);
+          const beamCls = isOwned && nextOwned ? "" : "dormant";
+          rowHtml += `
+            <div class="relic-slot-bridge synergy-beam-connector ${beamCls}" style="background: linear-gradient(90deg, ${colA}, ${colB});"></div>
           `;
-          if (idx < pieces.length - 1) {
-            const nextOwned = ownedIds.has(pieces[idx + 1].id);
-            const beamCls = isOwned && nextOwned ? "" : "dormant";
-            return `${nodeBadge}<div class="synergy-beam-connector ${beamCls}"></div>`;
-          }
-          return nodeBadge;
-        })
-        .join("");
-
-      setsHtml += `<div class="synergy-linear-bridge">${nodesHtml}</div>`;
+        }
+      });
+      setsHtml += `<div class="relic-set-row synergy-linear-bridge">${rowHtml}</div>`;
     });
 
     const setsContainer = document.getElementById("perkSectionSets");
@@ -487,7 +599,7 @@ class DebriefController {
             const p = catalog[pid] || { name: pid, tier: "EPIC" };
             const isOwned = ownedIds.has(pid);
             const activeCls = isOwned ? "active node-epic" : "dormant";
-            return `<div class="synergy-node-badge ${activeCls}"><span style="color:var(--rarity-epic);">EPIC</span><span>${p.name}</span></div>`;
+            return `<div class="synergy-node-badge relic-slot-pill ${activeCls}"><span>${p.name}</span></div>`;
           })
           .join("");
       };
@@ -545,16 +657,9 @@ class DebriefController {
         .map((p) => {
           const tier = String(p.tier || "common").toLowerCase();
           const name = p.name || p.id || "Perk";
-          const desc = p.desc || p.description || "";
-          const badge = p.set || p.type || "STANDALONE";
           return `
-            <div class="syllabus-item-card tier-border-${tier}">
-              <div class="syllabus-item-header">
-                <span class="syllabus-item-tier tier-${tier}">${tier}</span>
-                <span class="syllabus-item-badge">${badge}</span>
-              </div>
-              <span class="syllabus-item-name" title="${name}">${name}</span>
-              <span class="syllabus-item-desc">${desc}</span>
+            <div class="standalone-perk-pill syllabus-item-card tier-${tier} tier-border-${tier}">
+              ${name}
             </div>
           `;
         })
@@ -568,9 +673,8 @@ class DebriefController {
     }
 
     if (totalCount === 0 && !avatarHtml && !setsHtml) {
-      const bodyEl = document.getElementById("perkCollectionBody");
-      if (bodyEl) {
-        bodyEl.innerHTML =
+      if (standaloneContainer) {
+        standaloneContainer.innerHTML =
           '<div class="synergy-empty-banner">NO CURRICULUM PERKS ACQUIRED DURING THIS EVALUATION</div>';
       }
     }
@@ -611,6 +715,9 @@ class DebriefController {
         sessionStorage.setItem("mathinik_curtain_transition", "1");
       } catch (err) {}
       if (curtain) {
+        curtain.style.display = "block";
+        curtain.style.pointerEvents = "auto";
+        void curtain.offsetHeight;
         curtain.classList.remove("curtain-revealing");
         curtain.classList.add("active");
       }
