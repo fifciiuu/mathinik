@@ -1,3 +1,10 @@
+function formatTime(sec) {
+  const s = Math.max(0, Math.floor(Number(sec) || 0));
+  const min = Math.floor(s / 60);
+  const remainingSec = s % 60;
+  return `${min}:${remainingSec.toString().padStart(2, "0")}`;
+}
+
 function updateCareerAnalytics(runSummary) {
   if (!runSummary) return null;
   if (runSummary._careerStatsRecorded) return null;
@@ -3551,6 +3558,11 @@ if (typeof document !== "undefined") {
       }
 
       const triggerImpactEffects = (isMeleeImpact = false) => {
+        const data = spellData;
+        const target = combatEngine && combatEngine.enemy;
+        const isKill = Boolean(
+          data && (data.isKill || data.isLethal || (target && target.hp <= 0)),
+        );
         const isSuppressed =
           Boolean(spellData.isDud) ||
           Boolean(spellData.isFizzle) ||

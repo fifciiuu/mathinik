@@ -346,22 +346,29 @@
   line-height: 1.2;
 }
 
-.major-card-compact-badges {
+.major-card-compact-badges,
+.recon-major-card-tags,
+.tag-pill-row {
   display: flex;
   flex-direction: row;
   flex-wrap: nowrap;
   gap: 3px;
   align-items: center;
   overflow: hidden;
+  white-space: nowrap;
 }
 
-.major-card-compact-badges .badge-capsule {
-  height: 15px;
-  padding: 0 4px;
-  font-size: 8px;
+.major-card-compact-badges .badge-capsule,
+.recon-major-card-tags .badge-capsule,
+.tag-pill-row .badge-capsule,
+.tag-pill-row span,
+.recon-major-card-tags span {
+  padding: 2px 5px;
+  font-size: 0.65rem;
   letter-spacing: 0.02em;
   white-space: nowrap;
   flex-shrink: 0;
+  box-sizing: border-box;
 }
 
 .discipline-dossier-drawer,

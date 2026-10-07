@@ -120,6 +120,7 @@ files = [
     "scratch/test_p48_1_lab_codex.py",
     "scratch/test_p48_2_codex_briefing.py",
     "scratch/test_p48_3_sprites_governor.py",
+    "scratch/test_p48_4_runtime_pinnacle.py",
 ]
 
 total_comments = 0

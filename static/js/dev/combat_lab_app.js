@@ -1,7 +1,5 @@
 document.addEventListener("DOMContentLoaded", () => {
-  const eventBus = window.Mathinik && window.Mathinik.Core && window.Mathinik.Core.EventBus
-    ? window.Mathinik.Core.EventBus.getInstance()
-    : null;
+  const eventBus = (typeof window !== "undefined" && window.Mathinik?.Core?.EventBus) || null;
 
   const arena = new ArenaViewController({
     eventBus,

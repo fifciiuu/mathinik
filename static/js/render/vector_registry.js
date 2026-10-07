@@ -616,8 +616,9 @@ class VectorRegistry {
       defs = `
         ${VectorRegistry._buildRadialGrad(`${p}_spectral_singularity`, '50%', '50%', '50%', [{ offset: '0%', color: '#ffffff' }, { offset: '20%', color: '#e0f2fe' }, { offset: '40%', color: '#38bdf8' }, { offset: '65%', color: '#818cf8' }, { offset: '85%', color: '#c084fc' }, { offset: '100%', color: '#020617', opacity: 0 }])}
         ${VectorRegistry._buildLinearGrad(`${p}_geodesic_spectral`, [{ offset: '0%', color: '#ffffff' }, { offset: '25%', color: '#38bdf8' }, { offset: '50%', color: '#818cf8' }, { offset: '75%', color: '#c084fc' }, { offset: '100%', color: '#ec4899' }], role, true)}
-        ${VectorRegistry._buildLinearGrad(`${p}_tweed`, [{ offset: '0%', color: '#64748b' }, { offset: '35%', color: '#475569' }, { offset: '70%', color: '#334155' }, { offset: '100%', color: '#1e293b' }], role, true)}
-        ${VectorRegistry._buildLinearGrad(`${p}_mantle`, [{ offset: '0%', color: '#4338ca' }, { offset: '35%', color: '#2e1065' }, { offset: '70%', color: '#0f172a' }, { offset: '100%', color: '#020617' }], role, true)}
+        ${VectorRegistry._buildLinearGrad(`${p}_cardigan`, [{ offset: '0%', color: '#78716c' }, { offset: '30%', color: '#57534e' }, { offset: '65%', color: '#44403c' }, { offset: '100%', color: '#292524' }], role, true)}
+        ${VectorRegistry._buildLinearGrad(`${p}_cardigan_rib`, [{ offset: '0%', color: '#a8a29e' }, { offset: '50%', color: '#78716c' }, { offset: '100%', color: '#44403c' }], role, true)}
+        ${VectorRegistry._buildLinearGrad(`${p}_shirt_open`, [{ offset: '0%', color: '#ffffff' }, { offset: '50%', color: '#f5f5f4' }, { offset: '100%', color: '#e7e5e4' }], role, true)}
         ${VectorRegistry._buildLinearGrad(`${p}_skin`, VectorRegistry.MATERIAL_PRESETS.SKIN, role, true)}
         ${VectorRegistry._buildLinearGrad(`${p}_hair`, [{ offset: '0%', color: '#ffffff' }, { offset: '35%', color: '#f8fafc' }, { offset: '70%', color: '#e2e8f0' }, { offset: '100%', color: '#cbd5e1' }], role, true)}
         ${VectorRegistry._buildLinearGrad(`${p}_tensor_orb`, [{ offset: '0%', color: '#ffffff' }, { offset: '25%', color: '#f472b6' }, { offset: '50%', color: '#a855f7' }, { offset: '75%', color: '#38bdf8' }, { offset: '100%', color: '#1e1b4b' }], role, true)}
@@ -632,7 +633,7 @@ class VectorRegistry {
         <text x="48" y="72" text-anchor="middle" font-size="6.5" fill="#c084fc" font-family="JetBrains Mono, monospace">E = mc²</text>
       `;
       mantle = `
-        <path d="M 28 50 C 20 70 20 105 24 122 C 34 125 62 125 72 122 C 76 105 76 70 68 50 Z" fill="url(#${p}_mantle)" stroke="#1e293b" stroke-width="1" />
+        <path d="M 28 50 C 20 70 20 105 24 122 C 34 125 62 125 72 122 C 76 105 76 70 68 50 Z" fill="url(#${p}_cardigan)" stroke="#292524" stroke-width="1" />
         <path d="M 28 50 C 20 70 20 105 24 122 C 34 125 62 125 72 122 C 76 105 76 70 68 50 Z" fill="url(#${p}_pat_spacetime)" class="char-pattern-overlay" />
       `;
       body = `
@@ -640,21 +641,32 @@ class VectorRegistry {
           <ellipse cx="48" cy="130" rx="26" ry="4.5" fill="rgba(0,0,0,0.35)" />
         </g>
         <g class="char-limb char-leg char-leg-left">
-          <rect x="39" y="85" width="8" height="36" rx="2" fill="#334155" />
-          <rect x="36" y="118" width="13" height="8" rx="2" fill="#475569" />
+          <rect x="39" y="85" width="8" height="36" rx="2" fill="#44403c" />
+          <rect x="36" y="118" width="13" height="8" rx="2" fill="#292524" />
         </g>
         <g class="char-limb char-leg char-leg-right">
-          <rect x="49" y="85" width="8" height="36" rx="2" fill="#334155" />
-          <rect x="47" y="118" width="13" height="8" rx="2" fill="#475569" />
+          <rect x="49" y="85" width="8" height="36" rx="2" fill="#44403c" />
+          <rect x="47" y="118" width="13" height="8" rx="2" fill="#292524" />
         </g>
         <g class="char-limb char-torso">
-          <path d="M 33 48 L 63 48 L 59 86 L 37 86 Z" fill="url(#${p}_tweed)" stroke="#1e293b" stroke-width="1" />
-          <path d="M 44 48 L 52 48 L 50 64 L 46 64 Z" fill="#f8fafc" />
+          <path d="M 33 48 L 63 48 L 59 86 L 37 86 Z" fill="url(#${p}_cardigan)" stroke="#292524" stroke-width="1" />
+          <path d="M 43 48 L 53 48 L 49 68 L 47 68 Z" fill="url(#${p}_shirt_open)" stroke="#d6d3d1" stroke-width="0.5" />
+          <path d="M 43 48 L 47 68 L 47 86 L 45 86 L 41 68 L 33 48 Z" fill="url(#${p}_cardigan_rib)" opacity="0.9" />
+          <path d="M 53 48 L 49 68 L 49 86 L 51 86 L 55 68 L 63 48 Z" fill="url(#${p}_cardigan_rib)" opacity="0.9" />
+          <circle cx="48" cy="71" r="1" fill="#292524" />
+          <circle cx="48" cy="76" r="1" fill="#292524" />
+          <circle cx="48" cy="81" r="1" fill="#292524" />
+          <circle cx="38" cy="62" r="0.75" fill="#ffffff" opacity="0.8" />
+          <circle cx="40" cy="72" r="0.6" fill="#ffffff" opacity="0.75" />
+          <circle cx="56" cy="65" r="0.7" fill="#ffffff" opacity="0.8" />
+          <circle cx="58" cy="74" r="0.6" fill="#ffffff" opacity="0.7" />
+          <circle cx="36" cy="79" r="0.8" fill="#ffffff" opacity="0.7" />
         </g>
         <g class="char-limb char-left-arm">
-          <path d="M 34 52 Q 24 64 26 74" stroke="url(#${p}_tweed)" stroke-width="7" stroke-linecap="round" fill="none" />
-          <circle cx="26" cy="75" r="3.5" fill="url(#${p}_skin)" />
-          <circle cx="26" cy="74" r="3" fill="#64748b" />
+          <path d="M 34 52 Q 24 64 26 74" stroke="url(#${p}_cardigan)" stroke-width="7" stroke-linecap="round" fill="none" />
+          <rect x="23" y="72" width="6" height="3" rx="1" fill="url(#${p}_cardigan_rib)" />
+          <circle cx="26" cy="77" r="3.5" fill="url(#${p}_skin)" />
+          <circle cx="25" cy="66" r="0.7" fill="#ffffff" opacity="0.75" />
         </g>
       `;
       head = `
@@ -665,12 +677,20 @@ class VectorRegistry {
             <circle cx="53" cy="30" r="1.5" fill="#0f172a" />
           </g>
         </g>
-        <path d="M 30 26 C 26 14 36 6 48 8 C 60 6 70 14 66 26 C 72 32 70 44 64 48 C 66 40 64 32 62 28 C 58 20 38 20 34 28 C 32 32 30 40 32 48 C 26 44 24 32 30 26 Z" fill="url(#${p}_hair)" stroke="#cbd5e1" stroke-width="0.8" />
+        <path d="M 43 44 L 38 48 L 45 48 Z" fill="#ffffff" stroke="#d6d3d1" stroke-width="0.5" />
+        <path d="M 53 44 L 58 48 L 51 48 Z" fill="#ffffff" stroke="#d6d3d1" stroke-width="0.5" />
+        <path d="M 30 26 C 24 12 36 4 48 5 C 60 4 72 12 66 26 C 75 30 73 44 65 48 C 67 39 65 30 63 26 C 58 18 38 18 33 26 C 31 30 29 39 31 48 C 23 44 21 30 30 26 Z" fill="url(#${p}_hair)" stroke="#cbd5e1" stroke-width="0.8" />
+        <path d="M 26 22 Q 20 18 24 14 Q 28 17 29 20" fill="url(#${p}_hair)" />
+        <path d="M 70 22 Q 76 18 72 14 Q 68 17 67 20" fill="url(#${p}_hair)" />
+        <path d="M 40 8 Q 44 2 48 3 Q 48 7 45 8" fill="url(#${p}_hair)" />
+        <path d="M 56 8 Q 52 2 48 3 Q 48 7 51 8" fill="url(#${p}_hair)" />
         <path d="M 42 34 Q 48 37 54 34" stroke="url(#${p}_hair)" stroke-width="2.5" stroke-linecap="round" fill="none" />
       `;
       gear = `
-        <path d="M 60 52 Q 72 58 78 64" stroke="url(#${p}_tweed)" stroke-width="7" stroke-linecap="round" fill="none" />
-        <circle cx="79" cy="65" r="4" fill="url(#${p}_skin)" />
+        <path d="M 60 52 Q 72 58 78 64" stroke="url(#${p}_cardigan)" stroke-width="7" stroke-linecap="round" fill="none" />
+        <rect x="75" y="62" width="6" height="3" rx="1" fill="url(#${p}_cardigan_rib)" />
+        <circle cx="79" cy="67" r="4" fill="url(#${p}_skin)" />
+        <circle cx="70" cy="56" r="0.7" fill="#ffffff" opacity="0.75" />
         <g class="weapon-container char-weapon-visual relic-float-subtle">
           <circle cx="82" cy="46" r="12" fill="url(#${p}_tensor_orb)" stroke="#ffffff" stroke-width="1.8" />
           <ellipse cx="82" cy="46" rx="16" ry="6" stroke="#f472b6" stroke-width="1.2" fill="none" class="halo-spin-cw" />
@@ -998,11 +1018,11 @@ class VectorRegistry {
       defs = `
         ${VectorRegistry._buildRadialGrad(`${p}_spectral_halting`, '50%', '50%', '50%', [{ offset: '0%', color: '#ffffff' }, { offset: '20%', color: '#a7f3d0' }, { offset: '40%', color: '#34d399' }, { offset: '65%', color: '#06b6d4' }, { offset: '85%', color: '#047857' }, { offset: '100%', color: '#022c22', opacity: 0 }])}
         ${VectorRegistry._buildLinearGrad(`${p}_matrix_stream`, [{ offset: '0%', color: '#ffffff' }, { offset: '30%', color: '#6ee7b7' }, { offset: '60%', color: '#06b6d4' }, { offset: '85%', color: '#10b981' }, { offset: '100%', color: '#022c22' }], role, true)}
-        ${VectorRegistry._buildLinearGrad(`${p}_tweed`, [{ offset: '0%', color: '#64748b' }, { offset: '35%', color: '#475569' }, { offset: '70%', color: '#334155' }, { offset: '100%', color: '#1e293b' }], role, true)}
-        ${VectorRegistry._buildLinearGrad(`${p}_mantle`, [{ offset: '0%', color: '#047857' }, { offset: '35%', color: '#065f46' }, { offset: '70%', color: '#024e37' }, { offset: '100%', color: '#022c22' }], role, true)}
+        ${VectorRegistry._buildLinearGrad(`${p}_knit_vest`, [{ offset: '0%', color: '#065f46' }, { offset: '35%', color: '#047857' }, { offset: '70%', color: '#064e3b' }, { offset: '100%', color: '#022c22' }], role, true)}
+        ${VectorRegistry._buildLinearGrad(`${p}_vest_rib`, [{ offset: '0%', color: '#10b981' }, { offset: '50%', color: '#047857' }, { offset: '100%', color: '#064e3b' }], role, true)}
+        ${VectorRegistry._buildLinearGrad(`${p}_shirt_white`, [{ offset: '0%', color: '#ffffff' }, { offset: '50%', color: '#f1f5f9' }, { offset: '100%', color: '#e2e8f0' }], role, true)}
         ${VectorRegistry._buildLinearGrad(`${p}_skin`, VectorRegistry.MATERIAL_PRESETS.SKIN, role, true)}
         ${VectorRegistry._buildLinearGrad(`${p}_hair`, [{ offset: '0%', color: '#475569' }, { offset: '40%', color: '#1e293b' }, { offset: '80%', color: '#0f172a' }, { offset: '100%', color: '#020617' }], role, true)}
-        ${VectorRegistry._buildLinearGrad(`${p}_tie`, [{ offset: '0%', color: '#34d399' }, { offset: '50%', color: '#059669' }, { offset: '100%', color: '#022c22' }], role, true)}
         ${VectorRegistry._buildLinearGrad(`${p}_enigma_rotor`, VectorRegistry.MATERIAL_PRESETS.STEEL, role, true)}
         ${VectorRegistry._buildLinearGrad(`${p}_enigma_gold`, VectorRegistry.MATERIAL_PRESETS.GOLD, role, true)}
         ${VectorRegistry._buildPatternTile(`${p}_pat_tape`, 'graph')}
@@ -1017,7 +1037,7 @@ class VectorRegistry {
         <text x="78" y="42" font-size="5" fill="#6ee7b7" font-family="JetBrains Mono, monospace">10</text>
       `;
       mantle = `
-        <path d="M 28 50 C 22 70 22 105 26 122 C 36 125 60 125 70 122 C 74 105 74 70 68 50 Z" fill="url(#${p}_mantle)" stroke="#042f2e" stroke-width="1" />
+        <path d="M 28 50 C 22 70 22 105 26 122 C 36 125 60 125 70 122 C 74 105 74 70 68 50 Z" fill="url(#${p}_knit_vest)" stroke="#022c22" stroke-width="1" />
         <path d="M 28 50 C 22 70 22 105 26 122 C 36 125 60 125 70 122 C 74 105 74 70 68 50 Z" fill="url(#${p}_pat_tape)" class="char-pattern-overlay" />
       `;
       body = `
@@ -1025,23 +1045,30 @@ class VectorRegistry {
           <ellipse cx="48" cy="130" rx="26" ry="4.5" fill="rgba(0,0,0,0.35)" />
         </g>
         <g class="char-limb char-leg char-leg-left">
-          <rect x="39" y="85" width="8" height="36" rx="2" fill="#4b5563" />
+          <rect x="39" y="85" width="8" height="36" rx="2" fill="#475569" />
           <rect x="36" y="118" width="13" height="8" rx="2" fill="#0f172a" />
         </g>
         <g class="char-limb char-leg char-leg-right">
-          <rect x="49" y="85" width="8" height="36" rx="2" fill="#4b5563" />
+          <rect x="49" y="85" width="8" height="36" rx="2" fill="#475569" />
           <rect x="47" y="118" width="13" height="8" rx="2" fill="#0f172a" />
         </g>
         <g class="char-limb char-torso">
-          <path d="M 33 48 L 63 48 L 59 86 L 37 86 Z" fill="url(#${p}_tweed)" />
-          <path d="M 43 54 L 53 54 L 51 80 L 45 80 Z" fill="url(#${p}_tie)" />
+          <path d="M 33 48 L 63 48 L 59 86 L 37 86 Z" fill="url(#${p}_shirt_white)" stroke="#cbd5e1" stroke-width="0.8" />
+          <path d="M 33 48 L 42 48 L 48 64 L 54 48 L 63 48 L 59 86 L 37 86 Z" fill="url(#${p}_knit_vest)" stroke="#022c22" stroke-width="1" />
+          <path d="M 42 48 L 48 64 L 54 48 L 51 48 L 48 59 L 45 48 Z" fill="url(#${p}_vest_rib)" />
+          <rect x="37" y="82" width="22" height="4" fill="url(#${p}_vest_rib)" stroke="#022c22" stroke-width="0.5" />
+          <path d="M 43 48 L 40 54 L 46 52 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.6" />
+          <path d="M 53 48 L 56 54 L 50 52 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.6" />
         </g>
         <g class="char-limb char-left-arm">
-          <path d="M 34 52 Q 24 64 26 74" stroke="url(#${p}_tweed)" stroke-width="7" stroke-linecap="round" fill="none" />
-          <circle cx="26" cy="75" r="3.5" fill="url(#${p}_skin)" />
-          <rect x="18" y="68" width="13" height="17" rx="1" fill="#fef3c7" stroke="#78350f" stroke-width="0.8" />
-          <line x1="20" y1="72" x2="28" y2="72" stroke="#065f46" stroke-width="0.8" stroke-dasharray="1 1" />
-          <line x1="20" y1="76" x2="28" y2="76" stroke="#065f46" stroke-width="0.8" stroke-dasharray="1 1" />
+          <path d="M 34 52 Q 28 58 29 64" stroke="url(#${p}_shirt_white)" stroke-width="7" stroke-linecap="round" fill="none" />
+          <rect x="25" y="62" width="8" height="3" rx="1.5" fill="#f8fafc" stroke="#94a3b8" stroke-width="0.6" />
+          <path d="M 29 65 Q 27 70 26 75" stroke="url(#${p}_skin)" stroke-width="5" stroke-linecap="round" fill="none" />
+          <circle cx="26" cy="76" r="3.5" fill="url(#${p}_skin)" />
+          <rect x="16" y="68" width="14" height="17" rx="1" fill="#fef3c7" stroke="#78350f" stroke-width="0.8" />
+          <line x1="18" y1="72" x2="28" y2="72" stroke="#065f46" stroke-width="0.8" stroke-dasharray="1 2" />
+          <line x1="18" y1="76" x2="28" y2="76" stroke="#065f46" stroke-width="0.8" stroke-dasharray="2 1" />
+          <line x1="18" y1="80" x2="28" y2="80" stroke="#065f46" stroke-width="0.8" stroke-dasharray="1 1" />
         </g>
       `;
       head = `
@@ -1056,8 +1083,10 @@ class VectorRegistry {
         <path d="M 44 26 C 44 21 47 18 49 18" stroke="url(#${p}_hair)" stroke-width="1.5" stroke-linecap="round" fill="none" />
       `;
       gear = `
-        <path d="M 60 52 Q 72 58 78 64" stroke="url(#${p}_tweed)" stroke-width="7" stroke-linecap="round" fill="none" />
-        <circle cx="79" cy="65" r="4" fill="url(#${p}_skin)" />
+        <path d="M 60 52 Q 67 56 70 60" stroke="url(#${p}_shirt_white)" stroke-width="7" stroke-linecap="round" fill="none" />
+        <rect x="67" y="58" width="8" height="3" rx="1.5" fill="#f8fafc" stroke="#94a3b8" stroke-width="0.6" />
+        <path d="M 71 61 Q 75 63 78 65" stroke="url(#${p}_skin)" stroke-width="5" stroke-linecap="round" fill="none" />
+        <circle cx="79" cy="66" r="4" fill="url(#${p}_skin)" />
         <g class="weapon-container char-weapon-visual relic-float-subtle">
           <circle cx="82" cy="46" r="12" fill="#022c22" stroke="url(#${p}_matrix_stream)" stroke-width="2" />
           <circle cx="82" cy="46" r="8" fill="url(#${p}_enigma_rotor)" stroke="url(#${p}_enigma_gold)" stroke-width="1.5" class="halo-spin-cw" />
