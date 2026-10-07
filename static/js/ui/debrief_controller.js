@@ -34,19 +34,8 @@ class DebriefController {
     this.hydrateSummary(run);
     this.hydrateRadar(run);
     this.hydrateTelemetry(run);
-    this.hydrateSynergies(run);
-    this.hydrateSyllabus(run);
+    this.hydratePerkCollection(run);
     this.bindExitActions();
-
-    const curtain = document.getElementById("debriefCurtain");
-    if (curtain) {
-      requestAnimationFrame(() => {
-        curtain.classList.add("curtain-revealing");
-        setTimeout(() => {
-          curtain.classList.remove("active", "curtain-revealing");
-        }, 360);
-      });
-    }
   }
 
   static hydrateSummary(run) {
@@ -71,7 +60,7 @@ class DebriefController {
           rankBanner.className = "candidate-rank-banner rank-endless";
         } else {
           rankBanner.textContent = "SUMMA CUM LAUDE";
-          rankBanner.className = "candidate-rank-banner";
+          rankBanner.className = "candidate-rank-banner rank-victory";
         }
       } else {
         rankBanner.textContent = "ACADEMIC PROBATION";
@@ -79,12 +68,35 @@ class DebriefController {
       }
     }
 
+    const realmVal = String(run.realm || "OVERWORLD").toUpperCase();
     const realmEl = document.getElementById("debriefRealm");
-    if (realmEl) realmEl.textContent = run.realm || "OVERWORLD";
+    if (realmEl) realmEl.textContent = realmVal;
+
+    const realmChip = document.getElementById("debriefRealmChip");
+    if (realmChip) {
+      realmChip.classList.remove("realm-overworld", "realm-nethercore");
+      if (realmVal.includes("NETHER")) {
+        realmChip.classList.add("realm-nethercore");
+      } else {
+        realmChip.classList.add("realm-overworld");
+      }
+    }
 
     const diffEl = document.getElementById("debriefDifficulty");
     if (diffEl) {
       diffEl.textContent = String(run.difficulty || "MEDIUM").toUpperCase();
+    }
+
+    const enemyEl = document.getElementById("debriefEnemyName");
+    if (enemyEl) {
+      const enemyName =
+        run.enemyName ||
+        run.opponent_name ||
+        run.boss_name ||
+        (run.opponent && run.opponent.name) ||
+        (run.causeOfDeath && run.causeOfDeath.replace(/^Defeated by /i, "")) ||
+        "THE ARCHIVIST";
+      enemyEl.textContent = enemyName;
     }
 
     const causeEl = document.getElementById("debriefCauseOfDeath");
@@ -120,95 +132,99 @@ class DebriefController {
   }
 
   static renderRadarSvg(run, options = {}) {
+    const ops = ["ADD", "SUB", "MUL", "DIV", "FRAC", "MOD"];
+    const opNames = {
+      ADD: "Addition",
+      SUB: "Subtraction",
+      MUL: "Multiplication",
+      DIV: "Division",
+      FRAC: "Fraction",
+      MOD: "Modulo",
+    };
+    const stats =
+      (run && (run.operationStats || (run.analytics && run.analytics.operationStats))) || {};
     const cx = options.cx || 160;
     const cy = options.cy || 110;
-    const r = options.radius || 75;
+    const rMax = options.radius || 70;
+    const rLabel = options.labelRadius || 88;
     const viewBox = options.viewBox || "0 0 320 220";
 
-    const diag = (run && run.diagnostics) || {};
-    const thinkMs = diag.avgThinkMs || (run && run.think_ms) || 1200;
-    const speedScore = Math.max(0.2, Math.min(1.0, 1.0 - (thinkMs - 600) / 2400));
-    const accuracy = Number(run && run.accuracy ? run.accuracy : 85);
-    const precScore = Math.max(0.2, Math.min(1.0, accuracy / 100));
-    const mitigated = Number(diag.mitigatedDmg || 0);
-    const taken = Number(diag.damageTaken || 0);
-    const mitScore = mitigated + taken > 0 ? Math.max(0.25, Math.min(1.0, mitigated / (mitigated + taken + 10) * 1.5)) : 0.5;
-    const rounds = Number((run && (run.roundsCleared || run.round_reached)) || 30);
-    const endurScore = Math.max(0.2, Math.min(1.0, rounds / 30));
-    const outcome = String((run && run.outcome) || "").toUpperCase();
-    const compScore = outcome.includes("DEFEAT") ? 0.45 : 0.9;
-    const fastSolves = Number((run && run.fastSolves) || 5);
-    const burstScore = Math.max(0.25, Math.min(1.0, 0.4 + (fastSolves / 20)));
-
-    const axes = [
-      { name: "Speed", score: speedScore, angle: -Math.PI / 2 },
-      { name: "Precision", score: precScore, angle: -Math.PI / 6 },
-      { name: "Mitigation", score: mitScore, angle: Math.PI / 6 },
-      { name: "Endurance", score: endurScore, angle: Math.PI / 2 },
-      { name: "Composure", score: compScore, angle: (5 * Math.PI) / 6 },
-      { name: "Burst", score: burstScore, angle: (7 * Math.PI) / 6 },
-    ];
-
     const rings = [0.25, 0.5, 0.75, 1.0];
-    let ringPaths = "";
-    rings.forEach((ringPct) => {
-      const ringPts = axes
-        .map((a) => {
-          const x = cx + Math.cos(a.angle) * r * ringPct;
-          const y = cy + Math.sin(a.angle) * r * ringPct;
-          return `${x.toFixed(1)},${y.toFixed(1)}`;
-        })
-        .join(" ");
-      ringPaths += `<polygon points="${ringPts}" fill="none" stroke="rgba(56, 189, 248, 0.15)" stroke-width="1"/>`;
+    let ringsHtml = "";
+    rings.forEach((k) => {
+      const pts = [];
+      for (let j = 0; j < 6; j++) {
+        const a = -Math.PI / 2 + j * (Math.PI / 3);
+        pts.push(
+          `${(cx + k * rMax * Math.cos(a)).toFixed(1)},${(cy + k * rMax * Math.sin(a)).toFixed(1)}`,
+        );
+      }
+      ringsHtml += `<polygon points="${pts.join(" ")}" fill="none" stroke="rgba(148, 163, 184, 0.15)" stroke-width="1" />`;
     });
 
-    let spokePaths = "";
-    axes.forEach((a) => {
-      const x = cx + Math.cos(a.angle) * r;
-      const y = cy + Math.sin(a.angle) * r;
-      spokePaths += `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="rgba(56, 189, 248, 0.2)" stroke-width="1"/>`;
+    let spokesHtml = "";
+    for (let j = 0; j < 6; j++) {
+      const a = -Math.PI / 2 + j * (Math.PI / 3);
+      const sx = (cx + rMax * Math.cos(a)).toFixed(1);
+      const sy = (cy + rMax * Math.sin(a)).toFixed(1);
+      spokesHtml += `<line x1="${cx}" y1="${cy}" x2="${sx}" y2="${sy}" stroke="rgba(148, 163, 184, 0.18)" stroke-width="1" stroke-dasharray="3,3" />`;
+    }
+
+    const polyPoints = [];
+    let nodesHtml = "";
+    let labelsHtml = "";
+
+    ops.forEach((op, i) => {
+      const a = -Math.PI / 2 + i * (Math.PI / 3);
+      const stat = stats[op] || {};
+      const count = stat.count || 0;
+      const avgMs = stat.avgMs || stat.medianMs || null;
+      const isEval = count > 0 && avgMs !== null && avgMs > 0;
+      let rNorm = 0.15;
+      if (isEval) {
+        const clamped = Math.min(9000, Math.max(0, avgMs - 1000));
+        rNorm = 0.15 + 0.85 * (1 - clamped / 9000);
+      }
+      const px = (cx + rNorm * rMax * Math.cos(a)).toFixed(1);
+      const py = (cy + rNorm * rMax * Math.sin(a)).toFixed(1);
+      polyPoints.push(`${px},${py}`);
+
+      if (isEval) {
+        nodesHtml += `<circle cx="${px}" cy="${py}" r="4" fill="#38bdf8" stroke="#0f172a" stroke-width="1.5" class="radar-vertex-node"><title>${opNames[op]}: ${Math.round(avgMs)}ms (${count})</title></circle>`;
+      } else {
+        nodesHtml += `<circle cx="${px}" cy="${py}" r="3" fill="none" stroke="rgba(148, 163, 184, 0.4)" stroke-width="1" stroke-dasharray="2,2" class="radar-vertex-node-muted"><title>${opNames[op]}: Unevaluated</title></circle>`;
+      }
+
+      const lx = (cx + rLabel * Math.cos(a)).toFixed(1);
+      const ly = (cy + rLabel * Math.sin(a)).toFixed(1);
+      let anchor = "middle";
+      let yAdj = 0;
+      if (i === 0) {
+        anchor = "middle";
+        yAdj = -5;
+      } else if (i === 3) {
+        anchor = "middle";
+        yAdj = 12;
+      } else if (i === 1 || i === 2) {
+        anchor = "start";
+        yAdj = 3;
+      } else {
+        anchor = "end";
+        yAdj = 3;
+      }
+
+      labelsHtml += `<text x="${lx}" y="${Number(ly) + yAdj}" text-anchor="${anchor}" fill="${isEval ? "#38bdf8" : "#94a3b8"}" font-size="9" font-weight="700" font-family="ui-monospace, monospace">${opNames[op]}</text>`;
     });
 
-    const polyPts = axes
-      .map((a) => {
-        const x = cx + Math.cos(a.angle) * r * a.score;
-        const y = cy + Math.sin(a.angle) * r * a.score;
-        return `${x.toFixed(1)},${y.toFixed(1)}`;
-      })
-      .join(" ");
-
-    let labelSvgs = "";
-    axes.forEach((a) => {
-      const lx = cx + Math.cos(a.angle) * (r + 18);
-      const ly = cy + Math.sin(a.angle) * (r + 14) + 3;
-      labelSvgs += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" fill="#cbd5e1" font-size="9" font-weight="800" font-family="ui-monospace, monospace" text-anchor="middle" letter-spacing="0.5">${a.name}</text>`;
-    });
-
-    let vertexDots = "";
-    axes.forEach((a) => {
-      const vx = cx + Math.cos(a.angle) * r * a.score;
-      const vy = cy + Math.sin(a.angle) * r * a.score;
-      vertexDots += `<circle cx="${vx.toFixed(1)}" cy="${vy.toFixed(1)}" r="3" fill="#10b981" stroke="#38bdf8" stroke-width="1.5"/>`;
-    });
+    const polyHtml = `<polygon points="${polyPoints.join(" ")}" fill="rgba(56, 189, 248, 0.22)" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round" />`;
 
     return `
       <svg class="radar-chart-svg" viewBox="${viewBox}" width="100%" height="100%">
-        <defs>
-          <radialGradient id="radarAreaGradient" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.35"/>
-            <stop offset="70%" stop-color="#10b981" stop-opacity="0.2"/>
-            <stop offset="100%" stop-color="#10b981" stop-opacity="0.05"/>
-          </radialGradient>
-          <filter id="radarGlow" x="-20%" y="-20%" width="140%" height="140%">
-            <feGaussianBlur stdDeviation="2" result="blur"/>
-            <feComposite in="SourceGraphic" in2="blur" operator="over"/>
-          </filter>
-        </defs>
-        ${ringPaths}
-        ${spokePaths}
-        <polygon points="${polyPts}" fill="url(#radarAreaGradient)" stroke="#10b981" stroke-width="2" filter="url(#radarGlow)"/>
-        ${vertexDots}
-        ${labelSvgs}
+        <g class="radar-rings">${ringsHtml}</g>
+        <g class="radar-spokes">${spokesHtml}</g>
+        <g class="radar-poly">${polyHtml}</g>
+        <g class="radar-nodes">${nodesHtml}</g>
+        <g class="radar-labels">${labelsHtml}</g>
       </svg>
     `;
   }
@@ -234,19 +250,65 @@ class DebriefController {
     if (statusEl) {
       const rounds = Number(run.roundsCleared || run.round_reached || 0);
       statusEl.textContent = rounds >= 30 ? "HONOR ROLL" : "REMEDIATION";
+      statusEl.className =
+        rounds >= 30
+          ? "telemetry-pill-outcome status-pass"
+          : "telemetry-pill-outcome status-remedial";
     }
 
     const opsGrid = document.getElementById("transcriptOperationsGrid");
     if (opsGrid) {
-      const stats = run.operationStats || {};
-      const renderOps =
-        (typeof window !== "undefined" && window.renderOperationStatsGrid) || null;
-      if (typeof renderOps === "function") {
-        renderOps({ operationStats: stats }, opsGrid, {
-          isCareer: false,
-          showOverallHeader: false,
-        });
-      }
+      const ops = ["ADD", "SUB", "MUL", "DIV", "FRAC", "MOD"];
+      const opLabels = {
+        ADD: "Addition",
+        SUB: "Subtraction",
+        MUL: "Multiplication",
+        DIV: "Division",
+        FRAC: "Fraction",
+        MOD: "Modulo",
+      };
+      const stats =
+        run.operationStats ||
+        (run.analytics && run.analytics.operationStats) ||
+        {};
+
+      let gridHtml = "";
+      ops.forEach((op) => {
+        const stat = stats[op] || {};
+        const count = stat.count || 0;
+        let scoreDisplay = "—";
+        let countDisplay = `${count} ${count === 1 ? "solve" : "solves"}`;
+
+        if (count > 0) {
+          if (typeof stat.score === "number") {
+            scoreDisplay = String(Math.round(stat.score));
+          } else {
+            let acc = 100;
+            if (typeof stat.accuracy === "number") {
+              acc = stat.accuracy;
+            } else if (typeof stat.correct === "number") {
+              acc = (stat.correct / count) * 100;
+            }
+            const latency = stat.avgMs || stat.medianMs || 1500;
+            let mult = 1.0;
+            if (latency > 2500) {
+              mult = Math.max(0.5, 1.0 - (latency - 2500) / 7500);
+            }
+            const calculated = Math.min(100, Math.max(10, Math.round(acc * mult)));
+            scoreDisplay = String(calculated);
+          }
+        }
+
+        gridHtml += `
+          <div class="transcript-op-card">
+            <div class="transcript-op-title">${opLabels[op]}</div>
+            <div class="transcript-op-score">${scoreDisplay}</div>
+            <div class="transcript-op-count">${countDisplay}</div>
+          </div>
+        `;
+      });
+
+      opsGrid.innerHTML = gridHtml;
     }
   }
 
@@ -288,21 +350,21 @@ class DebriefController {
         splitGrid.innerHTML = splits
           .map((sp, idx) => {
             const roundNum = idx + 1;
-            const timeStr = typeof sp === "object" ? sp.splitTime || sp.time || "00:00" : String(sp);
+            const timeStr =
+              typeof sp === "object" ? sp.splitTime || sp.time || "00:00" : String(sp);
             return `<div class="split-row"><span class="split-name">Round ${roundNum}</span><span class="split-time">${timeStr}</span></div>`;
           })
           .join("");
       } else {
-        splitGrid.innerHTML = '<div class="split-row"><span class="split-name">Final Standard Split</span><span class="split-time">' + (run.totalTime || "00:00") + '</span></div>';
+        splitGrid.innerHTML =
+          '<div class="split-row"><span class="split-name">Terminal Encounter Pace</span><span class="split-time">' +
+          (run.totalTime || "00:00") +
+          "</span></div>";
       }
     }
   }
 
-  static hydrateSynergies(run) {
-    const track = document.getElementById("synergyChainTrack");
-    const countEl = document.getElementById("debriefSynergiesCount");
-    if (!track) return;
-
+  static hydratePerkCollection(run) {
     const catalog =
       (typeof window !== "undefined" && window.PERKS_CATALOG) ||
       (typeof PERKS_CATALOG !== "undefined" ? PERKS_CATALOG : {});
@@ -312,10 +374,28 @@ class DebriefController {
 
     const rawPerks = run.ownedPerks || run.perks || [];
     const ownedIds = new Set();
+    const uniquePerksMap = {};
     rawPerks.forEach((p) => {
       const id = typeof p === "string" ? p : p && (p.id || p.key);
-      if (id) ownedIds.add(id);
+      if (id && !ownedIds.has(id)) {
+        ownedIds.add(id);
+        uniquePerksMap[id] =
+          typeof p === "object"
+            ? p
+            : catalog[id] || { id, name: id, tier: "COMMON" };
+      }
     });
+
+    const totalCount = ownedIds.size;
+    const countBadge = document.getElementById("debriefPerksTotalCount");
+    if (countBadge) {
+      countBadge.textContent = `${totalCount} Perks`;
+    }
+
+    const legacySyllabusCount = document.getElementById("debriefPerksCount");
+    if (legacySyllabusCount) {
+      legacySyllabusCount.textContent = `${totalCount} PERKS`;
+    }
 
     const setPiecesMap = {};
     Object.values(catalog).forEach((perk) => {
@@ -325,80 +405,36 @@ class DebriefController {
       setPiecesMap[sKey].push(perk);
     });
 
-    let renderedHtml = "";
-    let activeSynergiesCount = 0;
+    const tierWeight = { COMMON: 1, RARE: 2, EPIC: 3, LEGENDARY: 4 };
 
-    const avatarPieces = (setsCatalog.AVATAR && setsCatalog.AVATAR.pieces) || [
-      "buff_shield",
-      "buff_haste",
-      "buff_empower",
-      "buff_fortify",
-      "buff_ward",
-      "buff_pierce",
-      "buff_transcendence",
-    ];
+    const active3pcSets = [];
+    let completedSynergiesCount = 0;
 
-    const avatarOwnedCount = avatarPieces.filter((pid) => ownedIds.has(pid)).length;
-    if (avatarOwnedCount > 0 || (rawPerks.length === 0 && run._previewAvatar)) {
-      const isFull = avatarOwnedCount >= 7;
-      if (isFull) activeSynergiesCount++;
-
-      const leftAspects = avatarPieces.slice(0, 3);
-      const rightAspects = avatarPieces.slice(3, 6);
-      const coreId = avatarPieces[6];
-
-      const renderCluster = (aspectIds) => {
-        return aspectIds
-          .map((pid) => {
-            const p = catalog[pid] || { name: pid, tier: "EPIC" };
-            const isOwned = ownedIds.has(pid);
-            const activeCls = isOwned ? "active node-epic" : "dormant";
-            return `<div class="synergy-node-badge ${activeCls}"><span style="color:var(--rarity-epic);">EPIC</span><span>${p.name}</span></div>`;
-          })
-          .join("");
-      };
-
-      const corePerk = catalog[coreId] || { name: "Transcendence", tier: "LEGENDARY" };
-      const isCoreOwned = ownedIds.has(coreId);
-      const coreCls = isCoreOwned ? "active" : "dormant";
-
-      renderedHtml += `
-        <div class="celestial-matrix-container">
-          <div class="celestial-cluster">
-            ${renderCluster(leftAspects)}
-          </div>
-          <div class="celestial-conduit-left ${avatarOwnedCount >= 3 ? "" : "dormant"}"></div>
-          <div class="celestial-core-node ${coreCls}">
-            <span style="font-size: 8.5px; font-weight: 800; color: #f59e0b;">AVATAR CORE</span>
-            <span style="font-size: 11px; font-weight: 800;">${corePerk.name}</span>
-            <span style="font-size: 8px; opacity: 0.85;">${avatarOwnedCount}/7 PIECES</span>
-          </div>
-          <div class="celestial-conduit-right ${avatarOwnedCount >= 6 ? "" : "dormant"}"></div>
-          <div class="celestial-cluster">
-            ${renderCluster(rightAspects)}
-          </div>
-        </div>
-      `;
-    }
-
-    const processedSets = new Set(["AVATAR"]);
     Object.keys(setsCatalog).forEach((setKey) => {
-      if (processedSets.has(setKey)) return;
-      processedSets.add(setKey);
-
+      if (setKey === "AVATAR") return;
       const pieces = (setPiecesMap[setKey] || []).slice().sort((a, b) => {
-        const order = { COMMON: 1, RARE: 2, EPIC: 3, LEGENDARY: 4 };
-        return (order[a.tier] || 0) - (order[b.tier] || 0);
+        return (tierWeight[a.tier] || 1) - (tierWeight[b.tier] || 1);
       });
-
       if (pieces.length === 0) return;
 
       const ownedInSet = pieces.filter((p) => ownedIds.has(p.id));
-      if (ownedInSet.length === 0 && !run._showAllSynergies) return;
+      if (ownedInSet.length === 0) return;
 
       const isCompleted = ownedInSet.length >= pieces.length;
-      if (isCompleted) activeSynergiesCount++;
+      if (isCompleted) completedSynergiesCount++;
 
+      const setScore =
+        (isCompleted ? 1000 : 0) +
+        ownedInSet.length * 100 +
+        pieces.reduce((sum, p) => sum + (tierWeight[p.tier] || 1), 0);
+
+      active3pcSets.push({ setKey, pieces, ownedInSet, isCompleted, setScore });
+    });
+
+    active3pcSets.sort((a, b) => b.setScore - a.setScore);
+
+    let setsHtml = "";
+    active3pcSets.forEach(({ pieces }) => {
       const nodesHtml = pieces
         .map((p, idx) => {
           const isOwned = ownedIds.has(p.id);
@@ -419,63 +455,148 @@ class DebriefController {
         })
         .join("");
 
-      const setName = setsCatalog[setKey].name || `${setKey} Set`;
-      renderedHtml += `
-        <div class="synergy-linear-bridge">
-          ${nodesHtml}
-        </div>
-      `;
+      setsHtml += `<div class="synergy-linear-bridge">${nodesHtml}</div>`;
     });
 
-    if (!renderedHtml) {
-      renderedHtml = '<div class="synergy-empty-banner">DORMANT SYNERGY RESONANCE • NO ACADEMIC SETS DETECTED</div>';
+    const setsContainer = document.getElementById("perkSectionSets");
+    if (setsContainer) {
+      setsContainer.innerHTML = setsHtml;
     }
 
-    track.innerHTML = renderedHtml;
-    if (countEl) {
-      countEl.textContent = `${activeSynergiesCount} ACTIVE`;
+    const avatarPieces = (setsCatalog.AVATAR && setsCatalog.AVATAR.pieces) || [
+      "buff_shield",
+      "buff_haste",
+      "buff_empower",
+      "buff_fortify",
+      "buff_ward",
+      "buff_pierce",
+      "buff_transcendence",
+    ];
+    const avatarOwnedCount = avatarPieces.filter((pid) => ownedIds.has(pid)).length;
+    let avatarHtml = "";
+
+    if (avatarOwnedCount > 0 || (rawPerks.length === 0 && run._previewAvatar)) {
+      if (avatarOwnedCount >= 7) completedSynergiesCount++;
+      const leftAspects = avatarPieces.slice(0, 3);
+      const rightAspects = avatarPieces.slice(3, 6);
+      const coreId = avatarPieces[6];
+
+      const renderCluster = (aspectIds) => {
+        return aspectIds
+          .map((pid) => {
+            const p = catalog[pid] || { name: pid, tier: "EPIC" };
+            const isOwned = ownedIds.has(pid);
+            const activeCls = isOwned ? "active node-epic" : "dormant";
+            return `<div class="synergy-node-badge ${activeCls}"><span style="color:var(--rarity-epic);">EPIC</span><span>${p.name}</span></div>`;
+          })
+          .join("");
+      };
+
+      const corePerk = catalog[coreId] || { name: "Transcendence", tier: "LEGENDARY" };
+      const isCoreOwned = ownedIds.has(coreId);
+      const coreCls = isCoreOwned ? "active" : "dormant";
+
+      avatarHtml = `
+        <div class="celestial-matrix-container">
+          <div class="celestial-cluster">
+            ${renderCluster(leftAspects)}
+          </div>
+          <div class="celestial-conduit-left ${avatarOwnedCount >= 3 ? "" : "dormant"}"></div>
+          <div class="celestial-core-node ${coreCls}">
+            <span style="font-size: 8.5px; font-weight: 800; color: #f59e0b;">AVATAR CORE</span>
+            <span style="font-size: 11px; font-weight: 800;">${corePerk.name}</span>
+            <span style="font-size: 8px; opacity: 0.85;">${avatarOwnedCount}/7 PIECES</span>
+          </div>
+          <div class="celestial-conduit-right ${avatarOwnedCount >= 6 ? "" : "dormant"}"></div>
+          <div class="celestial-cluster">
+            ${renderCluster(rightAspects)}
+          </div>
+        </div>
+      `;
+    }
+
+    const avatarContainer = document.getElementById("perkSectionAvatar");
+    if (avatarContainer) {
+      avatarContainer.innerHTML = avatarHtml;
+    }
+
+    const standaloneList = [];
+    ownedIds.forEach((pid) => {
+      const p =
+        catalog[pid] || uniquePerksMap[pid] || { id: pid, name: pid, tier: "COMMON" };
+      const setKey = p.set;
+      if (
+        !setKey ||
+        !setsCatalog[setKey] ||
+        setKey === "STANDALONE" ||
+        setKey === "NONE"
+      ) {
+        standaloneList.push(p);
+      }
+    });
+
+    standaloneList.sort((a, b) => {
+      return (tierWeight[b.tier] || 1) - (tierWeight[a.tier] || 1);
+    });
+
+    let standaloneHtml = "";
+    if (standaloneList.length > 0) {
+      const cardsHtml = standaloneList
+        .map((p) => {
+          const tier = String(p.tier || "common").toLowerCase();
+          const name = p.name || p.id || "Perk";
+          const desc = p.desc || p.description || "";
+          const badge = p.set || p.type || "STANDALONE";
+          return `
+            <div class="syllabus-item-card tier-border-${tier}">
+              <div class="syllabus-item-header">
+                <span class="syllabus-item-tier tier-${tier}">${tier}</span>
+                <span class="syllabus-item-badge">${badge}</span>
+              </div>
+              <span class="syllabus-item-name" title="${name}">${name}</span>
+              <span class="syllabus-item-desc">${desc}</span>
+            </div>
+          `;
+        })
+        .join("");
+      standaloneHtml = `<div class="standalone-perks-grid">${cardsHtml}</div>`;
+    }
+
+    const standaloneContainer = document.getElementById("perkSectionStandalone");
+    if (standaloneContainer) {
+      standaloneContainer.innerHTML = standaloneHtml;
+    }
+
+    if (totalCount === 0 && !avatarHtml && !setsHtml) {
+      const bodyEl = document.getElementById("perkCollectionBody");
+      if (bodyEl) {
+        bodyEl.innerHTML =
+          '<div class="synergy-empty-banner">NO CURRICULUM PERKS ACQUIRED DURING THIS EVALUATION</div>';
+      }
+    }
+
+    const legacySynCount = document.getElementById("debriefSynergiesCount");
+    if (legacySynCount) {
+      legacySynCount.textContent = `${completedSynergiesCount} ACTIVE`;
+    }
+
+    const legacyTrack = document.getElementById("synergyChainTrack");
+    if (legacyTrack) {
+      legacyTrack.innerHTML = setsHtml + avatarHtml;
+    }
+
+    const legacyGrid = document.getElementById("syllabusGrid");
+    if (legacyGrid) {
+      legacyGrid.innerHTML = standaloneHtml;
     }
   }
 
+  static hydrateSynergies(run) {
+    this.hydratePerkCollection(run);
+  }
+
   static hydrateSyllabus(run) {
-    const syllabusGrid = document.getElementById("syllabusGrid");
-    const countEl = document.getElementById("debriefPerksCount");
-    const catalog =
-      (typeof window !== "undefined" && window.PERKS_CATALOG) ||
-      (typeof PERKS_CATALOG !== "undefined" ? PERKS_CATALOG : {});
-    const rawPerks = run.ownedPerks || run.perks || [];
-
-    if (countEl) {
-      countEl.textContent = `${rawPerks.length} PERKS`;
-    }
-
-    if (syllabusGrid) {
-      if (Array.isArray(rawPerks) && rawPerks.length > 0) {
-        syllabusGrid.innerHTML = rawPerks
-          .map((item) => {
-            const perkId = typeof item === "string" ? item : item.id || item.key;
-            const fullPerk = (perkId && catalog[perkId]) || (typeof item === "object" ? item : {});
-            const tier = String(fullPerk.tier || item.tier || "common").toLowerCase();
-            const name = fullPerk.name || item.name || perkId || "Academic Perk";
-            const desc = fullPerk.desc || fullPerk.description || item.desc || "";
-            const category = fullPerk.set || fullPerk.type || "DISCIPLINE";
-
-            return `
-              <div class="syllabus-item-card tier-border-${tier}">
-                <div class="syllabus-item-header">
-                  <span class="syllabus-item-tier tier-${tier}">${tier}</span>
-                  <span class="syllabus-item-badge">${category}</span>
-                </div>
-                <span class="syllabus-item-name" title="${name}">${name}</span>
-                <span class="syllabus-item-desc">${desc}</span>
-              </div>
-            `;
-          })
-          .join("");
-      } else {
-        syllabusGrid.innerHTML = '<div class="syllabus-item-card"><span class="syllabus-item-desc">No curriculum perks acquired during this evaluation.</span></div>';
-      }
-    }
+    this.hydratePerkCollection(run);
   }
 
   static bindExitActions() {
@@ -514,6 +635,10 @@ class DebriefController {
       });
     }
   }
+
+  static get STAT_AXES() {
+    return ["Speed", "Precision", "Mitigation", "Endurance", "Composure", "Burst"];
+  }
 }
 
 if (typeof window !== "undefined") {
@@ -521,7 +646,8 @@ if (typeof window !== "undefined") {
   window.Mathinik.UI = window.Mathinik.UI || {};
   window.Mathinik.UI.DebriefController = DebriefController;
   window.DebriefController = DebriefController;
-  window.renderAcademicRadarSvg = (run, options) => DebriefController.renderRadarSvg(run, options);
+  window.renderAcademicRadarSvg = (run, options) =>
+    DebriefController.renderRadarSvg(run, options);
 }
 
 if (typeof module !== "undefined" && module.exports) {

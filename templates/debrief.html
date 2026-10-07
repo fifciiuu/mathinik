@@ -41,43 +41,47 @@
           </div>
         </div>
         <div class="candidate-meta-strip">
-          <span class="candidate-meta-chip">REALM: <b id="debriefRealm">OVERWORLD</b></span>
-          <span class="candidate-meta-chip">DIFFICULTY: <b id="debriefDifficulty">MEDIUM</b></span>
-          <span class="candidate-meta-chip">STATUS: <b id="debriefCauseOfDeath">GRADUATION</b></span>
+          <span class="candidate-meta-chip candidate-realm-chip" id="debriefRealmChip">REALM: <b id="debriefRealm">OVERWORLD</b></span>
+          <span class="candidate-meta-chip candidate-difficulty-chip" id="debriefDifficultyChip">DIFFICULTY: <b id="debriefDifficulty">MEDIUM</b></span>
+          <span class="candidate-meta-chip candidate-enemy-chip" id="debriefEnemyChip">ENEMY: <b id="debriefEnemyName">THE ARCHIVIST</b></span>
+          <span class="candidate-meta-chip candidate-status-chip" id="debriefCauseChip">STATUS: <b id="debriefCauseOfDeath">GRADUATION</b></span>
         </div>
       </div>
 
       <div class="debrief-card radar-card">
         <div class="debrief-card-header">
           <span class="debrief-card-title">ACADEMIC CAPABILITY RADAR</span>
-          <span class="candidate-meta-chip">SYLLABUS MASTERY</span>
+          <span class="candidate-meta-chip">MATHEMATICAL MASTERY</span>
         </div>
 
-        <div class="transcript-telemetry-strip" id="radarSummaryStrip">
-          <div class="transcript-telemetry-pod">
-            <span class="telemetry-label">OVERALL MEDIAN THINK TIME</span>
-            <span class="telemetry-value" id="transcriptOverallMedian">&mdash;</span>
-          </div>
-          <div class="transcript-telemetry-pod">
-            <span class="telemetry-label">OVERALL ACCURACY</span>
-            <span class="telemetry-value" id="transcriptOverallAccuracy">&mdash;</span>
-          </div>
-          <div class="transcript-telemetry-pod">
-            <span class="telemetry-label">EXAM STATUS</span>
-            <span class="telemetry-value" id="transcriptExamStatus">&mdash;</span>
+        <div class="radar-split-container">
+          <div class="radar-split-left" id="radarChartContainer"></div>
+          <div class="radar-split-right" id="radarTelemetryLedger">
+            <div class="transcript-telemetry-strip" id="radarSummaryStrip">
+              <div class="transcript-telemetry-pod">
+                <span class="telemetry-label">MEDIAN THINK TIME</span>
+                <span class="telemetry-value telemetry-val-cyan" id="transcriptOverallMedian">&mdash;</span>
+              </div>
+              <div class="transcript-telemetry-pod">
+                <span class="telemetry-label">GLOBAL ACCURACY</span>
+                <span class="telemetry-value telemetry-val-emerald" id="transcriptOverallAccuracy">&mdash;</span>
+              </div>
+              <div class="transcript-telemetry-pod">
+                <span class="telemetry-label">EXAM OUTCOME</span>
+                <span class="telemetry-pill-outcome" id="transcriptExamStatus">&mdash;</span>
+              </div>
+            </div>
+            <div class="transcript-operations-grid" id="transcriptOperationsGrid"></div>
           </div>
         </div>
-
-        <div class="radar-wrap" id="radarChartContainer"></div>
-        <div class="transcript-operations-grid" id="transcriptOperationsGrid"></div>
       </div>
     </div>
 
     <div class="debrief-col">
       <div class="debrief-card telemetry-card">
         <div class="debrief-card-header">
-          <span class="debrief-card-title">PERFORMANCE TELEMETRY &amp; PB SPLITS</span>
-          <span class="candidate-meta-chip">ROUNDS: <b id="debriefRoundsCleared">30</b></span>
+          <span class="debrief-card-title">PERFORMANCE</span>
+          <span class="candidate-meta-chip telemetry-rounds-chip">ROUNDS: <b id="debriefRoundsCleared">30</b></span>
         </div>
 
         <div class="telemetry-2x3-grid">
@@ -110,25 +114,25 @@
         <div class="split-summary-grid" id="splitSummaryGrid"></div>
       </div>
 
-      <div class="debrief-card debrief-synergy-matrix-card">
+      <div class="debrief-card debrief-perk-collection-card" id="debriefPerkCollection">
         <div class="debrief-card-header">
-          <span class="debrief-card-title">RESONANT SYNERGY MATRIX</span>
-          <span class="candidate-meta-chip" id="debriefSynergiesCount">0 ACTIVE</span>
+          <span class="debrief-card-title">PERK COLLECTION</span>
+          <span class="candidate-meta-chip" id="debriefPerksTotalCount">0 Perks</span>
         </div>
-        <div class="synergy-chain-track" id="synergyChainTrack"></div>
-      </div>
-
-      <div class="debrief-card syllabus-card">
-        <div class="debrief-card-header">
-          <span class="debrief-card-title">ACQUIRED SYLLABUS BUILD</span>
-          <span class="candidate-meta-chip" id="debriefPerksCount">0 PERKS</span>
+        <div class="perk-collection-body" id="perkCollectionBody">
+          <div class="perk-section-sets" id="perkSectionSets"></div>
+          <div class="perk-section-avatar" id="perkSectionAvatar"></div>
+          <div class="perk-section-standalone" id="perkSectionStandalone"></div>
         </div>
-        <div class="syllabus-grid" id="syllabusGrid"></div>
       </div>
     </div>
   </div>
 
-  <div style="display: none;" aria-hidden="true">
+  <div style="display: none;" aria-hidden="true" id="legacyPerkContainers" class="debrief-synergy-matrix-card">
+    <span id="debriefSynergiesCount">0 ACTIVE</span>
+    <div id="synergyChainTrack"></div>
+    <span id="debriefPerksCount">0 PERKS</span>
+    <div id="syllabusGrid"></div>
     <button type="button" id="btnTranscriptBack">RETURN TO SUMMARY</button>
     <button type="button" id="btnTranscriptRestart">COMMENCE NEW RUN</button>
   </div>

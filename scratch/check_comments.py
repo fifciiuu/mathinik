@@ -124,6 +124,8 @@ files = [
     "scratch/test_p48_5_debrief_persistence.py",
     "scratch/test_p48_6_debrief_overhaul.py",
     "scratch/test_p48_6a_transitions_briefing.py",
+    "static/js/ui/cursor_fx.js",
+    "scratch/test_p48_6b_curtain_debrief.py",
 ]
 
 total_comments = 0

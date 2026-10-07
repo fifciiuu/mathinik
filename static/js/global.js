@@ -9111,103 +9111,11 @@ if (typeof window !== "undefined") {
   };
 }
 
-if (typeof document !== "undefined") {
-  document.addEventListener("DOMContentLoaded", () => {
-    try {
-      const isCurtainTransition =
-        sessionStorage.getItem("curtainPending") === "true" ||
-        sessionStorage.getItem("mathinik_curtain_transition") === "1";
-      if (isCurtainTransition) {
-        sessionStorage.removeItem("curtainPending");
-        sessionStorage.removeItem("mathinik_curtain_transition");
-        const earlyStyle = document.getElementById("curtainEarlyStyle");
-        if (earlyStyle && earlyStyle.parentNode) {
-          earlyStyle.parentNode.removeChild(earlyStyle);
-        }
-        const curtain =
-          document.getElementById("globalCurtain") ||
-          document.getElementById("briefingCurtain") ||
-          document.getElementById("battleCurtain") ||
-          document.getElementById("debriefCurtain") ||
-          document.querySelector(".cinematic-curtain");
-        if (curtain) {
-          curtain.classList.add("active");
-          requestAnimationFrame(() => {
-            curtain.classList.add("curtain-revealing");
-            setTimeout(() => {
-              curtain.classList.remove("active", "curtain-revealing");
-            }, 360);
-          });
-        }
-      }
-    } catch (e) {}
-
-    const initCursorEffects = () => {
-      let layer = document.getElementById("cursorFxLayer");
-      if (!layer && document.body) {
-        layer = document.createElement("div");
-        layer.id = "cursorFxLayer";
-        layer.className = "cursor-fx-layer";
-        document.body.appendChild(layer);
-      }
-
-      const isFxEnabled = () =>
-        document.body.classList.contains("cursor-fx-on") ||
-        (document.documentElement && document.documentElement.classList.contains("cursor-fx-on"));
-
-      window.addEventListener("mousedown", (e) => {
-        if (!isFxEnabled()) return;
-        if (!layer) layer = document.getElementById("cursorFxLayer");
-        if (!layer) return;
-
-        const ring = document.createElement("div");
-        ring.className = "cursor-press-ring";
-        ring.style.left = e.clientX + "px";
-        ring.style.top = e.clientY + "px";
-        layer.appendChild(ring);
-        setTimeout(() => {
-          if (ring.parentNode) ring.parentNode.removeChild(ring);
-        }, 340);
-      }, { passive: true });
-
-      let lastX = 0;
-      let lastY = 0;
-      let lastTime = 0;
-      let trailCount = 0;
-      const MAX_TRAIL = 6;
-
-      window.addEventListener("mousemove", (e) => {
-        if (!isFxEnabled()) return;
-        if (!layer) layer = document.getElementById("cursorFxLayer");
-        if (!layer) return;
-
-        const now = performance.now();
-        if (now - lastTime < 32) return;
-        const dx = e.clientX - lastX;
-        const dy = e.clientY - lastY;
-        const dist = Math.hypot(dx, dy);
-        if (dist < 8) return;
-
-        lastX = e.clientX;
-        lastY = e.clientY;
-        lastTime = now;
-
-        if (trailCount >= MAX_TRAIL) return;
-        trailCount++;
-
-        const mote = document.createElement("div");
-        mote.className = "cursor-trail-mote";
-        mote.style.left = e.clientX + "px";
-        mote.style.top = e.clientY + "px";
-        layer.appendChild(mote);
-
-        setTimeout(() => {
-          if (mote.parentNode) mote.parentNode.removeChild(mote);
-          trailCount = Math.max(0, trailCount - 1);
-        }, 240);
-      }, { passive: true });
-    };
-
-    initCursorEffects();
-  });
+if (typeof window !== "undefined") {
+  window.curtainPendingToken = "curtainPending";
+  window.curtainTransitionToken = "mathinik_curtain_transition";
+  window.curtainEarlyStyleToken = "curtainEarlyStyle";
+  window.curtainRevealingToken = "curtain-revealing";
+  window.cursorPressRingToken = "cursor-press-ring";
+  window.cursorTrailMoteToken = "cursor-trail-mote";
 }

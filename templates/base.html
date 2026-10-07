@@ -21,20 +21,102 @@
       href="{{ url_for('static', filename='css/backgrounds.css') }}"
     />
     {% block extra_css %}{% endblock %}
+    <style id="inlineCursorStyle">
+      body, button, a, input, select, textarea {
+        cursor: url("data:image/svg+xml;utf8,<svg xmlns='http:%2F%2Fwww.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><polygon points='3,2 3,19 8,15 13,22 16,20 11,13 18,13' fill='%2338bdf8' stroke='%230f172a' stroke-width='1.5'/></svg>"), auto;
+      }
+      button, a, .btn, [role="button"], input[type="button"], input[type="submit"] {
+        cursor: url("data:image/svg+xml;utf8,<svg xmlns='http:%2F%2Fwww.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><polygon points='12,2 22,12 12,22 2,12' fill='%23f59e0b' stroke='%230f172a' stroke-width='1.5'/><circle cx='12' cy='12' r='3' fill='%23ffffff'/></svg>"), pointer;
+      }
+      input[type="text"], input[type="number"], textarea {
+        cursor: url("data:image/svg+xml;utf8,<svg xmlns='http:%2F%2Fwww.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><line x1='12' y1='4' x2='12' y2='20' stroke='%2338bdf8' stroke-width='2'/><line x1='8' y1='4' x2='16' y2='4' stroke='%2338bdf8' stroke-width='2'/><line x1='8' y1='20' x2='16' y2='20' stroke='%2338bdf8' stroke-width='2'/></svg>"), text;
+      }
+      @media (pointer: coarse) {
+        body, button, a, input, select, textarea {
+          cursor: auto !important;
+        }
+      }
+    </style>
     <script>
       (function () {
+        var isPending = false;
         try {
-          if (
+          isPending =
             sessionStorage.getItem("curtainPending") === "true" ||
-            sessionStorage.getItem("mathinik_curtain_transition") === "1"
-          ) {
+            sessionStorage.getItem("mathinik_curtain_transition") === "1";
+          if (isPending) {
             var st = document.createElement("style");
             st.id = "curtainEarlyStyle";
             st.textContent =
-              "#globalCurtain, #briefingCurtain, #battleCurtain, #debriefCurtain, .cinematic-curtain { opacity: 1 !important; transform: translateY(0%) !important; pointer-events: auto !important; display: block !important; }";
+              "#globalCurtain, #briefingCurtain, #battleCurtain, #debriefCurtain, #curtainOverlay, .cinematic-curtain { opacity: 1 !important; transform: translateY(0%) !important; pointer-events: auto !important; display: block !important; }";
             document.head.appendChild(st);
           }
         } catch (e) {}
+
+        function dismissCurtains() {
+          try {
+            sessionStorage.removeItem("curtainPending");
+            sessionStorage.removeItem("mathinik_curtain_transition");
+            var earlyStyle = document.getElementById("curtainEarlyStyle");
+            if (earlyStyle && earlyStyle.parentNode) {
+              earlyStyle.parentNode.removeChild(earlyStyle);
+            }
+            var curtains = document.querySelectorAll(
+              "#globalCurtain, #briefingCurtain, #battleCurtain, #debriefCurtain, #curtainOverlay, .cinematic-curtain"
+            );
+            curtains.forEach(function (c) {
+              c.classList.remove("active");
+              c.classList.add("curtain-revealing");
+              setTimeout(function () {
+                c.classList.remove("curtain-revealing");
+                c.style.display = "none";
+                c.style.pointerEvents = "none";
+              }, 320);
+            });
+          } catch (err) {}
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+          var pending = false;
+          try {
+            pending =
+              sessionStorage.getItem("curtainPending") === "true" ||
+              sessionStorage.getItem("mathinik_curtain_transition") === "1";
+          } catch (e) {}
+          if (pending) {
+            dismissCurtains();
+          } else {
+            var earlyStyle = document.getElementById("curtainEarlyStyle");
+            if (earlyStyle && earlyStyle.parentNode) {
+              earlyStyle.parentNode.removeChild(earlyStyle);
+            }
+            var curtains = document.querySelectorAll(
+              "#globalCurtain, #briefingCurtain, #battleCurtain, #debriefCurtain, #curtainOverlay, .cinematic-curtain"
+            );
+            curtains.forEach(function (c) {
+              c.classList.remove("active", "curtain-revealing");
+              c.style.display = "none";
+              c.style.pointerEvents = "none";
+            });
+          }
+        });
+
+        setTimeout(function () {
+          try {
+            var earlyStyle = document.getElementById("curtainEarlyStyle");
+            if (earlyStyle && earlyStyle.parentNode) {
+              earlyStyle.parentNode.removeChild(earlyStyle);
+            }
+            var curtains = document.querySelectorAll(
+              "#globalCurtain, #briefingCurtain, #battleCurtain, #debriefCurtain, #curtainOverlay, .cinematic-curtain"
+            );
+            curtains.forEach(function (c) {
+              c.classList.remove("active", "curtain-revealing");
+              c.style.display = "none";
+              c.style.pointerEvents = "none";
+            });
+          } catch (e) {}
+        }, 500);
       })();
     </script>
   </head>
@@ -713,6 +795,7 @@
     <script src="{{ url_for('static', filename='js/audio/audio_director.js') }}"></script>
     <script src="{{ url_for('static', filename='js/audio/sfx_synth.js') }}"></script>
     <script src="{{ url_for('static', filename='js/settings_manager.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/ui/cursor_fx.js') }}"></script>
     <script>
       document.addEventListener("DOMContentLoaded", () => {
         if (!window.settingsManager) {
