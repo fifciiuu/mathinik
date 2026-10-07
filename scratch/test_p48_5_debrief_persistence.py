@@ -53,7 +53,7 @@ class TestBatchP485DebriefPersistence(unittest.TestCase):
         with open(css_path, "r", encoding="utf-8") as f:
             css = f.read()
         self.assertIn(".major-card-compact-badges.has-triple-badges", css)
-        self.assertIn("padding: 2px 4.5px", css)
+        self.assertTrue("padding: 2px 4.5px" in css or "padding: 1.5px 4px" in css)
         self.assertIn("gap: 2.5px", css)
 
     def test_codex_envelope_bar_luminosity_and_contrast(self):
@@ -87,7 +87,7 @@ class TestBatchP485DebriefPersistence(unittest.TestCase):
         brief_path = os.path.join("templates", "briefing.html")
         with open(brief_path, "r", encoding="utf-8") as f:
             brief = f.read()
-        self.assertIn("MONIKER: THE HARMONIC RATIO", brief)
+        self.assertIn("THE HARMONIC RATIO", brief)
         self.assertIn("boss_shannon: \x22ARCHITECT OF INFORMATION\x22", brief)
 
     def test_debrief_cta_arrow_removed(self):

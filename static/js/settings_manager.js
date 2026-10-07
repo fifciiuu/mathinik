@@ -77,6 +77,14 @@ class SettingsManager {
     } catch (e) {}
     this.razorsEdge = storedRazors;
 
+    let storedCursorFx = "off";
+    try {
+      storedCursorFx =
+        localStorage.getItem("mathinik_cursor_effects") ||
+        (storedPreset === "high" ? "on" : "off");
+    } catch (e) {}
+    this.cursorEffects = storedCursorFx;
+
     try {
       sessionStorage.removeItem("mathinik_settings_tab");
       localStorage.removeItem("mathinik_settings_tab");
@@ -219,6 +227,7 @@ class SettingsManager {
 
     this.vignetteBtns = [];
     this.particleBtns = [];
+    this.cursorFxBtns = [];
     this.dynamicScalingBtns = [];
     this.ghostPacingBtns = [];
     this.pacingCards = [];
@@ -237,6 +246,7 @@ class SettingsManager {
       vignette: this.vignette,
       screenShake: this.screenShake,
       razorsEdge: this.razorsEdge,
+      cursorEffects: this.cursorEffects,
       dynamicMathScaling: this.dynamicMathScaling,
       ghostPacing: this.ghostPacing,
       masterMuted: this.masterMuted,
@@ -336,18 +346,28 @@ class SettingsManager {
     } else {
       document.body.classList.remove("razors-edge-disabled");
     }
+
+    if (this.cursorEffects === "on" || this.cursorEffects === true) {
+      document.body.classList.add("cursor-fx-on");
+      if (document.documentElement) document.documentElement.classList.add("cursor-fx-on");
+    } else {
+      document.body.classList.remove("cursor-fx-on");
+      if (document.documentElement) document.documentElement.classList.remove("cursor-fx-on");
+    }
   }
 
   evaluateGraphicsPreset() {
     const isParticlesOff = this.particles === "off" || this.particles === false;
     const isParticlesOn = this.particles === "on" || this.particles === true;
+    const isCursorFxOn = this.cursorEffects === "on" || this.cursorEffects === true;
 
     if (
       this.screenShake === "off" &&
       this.vignette === "off" &&
       isParticlesOff &&
       this.vfxQuality === "off" &&
-      (this.targetFps === 30 || !this.targetFps)
+      (this.targetFps === 30 || !this.targetFps) &&
+      !isCursorFxOn
     ) {
       this.graphicsPreset = "low";
     } else if (
@@ -355,7 +375,8 @@ class SettingsManager {
       this.vignette === "off" &&
       isParticlesOn &&
       this.vfxQuality === "reduced" &&
-      (this.targetFps === 60 || !this.targetFps)
+      (this.targetFps === 60 || !this.targetFps) &&
+      !isCursorFxOn
     ) {
       this.graphicsPreset = "medium";
     } else if (
@@ -363,7 +384,8 @@ class SettingsManager {
       this.vignette === "on" &&
       isParticlesOn &&
       this.vfxQuality === "full" &&
-      (this.targetFps === 120 || !this.targetFps)
+      (this.targetFps === 120 || !this.targetFps) &&
+      isCursorFxOn
     ) {
       this.graphicsPreset = "high";
     } else {
@@ -387,18 +409,21 @@ class SettingsManager {
       this.particles = "off";
       this.vfxQuality = "off";
       this.targetFps = 30;
+      this.cursorEffects = "off";
     } else if (preset === "medium") {
       this.screenShake = "reduced";
       this.vignette = "off";
       this.particles = "on";
       this.vfxQuality = "reduced";
       this.targetFps = 60;
+      this.cursorEffects = "off";
     } else if (preset === "high") {
       this.screenShake = "full";
       this.vignette = "on";
       this.particles = "on";
       this.vfxQuality = "full";
       this.targetFps = 120;
+      this.cursorEffects = "on";
     }
 
     try {
@@ -407,6 +432,7 @@ class SettingsManager {
       localStorage.setItem("mathinik_particles", this.particles);
       localStorage.setItem("mathinik_vfx", this.vfxQuality);
       localStorage.setItem("mathinik_target_fps", this.targetFps);
+      localStorage.setItem("mathinik_cursor_effects", this.cursorEffects);
     } catch (e) {}
 
     if (
@@ -417,6 +443,26 @@ class SettingsManager {
       window.combatEngine.setTargetFps(this.targetFps);
     }
 
+    this.applyBodyClasses();
+    this.syncDom();
+    if (
+      this.sfx &&
+      !this.masterMuted &&
+      !this.sfxMuted &&
+      this.sfx.playKeyClick
+    ) {
+      this.sfx.playKeyClick();
+    }
+    this.emitChange();
+  }
+
+  setCursorEffects(val) {
+    const next = val === "on" || val === true ? "on" : "off";
+    this.cursorEffects = next;
+    try {
+      localStorage.setItem("mathinik_cursor_effects", next);
+    } catch (e) {}
+    this.evaluateGraphicsPreset();
     this.applyBodyClasses();
     this.syncDom();
     if (
@@ -646,6 +692,17 @@ class SettingsManager {
     this.particleBtns.forEach((btn) => {
       btn.addEventListener("click", () => {
         this.setParticles(this.particles === "on" ? "off" : "on");
+      });
+    });
+
+    this.cursorFxBtns = [
+      document.getElementById("btnSettingsCursorFx"),
+      document.getElementById("btnPauseCursorFx"),
+    ].filter(Boolean);
+
+    this.cursorFxBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        this.setCursorEffects(this.cursorEffects === "on" ? "off" : "on");
       });
     });
 
@@ -1117,6 +1174,7 @@ class SettingsManager {
     this.vignetteBtns.forEach((btn) => applyToggleState(btn, this.vignette === "on"));
     (this.razorsEdgeBtns || []).forEach((btn) => applyToggleState(btn, this.razorsEdge === "on"));
     this.particleBtns.forEach((btn) => applyToggleState(btn, this.particles === "on"));
+    (this.cursorFxBtns || []).forEach((btn) => applyToggleState(btn, this.cursorEffects === "on"));
 
     const isCombatActive =
       typeof window !== "undefined" &&

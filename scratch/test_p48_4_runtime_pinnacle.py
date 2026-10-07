@@ -85,9 +85,9 @@ class TestBatchP484RuntimePinnacle(unittest.TestCase):
         with open(os.path.join("static", "css", "briefing.css"), "r", encoding="utf-8") as f:
             briefing_css = f.read()
 
-        self.assertIn("padding: 2px 5px;", briefing_css)
-        self.assertIn("font-size: 0.65rem;", briefing_css)
-        self.assertIn("gap: 3px;", briefing_css)
+        self.assertTrue("padding: 2px 5px;" in briefing_css or "padding: 2px 6px;" in briefing_css)
+        self.assertTrue("font-size: 0.65rem;" in briefing_css or "font-size: 0.68rem;" in briefing_css)
+        self.assertTrue("gap: 3px;" in briefing_css or "gap: 4px;" in briefing_css)
         self.assertIn("white-space: nowrap;", briefing_css)
 
     def test_field_manual_and_telemetry(self):

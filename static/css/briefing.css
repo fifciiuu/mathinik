@@ -352,7 +352,7 @@
   display: flex;
   flex-direction: row;
   flex-wrap: nowrap;
-  gap: 3px;
+  gap: 4px;
   align-items: center;
   overflow: hidden;
   white-space: nowrap;
@@ -363,27 +363,26 @@
 .tag-pill-row .badge-capsule,
 .tag-pill-row span,
 .recon-major-card-tags span {
-  padding: 2px 5px;
-  font-size: 0.65rem;
+  padding: 2px 6px;
+  font-size: 0.68rem;
   letter-spacing: 0.02em;
   white-space: nowrap;
-  flex-shrink: 1;
-  min-width: 0;
-  text-overflow: ellipsis;
+  flex-shrink: 0;
   box-sizing: border-box;
 }
 
-.major-card-compact-badges.has-triple-badges {
+.major-card-compact-badges.has-triple-badges,
+.recon-major-card-tags.has-triple-badges {
   gap: 2.5px;
 }
 
-.major-card-compact-badges.has-triple-badges .badge-capsule {
-  padding: 2px 4.5px;
-  font-size: 0.65rem;
+.major-card-compact-badges.has-triple-badges .badge-capsule,
+.recon-major-card-tags.has-triple-badges .badge-capsule,
+.recon-major-card-tags.has-triple-badges span {
+  padding: 1.5px 4px;
+  font-size: 0.62rem;
   letter-spacing: 0.01em;
-  flex-shrink: 1;
-  min-width: 0;
-  text-overflow: ellipsis;
+  flex-shrink: 0;
 }
 
 .discipline-dossier-drawer,
@@ -1185,6 +1184,30 @@
   color: var(--text-bright);
 }
 
+.recon-moniker-row {
+  display: flex;
+  align-items: center;
+  margin: 3px 0 6px 0;
+}
+
+.recon-moniker-pill {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #fda4af;
+  background: rgba(225, 29, 72, 0.12);
+  border: 1px solid rgba(225, 29, 72, 0.55);
+  box-shadow: 0 0 10px rgba(225, 29, 72, 0.4);
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+
 #reconEnemyStats,
 .recon-enemy-stats {
   display: grid;
@@ -1593,9 +1616,9 @@
 }
 
 .badge-dmg-physical {
-  border: 1px solid #f97316;
-  color: #f97316;
-  background: rgba(249, 115, 22, 0.12);
+  background: rgba(133, 77, 14, 0.25);
+  border: 1px solid #854d0e;
+  color: #fde047;
 }
 
 .badge-dmg-magic {

@@ -21,9 +21,26 @@
       href="{{ url_for('static', filename='css/backgrounds.css') }}"
     />
     {% block extra_css %}{% endblock %}
+    <script>
+      (function () {
+        try {
+          if (
+            sessionStorage.getItem("curtainPending") === "true" ||
+            sessionStorage.getItem("mathinik_curtain_transition") === "1"
+          ) {
+            var st = document.createElement("style");
+            st.id = "curtainEarlyStyle";
+            st.textContent =
+              "#globalCurtain, #briefingCurtain, #battleCurtain, #debriefCurtain, .cinematic-curtain { opacity: 1 !important; transform: translateY(0%) !important; pointer-events: auto !important; display: block !important; }";
+            document.head.appendChild(st);
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body class="{% block body_class %}{% endblock %}">
     <div class="cinematic-curtain" id="globalCurtain"></div>
+    <div id="cursorFxLayer" class="cursor-fx-layer"></div>
     <div class="realm-bg {% block realm_bg %}overworld{% endblock %}"></div>
     <main class="main-content">{% block content %}{% endblock %}</main>
 
@@ -277,6 +294,24 @@
                 role="switch"
                 aria-checked="true"
                 data-state="on"
+              >
+                <span class="toggle-thumb"></span>
+              </button>
+            </div>
+            <div class="settings-toggle-row">
+              <div class="toggle-text-group">
+                <div class="toggle-title">Cursor Effects</div>
+                <div class="toggle-desc">
+                  Scholastic arcane reticles, press resonance ring, and velocity trail.
+                </div>
+              </div>
+              <button
+                type="button"
+                class="toggle-switch"
+                id="btnSettingsCursorFx"
+                role="switch"
+                aria-checked="false"
+                data-state="off"
               >
                 <span class="toggle-thumb"></span>
               </button>

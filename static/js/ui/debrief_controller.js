@@ -40,9 +40,12 @@ class DebriefController {
 
     const curtain = document.getElementById("debriefCurtain");
     if (curtain) {
-      setTimeout(() => {
-        curtain.classList.remove("active");
-      }, 50);
+      requestAnimationFrame(() => {
+        curtain.classList.add("curtain-revealing");
+        setTimeout(() => {
+          curtain.classList.remove("active", "curtain-revealing");
+        }, 360);
+      });
     }
   }
 
@@ -476,19 +479,30 @@ class DebriefController {
   }
 
   static bindExitActions() {
-    const curtain = document.getElementById("debriefCurtain");
+    const curtain =
+      document.getElementById("debriefCurtain") ||
+      document.getElementById("globalCurtain") ||
+      document.querySelector(".cinematic-curtain");
+
+    const navigateWithCurtain = (url) => {
+      try {
+        sessionStorage.setItem("curtainPending", "true");
+        sessionStorage.setItem("mathinik_curtain_transition", "1");
+      } catch (err) {}
+      if (curtain) {
+        curtain.classList.remove("curtain-revealing");
+        curtain.classList.add("active");
+      }
+      setTimeout(() => {
+        window.location.href = url;
+      }, curtain ? 320 : 0);
+    };
 
     const btnRestart = document.getElementById("btnDebriefRestart");
     if (btnRestart) {
       btnRestart.addEventListener("click", (e) => {
         e.preventDefault();
-        try {
-          sessionStorage.setItem("mathinik_curtain_transition", "1");
-        } catch (err) {}
-        if (curtain) curtain.classList.add("active");
-        setTimeout(() => {
-          window.location.href = "/briefing";
-        }, curtain ? 400 : 0);
+        navigateWithCurtain("/briefing");
       });
     }
 
@@ -496,13 +510,7 @@ class DebriefController {
     if (btnHome) {
       btnHome.addEventListener("click", (e) => {
         e.preventDefault();
-        try {
-          sessionStorage.setItem("mathinik_curtain_transition", "1");
-        } catch (err) {}
-        if (curtain) curtain.classList.add("active");
-        setTimeout(() => {
-          window.location.href = "/";
-        }, curtain ? 400 : 0);
+        navigateWithCurtain("/");
       });
     }
   }

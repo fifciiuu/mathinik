@@ -123,6 +123,7 @@ files = [
     "scratch/test_p48_4_runtime_pinnacle.py",
     "scratch/test_p48_5_debrief_persistence.py",
     "scratch/test_p48_6_debrief_overhaul.py",
+    "scratch/test_p48_6a_transitions_briefing.py",
 ]
 
 total_comments = 0

@@ -513,6 +513,9 @@ endblock %} {% block extra_css %}
                 <div class="recon-enemy-name" id="reconEnemyName">
                   Pythagoras
                 </div>
+                <div class="recon-moniker-row">
+                  <span class="recon-moniker-pill" id="reconCallsign">THE HARMONIC RATIO</span>
+                </div>
                 <div class="recon-enemy-stats" id="reconEnemyStats">
                   <span class="stat-chip stat-chip-hp">HP <b>50</b></span>
                   <span class="stat-chip stat-chip-atk">ATK <b>10</b></span>
@@ -535,9 +538,6 @@ endblock %} {% block extra_css %}
               <div class="intel-header-row">
                 <span class="intel-tag" id="reconCallsignTag"
                   >TACTICAL RECON DOSSIER</span
-                >
-                <span class="intel-callsign" id="reconCallsign"
-                  >MONIKER: THE HARMONIC RATIO</span
                 >
               </div>
               <div class="intel-title" id="realmIntelTitle">
@@ -1039,7 +1039,7 @@ endblock %} {% block extra_css %}
       (enemy ? enemy.name.toUpperCase() : "UNKNOWN HOSTILE");
     const callsignEl = document.getElementById("reconCallsign");
     if (callsignEl) {
-      callsignEl.textContent = `MONIKER: ${callsign}`;
+      callsignEl.textContent = callsign;
     }
 
     const intelTitle = document.getElementById("realmIntelTitle");
