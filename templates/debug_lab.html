@@ -107,7 +107,44 @@
             <h2 class="lab-modal-title">COMBAT LAB DIAGNOSTICS &amp; WORKBENCH</h2>
             <span class="lab-modal-hotkey-hint">HOTKEY: ` / KeyD</span>
           </div>
-          <button class="lab-modal-close-btn" id="btnModalClose" type="button" aria-label="Close Diagnostics">[X]</button>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <button class="lab-tool-btn lab-btn-dock-toggle" id="btnDockToggle" type="button" title="Toggle Docked HUD">[ DOCK CONTROLS ]</button>
+            <button class="lab-modal-close-btn" id="btnModalClose" type="button" aria-label="Close Diagnostics">[X]</button>
+          </div>
+        </div>
+
+        <div class="lab-docked-ribbon" id="labDockedRibbon">
+          <div class="lab-docked-group">
+            <span class="lab-docked-label">STANCE:</span>
+            <div class="lab-stance-switcher" id="dockedStanceToggleContainer">
+              <button class="lab-stance-btn active" id="btnDockedStanceMelee" data-stance="MELEE" type="button">MELEE</button>
+              <button class="lab-stance-btn" id="btnDockedStanceRanged" data-stance="RANGED" type="button">RANGED</button>
+            </div>
+          </div>
+          <div class="lab-docked-group">
+            <span class="lab-docked-label">SPEED:</span>
+            <div class="lab-scrubber-pills">
+              <button class="lab-speed-pill" data-speed="0.05" type="button">0.05x</button>
+              <button class="lab-speed-pill" data-speed="0.25" type="button">0.25x</button>
+              <button class="lab-speed-pill" data-speed="0.5" type="button">0.5x</button>
+              <button class="lab-speed-pill active" data-speed="1.0" type="button">1.0x</button>
+              <button class="lab-speed-pill" data-speed="2.0" type="button">2.0x</button>
+            </div>
+            <button class="lab-tool-btn" id="btnDockedStepFrame" type="button">+16ms</button>
+          </div>
+          <div class="lab-docked-group lab-docked-kinetics">
+            <span class="lab-docked-label">KINETICS:</span>
+            <button class="lab-btn lab-btn-kinetic" data-target="player" data-motion="solve_strike" type="button">Solve</button>
+            <button class="lab-btn lab-btn-kinetic lab-btn-amber" data-target="player" data-motion="fast_solve_crit" type="button">Fast Crit</button>
+            <button class="lab-btn lab-btn-kinetic lab-btn-amber" data-target="player" data-motion="ultrafast_crit" type="button">Ultrafast</button>
+            <button class="lab-btn lab-btn-kinetic lab-btn-emerald" data-target="player" data-motion="dodge" type="button">Dodge</button>
+            <button class="lab-btn lab-btn-kinetic lab-btn-rose" data-target="player" data-motion="flinch" type="button">Flinch</button>
+            <button class="lab-btn lab-btn-kinetic lab-btn-purple" data-target="player" data-motion="razor_overkill" type="button">Razor</button>
+            <button class="lab-btn lab-btn-kinetic lab-btn-purple" data-target="enemy" data-motion="defeat" type="button">Defeat</button>
+          </div>
+          <div class="lab-docked-group">
+            <button class="lab-tool-btn lab-btn-undock" id="btnUndockFromRibbon" type="button">[ UNDOCK ]</button>
+          </div>
         </div>
 
         <nav class="lab-cockpit-tabs">

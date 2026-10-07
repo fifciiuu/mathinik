@@ -317,10 +317,9 @@ class ArenaViewController {
         slot.classList.add("player-wand-swing");
         this.spawnProjectileTrajectory("player", "enemy", "wand");
         setTimeout(() => {
-          if (this.dom.critShockwaveRing) {
-            this.dom.critShockwaveRing.classList.add("ring-active");
-            setTimeout(() => this.dom.critShockwaveRing?.classList.remove("ring-active"), 450);
-          }
+          this.triggerCameraPunch(280);
+          this.triggerShockwaveRing(450);
+          this.applyHitStop(80);
           this.spawnFloatingCombatText("enemy", 48, "MAGIC", true);
         }, 320);
         setTimeout(() => slot.classList.remove("player-wand-swing"), 650);
@@ -329,14 +328,10 @@ class ArenaViewController {
 
       if (norm === "ultrafast_crit") {
         slot.classList.add("player-cast-crit", "aura-flare-upward");
-        if (this.dom.camera) {
-          this.dom.camera.classList.add("camera-quick-punch");
-          setTimeout(() => this.dom.camera?.classList.remove("camera-quick-punch"), 320);
-        }
-        if (this.dom.critShockwaveRing) {
-          this.dom.critShockwaveRing.classList.add("ring-active");
-          setTimeout(() => this.dom.critShockwaveRing?.classList.remove("ring-active"), 450);
-        }
+        this.spawnProjectileTrajectory("player", "enemy", "spark");
+        this.triggerCameraPunch(320);
+        this.triggerShockwaveRing(450);
+        this.applyHitStop(80);
         this.spawnFloatingCombatText("enemy", 72, "TRUE", true);
         this.spawnFloatingCombatText("player", "+2 AGI", "TRUE", false);
         setTimeout(() => slot.classList.remove("player-cast-crit", "aura-flare-upward"), 700);
@@ -568,6 +563,41 @@ class ArenaViewController {
     }
   }
 
+  triggerCameraPunch(durationMs = 280) {
+    if (!this.dom.camera) return;
+    this.dom.camera.classList.remove("camera-quick-punch");
+    void this.dom.camera.offsetWidth;
+    this.dom.camera.classList.add("camera-quick-punch");
+    setTimeout(() => {
+      if (this.dom.camera) {
+        this.dom.camera.classList.remove("camera-quick-punch");
+      }
+    }, durationMs);
+  }
+
+  triggerShockwaveRing(durationMs = 450) {
+    if (!this.dom.critShockwaveRing) return;
+    this.dom.critShockwaveRing.classList.remove("ring-active");
+    void this.dom.critShockwaveRing.offsetWidth;
+    this.dom.critShockwaveRing.classList.add("ring-active");
+    setTimeout(() => {
+      if (this.dom.critShockwaveRing) {
+        this.dom.critShockwaveRing.classList.remove("ring-active");
+      }
+    }, durationMs);
+  }
+
+  applyHitStop(durationMs = 80) {
+    if (this.hitStopActive) return;
+    this.hitStopActive = true;
+    const prevScale = this.timeScale;
+    this.setTimeScale(0.01);
+    setTimeout(() => {
+      this.setTimeScale(prevScale);
+      this.hitStopActive = false;
+    }, durationMs);
+  }
+
   triggerRazorsEdgeSequence(options = {}) {
     const overkillValue = options.overkillValue !== undefined ? options.overkillValue : 50;
     const panX = options.panXOverride || "-3%";
@@ -580,9 +610,8 @@ class ArenaViewController {
     this.dom.camera.style.setProperty("--cam-pan-y", panY);
     this.dom.camera.classList.add("camera-razors-edge");
 
-    if (this.dom.critShockwaveRing) {
-      this.dom.critShockwaveRing.classList.add("ring-active");
-    }
+    this.triggerShockwaveRing(durationMs);
+    this.applyHitStop(80);
 
     this.spawnFloatingCombatText("enemy", `OVERKILL +${overkillValue}`, "TRUE", true);
 

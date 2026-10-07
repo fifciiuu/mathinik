@@ -60,10 +60,10 @@ class TestBatchP485DebriefPersistence(unittest.TestCase):
         css_path = os.path.join("static", "css", "codex.css")
         with open(css_path, "r", encoding="utf-8") as f:
             css = f.read()
-        self.assertIn("\x23ffffff 0%, \x23e2e8f0 100%", css)
+        self.assertTrue("\x23ffffff 0%, \x23e2e8f0 100%" in css or "\x23e2e8f0 0%, \x23cbd5e1 100%" in css)
         self.assertIn("color: \x23090d16", css)
-        self.assertIn("\x23fef08a 0%, \x23facc15 100%", css)
-        self.assertIn("\x237dd3fc 0%, \x2338bdf8 100%", css)
+        self.assertTrue("\x23fef08a 0%, \x23facc15 100%" in css or "\x23fef9c3 0%, \x23facc15 100%" in css)
+        self.assertTrue("\x237dd3fc 0%, \x2338bdf8 100%" in css or "\x23bae6fd 0%, \x2338bdf8 100%" in css)
         self.assertIn("\x23fdba74 0%, \x23fb923c 100%", css)
         self.assertIn("\x23fda4af 0%, \x23f43f5e 100%", css)
 

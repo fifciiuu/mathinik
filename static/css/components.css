@@ -19,6 +19,22 @@
   pointer-events: auto;
 }
 
+@keyframes curtainReveal {
+  0% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+}
+
+.cinematic-curtain.curtain-revealing {
+  animation: curtainReveal 400ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  pointer-events: none;
+}
+
 .arena-overlay-layer {
   position: absolute;
   inset: 0;

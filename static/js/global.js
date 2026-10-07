@@ -9110,3 +9110,29 @@ if (typeof window !== "undefined") {
     return "[PHYSICAL]";
   };
 }
+
+if (typeof document !== "undefined") {
+  document.addEventListener("DOMContentLoaded", () => {
+    try {
+      const isCurtainTransition = sessionStorage.getItem("mathinik_curtain_transition");
+      if (isCurtainTransition === "1") {
+        sessionStorage.removeItem("mathinik_curtain_transition");
+        const curtain =
+          document.getElementById("globalCurtain") ||
+          document.getElementById("briefingCurtain") ||
+          document.getElementById("battleCurtain") ||
+          document.getElementById("debriefCurtain") ||
+          document.querySelector(".cinematic-curtain");
+        if (curtain) {
+          curtain.classList.add("active");
+          requestAnimationFrame(() => {
+            curtain.classList.add("curtain-revealing");
+            setTimeout(() => {
+              curtain.classList.remove("active", "curtain-revealing");
+            }, 420);
+          });
+        }
+      }
+    } catch (e) {}
+  });
+}

@@ -140,12 +140,50 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
+  dom.btnDockToggle = document.getElementById("btnDockToggle");
+  dom.btnUndockFromRibbon = document.getElementById("btnUndockFromRibbon");
+  dom.btnDockedStanceMelee = document.getElementById("btnDockedStanceMelee");
+  dom.btnDockedStanceRanged = document.getElementById("btnDockedStanceRanged");
+  dom.btnDockedStepFrame = document.getElementById("btnDockedStepFrame");
+
+  const setDockedState = (isDocked) => {
+    if (!dom.labDiagnosticsModal) return;
+    dom.labDiagnosticsModal.classList.toggle("docked", isDocked);
+    if (isDocked) {
+      dom.labDiagnosticsModal.classList.remove("open");
+    } else {
+      dom.labDiagnosticsModal.classList.add("open");
+    }
+    if (dom.btnDockToggle) {
+      dom.btnDockToggle.textContent = isDocked ? "[ UNDOCK CONTROLS ]" : "[ DOCK CONTROLS ]";
+    }
+  };
+
+  if (dom.btnDockToggle) {
+    dom.btnDockToggle.addEventListener("click", () => {
+      const currentlyDocked = dom.labDiagnosticsModal.classList.contains("docked");
+      setDockedState(!currentlyDocked);
+    });
+  }
+
+  if (dom.btnUndockFromRibbon) {
+    dom.btnUndockFromRibbon.addEventListener("click", () => {
+      setDockedState(false);
+    });
+  }
+
+  if (dom.btnDockedStepFrame) {
+    dom.btnDockedStepFrame.addEventListener("click", () => {
+      arena.stepFrame(16);
+    });
+  }
+
   const syncStanceUI = (newStance) => {
     const stance = arena.setStance(newStance);
-    [dom.btnStanceMelee, dom.btnModalStanceMelee].forEach((btn) => {
+    [dom.btnStanceMelee, dom.btnModalStanceMelee, dom.btnDockedStanceMelee].forEach((btn) => {
       if (btn) btn.classList.toggle("active", stance === "MELEE");
     });
-    [dom.btnStanceRanged, dom.btnModalStanceRanged].forEach((btn) => {
+    [dom.btnStanceRanged, dom.btnModalStanceRanged, dom.btnDockedStanceRanged].forEach((btn) => {
       if (btn) btn.classList.toggle("active", stance === "RANGED");
     });
     if (dom.stanceStatusNote) {
@@ -153,11 +191,11 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   };
 
-  [dom.btnStanceMelee, dom.btnModalStanceMelee].forEach((btn) => {
+  [dom.btnStanceMelee, dom.btnModalStanceMelee, dom.btnDockedStanceMelee].forEach((btn) => {
     if (btn) btn.addEventListener("click", () => syncStanceUI("MELEE"));
   });
 
-  [dom.btnStanceRanged, dom.btnModalStanceRanged].forEach((btn) => {
+  [dom.btnStanceRanged, dom.btnModalStanceRanged, dom.btnDockedStanceRanged].forEach((btn) => {
     if (btn) btn.addEventListener("click", () => syncStanceUI("RANGED"));
   });
 
@@ -204,9 +242,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   dom.speedPills.forEach((pill) => {
     pill.addEventListener("click", () => {
-      dom.speedPills.forEach((p) => p.classList.remove("active"));
-      pill.classList.add("active");
       const speed = parseFloat(pill.dataset.speed);
+      dom.speedPills.forEach((p) => {
+        p.classList.toggle("active", parseFloat(p.dataset.speed) === speed);
+      });
       arena.setTimeScale(speed);
     });
   });

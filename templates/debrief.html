@@ -14,32 +14,21 @@
 <div id="modalAcademicTranscript" class="debrief-viewport">
   <header class="debrief-header">
     <a href="{{ url_for('home') }}" class="debrief-nav-btn btn-back" id="btnDebriefHome">
-      &larr; RETURN TO CAMPUS
+      RETURN TO CAMPUS
     </a>
     <div class="debrief-header-title">
       <span class="debrief-title-text">ACADEMIC DIPLOMA TRANSCRIPT • CANDIDATE DOSSIER</span>
     </div>
     <a href="{{ url_for('briefing') }}" class="debrief-nav-btn btn-restart" id="btnDebriefRestart">
-      RESTART GAUNTLET &#x21bb;
+      RESTART GAUNTLET
     </a>
   </header>
 
   <div class="debrief-body">
     <div class="debrief-col">
-      <div class="debrief-card enrollment-card" id="debriefEnrollmentCard" style="display: none; background: rgba(56, 189, 248, 0.08); border: 1px solid var(--accent-cyan); margin-bottom: 12px; padding: 12px 14px; border-radius: 6px;">
-        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
-          <div>
-            <div style="font-weight: 700; color: var(--accent-cyan); font-size: 13px; letter-spacing: 0.5px;">OFFICIAL ENROLLMENT AVAILABLE</div>
-            <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">You've met academic gauntlet milestones! Secure your Student ID and career records in Settings.</div>
-          </div>
-          <button type="button" class="btn-submit" id="btnDebriefEnroll" style="padding: 6px 14px; font-size: 11px; white-space: nowrap; background: var(--accent-cyan); color: #020617; font-weight: bold; border-radius: 4px; border: none; cursor: pointer;">ENROLL NOW</button>
-        </div>
-      </div>
-
       <div class="debrief-card candidate-summary-card">
         <div class="debrief-card-header">
           <span class="debrief-card-title">CANDIDATE SUMMARY</span>
-          <span class="candidate-meta-chip" id="debriefRunDate">&mdash;</span>
         </div>
         <div class="candidate-summary-row">
           <div class="candidate-avatar-frame" id="candidateAvatarContainer"></div>
@@ -119,6 +108,14 @@
         </div>
 
         <div class="split-summary-grid" id="splitSummaryGrid"></div>
+      </div>
+
+      <div class="debrief-card debrief-synergy-matrix-card">
+        <div class="debrief-card-header">
+          <span class="debrief-card-title">RESONANT SYNERGY MATRIX</span>
+          <span class="candidate-meta-chip" id="debriefSynergiesCount">0 ACTIVE</span>
+        </div>
+        <div class="synergy-chain-track" id="synergyChainTrack"></div>
       </div>
 
       <div class="debrief-card syllabus-card">
