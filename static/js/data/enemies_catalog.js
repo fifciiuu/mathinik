@@ -1762,8 +1762,8 @@ const ENEMIES_CATALOG = {
     combatClass: "HYBRID",
     attackStyle: "HYBRID",
     composureStacks: 4,
-    academicMoniker: "The Father of Information Theory",
-    moniker: "The Father of Information Theory",
+    academicMoniker: "ARCHITECT OF INFORMATION",
+    moniker: "ARCHITECT OF INFORMATION",
   },
   stochastic_analyst: {
     id: "stochastic_analyst",

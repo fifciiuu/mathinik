@@ -1106,38 +1106,68 @@ body.tab-manual-active #codexInspectPane,
 }
 
 .segment-ultrafast {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0.22) 100%);
-  border-right: 1px solid rgba(255, 255, 255, 0.6);
-  color: #ffffff;
-  box-shadow: inset 0 0 16px rgba(255, 255, 255, 0.4);
+  background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
+  border-right: 1px solid rgba(255, 255, 255, 0.8);
+  color: #090d16;
+  box-shadow: inset 0 1px 3px rgba(255, 255, 255, 0.9), 0 0 12px rgba(255, 255, 255, 0.5);
+}
+
+.segment-ultrafast .seg-title,
+.segment-ultrafast .seg-meta {
+  color: #090d16 !important;
+  text-shadow: none !important;
 }
 
 .segment-fast {
-  background: linear-gradient(180deg, rgba(251, 191, 36, 0.38) 0%, rgba(245, 158, 11, 0.18) 100%);
-  border-right: 1px solid rgba(251, 191, 36, 0.45);
-  color: #fef08a;
-  text-shadow: 0 0 8px rgba(251, 191, 36, 0.5);
+  background: linear-gradient(180deg, #fef08a 0%, #facc15 100%);
+  border-right: 1px solid rgba(250, 204, 21, 0.6);
+  color: #451a03;
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.6), 0 0 12px rgba(250, 204, 21, 0.4);
+}
+
+.segment-fast .seg-title,
+.segment-fast .seg-meta {
+  color: #451a03 !important;
+  text-shadow: none !important;
 }
 
 .segment-standard {
-  background: linear-gradient(180deg, rgba(56, 189, 248, 0.32) 0%, rgba(2, 132, 199, 0.15) 100%);
-  border-right: 1px solid rgba(56, 189, 248, 0.4);
-  color: #e0f2fe;
-  text-shadow: 0 0 8px rgba(56, 189, 248, 0.5);
+  background: linear-gradient(180deg, #7dd3fc 0%, #38bdf8 100%);
+  border-right: 1px solid rgba(56, 189, 248, 0.6);
+  color: #082f49;
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.5), 0 0 12px rgba(56, 189, 248, 0.4);
+}
+
+.segment-standard .seg-title,
+.segment-standard .seg-meta {
+  color: #082f49 !important;
+  text-shadow: none !important;
 }
 
 .segment-dud {
-  background: linear-gradient(180deg, rgba(245, 158, 11, 0.32) 0%, rgba(217, 119, 6, 0.15) 100%);
-  border-right: 1px solid rgba(245, 158, 11, 0.4);
-  color: #fed7aa;
-  text-shadow: 0 0 8px rgba(245, 158, 11, 0.4);
+  background: linear-gradient(180deg, #fdba74 0%, #fb923c 100%);
+  border-right: 1px solid rgba(251, 146, 60, 0.6);
+  color: #431407;
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.5), 0 0 12px rgba(251, 146, 60, 0.4);
+}
+
+.segment-dud .seg-title,
+.segment-dud .seg-meta {
+  color: #431407 !important;
+  text-shadow: none !important;
 }
 
 .segment-timeout {
-  background: linear-gradient(180deg, rgba(244, 63, 94, 0.4) 0%, rgba(225, 29, 72, 0.18) 100%);
-  color: #fecdd3;
-  text-shadow: 0 0 8px rgba(244, 63, 94, 0.6);
+  background: linear-gradient(180deg, #fda4af 0%, #f43f5e 100%);
+  color: #4c0519;
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.5), 0 0 12px rgba(244, 63, 94, 0.5);
   animation: emergencyTimerPulse 1.2s ease-in-out infinite alternate;
+}
+
+.segment-timeout .seg-title,
+.segment-timeout .seg-meta {
+  color: #4c0519 !important;
+  text-shadow: none !important;
 }
 
 .realm-timer-card {

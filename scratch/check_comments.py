@@ -121,6 +121,7 @@ files = [
     "scratch/test_p48_2_codex_briefing.py",
     "scratch/test_p48_3_sprites_governor.py",
     "scratch/test_p48_4_runtime_pinnacle.py",
+    "scratch/test_p48_5_debrief_persistence.py",
 ]
 
 total_comments = 0

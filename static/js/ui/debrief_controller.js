@@ -108,11 +108,17 @@ class DebriefController {
         (typeof GeometryFactory !== "undefined" ? GeometryFactory : null);
 
       if (GF && typeof GF.renderHumanoidCharacter === "function") {
-        avatarBox.innerHTML = GF.renderHumanoidCharacter({
-          major: majorVal,
-          gender: "neutral",
-          scale: 0.8,
-        });
+        const majorKey = String(majorVal || "CRAM").toUpperCase();
+        avatarBox.innerHTML = GF.renderHumanoidCharacter(
+          majorKey,
+          96,
+          "player",
+          {
+            major: majorKey,
+            gender: "neutral",
+            scale: 0.8,
+          },
+        );
       } else if (GF && typeof GF.renderMajorEmblemSvg === "function") {
         avatarBox.innerHTML = GF.renderMajorEmblemSvg(majorVal, 48);
       }

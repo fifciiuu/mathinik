@@ -1,7 +1,8 @@
 class ArenaViewController {
-  constructor(container = null, options = {}) {
-    this.container = container;
+  constructor(options = {}) {
     this.options = options;
+    this.root = options.root || (typeof document !== "undefined" ? document : null);
+    this.container = this.root;
     this.timeScale = 1.0;
     this.gridEnabled = false;
     this.axesEnabled = false;
@@ -31,24 +32,35 @@ class ArenaViewController {
       overlayHitbox: null,
     };
 
-    if (this.container || typeof document !== "undefined") {
-      this.bindDom(this.container);
+    if (this.root) {
+      this.bindDom(this.root);
     }
   }
 
   bindDom(root = null) {
-    const doc = root || document;
-    this.dom.stage = doc.getElementById("hallwayDuelStage") || doc.querySelector(".hallway-duel-stage");
-    this.dom.camera = doc.getElementById("hallwayStageCamera") || doc.querySelector(".hallway-stage-camera");
-    this.dom.playerPod = doc.getElementById("playerFighterPod") || doc.querySelector(".player-pod");
-    this.dom.enemyPod = doc.getElementById("enemyFighterPod") || doc.querySelector(".enemy-pod");
-    this.dom.playerAvatarSlot = doc.getElementById("playerAvatarSlot");
-    this.dom.enemyAvatarSlot = doc.getElementById("enemyAvatarSlot");
-    this.dom.playerBubble = doc.getElementById("playerBubble");
-    this.dom.enemyBubble = doc.getElementById("enemyBubble");
-    this.dom.critShockwaveRing = doc.getElementById("critShockwaveRing");
-    this.dom.stageImpactFlash = doc.getElementById("stageImpactFlash");
-    this.dom.spellLane = doc.getElementById("spellLane") || doc.querySelector(".spell-lane");
+    const doc = root || this.root || (typeof document !== "undefined" ? document : null);
+    if (!doc) return;
+    const findEl = (id, selector) => {
+      if (typeof doc.getElementById === "function") {
+        const el = doc.getElementById(id);
+        if (el) return el;
+      }
+      if (typeof doc.querySelector === "function") {
+        return doc.querySelector(`#${id}`) || (selector ? doc.querySelector(selector) : null);
+      }
+      return null;
+    };
+    this.dom.stage = findEl("hallwayDuelStage", ".hallway-duel-stage");
+    this.dom.camera = findEl("hallwayStageCamera", ".hallway-stage-camera");
+    this.dom.playerPod = findEl("playerFighterPod", ".player-pod");
+    this.dom.enemyPod = findEl("enemyFighterPod", ".enemy-pod");
+    this.dom.playerAvatarSlot = findEl("playerAvatarSlot");
+    this.dom.enemyAvatarSlot = findEl("enemyAvatarSlot");
+    this.dom.playerBubble = findEl("playerBubble");
+    this.dom.enemyBubble = findEl("enemyBubble");
+    this.dom.critShockwaveRing = findEl("critShockwaveRing");
+    this.dom.stageImpactFlash = findEl("stageImpactFlash");
+    this.dom.spellLane = findEl("spellLane", ".spell-lane");
 
     this.ensureOverlayContainers();
   }

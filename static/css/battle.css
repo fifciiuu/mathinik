@@ -758,10 +758,7 @@ body.vfx-off .agi-pip.overdrive {
 }
 
 .turn-timer-bar {
-  transition:
-    height 1s linear,
-    background 0.25s ease,
-    filter 0.25s ease;
+  transition: height 0.08s linear;
 }
 
 .virtual-keypad {

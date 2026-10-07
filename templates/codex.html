@@ -261,6 +261,39 @@
     box-shadow: 0 0 10px rgba(168, 85, 247, 0.25);
   }
 
+  .codex-filter-pill[data-filter="PHYSICAL"] {
+    border-color: rgba(245, 158, 11, 0.35);
+  }
+  .codex-filter-pill[data-filter="PHYSICAL"]:hover,
+  .codex-filter-pill[data-filter="PHYSICAL"].active {
+    color: #f59e0b;
+    border-color: #f59e0b;
+    background: rgba(245, 158, 11, 0.16);
+    box-shadow: 0 0 10px rgba(245, 158, 11, 0.25);
+  }
+
+  .codex-filter-pill[data-filter="MAGIC"] {
+    border-color: rgba(56, 189, 248, 0.35);
+  }
+  .codex-filter-pill[data-filter="MAGIC"]:hover,
+  .codex-filter-pill[data-filter="MAGIC"].active {
+    color: #38bdf8;
+    border-color: #38bdf8;
+    background: rgba(56, 189, 248, 0.16);
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.25);
+  }
+
+  .codex-filter-pill[data-filter="TRUE"] {
+    border-color: rgba(255, 255, 255, 0.35);
+  }
+  .codex-filter-pill[data-filter="TRUE"]:hover,
+  .codex-filter-pill[data-filter="TRUE"].active {
+    color: #ffffff;
+    border-color: #facc15;
+    background: rgba(250, 204, 21, 0.16);
+    box-shadow: 0 0 10px rgba(250, 204, 21, 0.25);
+  }
+
   .codex-body {
     display: grid;
     grid-template-columns: 360px 1fr;
@@ -1470,6 +1503,9 @@
         { id: "OVERWORLD", label: "OVERWORLD" },
         { id: "NETHERCORE", label: "NETHERCORE" },
         { id: "BOSS", label: "BOSSES" },
+        { id: "PHYSICAL", label: "PHYSICAL" },
+        { id: "MAGIC", label: "MAGIC" },
+        { id: "TRUE", label: "TRUE" },
       ];
       filters.forEach((f) => {
         const btn = document.createElement("button");
@@ -1491,6 +1527,9 @@
         { id: "RANGED", label: "RANGED" },
         { id: "MELEE", label: "MELEE" },
         { id: "HYBRID", label: "HYBRID" },
+        { id: "PHYSICAL", label: "PHYSICAL" },
+        { id: "MAGIC", label: "MAGIC" },
+        { id: "TRUE", label: "TRUE" },
       ];
       filters.forEach((f) => {
         const btn = document.createElement("button");
@@ -1607,6 +1646,17 @@
             it.rank === "TITAN BOSS" ||
             it.rank === "PINNACLE BOSS",
         );
+      } else if (
+        activeTitanFilter === "PHYSICAL" ||
+        activeTitanFilter === "MAGIC" ||
+        activeTitanFilter === "TRUE"
+      ) {
+        items = items.filter((it) => {
+          const dmgs = getEntityDamageTypes(it.enemy, true).map((d) =>
+            String(d).toUpperCase(),
+          );
+          return dmgs.includes(activeTitanFilter);
+        });
       }
     } else {
       items = DISCIPLINES_ORDER.map((majorKey) => {
@@ -1629,6 +1679,17 @@
         items = items.filter((it) => it.prof.combatType === "RANGED");
       } else if (activeMajorFilter === "HYBRID") {
         items = items.filter((it) => it.prof.combatType === "HYBRID");
+      } else if (
+        activeMajorFilter === "PHYSICAL" ||
+        activeMajorFilter === "MAGIC" ||
+        activeMajorFilter === "TRUE"
+      ) {
+        items = items.filter((it) => {
+          const dmgs = (it.prof.damageTypes || ["PHYSICAL"]).map((d) =>
+            String(d).toUpperCase(),
+          );
+          return dmgs.includes(activeMajorFilter);
+        });
       }
     }
 
@@ -1773,19 +1834,24 @@
       if (isUnlocked && enemy.intents && enemy.intents.length > 0) {
         abilitiesHtml = enemy.intents
           .map((it) => {
+            const rawType = String(it.type || "ACTION").toUpperCase();
+            const displayType = rawType === "ATTACK_DEBUFF" ? "DEBUFF" : rawType;
             let tagColor = "rgba(56, 189, 248, 0.15)";
             let tagText = "#38bdf8";
-            if (it.type === "ATTACK") {
+            if (displayType === "ATTACK") {
               tagColor = "rgba(244, 63, 94, 0.15)";
               tagText = "#fb7185";
-            } else if (it.type && it.type.includes("SHIELD")) {
+            } else if (displayType === "DEBUFF") {
+              tagColor = "rgba(245, 158, 11, 0.15)";
+              tagText = "#fbbf24";
+            } else if (displayType && displayType.includes("SHIELD")) {
               tagColor = "rgba(16, 185, 129, 0.15)";
               tagText = "#34d399";
             }
             return `
               <div class="codex-ability-row">
                 <div class="codex-ability-top">
-                  <span class="codex-ability-tag" style="background: ${tagColor}; color: ${tagText}">${it.type}</span>
+                  <span class="codex-ability-tag" style="background: ${tagColor}; color: ${tagText}">${displayType}</span>
                   <span class="codex-ability-name">${it.label || "Action"}</span>
                 </div>
                 <div class="codex-ability-desc">${it.desc || "Executes standard curricular action."}</div>

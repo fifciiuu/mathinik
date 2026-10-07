@@ -459,6 +459,89 @@ function initProfileTranscript() {
       honorsTable.classList.add("hidden");
     });
   }
+
+  hydrateGuestHistoryTables();
+}
+
+function hydrateGuestHistoryTables() {
+  const honorsTable = document.getElementById("honorsTable");
+  const recentTable = document.getElementById("recentTable");
+  if (!honorsTable && !recentTable) return;
+
+  let guestRuns = [];
+  let guestHonors = [];
+  try {
+    const rawR = localStorage.getItem("mathinik_guest_runs");
+    if (rawR) guestRuns = JSON.parse(rawR) || [];
+    const rawH = localStorage.getItem("mathinik_guest_honors");
+    if (rawH) guestHonors = JSON.parse(rawH) || [];
+  } catch (e) {}
+
+  const buildRow = (r, isHonor) => {
+    const realm = String(r.realm || "OVERWORLD").toUpperCase();
+    const round = Number(r.round_reached || r.roundsCleared || 1);
+    const outcome = String(r.outcome || "DEFEAT").toUpperCase();
+    const combo = Number(r.max_combo || 0);
+    const fast = Number(r.fast_solves || 0);
+    const total = Number(r.total_solves || 0);
+    const dtStr = r.created_at
+      ? new Date(r.created_at).toLocaleDateString(undefined, {
+          month: "short",
+          day: "numeric",
+        })
+      : "RECENT";
+    const badgeCls =
+      outcome === "DEFEAT"
+        ? "badge-rose"
+        : outcome === "FORFEIT"
+          ? "badge-gold"
+          : "badge-emerald";
+    const roundCol = isHonor ? "var(--accent-gold)" : "var(--accent-cyan)";
+    return `
+      <tr class="guest-hydrated-row">
+        <td class="col-realm"><span class="badge badge-realm" style="font-size: 10px; padding: 2px 8px">${realm}</span></td>
+        <td class="col-round" style="font-weight: 700; color: ${roundCol}">Round ${round}</td>
+        <td class="col-outcome"><span class="badge ${badgeCls}" style="font-size: 10px; padding: 2px 8px">${outcome}</span></td>
+        <td class="col-combo" style="color: var(--accent-gold); font-weight: 600">x${combo}</td>
+        <td class="col-fast" style="color: var(--accent-emerald)">${fast}</td>
+        <td class="col-total" style="color: var(--text-main)">${total}</td>
+        <td class="col-date" style="color: var(--text-muted); font-size: 11px">${dtStr}</td>
+      </tr>
+    `;
+  };
+
+  if (honorsTable) {
+    const tbody = honorsTable.querySelector("tbody");
+    if (tbody) {
+      const emptyEl = tbody.querySelector(".transcript-empty-state");
+      if (emptyEl || tbody.children.length === 0) {
+        const list =
+          guestHonors.length > 0
+            ? guestHonors
+            : guestRuns.filter(
+                (r) =>
+                  r.outcome === "VICTORY" ||
+                  r.outcome === "GRADUATE" ||
+                  Number(r.round_reached || r.roundsCleared || 0) >= 30,
+              );
+        if (list.length > 0) {
+          tbody.innerHTML = list.map((r) => buildRow(r, true)).join("");
+        }
+      }
+    }
+  }
+
+  if (recentTable) {
+    const tbody = recentTable.querySelector("tbody");
+    if (tbody) {
+      const emptyEl = tbody.querySelector(".transcript-empty-state");
+      if (emptyEl || tbody.children.length === 0) {
+        if (guestRuns.length > 0) {
+          tbody.innerHTML = guestRuns.map((r) => buildRow(r, false)).join("");
+        }
+      }
+    }
+  }
 }
 
 function restoreBattleSession(sessionData, engineOptions = {}) {
@@ -7425,49 +7508,76 @@ if (typeof document !== "undefined") {
           ? combatEngine.finishBattle()
           : {};
 
+      const runRecordPayload = {
+        id: "run_" + Date.now().toString(36) + Math.random().toString(36).substring(2, 6),
+        realm: config.realm || "OVERWORLD",
+        round_reached: roundVal,
+        roundsCleared: roundVal,
+        max_combo: maxCombo,
+        fast_solves: fastSolves,
+        total_solves: totalSolves,
+        outcome: outcome || "DEFEAT",
+        pinnacle_cleared: Boolean(
+          combatEngine && combatEngine.pinnacleCleared,
+        ),
+        think_ms:
+          battleData.think_ms !== undefined
+            ? battleData.think_ms
+            : combatEngine
+              ? combatEngine.runThinkMs
+              : 0,
+        standard_run_think_ms:
+          battleData.standard_run_think_ms !== undefined
+            ? battleData.standard_run_think_ms
+            : combatEngine
+              ? combatEngine.standardRunThinkMs
+              : null,
+        major:
+          battleData.major ||
+          (combatEngine && combatEngine.player
+            ? combatEngine.player.major
+            : config.major),
+        perks:
+          battleData.perks ||
+          (combatEngine && combatEngine.player
+            ? combatEngine.player.ownedPerks
+            : []),
+        mutators:
+          battleData.mutators || (combatEngine ? combatEngine.mutators : []),
+        difficulty:
+          battleData.difficulty ||
+          (combatEngine
+            ? combatEngine.difficulty
+            : config.difficulty || "medium"),
+        created_at: new Date().toISOString(),
+      };
+
+      try {
+        let guestRuns = [];
+        const rawRuns = localStorage.getItem("mathinik_guest_runs");
+        if (rawRuns) guestRuns = JSON.parse(rawRuns) || [];
+        guestRuns.unshift(runRecordPayload);
+        if (guestRuns.length > 50) guestRuns = guestRuns.slice(0, 50);
+        localStorage.setItem("mathinik_guest_runs", JSON.stringify(guestRuns));
+
+        const isHonor =
+          runRecordPayload.outcome === "VICTORY" ||
+          runRecordPayload.outcome === "GRADUATE" ||
+          runRecordPayload.round_reached >= 30;
+        if (isHonor) {
+          let guestHonors = [];
+          const rawHonors = localStorage.getItem("mathinik_guest_honors");
+          if (rawHonors) guestHonors = JSON.parse(rawHonors) || [];
+          guestHonors.unshift(runRecordPayload);
+          if (guestHonors.length > 50) guestHonors = guestHonors.slice(0, 50);
+          localStorage.setItem("mathinik_guest_honors", JSON.stringify(guestHonors));
+        }
+      } catch (e) {}
+
       fetch("/api/run/record", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          realm: config.realm,
-          round_reached: roundVal,
-          max_combo: maxCombo,
-          fast_solves: fastSolves,
-          total_solves: totalSolves,
-          outcome: outcome || "DEFEAT",
-          pinnacle_cleared: Boolean(
-            combatEngine && combatEngine.pinnacleCleared,
-          ),
-          think_ms:
-            battleData.think_ms !== undefined
-              ? battleData.think_ms
-              : combatEngine
-                ? combatEngine.runThinkMs
-                : 0,
-          standard_run_think_ms:
-            battleData.standard_run_think_ms !== undefined
-              ? battleData.standard_run_think_ms
-              : combatEngine
-                ? combatEngine.standardRunThinkMs
-                : null,
-          major:
-            battleData.major ||
-            (combatEngine && combatEngine.player
-              ? combatEngine.player.major
-              : config.major),
-          perks:
-            battleData.perks ||
-            (combatEngine && combatEngine.player
-              ? combatEngine.player.ownedPerks
-              : []),
-          mutators:
-            battleData.mutators || (combatEngine ? combatEngine.mutators : []),
-          difficulty:
-            battleData.difficulty ||
-            (combatEngine
-              ? combatEngine.difficulty
-              : config.difficulty || "medium"),
-        }),
+        body: JSON.stringify(runRecordPayload),
       }).catch(() => {});
     }
 

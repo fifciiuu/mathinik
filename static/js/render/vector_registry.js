@@ -410,45 +410,50 @@ class VectorRegistry {
       `;
     } else if (k === 'gauss') {
       defs = `
-        ${VectorRegistry._buildLinearGrad(`${p}_prussian`, [{ offset: '0%', color: '#1d4ed8' }, { offset: '40%', color: '#1e3a8a' }, { offset: '75%', color: '#172554' }, { offset: '100%', color: '#0b132b' }], role, true)}
+        ${VectorRegistry._buildLinearGrad(`${p}_prussian`, [{ offset: '0%', color: '#2563eb' }, { offset: '35%', color: '#1e3a8a' }, { offset: '70%', color: '#172554' }, { offset: '100%', color: '#090d1a' }], role, true)}
+        ${VectorRegistry._buildLinearGrad(`${p}_filigree`, [{ offset: '0%', color: '#fef08a' }, { offset: '40%', color: '#facc15' }, { offset: '75%', color: '#ca8a04' }, { offset: '100%', color: '#854d0e' }], role, true)}
         ${VectorRegistry._buildLinearGrad(`${p}_compass_brass`, VectorRegistry.MATERIAL_PRESETS.BRASS, role, true)}
-        ${VectorRegistry._buildLinearGrad(`${p}_curve_glow`, [{ offset: '0%', color: '#34d399' }, { offset: '50%', color: '#059669' }, { offset: '100%', color: '#064e3b' }], role, true)}
+        ${VectorRegistry._buildLinearGrad(`${p}_curve_glow`, [{ offset: '0%', color: '#6ee7b7' }, { offset: '45%', color: '#10b981' }, { offset: '100%', color: '#064e3b' }], role, true)}
+        ${VectorRegistry._buildLinearGrad(`${p}_flux_cyan`, [{ offset: '0%', color: '#7dd3fc' }, { offset: '50%', color: '#0284c7' }, { offset: '100%', color: '#082f49' }], role, true)}
         ${VectorRegistry._buildLinearGrad(`${p}_skin`, VectorRegistry.MATERIAL_PRESETS.SKIN, role, true)}
         ${VectorRegistry._buildLinearGrad(`${p}_hair`, [{ offset: '0%', color: '#f8fafc' }, { offset: '50%', color: '#cbd5e1' }, { offset: '100%', color: '#64748b' }], role, true)}
-        ${VectorRegistry._buildLinearGrad(`${p}_cap`, [{ offset: '0%', color: '#475569' }, { offset: '50%', color: '#334155' }, { offset: '100%', color: '#1e293b' }], role, true)}
+        ${VectorRegistry._buildLinearGrad(`${p}_cap`, [{ offset: '0%', color: '#334155' }, { offset: '50%', color: '#1e293b' }, { offset: '100%', color: '#0f172a' }], role, true)}
         ${VectorRegistry._buildLinearGrad(`${p}_cravat`, [{ offset: '0%', color: '#ffffff' }, { offset: '60%', color: '#f1f5f9' }, { offset: '100%', color: '#cbd5e1' }], role, true)}
         ${VectorRegistry._buildPatternTile(`${p}_pat_gaussian`, 'graph')}
       `;
       aura = `
-        <path d="M 12 48 Q 36 48 44 20 Q 48 6 52 20 Q 60 48 84 48" stroke="url(#${p}_curve_glow)" stroke-width="2" fill="none" class="halo-pulse-harmonic" />
-        <line x1="10" y1="48" x2="86" y2="48" stroke="#10b981" stroke-width="1" stroke-dasharray="2 2" />
-        <text x="48" y="10" text-anchor="middle" font-size="7" fill="#10b981" font-family="JetBrains Mono, monospace">5050</text>
+        <ellipse cx="48" cy="48" rx="34" ry="14" stroke="url(#${p}_flux_cyan)" stroke-width="1.2" stroke-dasharray="3 3" fill="none" opacity="0.65" class="halo-spin-cw" />
+        <path d="M 10 48 C 26 48 36 22 42 14 C 46 8 50 8 54 14 C 60 22 70 48 86 48" stroke="url(#${p}_curve_glow)" stroke-width="2.6" fill="none" class="halo-pulse-harmonic" />
+        <line x1="8" y1="48" x2="88" y2="48" stroke="#10b981" stroke-width="1.2" stroke-dasharray="2 2" opacity="0.85" />
+        <text x="48" y="8" text-anchor="middle" font-size="7" fill="#34d399" font-family="JetBrains Mono, monospace" font-weight="700">5050</text>
       `;
       mantle = `
-        <path d="M 28 50 C 20 68 20 102 24 120 C 34 122 62 122 72 120 C 76 102 76 68 68 50 Z" fill="url(#${p}_prussian)" stroke="#1e3a8a" stroke-width="1" />
-        <path d="M 28 50 C 20 68 20 102 24 120 C 34 122 62 122 72 120 C 76 102 76 68 68 50 Z" fill="url(#${p}_pat_gaussian)" class="char-pattern-overlay" />
+        <path d="M 26 48 C 18 68 18 104 22 122 C 32 125 64 125 74 122 C 78 104 78 68 70 48 Z" fill="url(#${p}_prussian)" stroke="#1e3a8a" stroke-width="1.2" />
+        <path d="M 26 48 C 18 68 18 104 22 122 C 32 125 64 125 74 122 C 78 104 78 68 70 48 Z" fill="url(#${p}_pat_gaussian)" class="char-pattern-overlay" />
+        <path d="M 27 50 C 20 68 20 102 23 120 M 69 50 C 76 68 76 102 73 120" stroke="url(#${p}_filigree)" stroke-width="1.5" stroke-dasharray="5 2" fill="none" />
       `;
       body = `
         <g class="char-limb char-shadow">
           <ellipse cx="48" cy="130" rx="26" ry="4.5" fill="rgba(0,0,0,0.35)" />
         </g>
         <g class="char-limb char-leg char-leg-left">
-          <rect x="39" y="85" width="8" height="36" rx="2" fill="#334155" />
-          <rect x="36" y="118" width="13" height="8" rx="2" fill="#0f172a" />
+          <rect x="39" y="85" width="8" height="36" rx="2" fill="#1e293b" />
+          <rect x="36" y="118" width="13" height="8" rx="2" fill="#090d16" />
         </g>
         <g class="char-limb char-leg char-leg-right">
-          <rect x="49" y="85" width="8" height="36" rx="2" fill="#334155" />
-          <rect x="47" y="118" width="13" height="8" rx="2" fill="#0f172a" />
+          <rect x="49" y="85" width="8" height="36" rx="2" fill="#1e293b" />
+          <rect x="47" y="118" width="13" height="8" rx="2" fill="#090d16" />
         </g>
         <g class="char-limb char-torso">
           <path d="M 33 48 L 63 48 L 59 86 L 37 86 Z" fill="url(#${p}_prussian)" stroke="#172554" stroke-width="1" />
           <path d="M 44 48 L 52 48 L 50 64 L 46 64 Z" fill="url(#${p}_cravat)" stroke="#cbd5e1" stroke-width="0.8" />
-          <rect x="44" y="60" width="8" height="2" fill="url(#${p}_compass_brass)" />
+          <circle cx="48" cy="58" r="1.5" fill="url(#${p}_filigree)" />
+          <rect x="43" y="62" width="10" height="2" fill="url(#${p}_filigree)" />
         </g>
         <g class="char-limb char-left-arm">
           <path d="M 34 52 Q 24 64 26 74" stroke="url(#${p}_prussian)" stroke-width="7" stroke-linecap="round" fill="none" />
           <circle cx="26" cy="75" r="3.5" fill="url(#${p}_skin)" />
-          <rect x="18" y="70" width="12" height="15" rx="1" fill="#fef3c7" stroke="#94a3b8" stroke-width="0.8" />
+          <rect x="18" y="70" width="12" height="15" rx="1" fill="#fef3c7" stroke="#ca8a04" stroke-width="0.8" />
         </g>
       `;
       head = `
@@ -460,7 +465,7 @@ class VectorRegistry {
           </g>
         </g>
         <path d="M 33 26 C 36 12 60 12 63 26 Z" fill="url(#${p}_cap)" />
-        <path d="M 34 24 Q 48 18 62 24" stroke="url(#${p}_cap)" stroke-width="3" fill="none" />
+        <path d="M 34 24 Q 48 18 62 24" stroke="url(#${p}_filigree)" stroke-width="2" fill="none" />
         <path d="M 34 26 C 32 34 32 44 36 50 C 37 42 38 34 37 26 Z" fill="url(#${p}_hair)" />
         <path d="M 62 26 C 64 34 64 44 60 50 C 59 42 58 34 59 26 Z" fill="url(#${p}_hair)" />
       `;
@@ -468,9 +473,10 @@ class VectorRegistry {
         <path d="M 60 52 Q 72 58 78 64" stroke="url(#${p}_prussian)" stroke-width="7" stroke-linecap="round" fill="none" />
         <circle cx="79" cy="65" r="4" fill="url(#${p}_skin)" />
         <g class="weapon-container char-weapon-visual relic-float-subtle">
-          <path d="M 80 20 L 74 65 M 80 20 L 86 65" stroke="url(#${p}_compass_brass)" stroke-width="2.5" stroke-linecap="round" />
-          <circle cx="80" cy="20" r="3" fill="url(#${p}_compass_brass)" />
-          <path d="M 75 42 Q 80 46 85 42" stroke="#ca8a04" stroke-width="1.2" fill="none" />
+          <path d="M 80 18 L 73 66 M 80 18 L 87 66" stroke="url(#${p}_compass_brass)" stroke-width="2.6" stroke-linecap="round" />
+          <circle cx="80" cy="18" r="3.5" fill="url(#${p}_filigree)" />
+          <path d="M 74 42 Q 80 47 86 42" stroke="url(#${p}_filigree)" stroke-width="1.4" fill="none" />
+          <line x1="80" y1="20" x2="80" y2="44" stroke="#38bdf8" stroke-width="1" stroke-dasharray="2 1" />
         </g>
       `;
     } else if (k === 'euler') {
@@ -823,37 +829,44 @@ class VectorRegistry {
       `;
     } else if (k === 'lovelace') {
       defs = `
-        ${VectorRegistry._buildLinearGrad(`${p}_violet`, [{ offset: '0%', color: '#6b21a8' }, { offset: '40%', color: '#581c87' }, { offset: '80%', color: '#3b0764' }, { offset: '100%', color: '#1e1b4b' }], role, true)}
-        ${VectorRegistry._buildLinearGrad(`${p}_punchcard_tape`, [{ offset: '0%', color: '#fef3c7' }, { offset: '60%', color: '#fde68a' }, { offset: '100%', color: '#d97706' }], role, true)}
+        ${VectorRegistry._buildLinearGrad(`${p}_violet`, [{ offset: '0%', color: '#8b5cf6' }, { offset: '35%', color: '#6b21a8' }, { offset: '75%', color: '#4c1d95' }, { offset: '100%', color: '#1e1035' }], role, true)}
+        ${VectorRegistry._buildLinearGrad(`${p}_punchcard_tape`, [{ offset: '0%', color: '#fef3c7' }, { offset: '50%', color: '#fde68a' }, { offset: '100%', color: '#d97706' }], role, true)}
         ${VectorRegistry._buildLinearGrad(`${p}_spindle_brass`, VectorRegistry.MATERIAL_PRESETS.BRASS, role, true)}
+        ${VectorRegistry._buildLinearGrad(`${p}_gold_filigree`, [{ offset: '0%', color: '#fef08a' }, { offset: '50%', color: '#facc15' }, { offset: '100%', color: '#ca8a04' }], role, true)}
+        ${VectorRegistry._buildLinearGrad(`${p}_bernoulli_cyan`, [{ offset: '0%', color: '#67e8f9' }, { offset: '50%', color: '#06b6d4' }, { offset: '100%', color: '#0e7490' }], role, true)}
         ${VectorRegistry._buildLinearGrad(`${p}_skin`, VectorRegistry.MATERIAL_PRESETS.SKIN, role, true)}
         ${VectorRegistry._buildLinearGrad(`${p}_hair`, [{ offset: '0%', color: '#78350f' }, { offset: '45%', color: '#451a03' }, { offset: '85%', color: '#1c1917' }, { offset: '100%', color: '#0c0a09' }], role, true)}
         ${VectorRegistry._buildLinearGrad(`${p}_silk_trim`, [{ offset: '0%', color: '#6ee7b7' }, { offset: '50%', color: '#10b981' }, { offset: '100%', color: '#047857' }], role, true)}
         ${VectorRegistry._buildPatternTile(`${p}_pat_jacquard`, 'weave')}
       `;
       aura = `
-        <path d="M 22 28 C 30 12 66 12 74 28 C 82 44 48 60 48 68 C 48 76 68 84 76 96" stroke="url(#${p}_punchcard_tape)" stroke-width="2.5" stroke-dasharray="4 2" fill="none" class="halo-spin-cw" />
-        <text x="48" y="10" text-anchor="middle" font-size="7" fill="#34d399" font-family="JetBrains Mono, monospace" class="unmirrored-prop">B_n = Bernoulli</text>
+        <circle cx="48" cy="48" r="32" stroke="url(#${p}_gold_filigree)" stroke-width="1.2" stroke-dasharray="3 3" fill="none" class="halo-spin-cw" opacity="0.75" />
+        <path d="M 20 28 C 30 12 66 12 76 28 C 84 44 48 60 48 68 C 48 76 68 84 76 96" stroke="url(#${p}_punchcard_tape)" stroke-width="2.6" stroke-dasharray="4 2" fill="none" class="halo-spin-cw" />
+        <text x="48" y="8" text-anchor="middle" font-size="7" fill="#34d399" font-family="JetBrains Mono, monospace" font-weight="700" class="unmirrored-prop">B_n = Bernoulli</text>
       `;
       mantle = `
-        <path d="M 30 64 C 20 80 18 108 22 122 C 34 125 62 125 74 122 C 78 108 76 80 66 64 Z" fill="url(#${p}_violet)" stroke="#7c3aed" stroke-width="1" />
-        <path d="M 30 64 C 20 80 18 108 22 122 C 34 125 62 125 74 122 C 78 108 76 80 66 64 Z" fill="url(#${p}_pat_jacquard)" class="char-pattern-overlay" />
+        <path d="M 28 62 C 16 80 14 108 18 122 C 32 126 64 126 78 122 C 82 108 80 80 68 62 Z" fill="url(#${p}_violet)" stroke="#7c3aed" stroke-width="1.2" />
+        <path d="M 28 62 C 16 80 14 108 18 122 C 32 126 64 126 78 122 C 82 108 80 80 68 62 Z" fill="url(#${p}_pat_jacquard)" class="char-pattern-overlay" />
+        <path d="M 24 90 C 34 94 62 94 72 90" stroke="url(#${p}_gold_filigree)" stroke-width="1.4" fill="none" stroke-dasharray="4 2" />
+        <path d="M 20 110 C 34 114 62 114 76 110" stroke="url(#${p}_punchcard_tape)" stroke-width="1.4" fill="none" stroke-dasharray="3 2" />
       `;
       body = `
         <g class="char-limb char-shadow">
           <ellipse cx="48" cy="130" rx="26" ry="4.5" fill="rgba(0,0,0,0.35)" />
         </g>
         <g class="char-limb char-leg char-leg-left">
-          <rect x="40" y="85" width="7" height="38" rx="2" fill="#4c1d95" />
-          <rect x="38" y="120" width="11" height="7" rx="2" fill="#0b101d" />
+          <rect x="40" y="85" width="7" height="38" rx="2" fill="#3b0764" />
+          <rect x="38" y="120" width="11" height="7" rx="2" fill="#090d16" />
         </g>
         <g class="char-limb char-leg char-leg-right">
-          <rect x="49" y="85" width="7" height="38" rx="2" fill="#4c1d95" />
-          <rect x="47" y="120" width="11" height="7" rx="2" fill="#0b101d" />
+          <rect x="49" y="85" width="7" height="38" rx="2" fill="#3b0764" />
+          <rect x="47" y="120" width="11" height="7" rx="2" fill="#090d16" />
         </g>
         <g class="char-limb char-torso">
-          <path d="M 34 48 L 62 48 L 57 66 L 65 92 L 31 92 L 39 66 Z" fill="url(#${p}_violet)" />
-          <path d="M 43 54 L 53 54 L 51 68 L 45 68 Z" fill="url(#${p}_silk_trim)" />
+          <path d="M 34 48 L 62 48 L 57 66 L 65 92 L 31 92 L 39 66 Z" fill="url(#${p}_violet)" stroke="#581c87" stroke-width="1" />
+          <path d="M 43 52 L 53 52 L 51 68 L 45 68 Z" fill="url(#${p}_silk_trim)" />
+          <circle cx="48" cy="58" r="2" fill="url(#${p}_gold_filigree)" />
+          <line x1="43" y1="64" x2="53" y2="64" stroke="url(#${p}_gold_filigree)" stroke-width="1" />
         </g>
         <g class="char-limb char-left-arm">
           <path d="M 34 52 Q 24 64 26 74" stroke="url(#${p}_violet)" stroke-width="7" stroke-linecap="round" fill="none" />
@@ -862,6 +875,7 @@ class VectorRegistry {
             <rect x="18" y="70" width="12" height="16" rx="1" fill="url(#${p}_punchcard_tape)" stroke="#78350f" stroke-width="0.8" />
             <circle cx="22" cy="74" r="0.8" fill="#000" />
             <circle cx="26" cy="78" r="0.8" fill="#000" />
+            <circle cx="22" cy="82" r="0.8" fill="#000" />
           </g>
         </g>
       `;
@@ -873,18 +887,21 @@ class VectorRegistry {
             <circle cx="53" cy="30" r="1.5" fill="#0f172a" />
           </g>
         </g>
-        <circle cx="33" cy="28" r="5" fill="url(#${p}_hair)" />
-        <circle cx="63" cy="28" r="5" fill="url(#${p}_hair)" />
+        <circle cx="33" cy="28" r="5.5" fill="url(#${p}_hair)" />
+        <circle cx="63" cy="28" r="5.5" fill="url(#${p}_hair)" />
         <path d="M 33 26 Q 48 13 63 26 C 60 17 54 15 48 15 C 42 15 36 17 33 26 Z" fill="url(#${p}_hair)" />
-        <circle cx="34" cy="24" r="1.5" fill="#ffffff" />
-        <circle cx="62" cy="24" r="1.5" fill="#ffffff" />
+        <circle cx="34" cy="24" r="2" fill="#ffffff" stroke="url(#${p}_gold_filigree)" stroke-width="0.5" />
+        <circle cx="62" cy="24" r="2" fill="#ffffff" stroke="url(#${p}_gold_filigree)" stroke-width="0.5" />
+        <path d="M 40 18 Q 48 20 56 18" stroke="url(#${p}_gold_filigree)" stroke-width="1.2" fill="none" />
       `;
       gear = `
         <path d="M 60 52 Q 72 58 78 64" stroke="url(#${p}_violet)" stroke-width="7" stroke-linecap="round" fill="none" />
         <circle cx="79" cy="65" r="4" fill="url(#${p}_skin)" />
         <g class="weapon-container char-weapon-visual relic-float-subtle">
-          <polygon points="80,20 84,48 80,76 76,48" fill="url(#${p}_spindle_brass)" stroke="#d97706" stroke-width="1" />
-          <line x1="72" y1="48" x2="88" y2="48" stroke="#34d399" stroke-width="2" />
+          <polygon points="80,18 85,48 80,78 75,48" fill="url(#${p}_spindle_brass)" stroke="#d97706" stroke-width="1.2" />
+          <circle cx="80" cy="48" r="7" stroke="url(#${p}_gold_filigree)" stroke-width="1.5" stroke-dasharray="2 2" fill="none" />
+          <line x1="70" y1="48" x2="90" y2="48" stroke="url(#${p}_bernoulli_cyan)" stroke-width="2.2" />
+          <circle cx="80" cy="48" r="2.5" fill="url(#${p}_bernoulli_cyan)" />
         </g>
       `;
     } else if (k === 'neumann') {
@@ -950,25 +967,30 @@ class VectorRegistry {
       `;
     } else if (k === 'shannon') {
       defs = `
-        ${VectorRegistry._buildLinearGrad(`${p}_tweed`, [{ offset: '0%', color: '#475569' }, { offset: '45%', color: '#334155' }, { offset: '80%', color: '#1e293b' }, { offset: '100%', color: '#0f172a' }], role, true)}
-        ${VectorRegistry._buildLinearGrad(`${p}_mantle`, [{ offset: '0%', color: '#14b8a6' }, { offset: '40%', color: '#0f766e' }, { offset: '80%', color: '#115e59' }, { offset: '100%', color: '#042f2e' }], role, true)}
+        ${VectorRegistry._buildLinearGrad(`${p}_tweed`, [{ offset: '0%', color: '#64748b' }, { offset: '40%', color: '#334155' }, { offset: '75%', color: '#1e293b' }, { offset: '100%', color: '#090d16' }], role, true)}
+        ${VectorRegistry._buildLinearGrad(`${p}_mantle`, [{ offset: '0%', color: '#2dd4bf' }, { offset: '35%', color: '#14b8a6' }, { offset: '75%', color: '#0f766e' }, { offset: '100%', color: '#042f2e' }], role, true)}
         ${VectorRegistry._buildLinearGrad(`${p}_skin`, VectorRegistry.MATERIAL_PRESETS.SKIN, role, true)}
         ${VectorRegistry._buildLinearGrad(`${p}_hair`, [{ offset: '0%', color: '#cbd5e1' }, { offset: '50%', color: '#64748b' }, { offset: '100%', color: '#334155' }], role, true)}
         ${VectorRegistry._buildLinearGrad(`${p}_tie`, [{ offset: '0%', color: '#2dd4bf' }, { offset: '50%', color: '#0d9488' }, { offset: '100%', color: '#115e59' }], role, true)}
-        ${VectorRegistry._buildLinearGrad(`${p}_pulse_glow`, [{ offset: '0%', color: '#99f6e4' }, { offset: '40%', color: '#5eead4' }, { offset: '75%', color: '#0d9488' }, { offset: '100%', color: '#134e4a' }], role, true)}
+        ${VectorRegistry._buildLinearGrad(`${p}_circuit_glow`, [{ offset: '0%', color: '#99f6e4' }, { offset: '40%', color: '#5eead4' }, { offset: '75%', color: '#0d9488' }, { offset: '100%', color: '#134e4a' }], role, true)}
+        ${VectorRegistry._buildLinearGrad(`${p}_sphere_glow`, [{ offset: '0%', color: '#a7f3d0' }, { offset: '45%', color: '#34d399' }, { offset: '100%', color: '#059669' }], role, true)}
+        ${VectorRegistry._buildLinearGrad(`${p}_stream_cyan`, [{ offset: '0%', color: '#a5f3fc' }, { offset: '50%', color: '#38bdf8' }, { offset: '100%', color: '#0284c7' }], role, true)}
         ${VectorRegistry._buildLinearGrad(`${p}_modulator_brass`, VectorRegistry.MATERIAL_PRESETS.BRASS, role, true)}
         ${VectorRegistry._buildPatternTile(`${p}_pat_signal`, 'circuit')}
       `;
       aura = `
-        <path d="M 18 42 C 30 20 42 20 48 38 C 54 56 66 56 78 34" stroke="url(#${p}_pulse_glow)" stroke-width="2.5" fill="none" class="halo-spin-cw" />
-        <circle cx="28" cy="28" r="3" fill="#5eead4" />
-        <circle cx="68" cy="48" r="3" fill="#5eead4" />
-        <line x1="28" y1="28" x2="48" y2="38" stroke="#5eead4" stroke-width="1" stroke-dasharray="2 2" />
-        <line x1="48" y1="38" x2="68" y2="48" stroke="#5eead4" stroke-width="1" stroke-dasharray="2 2" />
-        <text x="48" y="10" text-anchor="middle" font-size="7" fill="#5eead4" font-family="JetBrains Mono, monospace">H(X)=-Σ P log P</text>
+        <path d="M 16 44 C 28 20 42 20 48 36 C 54 52 68 52 80 32" stroke="url(#${p}_circuit_glow)" stroke-width="2.6" fill="none" class="halo-spin-cw" />
+        <line x1="28" y1="24" x2="48" y2="18" stroke="#5eead4" stroke-width="1.2" stroke-dasharray="2 2" opacity="0.8" />
+        <line x1="48" y1="18" x2="68" y2="24" stroke="#5eead4" stroke-width="1.2" stroke-dasharray="2 2" opacity="0.8" />
+        <circle cx="28" cy="24" r="3.5" fill="url(#${p}_sphere_glow)" stroke="#a7f3d0" stroke-width="1" class="relic-float-subtle" />
+        <circle cx="68" cy="24" r="3.5" fill="url(#${p}_sphere_glow)" stroke="#a7f3d0" stroke-width="1" class="relic-float-subtle" />
+        <circle cx="48" cy="18" r="4" fill="url(#${p}_sphere_glow)" stroke="#a7f3d0" stroke-width="1" class="relic-float-subtle" />
+        <text x="48" y="8" text-anchor="middle" font-size="7" fill="#5eead4" font-family="JetBrains Mono, monospace" font-weight="700">H(X)=-Σ P log P</text>
+        <text x="24" y="44" font-size="5" fill="#a5f3fc" font-family="JetBrains Mono, monospace" opacity="0.85">0101</text>
+        <text x="64" y="44" font-size="5" fill="#a5f3fc" font-family="JetBrains Mono, monospace" opacity="0.85">1010</text>
       `;
       mantle = `
-        <path d="M 28 50 C 22 68 22 100 26 118 C 36 120 60 120 70 118 C 74 100 74 68 68 50 Z" fill="url(#${p}_mantle)" stroke="#042f2e" stroke-width="1" />
+        <path d="M 28 50 C 22 68 22 100 26 118 C 36 120 60 120 70 118 C 74 100 74 68 68 50 Z" fill="url(#${p}_mantle)" stroke="#042f2e" stroke-width="1.2" />
         <path d="M 28 50 C 22 68 22 100 26 118 C 36 120 60 120 70 118 C 74 100 74 68 68 50 Z" fill="url(#${p}_pat_signal)" class="char-pattern-overlay" />
       `;
       body = `
@@ -976,21 +998,23 @@ class VectorRegistry {
           <ellipse cx="48" cy="130" rx="26" ry="4.5" fill="rgba(0,0,0,0.35)" />
         </g>
         <g class="char-limb char-leg char-leg-left">
-          <rect x="39" y="85" width="8" height="36" rx="2" fill="#78350f" />
-          <rect x="36" y="118" width="13" height="8" rx="2" fill="#451a03" />
+          <rect x="39" y="85" width="8" height="36" rx="2" fill="#1e293b" />
+          <rect x="36" y="118" width="13" height="8" rx="2" fill="#090d16" />
         </g>
         <g class="char-limb char-leg char-leg-right">
-          <rect x="49" y="85" width="8" height="36" rx="2" fill="#78350f" />
-          <rect x="47" y="118" width="13" height="8" rx="2" fill="#451a03" />
+          <rect x="49" y="85" width="8" height="36" rx="2" fill="#1e293b" />
+          <rect x="47" y="118" width="13" height="8" rx="2" fill="#090d16" />
         </g>
         <g class="char-limb char-torso">
-          <path d="M 33 48 L 63 48 L 59 86 L 37 86 Z" fill="url(#${p}_tweed)" stroke="#cbd5e1" stroke-width="1" />
-          <line x1="48" y1="52" x2="48" y2="68" stroke="url(#${p}_tie)" stroke-width="2.5" />
+          <path d="M 33 48 L 63 48 L 59 86 L 37 86 Z" fill="url(#${p}_tweed)" stroke="#1e293b" stroke-width="1.2" />
+          <path d="M 44 48 L 48 56 L 52 48 Z" fill="#ffffff" />
+          <line x1="48" y1="52" x2="48" y2="72" stroke="url(#${p}_tie)" stroke-width="2.5" />
+          <circle cx="48" cy="76" r="1.5" fill="#facc15" />
         </g>
         <g class="char-limb char-left-arm">
-          <path d="M 34 52 Q 24 64 26 74" stroke="url(#${p}_tweed)" stroke-width="7" stroke-linecap="round" fill="none" />
+          <path d="M 34 52 Q 22 62 26 74" stroke="url(#${p}_tweed)" stroke-width="7" stroke-linecap="round" fill="none" />
           <circle cx="26" cy="75" r="3.5" fill="url(#${p}_skin)" />
-          <circle cx="24" cy="74" r="5" fill="url(#${p}_modulator_brass)" stroke="#78350f" stroke-width="1" />
+          <circle cx="22" cy="72" r="3" fill="url(#${p}_sphere_glow)" stroke="#a7f3d0" stroke-width="0.8" />
         </g>
       `;
       head = `
@@ -1004,14 +1028,16 @@ class VectorRegistry {
         <path d="M 33 26 C 36 16 44 14 48 14 C 52 14 60 16 63 26 Z" fill="url(#${p}_hair)" />
         <circle cx="44" cy="30" r="3" stroke="#14b8a6" stroke-width="1" fill="none" />
         <circle cx="52" cy="30" r="3" stroke="#14b8a6" stroke-width="1" fill="none" />
+        <line x1="47" y1="30" x2="49" y2="30" stroke="#14b8a6" stroke-width="1" />
       `;
       gear = `
-        <path d="M 60 52 Q 72 58 78 64" stroke="url(#${p}_tweed)" stroke-width="7" stroke-linecap="round" fill="none" />
-        <circle cx="79" cy="65" r="4" fill="url(#${p}_skin)" />
+        <path d="M 60 52 Q 74 60 76 72" stroke="url(#${p}_tweed)" stroke-width="7" stroke-linecap="round" fill="none" />
+        <circle cx="76" cy="73" r="3.5" fill="url(#${p}_skin)" />
         <g class="weapon-container char-weapon-visual relic-float-subtle">
-          <rect x="78" y="24" width="8" height="46" rx="2" fill="url(#${p}_modulator_brass)" stroke="#0f766e" stroke-width="1" />
-          <circle cx="82" cy="30" r="6" fill="#14b8a6" class="halo-pulse-harmonic" />
-          <line x1="82" y1="36" x2="82" y2="70" stroke="#facc15" stroke-width="1.5" />
+          <rect x="76" y="24" width="8" height="46" rx="2" fill="url(#${p}_modulator_brass)" stroke="#0f766e" stroke-width="1" />
+          <circle cx="80" cy="30" r="6" fill="#14b8a6" class="halo-pulse-harmonic" />
+          <line x1="80" y1="36" x2="80" y2="70" stroke="#5eead4" stroke-width="1.6" />
+          <circle cx="84" cy="20" r="3" fill="url(#${p}_sphere_glow)" stroke="#a7f3d0" stroke-width="0.8" />
         </g>
       `;
     } else if (k === 'turing') {

@@ -142,6 +142,10 @@ class GeometryFactory {
     role = "player",
     options = {},
   ) {
+    if (characterKey && typeof characterKey === "object") {
+      options = Object.assign({}, characterKey, options);
+      characterKey = characterKey.key || characterKey.id || characterKey.major || "student_crammer";
+    }
     const cacheKey = `char_${characterKey}_${size}_${role}_${JSON.stringify(options)}`;
     const engine =
       typeof window !== "undefined" && window.SvgEngine
@@ -171,6 +175,9 @@ class GeometryFactory {
     role = "player",
     options = {},
   ) {
+    if (characterKey && typeof characterKey === "object") {
+      options = Object.assign({}, characterKey, options);
+    }
     const isPlayer = role === "player" || role === "student" || role === "inspect";
     const width = size;
     const height = Math.round(size * 1.36);
@@ -183,7 +190,7 @@ class GeometryFactory {
     const shoeGradId = `shoe_grad_${Math.random().toString(36).substring(2, 8)}`;
     const wandGlowId = `wand_glow_${Math.random().toString(36).substring(2, 8)}`;
 
-    const cleanKey = (characterKey || "").toLowerCase().trim();
+    const cleanKey = String((typeof characterKey === "object" ? characterKey.key || characterKey.id : characterKey) || "student_crammer").toLowerCase().trim();
     const upperKey = cleanKey.toUpperCase();
     const strippedKey = cleanKey.replace(/^student_/, "");
 

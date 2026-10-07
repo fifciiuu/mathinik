@@ -537,7 +537,7 @@ endblock %} {% block extra_css %}
                   >TACTICAL RECON DOSSIER</span
                 >
                 <span class="intel-callsign" id="reconCallsign"
-                  >CALL-SIGN: THE HARMONIC RATIO</span
+                  >MONIKER: THE HARMONIC RATIO</span
                 >
               </div>
               <div class="intel-title" id="realmIntelTitle">
@@ -839,6 +839,9 @@ endblock %} {% block extra_css %}
         .replace(/_/g, " ")
         .toUpperCase();
 
+      const totalBadges = 1 + (m.damageTypes || ["PHYSICAL"]).length;
+      const tripleCls = totalBadges >= 3 ? " has-triple-badges" : "";
+
       card.innerHTML = `
         <div class="major-card-compact-head">
           <div class="major-card-compact-icon">
@@ -847,7 +850,7 @@ endblock %} {% block extra_css %}
         </div>
         <div class="major-card-compact-name">${m.title || m.name}</div>
         <div class="major-card-compact-moniker">[${moniker}]</div>
-        <div class="major-card-compact-badges">
+        <div class="major-card-compact-badges${tripleCls}">
           ${badgesHtml}
         </div>
       `;
@@ -1036,7 +1039,7 @@ endblock %} {% block extra_css %}
       (enemy ? enemy.name.toUpperCase() : "UNKNOWN HOSTILE");
     const callsignEl = document.getElementById("reconCallsign");
     if (callsignEl) {
-      callsignEl.textContent = `CALL-SIGN: ${callsign}`;
+      callsignEl.textContent = `MONIKER: ${callsign}`;
     }
 
     const intelTitle = document.getElementById("realmIntelTitle");
@@ -1083,7 +1086,7 @@ endblock %} {% block extra_css %}
     boss_euler: "THE TOPOLOGICAL SOVEREIGN",
     boss_neumann: "ARCHITECT OF THE MATRIX",
     boss_descartes: "THE DUALITY ENGINE",
-    boss_shannon: "THE ENTROPY CIPHER",
+    boss_shannon: "ARCHITECT OF INFORMATION",
     boss_einstein: "THE RELATIVISTIC PINNACLE",
     boss_turing: "THE ORACLE OF THE HALTING STATE",
   };
