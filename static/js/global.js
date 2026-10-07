@@ -143,11 +143,11 @@ function renderAcademicRadarSvg(operationStats, options = {}) {
   const safeStats = operationStats || {};
   const isCompact = Boolean(options.compact);
   const viewBox =
-    options.viewBox || (isCompact ? "-25 -20 370 300" : "0 0 460 320");
+    options.viewBox || (isCompact ? "0 0 320 340" : "0 0 460 320");
   const cx = options.cx || (isCompact ? 160 : 230);
-  const cy = options.cy || (isCompact ? 125 : 155);
-  const R_max = options.radius || (isCompact ? 65 : 105);
-  const R_label = options.labelRadius || (isCompact ? 78 : R_max + 18);
+  const cy = options.cy || (isCompact ? 170 : 155);
+  const R_max = options.radius || (isCompact ? 95 : 105);
+  const R_label = options.labelRadius || (isCompact ? 125 : R_max + 18);
 
   const rings = [0.25, 0.5, 0.75, 1.0];
   let ringsHtml = "";
@@ -217,7 +217,7 @@ function renderAcademicRadarSvg(operationStats, options = {}) {
       yAdj = 4;
     }
 
-    labelsHtml += `<text x="${lx}" y="${Number(ly) + yAdj}" text-anchor="${anchor}" class="radar-axis-label ${isEval ? "evaluated" : "muted"}">${op}</text>`;
+    labelsHtml += `<text x="${lx}" y="${Number(ly) + yAdj}" text-anchor="${anchor}" dominant-baseline="central" class="radar-axis-label ${isEval ? "evaluated" : "muted"}">${op}</text>`;
   });
 
   const polyHtml = `<polygon points="${polyPoints.join(" ")}" fill="rgba(56, 189, 248, 0.22)" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round" />`;

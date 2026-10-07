@@ -127,6 +127,7 @@ files = [
     "static/js/ui/cursor_fx.js",
     "scratch/test_p48_6b_curtain_debrief.py",
     "scratch/test_p48_6c_debrief_refinements.py",
+    "scratch/test_p48_6d_radar_alignment.py",
 ]
 
 total_comments = 0

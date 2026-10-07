@@ -247,7 +247,7 @@ class DebriefController {
         yAdj = 3;
       }
 
-      labelsHtml += `<text x="${lx}" y="${Number(ly) + yAdj}" text-anchor="${anchor}" fill="${isEval ? "#38bdf8" : "#94a3b8"}" font-size="9" font-weight="700" font-family="ui-monospace, monospace">${opNames[op]}</text>`;
+      labelsHtml += `<text x="${lx}" y="${Number(ly) + yAdj}" text-anchor="${anchor}" fill="${isEval ? "#38bdf8" : "#94a3b8"}" font-size="0.75rem" font-weight="700" letter-spacing="0.05em" font-family="ui-monospace, monospace">${op}</text>`;
     });
 
     const polyHtml = `<polygon points="${polyPoints.join(" ")}" fill="rgba(56, 189, 248, 0.22)" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round" />`;
@@ -294,12 +294,12 @@ class DebriefController {
     if (opsGrid) {
       const ops = ["ADD", "SUB", "MUL", "DIV", "FRAC", "MOD"];
       const opLabels = {
-        ADD: "Addition",
-        SUB: "Subtraction",
-        MUL: "Multiplication",
-        DIV: "Division",
-        FRAC: "Fraction",
-        MOD: "Modulo",
+        ADD: "ADDITION",
+        SUB: "SUBTRACTION",
+        MUL: "MULTIPLICATION",
+        DIV: "DIVISION",
+        FRAC: "FRACTION",
+        MOD: "MODULO",
       };
       const stats =
         run.operationStats ||
