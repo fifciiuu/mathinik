@@ -1218,7 +1218,11 @@ body.particles-off .dynamic-spark-particle {
 }
 
 .codex-page-container,
-.profile-container {
+.codex-container,
+.home-viewport,
+.profile-container,
+.profile-modal-container,
+.page-shell {
   width: min(1440px, 96vw);
   max-width: min(1440px, 96vw);
   margin: 0 auto;

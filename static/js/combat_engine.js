@@ -626,6 +626,11 @@ class CombatEngine {
     this.round = 1;
     this.realm = options.realm || "OVERWORLD";
     this.tier = (options.tier || options.difficulty || "medium").toUpperCase();
+    this.targetFps =
+      options.targetFps ||
+      (typeof settingsManager !== "undefined" && settingsManager
+        ? settingsManager.targetFps
+        : 60);
 
     this.player = {
       name: "Player",
@@ -872,6 +877,10 @@ class CombatEngine {
     if (["snappy", "standard", "cinematic"].includes(p)) {
       this.animationPacing = p;
     }
+  }
+
+  setTargetFps(fps) {
+    this.targetFps = fps;
   }
 
   calculateBaseAv(spd) {

@@ -683,6 +683,17 @@ class ArenaViewController {
   startTelemetry(callback = null) {
     this.telemetryCallback = callback;
     const tick = (now) => {
+      const targetFps =
+        (typeof settingsManager !== "undefined" && settingsManager ? settingsManager.targetFps : null) ||
+        (this.combatEngine && this.combatEngine.targetFps ? this.combatEngine.targetFps : null) ||
+        60;
+      if (targetFps && targetFps !== "uncapped") {
+        const delta = now - this.lastFrameTime;
+        if (delta < (1000 / Number(targetFps)) - 0.5) {
+          this.telemetryRafId = requestAnimationFrame(tick);
+          return;
+        }
+      }
       this.frameCount++;
       if (now - this.fpsTimer >= 500) {
         this.fps = Math.round((this.frameCount * 1000) / (now - this.fpsTimer));

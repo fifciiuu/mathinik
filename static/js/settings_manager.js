@@ -29,6 +29,24 @@ class SettingsManager {
     } catch (e) {}
     this.graphicsPreset = storedPreset;
 
+    let storedFps = 60;
+    try {
+      const rawFps = localStorage.getItem("mathinik_target_fps");
+      if (rawFps === "uncapped") {
+        storedFps = "uncapped";
+      } else if (rawFps) {
+        const parsedFps = parseInt(rawFps, 10);
+        storedFps = [30, 60, 120].includes(parsedFps) ? parsedFps : 60;
+      } else if (storedPreset === "low") {
+        storedFps = 30;
+      } else if (storedPreset === "high") {
+        storedFps = 120;
+      } else {
+        storedFps = 60;
+      }
+    } catch (e) {}
+    this.targetFps = storedFps;
+
     let storedParticles = "on";
     try {
       storedParticles = localStorage.getItem("mathinik_particles") || "on";
@@ -213,6 +231,7 @@ class SettingsManager {
     return {
       animPacing: this.animPacing,
       graphicsPreset: this.graphicsPreset,
+      targetFps: this.targetFps,
       particles: this.particles,
       vfxQuality: this.vfxQuality,
       vignette: this.vignette,
@@ -327,21 +346,24 @@ class SettingsManager {
       this.screenShake === "off" &&
       this.vignette === "off" &&
       isParticlesOff &&
-      this.vfxQuality === "off"
+      this.vfxQuality === "off" &&
+      (this.targetFps === 30 || !this.targetFps)
     ) {
       this.graphicsPreset = "low";
     } else if (
       this.screenShake === "reduced" &&
       this.vignette === "off" &&
       isParticlesOn &&
-      this.vfxQuality === "reduced"
+      this.vfxQuality === "reduced" &&
+      (this.targetFps === 60 || !this.targetFps)
     ) {
       this.graphicsPreset = "medium";
     } else if (
       this.screenShake === "full" &&
       this.vignette === "on" &&
       isParticlesOn &&
-      this.vfxQuality === "full"
+      this.vfxQuality === "full" &&
+      (this.targetFps === 120 || !this.targetFps)
     ) {
       this.graphicsPreset = "high";
     } else {
@@ -364,16 +386,19 @@ class SettingsManager {
       this.vignette = "off";
       this.particles = "off";
       this.vfxQuality = "off";
+      this.targetFps = 30;
     } else if (preset === "medium") {
       this.screenShake = "reduced";
       this.vignette = "off";
       this.particles = "on";
       this.vfxQuality = "reduced";
+      this.targetFps = 60;
     } else if (preset === "high") {
       this.screenShake = "full";
       this.vignette = "on";
       this.particles = "on";
       this.vfxQuality = "full";
+      this.targetFps = 120;
     }
 
     try {
@@ -381,8 +406,50 @@ class SettingsManager {
       localStorage.setItem("mathinik_vignette", this.vignette);
       localStorage.setItem("mathinik_particles", this.particles);
       localStorage.setItem("mathinik_vfx", this.vfxQuality);
+      localStorage.setItem("mathinik_target_fps", this.targetFps);
     } catch (e) {}
 
+    if (
+      typeof window !== "undefined" &&
+      window.combatEngine &&
+      typeof window.combatEngine.setTargetFps === "function"
+    ) {
+      window.combatEngine.setTargetFps(this.targetFps);
+    }
+
+    this.applyBodyClasses();
+    this.syncDom();
+    if (
+      this.sfx &&
+      !this.masterMuted &&
+      !this.sfxMuted &&
+      this.sfx.playKeyClick
+    ) {
+      this.sfx.playKeyClick();
+    }
+    this.emitChange();
+  }
+
+  setTargetFps(fps) {
+    if (fps === "uncapped") {
+      this.targetFps = "uncapped";
+      this.graphicsPreset = "custom";
+    } else {
+      const parsed = parseInt(fps, 10);
+      this.targetFps = [30, 60, 120].includes(parsed) ? parsed : 60;
+      this.evaluateGraphicsPreset();
+    }
+    try {
+      localStorage.setItem("mathinik_target_fps", this.targetFps);
+      localStorage.setItem("mathinik_graphics_preset", this.graphicsPreset);
+    } catch (e) {}
+    if (
+      typeof window !== "undefined" &&
+      window.combatEngine &&
+      typeof window.combatEngine.setTargetFps === "function"
+    ) {
+      window.combatEngine.setTargetFps(this.targetFps);
+    }
     this.applyBodyClasses();
     this.syncDom();
     if (
@@ -531,6 +598,20 @@ class SettingsManager {
         const preset = card.getAttribute("data-preset");
         if (preset) {
           this.setGraphicsPreset(preset);
+        }
+      });
+    });
+
+    this.fpsCards = Array.from(
+      document.querySelectorAll(
+        "#fpsOptions .preset-pill-btn, #pauseFpsOptions .preset-pill-btn, [data-fps]",
+      ),
+    );
+    this.fpsCards.forEach((card) => {
+      card.addEventListener("click", () => {
+        const fps = card.getAttribute("data-fps");
+        if (fps) {
+          this.setTargetFps(fps);
         }
       });
     });
@@ -1126,6 +1207,21 @@ class SettingsManager {
         card.classList.remove("active");
       }
     });
+
+    if (this.fpsCards) {
+      this.fpsCards.forEach((card) => {
+        const fpsAttr = card.getAttribute("data-fps");
+        const isActive =
+          this.targetFps === "uncapped"
+            ? fpsAttr === "uncapped"
+            : String(this.targetFps) === fpsAttr;
+        if (isActive) {
+          card.classList.add("active");
+        } else {
+          card.classList.remove("active");
+        }
+      });
+    }
 
     this.pacingCards.forEach((card) => {
       const val = card.getAttribute("data-value");

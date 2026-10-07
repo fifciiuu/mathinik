@@ -9,6 +9,8 @@
   box-sizing: border-box;
   padding: 12px 24px;
   max-width: var(--shell-max-width, 1060px);
+  width: min(1440px, 96vw);
+  max-width: min(1440px, 96vw);
   margin: 0 auto;
   gap: 12px;
   position: relative;

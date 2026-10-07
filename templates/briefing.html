@@ -1126,6 +1126,10 @@ endblock %} {% block extra_css %}
           : "STANDBY";
 
       card.innerHTML = `
+        <div class="mutator-card-header">
+          <span class="mutator-card-title">${m.name}</span>
+          <span class="mutator-status-pill">${statusText}</span>
+        </div>
         <div class="mutator-card-top">
           <div class="mutator-icon-wrap">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${iconSvg}</svg>
@@ -1134,9 +1138,7 @@ endblock %} {% block extra_css %}
             <span class="mutator-scope-badge ${scopeCls}">${m.scope}</span>
             <span class="mutator-tag-badge">${m.tag}</span>
           </div>
-          <span class="mutator-status-pill">${statusText}</span>
         </div>
-        <div class="mutator-card-title">${m.name}</div>
         <div class="mutator-effects-box">
           <div class="mutator-effect-positive">
             <svg class="effect-icon-pos" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>

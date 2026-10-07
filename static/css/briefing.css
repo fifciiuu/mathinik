@@ -1362,6 +1362,13 @@
   white-space: nowrap;
 }
 
+.mutator-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
 .mutator-status-pill {
   font-size: 8px;
   font-weight: 900;

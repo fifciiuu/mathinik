@@ -119,6 +119,7 @@ files = [
     "scratch/test_p48_combat_lab.py",
     "scratch/test_p48_1_lab_codex.py",
     "scratch/test_p48_2_codex_briefing.py",
+    "scratch/test_p48_3_sprites_governor.py",
 ]
 
 total_comments = 0

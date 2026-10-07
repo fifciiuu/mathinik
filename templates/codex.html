@@ -2134,7 +2134,7 @@
         </div>
 
         <div class="manual-grid-2col">
-          <div class="manual-info-card highlight-cyan">
+          <div class="manual-info-card zone-fast highlight-white">
             <h4 class="card-title">FAST SOLVE ZONE (70%&ndash;100% REMAINING)</h4>
             <div class="stat-pill-row">
               <span class="stat-pill">Top 30% Clock</span>
@@ -2146,7 +2146,7 @@
             </p>
           </div>
 
-          <div class="manual-info-card">
+          <div class="manual-info-card zone-standard highlight-cyan">
             <h4 class="card-title">STANDARD ZONE (41%&ndash;69% REMAINING)</h4>
             <div class="stat-pill-row">
               <span class="stat-pill">Mid-Range Clock</span>
@@ -2158,7 +2158,7 @@
             </p>
           </div>
 
-          <div class="manual-info-card highlight-rose">
+          <div class="manual-info-card zone-dud highlight-amber">
             <h4 class="card-title">DUD ZONE (11%&ndash;40% REMAINING)</h4>
             <div class="stat-pill-row">
               <span class="stat-pill">Low Clock Margin</span>
@@ -2170,7 +2170,7 @@
             </p>
           </div>
 
-          <div class="manual-info-card highlight-rose">
+          <div class="manual-info-card zone-panic highlight-rose">
             <h4 class="card-title">PANIC ZONE (&le; 10% REMAINING)</h4>
             <div class="stat-pill-row">
               <span class="stat-pill">Final 10% Margin</span>
@@ -2325,29 +2325,30 @@
         ],
         ACIDIC_PYRE: [
           { label: "BURN", color: "#f97316" },
-          { label: "SEPSIS", color: "#a855f7" },
+          { label: "SEPSIS", color: "#84cc16" },
         ],
         HEMOTOXIN: [
           { label: "BLEED", color: "#ef4444" },
-          { label: "POISON", color: "#10b981" },
+          { label: "POISON", color: "#06b6d4" },
         ],
         GANGRENE: [
           { label: "BLEED", color: "#ef4444" },
-          { label: "SEPSIS", color: "#a855f7" },
+          { label: "SEPSIS", color: "#84cc16" },
         ],
         CYTOTOXIC_SHOCK: [
-          { label: "POISON", color: "#10b981" },
-          { label: "SEPSIS", color: "#a855f7" },
+          { label: "POISON", color: "#06b6d4" },
+          { label: "SEPSIS", color: "#84cc16" },
         ],
         CATATONIA: [
-          { label: "SLEEP", color: "#6366f1" },
+          { label: "SLEEP", color: "#a855f7" },
           { label: "STUN", color: "#eab308" },
         ],
       };
       const categories = [
         {
           key: "COMBINATORY_FUSED",
-          label: "Combinatory Fused Afflictions",
+          label: "Fusions",
+          groupDesc: "Combinatory Fused Afflictions",
           groupCode: "COMBINATORY FUSED AFFLICTIONS",
           tagClass: "tag-fused",
           cardClass: "card-debuff",
@@ -2401,9 +2402,12 @@
             : item.cleanse
               ? '<span class="affliction-chip" style="color: #34d399;">CLEANSABLE</span>'
               : '<span class="affliction-chip" style="color: #f43f5e;">UNCLEANSABLE</span>';
-          const capTag = item.maxMasteryCap
-            ? "CAP: " + item.cap + " (" + item.maxMasteryCap + " w/ 3pc)"
-            : "CAP: " + item.cap;
+          const capTag = "cap: " + (item.cap || 1);
+          const durText = (cat.key === "BASE_DOT" || item.category === "BASE_DOT")
+            ? "1 turn"
+            : (item.duration || 1) === 1
+              ? "1 turn"
+              : (item.duration || 1) + " turns";
 
           let categoryTag = "DEBUFF";
           let categoryBadgeClass = cat.tagClass;
@@ -2468,8 +2472,8 @@
             capTag +
             "</span>" +
             '<span class="affliction-chip">' +
-            (item.duration || 1) +
-            " / TURN</span>" +
+            durText +
+            "</span>" +
             cleanseTag +
             "</div>" +
             '<div class="affliction-desc">' +

@@ -719,14 +719,32 @@ body.tab-manual-active #codexInspectPane,
   gap: 8px;
 }
 
-.manual-info-card.highlight-cyan {
-  border-color: rgba(6, 182, 212, 0.35);
-  background: rgba(6, 182, 212, 0.05);
+.manual-info-card.zone-fast,
+.manual-info-card.highlight-white {
+  border-color: rgba(255, 255, 255, 0.4);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%);
+  box-shadow: 0 0 16px rgba(255, 255, 255, 0.08);
 }
 
+.manual-info-card.zone-standard,
+.manual-info-card.highlight-cyan {
+  border-color: rgba(56, 189, 248, 0.35);
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.08) 0%, rgba(56, 189, 248, 0.02) 100%);
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.06);
+}
+
+.manual-info-card.zone-dud,
+.manual-info-card.highlight-amber {
+  border-color: rgba(245, 158, 11, 0.35);
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.08) 0%, rgba(245, 158, 11, 0.02) 100%);
+  box-shadow: 0 0 16px rgba(245, 158, 11, 0.06);
+}
+
+.manual-info-card.zone-panic,
 .manual-info-card.highlight-rose {
   border-color: rgba(244, 63, 94, 0.35);
-  background: rgba(244, 63, 94, 0.05);
+  background: linear-gradient(135deg, rgba(244, 63, 94, 0.08) 0%, rgba(244, 63, 94, 0.02) 100%);
+  box-shadow: 0 0 16px rgba(244, 63, 94, 0.06);
 }
 
 .card-title {
@@ -1082,33 +1100,37 @@ body.tab-manual-active #codexInspectPane,
 }
 
 .segment-ultrafast {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.14) 100%);
-  border-right: 1px solid rgba(255, 255, 255, 0.45);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0.22) 100%);
+  border-right: 1px solid rgba(255, 255, 255, 0.6);
   color: #ffffff;
-  box-shadow: inset 0 0 12px rgba(255, 255, 255, 0.25);
+  box-shadow: inset 0 0 16px rgba(255, 255, 255, 0.4);
 }
 
 .segment-fast {
-  background: linear-gradient(180deg, rgba(250, 204, 21, 0.24) 0%, rgba(250, 204, 21, 0.12) 100%);
-  border-right: 1px solid rgba(250, 204, 21, 0.35);
-  color: #facc15;
+  background: linear-gradient(180deg, rgba(251, 191, 36, 0.38) 0%, rgba(245, 158, 11, 0.18) 100%);
+  border-right: 1px solid rgba(251, 191, 36, 0.45);
+  color: #fef08a;
+  text-shadow: 0 0 8px rgba(251, 191, 36, 0.5);
 }
 
 .segment-standard {
-  background: linear-gradient(180deg, rgba(56, 189, 248, 0.18) 0%, rgba(56, 189, 248, 0.08) 100%);
-  border-right: 1px solid rgba(56, 189, 248, 0.25);
-  color: #38bdf8;
+  background: linear-gradient(180deg, rgba(56, 189, 248, 0.32) 0%, rgba(2, 132, 199, 0.15) 100%);
+  border-right: 1px solid rgba(56, 189, 248, 0.4);
+  color: #e0f2fe;
+  text-shadow: 0 0 8px rgba(56, 189, 248, 0.5);
 }
 
 .segment-dud {
-  background: linear-gradient(180deg, rgba(245, 158, 11, 0.2) 0%, rgba(245, 158, 11, 0.08) 100%);
-  border-right: 1px solid rgba(245, 158, 11, 0.3);
-  color: #fbbf24;
+  background: linear-gradient(180deg, rgba(245, 158, 11, 0.32) 0%, rgba(217, 119, 6, 0.15) 100%);
+  border-right: 1px solid rgba(245, 158, 11, 0.4);
+  color: #fed7aa;
+  text-shadow: 0 0 8px rgba(245, 158, 11, 0.4);
 }
 
 .segment-timeout {
-  background: linear-gradient(180deg, rgba(239, 68, 68, 0.28) 0%, rgba(239, 68, 68, 0.12) 100%);
-  color: #f87171;
+  background: linear-gradient(180deg, rgba(244, 63, 94, 0.4) 0%, rgba(225, 29, 72, 0.18) 100%);
+  color: #fecdd3;
+  text-shadow: 0 0 8px rgba(244, 63, 94, 0.6);
   animation: emergencyTimerPulse 1.2s ease-in-out infinite alternate;
 }
 

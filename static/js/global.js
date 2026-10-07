@@ -2339,13 +2339,28 @@ if (typeof document !== "undefined") {
       }
     }
 
-    function runContinuousTimerFrame() {
+    let lastTimerFrameTime = 0;
+    function runContinuousTimerFrame(currentTime = performance.now()) {
       if (
         combatEngine &&
         combatEngine.state === "PLAYER_TURN" &&
         combatEngine.currentProblem &&
         combatEngine.problemStartTime
       ) {
+        const targetFps =
+          combatEngine.targetFps ||
+          (typeof settingsManager !== "undefined" && settingsManager
+            ? settingsManager.targetFps
+            : 60);
+        if (targetFps && targetFps !== "uncapped") {
+          const fpsNum = Number(targetFps);
+          if (currentTime - lastTimerFrameTime < (1000 / fpsNum) - 0.5) {
+            activeTimerRafId = requestAnimationFrame(runContinuousTimerFrame);
+            return;
+          }
+        }
+        lastTimerFrameTime = currentTime;
+
         const totalTime = combatEngine.currentProblem.timeLimit || 30;
         const elapsedSec = (Date.now() - combatEngine.problemStartTime) / 1000;
         const rem = Math.max(0, totalTime - elapsedSec);
