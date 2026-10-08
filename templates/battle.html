@@ -147,8 +147,8 @@
 
           <div class="fighter-stat-plate enemy-plate" id="enemyCard">
             <div id="enemyStatusTray" class="status-tray"></div>
-            <div class="combatant-name-row">
-              <span class="combatant-name" id="enemyName">Enemy</span>
+            <span id="enemyName" style="display: none;">Enemy</span>
+            <div class="combatant-name-row enemy-telegraph-row">
               <span
                 class="combatant-intent enemy-telegraph-box"
                 id="enemyIntentTag"
@@ -185,20 +185,12 @@
                 ></div>
               </div>
             </div>
-            <div class="stats-row">
-              <span>ATK: <b id="enemyAtk">0</b></span>
-              <span>DEF: <b id="enemyDef">0</b></span>
-              <span>RES: <b id="enemyRes">0</b></span>
-              <span>SPD: <b id="enemySpd">0</b></span>
-              <span
-                >BLUNDER:
-                <b
-                  id="enemyBlunder"
-                  class="blunder-stat-chip"
-                  title="Dynamic Blunder Chance"
-                  >8%</b
-                ></span
-              >
+            <div class="stats-row enemy-stats-row">
+              <span class="stat-chip">ATK: <b id="enemyAtk">0</b></span>
+              <span class="stat-chip">DEF: <b id="enemyDef">0</b></span>
+              <span class="stat-chip">RES: <b id="enemyRes">0</b></span>
+              <span class="stat-chip">SPD: <b id="enemySpd">0</b></span>
+              <span id="enemyBlunder" style="display: none;"></span>
             </div>
           </div>
         </div>
@@ -289,12 +281,12 @@
             ></div>
             <div class="boss-grand-hp-readout">
               <span id="bossGrandHpText">0 / 0</span>
-              <span
-                class="boss-grand-shield-pill hidden"
-                id="bossGrandShieldPill"
-                >+0 SHIELD</span
-              >
             </div>
+            <span
+              class="boss-grand-shield-pill hidden"
+              id="bossGrandShieldPill"
+              >+0 SHIELD</span
+            >
           </div>
         </div>
         <div class="boss-grand-composure-row">
@@ -346,7 +338,7 @@
           <div class="tactical-feed-hint">Live Diagnostics</div>
         </div>
         <div
-          class="combat-log-container combat-feed-container"
+          class="combat-log-container combat-feed-container tactical-combat-feed"
           id="combatLogContainer"
         ></div>
       </div>
@@ -468,8 +460,8 @@
   </div>
 </div>
 
-<div class="relic-award-modal hidden" id="relicAwardModal">
-  <div class="relic-award-card">
+<div class="modal-backdrop relic-award-modal" id="relicAwardModal">
+  <div class="modal-content relic-award-card">
     <div class="relic-award-header">ACADEMIC TITAN VANQUISHED</div>
     <div class="relic-award-title" id="relicAwardTitle">
       Pythagoras's Sacred Tetractys

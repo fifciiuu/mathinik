@@ -6450,8 +6450,16 @@ class CombatEngine {
       };
 
       if (relicToAward) {
-        this.onRelicAcquired(relicToAward, () => {
+        let relicHandled = false;
+        const completeRelic = () => {
+          if (relicHandled) return;
+          relicHandled = true;
+          this._pendingRelicDone = null;
           afterRelicFlow();
+        };
+        this._pendingRelicDone = completeRelic;
+        this.onRelicAcquired(relicToAward, () => {
+          completeRelic();
         });
       } else {
         afterRelicFlow();
@@ -6481,6 +6489,12 @@ class CombatEngine {
       this.victoryProceedTimer = null;
       this._pendingVictoryProceed = null;
       proceed();
+      return true;
+    }
+    if (this.state === "VICTORY" && this._pendingRelicDone) {
+      const finishRelic = this._pendingRelicDone;
+      this._pendingRelicDone = null;
+      finishRelic();
       return true;
     }
     return false;

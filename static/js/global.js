@@ -6197,12 +6197,21 @@ if (typeof document !== "undefined") {
           );
         }
       }
+      openModal(dom.relicAwardModal);
       dom.relicAwardModal.classList.remove("hidden");
+      if (dom.btnClaimRelic) {
+        setTimeout(() => {
+          if (dom.btnClaimRelic) dom.btnClaimRelic.focus();
+        }, 50);
+      }
     }
 
     if (dom.btnClaimRelic) {
       dom.btnClaimRelic.addEventListener("click", () => {
-        if (dom.relicAwardModal) dom.relicAwardModal.classList.add("hidden");
+        if (dom.relicAwardModal) {
+          closeModal(dom.relicAwardModal);
+          dom.relicAwardModal.classList.add("hidden");
+        }
         if (activeRelicDoneCallback) {
           const cb = activeRelicDoneCallback;
           activeRelicDoneCallback = null;
@@ -7508,6 +7517,14 @@ if (typeof document !== "undefined") {
         dom.answerInput.addEventListener("keydown", (e) => {
           if (e.key === "Enter") {
             e.preventDefault();
+            if (
+              dom.relicAwardModal &&
+              (dom.relicAwardModal.classList.contains("active") ||
+                !dom.relicAwardModal.classList.contains("hidden"))
+            ) {
+              if (dom.btnClaimRelic) dom.btnClaimRelic.click();
+              return;
+            }
             submitCurrentInput();
           }
         });
@@ -7754,6 +7771,26 @@ if (typeof document !== "undefined") {
 
       window.addEventListener("keydown", (e) => {
         const activeEl = document.activeElement;
+        if (
+          dom.relicAwardModal &&
+          (dom.relicAwardModal.classList.contains("active") ||
+            !dom.relicAwardModal.classList.contains("hidden"))
+        ) {
+          if (
+            e.key === "Enter" ||
+            e.key === " " ||
+            e.code === "Space" ||
+            e.key === "Escape"
+          ) {
+            e.preventDefault();
+            if (activeEl && typeof activeEl.blur === "function") activeEl.blur();
+            if (dom.btnClaimRelic) {
+              dom.btnClaimRelic.click();
+              return;
+            }
+          }
+        }
+
         const isTyping =
           activeEl &&
           (activeEl.tagName === "INPUT" ||

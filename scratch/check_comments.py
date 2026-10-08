@@ -130,6 +130,7 @@ files = [
     "scratch/test_p48_6d_radar_alignment.py",
     "scratch/test_p48_7_purge_lab_parity.py",
     "scratch/test_p48_8_telemetry_transitions.py",
+    "scratch/test_p48_9_combat_theater.py",
 ]
 
 total_comments = 0
