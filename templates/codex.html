@@ -625,8 +625,14 @@
 
   .codex-inspect-badges {
     display: flex;
-    gap: 6px;
+    align-items: center;
+    gap: 8px;
     flex-wrap: wrap;
+  }
+
+  .codex-inspect-badges .badge-capsule {
+    height: 22px;
+    box-sizing: border-box;
   }
 
   .codex-inspect-lore {
@@ -1907,9 +1913,9 @@
           <div class="codex-inspect-titles">
             <div class="codex-inspect-name">${isUnlocked ? enemy.name : "??? (Undiscovered)"}</div>
             <div class="codex-inspect-badges">
-              <span class="codex-ability-tag" style="background: ${item.realm === "OVERWORLD" ? "rgba(16, 185, 129, 0.15)" : "rgba(168, 85, 247, 0.15)"}; color: ${item.realm === "OVERWORLD" ? "#34d399" : "#c084fc"}">${item.realm}</span>
-              <span class="codex-ability-tag" style="background: rgba(255, 255, 255, 0.08); color: ${rankColor}; border: 1px solid ${rankBorder}">${rankLabel}</span>
-              <span class="codex-ability-tag" style="background: rgba(255, 255, 255, 0.05); color: #cbd5e1">ROUND ${item.round}</span>
+              <span class="badge-capsule" style="background: ${item.realm === "OVERWORLD" ? "rgba(16, 185, 129, 0.15)" : "rgba(168, 85, 247, 0.15)"}; color: ${item.realm === "OVERWORLD" ? "#34d399" : "#c084fc"}; border: 1px solid ${item.realm === "OVERWORLD" ? "rgba(16, 185, 129, 0.3)" : "rgba(168, 85, 247, 0.3)"}">${item.realm}</span>
+              <span class="badge-capsule" style="background: rgba(255, 255, 255, 0.08); color: ${rankColor}; border: 1px solid ${rankBorder}">${rankLabel}</span>
+              <span class="badge-capsule" style="background: rgba(255, 255, 255, 0.05); color: #cbd5e1; border: 1px solid rgba(255, 255, 255, 0.12)">ROUND ${item.round}</span>
               ${isUnlocked ? getCombatClassCapsule(combatClass) : ""}
               ${isUnlocked ? getDamageCapsules(damageTypes) : ""}
               <span class="badge-capsule ${isUnlocked ? "badge-status-unlocked" : "badge-status-locked"}">${isUnlocked ? "DEFEATED" : "LOCKED"}</span>
@@ -2016,8 +2022,8 @@
           <div class="codex-inspect-titles">
             <div class="codex-inspect-name">${isUnlocked ? prof.title : "??? (Undiscovered)"}</div>
             <div class="codex-inspect-badges">
-              <span class="codex-ability-tag" style="background: rgba(250, 204, 21, 0.12); color: #fde047">${prof.role}</span>
-              <span class="codex-ability-tag" style="background: rgba(255, 255, 255, 0.05); color: #cbd5e1">${item.id}</span>
+              <span class="badge-capsule" style="background: rgba(250, 204, 21, 0.12); color: #fde047; border: 1px solid rgba(250, 204, 21, 0.3)">${prof.role}</span>
+              <span class="badge-capsule" style="background: rgba(255, 255, 255, 0.05); color: #cbd5e1; border: 1px solid rgba(255, 255, 255, 0.12)">${item.id}</span>
               ${isUnlocked ? getCombatClassCapsule(combatClass) : ""}
               ${isUnlocked ? getDamageCapsules(damageTypes) : ""}
               <span class="badge-capsule ${isUnlocked ? "badge-status-unlocked" : "badge-status-locked"}">${isUnlocked ? "UNLOCKED" : "LOCKED"}</span>

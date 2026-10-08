@@ -451,6 +451,10 @@ def get_player_stats(player_id):
                 p_dict['highest_floor'] = p_dict['highest_round']
             elif 'highest_floor' in p_dict:
                 p_dict['highest_round'] = p_dict['highest_floor']
+            p_dict['total_runs'] = p_dict.get('total_runs') if p_dict.get('total_runs') is not None else 0
+            p_dict['pinnacle_clears'] = p_dict.get('pinnacle_clears') if p_dict.get('pinnacle_clears') is not None else 0
+            p_dict['highest_round'] = p_dict.get('highest_round') if p_dict.get('highest_round') is not None else 1
+            p_dict['highest_floor'] = p_dict.get('highest_floor') if p_dict.get('highest_floor') is not None else 1
 
         career = {
             'total_recorded_runs': 0,

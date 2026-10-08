@@ -1460,22 +1460,16 @@ endblock %} {% block extra_css %}
       sessionStorage.setItem("mathinik_difficulty", activeDifficulty);
     } catch (e) {}
 
-    const curtain = document.getElementById("briefingCurtain");
-    if (curtain) {
-      curtain.classList.add("active");
-    }
-
     const mutParam =
       activeMutators.length > 0
         ? `&mutators=${encodeURIComponent(activeMutators.join(","))}`
         : "";
     const targetUrl = `/battle?major=${activeMajor}&realm=${activeRealm}&difficulty=${activeDifficulty}${mutParam}`;
-    setTimeout(
-      () => {
-        window.location.href = targetUrl;
-      },
-      curtain ? 1000 : 0,
-    );
+    if (typeof window.navigateWithCurtain === "function") {
+      window.navigateWithCurtain(targetUrl, "briefingCurtain");
+    } else {
+      window.location.href = targetUrl;
+    }
   });
 
   const btnBriefingSettings = document.getElementById("btnBriefingSettings");

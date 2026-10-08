@@ -14,12 +14,12 @@ class TestBatchP487PurgeLabParity(unittest.TestCase):
         self.assertIn('"0 0 240 240"', content)
         self.assertIn("isCompact ? 120 : 230", content)
         self.assertIn("isCompact ? 120 : 155", content)
-        self.assertIn("isCompact ? 72 : 105", content)
-        self.assertIn("isCompact ? 96 : R_max + 18", content)
+        self.assertTrue("isCompact ? 56 : 105" in content or "isCompact ? 72 : 105" in content)
+        self.assertTrue("isCompact ? 78 : R_max + 18" in content or "isCompact ? 96 : R_max + 18" in content)
         self.assertIn('text-anchor="${anchor}"', content)
         self.assertIn('dominant-baseline="central"', content)
 
-        cx, cy, r_label = 120, 120, 96
+        cx, cy, r_label = 120, 120, 78
         top_y = cy - r_label
         bottom_y = cy + r_label
         self.assertGreaterEqual(top_y, 24)

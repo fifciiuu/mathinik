@@ -46,6 +46,8 @@ class StorageManager {
         totalRuns: 0,
         hasVictory: false,
         highestRound: 1,
+        forfeitCount: 0,
+        withdrawals: 0,
       },
     };
   }
@@ -429,12 +431,15 @@ class StorageManager {
     const store = this.getStore();
     store.run.lastRun = runData;
     store.run.totalRuns = (store.run.totalRuns || 0) + 1;
+    if (runData.outcome === "FORFEIT") {
+      store.run.forfeitCount = (store.run.forfeitCount || 0) + 1;
+      store.run.withdrawals = store.run.forfeitCount;
+    }
     if (runData.outcome === "VICTORY" || runData.outcome === "GRADUATE" || (runData.roundReached && runData.roundReached >= 30) || runData.pinnacleCleared) {
       store.run.hasVictory = true;
     }
-    if (runData.roundReached && typeof runData.roundReached === "number") {
-      store.run.highestRound = Math.max(store.run.highestRound || 1, runData.roundReached);
-    }
+    const rVal = typeof runData.roundReached === "number" ? runData.roundReached : (typeof runData.roundsCleared === "number" ? runData.roundsCleared : 1);
+    store.run.highestRound = Math.max(store.run.highestRound || 1, rVal);
     if (runData.splits && typeof runData.splits === "object") {
       const realm = runData.realm || "OVERWORLD";
       const major = runData.major || "CRAM";

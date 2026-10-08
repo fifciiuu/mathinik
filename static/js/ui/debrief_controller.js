@@ -710,6 +710,10 @@ class DebriefController {
       document.querySelector(".cinematic-curtain");
 
     const navigateWithCurtain = (url) => {
+      if (typeof window !== "undefined" && typeof window.navigateWithCurtain === "function") {
+        window.navigateWithCurtain(url, "debriefCurtain");
+        return;
+      }
       try {
         sessionStorage.setItem("curtainPending", "true");
         sessionStorage.setItem("mathinik_curtain_transition", "1");

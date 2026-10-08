@@ -505,7 +505,11 @@ def profile():
             'is_enrolled': False,
             'is_provisional': True,
             'enrollment_status': 'auditing',
-            'pfp_path': None
+            'pfp_path': None,
+            'total_runs': 0,
+            'pinnacle_clears': 0,
+            'highest_round': 1,
+            'highest_floor': 1
         }
     transfer_pin = session.get('transfer_pin', '')
     return render_template('profile.html', stats=stats, is_provisional=is_provisional, transfer_pin=transfer_pin)

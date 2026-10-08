@@ -434,7 +434,9 @@ endblock %} {% block extra_css %}
     align-items: center;
     justify-content: center;
     min-height: 230px;
-    height: auto;
+    min-height: 220px;
+    max-height: 230px;
+    height: 100%;
     overflow: visible;
   }
 
@@ -600,7 +602,9 @@ endblock %} {% block extra_css %}
 
   .radar-svg {
     max-width: 100%;
+    max-height: 220px;
     height: auto;
+    aspect-ratio: 1 / 1;
     overflow: visible;
   }
 
@@ -992,63 +996,63 @@ endblock %} {% block extra_css %}
     <div class="profile-telemetry-grid analytics-grid">
       <div class="stat-card">
         <div class="stat-card-val" style="color: var(--accent-gold)">
-          {{ (stats.player and stats.player.pinnacle_clears) or 0 }}
+          {{ stats.player.pinnacle_clears or 0 }}
         </div>
         <div class="stat-card-lbl">Pinnacle Clears</div>
       </div>
 
       <div class="stat-card">
         <div class="stat-card-val" style="color: var(--accent-cyan)">
-          {{ (stats.player and stats.player.highest_round) or 1 }}
+          {{ stats.player.highest_round or 1 }}
         </div>
         <div class="stat-card-lbl">Highest Round Conquered</div>
       </div>
 
       <div class="stat-card">
         <div class="stat-card-val">
-          {{ stats.player.total_runs if stats.player else 0 }}
+          {{ stats.player.total_runs or 0 }}
         </div>
         <div class="stat-card-lbl">Total Exam Attempts</div>
       </div>
 
       <div class="stat-card">
         <div class="stat-card-val" style="color: var(--accent-emerald)">
-          {{ stats.career.total_solves if stats.career else 0 }}
+          {{ stats.career.total_solves or 0 }}
         </div>
         <div class="stat-card-lbl">Problems Solved</div>
       </div>
 
       <div class="stat-card">
         <div class="stat-card-val" style="color: var(--accent-gold)">
-          {{ stats.career.total_fast_solves if stats.career else 0 }}
+          {{ stats.career.total_fast_solves or 0 }}
         </div>
         <div class="stat-card-lbl">Fast Solve Crits</div>
       </div>
 
       <div class="stat-card">
         <div class="stat-card-val" style="color: #38bdf8">
-          {{ stats.career.fast_solve_pct if stats.career else 0.0 }}%
+          {{ stats.career.fast_solve_pct or 0.0 }}%
         </div>
         <div class="stat-card-lbl">Crit Precision Rate</div>
       </div>
 
       <div class="stat-card">
         <div class="stat-card-val" style="color: var(--accent-gold)">
-          x{{ stats.career.career_highest_combo if stats.career else 0 }}
+          x{{ stats.career.career_highest_combo or 0 }}
         </div>
         <div class="stat-card-lbl">Career Max Combo</div>
       </div>
 
       <div class="stat-card">
         <div class="stat-card-val" style="color: var(--accent-emerald)">
-          {{ stats.career.victory_count if stats.career else 0 }}
+          {{ stats.career.victory_count or 0 }}
         </div>
         <div class="stat-card-lbl">Honors Victories</div>
       </div>
 
       <div class="stat-card">
         <div class="stat-card-val" style="color: var(--accent-gold)">
-          {{ stats.career.forfeit_count if stats.career else 0 }}
+          {{ stats.career.forfeit_count or 0 }}
         </div>
         <div class="stat-card-lbl">Withdrawals</div>
       </div>

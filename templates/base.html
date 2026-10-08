@@ -51,7 +51,31 @@
               "#globalCurtain, #briefingCurtain, #battleCurtain, #debriefCurtain, #curtainOverlay, .cinematic-curtain { opacity: 1 !important; transform: translateY(0%) !important; pointer-events: auto !important; display: block !important; }";
             document.head.appendChild(st);
           }
-        } catch (e) {}
+        window.navigateWithCurtain = function(url, curtainId) {
+          try {
+            sessionStorage.setItem("curtainPending", "true");
+            sessionStorage.setItem("mathinik_curtain_transition", "1");
+          } catch (e) {}
+
+          var curtain =
+            (curtainId && document.getElementById(curtainId)) ||
+            document.querySelector(".cinematic-curtain.active") ||
+            document.querySelector(".cinematic-curtain") ||
+            document.getElementById("globalCurtain");
+
+          if (curtain) {
+            curtain.style.display = "block";
+            curtain.style.pointerEvents = "auto";
+            void curtain.offsetHeight;
+            curtain.classList.remove("curtain-revealing");
+            curtain.classList.add("active");
+            setTimeout(function () {
+              window.location.href = url;
+            }, 320);
+          } else {
+            window.location.href = url;
+          }
+        };
 
         function dismissCurtains() {
           try {

@@ -59,6 +59,10 @@ function updateCareerAnalytics(runSummary) {
   });
 
   career.totalExamsCompleted = (career.totalExamsCompleted || 0) + 1;
+  if (runSummary && runSummary.outcome === "FORFEIT") {
+    career.forfeits = (career.forfeits || 0) + 1;
+    career.withdrawals = (career.withdrawals || 0) + 1;
+  }
   career.totalSolves =
     (career.totalSolves || 0) + (runSummary.totalSolves || 0);
   career.totalCorrect =
@@ -142,7 +146,7 @@ function renderAcademicRadarSvg(operationStats, options = {}) {
   const ops = ["ADD", "SUB", "MUL", "DIV", "FRAC", "MOD"];
   const safeStats = operationStats || {};
   const isCompact = Boolean(options.compact);
-  const R_max = options.radius || (isCompact ? 72 : 105);
+  const R_max = options.radius || (isCompact ? 56 : 105);
   const legacyPreset = {
     viewBox: "0 0 320 340",
     cy: isCompact ? 170 : 155,
@@ -152,7 +156,7 @@ function renderAcademicRadarSvg(operationStats, options = {}) {
     options.viewBox || (isCompact ? "0 0 240 240" : "0 0 460 320");
   const cx = options.cx || (isCompact ? 120 : 230);
   const cy = options.cy || (isCompact ? 120 : 155);
-  const R_label = options.labelRadius || (isCompact ? 96 : R_max + 18);
+  const R_label = options.labelRadius || (isCompact ? 78 : R_max + 18);
 
   const rings = [0.25, 0.5, 0.75, 1.0];
   let ringsHtml = "";
@@ -7283,6 +7287,7 @@ if (typeof document !== "undefined") {
         difficulty:
           combatEngine ? combatEngine.difficulty : config.difficulty || "medium",
         roundsCleared: roundVal,
+        roundReached: roundVal,
         totalTime: formatTime(
           (combatEngine && combatEngine.elapsedTime) || 0,
         ),
@@ -7322,6 +7327,9 @@ if (typeof document !== "undefined") {
             JSON.stringify(runSummary),
           );
         } catch (e) {}
+      }
+      if (SM && typeof SM.recordRun === "function") {
+        SM.recordRun(runSummary);
       }
 
       if (
@@ -7365,12 +7373,12 @@ if (typeof document !== "undefined") {
         openModal(dom.defeatModal);
       }
 
-      if (
-        combatEngine &&
-        !combatEngine.careerStatsRecorded &&
-        typeof combatEngine.getOperationSummary === "function"
-      ) {
-        const summary = combatEngine.getOperationSummary();
+      if (!combatEngine || !combatEngine.careerStatsRecorded) {
+        const summary =
+          combatEngine && typeof combatEngine.getOperationSummary === "function"
+            ? combatEngine.getOperationSummary()
+            : { counts: {}, totals: {}, medians: {}, operationStats: {} };
+        summary.outcome = outcome;
         updateCareerAnalytics(summary);
       }
 
