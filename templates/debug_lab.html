@@ -86,7 +86,7 @@
           <span class="lab-telemetry-val" id="telemetryMatrix">matrix(1, 0, 0, 1, 0, 0)</span>
         </div>
         <div class="lab-telemetry-item">
-          <span class="lab-telemetry-label">Razor Pan (X, Y)</span>
+          <span class="lab-telemetry-label">Camera Pan (X, Y)</span>
           <span class="lab-telemetry-val" id="telemetryCamPanX">var(--cam-pan-x), var(--cam-pan-y)</span>
         </div>
         <div class="lab-telemetry-item">
@@ -139,8 +139,12 @@
             <button class="lab-btn lab-btn-kinetic lab-btn-amber" data-target="player" data-motion="ultrafast_crit" type="button">Ultrafast</button>
             <button class="lab-btn lab-btn-kinetic lab-btn-emerald" data-target="player" data-motion="dodge" type="button">Dodge</button>
             <button class="lab-btn lab-btn-kinetic lab-btn-rose" data-target="player" data-motion="flinch" type="button">Flinch</button>
-            <button class="lab-btn lab-btn-kinetic lab-btn-purple" data-target="player" data-motion="razor_overkill" type="button">Razor</button>
             <button class="lab-btn lab-btn-kinetic lab-btn-purple" data-target="enemy" data-motion="defeat" type="button">Defeat</button>
+          </div>
+          <div class="lab-docked-group lab-docked-fusion">
+            <span class="lab-docked-label">FUSION:</span>
+            <select class="lab-input lab-docked-select" id="selectDockedFusionCombo"></select>
+            <button class="lab-btn lab-btn-purple" id="btnDockedDetonateFusion" type="button">Detonate</button>
           </div>
           <div class="lab-docked-group">
             <button class="lab-tool-btn lab-btn-undock" id="btnUndockFromRibbon" type="button">[ UNDOCK ]</button>
@@ -211,8 +215,6 @@
                 <button class="lab-btn lab-btn-kinetic lab-btn-rose" data-target="player" data-motion="flinch_light" type="button">Flinch Light</button>
                 <button class="lab-btn lab-btn-kinetic lab-btn-rose" data-target="player" data-motion="knockback_heavy" type="button">Knockback Heavy</button>
                 <button class="lab-btn lab-btn-kinetic lab-btn-emerald" data-target="player" data-motion="dodge" type="button">Dodge</button>
-                <button class="lab-btn lab-btn-kinetic lab-btn-purple" data-target="player" data-motion="razor_overkill" type="button">Razor Overkill</button>
-                <button class="lab-btn lab-btn-kinetic lab-btn-primary" data-target="player" data-motion="razor_survival" type="button">Razor Survival</button>
                 <button class="lab-btn lab-btn-kinetic lab-btn-purple" data-target="player" data-motion="defeat" type="button">Defeat</button>
               </div>
 
@@ -230,25 +232,6 @@
                 <button class="lab-btn lab-btn-kinetic lab-btn-emerald" data-target="enemy" data-motion="dodge" type="button">Dodge</button>
                 <button class="lab-btn lab-btn-kinetic lab-btn-purple" data-target="enemy" data-motion="defeat" type="button">Defeat</button>
               </div>
-            </div>
-
-            <div class="lab-panel-card">
-              <div class="lab-panel-title">Razor's Edge Finisher Workbench</div>
-              <div class="lab-form-grid-3">
-                <div class="lab-form-item">
-                  <label class="lab-form-label" for="inputOverkillVal">Overkill Value</label>
-                  <input class="lab-input" id="inputOverkillVal" type="number" value="75">
-                </div>
-                <div class="lab-form-item">
-                  <label class="lab-form-label" for="inputPanX">Cam Pan X</label>
-                  <input class="lab-input" id="inputPanX" type="text" value="-3%">
-                </div>
-                <div class="lab-form-item">
-                  <label class="lab-form-label" for="inputPanY">Cam Pan Y</label>
-                  <input class="lab-input" id="inputPanY" type="text" value="-1%">
-                </div>
-              </div>
-              <button class="lab-btn lab-btn-amber" id="btnTriggerRazorsEdge" type="button" style="margin-top: 4px;">TRIGGER RAZOR'S EDGE SEQUENCE</button>
             </div>
           </section>
 

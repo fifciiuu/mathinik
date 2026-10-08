@@ -50,7 +50,16 @@ class CombatUIBridge {
     const onDamageText = (payload) => {
       if (this.arena && payload) {
         const target = payload.target === "player" ? "player" : "enemy";
-        const amt = payload.amount || payload.damage || 0;
+        const amt =
+          payload.amount !== undefined
+            ? payload.amount
+            : payload.damage !== undefined
+              ? payload.damage
+              : payload.finalDamage !== undefined
+                ? payload.finalDamage
+                : payload.finalAmount !== undefined
+                  ? payload.finalAmount
+                  : 0;
         const type = payload.damageType || "PHYSICAL";
         const isCrit = Boolean(payload.isCrit);
         this.arena.spawnFloatingCombatText(target, amt, type, isCrit);
@@ -98,9 +107,9 @@ class CombatUIBridge {
 
   calculateAndApplyDamage(params = {}) {
     const baseAtk = Math.max(0, Number(params.baseAtk) || 20);
-    const def = Math.max(0, Number(params.def) || 0);
-    const res = Math.max(0, Number(params.res) || 0);
-    const pen = Math.max(0, Math.min(100, Number(params.pen) || 0));
+    const def = Math.max(0, Number(params.def !== undefined ? params.def : params.targetDef) || 0);
+    const res = Math.max(0, Number(params.res !== undefined ? params.res : params.targetRes) || 0);
+    const pen = Math.max(0, Math.min(100, Number(params.pen !== undefined ? params.pen : params.penPct) || 0));
     const critRate = Math.max(0, Math.min(100, Number(params.critRate) || 0));
     const critDmg = Math.max(100, Number(params.critDmg) || 150);
     const damageType = String(params.damageType || "PHYSICAL").toUpperCase();
@@ -144,6 +153,9 @@ class CombatUIBridge {
       def,
       res,
       pen,
+      targetDef: def,
+      targetRes: res,
+      penPct: pen,
       damageType,
       mitigation,
       effectiveDef,
@@ -151,6 +163,7 @@ class CombatUIBridge {
       unmitigated,
       isCrit,
       finalAmount,
+      finalDamage: finalAmount,
     };
   }
 

@@ -1431,18 +1431,6 @@ body.vfx-off .agi-pip.overdrive {
   pointer-events: auto;
 }
 
-.hallway-stage-camera.camera-razors-edge {
-  transform: scale(1.28) translate3d(var(--cam-pan-x, -3%), var(--cam-pan-y, -1%), 0);
-  transform-origin: 68% 42%;
-  filter: contrast(1.08) saturate(1.15);
-}
-
-.hallway-stage-camera.camera-razors-edge-flurry {
-  transform: scale(1.15) translate3d(-3%, -1%, 0);
-  transform-origin: 68% 42%;
-  filter: contrast(1.04) saturate(1.08);
-}
-
 .hallway-stage-camera.camera-quick-punch {
   animation: cameraQuickPunch 0.36s cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
@@ -1459,56 +1447,12 @@ body.vfx-off .agi-pip.overdrive {
   }
 }
 
-.hallway-duel-stage.razors-edge-active::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 14px;
-  background: rgba(0, 0, 0, 0.9);
-  z-index: 45;
-  pointer-events: none;
-  transform: translateY(0);
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
-}
-
-.hallway-duel-stage.razors-edge-active::after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 14px;
-  background: rgba(0, 0, 0, 0.9);
-  z-index: 45;
-  pointer-events: none;
-  transform: translateY(0);
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.8);
-}
-
 .impact-freeze,
 .impact-freeze * {
   animation-play-state: paused !important;
 }
 
-body.pacing-snappy .hallway-stage-camera,
-body.pacing-snappy .hallway-duel-stage.razors-edge-active::before,
-body.pacing-snappy .hallway-duel-stage.razors-edge-active::after {
-  transform: none !important;
-  transition: none !important;
-  filter: none !important;
-}
-
-body.pacing-standard .hallway-stage-camera.camera-razors-edge {
-  transform: scale(1.1) translate3d(-3%, -1%, 0);
-}
-
-body.razors-edge-disabled .hallway-stage-camera,
-body.razors-edge-disabled .hallway-duel-stage.razors-edge-active::before,
-body.razors-edge-disabled .hallway-duel-stage.razors-edge-active::after {
+body.pacing-snappy .hallway-stage-camera {
   transform: none !important;
   transition: none !important;
   filter: none !important;
@@ -2299,7 +2243,7 @@ body.razors-edge-disabled .hallway-duel-stage.razors-edge-active::after {
   color: #ffffff;
   position: absolute;
   bottom: calc(100% + 12px);
-  top: max(8px, calc(100% - 220px));
+  top: auto;
   left: 50%;
   transform: translateX(-50%) translateY(8px) scale(0.92);
   max-width: 290px;

@@ -430,22 +430,6 @@ class ArenaViewController {
         return;
       }
 
-      if (norm === "razor_overkill") {
-        this.triggerRazorsEdgeSequence({ overkillValue: 88, panXOverride: "-4%", panYOverride: "-1%", durationMs: 1800 });
-        return;
-      }
-
-      if (norm === "razor_survival") {
-        if (this.dom.camera) {
-          this.dom.camera.classList.add("camera-razors-edge");
-          setTimeout(() => this.dom.camera?.classList.remove("camera-razors-edge"), 1200);
-        }
-        slot.classList.add("stat-buff-pulse");
-        this.spawnFloatingCombatText("player", "1 HP CLUTCH!", "TRUE", true);
-        setTimeout(() => slot.classList.remove("stat-buff-pulse"), 1000);
-        return;
-      }
-
       if (norm === "defeat") {
         slot.classList.add("fighter-defeat-collapse");
         return;
@@ -598,33 +582,6 @@ class ArenaViewController {
     }, durationMs);
   }
 
-  triggerRazorsEdgeSequence(options = {}) {
-    const overkillValue = options.overkillValue !== undefined ? options.overkillValue : 50;
-    const panX = options.panXOverride || "-3%";
-    const panY = options.panYOverride || "-1%";
-    const durationMs = options.durationMs || 1800;
-
-    if (!this.dom.camera) return;
-
-    this.dom.camera.style.setProperty("--cam-pan-x", panX);
-    this.dom.camera.style.setProperty("--cam-pan-y", panY);
-    this.dom.camera.classList.add("camera-razors-edge");
-
-    this.triggerShockwaveRing(durationMs);
-    this.applyHitStop(80);
-
-    this.spawnFloatingCombatText("enemy", `OVERKILL +${overkillValue}`, "TRUE", true);
-
-    setTimeout(() => {
-      if (this.dom.camera) {
-        this.dom.camera.classList.remove("camera-razors-edge");
-      }
-      if (this.dom.critShockwaveRing) {
-        this.dom.critShockwaveRing.classList.remove("ring-active");
-      }
-    }, durationMs);
-  }
-
   spawnFloatingCombatText(target = "enemy", amount = 10, type = "PHYSICAL", isCrit = false) {
     if (!this.dom.stage) return;
     const pod = target === "player" ? this.dom.playerPod : this.dom.enemyPod;
@@ -639,7 +596,8 @@ class ArenaViewController {
     badge.classList.add(typeClass);
     if (isCrit) badge.classList.add("dmg-crit");
 
-    badge.textContent = (isCrit ? "CRIT " : "") + String(amount);
+    const safeAmount = amount !== undefined && amount !== null ? amount : 0;
+    badge.textContent = (isCrit ? "CRIT " : "") + String(safeAmount);
 
     if (pod) {
       pod.appendChild(badge);

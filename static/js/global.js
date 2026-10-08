@@ -142,12 +142,17 @@ function renderAcademicRadarSvg(operationStats, options = {}) {
   const ops = ["ADD", "SUB", "MUL", "DIV", "FRAC", "MOD"];
   const safeStats = operationStats || {};
   const isCompact = Boolean(options.compact);
+  const R_max = options.radius || (isCompact ? 72 : 105);
+  const legacyPreset = {
+    viewBox: "0 0 320 340",
+    cy: isCompact ? 170 : 155,
+    labelRadius: isCompact ? 125 : R_max + 18,
+  };
   const viewBox =
-    options.viewBox || (isCompact ? "0 0 320 340" : "0 0 460 320");
-  const cx = options.cx || (isCompact ? 160 : 230);
-  const cy = options.cy || (isCompact ? 170 : 155);
-  const R_max = options.radius || (isCompact ? 95 : 105);
-  const R_label = options.labelRadius || (isCompact ? 125 : R_max + 18);
+    options.viewBox || (isCompact ? "0 0 240 240" : "0 0 460 320");
+  const cx = options.cx || (isCompact ? 120 : 230);
+  const cy = options.cy || (isCompact ? 120 : 155);
+  const R_label = options.labelRadius || (isCompact ? 96 : R_max + 18);
 
   const rings = [0.25, 0.5, 0.75, 1.0];
   let ringsHtml = "";
@@ -200,22 +205,14 @@ function renderAcademicRadarSvg(operationStats, options = {}) {
 
     const lx = (cx + R_label * Math.cos(a)).toFixed(1);
     const ly = (cy + R_label * Math.sin(a)).toFixed(1);
-    let anchor = "middle";
-    let yAdj = 0;
-
-    if (i === 0) {
-      anchor = "middle";
-      yAdj = -6;
-    } else if (i === 3) {
-      anchor = "middle";
-      yAdj = 14;
-    } else if (i === 1 || i === 2) {
-      anchor = "start";
-      yAdj = 4;
-    } else {
-      anchor = "end";
-      yAdj = 4;
-    }
+    const anchor = isCompact
+      ? "middle"
+      : i === 0 || i === 3
+        ? "middle"
+        : i === 1 || i === 2
+          ? "start"
+          : "end";
+    const yAdj = isCompact ? 0 : i === 0 ? -6 : i === 3 ? 14 : 4;
 
     labelsHtml += `<text x="${lx}" y="${Number(ly) + yAdj}" text-anchor="${anchor}" dominant-baseline="central" class="radar-axis-label ${isEval ? "evaluated" : "muted"}">${op}</text>`;
   });
@@ -1377,18 +1374,6 @@ if (typeof document !== "undefined") {
       }
     }
 
-    function resetRazorCamera() {
-      if (dom.hallwayStageCamera) {
-        dom.hallwayStageCamera.classList.remove(
-          "camera-razors-edge",
-          "camera-razors-edge-flurry",
-        );
-      }
-      if (dom.hallwayDuelStage) {
-        dom.hallwayDuelStage.classList.remove("razors-edge-active");
-      }
-    }
-
     isEngineBootstrapped = true;
 
     let hydratedRound = 1;
@@ -1449,7 +1434,6 @@ if (typeof document !== "undefined") {
     });
 
     function startInitialCorridorTraversal(onArrive) {
-      resetRazorCamera();
       if (dom.problemPromptBox) {
         dom.problemPromptBox.classList.remove("defeat-mode");
       }
@@ -3298,37 +3282,6 @@ if (typeof document !== "undefined") {
         sfx.playSpellCast(spellData.major, spellData.isCrit, isMelee);
       }
       const pacing = combatEngine.animationPacing || "standard";
-      const isRazorsEdgeActive = Boolean(
-        spellData &&
-          spellData.isRazorsEdge &&
-          (!window.settingsManager ||
-            window.settingsManager.razorsEdge !== "off") &&
-          !document.body.classList.contains("pacing-snappy") &&
-          !document.body.classList.contains("anim-off") &&
-          !document.body.classList.contains("razors-edge-disabled") &&
-          pacing !== "off" &&
-          pacing !== "snappy",
-      );
-
-      if (isRazorsEdgeActive) {
-        if (dom.hallwayDuelStage) {
-          dom.hallwayDuelStage.classList.add("razors-edge-active");
-        }
-        if (sfx) {
-          sfx.setMuffled(true);
-          sfx.playHeartbeatPulse(1.0);
-        }
-        const hitsCount = Math.max(1, spellData.hits || 1);
-        if (hitsCount > 1) {
-          if (dom.hallwayStageCamera) {
-            dom.hallwayStageCamera.classList.add("camera-razors-edge-flurry");
-          }
-        } else {
-          if (dom.hallwayStageCamera) {
-            dom.hallwayStageCamera.classList.add("camera-razors-edge");
-          }
-        }
-      }
 
       const currentAttackStyle = isMelee ? "MELEE" : "RANGED";
       if (
@@ -3407,9 +3360,6 @@ if (typeof document !== "undefined") {
                 ? 850
                 : 740;
             if (pacing === "reduced") impactDelay = 220;
-            if (isRazorsEdgeActive) {
-              finisherDelayMs += pacing === "reduced" ? 200 : 650;
-            }
             const finisherLandTime =
               impactDelay + (hits - 2) * hitIntervalMs + finisherDelayMs;
             const holdStartDelay = Math.min(
@@ -3420,22 +3370,6 @@ if (typeof document !== "undefined") {
             dom.playerAvatarSlot.classList.add("player-melee-rush");
             if (spellData.isCrit)
               dom.playerAvatarSlot.classList.add("crit-rush");
-
-            if (isRazorsEdgeActive) {
-              const fullZoomDelay = Math.max(
-                0,
-                finisherLandTime - (finisherDelayMs || 240),
-              );
-              setTimeout(() => {
-                if (dom.hallwayStageCamera) {
-                  dom.hallwayStageCamera.classList.remove(
-                    "camera-razors-edge-flurry",
-                  );
-                  dom.hallwayStageCamera.classList.add("camera-razors-edge");
-                }
-                if (sfx) sfx.playHeartbeatPulse(1.5);
-              }, fullZoomDelay);
-            }
 
             setTimeout(() => {
               if (dom.playerAvatarSlot) {
@@ -3490,15 +3424,6 @@ if (typeof document !== "undefined") {
 
             let meleeCleanTime =
               pacing === "reduced" ? 450 : spellData.isLateSolve ? 1850 : 1800;
-            if (isRazorsEdgeActive) {
-              meleeCleanTime += pacing === "reduced" ? 200 : 700;
-              const pulseDelay = Math.round(
-                (pacing === "reduced" ? 370 : 1340) * 0.5,
-              );
-              setTimeout(() => {
-                if (sfx) sfx.playHeartbeatPulse(1.4);
-              }, pulseDelay);
-            }
             if (spellData.isLateSolve) {
               dom.playerAvatarSlot.classList.add("player-melee-stumble");
               cleanupTimer = setTimeout(cleanupMeleeLunge, meleeCleanTime);
@@ -3653,49 +3578,6 @@ if (typeof document !== "undefined") {
           spellData.outcomeType === "fizzle" ||
           spellData.outcomeType === "self_damage";
 
-        if (isRazorsEdgeActive) {
-          if (dom.hallwayStageCamera) {
-            dom.hallwayStageCamera.classList.add("impact-freeze");
-          }
-          if (dom.enemyAvatarSlot) {
-            dom.enemyAvatarSlot.classList.add("impact-freeze");
-          }
-          if (dom.playerAvatarSlot) {
-            dom.playerAvatarSlot.classList.add("impact-freeze");
-          }
-
-          setTimeout(() => {
-            if (dom.hallwayStageCamera) {
-              dom.hallwayStageCamera.classList.remove("impact-freeze");
-            }
-            if (dom.enemyAvatarSlot) {
-              dom.enemyAvatarSlot.classList.remove("impact-freeze");
-            }
-            if (dom.playerAvatarSlot) {
-              dom.playerAvatarSlot.classList.remove("impact-freeze");
-            }
-            if (sfx) {
-              sfx.setMuffled(false);
-              sfx.playRazorImpact(isKill);
-            }
-            if (
-              dom.container &&
-              pacing === "normal" &&
-              !document.body.classList.contains("shake-off")
-            ) {
-              dom.container.classList.add("violent-screen-rumble");
-              setTimeout(() => {
-                if (dom.container) {
-                  dom.container.classList.remove("violent-screen-rumble");
-                }
-              }, 400);
-            }
-            setTimeout(() => {
-              resetRazorCamera();
-            }, 350);
-          }, 90);
-        }
-
         if (!isSuppressed && !isMeleeImpact && !isMelee) {
           const enemySlot =
             dom.enemyAvatarSlot ||
@@ -3713,7 +3595,7 @@ if (typeof document !== "undefined") {
           triggerCombatShockwave(enemySlot, shockScale, vBias);
         }
 
-        if (spellData.isCrit && !isRazorsEdgeActive) {
+        if (spellData.isCrit) {
           if (
             dom.stageImpactFlash &&
             pacing !== "off" &&
@@ -3765,14 +3647,11 @@ if (typeof document !== "undefined") {
                 : spellData.isLateSolve
                   ? 260
                   : 220
-              : spellData.isCrit
+                : spellData.isCrit
                 ? 680
                 : spellData.isLateSolve
                   ? 850
                   : 740;
-        if (isRazorsEdgeActive && hits === 1) {
-          meleeDelay += pacing === "reduced" ? 150 : 600;
-        }
         const applyMeleeHit = () => {
           triggerImpactEffects(true);
           const enemySlot =
@@ -3832,12 +3711,6 @@ if (typeof document !== "undefined") {
             : spellData.isLateSolve
               ? 490
               : 360;
-        if (isRazorsEdgeActive) {
-          flightDuration += pacing === "reduced" ? 150 : 600;
-          setTimeout(() => {
-            if (sfx) sfx.playHeartbeatPulse(1.4);
-          }, Math.round(flightDuration * 0.5));
-        }
         let chargeTip = null;
         if (
           launchDelay > 0 &&
@@ -6104,7 +5977,6 @@ if (typeof document !== "undefined") {
     }
 
     function handleRoundTransition(done) {
-      resetRazorCamera();
       if (dom.problemPromptBox) {
         dom.problemPromptBox.classList.remove("defeat-mode");
       }
@@ -7452,7 +7324,6 @@ if (typeof document !== "undefined") {
         } catch (e) {}
       }
 
-      resetRazorCamera();
       if (
         window.Mathinik &&
         window.Mathinik.UI &&
@@ -7592,7 +7463,6 @@ if (typeof document !== "undefined") {
         dom.pauseModal.classList.remove("active", "closing");
         dom.pauseModal.style.display = "none";
       }
-      resetRazorCamera();
       if (sfx && typeof sfx.resetBgmTempo === "function") {
         sfx.resetBgmTempo();
       }
@@ -7816,7 +7686,6 @@ if (typeof document !== "undefined") {
             dom.pauseModal.classList.remove("active", "closing");
             dom.pauseModal.style.display = "none";
           }
-          resetRazorCamera();
           if (combatEngine) {
             combatEngine.clearTurnCountdown();
             combatEngine.state = isEndlessRetire ? "GRADUATED" : "DEFEAT";

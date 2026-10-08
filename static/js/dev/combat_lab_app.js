@@ -51,10 +51,8 @@ document.addEventListener("DOMContentLoaded", () => {
     selectOpponent: document.getElementById("selectOpponent"),
     motionTargetSelect: document.getElementById("motionTargetSelect"),
     kineticBtns: document.querySelectorAll(".lab-btn-kinetic"),
-    inputOverkillVal: document.getElementById("inputOverkillVal"),
-    inputPanX: document.getElementById("inputPanX"),
-    inputPanY: document.getElementById("inputPanY"),
-    btnTriggerRazorsEdge: document.getElementById("btnTriggerRazorsEdge"),
+    selectDockedFusionCombo: document.getElementById("selectDockedFusionCombo"),
+    btnDockedDetonateFusion: document.getElementById("btnDockedDetonateFusion"),
     inputBaseAtk: document.getElementById("inputBaseAtk"),
     inputDef: document.getElementById("inputDef"),
     inputRes: document.getElementById("inputRes"),
@@ -389,20 +387,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  if (dom.btnTriggerRazorsEdge) {
-    dom.btnTriggerRazorsEdge.addEventListener("click", () => {
-      const overkill = parseInt(dom.inputOverkillVal ? dom.inputOverkillVal.value : 75, 10);
-      const panX = (dom.inputPanX && dom.inputPanX.value) || "-3%";
-      const panY = (dom.inputPanY && dom.inputPanY.value) || "-1%";
-
-      arena.triggerRazorsEdgeSequence({
-        overkillValue: overkill,
-        panXOverride: panX,
-        panYOverride: panY,
-        durationMs: 2000,
-      });
-    });
-  }
 
   if (dom.btnCalcDamage) {
     dom.btnCalcDamage.addEventListener("click", () => {
@@ -499,21 +483,44 @@ document.addEventListener("DOMContentLoaded", () => {
     { key: "CATATONIA", name: "Catatonia (Sleep + Stun)" },
   ];
 
-  if (dom.selectFusionCombo) {
-    dom.selectFusionCombo.innerHTML = "";
+  const populateFusionSelect = (selectEl) => {
+    if (!selectEl) return;
+    selectEl.innerHTML = "";
     CANONICAL_7_FUSIONS.forEach((f) => {
       const opt = document.createElement("option");
       opt.value = f.key;
       opt.textContent = f.name;
-      dom.selectFusionCombo.appendChild(opt);
+      selectEl.appendChild(opt);
     });
-    dom.selectFusionCombo.value = "CAUTERIZE";
+    selectEl.value = "CAUTERIZE";
+  };
+
+  populateFusionSelect(dom.selectFusionCombo);
+  populateFusionSelect(dom.selectDockedFusionCombo);
+
+  if (dom.selectFusionCombo && dom.selectDockedFusionCombo) {
+    dom.selectFusionCombo.addEventListener("change", () => {
+      dom.selectDockedFusionCombo.value = dom.selectFusionCombo.value;
+    });
+    dom.selectDockedFusionCombo.addEventListener("change", () => {
+      dom.selectFusionCombo.value = dom.selectDockedFusionCombo.value;
+    });
   }
+
+  const handleDetonateFusion = (sourceSelect) => {
+    const combo = (sourceSelect && sourceSelect.value) || (dom.selectDockedFusionCombo ? dom.selectDockedFusionCombo.value : "CAUTERIZE");
+    bridge.detonateStatusFusion("enemy", combo);
+  };
 
   if (dom.btnDetonateFusion) {
     dom.btnDetonateFusion.addEventListener("click", () => {
-      const combo = dom.selectFusionCombo ? dom.selectFusionCombo.value : "CAUTERIZE";
-      bridge.detonateStatusFusion("enemy", combo);
+      handleDetonateFusion(dom.selectFusionCombo);
+    });
+  }
+
+  if (dom.btnDockedDetonateFusion) {
+    dom.btnDockedDetonateFusion.addEventListener("click", () => {
+      handleDetonateFusion(dom.selectDockedFusionCombo);
     });
   }
 

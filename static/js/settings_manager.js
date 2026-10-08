@@ -71,12 +71,6 @@ class SettingsManager {
     } catch (e) {}
     this.screenShake = storedShake;
 
-    let storedRazors = "on";
-    try {
-      storedRazors = localStorage.getItem("mathinik_razors_edge") || "on";
-    } catch (e) {}
-    this.razorsEdge = storedRazors;
-
     let storedCursorFx = "off";
     try {
       storedCursorFx =
@@ -245,7 +239,6 @@ class SettingsManager {
       vfxQuality: this.vfxQuality,
       vignette: this.vignette,
       screenShake: this.screenShake,
-      razorsEdge: this.razorsEdge,
       cursorEffects: this.cursorEffects,
       dynamicMathScaling: this.dynamicMathScaling,
       ghostPacing: this.ghostPacing,
@@ -339,12 +332,6 @@ class SettingsManager {
       document.body.classList.add("vignette-disabled");
     } else {
       document.body.classList.remove("vignette-disabled");
-    }
-
-    if (this.razorsEdge === "off") {
-      document.body.classList.add("razors-edge-disabled");
-    } else {
-      document.body.classList.remove("razors-edge-disabled");
     }
 
     if (this.cursorEffects === "on" || this.cursorEffects === true) {
@@ -670,17 +657,6 @@ class SettingsManager {
     this.vignetteBtns.forEach((btn) => {
       btn.addEventListener("click", () => {
         this.setVignette(this.vignette === "on" ? "off" : "on");
-      });
-    });
-
-    this.razorsEdgeBtns = [
-      document.getElementById("btnSettingsRazorsEdge"),
-      document.getElementById("btnPauseRazorsEdge"),
-    ].filter(Boolean);
-
-    this.razorsEdgeBtns.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        this.setRazorsEdge(this.razorsEdge === "on" ? "off" : "on");
       });
     });
 
@@ -1172,7 +1148,6 @@ class SettingsManager {
     };
 
     this.vignetteBtns.forEach((btn) => applyToggleState(btn, this.vignette === "on"));
-    (this.razorsEdgeBtns || []).forEach((btn) => applyToggleState(btn, this.razorsEdge === "on"));
     this.particleBtns.forEach((btn) => applyToggleState(btn, this.particles === "on"));
     (this.cursorFxBtns || []).forEach((btn) => applyToggleState(btn, this.cursorEffects === "on"));
 
@@ -1448,25 +1423,6 @@ class SettingsManager {
       localStorage.setItem("mathinik_vignette", val);
     } catch (e) {}
     this.evaluateGraphicsPreset();
-    this.applyBodyClasses();
-    this.syncDom();
-    if (
-      this.sfx &&
-      !this.masterMuted &&
-      !this.sfxMuted &&
-      this.sfx.playKeyClick
-    ) {
-      this.sfx.playKeyClick();
-    }
-    this.emitChange();
-  }
-
-  setRazorsEdge(val) {
-    const next = val === "off" || val === false ? "off" : "on";
-    this.razorsEdge = next;
-    try {
-      localStorage.setItem("mathinik_razors_edge", next);
-    } catch (e) {}
     this.applyBodyClasses();
     this.syncDom();
     if (

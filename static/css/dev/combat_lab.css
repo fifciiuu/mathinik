@@ -214,6 +214,20 @@ body.combat-lab-body {
   box-shadow: inset 0 0 100px rgba(0, 0, 0, 0.9);
 }
 
+.lab-stage-center .hallway-stage-camera {
+  bottom: 0;
+  align-items: flex-end;
+}
+
+.lab-stage-center .fighter-pod {
+  bottom: 0;
+  align-self: flex-end;
+}
+
+.lab-stage-center .fighter-pedestal {
+  margin-bottom: 0;
+}
+
 .lab-overlay-grid {
   position: absolute;
   inset: 0;
@@ -605,6 +619,27 @@ body.combat-lab-body {
 }
 
 .lab-docked-kinetics .lab-btn {
+  padding: 4px 10px;
+  font-size: 10px;
+  min-height: 28px;
+}
+
+.lab-docked-fusion {
+  gap: 6px;
+}
+
+.lab-docked-select {
+  padding: 3px 6px;
+  font-size: 10px;
+  min-height: 28px;
+  height: 28px;
+  background: #090e1a;
+  border: 1px solid rgba(168, 85, 247, 0.4);
+  color: #e2e8f0;
+  border-radius: 4px;
+}
+
+.lab-docked-fusion .lab-btn {
   padding: 4px 10px;
   font-size: 10px;
   min-height: 28px;

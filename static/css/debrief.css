@@ -418,7 +418,9 @@ body.debrief-page {
 
 .radar-split-left {
   flex: 0 0 42%;
+  flex: 0 0 38%;
   max-width: 42%;
+  max-width: 38%;
   min-width: 0;
   height: 100%;
   max-height: 240px;
@@ -431,7 +433,9 @@ body.debrief-page {
 
 .radar-split-right {
   flex: 0 0 58%;
+  flex: 0 0 62%;
   max-width: 58%;
+  max-width: 62%;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -1071,7 +1075,10 @@ body.debrief-page {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 8px 10px;
+  gap: 10px 12px;
   margin-top: 4px;
+  margin-top: 6px;
+  padding-right: 4px;
   flex-shrink: 0;
 }
 
@@ -1081,7 +1088,9 @@ body.debrief-page {
   border-radius: 6px;
   padding: 5px 3px;
   padding: 8px 10px;
+  padding: 10px 8px;
   min-height: 52px;
+  min-height: 58px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1095,10 +1104,11 @@ body.debrief-page {
   font-family: var(--font-mono);
   font-size: 0.68rem;
   font-size: 0.65rem;
+  font-size: 0.58rem;
   font-weight: 700;
   color: var(--accent-cyan);
-  letter-spacing: 0.01em;
   letter-spacing: 0.04em;
+  letter-spacing: 0.01em;
   padding: 0;
   min-width: 0;
   max-width: 100%;
@@ -1110,6 +1120,7 @@ body.debrief-page {
 .transcript-op-score {
   font-family: var(--font-mono);
   font-size: 15px;
+  font-size: 1.15rem;
   font-weight: 800;
   color: #f8fafc;
 }

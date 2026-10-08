@@ -2733,53 +2733,6 @@ class CombatEngine {
       }
     }
 
-    let isRazorsEdge = false;
-    let razorsEdgeType = null;
-    let razorsEdgeEpsilon = 0;
-
-    if (
-      this.enemy &&
-      this.enemy.hp > 0 &&
-      !evalResult.isDud &&
-      !evalResult.isTimeout &&
-      (!this.animationPacing || this.animationPacing !== "off") &&
-      !this.isSync
-    ) {
-      const sim = this.simulatePlayerAttack(
-        this.enemy,
-        finalDamage,
-        playerDamageType,
-        hits,
-        hitDamages,
-      );
-      const eps = Math.max(1, Math.min(30, Math.ceil(this.enemy.maxHp * 0.03)));
-      if (sim.simulatedHp <= 0 && sim.overkill <= eps) {
-        isRazorsEdge = true;
-        razorsEdgeType = "OVERKILL";
-        razorsEdgeEpsilon = eps;
-      } else if (sim.simulatedHp > 0 && sim.simulatedHp <= eps) {
-        isRazorsEdge = true;
-        razorsEdgeType = "SURVIVAL";
-        razorsEdgeEpsilon = eps;
-      }
-    }
-
-    if (isRazorsEdge) {
-      if (hits === 1) {
-        if (pacing === "reduced") {
-          impactDelay += 150;
-        } else if (pacing !== "off" && !this.isSync) {
-          impactDelay += 600;
-        }
-      } else {
-        if (pacing === "reduced") {
-          finisherDelayMs += 200;
-        } else if (pacing !== "off" && !this.isSync) {
-          finisherDelayMs += 650;
-        }
-      }
-    }
-
     if (evalResult.isFastSolve) {
       if (this.sfx) this.sfx.playFastSolve();
       this.log(
@@ -2838,9 +2791,6 @@ class CombatEngine {
       finisherDelayMs: finisherDelayMs,
       damageDistribution: damageDistribution,
       intentType: "ATTACK",
-      isRazorsEdge: isRazorsEdge,
-      razorsEdgeType: razorsEdgeType,
-      razorsEdgeEpsilon: razorsEdgeEpsilon,
       appliedStatuses:
         this.enemy && this.enemy.statuses
           ? this.enemy.statuses.map((s) => s.type || s.id)
@@ -3078,15 +3028,8 @@ class CombatEngine {
         impactDelay + (hits - 2) * hitIntervalMs + finisherDelayMs;
       postTurnDelay = Math.max(postTurnDelay, finisherLandTime + 200);
     }
-    if (isRazorsEdge) {
-      const lastHitTime =
-        hits > 1
-          ? impactDelay + (hits - 2) * hitIntervalMs + finisherDelayMs
-          : impactDelay;
-      postTurnDelay = Math.max(postTurnDelay, lastHitTime + 100 + 450);
-    }
     if (pacing === "reduced" || pacing === "standard")
-      postTurnDelay = isRazorsEdge ? 350 : 200;
+      postTurnDelay = 200;
     else if (pacing === "off" || pacing === "snappy") postTurnDelay = 0;
 
     if (this.isSync || postTurnDelay === 0) {

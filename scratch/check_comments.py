@@ -128,6 +128,7 @@ files = [
     "scratch/test_p48_6b_curtain_debrief.py",
     "scratch/test_p48_6c_debrief_refinements.py",
     "scratch/test_p48_6d_radar_alignment.py",
+    "scratch/test_p48_7_purge_lab_parity.py",
 ]
 
 total_comments = 0
