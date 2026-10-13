@@ -268,37 +268,42 @@ class ArenaViewController {
     const stance = this.getStance();
 
     if (target === "player") {
-      if (norm === "solve_strike" || norm === "attack") {
-        if (stance === "MELEE") {
-          slot.classList.add("player-melee-rush");
+      if (norm === "solve_strike" || norm === "attack" || norm === "ranged_standard" || norm === "ranged_standard_cast" || norm === "melee_standard" || norm === "melee_standard_strike") {
+        if (stance === "MELEE" || norm === "melee_standard" || norm === "melee_standard_strike") {
+          slot.classList.add("player-melee-rush", "kinetic-gap-close-player", "kinetic-melee-standard");
           setTimeout(() => {
+            this.triggerDirectionalSlashFX("enemy", "standard");
+            this.applyRecoil("enemy", "standard");
             this.spawnFloatingCombatText("enemy", 25, "PHYSICAL", false);
             if (this.dom.enemyAvatarSlot) {
               this.dom.enemyAvatarSlot.classList.add("character-flinch-enemy");
               setTimeout(() => this.dom.enemyAvatarSlot?.classList.remove("character-flinch-enemy"), 350);
             }
           }, 250);
-          setTimeout(() => slot.classList.remove("player-melee-rush"), 650);
+          setTimeout(() => slot.classList.remove("player-melee-rush", "kinetic-gap-close-player", "kinetic-melee-standard"), 650);
         } else {
-          slot.classList.add("player-wand-swing");
+          slot.classList.add("player-wand-swing", "kinetic-ranged-standard");
           this.spawnProjectileTrajectory("player", "enemy", "wand");
           setTimeout(() => {
+            this.applyRecoil("enemy", "standard");
             this.spawnFloatingCombatText("enemy", 25, "MAGIC", false);
             if (this.dom.enemyAvatarSlot) {
               this.dom.enemyAvatarSlot.classList.add("character-flinch-enemy");
               setTimeout(() => this.dom.enemyAvatarSlot?.classList.remove("character-flinch-enemy"), 350);
             }
           }, 350);
-          setTimeout(() => slot.classList.remove("player-wand-swing"), 650);
+          setTimeout(() => slot.classList.remove("player-wand-swing", "kinetic-ranged-standard"), 650);
         }
         return;
       }
 
-      if (norm === "multi_hit_flurry") {
-        slot.classList.add("player-melee-rush");
+      if (norm === "multi_hit_flurry" || norm === "ranged_flurry" || norm === "melee_flurry") {
+        slot.classList.add("player-melee-rush", "kinetic-melee-flurry");
         setTimeout(() => this.spawnFloatingCombatText("enemy", 12, "PHYSICAL", false), 120);
         setTimeout(() => this.spawnFloatingCombatText("enemy", 15, "PHYSICAL", false), 260);
         setTimeout(() => {
+          this.triggerDirectionalSlashFX("enemy", "crit");
+          this.applyRecoil("enemy", "heavy");
           this.spawnFloatingCombatText("enemy", 35, "PHYSICAL", true);
           if (this.dom.camera) {
             this.dom.camera.classList.add("camera-quick-punch");
@@ -309,34 +314,37 @@ class ArenaViewController {
             setTimeout(() => this.dom.stageImpactFlash?.classList.remove("flash-active"), 200);
           }
         }, 440);
-        setTimeout(() => slot.classList.remove("player-melee-rush"), 750);
+        setTimeout(() => slot.classList.remove("player-melee-rush", "kinetic-melee-flurry"), 750);
         return;
       }
 
-      if (norm === "fast_solve_crit") {
-        slot.classList.add("player-wand-swing");
+      if (norm === "fast_solve_crit" || norm === "ranged_crit" || norm === "ranged_crit_cast" || norm === "melee_crit" || norm === "melee_crit_slash") {
+        slot.classList.add("player-wand-swing", "kinetic-ranged-crit");
         this.spawnProjectileTrajectory("player", "enemy", "wand");
         setTimeout(() => {
           this.triggerCameraPunch(280);
           this.triggerShockwaveRing(450);
           this.applyHitStop(80);
+          this.applyRecoil("enemy", "heavy");
           this.spawnFloatingCombatText("enemy", 48, "MAGIC", true);
         }, 320);
-        setTimeout(() => slot.classList.remove("player-wand-swing"), 650);
+        setTimeout(() => slot.classList.remove("player-wand-swing", "kinetic-ranged-crit"), 650);
         return;
       }
 
-      if (norm === "ultrafast_crit") {
-        slot.classList.add("player-cast-crit", "aura-flare-upward");
+      if (norm === "ultrafast_crit" || norm === "ranged_ultrafast" || norm === "melee_ultrafast") {
+        slot.classList.add("player-cast-crit", "aura-flare-upward", "kinetic-ranged-ultrafast");
         this.spawnProjectileTrajectory("player", "enemy", "spark");
         this.triggerCameraPunch(320);
         this.triggerShockwaveRing(450);
         this.applyHitStop(80);
+        this.applyRecoil("enemy", "heavy");
         this.spawnFloatingCombatText("enemy", 72, "TRUE", true);
         this.spawnFloatingCombatText("player", "+2 AGI", "TRUE", false);
-        setTimeout(() => slot.classList.remove("player-cast-crit", "aura-flare-upward"), 700);
+        setTimeout(() => slot.classList.remove("player-cast-crit", "aura-flare-upward", "kinetic-ranged-ultrafast"), 700);
         return;
       }
+
 
       if (norm === "dud_glance") {
         slot.classList.add("player-melee-whiff");
@@ -378,13 +386,9 @@ class ArenaViewController {
       }
 
       if (norm === "shield_shatter") {
-        slot.classList.add("impact-stagger-heavy");
-        if (this.dom.stageImpactFlash) {
-          this.dom.stageImpactFlash.classList.add("flash-active");
-          setTimeout(() => this.dom.stageImpactFlash?.classList.remove("flash-active"), 220);
-        }
+        this.triggerShieldShatterFX("player");
+        this.applyRecoil("player", "heavy");
         this.spawnFloatingCombatText("player", "SHIELD BROKEN", "TRUE", true);
-        setTimeout(() => slot.classList.remove("impact-stagger-heavy"), 550);
         return;
       }
 
@@ -395,18 +399,21 @@ class ArenaViewController {
 
       if (norm === "flinch") {
         slot.classList.add("character-flinch-player");
+        this.applyRecoil("player", "standard");
         setTimeout(() => slot.classList.remove("character-flinch-player"), 450);
         return;
       }
 
       if (norm === "flinch_light") {
         slot.classList.add("character-flinch-player-light");
+        this.applyRecoil("player", "light");
         setTimeout(() => slot.classList.remove("character-flinch-player-light"), 320);
         return;
       }
 
       if (norm === "knockback_heavy" || norm === "melee_impact") {
         slot.classList.add("impact-stagger-heavy");
+        this.applyRecoil("player", "heavy");
         if (this.dom.camera) {
           this.dom.camera.classList.add("camera-quick-punch");
           setTimeout(() => this.dom.camera?.classList.remove("camera-quick-punch"), 320);
@@ -423,15 +430,16 @@ class ArenaViewController {
         return;
       }
 
-      if (norm === "dodge") {
+      if (norm === "dodge" || norm === "ghost_dodge") {
         slot.classList.add("fighter-dodge-evade");
+        this.spawnGhostDodgeSilhouettes("player", 3);
         this.spawnFloatingCombatText("player", "EVADED", "TRUE", false);
         setTimeout(() => slot.classList.remove("fighter-dodge-evade"), 550);
         return;
       }
 
       if (norm === "defeat") {
-        slot.classList.add("fighter-defeat-collapse");
+        this.triggerDefeatSequence("player");
         return;
       }
     }
@@ -439,26 +447,29 @@ class ArenaViewController {
     if (target === "enemy") {
       if (norm === "basic_strike" || norm === "attack") {
         if (stance === "MELEE") {
-          slot.classList.add("enemy-melee-rush");
+          slot.classList.add("enemy-melee-rush", "kinetic-gap-close-enemy", "kinetic-melee-standard");
           setTimeout(() => {
+            this.triggerDirectionalSlashFX("player", "standard");
+            this.applyRecoil("player", "standard");
             this.spawnFloatingCombatText("player", 18, "PHYSICAL", false);
             if (this.dom.playerAvatarSlot) {
               this.dom.playerAvatarSlot.classList.add("character-flinch-player");
               setTimeout(() => this.dom.playerAvatarSlot?.classList.remove("character-flinch-player"), 400);
             }
           }, 250);
-          setTimeout(() => slot.classList.remove("enemy-melee-rush"), 650);
+          setTimeout(() => slot.classList.remove("enemy-melee-rush", "kinetic-gap-close-enemy", "kinetic-melee-standard"), 650);
         } else {
-          slot.classList.add("enemy-wand-swing");
+          slot.classList.add("enemy-wand-swing", "kinetic-ranged-standard");
           this.spawnProjectileTrajectory("enemy", "player", "spark");
           setTimeout(() => {
+            this.applyRecoil("player", "standard");
             this.spawnFloatingCombatText("player", 18, "PHYSICAL", false);
             if (this.dom.playerAvatarSlot) {
               this.dom.playerAvatarSlot.classList.add("character-flinch-player");
               setTimeout(() => this.dom.playerAvatarSlot?.classList.remove("character-flinch-player"), 400);
             }
           }, 350);
-          setTimeout(() => slot.classList.remove("enemy-wand-swing"), 650);
+          setTimeout(() => slot.classList.remove("enemy-wand-swing", "kinetic-ranged-standard"), 650);
         }
         return;
       }
@@ -467,13 +478,17 @@ class ArenaViewController {
         slot.classList.add("enemy-wand-swing");
         setTimeout(() => this.spawnFloatingCombatText("player", 8, "MAGIC", false), 120);
         setTimeout(() => this.spawnFloatingCombatText("player", 10, "MAGIC", false), 260);
-        setTimeout(() => this.spawnFloatingCombatText("player", 14, "MAGIC", true), 440);
+        setTimeout(() => {
+          this.applyRecoil("player", "heavy");
+          this.spawnFloatingCombatText("player", 14, "MAGIC", true);
+        }, 440);
         setTimeout(() => slot.classList.remove("enemy-wand-swing"), 700);
         return;
       }
 
       if (norm === "heavy_strike") {
         slot.classList.add("impact-stagger-heavy");
+        this.applyRecoil("player", "heavy");
         if (this.dom.camera) {
           this.dom.camera.classList.add("camera-quick-punch");
           setTimeout(() => this.dom.camera?.classList.remove("camera-quick-punch"), 320);
@@ -495,18 +510,15 @@ class ArenaViewController {
       }
 
       if (norm === "shield_shatter") {
-        slot.classList.add("impact-stagger-heavy");
-        if (this.dom.stageImpactFlash) {
-          this.dom.stageImpactFlash.classList.add("flash-active");
-          setTimeout(() => this.dom.stageImpactFlash?.classList.remove("flash-active"), 220);
-        }
+        this.triggerShieldShatterFX("enemy");
+        this.applyRecoil("enemy", "heavy");
         this.spawnFloatingCombatText("enemy", "SHIELD BROKEN", "TRUE", true);
-        setTimeout(() => slot.classList.remove("impact-stagger-heavy"), 550);
         return;
       }
 
       if (norm === "stagger_break") {
         slot.classList.add("impact-stagger-heavy", "staggered");
+        this.applyRecoil("enemy", "heavy");
         if (this.dom.critShockwaveRing) {
           this.dom.critShockwaveRing.classList.add("ring-active");
           setTimeout(() => this.dom.critShockwaveRing?.classList.remove("ring-active"), 450);
@@ -523,26 +535,122 @@ class ArenaViewController {
 
       if (norm === "flinch") {
         slot.classList.add("character-flinch-enemy");
+        this.applyRecoil("enemy", "standard");
         setTimeout(() => slot.classList.remove("character-flinch-enemy"), isBoss ? 350 : 450);
         return;
       }
 
       if (norm === "flinch_light") {
         slot.classList.add("character-flinch-enemy-light");
+        this.applyRecoil("enemy", "light");
         setTimeout(() => slot.classList.remove("character-flinch-enemy-light"), isBoss ? 260 : 350);
         return;
       }
 
-      if (norm === "dodge") {
+      if (norm === "dodge" || norm === "ghost_dodge") {
         slot.classList.add("fighter-dodge-evade");
+        this.spawnGhostDodgeSilhouettes("enemy", 3);
         this.spawnFloatingCombatText("enemy", "EVADED", "TRUE", false);
         setTimeout(() => slot.classList.remove("fighter-dodge-evade"), 550);
         return;
       }
 
       if (norm === "defeat") {
-        slot.classList.add("fighter-defeat-collapse");
+        this.triggerDefeatSequence("enemy");
         return;
+      }
+    }
+  }
+
+
+  applyRecoil(target = "enemy", profile = "standard") {
+    const slot = target === "player" ? this.dom.playerAvatarSlot : this.dom.enemyAvatarSlot;
+    if (!slot) return;
+    const cls = profile === "heavy"
+      ? "recoil-heavy"
+      : profile === "light"
+        ? "recoil-light"
+        : "recoil-standard";
+    const duration = profile === "heavy" ? 420 : profile === "light" ? 180 : 280;
+    slot.classList.remove("recoil-light", "recoil-standard", "recoil-heavy");
+    void slot.offsetWidth;
+    slot.classList.add(cls);
+    setTimeout(() => {
+      slot.classList.remove(cls);
+    }, duration);
+  }
+
+  spawnGhostDodgeSilhouettes(target = "player", count = 3) {
+    const pod = target === "player" ? this.dom.playerPod : this.dom.enemyPod;
+    const slot = target === "player" ? this.dom.playerAvatarSlot : this.dom.enemyAvatarSlot;
+    if (!pod || !slot) return;
+    const opacities = [0.6, 0.35, 0.15];
+    for (let i = 0; i < Math.min(count, 3); i++) {
+      setTimeout(() => {
+        const sil = document.createElement("div");
+        sil.className = "ghost-dodge-silhouette";
+        sil.style.opacity = String(opacities[i] || 0.3);
+        sil.style.transform = `translateX(${(i + 1) * (target === "player" ? -14 : 14)}px)`;
+        sil.innerHTML = slot.innerHTML;
+        pod.appendChild(sil);
+        setTimeout(() => {
+          if (sil.parentNode) sil.parentNode.removeChild(sil);
+        }, 450);
+      }, i * 60);
+    }
+  }
+
+  triggerDirectionalSlashFX(target = "enemy", type = "standard") {
+    const pod = target === "player" ? this.dom.playerPod : this.dom.enemyPod;
+    if (!pod) return;
+    const spark = document.createElement("div");
+    spark.className = "directional-slash-spark";
+    const line = document.createElement("div");
+    line.className = "planar-impact-line";
+    const dust = document.createElement("div");
+    dust.className = "floor-dust-puff";
+    pod.appendChild(spark);
+    pod.appendChild(line);
+    pod.appendChild(dust);
+    setTimeout(() => {
+      if (spark.parentNode) spark.parentNode.removeChild(spark);
+      if (line.parentNode) line.parentNode.removeChild(line);
+      if (dust.parentNode) dust.parentNode.removeChild(dust);
+    }, 350);
+  }
+
+  triggerShieldShatterFX(target = "player") {
+    const pod = target === "player" ? this.dom.playerPod : this.dom.enemyPod;
+    if (!pod) return;
+    const burst = document.createElement("div");
+    burst.className = "shield-shatter-burst";
+    pod.appendChild(burst);
+    if (this.dom.stageImpactFlash) {
+      this.dom.stageImpactFlash.classList.add("flash-active");
+      setTimeout(() => this.dom.stageImpactFlash?.classList.remove("flash-active"), 220);
+    }
+    this.triggerCameraPunch(200);
+    setTimeout(() => {
+      if (burst.parentNode) burst.parentNode.removeChild(burst);
+    }, 450);
+  }
+
+  triggerDefeatSequence(target = "enemy") {
+    const slot = target === "player" ? this.dom.playerAvatarSlot : this.dom.enemyAvatarSlot;
+    const pod = target === "player" ? this.dom.playerPod : this.dom.enemyPod;
+    if (!slot) return;
+    this.applyHitStop(80);
+    slot.classList.add("fighter-defeat-collapse");
+    if (pod) {
+      for (let i = 0; i < 6; i++) {
+        const ember = document.createElement("div");
+        ember.className = "defeat-ember-dissolution";
+        ember.style.left = `${30 + Math.random() * 40}%`;
+        ember.style.top = `${40 + Math.random() * 40}%`;
+        pod.appendChild(ember);
+        setTimeout(() => {
+          if (ember.parentNode) ember.parentNode.removeChild(ember);
+        }, 220);
       }
     }
   }

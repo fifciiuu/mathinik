@@ -1,0 +1,272 @@
+{% extends "base.html" %}
+{% block title %}MATHINIK - Collegiate Duel (LAN PvP){% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pvp.css') }}" />
+{% endblock %}
+{% block content %}
+<div class="pvp-viewport">
+  <div class="pvp-bg-ambient"></div>
+  <div class="pvp-stage-container" id="pvpStageContainer">
+    <header class="pvp-header-bar">
+      <div class="pvp-room-meta">
+        <span class="pvp-room-pill" id="pvpRoomIdText">CHAMBER-8F2A</span>
+        <span style="color: #94a3b8;">HOST: 192.168.1.14:5000</span>
+        <span style="color: #10b981;">PING: 3ms</span>
+      </div>
+      <a href="/home" class="nav-action-btn" title="Leave Chamber" style="color: #94a3b8; text-decoration: none; font-size: 0.78rem; font-family: var(--font-mono);">[ DISBAND / EXIT ]</a>
+    </header>
+
+    <div class="pvp-stage-pane active" id="pvpStageWAITING">
+      <div class="pvp-waiting-grid">
+        <div class="pvp-candidate-card">
+          <div class="pvp-candidate-bust">
+            <svg viewBox="0 0 100 100" width="80" height="80">
+              <circle cx="50" cy="50" r="38" fill="rgba(56, 189, 248, 0.15)" stroke="#38bdf8" stroke-width="2"/>
+              <circle cx="50" cy="50" r="14" fill="#38bdf8" opacity="0.6"/>
+            </svg>
+          </div>
+          <div class="pvp-candidate-name">{{ player_name or 'Student_0492' }} (HOST)</div>
+          <div class="pvp-candidate-moniker">THE SYSTEM SEER</div>
+          <span class="pvp-platform-pill">[DESKTOP: KB]</span>
+          <div class="pvp-ready-badge authoritative">AUTHORITATIVE</div>
+        </div>
+
+        <div class="pvp-rule-deck">
+          <div class="pvp-deck-header">RULE DECK CONFIGURATION</div>
+          <div class="pvp-rule-row">
+            <span>Operational Theater</span>
+            <span class="pvp-rule-val">The Overworld (Floor 01)</span>
+          </div>
+          <div class="pvp-rule-row">
+            <span>Pacing Mandate</span>
+            <span class="pvp-rule-val" id="pvpRulePacing">Cinematic (50/30/20)</span>
+          </div>
+          <div class="pvp-rule-row">
+            <span>Solve Clock Limit</span>
+            <span class="pvp-rule-val" id="pvpRuleClock">12.0s Base</span>
+          </div>
+          <div class="pvp-rule-row">
+            <span>First-Move Compensation</span>
+            <span class="pvp-rule-val" style="color: #38bdf8;">+10 Shield (Player 2)</span>
+          </div>
+          <div>
+            <div style="font-size: 0.75rem; color: #94a3b8; margin-top: 6px;">ACTIVE MUTATOR DECK</div>
+            <div class="pvp-mutator-tags">
+              <span class="pvp-mutator-tag">• [TENSION DECAY]</span>
+              <span class="pvp-mutator-tag">• [HEAVY STEP]</span>
+              <span class="pvp-mutator-tag">• [AXIOM OVERLOAD]</span>
+            </div>
+          </div>
+          <div class="pvp-controls-cluster">
+            <button type="button" class="pvp-btn-action pvp-btn-primary" id="btnPvpLaunchDuel" disabled>[ LAUNCH EXAMINATION DUEL ]</button>
+            <button type="button" class="pvp-btn-action" id="btnPvpReadyToggle" style="background: rgba(30, 41, 59, 0.8); color: #cbd5e1; border: 1px solid rgba(255, 255, 255, 0.1);">CONFIRM READINESS</button>
+            <div class="pvp-safeguard-banner" id="pvpSafeguardBanner">[SAFEGUARD ACTIVE] Changing any rule or mutator revokes Guest Readiness immediately.</div>
+          </div>
+        </div>
+
+        <div class="pvp-candidate-card">
+          <div class="pvp-candidate-bust">
+            <svg viewBox="0 0 100 100" width="80" height="80">
+              <rect x="25" y="25" width="50" height="50" rx="8" fill="rgba(245, 158, 11, 0.15)" stroke="#f59e0b" stroke-width="2"/>
+              <line x1="32" y1="32" x2="68" y2="68" stroke="#f59e0b" stroke-width="2"/>
+            </svg>
+          </div>
+          <div class="pvp-candidate-name">Scholar_7109 (GUEST)</div>
+          <div class="pvp-candidate-moniker">COGITO'S SHADOW</div>
+          <span class="pvp-platform-pill">[MOBILE: TOUCH]</span>
+          <div class="pvp-ready-badge waiting" id="pvpGuestReadyBadge">WAITING</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pvp-stage-pane" id="pvpStageFACEOFF">
+      <div class="pvp-faceoff-clock" id="pvpFaceoffClock">30.0s REMAINING [SYNCED]</div>
+      <div class="pvp-faceoff-stage">
+        <div class="pvp-faceoff-preview">
+          <div style="font-family: var(--font-mono); font-size: 0.8rem; color: #38bdf8;">YOUR SELECTION</div>
+          <div style="font-size: 1.1rem; font-weight: 800;" id="pvpPreviewMajorName">DATA SCIENCE</div>
+          <div style="font-family: var(--font-mono); font-size: 0.72rem; color: #94a3b8;">MONIKER: GRADIENT WEAVER</div>
+        </div>
+        <div class="pvp-vs-emblem">VS</div>
+        <div class="pvp-faceoff-preview">
+          <div style="font-family: var(--font-mono); font-size: 0.8rem; color: #f59e0b;">OPPONENT</div>
+          <div style="font-size: 1.1rem; font-weight: 800;">ASTROPHYSICS</div>
+          <div style="font-family: var(--font-mono); font-size: 0.72rem; color: #94a3b8;">MONIKER: COSMIC LENS</div>
+        </div>
+      </div>
+
+      <div style="font-family: var(--font-mono); font-size: 0.75rem; color: #94a3b8; margin-bottom: 6px;">30-MAJOR DISCIPLINE MATRIX (CLICK TO SELECT & PREVIEW)</div>
+      <div class="pvp-majors-grid" id="pvpMajorsList">
+        <button type="button" class="pvp-major-btn selected" data-major="DATA_SCI">DATA SCI</button>
+        <button type="button" class="pvp-major-btn" data-major="ASTRO">ASTRO</button>
+        <button type="button" class="pvp-major-btn" data-major="CIVIL">CIVIL ENG</button>
+        <button type="button" class="pvp-major-btn" data-major="CRIM">CRIMINOLOGY</button>
+        <button type="button" class="pvp-major-btn" data-major="KINES">SPORTS SCI</button>
+        <button type="button" class="pvp-major-btn" data-major="CHEF">CULINARY</button>
+        <button type="button" class="pvp-major-btn" data-major="ARCHAE">ARCHAEOLOGY</button>
+        <button type="button" class="pvp-major-btn" data-major="FINE_ARTS">FINE ARTS</button>
+        <button type="button" class="pvp-major-btn" data-major="DENT">DENTISTRY</button>
+        <button type="button" class="pvp-major-btn" data-major="AGRI">AGRICULTURE</button>
+        <button type="button" class="pvp-major-btn" data-major="GEO">GEOLOGY</button>
+        <button type="button" class="pvp-major-btn" data-major="LAW">JURISPRUDENCE</button>
+        <button type="button" class="pvp-major-btn" data-major="BIOCHEM">BIOCHEM</button>
+        <button type="button" class="pvp-major-btn" data-major="ROBOTICS">ROBOTICS</button>
+        <button type="button" class="pvp-major-btn" data-major="NEURO">NEUROSCIENCE</button>
+        <button type="button" class="pvp-major-btn" data-major="MATERIALS">MATERIALS</button>
+        <button type="button" class="pvp-major-btn" data-major="CYBER">CYBER</button>
+        <button type="button" class="pvp-major-btn" data-major="FORENSICS">FORENSICS</button>
+        <button type="button" class="pvp-major-btn" data-major="QUANT">QUANT FIN</button>
+        <button type="button" class="pvp-major-btn" data-major="GENETICS">GENETICS</button>
+        <button type="button" class="pvp-major-btn" data-major="CRAM">CRAMMER</button>
+        <button type="button" class="pvp-major-btn" data-major="CS">COMP SCI</button>
+        <button type="button" class="pvp-major-btn" data-major="ENG">MECH ENG</button>
+        <button type="button" class="pvp-major-btn" data-major="ACCT">ACCOUNTING</button>
+        <button type="button" class="pvp-major-btn" data-major="PHYS">THEOR PHYS</button>
+        <button type="button" class="pvp-major-btn" data-major="MED">MEDICINE</button>
+        <button type="button" class="pvp-major-btn" data-major="ARCH">ARCHITECT</button>
+        <button type="button" class="pvp-major-btn" data-major="PHIL">PHILOSOPHY</button>
+        <button type="button" class="pvp-major-btn" data-major="CHEM">CHEMISTRY</button>
+        <button type="button" class="pvp-major-btn" data-major="PHARM">PHARMACY</button>
+      </div>
+
+      <div style="display: flex; justify-content: center; margin-top: 14px;">
+        <button type="button" class="pvp-btn-action pvp-btn-primary" id="btnPvpLockMajor">[ LOCK DISCIPLINE SELECTION ]</button>
+      </div>
+    </div>
+
+    <div class="pvp-stage-pane" id="pvpStageDRAFT">
+      <div class="pvp-draft-header">
+        <div>
+          <div class="pvp-tier-indicator" id="pvpDraftTierTitle">TIER 01: COMMON PERKS (SELECT 5)</div>
+          <div style="font-size: 0.72rem; color: #94a3b8;" id="pvpDraftProgress">Tier 1 of 4 • Drafted: 0/13</div>
+        </div>
+        <div style="font-family: var(--font-mono); font-size: 1.1rem; font-weight: 800; color: #f59e0b;" id="pvpDraftClock">20.0s REMAINING</div>
+      </div>
+      <div class="pvp-draft-grid" id="pvpDraftGrid"></div>
+      <div style="display: flex; justify-content: center;">
+        <button type="button" class="pvp-btn-action pvp-btn-primary" id="btnPvpConfirmTier" disabled>[ CONFIRM TIER SELECTION ]</button>
+      </div>
+    </div>
+
+    <div class="pvp-stage-pane" id="pvpStageCOMBAT">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <span style="font-family: var(--font-mono); font-size: 0.75rem; color: #94a3b8;">MATCH: LAN-DUEL-8F2A</span>
+        <button type="button" id="btnPvpSurrender" style="background: rgba(239, 68, 68, 0.15); border: 1px solid #ef4444; color: #ef4444; padding: 4px 10px; border-radius: 4px; font-family: var(--font-mono); font-size: 0.72rem; cursor: pointer;">🏳️ SURRENDER</button>
+      </div>
+
+      <div class="pvp-arena-cockpit">
+        <div class="pvp-telemetry-panel">
+          <div style="font-family: var(--font-mono); font-size: 0.8rem; font-weight: 800; color: #38bdf8;">CANDIDATE 01 (YOU)</div>
+          <div style="display: flex; justify-content: space-between; font-size: 0.75rem;">
+            <span>HP</span>
+            <span id="pvpP1HpVal">110 / 110</span>
+          </div>
+          <div style="height: 6px; background: rgba(15, 23, 42, 0.9); border-radius: 3px; overflow: hidden;">
+            <div id="pvpP1HpFill" style="height: 100%; width: 100%; background: #10b981;"></div>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-size: 0.75rem;">
+            <span>SHIELD</span>
+            <span id="pvpP1ShieldVal" style="color: #38bdf8;">0</span>
+          </div>
+          <div style="font-size: 0.72rem; color: #94a3b8; margin-top: auto;">SPEED: 105 • AV: 24</div>
+        </div>
+
+        <div class="pvp-arena-stage">
+          <div class="pvp-duel-rigs">
+            <div class="pvp-rig-box">
+              <svg viewBox="0 0 100 100" width="70" height="70">
+                <circle cx="50" cy="50" r="35" fill="rgba(56, 189, 248, 0.2)" stroke="#38bdf8" stroke-width="2"/>
+                <circle cx="50" cy="50" r="12" fill="#38bdf8"/>
+              </svg>
+              <span style="font-family: var(--font-mono); font-size: 0.72rem;">P1 RIG</span>
+            </div>
+            <div class="pvp-rig-box">
+              <svg viewBox="0 0 100 100" width="70" height="70">
+                <rect x="25" y="25" width="50" height="50" rx="8" fill="rgba(245, 158, 11, 0.2)" stroke="#f59e0b" stroke-width="2"/>
+                <line x1="30" y1="30" x2="70" y2="70" stroke="#f59e0b" stroke-width="2"/>
+              </svg>
+              <span style="font-family: var(--font-mono); font-size: 0.72rem;">P2 RIG</span>
+            </div>
+          </div>
+
+          <div style="margin-top: 10px; display: flex; flex-direction: column; align-items: center; gap: 8px;">
+            <div style="font-family: var(--font-mono); font-size: 1.8rem; font-weight: 800; color: #f8fafc;" id="pvpEquationPrompt">14 × 7 = ?</div>
+            <div style="display: flex; gap: 8px;">
+              <input type="text" id="pvpCombatInput" class="tut-num-input" maxlength="6" autocomplete="off" autofocus />
+              <button type="button" class="tut-btn-submit" id="pvpCombatSubmit">RESOLVE</button>
+            </div>
+            <div class="tut-keypad-grid" id="pvpOnscreenKeypad">
+              <button type="button" class="tut-key-btn" data-key="1">1</button>
+              <button type="button" class="tut-key-btn" data-key="2">2</button>
+              <button type="button" class="tut-key-btn" data-key="3">3</button>
+              <button type="button" class="tut-key-btn" data-key="4">4</button>
+              <button type="button" class="tut-key-btn" data-key="5">5</button>
+              <button type="button" class="tut-key-btn" data-key="6">6</button>
+              <button type="button" class="tut-key-btn" data-key="7">7</button>
+              <button type="button" class="tut-key-btn" data-key="8">8</button>
+              <button type="button" class="tut-key-btn" data-key="9">9</button>
+              <button type="button" class="tut-key-btn" data-key="clear" style="color: #fb7185;">C</button>
+              <button type="button" class="tut-key-btn" data-key="0">0</button>
+              <button type="button" class="tut-key-btn" data-key="enter" style="color: #38bdf8;">OK</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="pvp-telemetry-panel">
+          <div style="font-family: var(--font-mono); font-size: 0.8rem; font-weight: 800; color: #f59e0b;">CANDIDATE 02 (OPPONENT)</div>
+          <div style="display: flex; justify-content: space-between; font-size: 0.75rem;">
+            <span>HP</span>
+            <span id="pvpP2HpVal">105 / 105</span>
+          </div>
+          <div style="height: 6px; background: rgba(15, 23, 42, 0.9); border-radius: 3px; overflow: hidden;">
+            <div id="pvpP2HpFill" style="height: 100%; width: 100%; background: #ef4444;"></div>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-size: 0.75rem;">
+            <span>SHIELD (+10 P2 BARRIER)</span>
+            <span id="pvpP2ShieldVal" style="color: #38bdf8;">10</span>
+          </div>
+          <div style="font-size: 0.72rem; color: #94a3b8; margin-top: auto;">SPEED: 110 • AV: 32</div>
+        </div>
+      </div>
+
+      <div class="pvp-disconnect-overlay" id="pvpDisconnectOverlay">
+        <div style="font-family: var(--font-mono); font-size: 1.1rem; color: #f59e0b; font-weight: 800;">OPPONENT SUSPENDED</div>
+        <div style="font-size: 0.85rem; color: #cbd5e1;">RECONNECTION WINDOW: 15s</div>
+      </div>
+    </div>
+
+    <div class="pvp-stage-pane" id="pvpStageDEBRIEF">
+      <div style="font-family: var(--font-mono); font-size: 1.2rem; font-weight: 900; text-align: center; margin-bottom: 16px;" id="pvpDebriefOutcome">COLLEGIATE DUEL SETTLEMENT</div>
+      <div class="pvp-debrief-grid">
+        <div class="pvp-debrief-col pvp-debrief-winner">
+          <div style="font-family: var(--font-mono); font-size: 0.82rem; font-weight: 800; color: #10b981;">CANDIDATE 01 (HOST)</div>
+          <div style="font-size: 1.1rem; font-weight: 800;">{{ player_name or 'Student_0492' }}</div>
+          <div style="font-size: 0.8rem; color: #cbd5e1;">Discipline: Data Science</div>
+          <div style="font-size: 0.8rem; color: #cbd5e1;">Terminal Pace: <span id="pvpP1AvgPace">1.24s Avg</span></div>
+          <div style="font-size: 0.8rem; color: #cbd5e1;">Peak Streak: <span id="pvpP1PeakStreak">4x</span></div>
+          <div style="font-size: 0.8rem; color: #cbd5e1;">Total Damage: <span id="pvpP1TotalDmg">160</span></div>
+          <div style="font-size: 0.8rem; color: #cbd5e1;">Remaining Vitality: <span id="pvpP1RemHp">65 HP</span></div>
+        </div>
+
+        <div class="pvp-debrief-col pvp-debrief-loser">
+          <div style="font-family: var(--font-mono); font-size: 0.82rem; font-weight: 800; color: #ef4444;">CANDIDATE 02 (GUEST)</div>
+          <div style="font-size: 1.1rem; font-weight: 800;">Scholar_7109</div>
+          <div style="font-size: 0.8rem; color: #cbd5e1;">Discipline: Astrophysics</div>
+          <div style="font-size: 0.8rem; color: #cbd5e1;">Terminal Pace: <span id="pvpP2AvgPace">1.48s Avg</span></div>
+          <div style="font-size: 0.8rem; color: #cbd5e1;">Total Damage: <span id="pvpP2TotalDmg">45</span></div>
+          <div style="font-size: 0.8rem; color: #cbd5e1;">Remaining Vitality: <span id="pvpP2RemHp">0 HP</span></div>
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: center; gap: 14px; margin-top: 20px;">
+        <button type="button" class="pvp-btn-action pvp-btn-primary" id="btnPvpRematch">[ REQUEST REMATCH (0/2) ]</button>
+        <button type="button" class="pvp-btn-action" id="btnPvpReturnWaiting" style="background: rgba(30, 41, 59, 0.8); color: #cbd5e1; border: 1px solid rgba(255, 255, 255, 0.1);">[ RETURN TO WAITING ROOM ]</button>
+        <a href="/home" class="pvp-btn-action" style="background: rgba(30, 41, 59, 0.8); color: #94a3b8; text-decoration: none; border: 1px solid rgba(255, 255, 255, 0.1); display: inline-flex; align-items: center;">[ LEAVE CHAMBER ]</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/controllers/pvp_controller.js') }}"></script>
+{% endblock %}

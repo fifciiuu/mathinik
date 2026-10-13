@@ -40,6 +40,7 @@ class StorageManager {
         beatenEnemies: [],
         usedMajors: [],
       },
+      honors: [],
       run: {
         lastRun: null,
         pbSplits: {},
@@ -529,6 +530,27 @@ class StorageManager {
     }
 
     this.setStore(store);
+  }
+
+  static unlockHonor(honorKey) {
+    const store = this.getStore();
+    if (!store.honors) store.honors = [];
+    if (!store.honors.includes(honorKey)) {
+      store.honors.push(honorKey);
+      this.setStore(store);
+      if (typeof fetch === "function") {
+        fetch("/api/honors/matrix", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ honor_key: honorKey })
+        }).catch(function () {});
+      }
+    }
+  }
+
+  static getHonors() {
+    const store = this.getStore();
+    return store.honors || [];
   }
 }
 

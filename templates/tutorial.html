@@ -1,0 +1,428 @@
+{% extends "base.html" %}
+{% block title %}MATHINIK - Matriculation Tutorial Protocol{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/battle.css') }}" />
+<style>
+.tut-viewport {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: calc(100vh - 40px);
+  position: relative;
+}
+.tut-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(15, 23, 42, 0.7);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 12px 20px;
+  border-radius: 8px;
+}
+.tut-badge-cluster {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.tut-badge-main {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  padding: 4px 10px;
+  border-radius: 4px;
+}
+.tut-banner {
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  border-radius: 8px;
+  padding: 16px 20px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+  transition: all 0.3s ease;
+}
+.tut-banner-cleared {
+  border-color: #10b981;
+  box-shadow: 0 0 24px rgba(16, 185, 129, 0.25);
+}
+.tut-banner-title {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #38bdf8;
+  letter-spacing: 0.06em;
+  margin-bottom: 6px;
+}
+.tut-banner-text {
+  font-size: 0.85rem;
+  color: #cbd5e1;
+  line-height: 1.5;
+  margin-bottom: 8px;
+}
+.tut-banner-goal {
+  display: inline-block;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.78rem;
+  color: #f59e0b;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  padding: 4px 10px;
+  border-radius: 4px;
+}
+.tut-arena-grid {
+  display: grid;
+  grid-template-columns: 280px 1fr 280px;
+  gap: 16px;
+  background: rgba(7, 10, 18, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 8px;
+  padding: 20px;
+  position: relative;
+  min-height: 480px;
+}
+.tut-combatant-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  background: rgba(15, 23, 42, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 8px;
+  padding: 16px;
+}
+.tut-rig-wrap {
+  width: 140px;
+  height: 140px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  transition: transform 0.15s ease;
+}
+.tut-bar-group {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.tut-bar-label-row {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.72rem;
+  color: #94a3b8;
+}
+.tut-bar-track {
+  width: 100%;
+  height: 8px;
+  background: rgba(15, 23, 42, 0.9);
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+.tut-hp-fill {
+  height: 100%;
+  background: #10b981;
+  transition: width 0.25s ease;
+}
+.tut-enemy-hp-fill {
+  height: 100%;
+  background: #ef4444;
+  transition: width 0.25s ease;
+}
+.tut-composure-fill {
+  height: 100%;
+  background: #f59e0b;
+  transition: width 0.25s ease;
+}
+.tut-center-cockpit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  position: relative;
+}
+.tut-equation-card {
+  background: rgba(15, 23, 42, 0.85);
+  border: 2px solid rgba(56, 189, 248, 0.4);
+  box-shadow: 0 0 20px rgba(56, 189, 248, 0.15);
+  border-radius: 10px;
+  padding: 16px 36px;
+  font-family: var(--font-mono, monospace);
+  font-size: 2.2rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #f8fafc;
+}
+.tut-timer-track {
+  width: 240px;
+  height: 6px;
+  background: rgba(15, 23, 42, 0.9);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.tut-timer-fill-bar {
+  height: 100%;
+  background: #38bdf8;
+  width: 100%;
+}
+.tut-input-cluster {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.tut-num-input {
+  width: 140px;
+  height: 48px;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  border-radius: 6px;
+  color: #38bdf8;
+  font-family: var(--font-mono, monospace);
+  font-size: 1.5rem;
+  text-align: center;
+  outline: none;
+}
+.tut-num-input:focus {
+  border-color: #38bdf8;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.3);
+}
+.tut-btn-submit {
+  height: 48px;
+  padding: 0 20px;
+  background: #38bdf8;
+  color: #020617;
+  font-family: var(--font-mono, monospace);
+  font-weight: 700;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.tut-btn-submit:hover {
+  background: #7dd3fc;
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.5);
+}
+.tut-keypad-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 52px);
+  gap: 6px;
+  margin-top: 6px;
+}
+.tut-key-btn {
+  height: 44px;
+  background: rgba(30, 41, 59, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  color: #f1f5f9;
+  font-family: var(--font-mono, monospace);
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tut-key-btn:hover {
+  background: rgba(56, 189, 248, 0.2);
+  border-color: #38bdf8;
+}
+.tut-status-tray {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-height: 24px;
+}
+.tut-status-pill {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+}
+.tut-stage-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: hidden;
+}
+.tut-floating-text {
+  position: absolute;
+  font-family: var(--font-mono, monospace);
+  font-size: 1.1rem;
+  font-weight: 800;
+  animation: tutFloatUp 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  text-shadow: 0 0 8px rgba(0, 0, 0, 0.8);
+}
+@keyframes tutFloatUp {
+  0% { transform: translateY(0) scale(0.9); opacity: 0; }
+  20% { transform: translateY(-8px) scale(1.1); opacity: 1; }
+  100% { transform: translateY(-36px) scale(1); opacity: 0; }
+}
+.kinetic-punch-shake {
+  animation: tutShake 0.3s ease;
+}
+@keyframes tutShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-8px) scale(0.96); }
+  75% { transform: translateX(8px) scale(0.98); }
+}
+.tut-actions-row {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 10px;
+}
+.tut-btn-action {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.88rem;
+  font-weight: 700;
+  padding: 10px 24px;
+  border-radius: 6px;
+  text-decoration: none;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.tut-btn-primary {
+  background: #38bdf8;
+  color: #020617;
+}
+.tut-btn-primary:hover {
+  background: #7dd3fc;
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.4);
+}
+.tut-btn-secondary {
+  background: rgba(30, 41, 59, 0.8);
+  color: #e2e8f0;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.tut-btn-secondary:hover {
+  background: rgba(51, 65, 85, 0.9);
+}
+</style>
+{% endblock %}
+{% block content %}
+<div class="tut-viewport">
+  <header class="tut-header">
+    <div class="tut-badge-cluster">
+      <span class="tut-badge-main">MATRICULATION PROTOCOL</span>
+      <span class="tut-badge-sub" style="font-family: var(--font-mono); font-size: 0.72rem; color: #94a3b8;">INTERACTIVE ONBOARDING</span>
+    </div>
+    <a href="/home" class="nav-action-btn" title="Exit to Hub" style="color: #94a3b8; text-decoration: none; font-size: 0.8rem; font-family: var(--font-mono);">[ EXIT PROTOCOL ]</a>
+  </header>
+
+  <section class="tut-banner" id="tutInstructionCard">
+    <div class="tut-banner-title" id="tutStepTitle">STAGE 01: SPEED ZONES & FAST-SOLVE CRITS</div>
+    <div class="tut-banner-text" id="tutStepInstruction">Solve the equation within the cyan zone to land a critical strike.</div>
+    <div class="tut-banner-goal" id="tutStepGoal">Target Goal: Land 2 Fast-Solve Crits</div>
+  </section>
+
+  <div class="tut-arena-grid" id="tutCombatArea">
+    <div class="tut-combatant-card">
+      <div style="font-family: var(--font-mono); font-size: 0.8rem; font-weight: 700; color: #38bdf8;">{{ player_name or 'CANDIDATE' }}</div>
+      <div class="tut-rig-wrap" id="tutPlayerRig">
+        <svg viewBox="0 0 100 100" width="100" height="100">
+          <circle cx="50" cy="50" r="38" fill="rgba(56, 189, 248, 0.15)" stroke="#38bdf8" stroke-width="2"/>
+          <path d="M50 25 L50 75 M25 50 L75 50" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="50" cy="50" r="14" fill="#38bdf8" opacity="0.6"/>
+        </svg>
+      </div>
+      <div class="tut-bar-group">
+        <div class="tut-bar-label-row">
+          <span>CANDIDATE HP</span>
+          <span id="tutPlayerHpVal">100 / 100</span>
+        </div>
+        <div class="tut-bar-track">
+          <div class="tut-hp-fill" id="tutPlayerHpFill" style="width: 100%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tut-center-cockpit">
+      <div class="tut-equation-card" id="tutEquation">7 + 5 = ?</div>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 4px;">
+        <div class="tut-timer-track">
+          <div class="tut-timer-fill-bar" id="tutTimerFill"></div>
+        </div>
+        <span id="tutTimerValue" style="font-family: var(--font-mono); font-size: 0.72rem; color: #94a3b8;">5.0s</span>
+      </div>
+
+      <div class="tut-input-cluster">
+        <input type="text" id="tutInput" class="tut-num-input" maxlength="6" autocomplete="off" autofocus />
+        <button type="button" class="tut-btn-submit" id="tutSubmitBtn">RESOLVE</button>
+      </div>
+
+      <div class="tut-keypad-grid" id="tutKeypad">
+        <button type="button" class="tut-key-btn" data-key="1">1</button>
+        <button type="button" class="tut-key-btn" data-key="2">2</button>
+        <button type="button" class="tut-key-btn" data-key="3">3</button>
+        <button type="button" class="tut-key-btn" data-key="4">4</button>
+        <button type="button" class="tut-key-btn" data-key="5">5</button>
+        <button type="button" class="tut-key-btn" data-key="6">6</button>
+        <button type="button" class="tut-key-btn" data-key="7">7</button>
+        <button type="button" class="tut-key-btn" data-key="8">8</button>
+        <button type="button" class="tut-key-btn" data-key="9">9</button>
+        <button type="button" class="tut-key-btn" data-key="clear" style="color: #fb7185;">C</button>
+        <button type="button" class="tut-key-btn" data-key="0">0</button>
+        <button type="button" class="tut-key-btn" data-key="enter" style="color: #38bdf8;">OK</button>
+      </div>
+    </div>
+
+    <div class="tut-combatant-card">
+      <div style="font-family: var(--font-mono); font-size: 0.8rem; font-weight: 700; color: #ef4444;">TRAINING DUMMY</div>
+      <div class="tut-rig-wrap" id="tutEnemyRig">
+        <svg viewBox="0 0 100 100" width="100" height="100">
+          <rect x="22" y="22" width="56" height="56" rx="8" fill="rgba(239, 68, 68, 0.15)" stroke="#ef4444" stroke-width="2"/>
+          <line x1="30" y1="30" x2="70" y2="70" stroke="#ef4444" stroke-width="2"/>
+          <line x1="70" y1="30" x2="30" y2="70" stroke="#ef4444" stroke-width="2"/>
+        </svg>
+      </div>
+      <div class="tut-bar-group">
+        <div class="tut-bar-label-row">
+          <span>VITALITY</span>
+          <span id="tutEnemyHpVal">200 / 200</span>
+        </div>
+        <div class="tut-bar-track">
+          <div class="tut-enemy-hp-fill" id="tutEnemyHpFill" style="width: 100%;"></div>
+        </div>
+      </div>
+      <div class="tut-bar-group">
+        <div class="tut-bar-label-row">
+          <span style="color: #f59e0b;">COMPOSURE POISE</span>
+          <span id="tutEnemyComposureVal" style="color: #f59e0b;">60 / 60</span>
+        </div>
+        <div class="tut-bar-track">
+          <div class="tut-composure-fill" id="tutEnemyComposureFill" style="width: 100%;"></div>
+        </div>
+      </div>
+      <div class="tut-bar-group">
+        <div class="tut-bar-label-row">
+          <span>AFFLICTIONS</span>
+        </div>
+        <div class="tut-status-tray" id="tutStatusTray"></div>
+      </div>
+    </div>
+
+    <div class="tut-stage-overlay" id="tutStageOverlay"></div>
+  </div>
+
+  <div class="tut-actions-row" id="tutCompletionActions" style="display: none;">
+    <a href="/briefing?major={{ major or 'CRAM' }}" class="tut-btn-action tut-btn-primary">[ REPORT FOR BRIEFING ]</a>
+    <a href="/home" class="tut-btn-action tut-btn-secondary">[ ACADEMY COMMAND HUB ]</a>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/audio/sfx_synth.js') }}"></script>
+<script src="{{ url_for('static', filename='js/controllers/tutorial_controller.js') }}"></script>
+{% endblock %}

@@ -131,6 +131,20 @@ files = [
     "scratch/test_p48_7_purge_lab_parity.py",
     "scratch/test_p48_8_telemetry_transitions.py",
     "scratch/test_p48_9_combat_theater.py",
+    "static/js/controllers/input_controller.js",
+    "static/js/controllers/combat_modal_controller.js",
+    "static/js/battle_main.js",
+    "scratch/test_p48_05_briefing_overhaul.py",
+    "templates/tutorial.html",
+    "static/js/controllers/tutorial_controller.js",
+    "scratch/test_p52_tutorial_protocol.py",
+    "static/css/pvp.css",
+    "static/js/controllers/pvp_controller.js",
+    "templates/pvp.html",
+    "scratch/test_p53_collegiate_duel.py",
+    "scratch/test_p54_honors_matrix.py",
+    "scratch/build_static_dist.py",
+    "scratch/test_p55_packaging_hardening.py",
 ]
 
 total_comments = 0

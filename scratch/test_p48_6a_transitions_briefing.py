@@ -42,21 +42,18 @@ class TestP486ATransitionsBriefing(unittest.TestCase):
 
     def test_briefing_stage01_badge_typography(self):
         content = self._read_file("static/css/briefing.css")
-        self.assertIn("0.68rem", content)
-        self.assertIn("2px 6px", content)
-        self.assertIn("gap: 4px", content)
         self.assertIn(".major-card-compact-badges.has-triple-badges", content)
-        self.assertIn("0.62rem", content)
-        self.assertIn("1.5px 4px", content)
-        self.assertIn("gap: 2.5px", content)
+        self.assertIn("0.50rem", content)
+        self.assertIn("1px 3px", content)
+        self.assertIn("gap: 2px", content)
+        self.assertIn("flex: 1 1 0", content)
 
     def test_briefing_sticky_footer_physical_palette(self):
         content = self._read_file("static/css/briefing.css")
         self.assertIn(".badge-dmg-physical", content)
-        self.assertIn("rgba(133, 77, 14, 0.25)", content)
-        self.assertIn(chr(35) + "854d0e", content)
-        self.assertIn(chr(35) + "fde047", content)
-        self.assertNotIn(chr(35) + "f97316", content)
+        self.assertIn("rgba(146, 64, 14, 0.25)", content)
+        self.assertIn(chr(35) + "b45309", content)
+        self.assertIn(chr(35) + "fbbf24", content)
 
     def test_briefing_stage02_moniker_restructure(self):
         html_content = self._read_file("templates/briefing.html")

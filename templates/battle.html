@@ -1234,19 +1234,13 @@
             <button type="button" class="setting-card" data-value="snappy">
               <div class="setting-title">SNAPPY</div>
               <div class="setting-desc">
-                Hyper-fast arcade cadence with instant text reveals and zero animation delays.
+                Hyper-fast arcade cadence with instantaneous combat calculations and zero animation delays.
               </div>
             </button>
-            <button type="button" class="setting-card active" data-value="standard">
-              <div class="setting-title">STANDARD</div>
-              <div class="setting-desc">
-                Balanced gameplay rhythm with crisp combat flow and responsive impact staging.
-              </div>
-            </button>
-            <button type="button" class="setting-card" data-value="cinematic">
+            <button type="button" class="setting-card active" data-value="cinematic">
               <div class="setting-title">CINEMATIC</div>
               <div class="setting-desc">
-                Deliberate, dramatic choreography with full kinetic wind-ups and extended visual spectacle.
+                Production 50/30/20 combat kinetics with deliberate wind-up, flight, and impact recovery.
               </div>
             </button>
           </div>
@@ -1356,5 +1350,10 @@
     player_name: "{{ player_name or 'Student' }}",
   };
 </script>
+<script src="{{ url_for('static', filename='js/controllers/arena_view_controller.js') }}"></script>
+<script src="{{ url_for('static', filename='js/controllers/combat_ui_bridge.js') }}"></script>
+<script src="{{ url_for('static', filename='js/controllers/input_controller.js') }}"></script>
+<script src="{{ url_for('static', filename='js/controllers/combat_modal_controller.js') }}"></script>
+<script src="{{ url_for('static', filename='js/battle_main.js') }}"></script>
 <script src="{{ url_for('static', filename='js/global.js') }}"></script>
 {% endblock %}

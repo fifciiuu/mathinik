@@ -95,6 +95,19 @@ class CurriculumEngine {
       expectedAnswer: cleanExpected,
     };
   }
+
+  generateGauntletCurse(floorNumber) {
+    const curses = [
+      { id: "TIME_DILATION", name: "Curriculum Curse: Time Dilation", desc: "Solve clock reduced by 25%" },
+      { id: "ENTROPY_LEAK", name: "Curriculum Curse: Entropy Leak", desc: "Take 3 periodic damage per turn" },
+      { id: "SILENCE", name: "Curriculum Curse: Cognitive Silence", desc: "Fast-solve bonus pips disabled" },
+      { id: "CORROSION", name: "Curriculum Curse: Shield Corrosion", desc: "Adversaries ignore 50% barrier" },
+      { id: "CHAOS_EQUATION", name: "Curriculum Curse: Chaos Operator", desc: "Negative terms introduced" }
+    ];
+    if (floorNumber <= 30) return null;
+    const idx = (floorNumber - 31) % curses.length;
+    return curses[idx];
+  }
 }
 
 const defaultCurriculumEngine = new CurriculumEngine();

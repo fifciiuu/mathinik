@@ -1,0 +1,3644 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MATHINIK - Academic Codex</title>
+    <link
+      rel="stylesheet"
+      href="static/css/tokens.css"
+    />
+    <link
+      rel="stylesheet"
+      href="static/css/components.css"
+    />
+    <link
+      rel="stylesheet"
+      href="static/css/global.css"
+    />
+    <link
+      rel="stylesheet"
+      href="static/css/backgrounds.css"
+    />
+    <link
+  rel="stylesheet"
+  href="static/css/codex.css"
+/>
+<style>
+  .codex-top-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .codex-nav-center {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .codex-title-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .codex-title-icon {
+    width: 20px;
+    height: 20px;
+    stroke: var(--accent-cyan);
+    fill: none;
+    flex-shrink: 0;
+  }
+
+  .codex-page-title {
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    color: #ffffff;
+  }
+
+  .codex-tabs-bar {
+    display: flex;
+    gap: 8px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border-subtle);
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    flex-wrap: nowrap;
+  }
+
+  .codex-tabs-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .codex-tab-btn {
+    background: rgba(15, 23, 42, 0.7);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    padding: 8px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    min-height: 44px;
+    min-width: max-content;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+  }
+
+  .codex-tab-btn:hover {
+    color: #ffffff;
+    border-color: var(--accent-cyan);
+    background: rgba(30, 41, 59, 0.8);
+  }
+
+  .codex-tab-btn[data-tab="OPPONENTS"],
+  .codex-tab-btn[data-tab="TITANS"] {
+    border-color: rgba(244, 63, 94, 0.35);
+  }
+  .codex-tab-btn[data-tab="OPPONENTS"]:hover,
+  .codex-tab-btn[data-tab="OPPONENTS"].active,
+  .codex-tab-btn[data-tab="TITANS"]:hover,
+  .codex-tab-btn[data-tab="TITANS"].active {
+    color: #f43f5e;
+    border-color: #f43f5e;
+    background: rgba(244, 63, 94, 0.16);
+    box-shadow: 0 0 10px rgba(244, 63, 94, 0.25);
+  }
+
+  .codex-tab-btn[data-tab="MAJORS"] {
+    border-color: rgba(56, 189, 248, 0.35);
+  }
+  .codex-tab-btn[data-tab="MAJORS"]:hover,
+  .codex-tab-btn[data-tab="MAJORS"].active {
+    color: #38bdf8;
+    border-color: #38bdf8;
+    background: rgba(56, 189, 248, 0.16);
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.25);
+  }
+
+  .codex-tab-btn[data-tab="MANUAL"] {
+    border-color: rgba(16, 185, 129, 0.35);
+  }
+  .codex-tab-btn[data-tab="MANUAL"]:hover,
+  .codex-tab-btn[data-tab="MANUAL"].active {
+    color: #10b981;
+    border-color: #10b981;
+    background: rgba(16, 185, 129, 0.16);
+    box-shadow: 0 0 10px rgba(16, 185, 129, 0.25);
+  }
+
+  .codex-filters-bar {
+    display: flex;
+    gap: 6px;
+    padding: 6px 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    flex-wrap: nowrap;
+    align-items: center;
+  }
+
+  .codex-filters-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .codex-filter-pill {
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-muted);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    padding: 6px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    min-height: 40px;
+    min-width: max-content;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+  }
+
+  .codex-filter-pill:hover {
+    color: #ffffff;
+    border-color: var(--accent-cyan);
+  }
+
+  .codex-filter-pill.active {
+    background: rgba(56, 189, 248, 0.18);
+    border-color: var(--accent-cyan);
+    color: var(--accent-cyan);
+  }
+
+  .codex-filter-pill[data-filter="ALL"] {
+    border-color: rgba(56, 189, 248, 0.35);
+  }
+  .codex-filter-pill[data-filter="ALL"]:hover,
+  .codex-filter-pill[data-filter="ALL"].active {
+    color: #38bdf8;
+    border-color: #38bdf8;
+    background: rgba(56, 189, 248, 0.16);
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.25);
+  }
+
+  .codex-filter-pill[data-filter="UNLOCKED"] {
+    border-color: rgba(16, 185, 129, 0.35);
+  }
+  .codex-filter-pill[data-filter="UNLOCKED"]:hover,
+  .codex-filter-pill[data-filter="UNLOCKED"].active {
+    color: #10b981;
+    border-color: #10b981;
+    background: rgba(16, 185, 129, 0.16);
+    box-shadow: 0 0 10px rgba(16, 185, 129, 0.25);
+  }
+
+  .codex-filter-pill[data-filter="LOCKED"] {
+    border-color: rgba(148, 163, 184, 0.35);
+  }
+  .codex-filter-pill[data-filter="LOCKED"]:hover,
+  .codex-filter-pill[data-filter="LOCKED"].active {
+    color: #cbd5e1;
+    border-color: #94a3b8;
+    background: rgba(148, 163, 184, 0.16);
+    box-shadow: 0 0 10px rgba(148, 163, 184, 0.25);
+  }
+
+  .codex-filter-pill[data-filter="OVERWORLD"] {
+    border-color: rgba(52, 211, 153, 0.35);
+  }
+  .codex-filter-pill[data-filter="OVERWORLD"]:hover,
+  .codex-filter-pill[data-filter="OVERWORLD"].active {
+    color: #34d399;
+    border-color: #34d399;
+    background: rgba(52, 211, 153, 0.16);
+    box-shadow: 0 0 10px rgba(52, 211, 153, 0.25);
+  }
+
+  .codex-filter-pill[data-filter="NETHERCORE"] {
+    border-color: rgba(168, 85, 247, 0.35);
+  }
+  .codex-filter-pill[data-filter="NETHERCORE"]:hover,
+  .codex-filter-pill[data-filter="NETHERCORE"].active {
+    color: #c084fc;
+    border-color: #c084fc;
+    background: rgba(168, 85, 247, 0.16);
+    box-shadow: 0 0 10px rgba(192, 132, 252, 0.25);
+  }
+
+  .codex-filter-pill[data-filter="BOSS"] {
+    border-color: rgba(244, 63, 94, 0.35);
+  }
+  .codex-filter-pill[data-filter="BOSS"]:hover,
+  .codex-filter-pill[data-filter="BOSS"].active {
+    color: #f43f5e;
+    border-color: #f43f5e;
+    background: rgba(244, 63, 94, 0.16);
+    box-shadow: 0 0 10px rgba(244, 63, 94, 0.25);
+  }
+
+  .codex-filter-pill[data-filter="MELEE"] {
+    border-color: rgba(248, 113, 113, 0.35);
+  }
+  .codex-filter-pill[data-filter="MELEE"]:hover,
+  .codex-filter-pill[data-filter="MELEE"].active {
+    color: #f87171;
+    border-color: #f87171;
+    background: rgba(248, 113, 113, 0.16);
+    box-shadow: 0 0 10px rgba(248, 113, 113, 0.25);
+  }
+
+  .codex-filter-pill[data-filter="RANGED"] {
+    border-color: rgba(59, 130, 246, 0.35);
+  }
+  .codex-filter-pill[data-filter="RANGED"]:hover,
+  .codex-filter-pill[data-filter="RANGED"].active {
+    color: #3b82f6;
+    border-color: #3b82f6;
+    background: rgba(59, 130, 246, 0.16);
+    box-shadow: 0 0 10px rgba(59, 130, 246, 0.25);
+  }
+
+  .codex-filter-pill[data-filter="HYBRID"] {
+    border-color: rgba(168, 85, 247, 0.35);
+  }
+  .codex-filter-pill[data-filter="HYBRID"]:hover,
+  .codex-filter-pill[data-filter="HYBRID"].active {
+    color: #a855f7;
+    border-color: #a855f7;
+    background: rgba(168, 85, 247, 0.16);
+    box-shadow: 0 0 10px rgba(168, 85, 247, 0.25);
+  }
+
+  .codex-filter-pill[data-filter="PHYSICAL"] {
+    border-color: rgba(245, 158, 11, 0.35);
+  }
+  .codex-filter-pill[data-filter="PHYSICAL"]:hover,
+  .codex-filter-pill[data-filter="PHYSICAL"].active {
+    color: #f59e0b;
+    border-color: #f59e0b;
+    background: rgba(245, 158, 11, 0.16);
+    box-shadow: 0 0 10px rgba(245, 158, 11, 0.25);
+  }
+
+  .codex-filter-pill[data-filter="MAGIC"] {
+    border-color: rgba(56, 189, 248, 0.35);
+  }
+  .codex-filter-pill[data-filter="MAGIC"]:hover,
+  .codex-filter-pill[data-filter="MAGIC"].active {
+    color: #38bdf8;
+    border-color: #38bdf8;
+    background: rgba(56, 189, 248, 0.16);
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.25);
+  }
+
+  .codex-filter-pill[data-filter="TRUE"] {
+    border-color: rgba(255, 255, 255, 0.35);
+  }
+  .codex-filter-pill[data-filter="TRUE"]:hover,
+  .codex-filter-pill[data-filter="TRUE"].active {
+    color: #ffffff;
+    border-color: #facc15;
+    background: rgba(250, 204, 21, 0.16);
+    box-shadow: 0 0 10px rgba(250, 204, 21, 0.25);
+  }
+
+  .codex-body {
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    gap: 16px;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  @media (min-width: 1025px) {
+    .codex-body {
+      display: grid !important;
+      grid-template-columns: 360px 1fr !important;
+    }
+    .codex-list-pane {
+      display: grid !important;
+    }
+    .codex-inspect-pane {
+      display: flex !important;
+    }
+    #btnCodexBackToRoster,
+    .codex-detail-nav-bar {
+      display: none !important;
+    }
+  }
+
+  @media (max-width: 1024px) {
+    .codex-body {
+      display: flex !important;
+      flex-direction: column !important;
+      position: relative;
+      overflow: hidden;
+      height: 100%;
+      min-height: 0;
+    }
+    .codex-list-pane {
+      display: grid !important;
+      width: 100% !important;
+      flex: 1;
+      min-height: 0;
+    }
+    .codex-inspect-pane {
+      display: none !important;
+      width: 100% !important;
+      flex: 1;
+      min-height: 0;
+    }
+    .codex-body.detail-active .codex-list-pane {
+      display: none !important;
+    }
+    .codex-body.detail-active .codex-inspect-pane {
+      display: flex !important;
+    }
+    #btnCodexBackToRoster,
+    .codex-detail-nav-bar {
+      display: flex !important;
+    }
+  }
+
+  .codex-list-pane {
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 12px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    align-content: start;
+    background: rgba(10, 15, 29, 0.65);
+    backdrop-filter: blur(8px);
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .codex-card,
+  .titan-card {
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid #64748b;
+    border-radius: 10px;
+    padding: 10px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    position: relative;
+    user-select: none;
+    gap: 4px;
+  }
+
+  .titan-skeleton-card {
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid #64748b;
+    border-radius: 10px;
+    padding: 10px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 4px;
+    box-sizing: border-box;
+    animation: skeletonShimmer 1.5s ease-in-out infinite;
+    pointer-events: none;
+    user-select: none;
+    min-height: 106px;
+  }
+
+  .titan-skeleton-card .skeleton-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    background: rgba(56, 189, 248, 0.12);
+    margin-bottom: 4px;
+  }
+
+  .titan-skeleton-card .skeleton-line-title {
+    width: 70%;
+    height: 12px;
+    border-radius: 4px;
+    background: rgba(56, 189, 248, 0.15);
+    margin: 2px 0;
+  }
+
+  .titan-skeleton-card .skeleton-line-meta {
+    width: 45%;
+    height: 10px;
+    border-radius: 4px;
+    background: rgba(56, 189, 248, 0.08);
+  }
+
+  .codex-card:hover {
+    border-color: var(--accent-cyan);
+    background: rgba(30, 41, 59, 0.9);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+  }
+
+  .codex-card.selected {
+    border-color: var(--accent-gold) !important;
+    background: rgba(250, 204, 21, 0.08);
+    box-shadow: 0 0 12px rgba(250, 204, 21, 0.25) !important;
+  }
+
+  .codex-card.tier-mini {
+    border: 1px solid #c084fc;
+    box-shadow: 0 0 10px rgba(192, 132, 252, 0.25);
+  }
+
+  .codex-card.tier-mini:hover {
+    border-color: #d8b4fe;
+    box-shadow: 0 0 14px rgba(192, 132, 252, 0.4);
+  }
+
+  .codex-card.tier-boss {
+    border: 1px solid #ef4444;
+    box-shadow: 0 0 12px rgba(239, 68, 68, 0.35);
+  }
+
+  .codex-card.tier-boss:hover {
+    border-color: #f87171;
+    box-shadow: 0 0 16px rgba(239, 68, 68, 0.5);
+  }
+
+  .codex-card.tier-pinnacle {
+    border: 1px solid #facc15;
+    box-shadow: 0 0 14px rgba(250, 204, 21, 0.45);
+  }
+
+  .codex-card.tier-pinnacle:hover {
+    border-color: #fde047;
+    box-shadow: 0 0 18px rgba(250, 204, 21, 0.6);
+  }
+
+  .codex-tab-content:not(.active),
+  body.tab-manual-active #codexListPane,
+  body.tab-manual-active #codexInspectPane,
+  .manual-active #codexListPane,
+  .manual-active #codexInspectPane,
+  #codexListPane:not(.active),
+  #codexInspectPane:not(.active) {
+    display: none !important;
+  }
+
+  #codexManualViewport.active {
+    display: flex !important;
+    width: 100% !important;
+    flex: 1 1 100% !important;
+  }
+
+  .codex-card-thumb {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    margin-bottom: 4px;
+    overflow: hidden;
+    box-sizing: border-box;
+  }
+
+  .codex-card-thumb > div {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .codex-card-thumb svg {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    display: block;
+  }
+
+  .codex-silhouette {
+    filter: brightness(0) contrast(100%);
+    opacity: 0.4;
+    transition: all 0.2s ease;
+  }
+
+  .codex-card-lock-badge {
+    position: absolute;
+    bottom: -2px;
+    right: -2px;
+    background: rgba(15, 23, 42, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    width: 18px;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+  }
+
+  .codex-card-name {
+    font-size: 10px;
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1.3;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .codex-card-sub {
+    font-size: 9px;
+    color: var(--text-muted);
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+  }
+
+  .codex-inspect-pane {
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    background: rgba(11, 17, 32, 0.85);
+    backdrop-filter: blur(8px);
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .codex-inspect-header {
+    display: flex;
+    gap: 18px;
+    align-items: center;
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .codex-inspect-model-box {
+    width: 96px;
+    height: 96px;
+    background: radial-gradient(
+      circle,
+      rgba(56, 189, 248, 0.12) 0%,
+      rgba(15, 23, 42, 0.7) 70%
+    );
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    flex-shrink: 0;
+    overflow: hidden;
+    box-sizing: border-box;
+  }
+
+  .codex-inspect-model-box > div {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .codex-inspect-model-box svg {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    display: block;
+  }
+
+  .codex-inspect-titles {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .codex-inspect-name {
+    font-size: 18px;
+    font-weight: 900;
+    color: #ffffff;
+    letter-spacing: 0.5px;
+  }
+
+  .codex-inspect-badges {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .codex-inspect-badges .badge-capsule {
+    height: 22px;
+    box-sizing: border-box;
+  }
+
+  .codex-inspect-lore {
+    font-size: 12px;
+    line-height: 1.6;
+    color: #cbd5e1;
+    background: rgba(15, 23, 42, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-left: 3px solid var(--accent-cyan);
+    border-radius: 10px;
+    padding: 12px 16px;
+  }
+
+  .codex-lore-p {
+    margin-bottom: 10px;
+    line-height: 1.6;
+  }
+
+  .codex-lore-p:last-child {
+    margin-bottom: 0;
+  }
+
+  .codex-inspect-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+
+  @media (max-width: 600px) {
+    .codex-inspect-stats-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .codex-inspect-stat-card {
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 8px;
+    padding: 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    text-align: center;
+  }
+
+  .codex-inspect-stat-lbl {
+    font-size: 9px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+
+  .codex-inspect-stat-val {
+    font-size: 13px;
+    font-weight: 900;
+    color: #ffffff;
+    font-family: var(--font-mono);
+  }
+
+  .codex-inspect-abilities {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .codex-ability-row {
+    background: rgba(15, 23, 42, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 8px;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .codex-ability-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .codex-ability-tag {
+    font-size: 9px;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 4px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .codex-ability-name {
+    font-size: 12px;
+    font-weight: 800;
+    color: #ffffff;
+  }
+
+  .codex-ability-desc {
+    font-size: 11px;
+    color: var(--text-muted);
+    line-height: 1.45;
+  }
+
+  body.perf-low .codex-card,
+  body.perf-low .codex-card.tier-mini,
+  body.perf-low .codex-card.tier-boss,
+  body.perf-low .codex-card.tier-pinnacle {
+    box-shadow: none !important;
+  }
+
+  body.anim-off .codex-card {
+    transition: none !important;
+    transform: none !important;
+  }
+
+  body.anim-reduced .codex-card {
+    transition-duration: 0.08s !important;
+  }
+</style>
+    <style id="inlineCursorStyle"></style>
+    <script>
+      (function () {
+        var defaultTheme = "blueprint";
+        try {
+          defaultTheme = localStorage.getItem("mathinik_cursor_theme") || "blueprint";
+        } catch (e) {}
+        var cursorDefs = {
+          blueprint: {
+            def: "data:image/svg+xml;utf8,<svg xmlns='http:%2F%2Fwww.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><polygon points='2,2 8,22 13,15 21,21 23,19 16,12 22,7' fill='%2338bdf8' stroke='%230f172a' stroke-width='1.5'/><polygon points='2,2 6,10 10,6' fill='%23fbbf24'/></svg>",
+            ptr: "data:image/svg+xml;utf8,<svg xmlns='http:%2F%2Fwww.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><circle cx='12' cy='12' r='9' fill='none' stroke='%2338bdf8' stroke-width='1.5' stroke-dasharray='3 2'/><polygon points='12,2 15,12 12,22 9,12' fill='%23f59e0b' stroke='%230f172a' stroke-width='1'/><circle cx='12' cy='12' r='2.5' fill='%23ffffff'/></svg>",
+            txt: "data:image/svg+xml;utf8,<svg xmlns='http:%2F%2Fwww.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><line x1='12' y1='3' x2='12' y2='21' stroke='%2338bdf8' stroke-width='1.8'/><line x1='7' y1='3' x2='17' y2='3' stroke='%23fbbf24' stroke-width='1.8'/><line x1='7' y1='21' x2='17' y2='21' stroke='%23fbbf24' stroke-width='1.8'/><circle cx='12' cy='12' r='1.5' fill='%23ffffff'/></svg>"
+          },
+          chalk: {
+            def: "data:image/svg+xml;utf8,<svg xmlns='http:%2F%2Fwww.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><polygon points='3,3 6,21 12,17 19,23 22,20 15,14 21,9' fill='%23f8fafc' stroke='%23334155' stroke-width='1.5'/><polygon points='3,3 8,8 5,12' fill='%23cbd5e1'/></svg>",
+            ptr: "data:image/svg+xml;utf8,<svg xmlns='http:%2F%2Fwww.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><polygon points='12,2 21,11 12,20 3,11' fill='%2338bdf8' stroke='%230f172a' stroke-width='1.5'/><polygon points='12,6 17,11 12,16 7,11' fill='%23f8fafc'/></svg>",
+            txt: "data:image/svg+xml;utf8,<svg xmlns='http:%2F%2Fwww.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><line x1='12' y1='4' x2='12' y2='20' stroke='%23f8fafc' stroke-width='2'/><line x1='6' y1='4' x2='18' y2='4' stroke='%2338bdf8' stroke-width='1.5'/><line x1='6' y1='20' x2='18' y2='20' stroke='%2338bdf8' stroke-width='1.5'/></svg>"
+          },
+          quantum: {
+            def: "data:image/svg+xml;utf8,<svg xmlns='http:%2F%2Fwww.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><polygon points='4,2 18,12 11,13 15,22 12,23 8,14 4,18' fill='%2310b981' stroke='%23022c22' stroke-width='1.5'/><circle cx='4' cy='2' r='2' fill='%2334d399'/></svg>",
+            ptr: "data:image/svg+xml;utf8,<svg xmlns='http:%2F%2Fwww.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><circle cx='12' cy='12' r='8' fill='none' stroke='%2310b981' stroke-width='1.5'/><circle cx='12' cy='12' r='3' fill='%2334d399'/><line x1='12' y1='2' x2='12' y2='5' stroke='%2310b981' stroke-width='1.5'/><line x1='12' y1='19' x2='12' y2='22' stroke='%2310b981' stroke-width='1.5'/><line x1='2' y1='12' x2='5' y2='12' stroke='%2310b981' stroke-width='1.5'/><line x1='19' y1='12' x2='22' y2='12' stroke='%2310b981' stroke-width='1.5'/></svg>",
+            txt: "data:image/svg+xml;utf8,<svg xmlns='http:%2F%2Fwww.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><line x1='12' y1='4' x2='12' y2='20' stroke='%2310b981' stroke-width='2'/><path d='M 7 4 L 17 4 M 7 20 L 17 20' stroke='%2334d399' stroke-width='2'/></svg>"
+          }
+        };
+
+        window.applyMathinikCursorTheme = function (themeName) {
+          var pack = cursorDefs[themeName] || cursorDefs.blueprint;
+          var styleEl = document.getElementById("inlineCursorStyle");
+          if (!styleEl) {
+            styleEl = document.createElement("style");
+            styleEl.id = "inlineCursorStyle";
+            document.head.appendChild(styleEl);
+          }
+          styleEl.textContent =
+            "body, button, a, input, select, textarea { cursor: url('" + pack.def + "') 2 2, auto !important; }\n" +
+            "button, a, .btn, [role='button'], input[type='button'], input[type='submit'] { cursor: url('" + pack.ptr + "') 12 12, pointer !important; }\n" +
+            "input[type='text'], input[type='number'], textarea { cursor: url('" + pack.txt + "') 12 12, text !important; }\n" +
+            "@media (pointer: coarse) { body, button, a, input, select, textarea { cursor: auto !important; } }";
+        };
+        window.applyMathinikCursorTheme(defaultTheme);
+
+        var isPending = false;
+        try {
+          isPending =
+            sessionStorage.getItem("curtainPending") === "true" ||
+            sessionStorage.getItem("mathinik_curtain_transition") === "1";
+          if (isPending) {
+            var st = document.createElement("style");
+            st.id = "curtainEarlyStyle";
+            st.textContent =
+              "#globalCurtain, #briefingCurtain, #battleCurtain, #debriefCurtain, #curtainOverlay, .cinematic-curtain { opacity: 1 !important; transform: translateY(0%) !important; pointer-events: auto !important; display: block !important; }";
+            document.head.appendChild(st);
+          }
+        } catch (e) {}
+
+        window.navigateWithCurtain = function (url, curtainId) {
+          try {
+            sessionStorage.setItem("curtainPending", "true");
+            sessionStorage.setItem("mathinik_curtain_transition", "1");
+          } catch (e) {}
+
+          var curtain =
+            (curtainId && document.getElementById(curtainId)) ||
+            document.getElementById("curtainOverlay") ||
+            document.getElementById("globalCurtain") ||
+            document.querySelector(".cinematic-curtain.active") ||
+            document.querySelector(".cinematic-curtain");
+
+          if (curtain) {
+            curtain.style.display = "block";
+            curtain.style.pointerEvents = "auto";
+            void curtain.offsetHeight;
+            curtain.classList.remove("curtain-revealing");
+            curtain.classList.add("active");
+            setTimeout(function () {
+              window.location.href = url;
+            }, 320);
+          } else {
+            window.location.href = url;
+          }
+        };
+
+        function dismissCurtains() {
+          try {
+            sessionStorage.removeItem("curtainPending");
+            sessionStorage.removeItem("mathinik_curtain_transition");
+            var earlyStyle = document.getElementById("curtainEarlyStyle");
+            if (earlyStyle && earlyStyle.parentNode) {
+              earlyStyle.parentNode.removeChild(earlyStyle);
+            }
+            var curtains = document.querySelectorAll(
+              "#globalCurtain, #briefingCurtain, #battleCurtain, #debriefCurtain, #curtainOverlay, .cinematic-curtain"
+            );
+            curtains.forEach(function (c) {
+              c.classList.remove("active");
+              c.classList.add("curtain-revealing");
+              setTimeout(function () {
+                c.classList.remove("curtain-revealing");
+                c.style.display = "none";
+                c.style.pointerEvents = "none";
+              }, 350);
+            });
+          } catch (err) {}
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+          var pending = false;
+          try {
+            pending =
+              sessionStorage.getItem("curtainPending") === "true" ||
+              sessionStorage.getItem("mathinik_curtain_transition") === "1";
+          } catch (e) {}
+          if (pending) {
+            dismissCurtains();
+          } else {
+            var earlyStyle = document.getElementById("curtainEarlyStyle");
+            if (earlyStyle && earlyStyle.parentNode) {
+              earlyStyle.parentNode.removeChild(earlyStyle);
+            }
+            var curtains = document.querySelectorAll(
+              "#globalCurtain, #briefingCurtain, #battleCurtain, #debriefCurtain, #curtainOverlay, .cinematic-curtain"
+            );
+            curtains.forEach(function (c) {
+              c.classList.remove("active", "curtain-revealing");
+              c.style.display = "none";
+              c.style.pointerEvents = "none";
+            });
+          }
+        });
+
+        setTimeout(function () {
+          try {
+            var earlyStyle = document.getElementById("curtainEarlyStyle");
+            if (earlyStyle && earlyStyle.parentNode) {
+              earlyStyle.parentNode.removeChild(earlyStyle);
+            }
+            var curtains = document.querySelectorAll(
+              "#globalCurtain, #briefingCurtain, #battleCurtain, #debriefCurtain, #curtainOverlay, .cinematic-curtain"
+            );
+            curtains.forEach(function (c) {
+              c.classList.remove("active", "curtain-revealing");
+              c.style.display = "none";
+              c.style.pointerEvents = "none";
+            });
+          } catch (e) {}
+        }, 500);
+      })();
+    </script>
+  </head>
+  <body class="">
+    <div class="cinematic-curtain" id="globalCurtain"></div>
+    <div class="cinematic-curtain" id="curtainOverlay"></div>
+    <div id="cursorFxLayer" class="cursor-fx-layer"></div>
+    <div class="realm-bg overworld"></div>
+    <main class="main-content"><div class="codex-page-container">
+  <div class="codex-top-nav">
+    <button
+      type="button"
+      class="nav-action-btn nav-settings-btn"
+      id="btnCodexSettings"
+      data-action="open-settings"
+      title="Settings"
+      aria-label="Settings"
+    >
+      <svg
+        class="nav-icon-svg"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="12" cy="12" r="3"></circle>
+        <path
+          d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"
+        ></path>
+      </svg>
+    </button>
+    <div class="codex-nav-center">
+      <div class="codex-title-row">
+        <svg
+          class="codex-title-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+          <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+        </svg>
+        <span class="codex-page-title">ACADEMIC CODEX</span>
+      </div>
+    </div>
+    <a
+      href="/"
+      class="nav-close-btn"
+      id="btnCodexHome"
+      title="Close"
+      aria-label="Close"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    </a>
+  </div>
+
+  <div class="codex-tabs-bar">
+    <button
+      type="button"
+      class="codex-tab-btn active"
+      id="tabCodexOpponents"
+      data-tab="OPPONENTS"
+    >
+      OPPONENTS
+    </button>
+    <button
+      type="button"
+      class="codex-tab-btn"
+      id="tabCodexMajors"
+      data-tab="MAJORS"
+    >
+      DISCIPLINES
+    </button>
+    <button
+      type="button"
+      class="codex-tab-btn"
+      id="tabCodexManual"
+      data-tab="MANUAL"
+    >
+      FIELD MANUAL
+    </button>
+  </div>
+
+  <div class="codex-filters-bar" id="codexFiltersBar"></div>
+
+  <div class="codex-body">
+    <div class="codex-list-pane codex-tab-content active" id="codexListPane">
+      <div id="opponentsList" style="display: contents">
+        <div class="titan-skeleton-card">
+          <div class="skeleton-avatar"></div>
+          <div class="skeleton-line-title"></div>
+          <div class="skeleton-line-meta"></div>
+        </div>
+        <div class="titan-skeleton-card">
+          <div class="skeleton-avatar"></div>
+          <div class="skeleton-line-title"></div>
+          <div class="skeleton-line-meta"></div>
+        </div>
+        <div class="titan-skeleton-card">
+          <div class="skeleton-avatar"></div>
+          <div class="skeleton-line-title"></div>
+          <div class="skeleton-line-meta"></div>
+        </div>
+        <div class="titan-skeleton-card">
+          <div class="skeleton-avatar"></div>
+          <div class="skeleton-line-title"></div>
+          <div class="skeleton-line-meta"></div>
+        </div>
+        <div class="titan-skeleton-card">
+          <div class="skeleton-avatar"></div>
+          <div class="skeleton-line-title"></div>
+          <div class="skeleton-line-meta"></div>
+        </div>
+        <div class="titan-skeleton-card">
+          <div class="skeleton-avatar"></div>
+          <div class="skeleton-line-title"></div>
+          <div class="skeleton-line-meta"></div>
+        </div>
+        <div class="titan-skeleton-card">
+          <div class="skeleton-avatar"></div>
+          <div class="skeleton-line-title"></div>
+          <div class="skeleton-line-meta"></div>
+        </div>
+        <div class="titan-skeleton-card">
+          <div class="skeleton-avatar"></div>
+          <div class="skeleton-line-title"></div>
+          <div class="skeleton-line-meta"></div>
+        </div>
+      </div>
+    </div>
+    <div class="codex-inspect-pane codex-tab-content active" id="codexInspectPane"></div>
+    <div
+      class="codex-manual-viewport codex-tab-content"
+      id="codexManualViewport"
+      style="display: none"
+    >
+      <div class="manual-subtabs-bar" id="manualSubtabsBar">
+        <button type="button" class="manual-subtab-btn active" data-subtab="AV">
+          TIMELINE & AV
+        </button>
+        <button type="button" class="manual-subtab-btn" data-subtab="SOLVE">
+          SOLVE ENGINE
+        </button>
+        <button type="button" class="manual-subtab-btn" data-subtab="STATS">
+          MITIGATION & STATS
+        </button>
+        <button
+          type="button"
+          class="manual-subtab-btn"
+          data-subtab="AFFLICTIONS"
+        >
+          AFFLICTIONS
+        </button>
+        <button
+          type="button"
+          class="manual-subtab-btn"
+          data-subtab="CURRICULUM"
+        >
+          CURRICULUM
+        </button>
+      </div>
+      <div class="manual-content-container" id="manualContentContainer"></div>
+    </div>
+  </div>
+</div></main>
+
+    <div class="modal-backdrop stacked-backdrop" id="settingsModal">
+      <div
+        class="modal-content stacked-modal"
+        style="max-width: 520px; max-height: 88vh; overflow-y: auto"
+      >
+        <div
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+          "
+        >
+          <span
+            style="
+              font-weight: bold;
+              color: var(--accent-cyan);
+              font-size: 15px;
+              letter-spacing: 1px;
+            "
+            >GAMEPLAY SETTINGS</span
+          >
+          <button
+            type="button"
+            class="nav-close-btn modal-close-btn"
+            id="btnCloseSettings"
+            data-action="close-modal"
+            aria-label="Close"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <div class="settings-tab-nav">
+          <button
+            type="button"
+            class="settings-tab-btn active"
+            data-tab="graphics"
+          >
+            Graphics
+          </button>
+          <button type="button" class="settings-tab-btn" data-tab="audio">
+            Audio
+          </button>
+          <button type="button" class="settings-tab-btn" data-tab="gameplay">
+            Gameplay
+          </button>
+          <button
+            type="button"
+            class="settings-tab-btn"
+            id="settingsTabAccount"
+            data-tab="account"
+          >
+            Account
+          </button>
+        </div>
+
+        <div class="settings-tab-pane active" data-tab="graphics">
+          <div style="margin-bottom: 16px">
+            <label
+              style="
+                display: block;
+                font-size: 11px;
+                color: var(--text-muted);
+                margin-bottom: 8px;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+              "
+              >Master Graphics Preset</label
+            >
+            <div class="preset-segmented-track" id="presetOptions">
+              <button type="button" class="preset-pill-btn" data-preset="low">
+                LOW
+              </button>
+              <button
+                type="button"
+                class="preset-pill-btn active"
+                data-preset="medium"
+              >
+                MED
+              </button>
+              <button type="button" class="preset-pill-btn" data-preset="high">
+                HIGH
+              </button>
+              <button
+                type="button"
+                class="preset-pill-btn"
+                data-preset="custom"
+                aria-disabled="true"
+                tabindex="-1"
+              >
+                CUSTOM
+              </button>
+            </div>
+          </div>
+
+          <div style="margin-bottom: 16px">
+            <label
+              style="
+                display: block;
+                font-size: 11px;
+                color: var(--text-muted);
+                margin-bottom: 8px;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+              "
+              >Frame Rate</label
+            >
+            <div class="preset-segmented-track" id="fpsOptions">
+              <button type="button" class="preset-pill-btn" data-fps="30">30</button>
+              <button type="button" class="preset-pill-btn active" data-fps="60">60</button>
+              <button type="button" class="preset-pill-btn" data-fps="120">120</button>
+              <button type="button" class="preset-pill-btn" data-fps="uncapped">UNCAPPED</button>
+            </div>
+          </div>
+
+          <div
+            style="
+              margin-bottom: 16px;
+              padding-top: 12px;
+              border-top: 1px solid var(--border-subtle);
+            "
+          >
+            <label
+              style="
+                display: block;
+                font-size: 11px;
+                color: var(--text-muted);
+                margin-bottom: 8px;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+              "
+              >Screen Shake</label
+            >
+            <div class="settings-option-grid" id="shakeOptions">
+              <button type="button" class="setting-card" data-value="off">
+                <div class="setting-title">OFF</div>
+                <div class="setting-desc">
+                  Completely stationary camera with zero screen tremors or
+                  rumble
+                </div>
+              </button>
+              <button type="button" class="setting-card" data-value="reduced">
+                <div class="setting-title">REDUCED</div>
+                <div class="setting-desc">
+                  Subtle micro-shakes with dampened amplitude and half duration
+                </div>
+              </button>
+              <button
+                type="button"
+                class="setting-card active"
+                data-value="full"
+              >
+                <div class="setting-title">FULL</div>
+                <div class="setting-desc">
+                  Kinetic impact rumbles, critical screen shakes, and misfire
+                  tremors
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <div
+            style="
+              margin-bottom: 16px;
+              padding-top: 12px;
+              border-top: 1px solid var(--border-subtle);
+            "
+          >
+            <label
+              style="
+                display: block;
+                font-size: 11px;
+                color: var(--text-muted);
+                margin-bottom: 8px;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+              "
+              >Visual Effects</label
+            >
+            <div
+              class="settings-option-grid"
+              id="vfxOptions"
+              style="margin-bottom: 10px"
+            >
+              <button type="button" class="setting-card" data-value="off">
+                <div class="setting-title">OFF</div>
+                <div class="setting-desc">
+                  Clean minimalist combat, zero particle bursts or glows
+                </div>
+              </button>
+              <button type="button" class="setting-card" data-value="reduced">
+                <div class="setting-title">REDUCED</div>
+                <div class="setting-desc">
+                  Polished standard animations, balanced subtle glows
+                </div>
+              </button>
+              <button
+                type="button"
+                class="setting-card active"
+                data-value="full"
+              >
+                <div class="setting-title">FULL</div>
+                <div class="setting-desc">
+                  Improved animations, flashier spell trails, radiant gradients
+                </div>
+              </button>
+            </div>
+            <div class="settings-toggle-row">
+              <div class="toggle-text-group">
+                <div class="toggle-title">Vignette Shading</div>
+                <div class="toggle-desc">
+                  Atmospheric peripheral dark gradient for increased visual contrast.
+                </div>
+              </div>
+              <button
+                type="button"
+                class="toggle-switch active"
+                id="btnSettingsVignette"
+                role="switch"
+                aria-checked="true"
+                data-state="on"
+              >
+                <span class="toggle-thumb"></span>
+              </button>
+            </div>
+            <div class="settings-toggle-row">
+              <div class="toggle-text-group">
+                <div class="toggle-title">Particle Effects</div>
+                <div class="toggle-desc">
+                  Dynamic floating embers, impact sparks, and kinetic projectile trails.
+                </div>
+              </div>
+              <button
+                type="button"
+                class="toggle-switch active"
+                id="btnSettingsParticles"
+                role="switch"
+                aria-checked="true"
+                data-state="on"
+              >
+                <span class="toggle-thumb"></span>
+              </button>
+            </div>
+            <div class="settings-toggle-row">
+              <div class="toggle-text-group">
+                <div class="toggle-title">Cursor Effects</div>
+                <div class="toggle-desc">
+                  Scholastic arcane reticles, press resonance ring, and velocity trail.
+                </div>
+              </div>
+              <button
+                type="button"
+                class="toggle-switch"
+                id="btnSettingsCursorFx"
+                role="switch"
+                aria-checked="false"
+                data-state="off"
+              >
+                <span class="toggle-thumb"></span>
+              </button>
+            </div>
+            <div class="settings-toggle-row" style="margin-top: 10px;">
+              <div class="toggle-text-group">
+                <div class="toggle-title">Cursor Theme</div>
+                <div class="toggle-desc">
+                  Select styling: Blueprint Stylus, Chalk &amp; Slate, or Quantum Terminal.
+                </div>
+              </div>
+              <div class="settings-option-grid" id="cursorThemeOptions" style="display: flex; gap: 6px;">
+                <button type="button" class="setting-card-mini active" data-cursor-theme="blueprint" style="padding: 5px 9px; font-size: 10px; font-weight: 800; border-radius: 4px; background: var(--bg-card); border: 1px solid var(--border-subtle); color: var(--text-main);">BLUEPRINT</button>
+                <button type="button" class="setting-card-mini" data-cursor-theme="chalk" style="padding: 5px 9px; font-size: 10px; font-weight: 800; border-radius: 4px; background: var(--bg-card); border: 1px solid var(--border-subtle); color: var(--text-main);">CHALK</button>
+                <button type="button" class="setting-card-mini" data-cursor-theme="quantum" style="padding: 5px 9px; font-size: 10px; font-weight: 800; border-radius: 4px; background: var(--bg-card); border: 1px solid var(--border-subtle); color: var(--text-main);">QUANTUM</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-tab-pane" data-tab="audio">
+          <label
+            style="
+              display: block;
+              font-size: 11px;
+              color: var(--text-muted);
+              margin-bottom: 8px;
+              text-transform: uppercase;
+              letter-spacing: 0.5px;
+            "
+            >Audio Channels</label
+          >
+          <div
+            style="
+              display: flex;
+              flex-direction: column;
+              gap: 14px;
+              background: rgba(15, 23, 42, 0.6);
+              padding: 12px;
+              border-radius: 8px;
+              border: 1px solid var(--border-subtle);
+              margin-bottom: 16px;
+            "
+          >
+            <div class="volume-channel-row">
+              <div class="volume-channel-header">
+                <span class="volume-channel-label">Master Volume</span>
+                <span class="volume-channel-value" id="settingsMasterLabel"
+                  >70%</span
+                >
+              </div>
+              <div class="volume-control-group">
+                <button
+                  type="button"
+                  class="volume-mute-btn"
+                  id="btnSettingsMasterMute"
+                  title="Mute or unmute master volume"
+                >
+                  🔊
+                </button>
+                <input
+                  type="range"
+                  min="0"
+                  max="100"
+                  value="70"
+                  class="settings-slider"
+                  id="settingsMasterSlider"
+                />
+              </div>
+            </div>
+
+            <div class="volume-channel-row">
+              <div class="volume-channel-header">
+                <span class="volume-channel-label">BGM</span>
+                <span class="volume-channel-value" id="settingsBgmLabel"
+                  >60%</span
+                >
+              </div>
+              <div class="volume-control-group">
+                <button
+                  type="button"
+                  class="volume-mute-btn"
+                  id="btnSettingsBgmMute"
+                  title="Mute or unmute BGM"
+                >
+                  🔊
+                </button>
+                <input
+                  type="range"
+                  min="0"
+                  max="100"
+                  value="60"
+                  class="settings-slider"
+                  id="settingsBgmSlider"
+                />
+              </div>
+            </div>
+
+            <div class="volume-channel-row">
+              <div class="volume-channel-header">
+                <span class="volume-channel-label">SFX</span>
+                <span class="volume-channel-value" id="settingsSfxLabel"
+                  >80%</span
+                >
+              </div>
+              <div class="volume-control-group">
+                <button
+                  type="button"
+                  class="volume-mute-btn"
+                  id="btnSettingsSfxMute"
+                  title="Mute or unmute SFX"
+                >
+                  🔊
+                </button>
+                <input
+                  type="range"
+                  min="0"
+                  max="100"
+                  value="80"
+                  class="settings-slider"
+                  id="settingsSfxSlider"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-tab-pane" data-tab="gameplay">
+          <div style="margin-bottom: 16px">
+            <label
+              style="
+                display: block;
+                font-size: 11px;
+                color: var(--text-muted);
+                margin-bottom: 8px;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+              "
+              >Animation Pacing</label
+            >
+            <div class="settings-option-grid" id="animPacingOptions">
+              <button type="button" class="setting-card" data-value="snappy">
+                <div class="setting-title">SNAPPY</div>
+                <div class="setting-desc">
+                  Hyper-fast arcade cadence with instantaneous combat calculations and zero animation delays.
+                </div>
+              </button>
+              <button
+                type="button"
+                class="setting-card active"
+                data-value="cinematic"
+              >
+                <div class="setting-title">CINEMATIC</div>
+                <div class="setting-desc">
+                  Production 50/30/20 combat kinetics with deliberate wind-up, flight, and impact recovery.
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <div
+            style="
+              margin-bottom: 16px;
+              padding-top: 12px;
+              border-top: 1px solid var(--border-subtle);
+            "
+          >
+            <label
+              style="
+                display: block;
+                font-size: 11px;
+                color: var(--text-muted);
+                margin-bottom: 8px;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+              "
+              >Gameplay Modifiers</label
+            >
+            <div class="settings-toggle-row">
+              <div class="toggle-text-group">
+                <div class="toggle-title">Dynamic Math Scaling</div>
+                <div class="toggle-desc">
+                  When enabled, tier scales upward across rounds. When disabled, math complexity stays locked to your chosen difficulty.
+                </div>
+              </div>
+              <button
+                type="button"
+                class="toggle-switch"
+                id="btnSettingsDynamicScaling"
+                role="switch"
+                aria-checked="false"
+                data-state="off"
+              >
+                <span class="toggle-thumb"></span>
+              </button>
+            </div>
+
+            <div class="settings-toggle-row">
+              <div class="toggle-text-group">
+                <div class="toggle-title">Ghost Pacing HUD</div>
+                <div class="toggle-desc">
+                  Display real-time split pacing delta against personal best 30-round run think-time.
+                </div>
+              </div>
+              <button
+                type="button"
+                class="toggle-switch"
+                id="btnSettingsGhostPacing"
+                role="switch"
+                aria-checked="false"
+                data-state="off"
+              >
+                <span class="toggle-thumb"></span>
+              </button>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="settings-tab-pane" data-tab="account" id="settingsPaneAccount">
+          <div style="margin-bottom: 16px; padding: 12px; background: rgba(15, 23, 42, 0.6); border: 1px solid var(--border-subtle); border-radius: 6px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+              <span style="font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Enrollment Status</span>
+              <span class="status-badge" id="settingsAccountStatusBadge" style="font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 4px; background: rgba(56, 189, 248, 0.15); color: var(--accent-cyan); border: 1px solid var(--accent-cyan);">AUDITING STUDENT</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <div style="font-size: 10px; color: var(--text-muted); margin-bottom: 2px;">STUDENT ID</div>
+                <div id="settingsStudentIdVal" style="font-family: var(--font-mono); font-size: 14px; font-weight: 700; color: var(--text-main);">AUDITING STUDENT</div>
+              </div>
+              <button type="button" class="btn-secondary" id="btnSettingsCopyStudentId" style="font-size: 11px; padding: 4px 10px;">COPY ID</button>
+            </div>
+          </div>
+
+          <div id="settingsPinSection" style="margin-bottom: 16px; padding: 12px; background: rgba(15, 23, 42, 0.6); border: 1px solid var(--border-subtle); border-radius: 6px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <div style="font-size: 10px; color: var(--text-muted); margin-bottom: 2px;">TRANSFER PIN</div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <span id="settingsPinDisplay" class="pin-display" style="font-family: var(--font-mono, monospace); display: inline-block; width: 6ch; letter-spacing: 0.2em; text-align: center; font-variant-numeric: tabular-nums; font-size: 14px; color: var(--text-main);">•••••</span>
+                  <button type="button" class="btn-icon" id="btnSettingsTogglePin" title="Reveal PIN" style="background: none; border: none; cursor: pointer; color: var(--text-muted); font-size: 14px;">👁</button>
+                </div>
+              </div>
+              <button type="button" class="btn-secondary" id="btnSettingsEditPin" style="font-size: 11px; padding: 4px 10px;">EDIT PIN</button>
+            </div>
+          </div>
+
+          <div id="settingsEnrollCard" style="display: none; margin-bottom: 16px; padding: 12px; background: rgba(56, 189, 248, 0.08); border: 1px solid var(--accent-cyan); border-radius: 6px;">
+            <div style="font-weight: 700; color: var(--accent-cyan); font-size: 12px; margin-bottom: 4px;">OFFICIAL ENROLLMENT AVAILABLE</div>
+            <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 10px; line-height: 1.4;">You've met gauntlet milestones! Lock in your permanent Student ID with a 5-digit PIN to ensure your academic records persist.</div>
+            <button type="button" class="btn-submit" id="btnSettingsTriggerEnroll" style="font-size: 11px; padding: 6px 14px; background: var(--accent-cyan); color: #020617; font-weight: bold; border-radius: 4px; border: none; cursor: pointer;">ENROLL NOW</button>
+          </div>
+
+          <div id="settingsMilestoneHint" style="margin-bottom: 16px; font-size: 11px; color: var(--text-muted); line-height: 1.4;">
+            Complete 3 runs or achieve graduation victory to qualify for official enrollment.
+          </div>
+
+          <div style="margin-bottom: 16px; padding-top: 12px; border-top: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: 8px;">
+            <button type="button" class="btn-secondary" id="btnSettingsTriggerLink" style="width: 100%; font-size: 11px; padding: 8px 12px; text-align: center;">LINK EXISTING ACCOUNT</button>
+            <button type="button" class="btn-secondary" id="btnSettingsSignOut" style="width: 100%; font-size: 11px; padding: 8px 12px; text-align: center;">SIGN OUT</button>
+            <button type="button" class="btn-ghost-abandon" id="btnSettingsTriggerDelete" style="width: 100%; font-size: 11px; padding: 8px 12px; text-align: center; color: #fb7185; border-color: rgba(244, 63, 94, 0.3);">DELETE ACCOUNT</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop stacked-backdrop" id="modalEnrollAccount" style="display: none;">
+      <div class="modal-content stacked-modal" style="max-width: 420px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+          <span style="font-weight: bold; color: var(--accent-cyan); font-size: 14px; letter-spacing: 0.5px;">OFFICIAL ACADEMIC ENROLLMENT</span>
+          <button type="button" class="nav-close-btn modal-close-btn" id="btnCloseEnrollModal" aria-label="Close">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+        <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px; line-height: 1.5;">
+          Choose a 5-digit PIN to establish your official Student ID and link your career records to the campus database.
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px;">
+          <div>
+            <label style="display: block; font-size: 10px; font-weight: bold; color: var(--text-muted); margin-bottom: 4px;">CHOOSE 5-DIGIT PIN</label>
+            <input type="password" id="inputEnrollPin" class="profile-name-input" placeholder="5-digit PIN" maxlength="5" style="width: 100%; box-sizing: border-box; text-align: center; letter-spacing: 4px; font-family: var(--font-mono);" />
+          </div>
+          <div id="enrollAccountError" style="display: none; color: #fb7185; font-size: 11px; font-weight: bold;"></div>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 8px;">
+          <button type="button" class="btn-secondary" id="btnCancelEnrollModal" style="font-size: 11px; padding: 6px 12px;">CANCEL</button>
+          <button type="button" class="btn-submit" id="btnSubmitEnroll" style="font-size: 11px; padding: 6px 16px; background: var(--accent-cyan); color: #020617; font-weight: bold;">ENROLL ACCOUNT</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop stacked-backdrop" id="modalChangePin" style="display: none;">
+      <div class="modal-content stacked-modal" style="max-width: 400px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+          <span style="font-weight: bold; color: var(--accent-cyan); font-size: 14px; letter-spacing: 0.5px;">UPDATE TRANSFER PIN</span>
+          <button type="button" class="nav-close-btn modal-close-btn" id="btnCloseChangePinModal" aria-label="Close">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+        <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px; line-height: 1.5;">
+          Enter your new 5-digit PIN for authentication across devices.
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px;">
+          <div>
+            <label style="display: block; font-size: 10px; font-weight: bold; color: var(--text-muted); margin-bottom: 4px;">NEW 5-DIGIT PIN</label>
+            <input type="password" id="inputChangePin" class="profile-name-input" placeholder="New 5-digit PIN" maxlength="5" style="width: 100%; box-sizing: border-box; text-align: center; letter-spacing: 4px; font-family: var(--font-mono);" />
+          </div>
+          <div id="changePinError" style="display: none; color: #fb7185; font-size: 11px; font-weight: bold;"></div>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 8px;">
+          <button type="button" class="btn-secondary" id="btnCancelChangePinModal" style="font-size: 11px; padding: 6px 12px;">CANCEL</button>
+          <button type="button" class="btn-submit" id="btnSubmitChangePin" style="font-size: 11px; padding: 6px 16px; background: var(--accent-cyan); color: #020617; font-weight: bold;">SAVE PIN</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop stacked-backdrop" id="modalLinkAccount" style="display: none;">
+      <div class="modal-content stacked-modal" style="max-width: 420px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+          <span style="font-weight: bold; color: var(--accent-cyan); font-size: 14px; letter-spacing: 0.5px;">LINK EXISTING ACCOUNT</span>
+          <button type="button" class="nav-close-btn modal-close-btn" id="btnCloseLinkModal" aria-label="Close">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+        <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px; line-height: 1.5;">
+          Migrate your academic career from another browser or device using your Student ID and 5-digit PIN.
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px;">
+          <div>
+            <label style="display: block; font-size: 10px; font-weight: bold; color: var(--text-muted); margin-bottom: 4px;">STUDENT ID</label>
+            <input type="text" id="inputLinkStudentId" class="profile-name-input" placeholder="STU-XXXXX" maxlength="9" style="width: 100%; box-sizing: border-box; text-transform: uppercase; font-family: var(--font-mono);" />
+          </div>
+          <div>
+            <label style="display: block; font-size: 10px; font-weight: bold; color: var(--text-muted); margin-bottom: 4px;">5-DIGIT PIN</label>
+            <input type="password" id="inputLinkPin" class="profile-name-input" placeholder="5-digit PIN" maxlength="5" style="width: 100%; box-sizing: border-box; text-align: center; letter-spacing: 4px; font-family: var(--font-mono);" />
+          </div>
+          <div id="linkAccountError" style="display: none; color: #fb7185; font-size: 11px; font-weight: bold;"></div>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 8px;">
+          <button type="button" class="btn-secondary" id="btnCancelLinkModal" style="font-size: 11px; padding: 6px 12px;">CANCEL</button>
+          <button type="button" class="btn-submit" id="btnSubmitLink" style="font-size: 11px; padding: 6px 16px; background: var(--accent-cyan); color: #020617; font-weight: bold;">LINK ACCOUNT</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop stacked-backdrop" id="modalDeleteAccount" style="display: none;">
+      <div class="modal-content stacked-modal" style="max-width: 440px; border-color: rgba(244, 63, 94, 0.4);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+          <span style="font-weight: bold; color: #fb7185; font-size: 14px; letter-spacing: 0.5px;">DELETE ACCOUNT &amp; CAREER DATA</span>
+          <button type="button" class="nav-close-btn modal-close-btn" id="btnCloseDeleteModal" aria-label="Close">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+        <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px; line-height: 1.5;">
+          This action will permanently delete your account, Student ID, and all gauntlet performance history from the database. This action cannot be undone.
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px;">
+          <div>
+            <label style="display: block; font-size: 10px; font-weight: bold; color: #fb7185; margin-bottom: 4px;">TYPE "DELETE" TO CONFIRM</label>
+            <input type="text" id="inputDeleteConfirm" class="profile-name-input" placeholder="DELETE" style="width: 100%; box-sizing: border-box; text-transform: uppercase; font-family: var(--font-mono); border-color: rgba(244, 63, 94, 0.5);" />
+          </div>
+          <div id="deleteAccountError" style="display: none; color: #fb7185; font-size: 11px; font-weight: bold;"></div>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 8px;">
+          <button type="button" class="btn-secondary" id="btnCancelDeleteModal" style="font-size: 11px; padding: 6px 12px;">CANCEL</button>
+          <button type="button" class="btn-ghost-abandon" id="btnConfirmDeleteAccount" disabled style="font-size: 11px; padding: 6px 16px; background: rgba(244, 63, 94, 0.2); border: 1px solid var(--accent-rose); color: #fb7185; opacity: 0.5; cursor: not-allowed;">PERMANENTLY DELETE</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="static/js/core/event_bus.js"></script>
+    <script src="static/js/core/storage_manager.js"></script>
+    <script src="static/js/core/scene_manager.js"></script>
+    <script src="static/js/core/input_manager.js"></script>
+    <script src="static/js/audio/audio_director.js"></script>
+    <script src="static/js/audio/sfx_synth.js"></script>
+    <script src="static/js/settings_manager.js"></script>
+    <script src="static/js/ui/cursor_fx.js"></script>
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        if (!window.settingsManager) {
+          window.settingsManager = new SettingsManager();
+          window.settingsManager.init();
+        }
+        if (!document.getElementById("battleContainer")) {
+          const startCalmBgm = () => {
+            if (window.settingsManager && window.settingsManager.sfx) {
+              window.settingsManager.sfx.ensureReady();
+              window.settingsManager.sfx.startBgm("calm");
+            }
+          };
+          startCalmBgm();
+          window.addEventListener("pointerdown", startCalmBgm, { once: true });
+          window.addEventListener("keydown", startCalmBgm, { once: true });
+          window.addEventListener("click", startCalmBgm, { once: true });
+
+          document.addEventListener("click", (e) => {
+            const el = e.target.closest(
+              "button, a, .setting-card, .major-card, .realm-card",
+            );
+            if (
+              el &&
+              window.settingsManager &&
+              window.settingsManager.sfx &&
+              !window.settingsManager.masterMuted &&
+              !window.settingsManager.sfxMuted &&
+              window.settingsManager.sfx.playKeyClick
+            ) {
+              window.settingsManager.sfx.playKeyClick();
+            }
+          });
+        }
+      });
+    </script>
+    <script src="static/js/data/asset_manifest.js"></script>
+<script src="static/js/data/afflictions_catalog.js"></script>
+<script src="static/js/render/vector_registry.js"></script>
+<script src="static/js/render/character_compositor.js"></script>
+<script src="static/js/render/geometry_factory.js"></script>
+<script src="static/js/render/asset_resolver.js"></script>
+<script src="static/js/data/enemies_catalog.js"></script>
+<script src="static/js/data/enemy_dialogue_catalog.js"></script>
+<script src="static/js/data/majors_catalog.js"></script>
+<script src="static/js/data/discipline_lores_catalog.js"></script>
+<script>
+  const LOCK_SVG =
+    '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>';
+  const LOCK_SVG_LG =
+    '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>';
+
+  const majorProfiles =
+    typeof MAJORS_CATALOG !== "undefined"
+      ? { ...MAJORS_CATALOG, CRAMMER: MAJORS_CATALOG.CRAM }
+      : {};
+
+  const DISCIPLINE_LORES =
+    typeof DISCIPLINE_LORES_CATALOG !== "undefined"
+      ? DISCIPLINE_LORES_CATALOG
+      : {
+          CRAM: "Adaptive Survivor",
+          LAW: "Litigation & Stat Shorter",
+          PHARM: "Compound Synthesist",
+          GENETICS: "Biological Architect",
+        };
+
+  const TITANS_ORDER = [
+    { id: "slacker_jock", round: 1, realm: "OVERWORLD", rank: "STANDARD" },
+    { id: "stressed_crammer", round: 2, realm: "OVERWORLD", rank: "STANDARD" },
+    {
+      id: "procrastinating_freshman",
+      round: 3,
+      realm: "OVERWORLD",
+      rank: "STANDARD",
+    },
+    { id: "textbook_scalper", round: 4, realm: "OVERWORLD", rank: "STANDARD" },
+    { id: "boss_pythagoras", round: 5, realm: "OVERWORLD", rank: "BOSS" },
+    { id: "honor_gatekeeper", round: 6, realm: "OVERWORLD", rank: "STANDARD" },
+    {
+      id: "red_pen_perfectionist",
+      round: 7,
+      realm: "OVERWORLD",
+      rank: "STANDARD",
+    },
+    {
+      id: "bell_curve_saboteur",
+      round: 8,
+      realm: "OVERWORLD",
+      rank: "STANDARD",
+    },
+    {
+      id: "lab_report_grader",
+      round: 9,
+      realm: "OVERWORLD",
+      rank: "STANDARD",
+    },
+    { id: "boss_newton", round: 10, realm: "OVERWORLD", rank: "TITAN BOSS" },
+    { id: "tenured_lecturer", round: 11, realm: "OVERWORLD", rank: "STANDARD" },
+    { id: "euclidean_purist", round: 12, realm: "OVERWORLD", rank: "STANDARD" },
+    {
+      id: "probability_manipulator",
+      round: 13,
+      realm: "OVERWORLD",
+      rank: "STANDARD",
+    },
+    {
+      id: "deans_list_enforcer",
+      round: 14,
+      realm: "OVERWORLD",
+      rank: "STANDARD",
+    },
+    { id: "boss_gauss", round: 15, realm: "OVERWORLD", rank: "BOSS" },
+    {
+      id: "axiomatic_inquisitor",
+      round: 16,
+      realm: "OVERWORLD",
+      rank: "STANDARD",
+    },
+    {
+      id: "topology_knot_weaver",
+      round: 17,
+      realm: "OVERWORLD",
+      rank: "STANDARD",
+    },
+    { id: "prime_archon", round: 18, realm: "OVERWORLD", rank: "STANDARD" },
+    {
+      id: "grand_provost_emeritus",
+      round: 19,
+      realm: "OVERWORLD",
+      rank: "STANDARD",
+    },
+    { id: "boss_euler", round: 20, realm: "OVERWORLD", rank: "TITAN BOSS" },
+    {
+      id: "stochastic_analyst",
+      round: 21,
+      realm: "OVERWORLD",
+      rank: "STANDARD",
+    },
+    {
+      id: "differential_manifold",
+      round: 22,
+      realm: "OVERWORLD",
+      rank: "STANDARD",
+    },
+    {
+      id: "abstract_algebraist",
+      round: 23,
+      realm: "OVERWORLD",
+      rank: "STANDARD",
+    },
+    {
+      id: "spectral_theorist",
+      round: 24,
+      realm: "OVERWORLD",
+      rank: "STANDARD",
+    },
+    { id: "boss_descartes", round: 25, realm: "OVERWORLD", rank: "BOSS" },
+    {
+      id: "fourier_transformer",
+      round: 26,
+      realm: "OVERWORLD",
+      rank: "STANDARD",
+    },
+    { id: "complex_analyst", round: 27, realm: "OVERWORLD", rank: "STANDARD" },
+    {
+      id: "hyperbolic_geometer",
+      round: 28,
+      realm: "OVERWORLD",
+      rank: "STANDARD",
+    },
+    {
+      id: "provost_chancellor",
+      round: 29,
+      realm: "OVERWORLD",
+      rank: "STANDARD",
+    },
+    { id: "boss_einstein", round: 30, realm: "OVERWORLD", rank: "PINNACLE BOSS" },
+    { id: "silicon_freshman", round: 1, realm: "NETHERCORE", rank: "STANDARD" },
+    { id: "overclocked_ta", round: 2, realm: "NETHERCORE", rank: "STANDARD" },
+    {
+      id: "stack_overflow_lurker",
+      round: 3,
+      realm: "NETHERCORE",
+      rank: "STANDARD",
+    },
+    {
+      id: "memory_leak_spectre",
+      round: 4,
+      realm: "NETHERCORE",
+      rank: "STANDARD",
+    },
+    { id: "boss_babbage", round: 5, realm: "NETHERCORE", rank: "BOSS" },
+    { id: "bitwise_zealot", round: 6, realm: "NETHERCORE", rank: "STANDARD" },
+    {
+      id: "algorithmic_arbitrator",
+      round: 7,
+      realm: "NETHERCORE",
+      rank: "STANDARD",
+    },
+    {
+      id: "cybernetic_proctor",
+      round: 8,
+      realm: "NETHERCORE",
+      rank: "STANDARD",
+    },
+    { id: "recursive_daemon", round: 9, realm: "NETHERCORE", rank: "STANDARD" },
+    { id: "boss_tesla", round: 10, realm: "NETHERCORE", rank: "TITAN BOSS" },
+    {
+      id: "quantum_logic_warden",
+      round: 11,
+      realm: "NETHERCORE",
+      rank: "STANDARD",
+    },
+    {
+      id: "heuristic_inquisitor",
+      round: 12,
+      realm: "NETHERCORE",
+      rank: "STANDARD",
+    },
+    { id: "cipherkeeper", round: 13, realm: "NETHERCORE", rank: "STANDARD" },
+    {
+      id: "neural_net_overseer",
+      round: 14,
+      realm: "NETHERCORE",
+      rank: "STANDARD",
+    },
+    { id: "boss_lovelace", round: 15, realm: "NETHERCORE", rank: "BOSS" },
+    {
+      id: "asymptotic_executioner",
+      round: 16,
+      realm: "NETHERCORE",
+      rank: "STANDARD",
+    },
+    {
+      id: "infinite_loop_harbinger",
+      round: 17,
+      realm: "NETHERCORE",
+      rank: "STANDARD",
+    },
+    {
+      id: "entropy_devourer",
+      round: 18,
+      realm: "NETHERCORE",
+      rank: "STANDARD",
+    },
+    {
+      id: "grand_compiler_archon",
+      round: 19,
+      realm: "NETHERCORE",
+      rank: "STANDARD",
+    },
+    { id: "boss_neumann", round: 20, realm: "NETHERCORE", rank: "TITAN BOSS" },
+    {
+      id: "distributed_consensus_node",
+      round: 21,
+      realm: "NETHERCORE",
+      rank: "STANDARD",
+    },
+    {
+      id: "crypto_hash_miner",
+      round: 22,
+      realm: "NETHERCORE",
+      rank: "STANDARD",
+    },
+    {
+      id: "kernel_panic_warden",
+      round: 23,
+      realm: "NETHERCORE",
+      rank: "STANDARD",
+    },
+    {
+      id: "pipeline_hazard_spectre",
+      round: 24,
+      realm: "NETHERCORE",
+      rank: "STANDARD",
+    },
+    { id: "boss_shannon", round: 25, realm: "NETHERCORE", rank: "BOSS" },
+    {
+      id: "quantum_entangler",
+      round: 26,
+      realm: "NETHERCORE",
+      rank: "STANDARD",
+    },
+    {
+      id: "garbage_collector_daemon",
+      round: 27,
+      realm: "NETHERCORE",
+      rank: "STANDARD",
+    },
+    {
+      id: "zero_day_infiltrator",
+      round: 28,
+      realm: "NETHERCORE",
+      rank: "STANDARD",
+    },
+    {
+      id: "monolithic_kernel_titan",
+      round: 29,
+      realm: "NETHERCORE",
+      rank: "STANDARD",
+    },
+    { id: "boss_turing", round: 30, realm: "NETHERCORE", rank: "PINNACLE BOSS" },
+  ];
+
+  const TITAN_LORE = {
+    slacker_jock:
+      "Spends vastly more time calculating his bench press max than solving simple fractions. You can usually find him outside the campus gym with a protein shake in one hand and last week's unread syllabus in the other, ready to knock down anyone rushing to an 8 AM exam with sheer athletic bravado.",
+    stressed_crammer:
+      "Surviving purely on three lukewarm convenience store energy drinks and pure panic. His fingers are permanently stained with blue ink, and every time the exam countdown ticks downward, you can visibly see his soul attempting to leave his body before making a desperate last-ditch guess.",
+    procrastinating_freshman:
+      "Firmly convinced that an eight-page research paper can be researched, drafted, and cited during the final twelve minutes before midnight. Master of theatrical excuses, infinite hallway delays, and sudden bursts of frantic adrenaline once reality finally corners him.",
+    textbook_scalper:
+      "Haunts the bookstore aisles buying up every mandatory access code and used calculus manual, only to resell them at a four-hundred percent markup. Hides behind heavy hardcovers and threatens anyone with financial ruin if they dare borrow a classmate's notes.",
+    honor_gatekeeper:
+      "The self-appointed hallway hall-monitor who treats an uncredited lemma like a felony offense. Carries an encyclopedic mental index of disciplinary codes, eagerly hovering over every derivation just waiting to dock marks for unformatted margins.",
+    boss_pythagoras:
+      "The legendary ancient geometer who proclaimed that integer ratios govern the foundational fabric of the cosmos. Rules the fifth examination threshold with an unyielding devotion to harmonic numerical perfection. His right-triangle prism weapons project searing laser hypotenuse beams that slice across the battlefield. Views irrational numbers as intolerable mathematical heresies that must be expunged from the curriculum. Surrounding geometric wards shield him from conventional physical assaults until their harmonic resonance is disrupted.
+
+When pressed into desperation, his tactical stance shifts dynamically between martial lunges and harmonic chants. Summons tripartite geometric shields derived from three-four-five integer triplets to deflect incoming spells. His triangular resonance waves test whether opposing students truly comprehend fundamental geometric derivations. Mastering right-angle theorem equations rapidly depletes his majestic multi-layer composure track. Shattering his harmonic posture proves that academic mastery transcends rigid dogmatic numerical mysticism.",
+    red_pen_perfectionist:
+      "Armed with high-capacity red ink cartridges and zero sympathy for sloppy penmanship. Will gleefully bleed an entire page dry of ink over a missing unit or an unrounded decimal, leaving aspiring scholars emotionally hollowed out.",
+    bell_curve_saboteur:
+      "The Machiavellian classmate who strategically asks unhinged questions in the final two minutes of class to skew the exam curve. Convinced that the only way to earn an A is to ensure thirty other people fail miserably around them.",
+    lab_report_grader:
+      "A joyless graduate evaluator whose heart was replaced by a rigid departmental rubric. Has never been known to award full credit on a conclusion paragraph, claiming that error bars without standard deviations are an insult to empirical science.",
+    boss_newton:
+      "The supreme architect of classical mechanics and differential calculus who unlocked celestial planetary motion. Presides over the tenth examination chamber surrounded by an intimidating gravitational resonance aura. His Principia Mathematica manuscripts hover in orbital equilibrium around his imposing silhouette. Commands classical gravitation to dramatically decelerate student action value along the combat timeline. Direct strikes against his physical person are absorbed by massive gravitational potential wells.
+
+Unleashes devastating fluxion derivatives that calculate instantaneous rates of change to maximize impact damage. His kinetic lunges hit with the unyielding momentum of falling planetary bodies crashing to earth. When desperation sets in, his composure core pulses with intense crimson gravitational waves. Forces students to solve advanced calculus problems while enduring relentless physical compression. Shattering his multi-layered composure meter requires total numerical command under severe acceleration.
+
+Observing his mechanical principles reveals that every offensive force generates an equal opposing reaction. Students who exploit his gravitational pauses can redirect fluxion energy back into his defensive matrices. His defeat marks the definitive transition from rudimentary arithmetic to advanced higher mathematics. Leaves behind the Gravitational Core relic, forever altering the scholar's timeline acceleration dynamics. Sir Isaac Newton stands as the eternal monumental gatekeeper of the classical scientific pantheon.",
+    tenured_lecturer:
+      "Protected by decades of departmental politics and completely untouchable by student evaluations. Has been reading from the exact same yellowed transparency slides since 1984 in a soothing monotone drone capable of inducing spontaneous deep-wave sleep.",
+    euclidean_purist:
+      "Considers Cartesian coordinates a lazy modern fad and refuses to acknowledge any mathematical truth that cannot be constructed with an unmarked wooden ruler and a rusty compass. Sneers audibly at the mere mention of curved space.",
+    probability_manipulator:
+      "The student who never actually studies, relying entirely on multiple-choice coin tosses and poker math. Mysteriously guesses correctly on three-option traps, convinced that if they gamble on the odds long enough, the universe will mathematically owe them a diploma.",
+    deans_list_enforcer:
+      "A fiercely ambitious rival with a four-point grade point average and an unquenchable thirst for academic supremacy. Has not slept more than three consecutive hours since high school, fueled by sheer competitive spite and color-coded flashcards.",
+    boss_gauss:
+      "The revered Prince of Mathematicians whose profound insights reshaped algebra and magnetic flux. Commands the fifteenth round threshold with serene intellectual elegance and unmatched calculation speed. Mentally sums complex arithmetic series in fractions of a second before students can draft scratchwork. His ethereal aura radiates shimmering normal distribution waves that envelop the entire arena. Manipulates electromagnetic fields to deflect incoming projectiles away from his focal coordinates.
+
+In battle, he unleashes bell-curve shockwaves that test candidate endurance across symmetrical axes. His dual-layer stances alternate seamlessly between magnetic beam barrages and modular arithmetic wards. Under high pressure, his mathematical focus tightens, accelerating his turn tempo exponentially. Solving high-order sequence equations directly fractures his probability-dampening force fields. Defeating Gauss proves that mathematical intuition and systematic rigor can conquer any obstacle.",
+    axiomatic_inquisitor:
+      "Demands that you formally prove one plus one equals two before allowing you through the classroom doorway. Treats intuition as a moral failing and will not hesitate to trap sloppy derivations in a web of foundational paradoxes.",
+    topology_knot_weaver:
+      "The eccentric scholar who famously drinks coffee from a glazed donut because both shapes share genus one. Constantly contorting desks and lecture hall chairs into bizarre topological surfaces, leaving ordinary geometric thinkers hopelessly disoriented.",
+    prime_archon:
+      "A mystical recluse who views composite numbers with deep suspicion and speaks only in indivisible quantities. Believes the secrets of the universe are locked inside massive Mersenne primes, refusing to associate with anyone who factors under pressure.",
+    grand_provost_emeritus:
+      "A living campus monument who helped draft the original university charter centuries ago. His stern gaze carries the crushing bureaucratic weight of generations of academic tradition, halting young upstarts with a single dismissive wave of his cane.",
+    boss_einstein:
+      "The supreme master of spacetime curvature and relativistic physics who redefined our cosmos. Reigns over the twentieth Overworld threshold surrounded by a majestic relativistic distortion halo. Warps gravitational metrics across the battlefield, dilating turn timers and bending trajectories. His relativistic mass increases dynamically as he accelerates along the action value track. Direct assaults are curved around his event horizon, making him exceptionally difficult to damage.
+
+Channels mass-energy equivalence to hurl devastating tensor energy beams that incinerate defenses. When entering desperation, he engages ten dense composure layers that pulsate in brilliant gold. Forces students to perform calculations while experiencing severe gravitational time dilation. His relativistic shockwaves bypass superficial shielding, impacting student vitality directly. Shattering his ten-tier composure meter demands absolute mathematical perfection under duress.
+
+Mastering his tensor equations reveals that gravity is not a force, but the curvature of spacetime. Students who navigate his warped timeline achieve the highest summit of theoretical mastery. His defeat unlocks the Spacetime Tensor relic, granting unprecedented timeline manipulation abilities. Stands as the pinnacle titan of the Overworld, inspiring scholars across all academic disciplines. Albert Einstein honors triumphant students as true peers in the eternal pursuit of physical truth.",
+    silicon_freshman:
+      "A fledgling cybernetic automaton programmed with rudimentary boolean gates and a nervous clock cycle. Stumbles down the server aisles clutching its glowing datapad, occasionally emitting sparks when confronted with equations that contain more than two digits.",
+    overclocked_ta:
+      "Wired directly into liquid nitrogen canisters in a frantic effort to grade three hundred machine learning problem sets before dawn. Churns out blistering bursts of compiler errors while leaking freezing coolant puddles across the raised computer floor.",
+    stack_overflow_lurker:
+      "Haunts deprecated web forums and ancient bulletin boards, subsisting on copy-pasted recursive snippets from 2007. Hides behind walls of outdated documentation and angrily downvotes anyone who asks a question without a minimal reproducible example.",
+    memory_leak_spectre:
+      "An ethereal digital phantom born from forgotten pointer allocations and abandoned heap arrays. Creeps silently through running processes, hogging system bandwidth and growing ever more bloated until the entire machine crawls to a sluggish crawl.",
+    boss_babbage:
+      "The illustrious father of mechanical computation who envisioned programmable calculating engines. Guards the fifth Nethercore threshold within a magnificent chamber of spinning brass cogwheels. His Difference Engine clatters rhythmically, calculating finite polynomial differences with precision. Projects dense mechanical barriers woven from interlocking bronze gear teeth and escapements. Launches high-torque piston strikes that crush unarmored scholars with immense mechanical force.
+
+When pushed into desperation, he accelerates his analytical machinery to deafening steam pressures. Deploys punch-card subroutines that automatically anticipate student answer submissions. His clockwork composure layers snap with resonant metallic chimes when correctly dismantled. Mastering mechanical sequence equations jams his gear trains and halts his piston advance. Defeating Charles Babbage unlocks the foundational secrets of automated algorithmic hardware.",
+    bitwise_zealot:
+      "A machine-cult acolyte who views decimal numbers as an abomination against the sacred binary truth. Inverts values with sudden bitwise masks and chants hexadecimal scripture, fiercely convinced that reality is strictly zero or one.",
+    algorithmic_arbitrator:
+      "An unyielding autonomous judge running recursive sorting passes on every student who crosses its path. Ruthlessly partitions candidates into pivot brackets, casting unoptimized thinkers into the worst-case time complexity bins.",
+    cybernetic_proctor:
+      "A chrome surveillance sentinel with motorized camera eyes that track every pupil dilation and eyelid flutter. Emits piercing warning beeps whenever a student hesitates, ready to dispatch automated citation memos at the slightest hint of collaboration.",
+    recursive_daemon:
+      "A rogue script trapped in a terrifying loop without a terminating base case. Continuously clones itself across the memory bus, threatening to fill the entire execution stack unless someone decisively hands it a return value.",
+    boss_tesla:
+      "The visionary pioneer of polyphase alternating current and high-voltage resonant transformers. Electrifies the tenth Nethercore round threshold beneath massive singing Tesla coil arrays. His cobalt resonance aura crackles with continuous megavolt electrical arcs that light up the dark. Commands lightning bolts that arc across the lane to delay student turn preparations. Surrounds his physical form with rotating magnetic induction shields that vaporize projectiles.
+
+Unleashes devastating alternating current lances that test candidate composure under intense voltage. His resonant frequencies synchronize with the arena floor, creating shocking electrified hazards. Entering desperation triggers blinding arc flashes that pulse with deep violet electromagnetic energy. Calculated frequency adjustments allow students to ground his lethal electrical surges harmlessly. Shattering his seven-stack composure meter disperses his magnificent electromagnetic storm.
+
+His visionary scientific spirit sought to transmit wireless power to illuminate the entire world. Students who conquer his electrical trials master the dynamics of harmonic resonance. Bestows the Resonant Coil relic, permanently amplifying the scholar's fast-solve critical bursts. Nikola Tesla salutes victorious candidates with crackling electrical salutes across the high coils. His legacy stands as an immortal monument to imaginative engineering and electrical genius.",
+    quantum_logic_warden:
+      "Exists in a perpetual superposition of being simultaneously prepared and unprepared for battle. Collapses unpredictably the moment you observe its calculations, keeping opponents guessing between classical logic and wave-function chaos.",
+    heuristic_inquisitor:
+      "An aggressive machine intelligence trained on thousands of student blunder logs. Rapidly maps out your personal problem-solving habits to anticipate your every move, daring you to break away from predictable patterns.",
+    cipherkeeper:
+      "A shadowy data vault warden wrapped in RSA public keys and modular arithmetic chains. Refuses entry to anyone who cannot swiftly factor large integers, laughing from behind impenetrable prime-modulus firewalls.",
+    neural_net_overseer:
+      "A sprawling array of perceptron nodes suspended from the server room ceiling. Learns from your derivation mistakes in real time, constantly shifting its weights to make your next calculation twice as demanding as the last.",
+    boss_lovelace:
+      "The brilliant enchantress of numbers who authored the world's very first computer algorithm. Rules the fifteenth Nethercore threshold amidst the rhythmic clatter of analytical looms. Weaves Bernoulli polynomial sequences into delicate yet impenetrable silk-like defensive webs. Her clockwork armaments move with breathtaking poetic elegance and unmatched tactical timing. Envisions computing as a creative art capable of composing complex science and sublime music.
+
+In combat, she executes nested loop subroutines that accelerate her turn actions dramatically. Deploys analytical barrier threads that unravel incoming hostile spells into harmless threads. Under pressure, her composure track glows with a soft golden luminance as gears align perfectly. Solving algorithmic progression equations disrupts her intricate computational patterns. Defeating Ada Lovelace proves that true computing is an art of boundless human imagination.",
+    asymptotic_executioner:
+      "A ruthless runtime reaper carrying a colossal Big-O scythe to eliminate processes that dare exceed polynomial time. Delivers instant termination notices to inefficient algorithms, with zero tolerance for trailing constants.",
+    infinite_loop_harbinger:
+      "A runaway execution thread that has set its processor core on fire and refuses to break. Floods the chamber with blistering thermal exhaust and unresponsive task windows, daring scholars to find the emergency halt interrupt.",
+    entropy_devourer:
+      "A digital void entity spawned from bit rot and cosmic thermal noise. Creeps into storage sectors to corrupt clean data into gibberish, feasting on orderly calculations and leaving corrupted indices in its wake.",
+    grand_compiler_archon:
+      "The monolithic gatekeeper of machine assembly who treats minor syntax typos as capital offenses. Aggressively prunes unused branches and flings link errors at anyone who fails to declare their variables with absolute precision.",
+    boss_turing:
+      "The supreme founding father of modern computer science and theoretician of the Halting Problem. Commands the twentieth Nethercore threshold wielding the infinite tape of the Universal Machine. His digital glitch aura ripples with green matrix code streams and binary deciphering pulses. Reads and writes deterministic states across the combat timeline, anticipating player choices. His theoretical barrier can only be pierced by solutions that satisfy absolute undecidability.
+
+Unleashes devastating Enigma matrix streams that test candidate endurance against raw computation. Summons Halting Oracle states that threaten to terminate student progress in a single calculation turn. When reaching desperation, his eight-layer composure meter pulses with emerald neon glitch waves. Forces scholars to resolve complex computability paradoxes while enduring relentless matrix fire. Shattering his universal tape composure demands the highest echelon of mathematical clarity.
+
+His profound theoretical legacy broke wartime ciphers and laid the foundation for the digital era. Students who conquer his computational labyrinth earn the title of Grand Master of Theory. Leaves behind the Turing Enigma Core relic, granting mastery over timeline state permutations. Alan Turing bows with solemn scholastic dignity, welcoming the scholar into the pantheon of titans. His monumental genius remains an eternal inspiration for the limitless potential of human reason.",
+    boss_euler:
+      "The supreme master of mathematical analysis whose boundless vision mapped the contours of modern arithmetic. Reigning at the twentieth examination threshold, he commands transcendent functions with effortless intellectual majesty. His iconic identity equation binds exponential growth, imaginary rotation, and unity into one singular harmonic law. Mathematical symbols bend dynamically around his presence as polyhedral formulas continuously restructure the surrounding arena. Candidates who challenge his analytical throne face a relentless barrage of infinite series and topological shockwaves.
+
+In combat, Euler channels the infinite depth of the Basel problem to overwhelm defensive calculation speed. His signature attacks slice through conventional posture meters with the cold precision of complex analysis. He perceives every geometric topology simultaneously, anticipating incoming student solutions before they are fully formulated. Even severe visual impairment could not diminish the astonishing lucidity of his mental calculations. His calm scholarly demeanor belies a profound cognitive momentum capable of fracturing any premature tactical strategy.
+
+Overcoming his insurmountable polyhedral barrier requires supreme mastery over logarithmic time limits and algebraic fluidity. Breaking his composure triggers a luminous resonance as the beauty of pure analysis temporarily unveils itself. He bestows the coveted Kinetic Overdrive relic upon scholars who survive his rigorous examination gauntlet. Euler nods in warm collegiate affirmation, honoring the student who proved worthy of his foundational theorems. His timeless legacy stands as an eternal monument to the triumph of mathematical insight over human limitation.",
+    boss_descartes:
+      "The revolutionary philosopher and geometer who united abstract algebra with visual spatial geometry through orthogonal coordinates. Guards the twenty-fifth examination milestone beneath a luminous grid of intersecting Cartesian reference axes. He wields analytical coordinates as sharp geometric blades that slice cleanly through ambiguous algebraic assertions. Every tactical movement across his arena is measured with strict rational skepticism and deductive certainty. Students stepping into his quadrant must reconcile geometric intuition with uncompromising symbolic rigor.
+
+Descartes systematically subjects the scholar's problem-solving methods to rigorous layers of methodical doubt. His Cartesian slashes cleave through arithmetic errors with devastating physical and magical coordinate precision. He projects the indomitable certainty of fundamental existence to absorb incoming computational strikes without faltering. To dismantle his coordinate barrier, candidates must establish absolute numerical truth beyond all reasonable doubt. Conceding defeat, the philosophical titan validates the student's foundational reasoning and grants passage toward the pinnacle.",
+    boss_neumann:
+      "The towering twentieth-century polymath whose terrifying computational speed reshaped modern game theory and computer architecture. Anchors the twentieth threshold of the Nethercore inside a self-replicating crystalline matrix of stored-program circuitry. He executes instructions and arithmetic operations in identical shared memory spaces with blinding parallel throughput. Surrounding terminal buses hum with the lethal equilibrium of zero-sum game calculations and cellular automata. Scholars entering his domain must endure a terrifying onslaught of algorithmic optimization and probabilistic strategy.
+
+Von Neumann calculates optimal counter-strategies instantaneously using uncompromising minimax equilibrium logic. His stored architecture attacks rapidly replicate through memory banks to bypass conventional student shields. He deploys cellular automaton grids that expand exponentially across the tactical timeline with terrifying speed. His polymathic intellect transitions effortlessly between nuclear hydrodynamics, quantum logic, and computational theory. Hesitation against his rapid arithmetic throughput leads to immediate strategic checkmate and cognitive exhaustion.
+
+Surviving his computational tempest demands rapid mathematical calculation and decisive resource allocation. Cracking his stored architecture core causes his self-replicating matrices to freeze in profound systemic admiration. He awards the formidable Replicating Core relic to those who master his uncompromising equilibrium gauntlet. Von Neumann flashes a knowing collegiate grin, acknowledging an intellect capable of matching his algorithmic pace. His revolutionary architecture remains the beating silicon heart powering all computation throughout the Nethercore.",
+    boss_shannon:
+      "The brilliant founder of information theory who transformed electronic circuits into conduits for fundamental boolean truth. Patrols the twenty-fifth Nethercore junction surrounded by clattering relay switches and high-frequency communication channels. He quantifies cognitive uncertainty as mathematical entropy, reducing complex decisions to crisp binary choices. His electromechanical relays click in hypnotic rhythmic unison as signal frequencies oscillate through the corridor. Challenging his informational authority requires transmitting unambiguous mathematical solutions across noisy interference.
+
+Shannon attacks by compressing noisy bandwidth to choke student action tempo and derail focus. His relay strikes deliver sharp electromechanical impacts that test the candidate's defensive composure. He insulates his posture behind noiseless coding barriers that absorb corrupted or imprecise numerical answers. Scholars must maximize their cognitive signal-to-noise ratio to pierce his algorithmic communication defenses. Upon defeat, the whimsical pioneer salutes the scholar's clear transmission and unlocks the final corridor to Turing.",
+    stochastic_analyst:
+      "A wandering campus statistician who refuses to cross the street without running ten thousand Monte Carlo iterations first. Her speech is a dizzying blur of random walks and variance intervals, turning every simple question into a chaotic game of chance.",
+    differential_manifold:
+      "A living topological curiosity that bends the very geometry of the faculty hallway. Every step toward it curves unpredictably along curved tangent spaces, turning straight paths into dizzying rollercoaster slopes that confound linear thinkers.",
+    abstract_algebraist:
+      "Lives entirely in an ivory tower of rings, fields, and homomorphisms, having completely forgotten what actual numbers look like. Will stare blankly if you ask for the check at lunch, offering instead an isomorphism between dollars and group cosets.",
+    spectral_theorist:
+      "A laboratory purist obsessed with eigenvalues, natural frequencies, and linear resonance. Views everything in existence as an operator waiting to be diagonalized, swinging heavy brass prisms that make the very air vibrate with sharp harmonics.",
+    fourier_transformer:
+      "A spectral presence that hears human conversation as an infinite superposition of sines and cosines. Effortlessly breaks complex arguments down into harmonic frequencies, humming continuous acoustic waves that scramble your concentration.",
+    complex_analyst:
+      "Wields twin fountain pens for real and imaginary axes, refusing to work in a universe without the square root of negative one. Slices through convoluted problems by finding the hidden contour integral and leaving opponents soaked in purple ink.",
+    hyperbolic_geometer:
+      "Inhabits a dizzying non-Euclidean dreamscape where parallel lines casually meet and diverge like frightened cats. Those who enter his testing quadrant find distances stretching and compressing, turning standard arithmetic into a wild funhouse ride.",
+    provost_chancellor:
+      "The ultimate bureaucratic roadblock wielding a ceremonial oak gavel with terrifying institutional authority. Equipped with an endless supply of veto stamps, tenure revocations, and committee delays to bury ambitious scholars beneath mountains of paperwork.",
+    distributed_consensus_node:
+      "An armored server pillar that refuses to acknowledge any calculation without a three-phase cryptographic quorum. Swings heavy Byzantine hammers to enforce distributed consensus, locking up in deadlocks when opinions split.",
+    crypto_hash_miner:
+      "A roaring rack of overheating graphics processors ravenous for nonces and valid block headers. Bakes the corridor with deafening fan noise and steep difficulty curves, burning through immense power just to verify a single truth.",
+    kernel_panic_warden:
+      "A horrifying entity cobbled together from dereferenced null pointers and unhandled processor faults. Throws sudden blue-screen crashes and core dumps into the lane, threatening to bring down the whole operating system in an instant.",
+    pipeline_hazard_spectre:
+      "A flickering memory ghost that feeds on branch mispredictions and stalled instruction pipelines. Dances ahead of your intentions, causing speculative execution hiccups that leave candidates stumbling over their own mental rhythm.",
+    quantum_entangler:
+      "A pair of crystalline automata forever bound across the corridor in spooky non-local harmony. Touch one and the other reacts instantly with eerie symmetry, challenging students to resolve their intertwined states before they decohere.",
+    garbage_collector_daemon:
+      "A relentless custodial process carrying hydraulic shredders to sweep away abandoned heaps and orphaned records. Prone to freezing the entire world without warning to compact memory, threatening to sweep you away if you lose your references.",
+    zero_day_infiltrator:
+      "A nimble digital saboteur slipping through buffer vulnerabilities and unpatched firmware holes. Injects chaotic payloads that invert calculations, slipping away into the background the moment an exploit window shuts.",
+    monolithic_kernel_titan:
+      "A towering mainframe colossus operating exclusively at Ring 0 hardware privilege. Demands full administrative permissions for every step and crushes unprivileged calculations beneath the sheer weight of system calls.",
+  };
+
+  let activeCodexTab = "OPPONENTS";
+  let activeTitanFilter = "ALL";
+  let activeMajorFilter = "ALL";
+  let selectedCodexId = null;
+
+  const assetResolver = new AssetResolver(
+    typeof ASSET_MANIFEST !== "undefined" ? ASSET_MANIFEST : {},
+  );
+
+  function getBeatenEnemies() {
+    try {
+      const raw = localStorage.getItem("mathinik_beaten_enemies");
+      return raw ? JSON.parse(raw) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function getUsedMajors() {
+    try {
+      const raw = localStorage.getItem("mathinik_used_majors");
+      const list = raw ? JSON.parse(raw) : [];
+      if (list.includes("CRAMMER") && !list.includes("CRAM")) list.push("CRAM");
+      if (!list.includes("CRAM")) list.push("CRAM");
+      return list;
+    } catch (e) {
+      return ["CRAM"];
+    }
+  }
+
+  function getTitanCounts() {
+    const beaten = getBeatenEnemies();
+    const all = TITANS_ORDER.map((entry) => ({
+      ...entry,
+      isUnlocked: beaten.includes(entry.id),
+    }));
+    return {
+      all: all.length,
+      unlocked: all.filter((it) => it.isUnlocked).length,
+      locked: all.filter((it) => !it.isUnlocked).length,
+      overworld: all.filter((it) => it.realm === "OVERWORLD").length,
+      nethercore: all.filter((it) => it.realm === "NETHERCORE").length,
+      boss: all.filter(
+        (it) =>
+          it.rank === "BOSS" ||
+          it.rank === "TITAN BOSS" ||
+          it.rank === "PINNACLE BOSS",
+      ).length,
+    };
+  }
+
+  function getMajorCounts() {
+    const usedMajors = getUsedMajors();
+    const all = DISCIPLINES_ORDER.map((majorKey) => {
+      const prof = majorProfiles[majorKey] || {};
+      return {
+        id: majorKey,
+        prof: prof,
+        isUnlocked: usedMajors.includes(majorKey),
+      };
+    });
+    return {
+      all: all.length,
+      unlocked: all.filter((it) => it.isUnlocked).length,
+      locked: all.filter((it) => !it.isUnlocked).length,
+      melee: all.filter((it) => it.prof.combatType === "MELEE").length,
+      ranged: all.filter((it) => it.prof.combatType === "RANGED").length,
+      hybrid: all.filter((it) => it.prof.combatType === "HYBRID").length,
+    };
+  }
+
+  const tabCodexOpponents =
+    document.getElementById("tabCodexOpponents") ||
+    document.getElementById("tabCodexTitans");
+  const tabCodexManual = document.getElementById("tabCodexManual");
+  let activeManualSubtab = "AV";
+
+  tabCodexOpponents.addEventListener("click", () => {
+    activeCodexTab = "OPPONENTS";
+    tabCodexOpponents.classList.add("active");
+    tabCodexMajors.classList.remove("active");
+    if (tabCodexManual) tabCodexManual.classList.remove("active");
+    selectedCodexId = null;
+    renderCodex();
+  });
+
+  tabCodexMajors.addEventListener("click", () => {
+    activeCodexTab = "MAJORS";
+    tabCodexMajors.classList.add("active");
+    tabCodexOpponents.classList.remove("active");
+    if (tabCodexManual) tabCodexManual.classList.remove("active");
+    selectedCodexId = null;
+    renderCodex();
+  });
+
+  if (tabCodexManual) {
+    tabCodexManual.addEventListener("click", () => {
+      activeCodexTab = "MANUAL";
+      tabCodexManual.classList.add("active");
+      tabCodexOpponents.classList.remove("active");
+      tabCodexMajors.classList.remove("active");
+      selectedCodexId = null;
+      renderCodex();
+    });
+  }
+
+  document
+    .querySelectorAll("#manualSubtabsBar .manual-subtab-btn")
+    .forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeManualSubtab = btn.getAttribute("data-subtab") || "AV";
+        renderFieldManual();
+      });
+    });
+
+  const btnCodexSettings = document.getElementById("btnCodexSettings");
+  if (btnCodexSettings) {
+    btnCodexSettings.addEventListener("click", () => {
+      if (window.settingsManager) {
+        window.settingsManager.open();
+      }
+    });
+  }
+
+  function renderCodex() {
+    const codexBody = document.querySelector(".codex-body");
+    if (codexBody) codexBody.classList.remove("detail-active");
+    renderCodexTabs();
+    const manualVp = document.getElementById("codexManualViewport");
+    const listPane = document.getElementById("codexListPane");
+    const inspectPane = document.getElementById("codexInspectPane");
+
+    if (activeCodexTab === "MANUAL") {
+      document.body.classList.add("tab-manual-active");
+      const ctn = document.querySelector(".codex-page-container, .codex-container");
+      if (ctn) ctn.classList.add("manual-active");
+      if (codexFiltersBar) codexFiltersBar.style.display = "none";
+      if (listPane) {
+        listPane.classList.remove("active");
+        listPane.style.setProperty("display", "none", "important");
+      }
+      if (inspectPane) {
+        inspectPane.classList.remove("active");
+        inspectPane.style.setProperty("display", "none", "important");
+      }
+      if (manualVp) {
+        manualVp.classList.add("active");
+        manualVp.style.setProperty("display", "flex", "important");
+      }
+      renderFieldManual();
+    } else {
+      document.body.classList.remove("tab-manual-active");
+      const ctn = document.querySelector(".codex-page-container, .codex-container");
+      if (ctn) ctn.classList.remove("manual-active");
+      if (codexFiltersBar) codexFiltersBar.style.display = "flex";
+      if (manualVp) {
+        manualVp.classList.remove("active");
+        manualVp.style.setProperty("display", "none", "important");
+      }
+      if (listPane) {
+        listPane.classList.add("active");
+        listPane.style.display = "";
+      }
+      if (inspectPane) {
+        inspectPane.classList.add("active");
+        inspectPane.style.display = "";
+      }
+      renderCodexFilters();
+      renderCodexList();
+    }
+  }
+
+  function renderCodexTabs() {
+    tabCodexOpponents.textContent = "OPPONENTS";
+    tabCodexMajors.textContent = "DISCIPLINES";
+    if (tabCodexManual) tabCodexManual.textContent = "FIELD MANUAL";
+  }
+
+  function renderCodexFilters() {
+    codexFiltersBar.innerHTML = "";
+    if (activeCodexTab === "OPPONENTS" || activeCodexTab === "TITANS") {
+      const filters = [
+        { id: "ALL", label: "ALL" },
+        { id: "UNLOCKED", label: "DEFEATED" },
+        { id: "LOCKED", label: "UNDISCOVERED" },
+        { id: "OVERWORLD", label: "OVERWORLD" },
+        { id: "NETHERCORE", label: "NETHERCORE" },
+        { id: "BOSS", label: "BOSSES" },
+        { id: "PHYSICAL", label: "PHYSICAL" },
+        { id: "MAGIC", label: "MAGIC" },
+        { id: "TRUE", label: "TRUE" },
+      ];
+      filters.forEach((f) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `codex-filter-pill ${activeTitanFilter === f.id ? "active" : ""}`;
+        btn.setAttribute("data-filter", f.id);
+        btn.textContent = f.label;
+        btn.addEventListener("click", () => {
+          activeTitanFilter = f.id;
+          renderCodex();
+        });
+        codexFiltersBar.appendChild(btn);
+      });
+    } else {
+      const filters = [
+        { id: "ALL", label: "ALL" },
+        { id: "UNLOCKED", label: "ACTIVE" },
+        { id: "LOCKED", label: "UNUSED" },
+        { id: "RANGED", label: "RANGED" },
+        { id: "MELEE", label: "MELEE" },
+        { id: "HYBRID", label: "HYBRID" },
+        { id: "PHYSICAL", label: "PHYSICAL" },
+        { id: "MAGIC", label: "MAGIC" },
+        { id: "TRUE", label: "TRUE" },
+      ];
+      filters.forEach((f) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `codex-filter-pill ${activeMajorFilter === f.id ? "active" : ""}`;
+        btn.setAttribute("data-filter", f.id);
+        btn.textContent = f.label;
+        btn.addEventListener("click", () => {
+          activeMajorFilter = f.id;
+          renderCodex();
+        });
+        codexFiltersBar.appendChild(btn);
+      });
+    }
+  }
+
+  function getCombatClassCapsule(combatClass) {
+    const cc = String(combatClass || "MELEE").toUpperCase();
+    let cls = "badge-melee";
+    if (cc === "RANGED") cls = "badge-ranged";
+    else if (cc === "HYBRID") cls = "badge-hybrid";
+    return `<span class="badge-capsule ${cls}" title="COMBAT CLASS">${cc}</span>`;
+  }
+
+  function getDamageCapsules(dmgTypes) {
+    const list = Array.isArray(dmgTypes) ? dmgTypes : [dmgTypes || "PHYSICAL"];
+    return list
+      .map((dt) => {
+        const d = String(dt || "PHYSICAL").toUpperCase();
+        let cls = "badge-dmg-physical";
+        if (d === "MAGIC") cls = "badge-dmg-magic";
+        else if (d === "TRUE") cls = "badge-dmg-true";
+        return `<span class="badge-capsule ${cls}" title="DAMAGE TYPE">${d}</span>`;
+      })
+      .join(" ");
+  }
+
+  function getEntityDamageTypes(entity, isTitan) {
+    if (!entity) return ["PHYSICAL"];
+    if (
+      entity.damageTypes &&
+      Array.isArray(entity.damageTypes) &&
+      entity.damageTypes.length > 0
+    ) {
+      return entity.damageTypes;
+    }
+    if (entity.damageType) {
+      return [entity.damageType];
+    }
+    if (isTitan && entity.intents && entity.intents.length > 0) {
+      const intentDmgs = [
+        ...new Set(entity.intents.map((i) => i.damageType).filter(Boolean)),
+      ];
+      if (intentDmgs.length > 0) return intentDmgs;
+    }
+    return ["PHYSICAL"];
+  }
+
+  function getEntityCombatClass(entity) {
+    if (!entity) return "MELEE";
+    return (
+      entity.combatClass ||
+      entity.attackStyle ||
+      entity.combatType ||
+      "MELEE"
+    ).toUpperCase();
+  }
+
+  function renderCodexList() {
+    const target =
+      document.getElementById("opponentsList") ||
+      document.getElementById("titansList") ||
+      codexListPane;
+    target.innerHTML = "";
+    const catalog =
+      typeof ENEMIES_CATALOG !== "undefined" ? ENEMIES_CATALOG : {};
+    const beaten = getBeatenEnemies();
+    const usedMajors = getUsedMajors();
+
+    let items = [];
+    if (activeCodexTab === "OPPONENTS" || activeCodexTab === "TITANS") {
+      items = TITANS_ORDER.map((entry) => {
+        const enemy = catalog[entry.id] || {
+          name: entry.id,
+          hp: 100,
+          atk: 15,
+          spd: 100,
+          assetKey: entry.id,
+          intents: [],
+        };
+        const isUnlocked = beaten.includes(entry.id);
+        return {
+          id: entry.id,
+          round: entry.round,
+          realm: entry.realm,
+          rank: entry.rank,
+          enemy: enemy,
+          isUnlocked: isUnlocked,
+        };
+      });
+
+      if (activeTitanFilter === "UNLOCKED") {
+        items = items.filter((it) => it.isUnlocked);
+      } else if (activeTitanFilter === "LOCKED") {
+        items = items.filter((it) => !it.isUnlocked);
+      } else if (activeTitanFilter === "OVERWORLD") {
+        items = items.filter((it) => it.realm === "OVERWORLD");
+      } else if (activeTitanFilter === "NETHERCORE") {
+        items = items.filter((it) => it.realm === "NETHERCORE");
+      } else if (activeTitanFilter === "BOSS") {
+        items = items.filter(
+          (it) =>
+            it.rank === "BOSS" ||
+            it.rank === "TITAN BOSS" ||
+            it.rank === "PINNACLE BOSS",
+        );
+      } else if (
+        activeTitanFilter === "PHYSICAL" ||
+        activeTitanFilter === "MAGIC" ||
+        activeTitanFilter === "TRUE"
+      ) {
+        items = items.filter((it) => {
+          const dmgs = getEntityDamageTypes(it.enemy, true).map((d) =>
+            String(d).toUpperCase(),
+          );
+          return dmgs.includes(activeTitanFilter);
+        });
+      }
+    } else {
+      items = DISCIPLINES_ORDER.map((majorKey) => {
+        const prof = majorProfiles[majorKey];
+        const isUnlocked = usedMajors.includes(majorKey);
+        return {
+          id: majorKey,
+          prof: prof,
+          isUnlocked: isUnlocked,
+        };
+      });
+
+      if (activeMajorFilter === "UNLOCKED") {
+        items = items.filter((it) => it.isUnlocked);
+      } else if (activeMajorFilter === "LOCKED") {
+        items = items.filter((it) => !it.isUnlocked);
+      } else if (activeMajorFilter === "MELEE") {
+        items = items.filter((it) => it.prof.combatType === "MELEE");
+      } else if (activeMajorFilter === "RANGED") {
+        items = items.filter((it) => it.prof.combatType === "RANGED");
+      } else if (activeMajorFilter === "HYBRID") {
+        items = items.filter((it) => it.prof.combatType === "HYBRID");
+      } else if (
+        activeMajorFilter === "PHYSICAL" ||
+        activeMajorFilter === "MAGIC" ||
+        activeMajorFilter === "TRUE"
+      ) {
+        items = items.filter((it) => {
+          const dmgs = (it.prof.damageTypes || ["PHYSICAL"]).map((d) =>
+            String(d).toUpperCase(),
+          );
+          return dmgs.includes(activeMajorFilter);
+        });
+      }
+    }
+
+    if (items.length === 0) {
+      target.innerHTML = `<div style="grid-column: 1 / -1; padding: 24px; text-align: center; color: var(--text-muted); font-size: 11px;">No records match the active filter criteria.</div>`;
+      renderCodexInspect(null);
+      return;
+    }
+
+    if (!selectedCodexId || !items.some((it) => it.id === selectedCodexId)) {
+      selectedCodexId = items[0].id;
+    }
+
+    items.forEach((item) => {
+      const card = document.createElement("div");
+      let tierClass = "tier-common";
+      if (activeCodexTab === "OPPONENTS" || activeCodexTab === "TITANS") {
+        if (item.rank === "PINNACLE BOSS" || item.rank === "PINNACLE") {
+          tierClass = "tier-pinnacle";
+        } else if (item.rank === "TITAN BOSS") {
+          tierClass = "tier-titan";
+        } else if (item.rank === "BOSS") {
+          tierClass = "tier-boss";
+        }
+      }
+      card.className = `codex-card ${tierClass} ${item.id === selectedCodexId ? "selected" : ""}`;
+
+      let thumbHtml = "";
+      let nameText = "";
+      let subText = "";
+      let badgesHtml = "";
+
+      if (activeCodexTab === "OPPONENTS" || activeCodexTab === "TITANS") {
+        const assetKey = item.enemy.assetKey || item.id;
+        const renderedModel = assetResolver.render("enemies", assetKey, 42, "", "inspect");
+        const silClass = item.isUnlocked ? "" : "codex-silhouette";
+        thumbHtml = `
+          <div class="codex-card-thumb">
+            <div class="${silClass}">${renderedModel}</div>
+            ${!item.isUnlocked ? '<span class="codex-card-lock-badge">' + LOCK_SVG + "</span>" : ""}
+          </div>
+        `;
+        nameText = item.isUnlocked ? item.enemy.name : "???";
+        subText = `${item.realm === "NETHERCORE" ? "NETHER" : "OVER"} • R${item.round}`;
+        const cc = getEntityCombatClass(item.enemy);
+        const dmgs = getEntityDamageTypes(item.enemy, true);
+        badgesHtml = item.isUnlocked
+          ? `<div class="codex-card-badges-row">${getCombatClassCapsule(cc)} ${getDamageCapsules(dmgs)}</div>`
+          : `<div class="codex-card-badges-row"><span class="badge-capsule badge-status-locked">CLASSIFIED</span></div>`;
+      } else {
+        let heroKey = "student_" + item.id.toLowerCase();
+        if (item.id === "FINE_ARTS") heroKey = "student_finearts";
+        if (item.id === "DATA_SCI") heroKey = "student_datasci";
+        const renderedModel = assetResolver.render("hero", heroKey, 42);
+        const silClass = item.isUnlocked ? "" : "codex-silhouette";
+        thumbHtml = `
+          <div class="codex-card-thumb">
+            <div class="${silClass}">${renderedModel}</div>
+            ${!item.isUnlocked ? '<span class="codex-card-lock-badge">' + LOCK_SVG + "</span>" : ""}
+          </div>
+        `;
+        nameText = item.isUnlocked ? item.prof.title : "???";
+        subText = `${item.prof.combatType}`;
+        const cc = getEntityCombatClass(item.prof);
+        const dmgs = getEntityDamageTypes(item.prof, false);
+        badgesHtml = item.isUnlocked
+          ? `<div class="codex-card-badges-row">${getCombatClassCapsule(cc)} ${getDamageCapsules(dmgs)}</div>`
+          : `<div class="codex-card-badges-row"><span class="badge-capsule badge-status-locked">LOCKED</span></div>`;
+      }
+
+      card.innerHTML = `
+        ${thumbHtml}
+        <div class="codex-card-name">${nameText}</div>
+        <div class="codex-card-sub">${subText}</div>
+        ${badgesHtml}
+      `;
+
+      card.addEventListener("click", () => {
+        selectedCodexId = item.id;
+        document
+          .querySelectorAll("#codexListPane .codex-card")
+          .forEach((c) => c.classList.remove("selected"));
+        card.classList.add("selected");
+        renderCodexInspect(item);
+        const codexBody = document.querySelector(".codex-body");
+        if (codexBody) codexBody.classList.add("detail-active");
+      });
+
+      target.appendChild(card);
+    });
+
+    const activeItem =
+      items.find((it) => it.id === selectedCodexId) || items[0];
+    renderCodexInspect(activeItem);
+  }
+
+  function renderCodexInspect(item) {
+    if (!item) {
+      codexInspectPane.innerHTML = `<div style="padding: 24px; text-align: center; color: var(--text-muted); font-size: 12px;">Select an entry to view inspection dossier.</div>`;
+      return;
+    }
+
+    const backNavHtml = `
+      <div class="codex-detail-nav-bar" id="codexDetailNavBar">
+        <button type="button" class="btn-codex-back" id="btnCodexBackToRoster">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width: 16px; height: 16px;">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          <span>BACK TO ROSTER</span>
+        </button>
+      </div>
+    `;
+
+    if (activeCodexTab === "OPPONENTS" || activeCodexTab === "TITANS") {
+      const isUnlocked = item.isUnlocked;
+      const enemy = item.enemy;
+      const assetKey = enemy.assetKey || item.id;
+      const modelHtml = assetResolver.render("enemies", assetKey, 72, "", "inspect");
+      const rawLore =
+        TITAN_LORE[item.id] ||
+        "Academic Titan recorded in the curricular logs.";
+
+      let rankColor = "#94a3b8";
+      let rankBorder = "rgba(148, 163, 184, 0.3)";
+      let rankLabel = "COMMON";
+      if (item.rank === "BOSS") {
+        rankColor = "#c084fc";
+        rankBorder = "rgba(168, 85, 247, 0.4)";
+        rankLabel = "BOSS";
+      } else if (item.rank === "TITAN BOSS") {
+        rankColor = "#fbbf24";
+        rankBorder = "rgba(245, 158, 11, 0.45)";
+        rankLabel = "TITAN BOSS";
+      } else if (item.rank === "PINNACLE BOSS" || item.rank === "PINNACLE") {
+        rankColor = "#ffffff";
+        rankBorder = "rgba(255, 255, 255, 0.6)";
+        rankLabel = "PINNACLE BOSS";
+      }
+
+      let abilitiesHtml = "";
+      if (isUnlocked && enemy.intents && enemy.intents.length > 0) {
+        abilitiesHtml = enemy.intents
+          .map((it) => {
+            const rawType = String(it.type || "ACTION").toUpperCase();
+            const displayType = rawType === "ATTACK_DEBUFF" ? "DEBUFF" : rawType;
+            let tagColor = "rgba(56, 189, 248, 0.15)";
+            let tagText = "#38bdf8";
+            if (displayType === "ATTACK") {
+              tagColor = "rgba(244, 63, 94, 0.15)";
+              tagText = "#fb7185";
+            } else if (displayType === "DEBUFF") {
+              tagColor = "rgba(245, 158, 11, 0.15)";
+              tagText = "#fbbf24";
+            } else if (displayType && displayType.includes("SHIELD")) {
+              tagColor = "rgba(16, 185, 129, 0.15)";
+              tagText = "#34d399";
+            }
+            return `
+              <div class="codex-ability-row">
+                <div class="codex-ability-top">
+                  <span class="codex-ability-tag" style="background: ${tagColor}; color: ${tagText}">${displayType}</span>
+                  <span class="codex-ability-name">${it.label || "Action"}</span>
+                </div>
+                <div class="codex-ability-desc">${it.desc || "Executes standard curricular action."}</div>
+              </div>
+            `;
+          })
+          .join("");
+      } else if (!isUnlocked) {
+        abilitiesHtml = `
+          <div class="codex-ability-row" style="opacity: 0.6; text-align: center; padding: 16px;">
+            <div style="font-size: 12px; color: var(--text-muted);">${LOCK_SVG} Classified Combat Dossier</div>
+            <div style="font-size: 10px; color: var(--text-muted); margin-top: 4px;">Defeat this Academic Titan in battle to unlock intent telemetry and abilities.</div>
+          </div>
+        `;
+      }
+
+      const loreParagraphs = rawLore.split("
+
+").filter(Boolean);
+      const formattedLore = isUnlocked
+        ? loreParagraphs
+            .map((p) => `<p class="codex-lore-p">${p.trim()}</p>`)
+            .join("")
+        : '<p class="codex-lore-p">Defeat this Academic Titan during an Overworld or Nethercore run to unlock their identity, combat intel, and curricular dossier.</p>';
+
+      const combatClass = getEntityCombatClass(enemy);
+      const damageTypes = getEntityDamageTypes(enemy, true);
+
+      const hp = isUnlocked
+        ? Number(enemy.baseStats?.hp ?? enemy.hp ?? 0)
+        : "???";
+      const atk = isUnlocked
+        ? Number(enemy.baseStats?.atk ?? enemy.atk ?? 0)
+        : "???";
+      const spd = isUnlocked
+        ? Number(enemy.baseStats?.spd ?? enemy.spd ?? 0)
+        : "???";
+      const def = isUnlocked
+        ? Number(enemy.baseStats?.def ?? enemy.def ?? 0)
+        : "???";
+      const res = isUnlocked
+        ? Number(enemy.baseStats?.res ?? enemy.res ?? 0)
+        : "???";
+      const pen = isUnlocked
+        ? Number(enemy.baseStats?.pen ?? enemy.pen ?? 0)
+        : "???";
+
+      codexInspectPane.innerHTML = `
+        ${backNavHtml}
+        <div class="codex-inspect-header">
+          <div class="codex-inspect-model-box">
+            <div class="${isUnlocked ? "" : "codex-silhouette"}">${modelHtml}</div>
+            ${!isUnlocked ? '<span class="codex-card-lock-badge" style="width: 26px; height: 26px;">' + LOCK_SVG_LG + "</span>" : ""}
+          </div>
+          <div class="codex-inspect-titles">
+            <div class="codex-inspect-name">${isUnlocked ? enemy.name : "??? (Undiscovered)"}</div>
+            <div class="codex-inspect-badges">
+              <span class="badge-capsule" style="background: ${item.realm === "OVERWORLD" ? "rgba(16, 185, 129, 0.15)" : "rgba(168, 85, 247, 0.15)"}; color: ${item.realm === "OVERWORLD" ? "#34d399" : "#c084fc"}; border: 1px solid ${item.realm === "OVERWORLD" ? "rgba(16, 185, 129, 0.3)" : "rgba(168, 85, 247, 0.3)"}">${item.realm}</span>
+              <span class="badge-capsule" style="background: rgba(255, 255, 255, 0.08); color: ${rankColor}; border: 1px solid ${rankBorder}">${rankLabel}</span>
+              <span class="badge-capsule" style="background: rgba(255, 255, 255, 0.05); color: #cbd5e1; border: 1px solid rgba(255, 255, 255, 0.12)">ROUND ${item.round}</span>
+              ${isUnlocked ? getCombatClassCapsule(combatClass) : ""}
+              ${isUnlocked ? getDamageCapsules(damageTypes) : ""}
+              <span class="badge-capsule ${isUnlocked ? "badge-status-unlocked" : "badge-status-locked"}">${isUnlocked ? "DEFEATED" : "LOCKED"}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="codex-inspect-lore">
+          ${formattedLore}
+        </div>
+
+        <div class="codex-stat-chips-grid">
+          <span class="stat-chip stat-chip-hp">HP <b>${hp}</b></span>
+          <span class="stat-chip stat-chip-atk">ATK <b>${atk}</b></span>
+          <span class="stat-chip stat-chip-spd">SPD <b>${spd}</b></span>
+          <span class="stat-chip stat-chip-def">DEF <b>${def}</b></span>
+          <span class="stat-chip stat-chip-res">RES <b>${res}</b></span>
+          <span class="stat-chip stat-chip-pen">PEN <b>${pen}</b></span>
+        </div>
+
+        <div class="codex-inspect-abilities">
+          <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: var(--accent-cyan);">COMBAT INTEL & ABILITIES</div>
+          ${abilitiesHtml}
+        </div>
+      `;
+    } else {
+      const isUnlocked = item.isUnlocked;
+      const prof = item.prof;
+      let heroKey = "student_" + item.id.toLowerCase();
+      if (item.id === "FINE_ARTS") heroKey = "student_finearts";
+      if (item.id === "DATA_SCI") heroKey = "student_datasci";
+      if (item.id === "CRAM" || item.id === "CRAMMER")
+        heroKey = "student_crammer";
+      const modelHtml = assetResolver.render("hero", heroKey, 72);
+      const fullLore = DISCIPLINE_LORES[item.id] || prof.desc;
+
+      const skillsHtml = `
+        <div class="codex-ability-row">
+          <div class="codex-ability-top">
+            <span class="codex-ability-tag" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8">SIGNATURE MOVE</span>
+            <span class="codex-ability-name">${prof.signatureMove || prof.weaponName}</span>
+          </div>
+          <div class="codex-ability-desc">${prof.weaponDesc}</div>
+        </div>
+        <div class="codex-ability-row">
+          <div class="codex-ability-top">
+            <span class="codex-ability-tag" style="background: rgba(250, 204, 21, 0.15); color: #facc15">DAMAGE PROFILE</span>
+            <span class="codex-ability-name">${prof.damageProfile || prof.combatType}</span>
+          </div>
+          <div class="codex-ability-desc">${prof.traitDesc}</div>
+        </div>
+        <div class="codex-ability-row">
+          <div class="codex-ability-top">
+            <span class="codex-ability-tag" style="background: rgba(244, 63, 94, 0.15); color: #fb7185">FAST SOLVE BURST</span>
+            <span class="codex-ability-name">${prof.fastSolveName}</span>
+          </div>
+          <div class="codex-ability-desc">${prof.fastSolveDesc}</div>
+        </div>
+        <div class="codex-ability-row">
+          <div class="codex-ability-top">
+            <span class="codex-ability-tag" style="background: rgba(16, 185, 129, 0.15); color: #34d399">TACTICAL TIPS</span>
+            <span class="codex-ability-name">${prof.nicheName}</span>
+          </div>
+          <div class="codex-ability-desc">${prof.tacticalTips || prof.nicheDesc}</div>
+        </div>
+      `;
+
+      const loreParagraphs = fullLore.split("
+
+").filter(Boolean);
+      const formattedLore = isUnlocked
+        ? loreParagraphs
+            .map((p) => `<p class="codex-lore-p">${p.trim()}</p>`)
+            .join("")
+        : '<p class="codex-lore-p">Embark on an examination run using this discipline to unlock its complete curriculum dossier and academic lore.</p>';
+
+      const combatClass = getEntityCombatClass(prof);
+      const damageTypes = getEntityDamageTypes(prof, false);
+
+      const hp = isUnlocked
+        ? Number(prof.baseStats?.hp ?? prof.hp ?? 0)
+        : "???";
+      const atk = isUnlocked
+        ? Number(prof.baseStats?.atk ?? prof.atk ?? 0)
+        : "???";
+      const spd = isUnlocked
+        ? Number(prof.baseStats?.spd ?? prof.spd ?? 0)
+        : "???";
+      const def = isUnlocked
+        ? Number(prof.baseStats?.def ?? prof.def ?? 0)
+        : "???";
+      const res = isUnlocked
+        ? Number(prof.baseStats?.res ?? prof.res ?? 0)
+        : "???";
+      const pen = isUnlocked
+        ? Number(prof.baseStats?.pen ?? prof.pen ?? 0)
+        : "???";
+
+      codexInspectPane.innerHTML = `
+        ${backNavHtml}
+        <div class="codex-inspect-header">
+          <div class="codex-inspect-model-box">
+            <div class="${isUnlocked ? "" : "codex-silhouette"}">${modelHtml}</div>
+            ${!isUnlocked ? '<span class="codex-card-lock-badge" style="width: 26px; height: 26px;">' + LOCK_SVG_LG + "</span>" : ""}
+          </div>
+          <div class="codex-inspect-titles">
+            <div class="codex-inspect-name">${isUnlocked ? prof.title : "??? (Undiscovered)"}</div>
+            <div class="codex-inspect-badges">
+              <span class="badge-capsule" style="background: rgba(250, 204, 21, 0.12); color: #fde047; border: 1px solid rgba(250, 204, 21, 0.3)">${prof.role}</span>
+              <span class="badge-capsule" style="background: rgba(255, 255, 255, 0.05); color: #cbd5e1; border: 1px solid rgba(255, 255, 255, 0.12)">${item.id}</span>
+              ${isUnlocked ? getCombatClassCapsule(combatClass) : ""}
+              ${isUnlocked ? getDamageCapsules(damageTypes) : ""}
+              <span class="badge-capsule ${isUnlocked ? "badge-status-unlocked" : "badge-status-locked"}">${isUnlocked ? "UNLOCKED" : "LOCKED"}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="codex-inspect-lore">
+          ${formattedLore}
+        </div>
+
+        <div class="codex-stat-chips-grid">
+          <span class="stat-chip stat-chip-hp">HP <b>${hp}</b></span>
+          <span class="stat-chip stat-chip-atk">ATK <b>${atk}</b></span>
+          <span class="stat-chip stat-chip-spd">SPD <b>${spd}</b></span>
+          <span class="stat-chip stat-chip-def">DEF <b>${def}</b></span>
+          <span class="stat-chip stat-chip-res">RES <b>${res}</b></span>
+          <span class="stat-chip stat-chip-pen">PEN <b>${pen}</b></span>
+        </div>
+
+        <div class="codex-inspect-abilities">
+          <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: var(--accent-cyan);">SKILLSETS & SPECIFICITIES</div>
+          ${isUnlocked ? skillsHtml : '<div class="codex-ability-row" style="opacity: 0.6; text-align: center; padding: 16px;"><div style="font-size: 12px; color: var(--text-muted);">' + LOCK_SVG + " Classified Discipline Syllabus</div></div>"}
+        </div>
+      `;
+    }
+
+    const btnBack = document.getElementById("btnCodexBackToRoster");
+    if (btnBack) {
+      btnBack.addEventListener("click", () => {
+        const codexBody = document.querySelector(".codex-body");
+        if (codexBody) codexBody.classList.remove("detail-active");
+      });
+    }
+  }
+
+  const MANUAL_PAGES = {
+    AV: `
+      <div class="manual-section">
+        <div class="manual-section-head">
+          <span class="manual-tag">ENGINE TIMELINE SPECIFICATION</span>
+          <h3 class="manual-heading">ACTION VALUE (AV) & TURN TIMELINE</h3>
+        </div>
+        <p class="manual-text">
+          The combat timeline operates on a continuous Action Value (AV) queue derived from combatant Speed (SPD). Combatants execute actions when their accumulated Action Value counts down to 0.
+        </p>
+
+        <div class="manual-formula-card">
+          <div class="formula-label">BASE ACTION VALUE INTERVAL FORMULA</div>
+          <code class="formula-code">Base Action Value = 10,000 / Effective Speed (Min 10 SPD)</code>
+          <div class="formula-note">
+            Base action distance is calibrated to 10,000 ticks. Speed Floor is strictly enforced at 10 SPD to guarantee turn arrival.
+          </div>
+        </div>
+
+        <div class="action-track-visual-card">
+          <div class="action-track-header">
+            <span class="track-title">TACTICAL ACTION VALUE TIMELINE TRACK</span>
+            <span class="track-legend">EXECUTION GATE: 0 AV &larr; RUNNER POSITIONS (100&ndash;0 AV)</span>
+          </div>
+          <div class="action-track-svg-wrap">
+            <svg class="action-track-svg" viewBox="0 0 600 95" fill="none">
+              <rect x="8" y="28" width="584" height="20" rx="4" fill="rgba(10, 15, 30, 0.95)" stroke="rgba(56, 189, 248, 0.35)" stroke-width="1.5"/>
+              <line x1="16" y1="38" x2="550" y2="38" stroke="rgba(56, 189, 248, 0.25)" stroke-width="4" stroke-linecap="round"/>
+              <polygon points="165,38 158,34 158,42" fill="rgba(56, 189, 248, 0.4)"/>
+              <polygon points="310,38 303,34 303,42" fill="rgba(56, 189, 248, 0.4)"/>
+              <polygon points="415,38 408,34 408,42" fill="rgba(16, 185, 129, 0.4)"/>
+              <line x1="100" y1="24" x2="100" y2="52" stroke="rgba(255, 255, 255, 0.25)" stroke-width="1.2"/>
+              <text x="100" y="66" fill="#64748b" font-size="9" font-family="monospace" text-anchor="middle">80 AV</text>
+              <line x1="240" y1="24" x2="240" y2="52" stroke="rgba(255, 255, 255, 0.25)" stroke-width="1.2"/>
+              <text x="240" y="66" fill="#64748b" font-size="9" font-family="monospace" text-anchor="middle">60 AV</text>
+              <line x1="380" y1="24" x2="380" y2="52" stroke="rgba(255, 255, 255, 0.25)" stroke-width="1.2"/>
+              <text x="380" y="66" fill="#64748b" font-size="9" font-family="monospace" text-anchor="middle">40 AV</text>
+              <line x1="510" y1="24" x2="510" y2="52" stroke="rgba(255, 255, 255, 0.25)" stroke-width="1.2"/>
+              <text x="510" y="66" fill="#64748b" font-size="9" font-family="monospace" text-anchor="middle">20 AV</text>
+
+              <rect x="556" y="22" width="36" height="32" rx="4" fill="rgba(0, 229, 255, 0.16)" stroke="#00e5ff" stroke-width="2"/>
+              <text x="574" y="38" fill="#00e5ff" font-size="11" font-weight="900" font-family="monospace" text-anchor="middle">0</text>
+              <text x="574" y="49" fill="#00e5ff" font-size="8" font-weight="800" font-family="monospace" text-anchor="middle">ACT</text>
+
+              <polygon points="210,29 219,38 210,47 201,38" fill="#ef4444" stroke="#ffffff" stroke-width="1.5"/>
+              <circle cx="210" cy="38" r="3" fill="#ffffff"/>
+              <text x="210" y="19" fill="#f87171" font-size="9" font-weight="800" font-family="monospace" text-anchor="middle">OPPONENT (64 AV)</text>
+
+              <polygon points="470,29 479,38 470,47 461,38" fill="#10b981" stroke="#ffffff" stroke-width="1.5"/>
+              <circle cx="470" cy="38" r="3" fill="#ffffff"/>
+              <text x="470" y="19" fill="#34d399" font-size="9" font-weight="800" font-family="monospace" text-anchor="middle">PLAYER (24 AV)</text>
+
+              <polygon points="535,38 525,34 525,42" fill="#10b981"/>
+              <text x="340" y="86" fill="#38bdf8" font-size="9" font-family="monospace" text-anchor="middle">&Delta;AV = 24 ticks countdown &rarr; Player reaches 0 AV and takes active turn</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="manual-grid-2col">
+          <div class="manual-info-card">
+            <div class="diagram-card-head">
+              <h4 class="card-title">ACTION ADVANCE</h4>
+              <span class="stat-pill" style="color: #34d399; border-color: rgba(16, 185, 129, 0.3);">ACCELERATION</span>
+            </div>
+            <p class="card-desc">
+              Percentage reduction applied to current remaining Action Value, pulling the turn closer to 0 AV:
+            </p>
+            <code class="formula-code-sm">AV_remaining = AV_remaining * (1 - AdvanceRatio)</code>
+            <div class="vector-diagram-box advance-box">
+              <span class="vector-point">80 AV Start</span>
+              <span>&minus;20% Advance (-16 AV) &rarr;</span>
+              <span class="vector-point active">64 AV New Turn</span>
+            </div>
+            <p class="card-desc" style="margin-top: 4px;">
+              Example: At 80 AV remaining with 20% Advance perk: 80 * (1 - 0.20) = 64 AV remaining.
+            </p>
+          </div>
+
+          <div class="manual-info-card">
+            <div class="diagram-card-head">
+              <h4 class="card-title">ACTION DELAY</h4>
+              <span class="stat-pill" style="color: #fb7185; border-color: rgba(244, 63, 94, 0.3);">POSTPONEMENT</span>
+            </div>
+            <p class="card-desc">
+              Flat additive penalty pushed onto current remaining Action Value, pushing the target backward:
+            </p>
+            <code class="formula-code-sm">AV_remaining = AV_remaining + DelayAmount</code>
+            <div class="vector-diagram-box delay-box">
+              <span class="vector-point">40 AV Current</span>
+              <span>+30 Tick Delay (+30 AV) &rarr;</span>
+              <span class="vector-point active">70 AV Postponed</span>
+            </div>
+            <p class="card-desc" style="margin-top: 4px;">
+              Example: At 40 AV remaining with 30-tick delay: 40 + 30 = 70 AV remaining.
+            </p>
+          </div>
+        </div>
+
+        <div class="manual-info-card">
+          <h4 class="card-title">SIMULTANEOUS SIMULATION CYCLE</h4>
+          <p class="card-desc">
+            At each combat cycle, the engine identifies the minimum remaining AV among all combatants (&Delta;AV). All combatants advance simultaneously by subtracting &Delta;AV. The entity reaching 0 AV executes its action, then resets to its base AV interval (10,000 / SPD).
+          </p>
+        </div>
+      </div>
+    `,
+    SOLVE: `
+      <div class="manual-section">
+        <div class="manual-section-head">
+          <span class="manual-tag">MATHEMATICAL EXECUTION ENGINE</span>
+          <h3 class="manual-heading">SOLVE THRESHOLDS, ENVELOPES & TURN TIMERS</h3>
+        </div>
+        <p class="manual-text">
+          Candidate damage potency, Critical Window multipliers, Dud penalties, and Backfire counter-attacks are dynamically evaluated against the turn timer envelope.
+        </p>
+
+        <div class="response-clock-card">
+          <div class="clock-card-header">
+            <span class="track-title">EXECUTION TIME ENVELOPE (DYNAMIC TURN CLOCK)</span>
+            <span class="track-legend">TOTAL ALLOTTED TIME &rarr; 100% TO 0%</span>
+          </div>
+          <div class="response-envelope-bar-wrap">
+            <div class="envelope-segment segment-ultrafast" style="flex: 15;">
+              <span class="seg-title">ULTRA-FAST ZONE</span>
+              <span class="seg-meta">85% &ndash; 100% Time</span>
+            </div>
+            <div class="envelope-segment segment-fast" style="flex: 15;">
+              <span class="seg-title">FAST ZONE</span>
+              <span class="seg-meta">70% &ndash; 84% Time</span>
+            </div>
+            <div class="envelope-segment segment-standard" style="flex: 30;">
+              <span class="seg-title">STANDARD ZONE</span>
+              <span class="seg-meta">41% &ndash; 69% Time</span>
+            </div>
+            <div class="envelope-segment segment-dud" style="flex: 30;">
+              <span class="seg-title">DUD ZONE</span>
+              <span class="seg-meta">11% &ndash; 40% Time</span>
+            </div>
+            <div class="envelope-segment segment-timeout" style="flex: 10;">
+              <span class="seg-title">PANIC ZONE</span>
+              <span class="seg-meta">&le; 10% Clock</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="manual-grid-2col">
+          <div class="manual-info-card zone-fast highlight-white">
+            <h4 class="card-title">FAST SOLVE ZONE (70%&ndash;100% REMAINING)</h4>
+            <div class="stat-pill-row">
+              <span class="stat-pill">Top 30% Clock</span>
+              <span class="stat-pill">1.5x Multiplier</span>
+              <span class="stat-pill">+50% Crit True Damage</span>
+            </div>
+            <p class="card-desc">
+              Submitting correct answers within the top 30% of the allotted time envelope triggers a Fast Solve. Both Fast and Ultra-Fast solves deal the same base critical damage bonus (+50% True Damage scaling) with a 1.5x score multiplier. Fast solves grant +1 Agility pip (capped at 3). Elite submissions within the top 15% qualify as an Ultra-Fast Solve, granting +2 Agility pips (capped at 3) and activating the discipline's Transcendence buff cycle.
+            </p>
+          </div>
+
+          <div class="manual-info-card zone-standard highlight-cyan">
+            <h4 class="card-title">STANDARD ZONE (41%&ndash;69% REMAINING)</h4>
+            <div class="stat-pill-row">
+              <span class="stat-pill">Mid-Range Clock</span>
+              <span class="stat-pill">1.0x Multiplier</span>
+              <span class="stat-pill">Baseline True Output</span>
+            </div>
+            <p class="card-desc">
+              Careful calculations resolved in the middle cadence of the turn clock land within the Standard Zone. Delivers full unmitigated baseline damage with standard score scaling without incurring speed penalties or generating evasion momentum.
+            </p>
+          </div>
+
+          <div class="manual-info-card zone-dud highlight-amber">
+            <h4 class="card-title">DUD ZONE (11%&ndash;40% REMAINING)</h4>
+            <div class="stat-pill-row">
+              <span class="stat-pill">Low Clock Margin</span>
+              <span class="stat-pill">0.80x &rarr; 0.10x Floor</span>
+              <span class="stat-pill">Safe Execution Floor</span>
+            </div>
+            <p class="card-desc">
+              Submitting answers as the countdown clock falls to 40% or below degrades strike effectiveness into a Dud Solve. Output scales downward from 0.80x to a 0.10x floor. Even a delayed correct answer protects the scholar against disastrous backfire counter-attacks.
+            </p>
+          </div>
+
+          <div class="manual-info-card zone-panic highlight-rose">
+            <h4 class="card-title">PANIC ZONE (&le; 10% REMAINING)</h4>
+            <div class="stat-pill-row">
+              <span class="stat-pill">Final 10% Margin</span>
+              <span class="stat-pill">0.10x Output Floor</span>
+              <span class="stat-pill">Lethal Backfire Risk</span>
+            </div>
+            <p class="card-desc">
+              The final margin of the countdown clock represents the high-stakes Panic Zone. A correct answer yields a 0.10x minimum floor. An incorrect answer or timeout at zero triggers an immediate Backfire Blunder counter-attack, inflicting retaliation damage, stripping -2 Agility pips (-3 against Bosses), and wiping combo momentum.
+            </p>
+          </div>
+        </div>
+
+        <div class="manual-grid-2col">
+          <div class="realm-timer-card realm-card-overworld">
+            <div class="realm-card-head">
+              <span class="card-title" style="color: #34d399;">OVERWORLD TIMERS</span>
+              <span class="realm-round-spec">BASE CADENCE</span>
+            </div>
+            <div class="timer-chips-row">
+              <span class="timer-chip">Standard: <b>15.0s</b></span>
+              <span class="timer-chip">Boss: <b>20.0s</b></span>
+            </div>
+            <p class="card-desc">
+              Rapid mental arithmetic, MDAS operator chaining, fractions, and working-memory retention under tight clocks.
+            </p>
+          </div>
+
+          <div class="realm-timer-card realm-card-nethercore">
+            <div class="realm-card-head">
+              <span class="card-title" style="color: #c084fc;">NETHERCORE TIMERS</span>
+              <span class="realm-round-spec">EXTENDED CADENCE</span>
+            </div>
+            <div class="timer-chips-row">
+              <span class="timer-chip">Standard: <b>25.0s</b></span>
+              <span class="timer-chip">Boss: <b>30.0s</b></span>
+            </div>
+            <p class="card-desc">
+              Computational discrete logic, radix conversions, bitwise logic gates, and modular residue rings.
+            </p>
+          </div>
+        </div>
+      </div>
+    `,
+    STATS: `
+      <div class="manual-section">
+        <div class="manual-section-head">
+          <span class="manual-tag">DEFENSE, EVASION & DAMAGE MATHEMATICS</span>
+          <h3 class="manual-heading">MITIGATION CURVE, PENETRATION & AGILITY</h3>
+        </div>
+
+        <div class="tri-damage-matrix">
+          <div class="damage-matrix-card dmg-card-physical">
+            <div class="dmg-card-top">
+              <span class="card-title" style="color: #d7b99f;">PHYSICAL DAMAGE</span>
+              <span class="badge-capsule badge-dmg-physical">PHYSICAL</span>
+            </div>
+            <div class="dmg-counter-row">
+              <span class="counter-lbl">DEFENSE COUNTER:</span>
+              <span style="font-weight: 800; font-size: 10px; color: #60a5fa;">Physical Defense (DEF)</span>
+            </div>
+            <div class="dmg-counter-row">
+              <span class="counter-lbl">SHREDDER:</span>
+              <span style="font-weight: 800; font-size: 10px; color: #facc15;">Penetration (PEN)</span>
+            </div>
+            <div class="formula-box-sm">
+              <span>DEF_eff = DEF * (100 / (100 + PEN))</span>
+              <span>Mitigation = 1 - (DEF_eff / (DEF_eff + 100))</span>
+            </div>
+            <p class="card-desc">Physical attacks are absorbed by DEF and temporary shields. Penetration shreds DEF before calculation.</p>
+          </div>
+
+          <div class="damage-matrix-card dmg-card-magic">
+            <div class="dmg-card-top">
+              <span class="card-title" style="color: #38bdf8;">MAGIC DAMAGE</span>
+              <span class="badge-capsule badge-dmg-magic">MAGIC</span>
+            </div>
+            <div class="dmg-counter-row">
+              <span class="counter-lbl">DEFENSE COUNTER:</span>
+              <span style="font-weight: 800; font-size: 10px; color: #c084fc;">Magic Resistance (RES)</span>
+            </div>
+            <div class="dmg-counter-row">
+              <span class="counter-lbl">SHREDDER:</span>
+              <span style="font-weight: 800; font-size: 10px; color: #facc15;">Penetration (PEN)</span>
+            </div>
+            <div class="formula-box-sm">
+              <span>RES_eff = RES * (100 / (100 + PEN))</span>
+              <span>Mitigation = 1 - (RES_eff / (RES_eff + 100))</span>
+            </div>
+            <p class="card-desc">Magical attacks are mitigated by RES and shields. High penetration neutralizes enemy magical resistance.</p>
+          </div>
+
+          <div class="damage-matrix-card dmg-card-true">
+            <div class="dmg-card-top">
+              <span class="card-title" style="color: #ffffff;">TRUE DAMAGE</span>
+              <span class="badge-capsule badge-dmg-true">TRUE</span>
+            </div>
+            <div class="dmg-counter-row">
+              <span class="counter-lbl">DEFENSE COUNTER:</span>
+              <span style="font-weight: 800; font-size: 10px; color: #f43f5e;">NONE (UNMITIGATED)</span>
+            </div>
+            <div class="dmg-counter-row">
+              <span class="counter-lbl">SHIELDS BYPASSED:</span>
+              <span style="font-weight: 800; font-size: 10px; color: #34d399;">100% BYPASS</span>
+            </div>
+            <div class="formula-box-sm">
+              <span>Damage = Raw Output</span>
+              <span>Mitigation = 0.00% (Pure Penetration)</span>
+            </div>
+            <p class="card-desc">True damage strikes directly at Hit Points, completely ignoring DEF, RES, and temporary protective shields.</p>
+          </div>
+        </div>
+
+        <div class="manual-grid-2col">
+          <div class="manual-info-card">
+            <h4 class="card-title">Asymmetric Mitigation Caps</h4>
+            <ul class="manual-bullet-list">
+              <li><b>Candidate (Player):</b> Mitigation hard capped at 75% maximum, preventing invincible turtling against boss bursts.</li>
+              <li><b>Titan (Enemy):</b> Mitigation capped at 95% maximum, ensuring all titans take at least 5% base damage.</li>
+            </ul>
+          </div>
+
+          <div class="manual-info-card">
+            <h4 class="card-title">AGILITY & EVASION CURVE</h4>
+            <ul class="manual-bullet-list">
+              <li><b>Pips 1 to 5:</b> 4.0% evasion chance per pip (up to 20%).</li>
+              <li><b>Pips 6 to 10:</b> +2.0% evasion chance per pip (up to 30%).</li>
+              <li><b>Ceiling:</b> Hard maximum evasion cap of 55% across all perks and mutators.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="manual-info-card highlight-cyan">
+          <h4 class="card-title">STAGGER & COMPOSURE MECHANICS</h4>
+          <ul class="manual-bullet-list">
+            <li><b>Composure Pips:</b> Visual mental stability gauge beneath the entity avatar.</li>
+            <li><b>Stagger Break:</b> Depleting enemy composure instantly inflicts +50 AV Action Delay and cancels queued intents.</li>
+            <li><b>Vulnerability Window:</b> Staggered entities suffer +25% amplified damage until their next turn.</li>
+          </ul>
+        </div>
+      </div>
+    `,
+    get AFFLICTIONS() {
+      if (typeof AFFLICTIONS_CATALOG === "undefined") return "";
+      const FUSION_RECIPES = {
+        CAUTERIZE: [
+          { label: "BURN", color: "#f97316" },
+          { label: "BLEED", color: "#ef4444" },
+        ],
+        VOLATILE_COMBUSTION: [
+          { label: "BURN", color: "#f97316" },
+          { label: "POISON", color: "#10b981" },
+        ],
+        ACIDIC_PYRE: [
+          { label: "BURN", color: "#f97316" },
+          { label: "SEPSIS", color: "#84cc16" },
+        ],
+        HEMOTOXIN: [
+          { label: "BLEED", color: "#ef4444" },
+          { label: "POISON", color: "#06b6d4" },
+        ],
+        GANGRENE: [
+          { label: "BLEED", color: "#ef4444" },
+          { label: "SEPSIS", color: "#84cc16" },
+        ],
+        CYTOTOXIC_SHOCK: [
+          { label: "POISON", color: "#06b6d4" },
+          { label: "SEPSIS", color: "#84cc16" },
+        ],
+        CATATONIA: [
+          { label: "SLEEP", color: "#a855f7" },
+          { label: "STUN", color: "#eab308" },
+        ],
+      };
+      const categories = [
+        {
+          key: "COMBINATORY_FUSED",
+          label: "Fusions",
+          groupDesc: "Combinatory Fused Afflictions",
+          groupCode: "COMBINATORY FUSED AFFLICTIONS",
+          tagClass: "tag-fused",
+          cardClass: "card-debuff",
+          filterFn: (a) => a.category === "FUSED_DOT" || a.category === "FUSED_HARD_CC" || a.id === "CATATONIA",
+        },
+        {
+          key: "BASE_DOT",
+          label: "Damage Over Time",
+          tagClass: "tag-dot",
+          cardClass: "card-debuff",
+          filterFn: (a) => a.category === "BASE_DOT",
+        },
+        {
+          key: "DEBUFF",
+          label: "Debuffs",
+          tagClass: "tag-debuff",
+          cardClass: "card-debuff",
+          filterFn: (a) => a.category === "DEBUFF",
+        },
+        {
+          key: "HARD_CC",
+          label: "Control",
+          tagClass: "tag-hard-cc",
+          cardClass: "card-debuff",
+          filterFn: (a) => a.category === "HARD_CC",
+        },
+        {
+          key: "POSITIVE_BUFF",
+          label: "Buffs",
+          tagClass: "tag-buff",
+          cardClass: "card-buff",
+          filterFn: (a) => a.category === "POSITIVE_BUFF",
+        },
+      ];
+      let html = '<div class="manual-section">';
+      categories.forEach((cat) => {
+        const items = Object.values(AFFLICTIONS_CATALOG).filter(cat.filterFn);
+        if (items.length === 0) return;
+        html +=
+          '<div class="affliction-group-head"><span class="manual-tag">' +
+          cat.label +
+          '</span></div><div class="affliction-tactical-grid">';
+        items.forEach((item) => {
+          const statusClass = "status-" + item.id.toLowerCase();
+          const svg =
+            typeof GeometryFactory !== "undefined"
+              ? GeometryFactory.renderStatusSvg(item.id, 20)
+              : "";
+          const cleanseTag = cat.key === "POSITIVE_BUFF"
+            ? ""
+            : item.cleanse
+              ? '<span class="affliction-chip" style="color: #34d399;">CLEANSABLE</span>'
+              : '<span class="affliction-chip" style="color: #f43f5e;">UNCLEANSABLE</span>';
+          const capTag = ("cap: " + (item.cap || 1)).toUpperCase();
+          const durText = ((cat.key === "BASE_DOT" || item.category === "BASE_DOT")
+            ? "1 turn"
+            : (item.duration || 1) === 1
+              ? "1 turn"
+              : (item.duration || 1) + " turns").toUpperCase();
+
+          let categoryTag = "DEBUFF";
+          let categoryBadgeClass = cat.tagClass;
+          if (cat.key === "COMBINATORY_FUSED") {
+            if (item.id === "CATATONIA" || item.category === "FUSED_HARD_CC") {
+              const categoryLegacy = "FUSED HARD CC";
+              categoryTag = "FUSED CONTROL";
+              categoryBadgeClass = "tag-hard-cc";
+            } else {
+              categoryTag = "FUSED DOT";
+              categoryBadgeClass = "tag-fused";
+            }
+          } else if (cat.key === "BASE_DOT") {
+            categoryTag = "DOT";
+            categoryBadgeClass = "tag-dot";
+          } else if (cat.key === "DEBUFF") {
+            categoryTag = "DEBUFF";
+            categoryBadgeClass = "tag-debuff";
+          } else if (cat.key === "HARD_CC") {
+            categoryTag = "CONTROL";
+            categoryBadgeClass = "tag-hard-cc";
+          } else if (cat.key === "POSITIVE_BUFF") {
+            categoryTag = "BUFF";
+            categoryBadgeClass = "tag-buff";
+          }
+
+          let recipeHtml = "";
+          if (FUSION_RECIPES[item.id]) {
+            recipeHtml = '<div class="fusion-recipe-pills" style="display: flex; align-items: center; gap: 4px; margin-top: 4px;">' +
+              FUSION_RECIPES[item.id].map(r => `<span class="affliction-chip recipe-chip" style="border: 1px solid ${r.color}; color: ${r.color}; background: rgba(0,0,0,0.3); font-weight: 800; font-size: 8.5px; padding: 1px 5px; border-radius: 3px;">${r.label}</span>`).join('<span style="font-size: 8px; color: #64748b;">+</span>') +
+              '</div>';
+          }
+
+          html +=
+            '<div class="affliction-tactical-card ' +
+            cat.cardClass +
+            " " +
+            statusClass +
+            '">' +
+            '<div class="affliction-card-top">' +
+            '<div class="affliction-title-group">' +
+            '<div class="affliction-icon-frame" style="border-color: ' +
+            item.primaryColor +
+            "; color: " +
+            item.primaryColor +
+            ';">' +
+            svg +
+            "</div>" +
+            '<span class="affliction-name">' +
+            item.name +
+            "</span>" +
+            "</div>" +
+            '<span class="' +
+            categoryBadgeClass +
+            '">' +
+            categoryTag +
+            "</span>" +
+            "</div>" +
+            recipeHtml +
+            '<div class="affliction-meta-row">' +
+            '<span class="affliction-chip">' +
+            capTag +
+            "</span>" +
+            '<span class="affliction-chip">' +
+            durText +
+            "</span>" +
+            cleanseTag +
+            "</div>" +
+            '<div class="affliction-desc">' +
+            item.desc +
+            "</div>" +
+            "</div>";
+        });
+        html += "</div>";
+      });
+      html += "</div>";
+      return html;
+    },
+    CURRICULUM: `
+      <div class="manual-section">
+        <div class="manual-section-head">
+          <span class="manual-tag">OPERATIONAL EXAMINATION DOMAINS</span>
+          <h3 class="manual-heading">ACADEMIC CURRICULA: WORKED MATHEMATICAL GUIDES</h3>
+        </div>
+
+        <div class="campaign-roadmap-card">
+          <div class="roadmap-header">
+            <span class="track-title">CAMPAIGN MILESTONE ROADMAP (30 ROUND PROGRESSION)</span>
+            <span class="track-legend">6 STRATEGIC GATEWAYS</span>
+          </div>
+          <div class="milestone-pipeline-wrap">
+            <div class="milestone-gate gate-boss">
+              <span class="gate-round">R05</span>
+              <span class="gate-tag tag-boss">BOSS</span>
+              <span class="gate-name">PYTHAGORAS / BABBAGE</span>
+              <span class="gate-desc">Geometric & Mechanical Foundations</span>
+            </div>
+            <div class="milestone-gate gate-titan">
+              <span class="gate-round">R10</span>
+              <span class="gate-tag tag-titan">TITAN BOSS</span>
+              <span class="gate-name">NEWTON / TESLA</span>
+              <span class="gate-desc">Gravitation & Resonant Induction</span>
+            </div>
+            <div class="milestone-gate gate-boss">
+              <span class="gate-round">R15</span>
+              <span class="gate-tag tag-boss">BOSS</span>
+              <span class="gate-name">GAUSS / LOVELACE</span>
+              <span class="gate-desc">Normal Distribution & Algorithms</span>
+            </div>
+            <div class="milestone-gate gate-titan">
+              <span class="gate-round">R20</span>
+              <span class="gate-tag tag-titan">TITAN BOSS</span>
+              <span class="gate-name">EULER / VON NEUMANN</span>
+              <span class="gate-desc">Analytical & Stored Architecture</span>
+            </div>
+            <div class="milestone-gate gate-boss">
+              <span class="gate-round">R25</span>
+              <span class="gate-tag tag-boss">BOSS</span>
+              <span class="gate-name">DESCARTES / SHANNON</span>
+              <span class="gate-desc">Coordinate Systems & Information Theory</span>
+            </div>
+            <div class="milestone-gate gate-pinnacle">
+              <span class="gate-round">R30</span>
+              <span class="gate-tag tag-pinnacle">PINNACLE BOSS</span>
+              <span class="gate-name">EINSTEIN / TURING</span>
+              <span class="gate-desc">Relativistic Spacetime & Universal Computation</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="manual-grid-2col">
+          <div class="realm-profile-card profile-overworld">
+            <div class="profile-header">
+              <span class="card-title" style="color: #34d399;">OVERWORLD REALM PROFILE</span>
+              <span class="profile-subtitle">ROUNDS 1 &ndash; 30</span>
+            </div>
+            <p class="card-desc">Rapid mental arithmetic requiring multi-tier memory retention under active gauntlet timer pressure.</p>
+            <ul class="manual-bullet-list">
+              <li><b>Arithmetic Foundation:</b> Addition, subtraction, multiplication, and integer division.</li>
+              <li><b>Operator Precedence:</b> Strict MDAS hierarchy (Multiplication/Division before Addition/Subtraction).</li>
+              <li><b>Fractions & Factors:</b> Rational simplification, prime factoring, and butterfly cross-multiplication.</li>
+            </ul>
+          </div>
+
+          <div class="realm-profile-card profile-nethercore">
+            <div class="profile-header">
+              <span class="card-title" style="color: #c084fc;">NETHERCORE REALM PROFILE</span>
+              <span class="profile-subtitle">ADVANCED CURRICULUM</span>
+            </div>
+            <p class="card-desc">Discrete digital systems, computer engineering logic, and modular residue arithmetic.</p>
+            <ul class="manual-bullet-list">
+              <li><b>Radix Conversions:</b> Binary (Base-2), Hexadecimal (Base-16), and Decimal (Base-10).</li>
+              <li><b>Bitwise Operators:</b> Bitwise AND (&amp;), OR (|), XOR (^), and NOT (~) bit inversion.</li>
+              <li><b>Modular Arithmetic:</b> Residue classes, Euclidean division, and congruence modulo m.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="manual-info-card highlight-cyan">
+          <h4 class="card-title">WORKED GUIDE 1: MDAS OPERATOR PRECEDENCE & WORKING-MEMORY CHAINING</h4>
+          <p class="card-desc">
+            Standard operator precedence dictates that Multiplication (*) and Division (/) must always be evaluated before Addition (+) and Subtraction (-), resolving left-to-right within identical priority levels.
+          </p>
+          <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 6px;">
+            <div class="manual-formula-card">
+              <div class="formula-label">WORKED 3-TERM EQUATION: 8 + 6 * 4</div>
+              <code class="formula-code">Step 1 (Precedence): Evaluate 6 * 4 = 24</code>
+              <code class="formula-code">Step 2 (Addition): Evaluate 8 + 24 = 32</code>
+              <div class="formula-note">Pitfall: Evaluating left-to-right without precedence (8 + 6 = 14, 14 * 4 = 56) results in a critical blunder penalty.</div>
+            </div>
+            <div class="manual-formula-card">
+              <div class="formula-label">WORKED 4-TERM EQUATION: 24 / 3 + 5 * 2 - 7</div>
+              <code class="formula-code">Step 1 (Division): 24 / 3 = 8</code>
+              <code class="formula-code">Step 2 (Multiplication): 5 * 2 = 10</code>
+              <code class="formula-code">Step 3 (Chain L-to-R): 8 + 10 - 7 = 18 - 7 = 11</code>
+              <div class="formula-note">Working-memory strategy: Cache intermediate operands (8 and 10) before executing final additive reduction.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="manual-info-card">
+          <h4 class="card-title">WORKED GUIDE 2: MODULAR ARITHMETIC (A % M &ndash; MODULO OPERATOR) & CLOCK ARITHMETIC</h4>
+          <p class="card-desc">
+            The modulo operator % calculates the non-negative integer remainder R resulting from Euclidean division of A by modulus M: A % M = R, where 0 &le; R &lt; M.
+          </p>
+          <div class="manual-formula-card">
+            <div class="formula-label">STEP-BY-STEP REMAINDER ALGORITHM</div>
+            <code class="formula-code">1. Calculate whole quotient: q = Integer Quotient of (A / M)</code>
+            <code class="formula-code">2. Compute product: P = q * M</code>
+            <code class="formula-code">3. Subtract to isolate remainder: R = A - P</code>
+          </div>
+          <div class="manual-grid-2col" style="margin-top: 6px;">
+            <div class="manual-info-card">
+              <h4 class="card-title">EXAMPLE 1: 29 % 7</h4>
+              <p class="card-desc">Quotient: 29 / 7 = 4 (since 4 * 7 = 28).</p>
+              <p class="card-desc">Remainder: 29 - 28 = 1.</p>
+              <code class="formula-code-sm">29 % 7 = 1</code>
+            </div>
+            <div class="manual-info-card">
+              <h4 class="card-title">EXAMPLE 2: 125 % 12</h4>
+              <p class="card-desc">Quotient: 125 / 12 = 10 (since 10 * 12 = 120).</p>
+              <p class="card-desc">Remainder: 125 - 120 = 5.</p>
+              <code class="formula-code-sm">125 % 12 = 5</code>
+            </div>
+          </div>
+        </div>
+
+        <div class="manual-info-card">
+          <h4 class="card-title">WORKED GUIDE 3: RATIONAL FRACTIONS (BUTTERFLY METHOD & SIMPLIFICATION)</h4>
+          <p class="card-desc">
+            The Butterfly Cross-Multiplication algorithm resolves fraction addition and subtraction without tedious manual factoring:
+          </p>
+          <div class="manual-formula-card">
+            <div class="formula-label">BUTTERFLY CROSS-MULTIPLICATION FORMULA</div>
+            <code class="formula-code">(a / b) + (c / d) = (a * d + b * c) / (b * d)</code>
+          </div>
+          <div class="manual-grid-2col" style="margin-top: 6px;">
+            <div class="manual-info-card">
+              <h4 class="card-title">WORKED ADDITION: 3/4 + 2/5</h4>
+              <p class="card-desc">Wing 1 (Cross-Product): 3 * 5 = 15.</p>
+              <p class="card-desc">Wing 2 (Cross-Product): 4 * 2 = 8.</p>
+              <p class="card-desc">Numerator: 15 + 8 = 23.</p>
+              <p class="card-desc">Denominator: 4 * 5 = 20.</p>
+              <code class="formula-code-sm">3/4 + 2/5 = 23/20 = 1 3/20</code>
+            </div>
+            <div class="manual-info-card">
+              <h4 class="card-title">GCD SIMPLIFICATION: 18/24</h4>
+              <p class="card-desc">Find Greatest Common Divisor of 18 and 24 = 6.</p>
+              <p class="card-desc">Divide Numerator: 18 / 6 = 3.</p>
+              <p class="card-desc">Divide Denominator: 24 / 6 = 4.</p>
+              <code class="formula-code-sm">18/24 simplified = 3/4</code>
+            </div>
+          </div>
+        </div>
+      </div>
+    `,
+  };
+
+  function renderFieldManual() {
+    const container = document.getElementById("manualContentContainer");
+    if (!container) return;
+    container.innerHTML = MANUAL_PAGES[activeManualSubtab] || MANUAL_PAGES.AV;
+
+    document
+      .querySelectorAll("#manualSubtabsBar .manual-subtab-btn")
+      .forEach((btn) => {
+        const st = btn.getAttribute("data-subtab");
+        btn.classList.toggle("active", st === activeManualSubtab);
+      });
+  }
+
+  renderCodex();
+</script>
+  </body>
+</html>

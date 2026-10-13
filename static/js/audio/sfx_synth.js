@@ -29,6 +29,19 @@ class SfxSynth {
     this.acceleratedStepDuration = 0.10417;
     this.targetStepDuration = 0.125;
     this.activeStepDuration = 0.125;
+
+    if (typeof window !== "undefined") {
+      window.addEventListener("blur", () => {
+        if (this.ctx && this.ctx.state === "running") {
+          this.ctx.suspend().catch(() => {});
+        }
+      });
+      window.addEventListener("focus", () => {
+        if (this.ctx && this.ctx.state === "suspended") {
+          this.ctx.resume().catch(() => {});
+        }
+      });
+    }
   }
 
   init() {
@@ -89,7 +102,7 @@ class SfxSynth {
     if (!this.ctx || !this.masterGain) return;
     const t = this.ctx.currentTime;
 
-    const mGain = this.masterMuted ? 0 : this.masterVolume;
+    const mGain = Math.min(0.501, this.masterMuted ? 0 : this.masterVolume);
     this.masterGain.gain.setValueAtTime(mGain, t);
 
     const muffleFactor = this.isMuffled ? 0.7079 : 1.0;
@@ -2045,6 +2058,194 @@ class SfxSynth {
       clearInterval(this.bgmInterval);
       this.bgmInterval = null;
     }
+  }
+
+  playStreakHarmonic(streak = 1) {
+    if (this.masterMuted || this.sfxMuted) return;
+    this.ensureReady();
+    if (!this.ctx) return;
+
+    const t = this.ctx.currentTime;
+    const justRatios = [1 / 1, 9 / 8, 5 / 4, 4 / 3, 3 / 2, 5 / 3, 15 / 8, 2 / 1];
+    const baseFreq = 261.63;
+    const clampedStreak = Math.min(10, Math.max(1, Math.floor(streak)));
+
+    const rootRatio = justRatios[(clampedStreak - 1) % justRatios.length];
+    const thirdRatio = justRatios[(clampedStreak + 1) % justRatios.length];
+    const fifthRatio = justRatios[(clampedStreak + 3) % justRatios.length];
+
+    const octaveMultiplier = Math.floor((clampedStreak - 1) / justRatios.length) + 1;
+    const chordFrequencies = [
+      baseFreq * rootRatio * octaveMultiplier,
+      baseFreq * thirdRatio * octaveMultiplier,
+      baseFreq * fifthRatio * octaveMultiplier,
+    ];
+
+    chordFrequencies.forEach((freq, idx) => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      const noteTime = t + idx * 0.025;
+
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, noteTime);
+
+      gain.gain.setValueAtTime(0.001, noteTime);
+      gain.gain.linearRampToValueAtTime(0.12, noteTime + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, noteTime + 0.35);
+
+      osc.connect(gain);
+      gain.connect(this.sfxGain);
+
+      osc.start(noteTime);
+      osc.stop(noteTime + 0.36);
+    });
+  }
+
+  playSlashMelee() {
+    if (this.masterMuted || this.sfxMuted) return;
+    this.ensureReady();
+    if (!this.ctx) return;
+
+    const t = this.ctx.currentTime;
+    const bufferSize = Math.floor(this.ctx.sampleRate * 0.06);
+    const noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+    const output = noiseBuffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      output[i] = Math.random() * 2 - 1;
+    }
+
+    const whiteNoise = this.ctx.createBufferSource();
+    whiteNoise.buffer = noiseBuffer;
+
+    const bandpass = this.ctx.createBiquadFilter();
+    bandpass.type = "bandpass";
+    bandpass.frequency.setValueAtTime(1600, t);
+    bandpass.Q.setValueAtTime(1.5, t);
+
+    const gain = this.ctx.createGain();
+    gain.gain.setValueAtTime(0.35, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+
+    whiteNoise.connect(bandpass);
+    bandpass.connect(gain);
+    gain.connect(this.sfxGain);
+
+    whiteNoise.start(t);
+    whiteNoise.stop(t + 0.065);
+  }
+
+  playTrueDamageStrike() {
+    if (this.masterMuted || this.sfxMuted) return;
+    this.ensureReady();
+    if (!this.ctx) return;
+
+    const t = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(1760, t);
+    osc.frequency.exponentialRampToValueAtTime(3520, t + 0.12);
+
+    gain.gain.setValueAtTime(0.28, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+
+    osc.connect(gain);
+    gain.connect(this.sfxGain);
+
+    osc.start(t);
+    osc.stop(t + 0.125);
+  }
+
+  playShieldShatter() {
+    if (this.masterMuted || this.sfxMuted) return;
+    this.ensureReady();
+    if (!this.ctx) return;
+
+    const t = this.ctx.currentTime;
+    const carrier = this.ctx.createOscillator();
+    const modulator = this.ctx.createOscillator();
+    const modGain = this.ctx.createGain();
+    const carrierGain = this.ctx.createGain();
+
+    carrier.type = "sawtooth";
+    carrier.frequency.setValueAtTime(440, t);
+
+    modulator.type = "square";
+    modulator.frequency.setValueAtTime(880, t);
+
+    const modIndex = 5;
+    const modDeviation = 880 * modIndex;
+    modGain.gain.setValueAtTime(modDeviation, t);
+    modGain.gain.exponentialRampToValueAtTime(1, t + 0.18);
+
+    modulator.connect(modGain);
+    modGain.connect(carrier.frequency);
+
+    carrierGain.gain.setValueAtTime(0.3, t);
+    carrierGain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+
+    carrier.connect(carrierGain);
+    carrierGain.connect(this.sfxGain);
+
+    carrier.start(t);
+    modulator.start(t);
+    carrier.stop(t + 0.23);
+    modulator.stop(t + 0.23);
+
+    const tailBufferSize = Math.floor(this.ctx.sampleRate * 0.15);
+    const tailBuffer = this.ctx.createBuffer(1, tailBufferSize, this.ctx.sampleRate);
+    const tailData = tailBuffer.getChannelData(0);
+    for (let i = 0; i < tailBufferSize; i++) {
+      tailData[i] = Math.random() * 2 - 1;
+    }
+    const tailSource = this.ctx.createBufferSource();
+    tailSource.buffer = tailBuffer;
+
+    const highpass = this.ctx.createBiquadFilter();
+    highpass.type = "highpass";
+    highpass.frequency.setValueAtTime(2500, t + 0.05);
+
+    const tailGain = this.ctx.createGain();
+    tailGain.gain.setValueAtTime(0.001, t);
+    tailGain.gain.setValueAtTime(0.15, t + 0.05);
+    tailGain.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+
+    tailSource.connect(highpass);
+    highpass.connect(tailGain);
+    tailGain.connect(this.sfxGain);
+
+    tailSource.start(t + 0.05);
+    tailSource.stop(t + 0.21);
+  }
+
+  playPanicHeartbeat(tempoFactor = 1.0) {
+    if (this.masterMuted || this.sfxMuted) return;
+    this.ensureReady();
+    if (!this.ctx) return;
+
+    const t = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const filter = this.ctx.createBiquadFilter();
+    const gain = this.ctx.createGain();
+
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(55, t);
+    osc.frequency.exponentialRampToValueAtTime(42, t + 0.14);
+
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(450, t);
+
+    const duration = Math.max(0.12, 0.2 / Math.max(0.5, tempoFactor));
+    gain.gain.setValueAtTime(0.42, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
+
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.sfxGain);
+
+    osc.start(t);
+    osc.stop(t + duration + 0.01);
   }
 
   teardownAudioContext() {

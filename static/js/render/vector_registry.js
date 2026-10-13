@@ -1230,7 +1230,7 @@ class VectorRegistry {
     const flipTransform =
       role === "enemy" ? 'transform="translate(96, 0) scale(-1, 1)"' : "";
 
-    return `<svg width="${width}" height="${height}" viewBox="0 0 96 130" style="overflow: visible !important;" class="character-humanoid-svg ${roleClass} major-avatar major-${cleanKey}"><defs>${layers.defs}</defs><g class="char-limb char-shadow">${layers.shadow}</g><g class="avatar-rig-inner" ${flipTransform}><g class="char-limb char-legs">${layers.legs}</g><g class="char-layer char-attire-layer">${layers.attire}</g><g class="char-layer char-head-layer">${layers.head}</g><g class="char-layer char-instrument-layer">${layers.instrument}</g></g></svg>`.trim();
+    return `<svg width="${width}" height="${height}" viewBox="0 0 96 130" style="overflow: visible !important;" class="character-humanoid-svg ${roleClass} major-avatar major-${cleanKey}"><defs>${layers.defs}</defs><g class="char-limb char-shadow">${layers.shadow}</g><g class="avatar-rig-inner" ${flipTransform}><g class="char-torso-root" id="torsoRoot"><g class="char-limb char-legs char-socket-legs">${layers.legs}</g><g class="char-layer char-attire-layer char-socket-torso">${layers.attire}</g><g class="char-layer char-head-layer char-socket-head">${layers.head}</g><g class="char-layer char-instrument-layer char-socket-weapon">${layers.instrument}</g></g></g></svg>`.trim();
   }
 
   static _buildMathCompMajorLayers(k, p, role) {
@@ -2655,7 +2655,7 @@ class VectorRegistry {
       role === "player" || role === "student"
         ? "character-player"
         : "character-enemy";
-    return `<svg width="${width}" height="${height}" viewBox="0 0 96 130" style="overflow: visible !important;" class="character-humanoid-svg ${roleClass} boss-avatar boss-${cleanKey}"><defs>${layers.defs}</defs><g class="char-layer char-aura-layer">${layers.aura}</g><g class="char-layer char-mantle-layer">${layers.mantle}</g><g class="char-layer char-body-layer">${layers.body}</g><g class="char-layer char-head-layer">${layers.head}</g><g class="char-layer char-weapon-gear">${layers.gear}</g></svg>`.trim();
+    return `<svg width="${width}" height="${height}" viewBox="0 0 96 130" style="overflow: visible !important;" class="character-humanoid-svg ${roleClass} boss-avatar boss-${cleanKey}"><defs>${layers.defs}</defs><g class="char-layer char-aura-layer">${layers.aura}</g><g class="char-layer char-mantle-layer">${layers.mantle}</g><g class="char-torso-root" id="torsoRoot"><g class="char-layer char-body-layer char-socket-torso">${layers.body}</g><g class="char-layer char-head-layer char-socket-head">${layers.head}</g><g class="char-layer char-weapon-gear char-socket-weapon">${layers.gear}</g></g></svg>`.trim();
   }
 
 }

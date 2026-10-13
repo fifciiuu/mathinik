@@ -1,25 +1,21 @@
 class SettingsManager {
   constructor() {
-    let storedPacing = "standard";
+    let storedPacing = "cinematic";
     try {
       let raw =
         localStorage.getItem("mathinik_pacing") ||
         localStorage.getItem("mathinik_anim_pacing") ||
-        "standard";
-      if (raw === "off") raw = "snappy";
-      else if (raw === "reduced") raw = "standard";
-      else if (raw === "full" || raw === "normal") raw = "cinematic";
-      storedPacing = ["snappy", "standard", "cinematic"].includes(raw)
-        ? raw
-        : "standard";
+        "cinematic";
+      if (raw === "off" || raw === "snappy") raw = "snappy";
+      else raw = "cinematic";
+      storedPacing = raw;
       localStorage.setItem("mathinik_pacing", storedPacing);
       localStorage.setItem("mathinik_anim_pacing", storedPacing);
     } catch (e) {}
     this.animPacing = storedPacing;
     this.pacingDescriptions = {
-      snappy: "Hyper-fast arcade cadence with instant text reveals and zero animation delays.",
-      standard: "Balanced gameplay rhythm with crisp combat flow and responsive impact staging.",
-      cinematic: "Deliberate, dramatic choreography with full kinetic wind-ups and extended visual spectacle.",
+      snappy: "Hyper-fast arcade cadence with instantaneous combat calculations and zero animation delays.",
+      cinematic: "Production 50/30/20 combat kinetics with deliberate wind-up, flight, and impact recovery.",
     };
 
     let storedPreset = "medium";
@@ -78,6 +74,16 @@ class SettingsManager {
         (storedPreset === "high" ? "on" : "off");
     } catch (e) {}
     this.cursorEffects = storedCursorFx;
+
+    let storedCursorTheme = "blueprint";
+    try {
+      storedCursorTheme =
+        localStorage.getItem("mathinik_cursor_theme") || "blueprint";
+    } catch (e) {}
+    this.cursorTheme = ["blueprint", "chalk", "quantum"].includes(storedCursorTheme)
+      ? storedCursorTheme
+      : "blueprint";
+    this.cursorThemeCards = [];
 
     try {
       sessionStorage.removeItem("mathinik_settings_tab");
@@ -240,6 +246,7 @@ class SettingsManager {
       vignette: this.vignette,
       screenShake: this.screenShake,
       cursorEffects: this.cursorEffects,
+      cursorTheme: this.cursorTheme,
       dynamicMathScaling: this.dynamicMathScaling,
       ghostPacing: this.ghostPacing,
       masterMuted: this.masterMuted,
@@ -288,11 +295,6 @@ class SettingsManager {
     );
     if (this.animPacing === "snappy" || this.animPacing === "off") {
       document.body.classList.add("pacing-snappy");
-    } else if (
-      this.animPacing === "standard" ||
-      this.animPacing === "reduced"
-    ) {
-      document.body.classList.add("pacing-standard");
     } else {
       document.body.classList.add("pacing-cinematic");
     }
@@ -722,6 +724,10 @@ class SettingsManager {
       ),
     );
 
+    this.cursorThemeCards = Array.from(
+      document.querySelectorAll("[data-cursor-theme]"),
+    );
+
     document.querySelectorAll('[data-action="open-settings"]').forEach((el) => {
       el.addEventListener("click", () => this.open());
     });
@@ -1014,19 +1020,25 @@ class SettingsManager {
     this.pacingCards.forEach((card) => {
       card.addEventListener("click", () => {
         let chosen = card.getAttribute("data-value");
-        if (chosen === "off") chosen = "snappy";
-        if (chosen === "reduced") chosen = "standard";
-        if (chosen === "full" || chosen === "normal") chosen = "cinematic";
-        if (chosen) {
-          this.setAnimPacing(chosen);
-          if (
-            this.sfx &&
-            !this.masterMuted &&
-            !this.sfxMuted &&
-            this.sfx.playKeyClick
-          ) {
-            this.sfx.playKeyClick();
-          }
+        if (chosen === "off" || chosen === "snappy") chosen = "snappy";
+        else chosen = "cinematic";
+        this.setAnimPacing(chosen);
+        if (
+          this.sfx &&
+          !this.masterMuted &&
+          !this.sfxMuted &&
+          this.sfx.playKeyClick
+        ) {
+          this.sfx.playKeyClick();
+        }
+      });
+    });
+
+    this.cursorThemeCards.forEach((card) => {
+      card.addEventListener("click", () => {
+        const theme = card.getAttribute("data-cursor-theme");
+        if (theme) {
+          this.setCursorTheme(theme);
         }
       });
     });
@@ -1259,17 +1271,25 @@ class SettingsManager {
     this.pacingCards.forEach((card) => {
       const val = card.getAttribute("data-value");
       const norm =
-        val === "off"
+        val === "off" || val === "snappy"
           ? "snappy"
-          : val === "reduced"
-            ? "standard"
-            : val === "full" || val === "normal"
-              ? "cinematic"
-              : val;
+          : "cinematic";
       if (norm === this.animPacing) {
         card.classList.add("active");
       } else {
         card.classList.remove("active");
+      }
+    });
+
+    this.cursorThemeCards.forEach((card) => {
+      if (card.getAttribute("data-cursor-theme") === this.cursorTheme) {
+        card.classList.add("active");
+        card.style.borderColor = "var(--accent-cyan)";
+        card.style.background = "rgba(56, 189, 248, 0.2)";
+      } else {
+        card.classList.remove("active");
+        card.style.borderColor = "var(--border-subtle)";
+        card.style.background = "var(--bg-card)";
       }
     });
 
@@ -1341,19 +1361,38 @@ class SettingsManager {
 
   setAnimPacing(pacing) {
     let chosen = (pacing || "").toLowerCase();
-    if (chosen === "off") chosen = "snappy";
-    if (chosen === "reduced") chosen = "standard";
-    if (chosen === "full" || chosen === "normal") chosen = "cinematic";
-    if (["snappy", "standard", "cinematic"].includes(chosen)) {
-      this.animPacing = chosen;
-      try {
-        localStorage.setItem("mathinik_pacing", chosen);
-        localStorage.setItem("mathinik_anim_pacing", chosen);
-      } catch (e) {}
-      this.applyBodyClasses();
-      this.syncDom();
-      this.emitChange();
+    if (chosen === "off" || chosen === "snappy") chosen = "snappy";
+    else chosen = "cinematic";
+    this.animPacing = chosen;
+    try {
+      localStorage.setItem("mathinik_pacing", chosen);
+      localStorage.setItem("mathinik_anim_pacing", chosen);
+    } catch (e) {}
+    this.applyBodyClasses();
+    this.syncDom();
+    this.emitChange();
+  }
+
+  setCursorTheme(theme) {
+    const valid = ["blueprint", "chalk", "quantum"];
+    const chosen = valid.includes(theme) ? theme : "blueprint";
+    this.cursorTheme = chosen;
+    try {
+      localStorage.setItem("mathinik_cursor_theme", chosen);
+    } catch (e) {}
+    if (typeof window.applyMathinikCursorTheme === "function") {
+      window.applyMathinikCursorTheme(chosen);
     }
+    this.syncDom();
+    if (
+      this.sfx &&
+      !this.masterMuted &&
+      !this.sfxMuted &&
+      this.sfx.playKeyClick
+    ) {
+      this.sfx.playKeyClick();
+    }
+    this.emitChange();
   }
 
   setGhostPacing(enabled) {

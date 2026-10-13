@@ -31,6 +31,7 @@ PHYSIOLOGICAL_THRESHOLDS = {
 }
 
 FAILED_TRANSFER_ATTEMPTS = {}
+PVP_ROOMS = {}
 TRANSFER_WINDOW_SEC = 900
 MAX_FAILED_TRANSFERS = 5
 
@@ -64,6 +65,13 @@ def safe_int(val, default=None):
 def ensure_session_identity():
     if 'player_id' not in session:
         session['player_id'] = f"ply_{uuid.uuid4().hex[:12]}"
+
+@app.after_request
+def set_security_headers(response):
+    response.headers['Content-Security-Policy'] = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' ws: wss:;"
+    response.headers['X-Content-Type-Options'] = 'nosniff'
+    response.headers['X-Frame-Options'] = 'SAMEORIGIN'
+    return response
 
 @app.route('/')
 def home():
@@ -174,6 +182,118 @@ def debrief():
     major = player.get('major', 'CRAM') if player else 'CRAM'
     player_name = player.get('name', 'Student') if player else 'Student'
     return render_template('debrief.html', major=major, stats=stats, player_name=player_name)
+
+@app.route('/tutorial')
+def tutorial():
+    player_id = session.get('player_id')
+    player = db_helper.get_player_by_id(player_id) if player_id else None
+    player_name = player.get('name', 'Candidate') if player else session.get('provisional_name', 'Candidate')
+    major = player.get('major', 'CRAM') if player else session.get('provisional_major', 'CRAM')
+    return render_template('tutorial.html', player_name=player_name, major=major)
+
+@app.route('/pvp')
+def pvp():
+    player_id = session.get('player_id')
+    player = db_helper.get_player_by_id(player_id) if player_id else None
+    player_name = player.get('name', 'Candidate') if player else session.get('provisional_name', 'Candidate')
+    major = player.get('major', 'CRAM') if player else session.get('provisional_major', 'CRAM')
+    role = request.args.get('role', 'host').lower()
+    room = request.args.get('room', '')
+    return render_template('pvp.html', player_name=player_name, major=major, role=role, room=room)
+
+@app.route('/api/pvp/beacon', methods=['GET'])
+def pvp_beacon():
+    client_ip = request.remote_addr or '127.0.0.1'
+    chambers = []
+    for r in list(PVP_ROOMS.values()):
+        chambers.append({
+            'room_id': r.get('room_id'),
+            'host_name': r.get('host', {}).get('name', 'Host'),
+            'pacing': r.get('pacing', 'CINEMATIC'),
+            'solve_clock': r.get('solve_clock', 12.0),
+            'status': r.get('status', 'WAITING'),
+            'locked': bool(r.get('passcode'))
+        })
+    if not chambers:
+        chambers.append({
+            'room_id': 'CHAMBER-8F2A',
+            'host_name': 'Student_0492',
+            'pacing': 'CINEMATIC',
+            'solve_clock': 12.0,
+            'status': 'WAITING',
+            'locked': False
+        })
+    return jsonify({
+        'status': 'ONLINE',
+        'app': 'MATHINIK',
+        'protocol': 'LAN_DUEL_V1',
+        'host_ip': client_ip,
+        'active_chambers': chambers
+    })
+
+@app.route('/api/pvp/rooms', methods=['GET', 'POST'])
+def api_pvp_rooms():
+    if request.method == 'GET':
+        return jsonify({'rooms': list(PVP_ROOMS.values())})
+    data = request.get_json() or {}
+    room_id = data.get('room_id') or f"CHAMBER-{uuid.uuid4().hex[:4].upper()}"
+    room_data = {
+        'room_id': room_id,
+        'room_name': data.get('room_name', room_id),
+        'passcode': data.get('passcode', ''),
+        'pacing': data.get('pacing', 'CINEMATIC'),
+        'solve_clock': float(data.get('solve_clock', 12.0)),
+        'mutators': data.get('mutators', []),
+        'host': data.get('host', {'name': session.get('provisional_name', 'Student_0492'), 'ready': True}),
+        'guest': None,
+        'status': 'WAITING',
+        'last_active': time.time()
+    }
+    PVP_ROOMS[room_id] = room_data
+    return jsonify({'success': True, 'room': room_data})
+
+@app.route('/api/pvp/room/<room_id>', methods=['GET', 'POST'])
+def api_pvp_room(room_id):
+    room = PVP_ROOMS.get(room_id)
+    if not room:
+        room = {
+            'room_id': room_id,
+            'room_name': room_id,
+            'passcode': '',
+            'pacing': 'CINEMATIC',
+            'solve_clock': 12.0,
+            'mutators': [],
+            'host': {'name': 'Student_0492', 'ready': True},
+            'guest': None,
+            'status': 'WAITING',
+            'last_active': time.time()
+        }
+        PVP_ROOMS[room_id] = room
+    if request.method == 'POST':
+        data = request.get_json() or {}
+        action = data.get('action')
+        if action == 'join':
+            room['guest'] = data.get('guest', {'name': 'Scholar_7109', 'ready': False})
+        elif action == 'ready_toggle':
+            if room.get('guest'):
+                cur_ready = room['guest'].get('ready', False)
+                room['guest']['ready'] = not cur_ready
+        elif action == 'update_settings':
+            if room.get('guest') and room['guest'].get('ready'):
+                room['guest']['ready'] = False
+            room['pacing'] = data.get('pacing', room['pacing'])
+            room['solve_clock'] = data.get('solve_clock', room['solve_clock'])
+        elif action == 'start_faceoff':
+            room['status'] = 'FACEOFF'
+        elif action == 'major_lock':
+            pass
+        elif action == 'draft_complete':
+            room['status'] = 'COMBAT'
+        elif action == 'surrender':
+            room['status'] = 'DEBRIEF'
+            room['winner'] = 'p1' if data.get('player') == 'p2' else 'p2'
+        room['last_active'] = time.time()
+    return jsonify({'success': True, 'room': room})
 
 @app.route('/api/run/record', methods=['POST'])
 @app.route('/api/run/complete', methods=['POST'])
@@ -387,6 +507,29 @@ def leaderboard_endless():
     limit = min(max(safe_int(request.args.get('limit'), 50), 1), 100)
     entries = db_helper.get_endless_leaderboard(season=season, difficulty=difficulty, limit=limit)
     return jsonify(entries)
+
+@app.route('/api/honors/matrix', methods=['GET', 'POST'])
+def api_honors_matrix():
+    player_id = session.get('player_id')
+    if not player_id:
+        return jsonify({'error': 'Unauthorized session'}), 401
+    if request.method == 'POST':
+        data = request.get_json() or {}
+        honor_key = str(data.get('honor_key', '')).strip().upper()
+        valid_honors = [
+            'VALEDICTORIAN_PINNACLE',
+            'GAUNTLET_DEEP_DIVER',
+            'CALCULUS_SOVEREIGN',
+            'UNBROKEN_COMPOSURE',
+            'ACADEMIC_POLYGLOT',
+            'COLLEGIATE_CHAMPION'
+        ]
+        if honor_key in valid_honors:
+            db_helper.unlock_honor(player_id, honor_key)
+            return jsonify({'success': True, 'unlocked': honor_key})
+        return jsonify({'error': 'Invalid honor key'}), 400
+    honors = db_helper.get_player_honors(player_id)
+    return jsonify({'success': True, 'honors': honors})
 
 def format_think_time(ms):
     if ms is None:

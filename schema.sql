@@ -34,3 +34,10 @@ CREATE TABLE IF NOT EXISTS run_history (
     ended_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY(player_id) REFERENCES players(id) ON DELETE CASCADE
 );
+
+CREATE TABLE IF NOT EXISTS honors_matrix (
+    player_id TEXT NOT NULL,
+    honor_key TEXT NOT NULL,
+    unlocked_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY(player_id, honor_key)
+);

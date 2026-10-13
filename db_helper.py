@@ -565,3 +565,23 @@ def prune_zombie_accounts(retention_days=14):
         return {'tier1_deleted': tier1_count, 'tier2_deleted': tier2_count, 'total_deleted': tier1_count + tier2_count}
     finally:
         conn.close()
+
+def unlock_honor(player_id, honor_key):
+    conn = get_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute("INSERT OR IGNORE INTO honors_matrix (player_id, honor_key) VALUES (?, ?)", (player_id, honor_key))
+        conn.commit()
+        return True
+    finally:
+        conn.close()
+
+def get_player_honors(player_id):
+    conn = get_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute("SELECT honor_key, unlocked_at FROM honors_matrix WHERE player_id = ? ORDER BY unlocked_at ASC", (player_id,))
+        rows = cursor.fetchall()
+        return [{'honor_key': r['honor_key'], 'unlocked_at': r['unlocked_at']} for r in rows]
+    finally:
+        conn.close()

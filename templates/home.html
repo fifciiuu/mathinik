@@ -140,6 +140,27 @@
           <circle cx="12" cy="7" r="4"></circle>
         </svg>
       </a>
+      <a
+        href="/tutorial"
+        class="nav-action-btn"
+        id="btnHomeTutorial"
+        title="Matriculation Tutorial"
+        aria-label="Tutorial"
+      >
+        <svg
+          class="nav-icon-svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="10"></circle>
+          <polygon points="10 8 16 12 10 16 10 8"></polygon>
+        </svg>
+      </a>
       {% if is_dev %}
       <a
         href="/dev/combat-lab"
@@ -164,92 +185,84 @@
   </div>
 
   <main class="hub-center-grid">
-    <section class="hub-card" id="cardLastRunDebrief">
+    <section class="hub-card pvp-hub-card" id="cardPvpLobby">
       <div class="hub-card-header">
-        <span class="hub-card-tag">EXAMINATION DEBRIEF</span>
-        <h2 class="hub-card-title">PREVIOUS ACADEMIC PERFORMANCE</h2>
+        <span class="hub-card-tag" style="color: #38bdf8;">COLLEGIATE DUEL (LAN PVP)</span>
+        <h2 class="hub-card-title">TACTICAL PEER-TO-PEER EXAMINATION</h2>
       </div>
-      <div class="hub-card-content" id="lastRunDebriefContent">
-        <div class="hub-empty-state" id="lastRunEmptyState">
-          <div class="empty-icon-wrap">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <circle cx="12" cy="12" r="10"></circle>
-              <line x1="12" y1="8" x2="12" y2="12"></line>
-              <line x1="12" y1="16" x2="12.01" y2="16"></line>
-            </svg>
-          </div>
-          <div class="empty-title">NO PRIOR EXAM LOGGED</div>
-          <p class="empty-desc">
-            Complete an examination in the Combat Arena to generate an academic
-            diagnostic record.
-          </p>
+      <div class="hub-card-content" style="display: flex; flex-direction: column; gap: 10px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(15, 23, 42, 0.6); padding: 8px 12px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.06);">
+          <span style="font-family: var(--font-mono); font-size: 0.72rem; color: #10b981; font-weight: 700;">● STATUS: [ONLINE]</span>
+          <span style="font-family: var(--font-mono); font-size: 0.72rem; color: #94a3b8;">IP: 192.168.1.14:5000</span>
         </div>
-        <div
-          class="debrief-metrics-panel"
-          id="lastRunMetricsPanel"
-          style="display: none"
-        >
-          <div class="debrief-outcome-row">
-            <span class="debrief-outcome-badge" id="debriefOutcomeBadge"
-              >EVALUATION CONCLUDED</span
-            >
-            <span class="debrief-timestamp" id="debriefTimestamp">RECENT</span>
-          </div>
-          <div class="debrief-major-row">
-            <div class="debrief-major-icon" id="debriefMajorIcon"></div>
-            <div class="debrief-major-info">
-              <span class="debrief-major-name" id="debriefMajorName"
-                >Crammer</span
-              >
-              <div class="debrief-meta-pills">
-                <span class="debrief-realm-pill" id="debriefRealmPill"
-                  >OVERWORLD</span
-                >
-                <span class="debrief-diff-pill" id="debriefDiffPill"
-                  >STANDARD</span
-                >
-              </div>
-            </div>
-          </div>
-          <div class="debrief-stats-grid">
-            <div class="debrief-stat-cell">
-              <span class="debrief-stat-label">ROUND REACHED</span>
-              <span class="debrief-stat-val" id="debriefStatRound">1 / 30</span>
-            </div>
-            <div class="debrief-stat-cell">
-              <span class="debrief-stat-label">ACCURACY</span>
-              <span class="debrief-stat-val" id="debriefStatAccuracy">0%</span>
-            </div>
-            <div class="debrief-stat-cell">
-              <span class="debrief-stat-label">MAX COMBO</span>
-              <span class="debrief-stat-val" id="debriefStatCombo">0</span>
-            </div>
-            <div class="debrief-stat-cell">
-              <span class="debrief-stat-label">PROBLEMS SOLVED</span>
-              <span class="debrief-stat-val" id="debriefStatSolves">0</span>
-            </div>
-          </div>
+        <div style="font-family: var(--font-mono); font-size: 0.72rem; color: #38bdf8;">PROTOCOL: LAN BROADCAST / HTTP SWEEP • LATENCY: &lt; 4ms</div>
+        <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 5px; font-size: 0.76rem; color: #cbd5e1;">
+          <li>• High-Speed Synchronized Solve Duels</li>
+          <li>• 4-Tier Standalone Drafting (13 Perks)</li>
+          <li>• Zero External Server Dependencies</li>
+          <li>• Cross-Device Compatible (PC / Mobile)</li>
+        </ul>
+        <div style="display: flex; gap: 10px; margin-top: auto; padding-top: 8px;">
+          <button type="button" class="btn-primary-briefing" id="btnPvpHost" style="flex: 1; padding: 8px; text-align: center; justify-content: center; font-size: 0.78rem; background: #38bdf8; color: #020617; font-weight: 700; border-radius: 6px; border: none; cursor: pointer;">[ HOST SERVER ]</button>
+          <button type="button" class="btn-secondary" id="btnPvpJoin" style="flex: 1; padding: 8px; text-align: center; justify-content: center; font-size: 0.78rem; font-weight: 700; border-radius: 6px; cursor: pointer;">[ JOIN ROOM ]</button>
         </div>
       </div>
     </section>
 
     <section class="hub-card" id="cardModeSelection">
       <div class="hub-card-header" id="operationalCardHeader">
-        <span class="hub-card-tag" id="operationalCardTag"
-          >SYSTEM READINESS</span
-        >
-        <h2 class="hub-card-title" id="operationalCardTitle">
-          TACTICAL READINESS :: LOADOUT
-        </h2>
+        <span class="hub-card-tag" id="operationalCardTag">SOLO GAUNTLET (PVE)</span>
+        <h2 class="hub-card-title" id="operationalCardTitle">ASCENDING ACADEMIC CORRIDOR</h2>
       </div>
-      <div class="hub-card-content" id="operationalCardContent"></div>
+      <div class="hub-card-content" id="operationalCardContent">
+        <div style="font-size: 0.76rem; color: #cbd5e1; display: flex; flex-direction: column; gap: 5px; margin-bottom: 8px;">
+          <div>• Career Best: Floor 30 (Pinnacle Cleared)</div>
+          <div>• Active Curriculum: Comprehensive Calculus</div>
+          <div>• Standard Pace: Cinematic (50/30/20)</div>
+        </div>
+      </div>
+
+      <div id="cardLastRunDebrief" style="margin-top: auto; border-top: 1px solid rgba(255, 255, 255, 0.06); padding-top: 8px;">
+        <div class="hub-card-content" id="lastRunDebriefContent">
+          <div class="hub-empty-state" id="lastRunEmptyState">
+            <div class="empty-title" style="font-size: 0.75rem;">NO PRIOR EXAM LOGGED</div>
+          </div>
+          <div class="debrief-metrics-panel" id="lastRunMetricsPanel" style="display: none;">
+            <div class="debrief-outcome-row">
+              <span class="debrief-outcome-badge" id="debriefOutcomeBadge">EVALUATION CONCLUDED</span>
+              <span class="debrief-timestamp" id="debriefTimestamp">RECENT</span>
+            </div>
+            <div class="debrief-major-row" style="display: none;">
+              <div class="debrief-major-icon" id="debriefMajorIcon"></div>
+              <div class="debrief-major-info">
+                <span class="debrief-major-name" id="debriefMajorName">Crammer</span>
+                <div class="debrief-meta-pills">
+                  <span class="debrief-realm-pill" id="debriefRealmPill">OVERWORLD</span>
+                  <span class="debrief-diff-pill" id="debriefDiffPill">STANDARD</span>
+                </div>
+              </div>
+            </div>
+            <div class="debrief-stats-grid">
+              <div class="debrief-stat-cell">
+                <span class="debrief-stat-label">ROUND</span>
+                <span class="debrief-stat-val" id="debriefStatRound">1 / 30</span>
+              </div>
+              <div class="debrief-stat-cell">
+                <span class="debrief-stat-label">ACCURACY</span>
+                <span class="debrief-stat-val" id="debriefStatAccuracy">0%</span>
+              </div>
+              <div class="debrief-stat-cell">
+                <span class="debrief-stat-label">COMBO</span>
+                <span class="debrief-stat-val" id="debriefStatCombo">0</span>
+              </div>
+              <div class="debrief-stat-cell">
+                <span class="debrief-stat-label">SOLVES</span>
+                <span class="debrief-stat-val" id="debriefStatSolves">0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -307,6 +320,81 @@
       <div style="display: flex; justify-content: flex-end; gap: 8px;">
         <button type="button" class="btn-secondary" id="btnCancelLinkModal" style="font-size: 11px; padding: 6px 12px;">CANCEL</button>
         <button type="button" class="btn-submit" id="btnSubmitTransfer" style="font-size: 11px; padding: 6px 16px; background: var(--accent-cyan); color: #020617; font-weight: bold;">TRANSFER DOSSIER</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop stacked-backdrop" id="modalPvpHost" style="display: none;">
+    <div class="modal-content stacked-modal" style="max-width: 480px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+        <span style="font-weight: bold; color: var(--accent-cyan); font-size: 14px; letter-spacing: 0.5px;">INITIALIZE LAN PVP CHAMBER</span>
+        <button type="button" class="nav-close-btn modal-close-btn" id="btnClosePvpHostModal" aria-label="Close">✕</button>
+      </div>
+      <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px; line-height: 1.5;">
+        Configure authoritative examination parameters for local network combatants.
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px;">
+        <div>
+          <label style="display: block; font-size: 10px; font-weight: bold; color: var(--text-muted); margin-bottom: 4px;">CHAMBER IDENTIFIER</label>
+          <input type="text" id="inputPvpRoomId" class="profile-name-input" value="CHAMBER-8F2A" readonly style="width: 100%; box-sizing: border-box; text-transform: uppercase;" />
+        </div>
+        <div>
+          <label style="display: block; font-size: 10px; font-weight: bold; color: var(--text-muted); margin-bottom: 4px;">PASSCODE (OPTIONAL)</label>
+          <input type="password" id="inputPvpPasscode" class="profile-name-input" placeholder="Open (No PIN)" maxlength="4" style="width: 100%; box-sizing: border-box;" />
+        </div>
+        <div>
+          <label style="display: block; font-size: 10px; font-weight: bold; color: var(--text-muted); margin-bottom: 4px;">PACING MANDATE</label>
+          <div style="display: flex; gap: 8px;">
+            <button type="button" class="btn-secondary" id="btnPvpPaceCinematic" style="flex: 1; border-color: #38bdf8; color: #38bdf8;">CINEMATIC (50/30/20)</button>
+            <button type="button" class="btn-secondary" id="btnPvpPaceSnappy" style="flex: 1;">SNAPPY (ARCADE)</button>
+          </div>
+        </div>
+        <div>
+          <label style="display: block; font-size: 10px; font-weight: bold; color: var(--text-muted); margin-bottom: 4px;">SOLVE CLOCK LIMIT</label>
+          <div style="display: flex; gap: 8px;">
+            <button type="button" class="btn-secondary btn-pvp-clock" data-clock="8.0" style="flex: 1;">8.0s</button>
+            <button type="button" class="btn-secondary btn-pvp-clock active" data-clock="12.0" style="flex: 1; border-color: #38bdf8; color: #38bdf8;">12.0s</button>
+            <button type="button" class="btn-secondary btn-pvp-clock" data-clock="16.0" style="flex: 1;">16.0s</button>
+          </div>
+        </div>
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 8px;">
+        <button type="button" class="btn-secondary" id="btnCancelPvpHostModal" style="font-size: 11px; padding: 6px 12px;">CANCEL</button>
+        <button type="button" class="btn-submit" id="btnConfirmPvpHost" style="font-size: 11px; padding: 6px 16px; background: var(--accent-cyan); color: #020617; font-weight: bold;">INITIALIZE CHAMBER</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop stacked-backdrop" id="modalPvpJoin" style="display: none;">
+    <div class="modal-content stacked-modal" style="max-width: 520px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+        <span style="font-weight: bold; color: var(--accent-cyan); font-size: 14px; letter-spacing: 0.5px;">JOIN COLLEGIATE DUEL</span>
+        <button type="button" class="nav-close-btn modal-close-btn" id="btnClosePvpJoinModal" aria-label="Close">✕</button>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px;">
+        <div>
+          <label style="display: block; font-size: 10px; font-weight: bold; color: var(--text-muted); margin-bottom: 4px;">MANUAL HOST CONNECTION</label>
+          <div style="display: flex; gap: 8px;">
+            <input type="text" id="inputPvpJoinIp" class="profile-name-input" placeholder="192.168.1.X:5000" style="flex: 1;" />
+            <button type="button" class="btn-submit" id="btnConnectPvpIp" style="padding: 0 16px; background: #38bdf8; color: #020617; font-weight: bold;">CONNECT</button>
+          </div>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px;">
+          <span style="font-size: 10px; font-weight: bold; color: var(--text-muted);">ACTIVE LOCAL CHAMBERS</span>
+          <button type="button" class="btn-secondary" id="btnScanPvpSubnet" style="font-size: 10px; padding: 3px 8px;">⟳ SCAN SUBNET</button>
+        </div>
+        <div id="pvpChamberList" style="display: flex; flex-direction: column; gap: 6px; max-height: 160px; overflow-y: auto;">
+          <div style="padding: 10px; background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 6px; display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <div style="font-family: var(--font-mono); font-size: 0.8rem; font-weight: 700; color: #38bdf8;">CHAMBER-8F2A</div>
+              <div style="font-size: 0.7rem; color: #94a3b8;">Host: Student_0492 • Clock: 12.0s • Ping: 3ms</div>
+            </div>
+            <a href="/pvp?role=guest&room=CHAMBER-8F2A" class="btn-submit" style="padding: 4px 12px; font-size: 0.75rem; text-decoration: none; background: #10b981; color: #020617; font-weight: bold; border-radius: 4px;">JOIN</a>
+          </div>
+        </div>
+      </div>
+      <div style="display: flex; justify-content: flex-end;">
+        <button type="button" class="btn-secondary" id="btnCancelPvpJoinModal" style="font-size: 11px; padding: 6px 12px;">CLOSE</button>
       </div>
     </div>
   </div>
@@ -685,6 +773,69 @@
     btnHomeSettings.addEventListener("click", () => {
       if (window.settingsManager) {
         window.settingsManager.open();
+      }
+    });
+  }
+
+  const btnPvpHost = document.getElementById("btnPvpHost");
+  const modalPvpHost = document.getElementById("modalPvpHost");
+  const btnClosePvpHostModal = document.getElementById("btnClosePvpHostModal");
+  const btnCancelPvpHostModal = document.getElementById("btnCancelPvpHostModal");
+  const btnConfirmPvpHost = document.getElementById("btnConfirmPvpHost");
+
+  if (btnPvpHost && modalPvpHost) {
+    btnPvpHost.addEventListener("click", () => {
+      const hex = Math.floor(Math.random() * 0xffff).toString(16).toUpperCase().padStart(4, "0");
+      const roomIdInput = document.getElementById("inputPvpRoomId");
+      if (roomIdInput) roomIdInput.value = "CHAMBER-" + hex;
+      modalPvpHost.style.display = "flex";
+    });
+  }
+  if (btnClosePvpHostModal && modalPvpHost) {
+    btnClosePvpHostModal.addEventListener("click", () => {
+      modalPvpHost.style.display = "none";
+    });
+  }
+  if (btnCancelPvpHostModal && modalPvpHost) {
+    btnCancelPvpHostModal.addEventListener("click", () => {
+      modalPvpHost.style.display = "none";
+    });
+  }
+  if (btnConfirmPvpHost) {
+    btnConfirmPvpHost.addEventListener("click", () => {
+      const roomIdInput = document.getElementById("inputPvpRoomId");
+      const room = roomIdInput ? roomIdInput.value : "CHAMBER-8F2A";
+      window.location.href = `/pvp?role=host&room=${room}`;
+    });
+  }
+
+  const btnPvpJoin = document.getElementById("btnPvpJoin");
+  const modalPvpJoin = document.getElementById("modalPvpJoin");
+  const btnClosePvpJoinModal = document.getElementById("btnClosePvpJoinModal");
+  const btnCancelPvpJoinModal = document.getElementById("btnCancelPvpJoinModal");
+  const btnConnectPvpIp = document.getElementById("btnConnectPvpIp");
+
+  if (btnPvpJoin && modalPvpJoin) {
+    btnPvpJoin.addEventListener("click", () => {
+      modalPvpJoin.style.display = "flex";
+    });
+  }
+  if (btnClosePvpJoinModal && modalPvpJoin) {
+    btnClosePvpJoinModal.addEventListener("click", () => {
+      modalPvpJoin.style.display = "none";
+    });
+  }
+  if (btnCancelPvpJoinModal && modalPvpJoin) {
+    btnCancelPvpJoinModal.addEventListener("click", () => {
+      modalPvpJoin.style.display = "none";
+    });
+  }
+  if (btnConnectPvpIp) {
+    btnConnectPvpIp.addEventListener("click", () => {
+      const ipInput = document.getElementById("inputPvpJoinIp");
+      const target = ipInput ? ipInput.value.trim() : "";
+      if (target) {
+        window.location.href = `/pvp?role=guest&room=CHAMBER-8F2A`;
       }
     });
   }

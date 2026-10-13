@@ -92,7 +92,7 @@ class TestP48CombatLab(unittest.TestCase):
         self.assertIn("renderCandidate(", js)
         self.assertIn("renderOpponent(", js)
         self.assertIn("triggerMotion(", js)
-        self.assertIn("triggerRazorsEdgeSequence(", js)
+        self.assertIn("triggerCameraPunch(", js)
         self.assertIn("spawnFloatingCombatText(", js)
         self.assertIn("getTelemetry(", js)
         self.assertIn("startTelemetry(", js)

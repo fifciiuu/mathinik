@@ -812,6 +812,7 @@ body.debrief-page {
   border-radius: 6px;
   padding: 6px 10px;
   position: relative;
+  max-height: 220px;
   overflow: hidden;
 }
 
@@ -1134,4 +1135,54 @@ body.debrief-page {
   font-size: 8.5px;
   color: var(--text-dim);
   font-family: var(--font-mono);
+}
+
+.transcript-op-details {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  font-size: 8.5px;
+  font-family: var(--font-mono);
+  color: var(--text-dim);
+  margin-top: 2px;
+}
+
+.transcript-op-acc {
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.transcript-op-latency {
+  color: var(--accent-cyan);
+}
+
+.transcript-op-bar-track {
+  width: 100%;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 3px;
+}
+
+.transcript-op-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+.bar-tier-green {
+  background: #10b981;
+  box-shadow: 0 0 6px rgba(16, 185, 129, 0.4);
+}
+
+.bar-tier-amber {
+  background: #f59e0b;
+  box-shadow: 0 0 6px rgba(245, 158, 11, 0.4);
+}
+
+.bar-tier-red {
+  background: #ef4444;
+  box-shadow: 0 0 6px rgba(239, 68, 68, 0.4);
 }

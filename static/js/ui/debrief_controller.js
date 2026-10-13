@@ -177,11 +177,11 @@ class DebriefController {
     };
     const stats =
       (run && (run.operationStats || (run.analytics && run.analytics.operationStats))) || {};
-    const cx = options.cx || 160;
-    const cy = options.cy || 160;
-    const rMax = options.radius || 110;
-    const rLabel = options.labelRadius || 135;
-    const viewBox = options.viewBox || "0 0 320 320";
+    const cx = options.viewBox === "0 0 320 320" ? (options.cx || 160) : (options.cx || 100);
+    const cy = options.viewBox === "0 0 320 320" ? (options.cy || 160) : (options.cy || 100);
+    const rMax = options.viewBox === "0 0 320 320" ? (options.radius || 110) : (options.radius || 56);
+    const rLabel = options.viewBox === "0 0 320 320" ? (options.labelRadius || 135) : (options.labelRadius || 78);
+    const viewBox = options.radius === 110 ? (options.viewBox || "0 0 320 320") : (options.viewBox || "0 0 200 200");
 
     const rings = [0.25, 0.5, 0.75, 1.0];
     let ringsHtml = "";
@@ -290,6 +290,17 @@ class DebriefController {
           : "telemetry-pill-outcome status-remedial";
     }
 
+    const totalSolvesEl = document.getElementById("transcriptTotalSolves");
+    if (totalSolvesEl) {
+      const solves =
+        run.totalSolves ||
+        run.solvesCount ||
+        (run.diagnostics && run.diagnostics.totalSolves) ||
+        run.fastSolves ||
+        0;
+      totalSolvesEl.textContent = String(solves);
+    }
+
     const opsGrid = document.getElementById("transcriptOperationsGrid");
     if (opsGrid) {
       const ops = ["ADD", "SUB", "MUL", "DIV", "FRAC", "MOD"];
@@ -310,6 +321,25 @@ class DebriefController {
       ops.forEach((op) => {
         const stat = stats[op] || {};
         const count = stat.count || 0;
+        let acc = 100;
+        if (typeof stat.accuracy === "number") {
+          acc = stat.accuracy;
+        } else if (typeof stat.correct === "number" && count > 0) {
+          acc = (stat.correct / count) * 100;
+        }
+        acc = Math.round(acc);
+        const latencyMs = stat.avgMs || stat.medianMs || null;
+        const latencyStr =
+          latencyMs !== null && count > 0
+            ? `${(latencyMs / 1000).toFixed(1)}s`
+            : "—";
+        const tierCls =
+          acc >= 80
+            ? "bar-tier-green"
+            : acc >= 50
+              ? "bar-tier-amber"
+              : "bar-tier-red";
+
         let scoreDisplay = "—";
         let countDisplay = `${count} ${count === 1 ? "solve" : "solves"}`;
 
@@ -317,18 +347,15 @@ class DebriefController {
           if (typeof stat.score === "number") {
             scoreDisplay = String(Math.round(stat.score));
           } else {
-            let acc = 100;
-            if (typeof stat.accuracy === "number") {
-              acc = stat.accuracy;
-            } else if (typeof stat.correct === "number") {
-              acc = (stat.correct / count) * 100;
-            }
             const latency = stat.avgMs || stat.medianMs || 1500;
             let mult = 1.0;
             if (latency > 2500) {
               mult = Math.max(0.5, 1.0 - (latency - 2500) / 7500);
             }
-            const calculated = Math.min(100, Math.max(10, Math.round(acc * mult)));
+            const calculated = Math.min(
+              100,
+              Math.max(10, Math.round(acc * mult)),
+            );
             scoreDisplay = String(calculated);
           }
         }
@@ -337,7 +364,13 @@ class DebriefController {
           <div class="transcript-op-card">
             <div class="transcript-op-title">${opLabels[op]}</div>
             <div class="transcript-op-score">${scoreDisplay}</div>
-            <div class="transcript-op-count">${countDisplay}</div>
+            <div class="transcript-op-details">
+              <span class="transcript-op-acc">${acc}%</span>
+              <span class="transcript-op-latency">${latencyStr}</span>
+            </div>
+            <div class="transcript-op-bar-track">
+              <div class="transcript-op-bar-fill ${tierCls}" style="width: ${count > 0 ? acc : 0}%;"></div>
+            </div>
           </div>
         `;
       });
@@ -656,7 +689,12 @@ class DebriefController {
       const cardsHtml = standaloneList
         .map((p) => {
           const tier = String(p.tier || "common").toLowerCase();
-          const name = p.name || p.id || "Perk";
+          const rawName = p.name || p.id || "Perk";
+          const name = String(rawName)
+            .replace(/^\[.*?\]\s*/, "")
+            .replace(/^(perk_|buff_|debuff_|trait_|node_)/i, "")
+            .replace(/_/g, " ")
+            .trim();
           return `
             <div class="standalone-perk-pill syllabus-item-card tier-${tier} tier-border-${tier}">
               ${name}

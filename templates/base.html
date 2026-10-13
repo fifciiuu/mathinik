@@ -21,24 +21,47 @@
       href="{{ url_for('static', filename='css/backgrounds.css') }}"
     />
     {% block extra_css %}{% endblock %}
-    <style id="inlineCursorStyle">
-      body, button, a, input, select, textarea {
-        cursor: url("data:image/svg+xml;utf8,<svg xmlns='http:%2F%2Fwww.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><polygon points='3,2 3,19 8,15 13,22 16,20 11,13 18,13' fill='%2338bdf8' stroke='%230f172a' stroke-width='1.5'/></svg>"), auto;
-      }
-      button, a, .btn, [role="button"], input[type="button"], input[type="submit"] {
-        cursor: url("data:image/svg+xml;utf8,<svg xmlns='http:%2F%2Fwww.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><polygon points='12,2 22,12 12,22 2,12' fill='%23f59e0b' stroke='%230f172a' stroke-width='1.5'/><circle cx='12' cy='12' r='3' fill='%23ffffff'/></svg>"), pointer;
-      }
-      input[type="text"], input[type="number"], textarea {
-        cursor: url("data:image/svg+xml;utf8,<svg xmlns='http:%2F%2Fwww.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><line x1='12' y1='4' x2='12' y2='20' stroke='%2338bdf8' stroke-width='2'/><line x1='8' y1='4' x2='16' y2='4' stroke='%2338bdf8' stroke-width='2'/><line x1='8' y1='20' x2='16' y2='20' stroke='%2338bdf8' stroke-width='2'/></svg>"), text;
-      }
-      @media (pointer: coarse) {
-        body, button, a, input, select, textarea {
-          cursor: auto !important;
-        }
-      }
-    </style>
+    <style id="inlineCursorStyle"></style>
     <script>
       (function () {
+        var defaultTheme = "blueprint";
+        try {
+          defaultTheme = localStorage.getItem("mathinik_cursor_theme") || "blueprint";
+        } catch (e) {}
+        var cursorDefs = {
+          blueprint: {
+            def: "data:image/svg+xml;utf8,<svg xmlns='http:%2F%2Fwww.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><polygon points='2,2 8,22 13,15 21,21 23,19 16,12 22,7' fill='%2338bdf8' stroke='%230f172a' stroke-width='1.5'/><polygon points='2,2 6,10 10,6' fill='%23fbbf24'/></svg>",
+            ptr: "data:image/svg+xml;utf8,<svg xmlns='http:%2F%2Fwww.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><circle cx='12' cy='12' r='9' fill='none' stroke='%2338bdf8' stroke-width='1.5' stroke-dasharray='3 2'/><polygon points='12,2 15,12 12,22 9,12' fill='%23f59e0b' stroke='%230f172a' stroke-width='1'/><circle cx='12' cy='12' r='2.5' fill='%23ffffff'/></svg>",
+            txt: "data:image/svg+xml;utf8,<svg xmlns='http:%2F%2Fwww.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><line x1='12' y1='3' x2='12' y2='21' stroke='%2338bdf8' stroke-width='1.8'/><line x1='7' y1='3' x2='17' y2='3' stroke='%23fbbf24' stroke-width='1.8'/><line x1='7' y1='21' x2='17' y2='21' stroke='%23fbbf24' stroke-width='1.8'/><circle cx='12' cy='12' r='1.5' fill='%23ffffff'/></svg>"
+          },
+          chalk: {
+            def: "data:image/svg+xml;utf8,<svg xmlns='http:%2F%2Fwww.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><polygon points='3,3 6,21 12,17 19,23 22,20 15,14 21,9' fill='%23f8fafc' stroke='%23334155' stroke-width='1.5'/><polygon points='3,3 8,8 5,12' fill='%23cbd5e1'/></svg>",
+            ptr: "data:image/svg+xml;utf8,<svg xmlns='http:%2F%2Fwww.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><polygon points='12,2 21,11 12,20 3,11' fill='%2338bdf8' stroke='%230f172a' stroke-width='1.5'/><polygon points='12,6 17,11 12,16 7,11' fill='%23f8fafc'/></svg>",
+            txt: "data:image/svg+xml;utf8,<svg xmlns='http:%2F%2Fwww.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><line x1='12' y1='4' x2='12' y2='20' stroke='%23f8fafc' stroke-width='2'/><line x1='6' y1='4' x2='18' y2='4' stroke='%2338bdf8' stroke-width='1.5'/><line x1='6' y1='20' x2='18' y2='20' stroke='%2338bdf8' stroke-width='1.5'/></svg>"
+          },
+          quantum: {
+            def: "data:image/svg+xml;utf8,<svg xmlns='http:%2F%2Fwww.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><polygon points='4,2 18,12 11,13 15,22 12,23 8,14 4,18' fill='%2310b981' stroke='%23022c22' stroke-width='1.5'/><circle cx='4' cy='2' r='2' fill='%2334d399'/></svg>",
+            ptr: "data:image/svg+xml;utf8,<svg xmlns='http:%2F%2Fwww.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><circle cx='12' cy='12' r='8' fill='none' stroke='%2310b981' stroke-width='1.5'/><circle cx='12' cy='12' r='3' fill='%2334d399'/><line x1='12' y1='2' x2='12' y2='5' stroke='%2310b981' stroke-width='1.5'/><line x1='12' y1='19' x2='12' y2='22' stroke='%2310b981' stroke-width='1.5'/><line x1='2' y1='12' x2='5' y2='12' stroke='%2310b981' stroke-width='1.5'/><line x1='19' y1='12' x2='22' y2='12' stroke='%2310b981' stroke-width='1.5'/></svg>",
+            txt: "data:image/svg+xml;utf8,<svg xmlns='http:%2F%2Fwww.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><line x1='12' y1='4' x2='12' y2='20' stroke='%2310b981' stroke-width='2'/><path d='M 7 4 L 17 4 M 7 20 L 17 20' stroke='%2334d399' stroke-width='2'/></svg>"
+          }
+        };
+
+        window.applyMathinikCursorTheme = function (themeName) {
+          var pack = cursorDefs[themeName] || cursorDefs.blueprint;
+          var styleEl = document.getElementById("inlineCursorStyle");
+          if (!styleEl) {
+            styleEl = document.createElement("style");
+            styleEl.id = "inlineCursorStyle";
+            document.head.appendChild(styleEl);
+          }
+          styleEl.textContent =
+            "body, button, a, input, select, textarea { cursor: url('" + pack.def + "') 2 2, auto !important; }\n" +
+            "button, a, .btn, [role='button'], input[type='button'], input[type='submit'] { cursor: url('" + pack.ptr + "') 12 12, pointer !important; }\n" +
+            "input[type='text'], input[type='number'], textarea { cursor: url('" + pack.txt + "') 12 12, text !important; }\n" +
+            "@media (pointer: coarse) { body, button, a, input, select, textarea { cursor: auto !important; } }";
+        };
+        window.applyMathinikCursorTheme(defaultTheme);
+
         var isPending = false;
         try {
           isPending =
@@ -51,7 +74,9 @@
               "#globalCurtain, #briefingCurtain, #battleCurtain, #debriefCurtain, #curtainOverlay, .cinematic-curtain { opacity: 1 !important; transform: translateY(0%) !important; pointer-events: auto !important; display: block !important; }";
             document.head.appendChild(st);
           }
-        window.navigateWithCurtain = function(url, curtainId) {
+        } catch (e) {}
+
+        window.navigateWithCurtain = function (url, curtainId) {
           try {
             sessionStorage.setItem("curtainPending", "true");
             sessionStorage.setItem("mathinik_curtain_transition", "1");
@@ -59,9 +84,10 @@
 
           var curtain =
             (curtainId && document.getElementById(curtainId)) ||
+            document.getElementById("curtainOverlay") ||
+            document.getElementById("globalCurtain") ||
             document.querySelector(".cinematic-curtain.active") ||
-            document.querySelector(".cinematic-curtain") ||
-            document.getElementById("globalCurtain");
+            document.querySelector(".cinematic-curtain");
 
           if (curtain) {
             curtain.style.display = "block";
@@ -146,6 +172,7 @@
   </head>
   <body class="{% block body_class %}{% endblock %}">
     <div class="cinematic-curtain" id="globalCurtain"></div>
+    <div class="cinematic-curtain" id="curtainOverlay"></div>
     <div id="cursorFxLayer" class="cursor-fx-layer"></div>
     <div class="realm-bg {% block realm_bg %}overworld{% endblock %}"></div>
     <main class="main-content">{% block content %}{% endblock %}</main>
@@ -422,6 +449,19 @@
                 <span class="toggle-thumb"></span>
               </button>
             </div>
+            <div class="settings-toggle-row" style="margin-top: 10px;">
+              <div class="toggle-text-group">
+                <div class="toggle-title">Cursor Theme</div>
+                <div class="toggle-desc">
+                  Select styling: Blueprint Stylus, Chalk &amp; Slate, or Quantum Terminal.
+                </div>
+              </div>
+              <div class="settings-option-grid" id="cursorThemeOptions" style="display: flex; gap: 6px;">
+                <button type="button" class="setting-card-mini active" data-cursor-theme="blueprint" style="padding: 5px 9px; font-size: 10px; font-weight: 800; border-radius: 4px; background: var(--bg-card); border: 1px solid var(--border-subtle); color: var(--text-main);">BLUEPRINT</button>
+                <button type="button" class="setting-card-mini" data-cursor-theme="chalk" style="padding: 5px 9px; font-size: 10px; font-weight: 800; border-radius: 4px; background: var(--bg-card); border: 1px solid var(--border-subtle); color: var(--text-main);">CHALK</button>
+                <button type="button" class="setting-card-mini" data-cursor-theme="quantum" style="padding: 5px 9px; font-size: 10px; font-weight: 800; border-radius: 4px; background: var(--bg-card); border: 1px solid var(--border-subtle); color: var(--text-main);">QUANTUM</button>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -549,23 +589,17 @@
               <button type="button" class="setting-card" data-value="snappy">
                 <div class="setting-title">SNAPPY</div>
                 <div class="setting-desc">
-                  Hyper-fast arcade cadence with instant text reveals and zero animation delays.
-                </div>
-              </button>
-              <button type="button" class="setting-card active" data-value="standard">
-                <div class="setting-title">STANDARD</div>
-                <div class="setting-desc">
-                  Balanced gameplay rhythm with crisp combat flow and responsive impact staging.
+                  Hyper-fast arcade cadence with instantaneous combat calculations and zero animation delays.
                 </div>
               </button>
               <button
                 type="button"
-                class="setting-card"
+                class="setting-card active"
                 data-value="cinematic"
               >
                 <div class="setting-title">CINEMATIC</div>
                 <div class="setting-desc">
-                  Deliberate, dramatic choreography with full kinetic wind-ups and extended visual spectacle.
+                  Production 50/30/20 combat kinetics with deliberate wind-up, flight, and impact recovery.
                 </div>
               </button>
             </div>

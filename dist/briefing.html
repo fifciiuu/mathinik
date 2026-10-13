@@ -1,0 +1,2832 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MATHINIK - Examination Briefing</title>
+    <link
+      rel="stylesheet"
+      href="static/css/tokens.css"
+    />
+    <link
+      rel="stylesheet"
+      href="static/css/components.css"
+    />
+    <link
+      rel="stylesheet"
+      href="static/css/global.css"
+    />
+    <link
+      rel="stylesheet"
+      href="static/css/backgrounds.css"
+    />
+    <link
+  rel="stylesheet"
+  href="static/css/home.css"
+/>
+<link
+  rel="stylesheet"
+  href="static/css/briefing.css"
+/>
+    <style id="inlineCursorStyle"></style>
+    <script>
+      (function () {
+        var defaultTheme = "blueprint";
+        try {
+          defaultTheme = localStorage.getItem("mathinik_cursor_theme") || "blueprint";
+        } catch (e) {}
+        var cursorDefs = {
+          blueprint: {
+            def: "data:image/svg+xml;utf8,<svg xmlns='http:%2F%2Fwww.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><polygon points='2,2 8,22 13,15 21,21 23,19 16,12 22,7' fill='%2338bdf8' stroke='%230f172a' stroke-width='1.5'/><polygon points='2,2 6,10 10,6' fill='%23fbbf24'/></svg>",
+            ptr: "data:image/svg+xml;utf8,<svg xmlns='http:%2F%2Fwww.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><circle cx='12' cy='12' r='9' fill='none' stroke='%2338bdf8' stroke-width='1.5' stroke-dasharray='3 2'/><polygon points='12,2 15,12 12,22 9,12' fill='%23f59e0b' stroke='%230f172a' stroke-width='1'/><circle cx='12' cy='12' r='2.5' fill='%23ffffff'/></svg>",
+            txt: "data:image/svg+xml;utf8,<svg xmlns='http:%2F%2Fwww.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><line x1='12' y1='3' x2='12' y2='21' stroke='%2338bdf8' stroke-width='1.8'/><line x1='7' y1='3' x2='17' y2='3' stroke='%23fbbf24' stroke-width='1.8'/><line x1='7' y1='21' x2='17' y2='21' stroke='%23fbbf24' stroke-width='1.8'/><circle cx='12' cy='12' r='1.5' fill='%23ffffff'/></svg>"
+          },
+          chalk: {
+            def: "data:image/svg+xml;utf8,<svg xmlns='http:%2F%2Fwww.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><polygon points='3,3 6,21 12,17 19,23 22,20 15,14 21,9' fill='%23f8fafc' stroke='%23334155' stroke-width='1.5'/><polygon points='3,3 8,8 5,12' fill='%23cbd5e1'/></svg>",
+            ptr: "data:image/svg+xml;utf8,<svg xmlns='http:%2F%2Fwww.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><polygon points='12,2 21,11 12,20 3,11' fill='%2338bdf8' stroke='%230f172a' stroke-width='1.5'/><polygon points='12,6 17,11 12,16 7,11' fill='%23f8fafc'/></svg>",
+            txt: "data:image/svg+xml;utf8,<svg xmlns='http:%2F%2Fwww.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><line x1='12' y1='4' x2='12' y2='20' stroke='%23f8fafc' stroke-width='2'/><line x1='6' y1='4' x2='18' y2='4' stroke='%2338bdf8' stroke-width='1.5'/><line x1='6' y1='20' x2='18' y2='20' stroke='%2338bdf8' stroke-width='1.5'/></svg>"
+          },
+          quantum: {
+            def: "data:image/svg+xml;utf8,<svg xmlns='http:%2F%2Fwww.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><polygon points='4,2 18,12 11,13 15,22 12,23 8,14 4,18' fill='%2310b981' stroke='%23022c22' stroke-width='1.5'/><circle cx='4' cy='2' r='2' fill='%2334d399'/></svg>",
+            ptr: "data:image/svg+xml;utf8,<svg xmlns='http:%2F%2Fwww.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><circle cx='12' cy='12' r='8' fill='none' stroke='%2310b981' stroke-width='1.5'/><circle cx='12' cy='12' r='3' fill='%2334d399'/><line x1='12' y1='2' x2='12' y2='5' stroke='%2310b981' stroke-width='1.5'/><line x1='12' y1='19' x2='12' y2='22' stroke='%2310b981' stroke-width='1.5'/><line x1='2' y1='12' x2='5' y2='12' stroke='%2310b981' stroke-width='1.5'/><line x1='19' y1='12' x2='22' y2='12' stroke='%2310b981' stroke-width='1.5'/></svg>",
+            txt: "data:image/svg+xml;utf8,<svg xmlns='http:%2F%2Fwww.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><line x1='12' y1='4' x2='12' y2='20' stroke='%2310b981' stroke-width='2'/><path d='M 7 4 L 17 4 M 7 20 L 17 20' stroke='%2334d399' stroke-width='2'/></svg>"
+          }
+        };
+
+        window.applyMathinikCursorTheme = function (themeName) {
+          var pack = cursorDefs[themeName] || cursorDefs.blueprint;
+          var styleEl = document.getElementById("inlineCursorStyle");
+          if (!styleEl) {
+            styleEl = document.createElement("style");
+            styleEl.id = "inlineCursorStyle";
+            document.head.appendChild(styleEl);
+          }
+          styleEl.textContent =
+            "body, button, a, input, select, textarea { cursor: url('" + pack.def + "') 2 2, auto !important; }\n" +
+            "button, a, .btn, [role='button'], input[type='button'], input[type='submit'] { cursor: url('" + pack.ptr + "') 12 12, pointer !important; }\n" +
+            "input[type='text'], input[type='number'], textarea { cursor: url('" + pack.txt + "') 12 12, text !important; }\n" +
+            "@media (pointer: coarse) { body, button, a, input, select, textarea { cursor: auto !important; } }";
+        };
+        window.applyMathinikCursorTheme(defaultTheme);
+
+        var isPending = false;
+        try {
+          isPending =
+            sessionStorage.getItem("curtainPending") === "true" ||
+            sessionStorage.getItem("mathinik_curtain_transition") === "1";
+          if (isPending) {
+            var st = document.createElement("style");
+            st.id = "curtainEarlyStyle";
+            st.textContent =
+              "#globalCurtain, #briefingCurtain, #battleCurtain, #debriefCurtain, #curtainOverlay, .cinematic-curtain { opacity: 1 !important; transform: translateY(0%) !important; pointer-events: auto !important; display: block !important; }";
+            document.head.appendChild(st);
+          }
+        } catch (e) {}
+
+        window.navigateWithCurtain = function (url, curtainId) {
+          try {
+            sessionStorage.setItem("curtainPending", "true");
+            sessionStorage.setItem("mathinik_curtain_transition", "1");
+          } catch (e) {}
+
+          var curtain =
+            (curtainId && document.getElementById(curtainId)) ||
+            document.getElementById("curtainOverlay") ||
+            document.getElementById("globalCurtain") ||
+            document.querySelector(".cinematic-curtain.active") ||
+            document.querySelector(".cinematic-curtain");
+
+          if (curtain) {
+            curtain.style.display = "block";
+            curtain.style.pointerEvents = "auto";
+            void curtain.offsetHeight;
+            curtain.classList.remove("curtain-revealing");
+            curtain.classList.add("active");
+            setTimeout(function () {
+              window.location.href = url;
+            }, 320);
+          } else {
+            window.location.href = url;
+          }
+        };
+
+        function dismissCurtains() {
+          try {
+            sessionStorage.removeItem("curtainPending");
+            sessionStorage.removeItem("mathinik_curtain_transition");
+            var earlyStyle = document.getElementById("curtainEarlyStyle");
+            if (earlyStyle && earlyStyle.parentNode) {
+              earlyStyle.parentNode.removeChild(earlyStyle);
+            }
+            var curtains = document.querySelectorAll(
+              "#globalCurtain, #briefingCurtain, #battleCurtain, #debriefCurtain, #curtainOverlay, .cinematic-curtain"
+            );
+            curtains.forEach(function (c) {
+              c.classList.remove("active");
+              c.classList.add("curtain-revealing");
+              setTimeout(function () {
+                c.classList.remove("curtain-revealing");
+                c.style.display = "none";
+                c.style.pointerEvents = "none";
+              }, 350);
+            });
+          } catch (err) {}
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+          var pending = false;
+          try {
+            pending =
+              sessionStorage.getItem("curtainPending") === "true" ||
+              sessionStorage.getItem("mathinik_curtain_transition") === "1";
+          } catch (e) {}
+          if (pending) {
+            dismissCurtains();
+          } else {
+            var earlyStyle = document.getElementById("curtainEarlyStyle");
+            if (earlyStyle && earlyStyle.parentNode) {
+              earlyStyle.parentNode.removeChild(earlyStyle);
+            }
+            var curtains = document.querySelectorAll(
+              "#globalCurtain, #briefingCurtain, #battleCurtain, #debriefCurtain, #curtainOverlay, .cinematic-curtain"
+            );
+            curtains.forEach(function (c) {
+              c.classList.remove("active", "curtain-revealing");
+              c.style.display = "none";
+              c.style.pointerEvents = "none";
+            });
+          }
+        });
+
+        setTimeout(function () {
+          try {
+            var earlyStyle = document.getElementById("curtainEarlyStyle");
+            if (earlyStyle && earlyStyle.parentNode) {
+              earlyStyle.parentNode.removeChild(earlyStyle);
+            }
+            var curtains = document.querySelectorAll(
+              "#globalCurtain, #briefingCurtain, #battleCurtain, #debriefCurtain, #curtainOverlay, .cinematic-curtain"
+            );
+            curtains.forEach(function (c) {
+              c.classList.remove("active", "curtain-revealing");
+              c.style.display = "none";
+              c.style.pointerEvents = "none";
+            });
+          } catch (e) {}
+        }, 500);
+      })();
+    </script>
+  </head>
+  <body class="">
+    <div class="cinematic-curtain" id="globalCurtain"></div>
+    <div class="cinematic-curtain" id="curtainOverlay"></div>
+    <div id="cursorFxLayer" class="cursor-fx-layer"></div>
+    <div class="realm-bg overworld"></div>
+    <main class="main-content"><div class="briefing-viewport">
+  <header class="briefing-top-nav">
+    <button
+      type="button"
+      class="briefing-nav-btn-icon"
+      id="btnBriefingSettings"
+      data-action="open-settings"
+      title="Settings"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="12" cy="12" r="3"></circle>
+        <path
+          d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"
+        ></path>
+      </svg>
+    </button>
+
+    <div class="briefing-nav-center">
+      <div class="briefing-branding">
+        <h1 class="briefing-title">EXAMINATION BRIEFING</h1>
+      </div>
+      <div class="briefing-flow-pills" id="briefingFlowPills">
+        <button
+          type="button"
+          class="flow-pill active"
+          id="pillTabDiscipline"
+          data-target="tabPaneDiscipline"
+        >
+          <span class="flow-pill-num">01</span>
+          <span class="flow-pill-label">DISCIPLINE</span>
+        </button>
+        <div class="flow-pill-connector"></div>
+        <button
+          type="button"
+          class="flow-pill"
+          id="pillTabRealm"
+          data-target="tabPaneRealm"
+        >
+          <span class="flow-pill-num">02</span>
+          <span class="flow-pill-label">REALM & DIFFICULTY</span>
+        </button>
+        <div class="flow-pill-connector"></div>
+        <button
+          type="button"
+          class="flow-pill locked"
+          id="pillTabMutators"
+          data-target="tabPaneMutators"
+        >
+          <span class="flow-pill-num">03</span>
+          <span class="flow-pill-label">MUTATORS</span>
+        </button>
+      </div>
+    </div>
+
+    <a
+      href="/"
+      class="briefing-nav-btn-icon btn-close-red"
+      id="btnBriefingClose"
+      title="Return to Academy Hub"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    </a>
+  </header>
+
+  <main class="briefing-main-stage">
+    <section class="briefing-tab-pane active" id="tabPaneDiscipline">
+      <div class="stage-header">
+        <div class="stage-tag-row">
+          <span class="panel-tag">STAGE 01</span>
+          <h2 class="panel-heading">CANDIDATE LOADOUT</h2>
+        </div>
+        <div class="stage-filter-row">
+          <div class="briefing-view-mode-pills" id="briefingViewModeToggle">
+            <button
+              type="button"
+              class="view-mode-btn active"
+              id="btnViewShowcase"
+              data-mode="showcase"
+            >
+              SHOWCASE
+            </button>
+            <button
+              type="button"
+              class="view-mode-btn"
+              id="btnViewMatrix"
+              data-mode="matrix"
+            >
+              MATRIX
+            </button>
+          </div>
+          <div class="role-filter-pills" id="disciplineFilterRow">
+            <button
+              type="button"
+              class="role-filter-btn active"
+              data-filter="ALL"
+            >
+              ALL MAJORS
+            </button>
+            <button type="button" class="role-filter-btn" data-filter="RANGED">
+              RANGED
+            </button>
+            <button type="button" class="role-filter-btn" data-filter="MELEE">
+              MELEE
+            </button>
+            <button type="button" class="role-filter-btn" data-filter="HYBRID">
+              HYBRID
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="discipline-content-split" id="briefingMatrixStage">
+        <div class="majors-grid-scroll" id="majorsGridContainer"></div>
+
+        <aside
+          class="discipline-dossier-drawer briefing-inspect-card"
+          id="disciplineDossierDrawer"
+        >
+          <div class="dossier-header-card">
+            <div class="briefing-avatar-box" id="briefingAvatarContainer"></div>
+            <div class="briefing-candidate-info">
+              <div class="briefing-major-title" id="briefingMajorTitle">
+                CRAMMER
+              </div>
+              <div class="briefing-moniker-row" id="briefingMonikerRow">
+                <span class="inspect-moniker-pill" id="briefingRoleBadge"
+                  >[ALL-ROUNDER SURVIVOR]</span
+                >
+                <span class="inspect-status-pill" id="briefingStatusPill"
+                  >[ ACCELERATION ]</span
+                >
+              </div>
+              <div class="briefing-badges-row" id="briefingBadgesRow">
+                <span
+                  class="badge-capsule badge-ranged"
+                  id="briefingCombatBadge"
+                  >RANGED</span
+                >
+                <span
+                  id="briefingDamageBadges"
+                  class="briefing-damage-badges-track"
+                >
+                  <span class="badge-capsule badge-damage-magic">MAGIC</span>
+                  <span class="badge-capsule badge-damage-true">TRUE</span>
+                </span>
+                <span
+                  class="badge-capsule badge-specialty-infliction"
+                  id="briefingSpecialtyBadge"
+                  >[ HASTE ]</span
+                >
+              </div>
+            </div>
+          </div>
+
+          <div class="briefing-lore-box" id="briefingLoreBox">
+            Balanced academic build. High adrenaline under exam panic unlocks
+            wild card clutch saves and steady problem progression.
+          </div>
+
+          <div class="stat-matrix-grid">
+            <div class="stat-cell">
+              <div class="stat-cell-meta">
+                <svg
+                  viewBox="0 0 24 24"
+                  class="stat-rune-svg"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path
+                    d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"
+                  ></path>
+                </svg>
+                <span class="stat-cell-lbl">HP</span>
+              </div>
+              <span class="stat-cell-val" id="statHp">100</span>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-cell-meta">
+                <svg
+                  viewBox="0 0 24 24"
+                  class="stat-rune-svg"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M14.5 17.5 3 6V3h3l11.5 11.5"></path>
+                  <path d="m13 19 6-6"></path>
+                  <path d="m16 16 5 5"></path>
+                  <path d="m19 21 2-2"></path>
+                </svg>
+                <span class="stat-cell-lbl">ATK</span>
+              </div>
+              <span class="stat-cell-val" id="statAtk">15</span>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-cell-meta">
+                <svg
+                  viewBox="0 0 24 24"
+                  class="stat-rune-svg"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M4 14.5A7.5 7.5 0 0 1 11.5 7h8.5"></path>
+                  <path d="m15 3 5 4-5 4"></path>
+                  <path d="M4 18h16"></path>
+                </svg>
+                <span class="stat-cell-lbl">SPD</span>
+              </div>
+              <span class="stat-cell-val" id="statSpd">100</span>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-cell-meta">
+                <svg
+                  viewBox="0 0 24 24"
+                  class="stat-rune-svg"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                </svg>
+                <span class="stat-cell-lbl">DEF</span>
+              </div>
+              <span class="stat-cell-val" id="statDef">0</span>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-cell-meta">
+                <svg
+                  viewBox="0 0 24 24"
+                  class="stat-rune-svg"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <polygon
+                    points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"
+                  ></polygon>
+                </svg>
+                <span class="stat-cell-lbl">RES</span>
+              </div>
+              <span class="stat-cell-val" id="statRes">0</span>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-cell-meta">
+                <svg
+                  viewBox="0 0 24 24"
+                  class="stat-rune-svg"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="m3 21 1.9-5.7a8.5 8.5 0 1 1 3.8 3.8z"></path>
+                  <line x1="12" y1="12" x2="16" y2="8"></line>
+                </svg>
+                <span class="stat-cell-lbl">PEN</span>
+              </div>
+              <span class="stat-cell-val" id="statPen">0</span>
+            </div>
+          </div>
+
+          <div class="briefing-mechanics-stack">
+            <div class="briefing-mechanic-card briefing-glass-card">
+              <div class="mechanic-card-header">
+                <span class="mechanic-pill-tag mechanic-passive-tag">PASSIVE</span>
+                <span class="mechanic-name" id="briefingTraitName"
+                  >Wild Card Clarity</span
+                >
+              </div>
+              <div class="mechanic-desc" id="briefingTraitDesc">
+                Balanced baseline attributes with versatile draft options.
+              </div>
+            </div>
+            <div class="briefing-mechanic-card briefing-glass-card">
+              <div class="mechanic-card-header">
+                <span class="mechanic-pill-tag mechanic-fastsolve-tag">FAST-SOLVE ABILITY</span>
+                <span class="mechanic-name" id="briefingFastSolveName"
+                  >Critical Surge</span
+                >
+              </div>
+              <div class="mechanic-desc" id="briefingFastSolveDesc">
+                +50% Critical True Damage in standard 20% timer window.
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <div class="discipline-showcase-split hidden" id="briefingShowcaseStage">
+        <div class="showcase-stage-row">
+          <div class="showcase-stage-left">
+            <div class="showcase-avatar-wrapper">
+              <button
+                type="button"
+                class="showcase-cycle-btn showcase-cycle-prev"
+                id="btnShowcasePrev"
+                aria-label="Previous Candidate"
+              >
+                &lsaquo;
+              </button>
+              <div class="showcase-avatar-bust" id="showcaseAvatarBust"></div>
+              <button
+                type="button"
+                class="showcase-cycle-btn showcase-cycle-next"
+                id="btnShowcaseNext"
+                aria-label="Next Candidate"
+              >
+                &rsaquo;
+              </button>
+            </div>
+
+            <div class="showcase-pedestal-quote" id="showcasePedestalQuote">
+              "Balanced academic build. High adrenaline under exam panic unlocks wild card clutch saves and steady problem progression."
+            </div>
+
+            <div class="showcase-candidate-meta">
+              <div class="showcase-major-title" id="showcaseMajorTitle">
+                CRAMMER
+              </div>
+              <div class="briefing-moniker-row">
+                <span class="inspect-moniker-pill" id="showcaseRoleBadge"
+                  >[ALL-ROUNDER SURVIVOR]</span
+                >
+                <span class="inspect-status-pill" id="showcaseStatusPill"
+                  >[ ACCELERATION ]</span
+                >
+              </div>
+              <div class="briefing-badges-row" id="showcaseBadgesRow">
+                <span class="badge-capsule badge-ranged" id="showcaseCombatBadge"
+                  >RANGED</span
+                >
+                <span
+                  id="showcaseDamageBadges"
+                  class="briefing-damage-badges-track"
+                >
+                  <span class="badge-capsule badge-damage-magic">MAGIC</span>
+                  <span class="badge-capsule badge-damage-true">TRUE</span>
+                </span>
+                <span
+                  class="badge-capsule badge-specialty-infliction"
+                  id="showcaseSpecialtyBadge"
+                  >[ HASTE ]</span
+                >
+              </div>
+            </div>
+          </div>
+
+          <div class="showcase-stage-right">
+            <div class="briefing-lore-box" id="showcaseLoreBox">
+              Balanced academic build. High adrenaline under exam panic unlocks wild card clutch saves and steady problem progression.
+            </div>
+
+            <div class="showcase-expanded-stats">
+              <div class="showcase-stat-card">
+                <div class="showcase-stat-top">
+                  <span class="showcase-stat-name">HIT POINTS</span>
+                  <span class="showcase-stat-value" id="showcaseStatHp">100</span>
+                </div>
+                <div class="showcase-stat-bar-track">
+                  <div
+                    class="showcase-stat-bar-fill"
+                    id="showcaseBarHp"
+                    style="width: 80%;"
+                  ></div>
+                </div>
+              </div>
+              <div class="showcase-stat-card">
+                <div class="showcase-stat-top">
+                  <span class="showcase-stat-name">ATTACK POWER</span>
+                  <span class="showcase-stat-value" id="showcaseStatAtk">15</span>
+                </div>
+                <div class="showcase-stat-bar-track">
+                  <div
+                    class="showcase-stat-bar-fill"
+                    id="showcaseBarAtk"
+                    style="width: 75%;"
+                  ></div>
+                </div>
+              </div>
+              <div class="showcase-stat-card">
+                <div class="showcase-stat-top">
+                  <span class="showcase-stat-name">COMBAT SPEED</span>
+                  <span class="showcase-stat-value" id="showcaseStatSpd">100</span>
+                </div>
+                <div class="showcase-stat-bar-track">
+                  <div
+                    class="showcase-stat-bar-fill"
+                    id="showcaseBarSpd"
+                    style="width: 85%;"
+                  ></div>
+                </div>
+              </div>
+              <div class="showcase-stat-card">
+                <div class="showcase-stat-top">
+                  <span class="showcase-stat-name">PHYSICAL DEF</span>
+                  <span class="showcase-stat-value" id="showcaseStatDef">0</span>
+                </div>
+                <div class="showcase-stat-bar-track">
+                  <div
+                    class="showcase-stat-bar-fill"
+                    id="showcaseBarDef"
+                    style="width: 20%;"
+                  ></div>
+                </div>
+              </div>
+              <div class="showcase-stat-card">
+                <div class="showcase-stat-top">
+                  <span class="showcase-stat-name">MAGIC RES</span>
+                  <span class="showcase-stat-value" id="showcaseStatRes">0</span>
+                </div>
+                <div class="showcase-stat-bar-track">
+                  <div
+                    class="showcase-stat-bar-fill"
+                    id="showcaseBarRes"
+                    style="width: 20%;"
+                  ></div>
+                </div>
+              </div>
+              <div class="showcase-stat-card">
+                <div class="showcase-stat-top">
+                  <span class="showcase-stat-name">ARMOR PEN</span>
+                  <span class="showcase-stat-value" id="showcaseStatPen">0</span>
+                </div>
+                <div class="showcase-stat-bar-track">
+                  <div
+                    class="showcase-stat-bar-fill"
+                    id="showcaseBarPen"
+                    style="width: 10%;"
+                  ></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="showcase-abilities-stack">
+              <div class="showcase-ability-card briefing-glass-card">
+                <div class="showcase-ability-header">
+                  <span class="mechanic-pill-tag mechanic-passive-tag">PASSIVE</span>
+                  <span class="mechanic-name" id="showcaseTraitName"
+                    >Wild Card Clarity</span
+                  >
+                </div>
+                <div class="mechanic-desc" id="showcaseTraitDesc">
+                  Balanced baseline attributes with versatile draft options.
+                </div>
+              </div>
+              <div class="showcase-ability-card briefing-glass-card">
+                <div class="showcase-ability-header">
+                  <span class="mechanic-pill-tag mechanic-fastsolve-tag">FAST-SOLVE ABILITY</span>
+                  <span class="mechanic-name" id="showcaseFastSolveName"
+                    >Critical Surge</span
+                  >
+                </div>
+                <div class="mechanic-desc" id="showcaseFastSolveDesc">
+                  +50% Critical True Damage in standard 20% timer window.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-carousel-strip" id="showcaseCarouselStrip"></div>
+      </div>
+    </section>
+
+    <section class="briefing-tab-pane" id="tabPaneRealm">
+      <div class="stage-header">
+        <div class="stage-tag-row">
+          <span class="panel-tag">STAGE 02</span>
+          <h2 class="panel-heading">OPERATIONAL PARAMETERS</h2>
+        </div>
+        <span class="stage-subheading"
+          >Select curriculum operation realm, combat pacing, and target
+          examination difficulty</span
+        >
+      </div>
+
+      <div class="realm-content-split">
+        <div class="realm-select-column">
+          <div class="parameters-section">
+            <span class="parameters-subheading">Curriculum Realm Track</span>
+            <div class="realm-toggle-stack">
+              <div
+                class="realm-toggle-card realm-overworld active"
+                id="cardOverworld"
+                data-realm="OVERWORLD"
+              >
+                <div class="realm-card-top-row">
+                  <span
+                    class="realm-name-title"
+                    style="color: var(--accent-emerald, #10b981)"
+                    >THE OVERWORLD</span
+                  >
+                  <span
+                    class="realm-indicator-dot"
+                    style="color: var(--accent-emerald, #10b981)"
+                  ></span>
+                </div>
+                <div class="realm-card-desc">
+                  Verdant Academy :: 30 Rounds :: Speed Mental Arithmetic
+                  (Addition, Subtraction, Multiplication, Division)
+                </div>
+                <div
+                  class="realm-living-landscape overworld-landscape"
+                  aria-hidden="true"
+                >
+                  <svg
+                    class="realm-landscape-svg"
+                    viewBox="0 0 140 80"
+                    fill="none"
+                    preserveAspectRatio="none"
+                  >
+                    <path
+                      class="realm-foliage-base"
+                      d="M0,80 Q35,45 70,60 T140,50 L140,80 Z"
+                      fill="rgba(16, 185, 129, 0.12)"
+                    ></path>
+                    <path
+                      class="realm-leaf-drift drift-1"
+                      d="M30,30 C35,25 45,28 42,35 C38,40 30,38 30,30 Z"
+                      fill="rgba(52, 211, 153, 0.3)"
+                    ></path>
+                    <path
+                      class="realm-leaf-drift drift-2"
+                      d="M85,20 C92,16 98,22 94,27 C89,31 82,26 85,20 Z"
+                      fill="rgba(16, 185, 129, 0.35)"
+                    ></path>
+                    <path
+                      class="realm-leaf-drift drift-3"
+                      d="M110,42 C115,38 122,43 118,48 C114,51 108,47 110,42 Z"
+                      fill="rgba(110, 231, 183, 0.25)"
+                    ></path>
+                  </svg>
+                </div>
+              </div>
+              <div
+                class="realm-toggle-card realm-nethercore"
+                id="cardNethercore"
+                data-realm="NETHERCORE"
+              >
+                <div class="realm-card-top-row">
+                  <span
+                    class="realm-name-title"
+                    style="color: var(--accent-purple, #a855f7)"
+                    >THE NETHERCORE</span
+                  >
+                  <span
+                    class="realm-indicator-dot"
+                    style="color: var(--accent-purple, #a855f7)"
+                  ></span>
+                </div>
+                <div class="realm-card-desc">
+                  Void Abyss Terminal :: 30 Rounds :: Binary, Hexadecimal,
+                  Bitwise Logic Gates, Two's Complement
+                </div>
+                <div
+                  class="realm-living-landscape nethercore-landscape"
+                  aria-hidden="true"
+                >
+                  <svg
+                    class="realm-landscape-svg"
+                    viewBox="0 0 140 80"
+                    fill="none"
+                    preserveAspectRatio="none"
+                  >
+                    <polygon
+                      class="realm-spire"
+                      points="20,80 32,25 44,80"
+                      fill="rgba(168, 85, 247, 0.18)"
+                    ></polygon>
+                    <polygon
+                      class="realm-spire"
+                      points="65,80 80,12 95,80"
+                      fill="rgba(244, 63, 94, 0.22)"
+                    ></polygon>
+                    <polygon
+                      class="realm-spire"
+                      points="105,80 120,30 135,80"
+                      fill="rgba(245, 158, 11, 0.18)"
+                    ></polygon>
+                    <circle
+                      class="realm-magma-pulse ember-1"
+                      cx="55"
+                      cy="45"
+                      r="2.5"
+                      fill="#f43f5e"
+                    ></circle>
+                    <circle
+                      class="realm-magma-pulse ember-2"
+                      cx="90"
+                      cy="30"
+                      r="2"
+                      fill="#fbbf24"
+                    ></circle>
+                    <circle
+                      class="realm-magma-pulse ember-3"
+                      cx="125"
+                      cy="50"
+                      r="1.8"
+                      fill="#f97316"
+                    ></circle>
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="parameters-section">
+            <span class="parameters-subheading">Difficulty Ceiling</span>
+            <div class="difficulty-grid-2x2">
+              <button
+                type="button"
+                class="diff-pill-btn diff-easy"
+                data-difficulty="easy"
+              >
+                EASY
+              </button>
+              <button
+                type="button"
+                class="diff-pill-btn diff-medium active"
+                data-difficulty="medium"
+              >
+                MEDIUM
+              </button>
+              <button
+                type="button"
+                class="diff-pill-btn diff-hard"
+                data-difficulty="hard"
+              >
+                HARD
+              </button>
+              <button
+                type="button"
+                class="diff-pill-btn diff-nightmare"
+                data-difficulty="nightmare"
+              >
+                NIGHTMARE
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="realm-recon-column">
+          <div class="recon-card recon-dossier-card tier-boss" id="reconThreatCard">
+            <div class="recon-hero-row">
+              <div class="recon-avatar-box" id="reconAvatarBox"></div>
+              <div class="recon-meta">
+                <div class="recon-header-row">
+                  <span
+                    class="recon-round-tag recon-boss-tag tier-boss"
+                    id="reconRoundTag"
+                    >ROUND 5 ENCOUNTER • BOSS</span
+                  >
+                  <div class="recon-milestone-stepper">
+                    <button
+                      type="button"
+                      class="recon-step-btn"
+                      id="btnReconPrev"
+                      aria-label="Previous boss"
+                    >
+                      ‹
+                    </button>
+                    <span id="reconStepCounter">1/6</span>
+                    <button
+                      type="button"
+                      class="recon-step-btn"
+                      id="btnReconNext"
+                      aria-label="Next boss"
+                    >
+                      ›
+                    </button>
+                  </div>
+                </div>
+                <div class="recon-enemy-name" id="reconEnemyName">
+                  Pythagoras
+                </div>
+                <div class="recon-moniker-row">
+                  <span class="recon-moniker-pill" id="reconCallsign">THE HARMONIC RATIO</span>
+                </div>
+                <div class="recon-enemy-stats" id="reconEnemyStats">
+                  <span class="stat-chip stat-chip-hp">HP <b>50</b></span>
+                  <span class="stat-chip stat-chip-atk">ATK <b>10</b></span>
+                  <span class="stat-chip stat-chip-spd">SPD <b>90</b></span>
+                  <span class="stat-chip stat-chip-def">DEF <b>0</b></span>
+                  <span class="stat-chip stat-chip-res">RES <b>0</b></span>
+                  <span class="stat-chip stat-chip-pen">PEN <b>0</b></span>
+                </div>
+                <div class="recon-lore-text" id="reconLoreText">
+                  First major milestone testing foundational geometric and
+                  mechanical computing theorems.
+                </div>
+              </div>
+            </div>
+
+            <div
+              class="realm-intel-box tactical-recon-dossier"
+              id="realmIntelBox"
+            >
+              <div class="intel-header-row">
+                <span class="intel-tag" id="reconCallsignTag"
+                  >TACTICAL RECON DOSSIER</span
+                >
+              </div>
+              <div class="intel-title" id="realmIntelTitle">
+                TACTICAL THREAT ASSESSMENT
+              </div>
+              <div class="intel-body" id="realmIntelBody">
+                First major milestone testing foundational geometric and
+                mechanical computing theorems.
+              </div>
+              <div class="telegraphed-hazards-wrap" id="reconHazardsWrap">
+                <div class="hazards-heading">
+                  TELEGRAPHED OPERATIONAL HAZARDS
+                </div>
+                <div class="hazards-list" id="reconHazardsList"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="briefing-tab-pane" id="tabPaneMutators">
+      <div class="stage-header">
+        <div class="stage-tag-row">
+          <span class="panel-tag">STAGE 03</span>
+          <h2 class="panel-heading">RECON & LAUNCH DECK</h2>
+        </div>
+        <div class="mutators-filter-row">
+          <div class="scope-filter-pills" id="mutatorScopeFilterRow">
+            <button
+              type="button"
+              class="scope-filter-btn active"
+              data-scope="ALL"
+            >
+              ALL MUTATORS
+            </button>
+            <button type="button" class="scope-filter-btn" data-scope="GENERAL">
+              GENERAL
+            </button>
+            <button
+              type="button"
+              class="scope-filter-btn"
+              data-scope="OVERWORLD"
+            >
+              OVERWORLD
+            </button>
+            <button
+              type="button"
+              class="scope-filter-btn"
+              data-scope="NETHERCORE"
+            >
+              NETHERCORE
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="mutators-content-area">
+        <div class="mutators-grid" id="mutatorsCatalogGrid"></div>
+
+        <div class="active-mutators-deck" id="activeMutatorsDeck">
+          <div class="deck-header">
+            <span class="deck-title">ACTIVE MODIFIER DECK</span>
+            <span class="deck-count" id="activeDeckCount">0 Engaged</span>
+          </div>
+          <div class="deck-chips" id="activeDeckChips">
+            <span class="deck-empty-label"
+              >Standard Curriculum (0 Modifiers Active)</span
+            >
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="briefing-bottom-dock briefing-dock-footer" id="briefingDock">
+    <div class="dock-summary-strip">
+      <div class="dock-segment">
+        <span class="dock-lbl">DISCIPLINE:</span>
+        <span class="dock-val-major" id="dockMajorName">CRAMMER</span>
+        <div class="dock-inline-badges" id="dockBadges">
+          <span class="major-combat-badge badge-ranged" id="dockCombatBadge"
+            >RANGED</span
+          >
+          <span id="dockDmgBadge" class="dock-dmg-badges-wrap"
+            ><span class="badge-capsule badge-dmg-magic">MAGIC</span></span
+          >
+        </div>
+      </div>
+      <div class="dock-divider"></div>
+      <div class="dock-segment">
+        <span class="dock-lbl">REALM:</span>
+        <span class="dock-val" id="dockRealmName">THE OVERWORLD</span>
+      </div>
+      <div class="dock-divider"></div>
+      <div class="dock-segment">
+        <span class="dock-lbl">DIFFICULTY:</span>
+        <span class="dock-val" id="dockDiffName">MEDIUM</span>
+      </div>
+      <div class="dock-divider"></div>
+      <div class="dock-segment">
+        <span class="dock-lbl">MODIFIERS:</span>
+        <span class="dock-val-accent" id="dockMutatorsCount">0 ACTIVE</span>
+      </div>
+    </div>
+
+    <div class="dock-actions-row">
+      <button type="button" class="dock-btn-secondary hidden" id="dockBtnBack">
+        <span>CHANGE DISCIPLINE</span>
+      </button>
+      <button type="button" class="dock-btn-primary" id="dockBtnProceed">
+        <span>PROCEED TO REALM SELECTION</span>
+      </button>
+      <button
+        type="button"
+        class="btn-briefing-launch hidden"
+        id="btnCommenceExam"
+      >
+        <span>COMMENCE EXAMINATION</span>
+      </button>
+    </div>
+  </footer>
+  <div class="cinematic-curtain" id="briefingCurtain"></div>
+</div></main>
+
+    <div class="modal-backdrop stacked-backdrop" id="settingsModal">
+      <div
+        class="modal-content stacked-modal"
+        style="max-width: 520px; max-height: 88vh; overflow-y: auto"
+      >
+        <div
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+          "
+        >
+          <span
+            style="
+              font-weight: bold;
+              color: var(--accent-cyan);
+              font-size: 15px;
+              letter-spacing: 1px;
+            "
+            >GAMEPLAY SETTINGS</span
+          >
+          <button
+            type="button"
+            class="nav-close-btn modal-close-btn"
+            id="btnCloseSettings"
+            data-action="close-modal"
+            aria-label="Close"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <div class="settings-tab-nav">
+          <button
+            type="button"
+            class="settings-tab-btn active"
+            data-tab="graphics"
+          >
+            Graphics
+          </button>
+          <button type="button" class="settings-tab-btn" data-tab="audio">
+            Audio
+          </button>
+          <button type="button" class="settings-tab-btn" data-tab="gameplay">
+            Gameplay
+          </button>
+          <button
+            type="button"
+            class="settings-tab-btn"
+            id="settingsTabAccount"
+            data-tab="account"
+          >
+            Account
+          </button>
+        </div>
+
+        <div class="settings-tab-pane active" data-tab="graphics">
+          <div style="margin-bottom: 16px">
+            <label
+              style="
+                display: block;
+                font-size: 11px;
+                color: var(--text-muted);
+                margin-bottom: 8px;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+              "
+              >Master Graphics Preset</label
+            >
+            <div class="preset-segmented-track" id="presetOptions">
+              <button type="button" class="preset-pill-btn" data-preset="low">
+                LOW
+              </button>
+              <button
+                type="button"
+                class="preset-pill-btn active"
+                data-preset="medium"
+              >
+                MED
+              </button>
+              <button type="button" class="preset-pill-btn" data-preset="high">
+                HIGH
+              </button>
+              <button
+                type="button"
+                class="preset-pill-btn"
+                data-preset="custom"
+                aria-disabled="true"
+                tabindex="-1"
+              >
+                CUSTOM
+              </button>
+            </div>
+          </div>
+
+          <div style="margin-bottom: 16px">
+            <label
+              style="
+                display: block;
+                font-size: 11px;
+                color: var(--text-muted);
+                margin-bottom: 8px;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+              "
+              >Frame Rate</label
+            >
+            <div class="preset-segmented-track" id="fpsOptions">
+              <button type="button" class="preset-pill-btn" data-fps="30">30</button>
+              <button type="button" class="preset-pill-btn active" data-fps="60">60</button>
+              <button type="button" class="preset-pill-btn" data-fps="120">120</button>
+              <button type="button" class="preset-pill-btn" data-fps="uncapped">UNCAPPED</button>
+            </div>
+          </div>
+
+          <div
+            style="
+              margin-bottom: 16px;
+              padding-top: 12px;
+              border-top: 1px solid var(--border-subtle);
+            "
+          >
+            <label
+              style="
+                display: block;
+                font-size: 11px;
+                color: var(--text-muted);
+                margin-bottom: 8px;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+              "
+              >Screen Shake</label
+            >
+            <div class="settings-option-grid" id="shakeOptions">
+              <button type="button" class="setting-card" data-value="off">
+                <div class="setting-title">OFF</div>
+                <div class="setting-desc">
+                  Completely stationary camera with zero screen tremors or
+                  rumble
+                </div>
+              </button>
+              <button type="button" class="setting-card" data-value="reduced">
+                <div class="setting-title">REDUCED</div>
+                <div class="setting-desc">
+                  Subtle micro-shakes with dampened amplitude and half duration
+                </div>
+              </button>
+              <button
+                type="button"
+                class="setting-card active"
+                data-value="full"
+              >
+                <div class="setting-title">FULL</div>
+                <div class="setting-desc">
+                  Kinetic impact rumbles, critical screen shakes, and misfire
+                  tremors
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <div
+            style="
+              margin-bottom: 16px;
+              padding-top: 12px;
+              border-top: 1px solid var(--border-subtle);
+            "
+          >
+            <label
+              style="
+                display: block;
+                font-size: 11px;
+                color: var(--text-muted);
+                margin-bottom: 8px;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+              "
+              >Visual Effects</label
+            >
+            <div
+              class="settings-option-grid"
+              id="vfxOptions"
+              style="margin-bottom: 10px"
+            >
+              <button type="button" class="setting-card" data-value="off">
+                <div class="setting-title">OFF</div>
+                <div class="setting-desc">
+                  Clean minimalist combat, zero particle bursts or glows
+                </div>
+              </button>
+              <button type="button" class="setting-card" data-value="reduced">
+                <div class="setting-title">REDUCED</div>
+                <div class="setting-desc">
+                  Polished standard animations, balanced subtle glows
+                </div>
+              </button>
+              <button
+                type="button"
+                class="setting-card active"
+                data-value="full"
+              >
+                <div class="setting-title">FULL</div>
+                <div class="setting-desc">
+                  Improved animations, flashier spell trails, radiant gradients
+                </div>
+              </button>
+            </div>
+            <div class="settings-toggle-row">
+              <div class="toggle-text-group">
+                <div class="toggle-title">Vignette Shading</div>
+                <div class="toggle-desc">
+                  Atmospheric peripheral dark gradient for increased visual contrast.
+                </div>
+              </div>
+              <button
+                type="button"
+                class="toggle-switch active"
+                id="btnSettingsVignette"
+                role="switch"
+                aria-checked="true"
+                data-state="on"
+              >
+                <span class="toggle-thumb"></span>
+              </button>
+            </div>
+            <div class="settings-toggle-row">
+              <div class="toggle-text-group">
+                <div class="toggle-title">Particle Effects</div>
+                <div class="toggle-desc">
+                  Dynamic floating embers, impact sparks, and kinetic projectile trails.
+                </div>
+              </div>
+              <button
+                type="button"
+                class="toggle-switch active"
+                id="btnSettingsParticles"
+                role="switch"
+                aria-checked="true"
+                data-state="on"
+              >
+                <span class="toggle-thumb"></span>
+              </button>
+            </div>
+            <div class="settings-toggle-row">
+              <div class="toggle-text-group">
+                <div class="toggle-title">Cursor Effects</div>
+                <div class="toggle-desc">
+                  Scholastic arcane reticles, press resonance ring, and velocity trail.
+                </div>
+              </div>
+              <button
+                type="button"
+                class="toggle-switch"
+                id="btnSettingsCursorFx"
+                role="switch"
+                aria-checked="false"
+                data-state="off"
+              >
+                <span class="toggle-thumb"></span>
+              </button>
+            </div>
+            <div class="settings-toggle-row" style="margin-top: 10px;">
+              <div class="toggle-text-group">
+                <div class="toggle-title">Cursor Theme</div>
+                <div class="toggle-desc">
+                  Select styling: Blueprint Stylus, Chalk &amp; Slate, or Quantum Terminal.
+                </div>
+              </div>
+              <div class="settings-option-grid" id="cursorThemeOptions" style="display: flex; gap: 6px;">
+                <button type="button" class="setting-card-mini active" data-cursor-theme="blueprint" style="padding: 5px 9px; font-size: 10px; font-weight: 800; border-radius: 4px; background: var(--bg-card); border: 1px solid var(--border-subtle); color: var(--text-main);">BLUEPRINT</button>
+                <button type="button" class="setting-card-mini" data-cursor-theme="chalk" style="padding: 5px 9px; font-size: 10px; font-weight: 800; border-radius: 4px; background: var(--bg-card); border: 1px solid var(--border-subtle); color: var(--text-main);">CHALK</button>
+                <button type="button" class="setting-card-mini" data-cursor-theme="quantum" style="padding: 5px 9px; font-size: 10px; font-weight: 800; border-radius: 4px; background: var(--bg-card); border: 1px solid var(--border-subtle); color: var(--text-main);">QUANTUM</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-tab-pane" data-tab="audio">
+          <label
+            style="
+              display: block;
+              font-size: 11px;
+              color: var(--text-muted);
+              margin-bottom: 8px;
+              text-transform: uppercase;
+              letter-spacing: 0.5px;
+            "
+            >Audio Channels</label
+          >
+          <div
+            style="
+              display: flex;
+              flex-direction: column;
+              gap: 14px;
+              background: rgba(15, 23, 42, 0.6);
+              padding: 12px;
+              border-radius: 8px;
+              border: 1px solid var(--border-subtle);
+              margin-bottom: 16px;
+            "
+          >
+            <div class="volume-channel-row">
+              <div class="volume-channel-header">
+                <span class="volume-channel-label">Master Volume</span>
+                <span class="volume-channel-value" id="settingsMasterLabel"
+                  >70%</span
+                >
+              </div>
+              <div class="volume-control-group">
+                <button
+                  type="button"
+                  class="volume-mute-btn"
+                  id="btnSettingsMasterMute"
+                  title="Mute or unmute master volume"
+                >
+                  🔊
+                </button>
+                <input
+                  type="range"
+                  min="0"
+                  max="100"
+                  value="70"
+                  class="settings-slider"
+                  id="settingsMasterSlider"
+                />
+              </div>
+            </div>
+
+            <div class="volume-channel-row">
+              <div class="volume-channel-header">
+                <span class="volume-channel-label">BGM</span>
+                <span class="volume-channel-value" id="settingsBgmLabel"
+                  >60%</span
+                >
+              </div>
+              <div class="volume-control-group">
+                <button
+                  type="button"
+                  class="volume-mute-btn"
+                  id="btnSettingsBgmMute"
+                  title="Mute or unmute BGM"
+                >
+                  🔊
+                </button>
+                <input
+                  type="range"
+                  min="0"
+                  max="100"
+                  value="60"
+                  class="settings-slider"
+                  id="settingsBgmSlider"
+                />
+              </div>
+            </div>
+
+            <div class="volume-channel-row">
+              <div class="volume-channel-header">
+                <span class="volume-channel-label">SFX</span>
+                <span class="volume-channel-value" id="settingsSfxLabel"
+                  >80%</span
+                >
+              </div>
+              <div class="volume-control-group">
+                <button
+                  type="button"
+                  class="volume-mute-btn"
+                  id="btnSettingsSfxMute"
+                  title="Mute or unmute SFX"
+                >
+                  🔊
+                </button>
+                <input
+                  type="range"
+                  min="0"
+                  max="100"
+                  value="80"
+                  class="settings-slider"
+                  id="settingsSfxSlider"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-tab-pane" data-tab="gameplay">
+          <div style="margin-bottom: 16px">
+            <label
+              style="
+                display: block;
+                font-size: 11px;
+                color: var(--text-muted);
+                margin-bottom: 8px;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+              "
+              >Animation Pacing</label
+            >
+            <div class="settings-option-grid" id="animPacingOptions">
+              <button type="button" class="setting-card" data-value="snappy">
+                <div class="setting-title">SNAPPY</div>
+                <div class="setting-desc">
+                  Hyper-fast arcade cadence with instantaneous combat calculations and zero animation delays.
+                </div>
+              </button>
+              <button
+                type="button"
+                class="setting-card active"
+                data-value="cinematic"
+              >
+                <div class="setting-title">CINEMATIC</div>
+                <div class="setting-desc">
+                  Production 50/30/20 combat kinetics with deliberate wind-up, flight, and impact recovery.
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <div
+            style="
+              margin-bottom: 16px;
+              padding-top: 12px;
+              border-top: 1px solid var(--border-subtle);
+            "
+          >
+            <label
+              style="
+                display: block;
+                font-size: 11px;
+                color: var(--text-muted);
+                margin-bottom: 8px;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+              "
+              >Gameplay Modifiers</label
+            >
+            <div class="settings-toggle-row">
+              <div class="toggle-text-group">
+                <div class="toggle-title">Dynamic Math Scaling</div>
+                <div class="toggle-desc">
+                  When enabled, tier scales upward across rounds. When disabled, math complexity stays locked to your chosen difficulty.
+                </div>
+              </div>
+              <button
+                type="button"
+                class="toggle-switch"
+                id="btnSettingsDynamicScaling"
+                role="switch"
+                aria-checked="false"
+                data-state="off"
+              >
+                <span class="toggle-thumb"></span>
+              </button>
+            </div>
+
+            <div class="settings-toggle-row">
+              <div class="toggle-text-group">
+                <div class="toggle-title">Ghost Pacing HUD</div>
+                <div class="toggle-desc">
+                  Display real-time split pacing delta against personal best 30-round run think-time.
+                </div>
+              </div>
+              <button
+                type="button"
+                class="toggle-switch"
+                id="btnSettingsGhostPacing"
+                role="switch"
+                aria-checked="false"
+                data-state="off"
+              >
+                <span class="toggle-thumb"></span>
+              </button>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="settings-tab-pane" data-tab="account" id="settingsPaneAccount">
+          <div style="margin-bottom: 16px; padding: 12px; background: rgba(15, 23, 42, 0.6); border: 1px solid var(--border-subtle); border-radius: 6px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+              <span style="font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Enrollment Status</span>
+              <span class="status-badge" id="settingsAccountStatusBadge" style="font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 4px; background: rgba(56, 189, 248, 0.15); color: var(--accent-cyan); border: 1px solid var(--accent-cyan);">AUDITING STUDENT</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <div style="font-size: 10px; color: var(--text-muted); margin-bottom: 2px;">STUDENT ID</div>
+                <div id="settingsStudentIdVal" style="font-family: var(--font-mono); font-size: 14px; font-weight: 700; color: var(--text-main);">AUDITING STUDENT</div>
+              </div>
+              <button type="button" class="btn-secondary" id="btnSettingsCopyStudentId" style="font-size: 11px; padding: 4px 10px;">COPY ID</button>
+            </div>
+          </div>
+
+          <div id="settingsPinSection" style="margin-bottom: 16px; padding: 12px; background: rgba(15, 23, 42, 0.6); border: 1px solid var(--border-subtle); border-radius: 6px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <div style="font-size: 10px; color: var(--text-muted); margin-bottom: 2px;">TRANSFER PIN</div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <span id="settingsPinDisplay" class="pin-display" style="font-family: var(--font-mono, monospace); display: inline-block; width: 6ch; letter-spacing: 0.2em; text-align: center; font-variant-numeric: tabular-nums; font-size: 14px; color: var(--text-main);">•••••</span>
+                  <button type="button" class="btn-icon" id="btnSettingsTogglePin" title="Reveal PIN" style="background: none; border: none; cursor: pointer; color: var(--text-muted); font-size: 14px;">👁</button>
+                </div>
+              </div>
+              <button type="button" class="btn-secondary" id="btnSettingsEditPin" style="font-size: 11px; padding: 4px 10px;">EDIT PIN</button>
+            </div>
+          </div>
+
+          <div id="settingsEnrollCard" style="display: none; margin-bottom: 16px; padding: 12px; background: rgba(56, 189, 248, 0.08); border: 1px solid var(--accent-cyan); border-radius: 6px;">
+            <div style="font-weight: 700; color: var(--accent-cyan); font-size: 12px; margin-bottom: 4px;">OFFICIAL ENROLLMENT AVAILABLE</div>
+            <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 10px; line-height: 1.4;">You've met gauntlet milestones! Lock in your permanent Student ID with a 5-digit PIN to ensure your academic records persist.</div>
+            <button type="button" class="btn-submit" id="btnSettingsTriggerEnroll" style="font-size: 11px; padding: 6px 14px; background: var(--accent-cyan); color: #020617; font-weight: bold; border-radius: 4px; border: none; cursor: pointer;">ENROLL NOW</button>
+          </div>
+
+          <div id="settingsMilestoneHint" style="margin-bottom: 16px; font-size: 11px; color: var(--text-muted); line-height: 1.4;">
+            Complete 3 runs or achieve graduation victory to qualify for official enrollment.
+          </div>
+
+          <div style="margin-bottom: 16px; padding-top: 12px; border-top: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: 8px;">
+            <button type="button" class="btn-secondary" id="btnSettingsTriggerLink" style="width: 100%; font-size: 11px; padding: 8px 12px; text-align: center;">LINK EXISTING ACCOUNT</button>
+            <button type="button" class="btn-secondary" id="btnSettingsSignOut" style="width: 100%; font-size: 11px; padding: 8px 12px; text-align: center;">SIGN OUT</button>
+            <button type="button" class="btn-ghost-abandon" id="btnSettingsTriggerDelete" style="width: 100%; font-size: 11px; padding: 8px 12px; text-align: center; color: #fb7185; border-color: rgba(244, 63, 94, 0.3);">DELETE ACCOUNT</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop stacked-backdrop" id="modalEnrollAccount" style="display: none;">
+      <div class="modal-content stacked-modal" style="max-width: 420px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+          <span style="font-weight: bold; color: var(--accent-cyan); font-size: 14px; letter-spacing: 0.5px;">OFFICIAL ACADEMIC ENROLLMENT</span>
+          <button type="button" class="nav-close-btn modal-close-btn" id="btnCloseEnrollModal" aria-label="Close">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+        <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px; line-height: 1.5;">
+          Choose a 5-digit PIN to establish your official Student ID and link your career records to the campus database.
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px;">
+          <div>
+            <label style="display: block; font-size: 10px; font-weight: bold; color: var(--text-muted); margin-bottom: 4px;">CHOOSE 5-DIGIT PIN</label>
+            <input type="password" id="inputEnrollPin" class="profile-name-input" placeholder="5-digit PIN" maxlength="5" style="width: 100%; box-sizing: border-box; text-align: center; letter-spacing: 4px; font-family: var(--font-mono);" />
+          </div>
+          <div id="enrollAccountError" style="display: none; color: #fb7185; font-size: 11px; font-weight: bold;"></div>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 8px;">
+          <button type="button" class="btn-secondary" id="btnCancelEnrollModal" style="font-size: 11px; padding: 6px 12px;">CANCEL</button>
+          <button type="button" class="btn-submit" id="btnSubmitEnroll" style="font-size: 11px; padding: 6px 16px; background: var(--accent-cyan); color: #020617; font-weight: bold;">ENROLL ACCOUNT</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop stacked-backdrop" id="modalChangePin" style="display: none;">
+      <div class="modal-content stacked-modal" style="max-width: 400px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+          <span style="font-weight: bold; color: var(--accent-cyan); font-size: 14px; letter-spacing: 0.5px;">UPDATE TRANSFER PIN</span>
+          <button type="button" class="nav-close-btn modal-close-btn" id="btnCloseChangePinModal" aria-label="Close">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+        <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px; line-height: 1.5;">
+          Enter your new 5-digit PIN for authentication across devices.
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px;">
+          <div>
+            <label style="display: block; font-size: 10px; font-weight: bold; color: var(--text-muted); margin-bottom: 4px;">NEW 5-DIGIT PIN</label>
+            <input type="password" id="inputChangePin" class="profile-name-input" placeholder="New 5-digit PIN" maxlength="5" style="width: 100%; box-sizing: border-box; text-align: center; letter-spacing: 4px; font-family: var(--font-mono);" />
+          </div>
+          <div id="changePinError" style="display: none; color: #fb7185; font-size: 11px; font-weight: bold;"></div>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 8px;">
+          <button type="button" class="btn-secondary" id="btnCancelChangePinModal" style="font-size: 11px; padding: 6px 12px;">CANCEL</button>
+          <button type="button" class="btn-submit" id="btnSubmitChangePin" style="font-size: 11px; padding: 6px 16px; background: var(--accent-cyan); color: #020617; font-weight: bold;">SAVE PIN</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop stacked-backdrop" id="modalLinkAccount" style="display: none;">
+      <div class="modal-content stacked-modal" style="max-width: 420px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+          <span style="font-weight: bold; color: var(--accent-cyan); font-size: 14px; letter-spacing: 0.5px;">LINK EXISTING ACCOUNT</span>
+          <button type="button" class="nav-close-btn modal-close-btn" id="btnCloseLinkModal" aria-label="Close">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+        <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px; line-height: 1.5;">
+          Migrate your academic career from another browser or device using your Student ID and 5-digit PIN.
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px;">
+          <div>
+            <label style="display: block; font-size: 10px; font-weight: bold; color: var(--text-muted); margin-bottom: 4px;">STUDENT ID</label>
+            <input type="text" id="inputLinkStudentId" class="profile-name-input" placeholder="STU-XXXXX" maxlength="9" style="width: 100%; box-sizing: border-box; text-transform: uppercase; font-family: var(--font-mono);" />
+          </div>
+          <div>
+            <label style="display: block; font-size: 10px; font-weight: bold; color: var(--text-muted); margin-bottom: 4px;">5-DIGIT PIN</label>
+            <input type="password" id="inputLinkPin" class="profile-name-input" placeholder="5-digit PIN" maxlength="5" style="width: 100%; box-sizing: border-box; text-align: center; letter-spacing: 4px; font-family: var(--font-mono);" />
+          </div>
+          <div id="linkAccountError" style="display: none; color: #fb7185; font-size: 11px; font-weight: bold;"></div>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 8px;">
+          <button type="button" class="btn-secondary" id="btnCancelLinkModal" style="font-size: 11px; padding: 6px 12px;">CANCEL</button>
+          <button type="button" class="btn-submit" id="btnSubmitLink" style="font-size: 11px; padding: 6px 16px; background: var(--accent-cyan); color: #020617; font-weight: bold;">LINK ACCOUNT</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop stacked-backdrop" id="modalDeleteAccount" style="display: none;">
+      <div class="modal-content stacked-modal" style="max-width: 440px; border-color: rgba(244, 63, 94, 0.4);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+          <span style="font-weight: bold; color: #fb7185; font-size: 14px; letter-spacing: 0.5px;">DELETE ACCOUNT &amp; CAREER DATA</span>
+          <button type="button" class="nav-close-btn modal-close-btn" id="btnCloseDeleteModal" aria-label="Close">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+        <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px; line-height: 1.5;">
+          This action will permanently delete your account, Student ID, and all gauntlet performance history from the database. This action cannot be undone.
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px;">
+          <div>
+            <label style="display: block; font-size: 10px; font-weight: bold; color: #fb7185; margin-bottom: 4px;">TYPE "DELETE" TO CONFIRM</label>
+            <input type="text" id="inputDeleteConfirm" class="profile-name-input" placeholder="DELETE" style="width: 100%; box-sizing: border-box; text-transform: uppercase; font-family: var(--font-mono); border-color: rgba(244, 63, 94, 0.5);" />
+          </div>
+          <div id="deleteAccountError" style="display: none; color: #fb7185; font-size: 11px; font-weight: bold;"></div>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 8px;">
+          <button type="button" class="btn-secondary" id="btnCancelDeleteModal" style="font-size: 11px; padding: 6px 12px;">CANCEL</button>
+          <button type="button" class="btn-ghost-abandon" id="btnConfirmDeleteAccount" disabled style="font-size: 11px; padding: 6px 16px; background: rgba(244, 63, 94, 0.2); border: 1px solid var(--accent-rose); color: #fb7185; opacity: 0.5; cursor: not-allowed;">PERMANENTLY DELETE</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="static/js/core/event_bus.js"></script>
+    <script src="static/js/core/storage_manager.js"></script>
+    <script src="static/js/core/scene_manager.js"></script>
+    <script src="static/js/core/input_manager.js"></script>
+    <script src="static/js/audio/audio_director.js"></script>
+    <script src="static/js/audio/sfx_synth.js"></script>
+    <script src="static/js/settings_manager.js"></script>
+    <script src="static/js/ui/cursor_fx.js"></script>
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        if (!window.settingsManager) {
+          window.settingsManager = new SettingsManager();
+          window.settingsManager.init();
+        }
+        if (!document.getElementById("battleContainer")) {
+          const startCalmBgm = () => {
+            if (window.settingsManager && window.settingsManager.sfx) {
+              window.settingsManager.sfx.ensureReady();
+              window.settingsManager.sfx.startBgm("calm");
+            }
+          };
+          startCalmBgm();
+          window.addEventListener("pointerdown", startCalmBgm, { once: true });
+          window.addEventListener("keydown", startCalmBgm, { once: true });
+          window.addEventListener("click", startCalmBgm, { once: true });
+
+          document.addEventListener("click", (e) => {
+            const el = e.target.closest(
+              "button, a, .setting-card, .major-card, .realm-card",
+            );
+            if (
+              el &&
+              window.settingsManager &&
+              window.settingsManager.sfx &&
+              !window.settingsManager.masterMuted &&
+              !window.settingsManager.sfxMuted &&
+              window.settingsManager.sfx.playKeyClick
+            ) {
+              window.settingsManager.sfx.playKeyClick();
+            }
+          });
+        }
+      });
+    </script>
+    <script src="static/js/render/vector_registry.js"></script>
+<script src="static/js/render/character_compositor.js"></script>
+<script src="static/js/render/geometry_factory.js"></script>
+<script src="static/js/data/enemies_catalog.js"></script>
+<script src="static/js/data/majors_catalog.js"></script>
+<script src="static/js/data/afflictions_catalog.js"></script>
+<script src="static/js/data/mutators_catalog.js"></script>
+<script>
+  let activeMajor = "CRAM";
+  if (activeMajor === "CRAMMER") activeMajor = "CRAM";
+  let activeRealm = "OVERWORLD";
+  let activeDifficulty = "medium";
+
+  try {
+    const savedDiff = sessionStorage.getItem("mathinik_difficulty");
+    if (
+      savedDiff &&
+      ["easy", "medium", "hard", "nightmare"].includes(savedDiff)
+    ) {
+      activeDifficulty = savedDiff;
+    }
+  } catch (e) {}
+
+  let activeMutators = [];
+  try {
+    const rawMutators = sessionStorage.getItem("mathinik_active_mutators");
+    if (rawMutators) {
+      activeMutators = JSON.parse(rawMutators);
+      if (!Array.isArray(activeMutators)) activeMutators = [];
+    }
+  } catch (e) {}
+
+  if (typeof MUTATORS_CATALOG !== "undefined") {
+    activeMutators = activeMutators.filter((id) => {
+      const m = MUTATORS_CATALOG[id];
+      return m && (m.scope === "GENERAL" || m.scope === activeRealm);
+    });
+  }
+
+  let currentStageIndex = 1;
+  let tab2Unlocked = true;
+  let tab3Unlocked = false;
+
+  let selectedMilestoneRound = 5;
+
+  const MILESTONE_CONFIG = [
+    {
+      round: 5,
+      label: "R05 BOSS",
+      tier: "BOSS",
+      spanId: "msR05",
+      overworldId: "boss_pythagoras",
+      nethercoreId: "boss_babbage",
+      defaultLore:
+        "First major milestone testing foundational geometric and mechanical computing theorems.",
+    },
+    {
+      round: 10,
+      label: "R10 TITAN BOSS",
+      tier: "TITAN BOSS",
+      spanId: "msR10",
+      overworldId: "boss_newton",
+      nethercoreId: "boss_tesla",
+      defaultLore:
+        "Academy gatekeeper wielding classical mechanics and electromagnetic field cascades.",
+    },
+    {
+      round: 15,
+      label: "R15 BOSS",
+      tier: "BOSS",
+      spanId: "msR15",
+      overworldId: "boss_gauss",
+      nethercoreId: "boss_lovelace",
+      defaultLore:
+        "Intermediate checkpoint demanding rapid modular arithmetic and analytical engine mastery.",
+    },
+    {
+      round: 20,
+      label: "R20 TITAN BOSS",
+      tier: "TITAN BOSS",
+      spanId: "msR20",
+      overworldId: "boss_euler",
+      nethercoreId: "boss_neumann",
+      defaultLore:
+        "High-tier curriculum master executing topological network flow and architecture synthesis.",
+    },
+    {
+      round: 25,
+      label: "R25 BOSS",
+      tier: "BOSS",
+      spanId: "msR25",
+      overworldId: "boss_descartes",
+      nethercoreId: "boss_shannon",
+      defaultLore:
+        "Penultimate milestone evaluating Cartesian coordinate systems and information entropy limiters.",
+    },
+    {
+      round: 30,
+      label: "R30 PINNACLE BOSS",
+      tier: "PINNACLE BOSS",
+      spanId: "msR30",
+      overworldId: "boss_einstein",
+      nethercoreId: "boss_turing",
+      defaultLore:
+        "Pinnacle curriculum titan demanding comprehensive relativistic metric collapse or halting state resolution.",
+    },
+  ];
+
+  const MUTATOR_ICONS_SVG = {
+    CLOCK:
+      '<circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline>',
+    GRID: '<rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect>',
+    EYE_OFF:
+      '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line>',
+    LIST_PLUS:
+      '<line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="16" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line><line x1="19" y1="16" x2="19" y2="22"></line><line x1="16" y1="19" x2="22" y2="19"></line>',
+    SHIELD_ALERT:
+      '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line>',
+    STOPWATCH:
+      '<circle cx="12" cy="13" r="8"></circle><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="5" x2="12" y2="2"></line><line x1="10" y1="2" x2="14" y2="2"></line>',
+    TRENDING_UP:
+      '<polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline>',
+    HELP_CIRCLE:
+      '<circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line>',
+    USER_CHECK:
+      '<path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><polyline points="17 11 19 13 23 9"></polyline>',
+    AWARD:
+      '<circle cx="12" cy="8" r="7"></circle><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline>',
+    TERMINAL_OFF:
+      '<polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line><line x1="2" y1="2" x2="22" y2="22"></line>',
+    ACTIVITY: '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>',
+    REFRESH_CW:
+      '<polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>',
+    ALERT_OCTAGON:
+      '<polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"></polygon><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line>',
+    CODE_ERROR:
+      '<polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="16" x2="12.01" y2="16"></line>',
+  };
+
+  function renderMajorsGrid() {
+    const container = document.getElementById("majorsGridContainer");
+    if (!container || typeof MAJORS_CATALOG === "undefined") return;
+    container.innerHTML = "";
+
+    Object.entries(MAJORS_CATALOG).forEach(([key, m]) => {
+      const card = document.createElement("div");
+      card.className = `major-card-compact ${key === activeMajor ? "selected" : ""}`;
+      card.setAttribute("data-major", key);
+      card.setAttribute("data-combat-type", m.combatType);
+
+      const combatBadgeCls =
+        m.combatType === "MELEE"
+          ? "badge-melee"
+          : m.combatType === "HYBRID"
+            ? "badge-hybrid"
+            : "badge-ranged";
+
+      let badgesHtml = `<span class="badge-capsule ${combatBadgeCls}">${m.combatType}</span>`;
+      (m.damageTypes || ["PHYSICAL"]).forEach((dt) => {
+        const cls =
+          dt === "PHYSICAL"
+            ? "badge-damage-physical"
+            : dt === "MAGIC"
+              ? "badge-damage-magic"
+              : "badge-damage-true";
+        badgesHtml += `<span class="badge-capsule ${cls}">${dt}</span>`;
+      });
+
+      const iconSvg =
+        typeof GeometryFactory !== "undefined"
+          ? GeometryFactory.getMajorSvg(key)
+          : "";
+
+      const moniker = (m.combatRole || m.role || "GENERAL")
+        .replace(/_/g, " ")
+        .toUpperCase();
+
+      const totalBadges = 1 + (m.damageTypes || ["PHYSICAL"]).length;
+      const tripleCls = totalBadges >= 3 ? " has-triple-badges" : "";
+
+      card.innerHTML = `
+        <div class="major-card-compact-head">
+          <div class="major-card-compact-icon">
+            ${iconSvg}
+          </div>
+        </div>
+        <div class="major-card-compact-name">${m.title || m.name}</div>
+        <div class="major-card-compact-moniker">[${moniker}]</div>
+        <div class="major-card-compact-badges${tripleCls}">
+          ${badgesHtml}
+        </div>
+      `;
+
+      card.addEventListener("click", () => {
+        selectMajor(key);
+      });
+
+      container.appendChild(card);
+    });
+  }
+
+  function getSignatureStatusInfo(p) {
+    if (!p) return { label: "ACCELERATION", color: "#38bdf8" };
+    const mid = p.id || "";
+    if (mid === "DATA_SCI") return { label: "ACCELERATION", color: "#06b6d4" };
+    if (mid === "GENETICS") return { label: "SEPSIS", color: "#84cc16" };
+    if (mid === "DENT") return { label: "ARMOR BREAK", color: "#ef4444" };
+
+    const rawAff = p.starterAffliction || "";
+    let cleanKey = rawAff
+      .replace(/^(buff_|debuff_|dot_|cc_)/, "")
+      .toUpperCase();
+    if (cleanKey === "HASTE") cleanKey = "ACCELERATION";
+    const affCatalogKey = rawAff
+      .replace(/^(buff_|debuff_|dot_|cc_)/, "")
+      .toUpperCase();
+    const affObj =
+      typeof AFFLICTIONS_CATALOG !== "undefined"
+        ? AFFLICTIONS_CATALOG[affCatalogKey]
+        : null;
+
+    let label = cleanKey.replace(/_/g, " ");
+    let color =
+      (affObj && (affObj.primaryColor || affObj.color)) ||
+      p.afflictionColor ||
+      "#38bdf8";
+    return { label, color };
+  }
+
+  function renderShowcaseCarousel() {
+    const strip = document.getElementById("showcaseCarouselStrip");
+    if (!strip || typeof MAJORS_CATALOG === "undefined") return;
+    strip.innerHTML = "";
+
+    Object.entries(MAJORS_CATALOG).forEach(([key, m]) => {
+      const item = document.createElement("div");
+      item.className = `showcase-thumb-item ${key === activeMajor ? "active" : ""}`;
+      item.setAttribute("data-major", key);
+
+      const iconSvg =
+        typeof GeometryFactory !== "undefined"
+          ? GeometryFactory.getMajorSvg(key)
+          : "";
+
+      item.innerHTML = `
+        <div class="showcase-thumb-icon">${iconSvg}</div>
+        <div class="showcase-thumb-label">${m.title || m.name}</div>
+      `;
+
+      item.addEventListener("click", () => {
+        selectMajor(key);
+      });
+
+      strip.appendChild(item);
+    });
+  }
+
+  function selectMajor(key) {
+    if (typeof MAJORS_CATALOG === "undefined" || !MAJORS_CATALOG[key]) return;
+    activeMajor = key;
+    tab2Unlocked = true;
+    const pillRealm = document.getElementById("pillTabRealm");
+    if (pillRealm) pillRealm.classList.remove("locked");
+
+    document.querySelectorAll(".major-card-compact").forEach((c) => {
+      c.classList.toggle("selected", c.getAttribute("data-major") === key);
+    });
+    document.querySelectorAll(".showcase-thumb-item").forEach((thumb) => {
+      thumb.classList.toggle("active", thumb.getAttribute("data-major") === key);
+    });
+
+    renderCandidateDossier();
+    updateBottomDock();
+  }
+
+  function cycleShowcaseMajor(direction) {
+    if (typeof MAJORS_CATALOG === "undefined") return;
+    const keys = Object.keys(MAJORS_CATALOG);
+    if (!keys.length) return;
+    const currentIdx = keys.indexOf(activeMajor);
+    const validIdx = currentIdx !== -1 ? currentIdx : 0;
+    const nextIdx = (validIdx + direction + keys.length) % keys.length;
+    selectMajor(keys[nextIdx]);
+  }
+
+  function renderCandidateDossier() {
+    const p =
+      typeof MAJORS_CATALOG !== "undefined" && MAJORS_CATALOG[activeMajor]
+        ? MAJORS_CATALOG[activeMajor]
+        : typeof MAJORS_CATALOG !== "undefined"
+          ? MAJORS_CATALOG.CRAM
+          : null;
+    if (!p) return;
+
+    const avatarBox = document.getElementById("briefingAvatarContainer");
+    if (avatarBox && typeof GeometryFactory !== "undefined") {
+      avatarBox.innerHTML = GeometryFactory.renderHumanoidCharacter(
+        p.heroKey || "student_crammer",
+        80,
+        "player",
+      );
+    }
+
+    const statusInfo = getSignatureStatusInfo(p);
+    const monikerStr = (p.combatRole || p.role || "GENERAL")
+      .replace(/_/g, " ")
+      .toUpperCase();
+
+    document.getElementById("briefingMajorTitle").textContent = (
+      p.title || p.name
+    ).toUpperCase();
+    const cBadge = document.getElementById("briefingCombatBadge");
+    cBadge.textContent = p.combatType;
+    cBadge.className = `badge-capsule ${p.combatType === "MELEE" ? "badge-melee" : p.combatType === "HYBRID" ? "badge-hybrid" : "badge-ranged"}`;
+
+    const roleBadge = document.getElementById("briefingRoleBadge");
+    if (roleBadge) roleBadge.textContent = `[${monikerStr}]`;
+
+    const statusPill = document.getElementById("briefingStatusPill");
+    if (statusPill) {
+      statusPill.textContent = `[ ${statusInfo.label} ]`;
+      statusPill.style.borderColor = statusInfo.color;
+      statusPill.style.color = statusInfo.color;
+      statusPill.style.boxShadow = `0 0 8px ${statusInfo.color}40`;
+    }
+
+    const specialtyBadge = document.getElementById("briefingSpecialtyBadge");
+    if (specialtyBadge) {
+      specialtyBadge.textContent = `[ ${statusInfo.label} ]`;
+      specialtyBadge.style.borderColor = statusInfo.color;
+      specialtyBadge.style.color = statusInfo.color;
+      specialtyBadge.style.backgroundColor = `${statusInfo.color}20`;
+      specialtyBadge.style.boxShadow = `0 0 8px ${statusInfo.color}40`;
+    }
+
+    const dmgContainer = document.getElementById("briefingDamageBadges");
+    let dmgHtml = "";
+    (p.damageTypes || ["PHYSICAL"]).forEach((dt) => {
+      const cls =
+        dt === "PHYSICAL"
+          ? "badge-damage-physical"
+          : dt === "MAGIC"
+            ? "badge-damage-magic"
+            : "badge-damage-true";
+      dmgHtml += `<span class="badge-capsule ${cls}">${dt}</span> `;
+    });
+    dmgContainer.innerHTML = dmgHtml;
+
+    document.getElementById("briefingLoreBox").textContent = p.desc;
+    document.getElementById("statHp").textContent = p.hp;
+    document.getElementById("statAtk").textContent = p.atk;
+    document.getElementById("statSpd").textContent = p.spd;
+    document.getElementById("statDef").textContent = p.def || 0;
+    document.getElementById("statRes").textContent = p.res || 0;
+    document.getElementById("statPen").textContent = p.pen || 0;
+
+    document.getElementById("briefingTraitName").textContent = p.traitName;
+    document.getElementById("briefingTraitDesc").textContent = p.traitDesc;
+    document.getElementById("briefingFastSolveName").textContent =
+      p.fastSolveName;
+    document.getElementById("briefingFastSolveDesc").textContent =
+      p.fastSolveDesc;
+
+    const showcaseAvatar = document.getElementById("showcaseAvatarBust");
+    if (showcaseAvatar && typeof GeometryFactory !== "undefined") {
+      showcaseAvatar.innerHTML = GeometryFactory.renderHumanoidCharacter(
+        p.heroKey || "student_crammer",
+        180,
+        "player",
+      );
+    }
+
+    const scTitle = document.getElementById("showcaseMajorTitle");
+    if (scTitle) scTitle.textContent = (p.title || p.name).toUpperCase();
+
+    const scRole = document.getElementById("showcaseRoleBadge");
+    if (scRole) scRole.textContent = `[${monikerStr}]`;
+
+    const scStatus = document.getElementById("showcaseStatusPill");
+    if (scStatus) {
+      scStatus.textContent = `[ ${statusInfo.label} ]`;
+      scStatus.style.borderColor = statusInfo.color;
+      scStatus.style.color = statusInfo.color;
+      scStatus.style.boxShadow = `0 0 8px ${statusInfo.color}40`;
+    }
+
+    const scCombat = document.getElementById("showcaseCombatBadge");
+    if (scCombat) {
+      scCombat.textContent = p.combatType;
+      scCombat.className = `badge-capsule ${p.combatType === "MELEE" ? "badge-melee" : p.combatType === "HYBRID" ? "badge-hybrid" : "badge-ranged"}`;
+    }
+
+    const scDmg = document.getElementById("showcaseDamageBadges");
+    if (scDmg) {
+      let dHtml = "";
+      (p.damageTypes || ["PHYSICAL"]).forEach((dt) => {
+        const cls =
+          dt === "PHYSICAL"
+            ? "badge-damage-physical"
+            : dt === "MAGIC"
+              ? "badge-damage-magic"
+              : "badge-damage-true";
+        dHtml += `<span class="badge-capsule ${cls}">${dt}</span> `;
+      });
+      scDmg.innerHTML = dHtml;
+    }
+
+    const scSpecialtyBadge = document.getElementById("showcaseSpecialtyBadge");
+    if (scSpecialtyBadge) {
+      scSpecialtyBadge.textContent = `[ ${statusInfo.label} ]`;
+      scSpecialtyBadge.style.borderColor = statusInfo.color;
+      scSpecialtyBadge.style.color = statusInfo.color;
+      scSpecialtyBadge.style.backgroundColor = `${statusInfo.color}20`;
+      scSpecialtyBadge.style.boxShadow = `0 0 8px ${statusInfo.color}40`;
+    }
+
+    const scPedestalQuote = document.getElementById("showcasePedestalQuote");
+    if (scPedestalQuote) {
+      scPedestalQuote.textContent = `"${p.desc}"`;
+    }
+
+    const scLore = document.getElementById("showcaseLoreBox");
+    if (scLore) scLore.textContent = p.desc;
+
+    const scHp = document.getElementById("showcaseStatHp");
+    if (scHp) scHp.textContent = p.hp;
+    const scAtk = document.getElementById("showcaseStatAtk");
+    if (scAtk) scAtk.textContent = p.atk;
+    const scSpd = document.getElementById("showcaseStatSpd");
+    if (scSpd) scSpd.textContent = p.spd;
+    const scDef = document.getElementById("showcaseStatDef");
+    if (scDef) scDef.textContent = p.def || 0;
+    const scRes = document.getElementById("showcaseStatRes");
+    if (scRes) scRes.textContent = p.res || 0;
+    const scPen = document.getElementById("showcaseStatPen");
+    if (scPen) scPen.textContent = p.pen || 0;
+
+    const bHp = document.getElementById("showcaseBarHp");
+    if (bHp)
+      bHp.style.width = `${Math.min(100, Math.max(15, (p.hp / 140) * 100))}%`;
+    const bAtk = document.getElementById("showcaseBarAtk");
+    if (bAtk)
+      bAtk.style.width = `${Math.min(100, Math.max(15, (p.atk / 30) * 100))}%`;
+    const bSpd = document.getElementById("showcaseBarSpd");
+    if (bSpd)
+      bSpd.style.width = `${Math.min(100, Math.max(15, (p.spd / 130) * 100))}%`;
+    const bDef = document.getElementById("showcaseBarDef");
+    if (bDef)
+      bDef.style.width = `${Math.min(100, Math.max(10, ((p.def || 0) / 25) * 100))}%`;
+    const bRes = document.getElementById("showcaseBarRes");
+    if (bRes)
+      bRes.style.width = `${Math.min(100, Math.max(10, ((p.res || 0) / 25) * 100))}%`;
+    const bPen = document.getElementById("showcaseBarPen");
+    if (bPen)
+      bPen.style.width = `${Math.min(100, Math.max(10, ((p.pen || 0) / 20) * 100))}%`;
+
+    const scTraitName = document.getElementById("showcaseTraitName");
+    if (scTraitName) scTraitName.textContent = p.traitName;
+    const scTraitDesc = document.getElementById("showcaseTraitDesc");
+    if (scTraitDesc) scTraitDesc.textContent = p.traitDesc;
+    const scFsName = document.getElementById("showcaseFastSolveName");
+    if (scFsName) scFsName.textContent = p.fastSolveName;
+    const scFsDesc = document.getElementById("showcaseFastSolveDesc");
+    if (scFsDesc) scFsDesc.textContent = p.fastSolveDesc;
+
+    document.querySelectorAll(".showcase-thumb-item").forEach((thumb) => {
+      thumb.classList.toggle(
+        "active",
+        thumb.getAttribute("data-major") === activeMajor,
+      );
+    });
+  }
+
+  function cycleReconBoss(direction) {
+    const currentIdx = MILESTONE_CONFIG.findIndex(
+      (c) => c.round === selectedMilestoneRound,
+    );
+    const validIdx = currentIdx !== -1 ? currentIdx : 0;
+    const nextIdx =
+      (validIdx + direction + MILESTONE_CONFIG.length) %
+      MILESTONE_CONFIG.length;
+    selectedMilestoneRound = MILESTONE_CONFIG[nextIdx].round;
+    renderReconAndMilestones();
+  }
+  window.cycleReconBoss = cycleReconBoss;
+
+  function renderReconAndMilestones() {
+    MILESTONE_CONFIG.forEach((cfg) => {
+      const eid =
+        activeRealm === "OVERWORLD" ? cfg.overworldId : cfg.nethercoreId;
+      const enemy =
+        typeof ENEMIES_CATALOG !== "undefined" ? ENEMIES_CATALOG[eid] : null;
+      const span = document.getElementById(cfg.spanId);
+      if (span) {
+        span.textContent = enemy ? enemy.name : eid;
+      }
+    });
+
+    const activeCfg =
+      MILESTONE_CONFIG.find((c) => c.round === selectedMilestoneRound) ||
+      MILESTONE_CONFIG[0];
+    const enemyId =
+      activeRealm === "OVERWORLD"
+        ? activeCfg.overworldId
+        : activeCfg.nethercoreId;
+    const enemy =
+      typeof ENEMIES_CATALOG !== "undefined" ? ENEMIES_CATALOG[enemyId] : null;
+
+    let tierCls = "tier-boss";
+    if (activeCfg.tier === "TITAN BOSS") {
+      tierCls = "tier-titan";
+    } else if (activeCfg.tier === "PINNACLE BOSS") {
+      tierCls = "tier-pinnacle";
+    }
+
+    const threatCard = document.getElementById("reconThreatCard");
+    if (threatCard) {
+      threatCard.classList.remove("tier-boss", "tier-titan", "tier-pinnacle");
+      threatCard.classList.add(tierCls);
+    }
+
+    const roundTag = document.getElementById("reconRoundTag");
+    if (roundTag) {
+      roundTag.className = `recon-round-tag recon-boss-tag ${tierCls}`;
+      roundTag.textContent = `ROUND ${activeCfg.round} ENCOUNTER • ${activeCfg.tier}`;
+    }
+
+    const stepCounter = document.getElementById("reconStepCounter");
+    if (stepCounter) {
+      const idx = MILESTONE_CONFIG.findIndex(
+        (c) => c.round === selectedMilestoneRound,
+      );
+      const pos = idx !== -1 ? idx + 1 : 1;
+      stepCounter.textContent = `${pos}/${MILESTONE_CONFIG.length}`;
+    }
+
+    const enemyNameEl = document.getElementById("reconEnemyName");
+    if (enemyNameEl) {
+      enemyNameEl.textContent = enemy ? enemy.name : enemyId;
+    }
+
+    const statsEl = document.getElementById("reconEnemyStats");
+    if (statsEl) {
+      const hp = (enemy && enemy.hp) || 0;
+      const atk = (enemy && enemy.atk) || 0;
+      const spd = (enemy && enemy.spd) || 0;
+      const def = (enemy && enemy.def) || 0;
+      const res = (enemy && enemy.res) || 0;
+      const pen = (enemy && enemy.pen) || 0;
+      statsEl.innerHTML = `
+        <span class="stat-chip stat-chip-hp">HP <b>${hp}</b></span>
+        <span class="stat-chip stat-chip-atk">ATK <b>${atk}</b></span>
+        <span class="stat-chip stat-chip-spd">SPD <b>${spd}</b></span>
+        <span class="stat-chip stat-chip-def">DEF <b>${def}</b></span>
+        <span class="stat-chip stat-chip-res">RES <b>${res}</b></span>
+        <span class="stat-chip stat-chip-pen">PEN <b>${pen}</b></span>
+      `;
+    }
+
+    const loreEl = document.getElementById("reconLoreText");
+    if (loreEl) {
+      loreEl.textContent =
+        (enemy && (enemy.lore || enemy.desc)) || activeCfg.defaultLore;
+    }
+
+    const reconAvatarBox = document.getElementById("reconAvatarBox");
+    if (reconAvatarBox && typeof GeometryFactory !== "undefined") {
+      const assetKey = (enemy && enemy.assetKey) || enemyId;
+      reconAvatarBox.innerHTML = GeometryFactory.renderHumanoidCharacter(
+        assetKey,
+        70,
+        "inspect",
+      );
+    }
+
+    const callsign =
+      (enemy && (enemy.moniker || enemy.academicMoniker)) ||
+      TITAN_CALLSIGNS[enemyId] ||
+      (enemy ? enemy.name.toUpperCase() : "UNKNOWN HOSTILE");
+    const callsignEl = document.getElementById("reconCallsign");
+    if (callsignEl) {
+      callsignEl.textContent = callsign;
+    }
+
+    const intelTitle = document.getElementById("realmIntelTitle");
+    const intelBody = document.getElementById("realmIntelBody");
+    if (intelTitle && intelBody) {
+      intelTitle.textContent = `${(enemy ? enemy.name : enemyId).toUpperCase()} :: TACTICAL THREAT ASSESSMENT`;
+      intelBody.textContent =
+        (enemy && (enemy.lore || enemy.desc)) || activeCfg.defaultLore;
+    }
+
+    const hazardsList = document.getElementById("reconHazardsList");
+    if (hazardsList) {
+      const intents = (enemy && enemy.intents) || [];
+      if (intents.length === 0) {
+        hazardsList.innerHTML =
+          '<span class="hazards-empty" style="font-size: 11px; color: var(--text-muted);">Standard direct arithmetic strikes telegraphed.</span>';
+      } else {
+        hazardsList.innerHTML = intents
+          .map((it) => {
+            const dmgType = (
+              it.damageType ||
+              it.type ||
+              "PHYSICAL"
+            ).toUpperCase();
+            const dmgCls = `badge-damage-${dmgType.toLowerCase()}`;
+            const hName = it.name || it.label || it.type || "Hostile Strike";
+            const hDesc = it.desc || "Hostile operational strike telegraphed.";
+            return `<div class="recon-hazard-card"><div class="recon-hazard-row-1"><span class="badge-damage ${dmgCls}">[${dmgType}]</span> <strong class="recon-hazard-title">${hName}</strong></div><div class="recon-hazard-row-2">${hDesc}</div></div>`;
+          })
+          .join("");
+      }
+    }
+  }
+
+  const TITAN_CALLSIGNS = {
+    slacker_jock: "THE CAMPUS LOITERER",
+    silicon_freshman: "THE CORRUPTED DAEMON",
+    boss_pythagoras: "HYPERBOREAN APOLLO",
+    boss_babbage: "THE GRANDFATHER OF MODERN COMPUTING",
+    boss_newton: "GRAVITY'S ABSOLUTE SOVEREIGN",
+    boss_tesla: "HUMANITY'S GREATEST SCIENTIST",
+    boss_gauss: "THE NORTH STAR OF ARITHMETIC",
+    boss_lovelace: "ENCHANTRESS OF NUMBERS",
+    boss_euler: "THE BLIND SEER OF INFINITY",
+    boss_neumann: "WALKING CALCULATION",
+    boss_descartes: "COGITO'S VANGUARD",
+    boss_shannon: "THE ARCHITECT OF INFORMATION",
+    boss_einstein: "THE WARPER OF SPACETIME",
+    boss_turing: "THE UNIVERSAL ORACLE",
+  };
+
+  function renderMutatorsGrid() {
+    const container = document.getElementById("mutatorsCatalogGrid");
+    if (!container || typeof MUTATORS_CATALOG === "undefined") return;
+    container.innerHTML = "";
+
+    const activeFilterBtn = document.querySelector(".scope-filter-btn.active");
+    const activeScope = activeFilterBtn
+      ? activeFilterBtn.getAttribute("data-scope")
+      : "ALL";
+
+    Object.values(MUTATORS_CATALOG).forEach((m) => {
+      if (activeScope !== "ALL" && m.scope !== activeScope) {
+        return;
+      }
+
+      const isRealmIncompatible =
+        m.scope !== "GENERAL" && m.scope !== activeRealm;
+      const isEngaged = activeMutators.includes(m.id);
+
+      const card = document.createElement("div");
+      card.className = `mutator-toggle-card ${isEngaged ? "active" : ""} ${isRealmIncompatible ? "locked-realm" : ""}`;
+      card.setAttribute("data-mutator", m.id);
+      card.setAttribute("data-scope", m.scope);
+
+      const iconSvg = MUTATOR_ICONS_SVG[m.icon] || MUTATOR_ICONS_SVG.CLOCK;
+      const scopeCls =
+        m.scope === "OVERWORLD"
+          ? "scope-overworld"
+          : m.scope === "NETHERCORE"
+            ? "scope-nethercore"
+            : "scope-general";
+      const statusText = isRealmIncompatible
+        ? "REALM LOCKED"
+        : isEngaged
+          ? "ENGAGED"
+          : "STANDBY";
+
+      card.innerHTML = `
+        <div class="mutator-card-header">
+          <span class="mutator-card-title">${m.name}</span>
+          <span class="mutator-status-pill">${statusText}</span>
+        </div>
+        <div class="mutator-card-top">
+          <div class="mutator-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${iconSvg}</svg>
+          </div>
+          <div class="mutator-badges">
+            <span class="mutator-scope-badge ${scopeCls}">${m.scope}</span>
+            <span class="mutator-tag-badge">${m.tag}</span>
+          </div>
+        </div>
+        <div class="mutator-effects-box">
+          <div class="mutator-effect-positive">
+            <svg class="effect-icon-pos" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            <span>${m.descPositive}</span>
+          </div>
+          <div class="mutator-effect-negative">
+            <svg class="effect-icon-neg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            <span>${m.descNegative}</span>
+          </div>
+        </div>
+      `;
+
+      card.addEventListener("click", () => {
+        if (isRealmIncompatible) return;
+        toggleMutator(m.id);
+      });
+
+      container.appendChild(card);
+    });
+
+    renderActiveDeck();
+  }
+
+  function renderActiveDeck() {
+    const countEl = document.getElementById("activeDeckCount");
+    const chipsEl = document.getElementById("activeDeckChips");
+    if (!countEl || !chipsEl) return;
+
+    countEl.textContent = `${activeMutators.length} Engaged`;
+
+    if (activeMutators.length === 0) {
+      chipsEl.innerHTML =
+        '<span class="deck-empty-label">Standard Curriculum (0 Modifiers Active)</span>';
+      return;
+    }
+
+    let chipsHtml = "";
+    activeMutators.forEach((id) => {
+      const m =
+        typeof MUTATORS_CATALOG !== "undefined" ? MUTATORS_CATALOG[id] : null;
+      const label = m ? m.name : id.toUpperCase();
+      chipsHtml += `
+        <div class="active-mutator-chip" data-mutator="${id}">
+          <span>${label}</span>
+          <button type="button" class="btn-remove-mutator" data-remove="${id}" title="Remove modifier"><svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+        </div>
+      `;
+    });
+    chipsEl.innerHTML = chipsHtml;
+
+    chipsEl.querySelectorAll(".btn-remove-mutator").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const removeId = btn.getAttribute("data-remove");
+        toggleMutator(removeId);
+      });
+    });
+  }
+
+  function toggleMutator(key) {
+    if (activeMutators.includes(key)) {
+      activeMutators = activeMutators.filter((m) => m !== key);
+    } else {
+      activeMutators.push(key);
+    }
+    try {
+      sessionStorage.setItem(
+        "mathinik_active_mutators",
+        JSON.stringify(activeMutators),
+      );
+    } catch (e) {}
+
+    renderMutatorsGrid();
+    updateBottomDock();
+  }
+
+  function syncRealmAndDifficultyUI() {
+    const cardOW = document.getElementById("cardOverworld");
+    const cardNC = document.getElementById("cardNethercore");
+    if (activeRealm === "OVERWORLD") {
+      cardOW.classList.add("active");
+      cardNC.classList.remove("active");
+    } else {
+      cardNC.classList.add("active");
+      cardOW.classList.remove("active");
+    }
+
+    const isDynamicScaling =
+      (typeof window !== "undefined" &&
+        window.settingsManager &&
+        window.settingsManager.dynamicMathScaling) ||
+      (typeof localStorage !== "undefined" &&
+        localStorage.getItem("mathinik_dynamic_scaling") === "true");
+
+    document.querySelectorAll(".diff-pill-btn").forEach((btn) => {
+      if (isDynamicScaling) {
+        btn.style.opacity = "0.45";
+        btn.style.pointerEvents = "none";
+      } else {
+        btn.style.opacity = "";
+        btn.style.pointerEvents = "";
+      }
+      if (btn.getAttribute("data-difficulty") === activeDifficulty) {
+        btn.classList.add("active");
+      } else {
+        btn.classList.remove("active");
+      }
+    });
+
+    renderReconAndMilestones();
+    updateBottomDock();
+  }
+
+  function handleRealmSwitch(newRealm) {
+    if (activeRealm !== newRealm) {
+      activeRealm = newRealm;
+      if (typeof MUTATORS_CATALOG !== "undefined") {
+        activeMutators = activeMutators.filter((id) => {
+          const m = MUTATORS_CATALOG[id];
+          return m && (m.scope === "GENERAL" || m.scope === activeRealm);
+        });
+      }
+      try {
+        sessionStorage.setItem(
+          "mathinik_active_mutators",
+          JSON.stringify(activeMutators),
+        );
+        sessionStorage.setItem("mathinik_realm", activeRealm);
+      } catch (e) {}
+    }
+
+    tab3Unlocked = true;
+    document.getElementById("pillTabMutators").classList.remove("locked");
+    syncRealmAndDifficultyUI();
+    renderMutatorsGrid();
+  }
+
+  function updateBottomDock() {
+    const p =
+      typeof MAJORS_CATALOG !== "undefined" && MAJORS_CATALOG[activeMajor]
+        ? MAJORS_CATALOG[activeMajor]
+        : null;
+    if (p) {
+      document.getElementById("dockMajorName").textContent = p.title || p.name;
+      const cBadge = document.getElementById("dockCombatBadge");
+      cBadge.textContent = p.combatType;
+      cBadge.className = `major-combat-badge ${p.combatType === "MELEE" ? "badge-melee" : p.combatType === "HYBRID" ? "badge-hybrid" : "badge-ranged"}`;
+      const dTypes = p.damageTypes || ["PHYSICAL"];
+      const dmgBadge = document.getElementById("dockDmgBadge");
+      if (dmgBadge) {
+        let dmgHtml = "";
+        dTypes.forEach((dt) => {
+          const cls =
+            dt === "PHYSICAL"
+              ? "badge-dmg-physical"
+              : dt === "MAGIC"
+                ? "badge-dmg-magic"
+                : "badge-dmg-true";
+          dmgHtml += `<span class="badge-capsule ${cls}">${dt}</span>`;
+        });
+        dmgBadge.innerHTML = dmgHtml;
+      }
+    }
+
+    document.getElementById("dockRealmName").textContent =
+      activeRealm === "OVERWORLD" ? "THE OVERWORLD" : "THE NETHERCORE";
+    document.getElementById("dockDiffName").textContent =
+      activeDifficulty.toUpperCase();
+    document.getElementById("dockMutatorsCount").textContent =
+      `${activeMutators.length} ACTIVE`;
+
+    const btnBack = document.getElementById("dockBtnBack");
+    const btnProceed = document.getElementById("dockBtnProceed");
+    const btnLaunch = document.getElementById("btnCommenceExam");
+
+    if (currentStageIndex === 1) {
+      btnBack.classList.add("hidden");
+      btnProceed.classList.remove("hidden");
+      btnProceed.textContent = "PROCEED TO REALM SELECTION";
+      btnLaunch.classList.add("hidden");
+    } else if (currentStageIndex === 2) {
+      btnBack.classList.remove("hidden");
+      btnBack.textContent = "CHANGE DISCIPLINE";
+      btnProceed.classList.remove("hidden");
+      btnProceed.textContent = "PROCEED TO MUTATORS";
+      btnLaunch.classList.add("hidden");
+    } else if (currentStageIndex === 3) {
+      btnBack.classList.remove("hidden");
+      btnBack.textContent = "BACK TO REALM";
+      btnProceed.classList.add("hidden");
+      btnLaunch.classList.remove("hidden");
+    }
+  }
+
+  function switchStage(stageNum) {
+    if (stageNum === 2 && !tab2Unlocked) return;
+    if (stageNum === 3 && !tab3Unlocked) return;
+
+    currentStageIndex = stageNum;
+
+    document
+      .getElementById("tabPaneDiscipline")
+      .classList.toggle("active", stageNum === 1);
+    document
+      .getElementById("tabPaneRealm")
+      .classList.toggle("active", stageNum === 2);
+    document
+      .getElementById("tabPaneMutators")
+      .classList.toggle("active", stageNum === 3);
+
+    const pill1 = document.getElementById("pillTabDiscipline");
+    const pill2 = document.getElementById("pillTabRealm");
+    const pill3 = document.getElementById("pillTabMutators");
+
+    pill1.classList.toggle("active", stageNum === 1);
+    pill1.classList.toggle("completed", stageNum > 1);
+
+    pill2.classList.toggle("active", stageNum === 2);
+    pill2.classList.toggle("completed", stageNum > 2);
+    pill2.classList.toggle("locked", !tab2Unlocked);
+
+    pill3.classList.toggle("active", stageNum === 3);
+    pill3.classList.toggle("locked", !tab3Unlocked);
+
+    updateBottomDock();
+  }
+
+  document
+    .getElementById("pillTabDiscipline")
+    .addEventListener("click", () => switchStage(1));
+  document
+    .getElementById("pillTabRealm")
+    .addEventListener("click", () => switchStage(2));
+  document
+    .getElementById("pillTabMutators")
+    .addEventListener("click", () => switchStage(3));
+
+  document.getElementById("dockBtnProceed").addEventListener("click", () => {
+    if (currentStageIndex === 1) {
+      tab2Unlocked = true;
+      document.getElementById("pillTabRealm").classList.remove("locked");
+      switchStage(2);
+    } else if (currentStageIndex === 2) {
+      tab3Unlocked = true;
+      document.getElementById("pillTabMutators").classList.remove("locked");
+      switchStage(3);
+    }
+  });
+
+  document.getElementById("dockBtnBack").addEventListener("click", () => {
+    if (currentStageIndex === 2) {
+      switchStage(1);
+    } else if (currentStageIndex === 3) {
+      switchStage(2);
+    }
+  });
+
+  document
+    .getElementById("cardOverworld")
+    .addEventListener("click", () => handleRealmSwitch("OVERWORLD"));
+  document
+    .getElementById("cardNethercore")
+    .addEventListener("click", () => handleRealmSwitch("NETHERCORE"));
+
+  document.querySelectorAll(".diff-pill-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activeDifficulty = btn.getAttribute("data-difficulty");
+      try {
+        sessionStorage.setItem("mathinik_difficulty", activeDifficulty);
+      } catch (e) {}
+      syncRealmAndDifficultyUI();
+    });
+  });
+
+  document.querySelectorAll(".role-filter-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document
+        .querySelectorAll(".role-filter-btn")
+        .forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      const f = btn.getAttribute("data-filter");
+      document.querySelectorAll(".major-card-compact").forEach((card) => {
+        if (f === "ALL" || card.getAttribute("data-combat-type") === f) {
+          card.classList.remove("hidden");
+        } else {
+          card.classList.add("hidden");
+        }
+      });
+    });
+  });
+
+  document.querySelectorAll(".scope-filter-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document
+        .querySelectorAll(".scope-filter-btn")
+        .forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderMutatorsGrid();
+    });
+  });
+
+  const btnCommenceExam = document.getElementById("btnCommenceExam");
+  btnCommenceExam.addEventListener("click", () => {
+    if (window.settingsManager && window.settingsManager.sfx) {
+      window.settingsManager.sfx.ensureReady();
+      if (window.settingsManager.sfx.playKeyClick) {
+        window.settingsManager.sfx.playKeyClick();
+      }
+    }
+    try {
+      sessionStorage.setItem(
+        "mathinik_active_mutators",
+        JSON.stringify(activeMutators),
+      );
+      sessionStorage.setItem("mathinik_realm", activeRealm);
+      sessionStorage.setItem("mathinik_difficulty", activeDifficulty);
+    } catch (e) {}
+
+    const mutParam =
+      activeMutators.length > 0
+        ? `&mutators=${encodeURIComponent(activeMutators.join(","))}`
+        : "";
+    const targetUrl = `/battle?major=${activeMajor}&realm=${activeRealm}&difficulty=${activeDifficulty}${mutParam}`;
+    if (typeof window.navigateWithCurtain === "function") {
+      window.navigateWithCurtain(targetUrl, "briefingCurtain");
+    } else {
+      window.location.href = targetUrl;
+    }
+  });
+
+  const btnBriefingSettings = document.getElementById("btnBriefingSettings");
+  if (btnBriefingSettings) {
+    btnBriefingSettings.addEventListener("click", () => {
+      if (window.settingsManager) {
+        window.settingsManager.open();
+      }
+    });
+  }
+
+  const btnReconPrev = document.getElementById("btnReconPrev");
+  if (btnReconPrev) {
+    btnReconPrev.addEventListener("click", () => cycleReconBoss(-1));
+  }
+  const btnReconNext = document.getElementById("btnReconNext");
+  if (btnReconNext) {
+    btnReconNext.addEventListener("click", () => cycleReconBoss(1));
+  }
+
+  let briefingViewMode = "showcase";
+  try {
+    const savedMode = localStorage.getItem("mathinik_briefing_view_mode");
+    if (savedMode === "matrix" || savedMode === "showcase") {
+      briefingViewMode = savedMode;
+    }
+  } catch (e) {}
+
+  function setViewMode(mode) {
+    briefingViewMode = mode;
+    try {
+      localStorage.setItem("mathinik_briefing_view_mode", mode);
+    } catch (e) {}
+
+    const isShowcase = mode === "showcase";
+    const btnShowcase = document.getElementById("btnViewShowcase");
+    const btnMatrix = document.getElementById("btnViewMatrix");
+    const stageShowcase = document.getElementById("briefingShowcaseStage");
+    const stageMatrix = document.getElementById("briefingMatrixStage");
+
+    if (btnShowcase) btnShowcase.classList.toggle("active", isShowcase);
+    if (btnMatrix) btnMatrix.classList.toggle("active", !isShowcase);
+    if (stageShowcase) stageShowcase.classList.toggle("hidden", !isShowcase);
+    if (stageMatrix) stageMatrix.classList.toggle("hidden", isShowcase);
+  }
+
+  const btnViewShowcase = document.getElementById("btnViewShowcase");
+  if (btnViewShowcase) {
+    btnViewShowcase.addEventListener("click", () => setViewMode("showcase"));
+  }
+  const btnViewMatrix = document.getElementById("btnViewMatrix");
+  if (btnViewMatrix) {
+    btnViewMatrix.addEventListener("click", () => setViewMode("matrix"));
+  }
+
+  const btnScPrev = document.getElementById("btnShowcasePrev");
+  if (btnScPrev) {
+    btnScPrev.addEventListener("click", () => cycleShowcaseMajor(-1));
+  }
+  const btnScNext = document.getElementById("btnShowcaseNext");
+  if (btnScNext) {
+    btnScNext.addEventListener("click", () => cycleShowcaseMajor(1));
+  }
+
+  window.addEventListener("keydown", (e) => {
+    if (currentStageIndex !== 1) return;
+    if (e.target && ["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName))
+      return;
+    if (e.key === "ArrowLeft") {
+      cycleShowcaseMajor(-1);
+    } else if (e.key === "ArrowRight") {
+      cycleShowcaseMajor(1);
+    }
+  });
+
+  renderMajorsGrid();
+  renderShowcaseCarousel();
+  renderCandidateDossier();
+  setViewMode(briefingViewMode);
+  syncRealmAndDifficultyUI();
+  renderMutatorsGrid();
+  updateBottomDock();
+</script>
+  </body>
+</html>
