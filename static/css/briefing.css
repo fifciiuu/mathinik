@@ -195,6 +195,13 @@
   gap: 12px;
   flex-shrink: 0;
   padding-bottom: 4px;
+  position: relative;
+}
+
+#briefingViewModeToggle {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
 }
 
 .stage-tag-row {
@@ -402,11 +409,13 @@
     0 4px 20px rgba(0, 0, 0, 0.5),
     0 0 15px rgba(56, 189, 248, 0.08);
   border-radius: 10px;
-  padding: 12px;
+  padding: 14px 16px;
   display: flex;
   flex-direction: column;
   gap: 9px;
   overflow-y: auto;
+  min-height: 0;
+  box-sizing: border-box;
 }
 
 .dossier-header-card {
@@ -676,7 +685,6 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  flex: 1;
 }
 
 .parameters-subheading {
@@ -893,7 +901,6 @@
   grid-template-columns: repeat(2, 1fr);
   gap: 10px;
   width: 100%;
-  flex: 1;
 }
 
 .diff-pill-btn {
@@ -901,7 +908,7 @@
   border: 1px solid var(--border-subtle);
   border-radius: 6px;
   min-height: 56px;
-  height: 100%;
+  min-height: 44px;
   padding: 8px;
   font-size: 11px;
   font-weight: 700;
@@ -1910,7 +1917,7 @@
   background: transparent;
   border: none;
   border-radius: 6px;
-  padding: 3px 10px;
+  padding: 4px 12px;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.05em;
@@ -2065,11 +2072,13 @@
 .showcase-stage-right {
   flex: 1;
   min-width: 0;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   gap: 12px;
   overflow-y: auto;
-  padding-right: 4px;
+  padding: 14px 16px;
+  box-sizing: border-box;
 }
 
 .showcase-expanded-stats {

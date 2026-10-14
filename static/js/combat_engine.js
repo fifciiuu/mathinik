@@ -622,6 +622,7 @@ class CombatEngine {
     this.sfx =
       options.sfx || (typeof SfxSynth !== "undefined" ? new SfxSynth() : null);
     this.isSync = !!options.isSync;
+    this.isTutorial = !!options.isTutorial;
 
     this.round = 1;
     this.realm = options.realm || "OVERWORLD";
@@ -1411,12 +1412,17 @@ class CombatEngine {
     this.notifyState();
 
     const pacing = this.animationPacing || "normal";
+    if (this.timelineTimer) {
+      clearTimeout(this.timelineTimer);
+      this.timelineTimer = null;
+    }
     if (this.player.currentAv <= this.enemy.currentAv) {
       if (this.isSync || pacing === "off") {
         this.startPlayerTurn();
       } else {
-        setTimeout(
+        this.timelineTimer = setTimeout(
           () => {
+            this.timelineTimer = null;
             this.startPlayerTurn();
           },
           pacing === "reduced" ? 250 : 550,
@@ -1426,8 +1432,9 @@ class CombatEngine {
       if (this.isSync || pacing === "off") {
         this.executeEnemyTurn();
       } else {
-        setTimeout(
+        this.timelineTimer = setTimeout(
           () => {
+            this.timelineTimer = null;
             this.executeEnemyTurn();
           },
           pacing === "reduced" ? 300 : 650,
@@ -2770,6 +2777,9 @@ class CombatEngine {
       remainingRatio: evalResult.remainingRatio,
       damage: finalDamage,
       damageType: playerDamageType,
+      isUltraFast: Boolean(
+        evalResult.remainingRatio >= 0.85 || evalResult.isUltraFast,
+      ),
       isLateSolve: isLateSolve,
       isMelee: !!this.player.isMelee,
       combatClass: this.player.combatClass || "RANGED",
@@ -2832,11 +2842,29 @@ class CombatEngine {
         hitIndex: hIndex,
         totalHits: hits,
       });
+      if (this.enemy && this.enemy.hp <= 0) {
+        if (this.hitTimers && this.hitTimers.length) {
+          this.hitTimers.forEach((tid) => clearTimeout(tid));
+          this.hitTimers = [];
+        }
+        if (this.playerPostTurnTimer) {
+          clearTimeout(this.playerPostTurnTimer);
+          this.playerPostTurnTimer = null;
+        }
+        if (this.timelineTimer) {
+          clearTimeout(this.timelineTimer);
+          this.timelineTimer = null;
+        }
+        this.finishPlayerTurn();
+      }
     };
 
+    const currentRoundAtAttack = this.round;
+    this.hitTimers = [];
     if (this.isSync || pacing === "off" || pacing === "snappy") {
       for (let h = 0; h < hits; h++) {
         executePlayerDamage(hitDamages[h], h);
+        if (this.enemy && this.enemy.hp <= 0) break;
       }
     } else {
       for (let h = 0; h < hits; h++) {
@@ -2849,12 +2877,25 @@ class CombatEngine {
               : impactDelay + (hits - 2) * hitIntervalMs + finisherDelayMs;
         if (hDelay === 0) {
           executePlayerDamage(hDmg, h);
+          if (this.enemy && this.enemy.hp <= 0) break;
         } else {
-          setTimeout(() => {
+          const tid = setTimeout(() => {
             executePlayerDamage(hDmg, h);
           }, hDelay);
+          this.hitTimers.push(tid);
         }
       }
+    }
+
+    if (
+      this.state === "VICTORY" ||
+      this.round !== currentRoundAtAttack ||
+      (this.enemy && this.enemy.hp <= 0)
+    ) {
+      if (this.state !== "VICTORY" && this.enemy && this.enemy.hp <= 0) {
+        this.finishPlayerTurn();
+      }
+      return;
     }
 
     if (playerDamageType === DAMAGE_TYPES.TRUE) {
@@ -3018,20 +3059,26 @@ class CombatEngine {
     ) {
       postTurnDelay = 250;
     }
-    if (isLateSolve) postTurnDelay = 550;
-    if (hits > 1) {
-      const finisherLandTime =
-        impactDelay + (hits - 2) * hitIntervalMs + finisherDelayMs;
-      postTurnDelay = Math.max(postTurnDelay, finisherLandTime + 200);
+    const finalHitLandingMs =
+      hits > 1
+        ? impactDelay + (hits - 2) * hitIntervalMs + finisherDelayMs
+        : impactDelay;
+    postTurnDelay = finalHitLandingMs + 350;
+    if (this.isSync || pacing === "off" || pacing === "snappy") {
+      postTurnDelay = 0;
     }
-    if (pacing === "reduced" || pacing === "standard")
-      postTurnDelay = 200;
-    else if (pacing === "off" || pacing === "snappy") postTurnDelay = 0;
 
-    if (this.isSync || postTurnDelay === 0) {
+    if (this.state === "VICTORY") {
+      return;
+    }
+
+    if (this.enemy && this.enemy.hp <= 0) {
+      this.finishPlayerTurn();
+    } else if (this.isSync || postTurnDelay === 0) {
       this.finishPlayerTurn();
     } else {
-      setTimeout(() => {
+      this.playerPostTurnTimer = setTimeout(() => {
+        this.playerPostTurnTimer = null;
         this.finishPlayerTurn();
       }, postTurnDelay);
     }
@@ -3150,7 +3197,8 @@ class CombatEngine {
       const absorbed = Math.min(this.player.shield || 0, selfDamage);
       this.player.shield -= absorbed;
       const unblocked = selfDamage - absorbed;
-      this.player.hp = Math.max(0, this.player.hp - unblocked);
+      const minHp = this.isTutorial ? 1 : 0;
+      this.player.hp = Math.max(minHp, this.player.hp - unblocked);
       if (this.onDamageText) {
         this.onDamageText(selfDamage, false, "player", "PHYSICAL");
       }
@@ -3374,7 +3422,8 @@ class CombatEngine {
     const absorbed = Math.min(this.player.shield || 0, selfDamage);
     this.player.shield -= absorbed;
     const unblocked = selfDamage - absorbed;
-    this.player.hp = Math.max(0, this.player.hp - unblocked);
+    const minHp = this.isTutorial ? 1 : 0;
+    this.player.hp = Math.max(minHp, this.player.hp - unblocked);
     if (this.onDamageText) {
       this.onDamageText(selfDamage, false, "player", "PHYSICAL");
       this.onDamageText("TIMEOUT", false, "player");
@@ -3464,6 +3513,13 @@ class CombatEngine {
   }
 
   finishPlayerTurn() {
+    if (this.state === "VICTORY") {
+      return;
+    }
+    if (this.playerPostTurnTimer) {
+      clearTimeout(this.playerPostTurnTimer);
+      this.playerPostTurnTimer = null;
+    }
     this.currentProblem = null;
     this.clearTurnCountdown();
     this.state = "IN_COMBAT";
@@ -3475,13 +3531,23 @@ class CombatEngine {
 
     if (this.enemy && this.enemy.hp <= 0) {
       this.handleVictory();
+      return;
     } else if (this.enemy) {
       this.stepTimeline();
     }
   }
 
   executeEnemyTurn() {
-    if (this.state !== "IN_COMBAT" || !this.enemy || this.enemy.hp <= 0) {
+    if (!this.enemy) {
+      return;
+    }
+    if (this.enemy.hp <= 0) {
+      if (this.state !== "VICTORY") {
+        this.handleVictory();
+      }
+      return;
+    }
+    if (this.state !== "IN_COMBAT") {
       return;
     }
     this.isTurnResolving = true;
@@ -5069,7 +5135,8 @@ class CombatEngine {
     }
 
     if (unblocked > 0) {
-      target.hp = Math.max(0, target.hp - unblocked);
+      const minHp = this.isTutorial && target === this.player ? 1 : 0;
+      target.hp = Math.max(minHp, target.hp - unblocked);
     }
 
     if (
@@ -5656,7 +5723,8 @@ class CombatEngine {
         const rawDmg = Math.round((target.maxHp || 100) * hpPct * stacks);
         const dmg = Math.min(rawDmg, dmgClamp);
 
-        target.hp = Math.max(0, target.hp - dmg);
+        const minHp = this.isTutorial && target === this.player ? 1 : 0;
+        target.hp = Math.max(minHp, target.hp - dmg);
         if (this.runDiagnostics) {
           if (isTargetEnemy) {
             this.runDiagnostics.totalDmgDealt += dmg;
@@ -5704,7 +5772,8 @@ class CombatEngine {
         }
       } else if (st.type === "HEMOTOXIN") {
         const dmg = Math.min(35, st.value || 15);
-        target.hp = Math.max(0, target.hp - dmg);
+        const minHp = this.isTutorial && target === this.player ? 1 : 0;
+        target.hp = Math.max(minHp, target.hp - dmg);
         if (this.runDiagnostics && isTargetEnemy) {
           this.runDiagnostics.totalDmgDealt += dmg;
           this.runDiagnostics.dotDmgDealt += dmg;
@@ -5721,7 +5790,8 @@ class CombatEngine {
         if (st.duration > 0) remaining.push(st);
       } else if (st.type === "CYTOTOXIC_SHOCK") {
         const dmg = Math.min(40, st.value || 18);
-        target.hp = Math.max(0, target.hp - dmg);
+        const minHp = this.isTutorial && target === this.player ? 1 : 0;
+        target.hp = Math.max(minHp, target.hp - dmg);
         if (this.runDiagnostics && isTargetEnemy) {
           this.runDiagnostics.totalDmgDealt += dmg;
           this.runDiagnostics.dotDmgDealt += dmg;
@@ -6239,6 +6309,9 @@ class CombatEngine {
   }
 
   handleVictory() {
+    if (this.state === "VICTORY") {
+      return;
+    }
     this.isBgmAccelerated = false;
     this.isPlayerCriticalAccelerated = false;
     this.onBgmTempoReset();

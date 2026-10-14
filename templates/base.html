@@ -54,9 +54,10 @@
             styleEl.id = "inlineCursorStyle";
             document.head.appendChild(styleEl);
           }
+          var ptrSelectors = "button, a, .btn, [role='button'], input[type='button'], input[type='submit'], select, .setting-card, .preset-pill-btn, .toggle-switch, .major-card, .major-card-compact, .showcase-thumb-item, .showcase-cycle-btn, .flow-pill:not(.locked), .view-mode-btn, .role-filter-btn, .scope-filter-btn, .realm-toggle-card, .diff-pill-btn, .recon-step-btn, .mutator-toggle-card:not(.locked-realm), .perk-draft-card, .codex-card, .titan-card, .codex-tab-btn, .codex-filter-pill, .manual-subtab-btn, .numpad-btn, .tool-btn, .pause-tab-btn, .settings-tab-btn, .history-tab-btn, .pvp-major-btn, .pvp-perk-card, .meta-id-chip, .profile-avatar-wrapper, .fighter-stat-plate, .relic-chip, .setting-card-mini, .pvp-bento-card, .btn-primary-briefing, .btn-ghost-abandon, .nav-action-btn, .nav-btn-icon, .nav-close-btn, .modal-close-btn, .volume-mute-btn, .btn-tut-banner-next, .btn-pvp-clock, .answer-submit-btn, .presence-badge, .candidate-dossier-pill, .radar-stat-pill, .milestone-marker, .intel-boss-card, [tabindex='0']";
           styleEl.textContent =
             "body, button, a, input, select, textarea { cursor: url('" + pack.def + "') 2 2, auto !important; }\n" +
-            "button, a, .btn, [role='button'], input[type='button'], input[type='submit'] { cursor: url('" + pack.ptr + "') 12 12, pointer !important; }\n" +
+            ptrSelectors + " { cursor: url('" + pack.ptr + "') 12 12, pointer !important; }\n" +
             "input[type='text'], input[type='number'], textarea { cursor: url('" + pack.txt + "') 12 12, text !important; }\n" +
             "@media (pointer: coarse) { body, button, a, input, select, textarea { cursor: auto !important; } }";
         };
@@ -448,19 +449,6 @@
               >
                 <span class="toggle-thumb"></span>
               </button>
-            </div>
-            <div class="settings-toggle-row" style="margin-top: 10px;">
-              <div class="toggle-text-group">
-                <div class="toggle-title">Cursor Theme</div>
-                <div class="toggle-desc">
-                  Select styling: Blueprint Stylus, Chalk &amp; Slate, or Quantum Terminal.
-                </div>
-              </div>
-              <div class="settings-option-grid" id="cursorThemeOptions" style="display: flex; gap: 6px;">
-                <button type="button" class="setting-card-mini active" data-cursor-theme="blueprint" style="padding: 5px 9px; font-size: 10px; font-weight: 800; border-radius: 4px; background: var(--bg-card); border: 1px solid var(--border-subtle); color: var(--text-main);">BLUEPRINT</button>
-                <button type="button" class="setting-card-mini" data-cursor-theme="chalk" style="padding: 5px 9px; font-size: 10px; font-weight: 800; border-radius: 4px; background: var(--bg-card); border: 1px solid var(--border-subtle); color: var(--text-main);">CHALK</button>
-                <button type="button" class="setting-card-mini" data-cursor-theme="quantum" style="padding: 5px 9px; font-size: 10px; font-weight: 800; border-radius: 4px; background: var(--bg-card); border: 1px solid var(--border-subtle); color: var(--text-main);">QUANTUM</button>
-              </div>
             </div>
           </div>
         </div>

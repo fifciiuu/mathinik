@@ -795,20 +795,30 @@ class ArenaViewController {
 
   spawnFloatingCombatText(target = "enemy", amount = 10, type = "PHYSICAL", isCrit = false) {
     if (!this.dom.stage) return;
-    const pod = target === "player" ? this.dom.playerPod : this.dom.enemyPod;
+    const pod = target === "player" ? (document.getElementById("playerFighterPod") || this.dom.playerPod) : (document.getElementById("enemyFighterPod") || this.dom.enemyPod);
     const badge = document.createElement("div");
-    badge.className = "lab-floating-dmg";
+    badge.className = "floating-dmg-text";
+    badge.style.position = "absolute";
+    badge.style.top = "25%";
+    badge.style.left = "50%";
+    badge.style.transform = "translateX(-50%)";
+    badge.style.zIndex = "80";
 
     const typeClass = type === "TRUE"
       ? "dmg-true"
       : type === "MAGIC" || type === "ARCANE"
         ? "dmg-magic"
-        : "dmg-phys";
+        : "dmg-physical";
     badge.classList.add(typeClass);
-    if (isCrit) badge.classList.add("dmg-crit");
+    if (isCrit) badge.classList.add("crit");
 
-    const safeAmount = amount !== undefined && amount !== null ? amount : 0;
-    badge.textContent = (isCrit ? "CRIT " : "") + String(safeAmount);
+    if (amount === "DODGE" || amount === "DODGE!") {
+      badge.classList.add("dodge");
+      badge.textContent = "DODGE!";
+    } else {
+      const safeAmount = amount !== undefined && amount !== null ? amount : 0;
+      badge.textContent = (isCrit ? "CRIT " : "") + String(safeAmount);
+    }
 
     if (pod) {
       pod.appendChild(badge);
@@ -877,7 +887,7 @@ class ArenaViewController {
     const p1y = Math.min(p0y, p2y) + arcY;
 
     const projectile = document.createElement("div");
-    projectile.className = `lab-lane-projectile projectile-${spellType} dir-${fromTarget}-to-${toTarget}`;
+    projectile.className = `spell-projectile projectile-${spellType} dir-${fromTarget}-to-${toTarget}`;
     if (isCrit) projectile.classList.add("crit");
     if (isUltraFast) projectile.classList.add("ultrafast");
     projectile.style.position = "absolute";
@@ -944,7 +954,9 @@ class ArenaViewController {
   }
 
   shoutBubble(target = "enemy", text = "Ready!", durationMs = 800, extraClass = "") {
-    const bubble = target === "player" ? this.dom.playerBubble : this.dom.enemyBubble;
+    const bubble = target === "player"
+      ? (document.getElementById("playerBubble") || this.dom.playerBubble)
+      : (document.getElementById("enemyBubble") || this.dom.enemyBubble);
     if (!bubble) return;
 
     if (
@@ -970,7 +982,9 @@ class ArenaViewController {
   }
 
   clearBubble(target = "enemy") {
-    const bubble = target === "player" ? this.dom.playerBubble : this.dom.enemyBubble;
+    const bubble = target === "player"
+      ? (document.getElementById("playerBubble") || this.dom.playerBubble)
+      : (document.getElementById("enemyBubble") || this.dom.enemyBubble);
     if (!bubble) return;
     bubble.className = `speech-bubble bubble-${target} hidden`;
     bubble.textContent = "";

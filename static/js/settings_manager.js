@@ -75,16 +75,6 @@ class SettingsManager {
     } catch (e) {}
     this.cursorEffects = storedCursorFx;
 
-    let storedCursorTheme = "blueprint";
-    try {
-      storedCursorTheme =
-        localStorage.getItem("mathinik_cursor_theme") || "blueprint";
-    } catch (e) {}
-    this.cursorTheme = ["blueprint", "chalk", "quantum"].includes(storedCursorTheme)
-      ? storedCursorTheme
-      : "blueprint";
-    this.cursorThemeCards = [];
-
     try {
       sessionStorage.removeItem("mathinik_settings_tab");
       localStorage.removeItem("mathinik_settings_tab");
@@ -246,7 +236,6 @@ class SettingsManager {
       vignette: this.vignette,
       screenShake: this.screenShake,
       cursorEffects: this.cursorEffects,
-      cursorTheme: this.cursorTheme,
       dynamicMathScaling: this.dynamicMathScaling,
       ghostPacing: this.ghostPacing,
       masterMuted: this.masterMuted,
@@ -724,10 +713,6 @@ class SettingsManager {
       ),
     );
 
-    this.cursorThemeCards = Array.from(
-      document.querySelectorAll("[data-cursor-theme]"),
-    );
-
     document.querySelectorAll('[data-action="open-settings"]').forEach((el) => {
       el.addEventListener("click", () => this.open());
     });
@@ -1034,15 +1019,6 @@ class SettingsManager {
       });
     });
 
-    this.cursorThemeCards.forEach((card) => {
-      card.addEventListener("click", () => {
-        const theme = card.getAttribute("data-cursor-theme");
-        if (theme) {
-          this.setCursorTheme(theme);
-        }
-      });
-    });
-
     this.vfxCards.forEach((card) => {
       card.addEventListener("click", () => {
         const chosen = card.getAttribute("data-value");
@@ -1281,18 +1257,6 @@ class SettingsManager {
       }
     });
 
-    this.cursorThemeCards.forEach((card) => {
-      if (card.getAttribute("data-cursor-theme") === this.cursorTheme) {
-        card.classList.add("active");
-        card.style.borderColor = "var(--accent-cyan)";
-        card.style.background = "rgba(56, 189, 248, 0.2)";
-      } else {
-        card.classList.remove("active");
-        card.style.borderColor = "var(--border-subtle)";
-        card.style.background = "var(--bg-card)";
-      }
-    });
-
     this.vfxCards.forEach((card) => {
       if (card.getAttribute("data-value") === this.vfxQuality) {
         card.classList.add("active");
@@ -1370,28 +1334,6 @@ class SettingsManager {
     } catch (e) {}
     this.applyBodyClasses();
     this.syncDom();
-    this.emitChange();
-  }
-
-  setCursorTheme(theme) {
-    const valid = ["blueprint", "chalk", "quantum"];
-    const chosen = valid.includes(theme) ? theme : "blueprint";
-    this.cursorTheme = chosen;
-    try {
-      localStorage.setItem("mathinik_cursor_theme", chosen);
-    } catch (e) {}
-    if (typeof window.applyMathinikCursorTheme === "function") {
-      window.applyMathinikCursorTheme(chosen);
-    }
-    this.syncDom();
-    if (
-      this.sfx &&
-      !this.masterMuted &&
-      !this.sfxMuted &&
-      this.sfx.playKeyClick
-    ) {
-      this.sfx.playKeyClick();
-    }
     this.emitChange();
   }
 

@@ -99,26 +99,26 @@ endblock %} {% block extra_css %}
           <span class="panel-tag">STAGE 01</span>
           <h2 class="panel-heading">CANDIDATE LOADOUT</h2>
         </div>
+        <div class="briefing-view-mode-pills" id="briefingViewModeToggle">
+          <button
+            type="button"
+            class="view-mode-btn active"
+            id="btnViewShowcase"
+            data-mode="showcase"
+          >
+            SHOWCASE
+          </button>
+          <button
+            type="button"
+            class="view-mode-btn"
+            id="btnViewMatrix"
+            data-mode="matrix"
+          >
+            MATRIX
+          </button>
+        </div>
         <div class="stage-filter-row">
-          <div class="briefing-view-mode-pills" id="briefingViewModeToggle">
-            <button
-              type="button"
-              class="view-mode-btn active"
-              id="btnViewShowcase"
-              data-mode="showcase"
-            >
-              SHOWCASE
-            </button>
-            <button
-              type="button"
-              class="view-mode-btn"
-              id="btnViewMatrix"
-              data-mode="matrix"
-            >
-              MATRIX
-            </button>
-          </div>
-          <div class="role-filter-pills" id="disciplineFilterRow">
+          <div class="role-filter-pills" id="disciplineFilterRow" style="display: none;">
             <button
               type="button"
               class="role-filter-btn active"

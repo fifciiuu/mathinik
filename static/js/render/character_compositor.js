@@ -340,7 +340,7 @@ class CharacterCompositor {
     const height = Math.round(size * 1.36);
     const cleanKey = (characterKey || "").toLowerCase().trim();
     const gradId = `char_grad_${cleanKey}_${role}`;
-    return `<svg width="${width}" height="${height}" viewBox="0 0 96 130" class="character-humanoid-svg character-${role}"><defs><linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0284c7"/></linearGradient></defs><rect x="36" y="50" width="24" height="40" rx="6" fill="url(#${gradId})"/><circle cx="48" cy="30" r="14" fill="#fed7aa"/></svg>`;
+    return `<svg width="${width}" height="${height}" viewBox="0 0 96 130" class="character-humanoid-svg character-${role}"><defs><linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0284c7"/></linearGradient></defs><g class="char-torso-root"><rect x="36" y="50" width="24" height="40" rx="6" fill="url(#${gradId})"/><circle cx="48" cy="30" r="14" fill="#fed7aa"/></g></svg>`;
   }
 }
 

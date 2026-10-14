@@ -1033,42 +1033,44 @@ class GeometryFactory {
             <ellipse cx="48" cy="130" rx="24" ry="4" fill="rgba(0,0,0,0.3)" />
           </g>
 
-          ${legsSvg}
-          ${torsoSvg}
+          <g class="char-torso-root">
+            ${legsSvg}
+            ${torsoSvg}
 
-          <g class="char-limb char-left-arm">
-            <path d="M 34 52 Q 26 64 29 74" stroke="url(#${armGradId})" stroke-width="7" stroke-linecap="round" fill="none" />
-            <circle cx="29" cy="75" r="3.5" fill="url(#${skinGradId})" />
-          </g>
-
-          <g class="char-limb char-head">
-            <circle cx="48" cy="30" r="14" fill="url(#${skinGradId})" />
-            <g class="char-eyes">
-              <g class="char-eyes-normal">
-                <circle cx="43" cy="30" r="1.5" fill="${eyeColor}" />
-                <circle cx="53" cy="30" r="1.5" fill="${eyeColor}" />
-              </g>
-              <g class="char-eyes-sleep" style="display:none">
-                <path d="M 41 30 Q 43 32.5 45 30" stroke="${eyeColor}" stroke-width="1.6" fill="none" stroke-linecap="round" />
-                <path d="M 51 30 Q 53 32.5 55 30" stroke="${eyeColor}" stroke-width="1.6" fill="none" stroke-linecap="round" />
-              </g>
-              <g class="char-eyes-stun" style="display:none">
-                <line x1="41.5" y1="28.5" x2="44.5" y2="31.5" stroke="${eyeColor}" stroke-width="1.5" stroke-linecap="round" />
-                <line x1="44.5" y1="28.5" x2="41.5" y2="31.5" stroke="${eyeColor}" stroke-width="1.5" stroke-linecap="round" />
-                <line x1="51.5" y1="28.5" x2="54.5" y2="31.5" stroke="${eyeColor}" stroke-width="1.5" stroke-linecap="round" />
-                <line x1="54.5" y1="28.5" x2="51.5" y2="31.5" stroke="${eyeColor}" stroke-width="1.5" stroke-linecap="round" />
-              </g>
+            <g class="char-limb char-left-arm">
+              <path d="M 34 52 Q 26 64 29 74" stroke="url(#${armGradId})" stroke-width="7" stroke-linecap="round" fill="none" />
+              <circle cx="29" cy="75" r="3.5" fill="url(#${skinGradId})" />
             </g>
-            ${faceDetails}
-            ${hairSvg}
-            ${headAccessory}
-          </g>
 
-          <g class="char-limb char-right-arm character-right-arm">
-            <path d="M 60 52 Q 72 58 78 64" stroke="url(#${armGradId})" stroke-width="7" stroke-linecap="round" fill="none" />
-            <circle cx="79" cy="65" r="4" fill="url(#${skinGradId})" />
-            <g class="weapon-container char-weapon-visual" style="transform-box: fill-box; transform-origin: center;">
-              ${weaponSvg}
+            <g class="char-limb char-head">
+              <circle cx="48" cy="30" r="14" fill="url(#${skinGradId})" />
+              <g class="char-eyes">
+                <g class="char-eyes-normal">
+                  <circle cx="43" cy="30" r="1.5" fill="${eyeColor}" />
+                  <circle cx="53" cy="30" r="1.5" fill="${eyeColor}" />
+                </g>
+                <g class="char-eyes-sleep" style="display:none">
+                  <path d="M 41 30 Q 43 32.5 45 30" stroke="${eyeColor}" stroke-width="1.6" fill="none" stroke-linecap="round" />
+                  <path d="M 51 30 Q 53 32.5 55 30" stroke="${eyeColor}" stroke-width="1.6" fill="none" stroke-linecap="round" />
+                </g>
+                <g class="char-eyes-stun" style="display:none">
+                  <line x1="41.5" y1="28.5" x2="44.5" y2="31.5" stroke="${eyeColor}" stroke-width="1.5" stroke-linecap="round" />
+                  <line x1="44.5" y1="28.5" x2="41.5" y2="31.5" stroke="${eyeColor}" stroke-width="1.5" stroke-linecap="round" />
+                  <line x1="51.5" y1="28.5" x2="54.5" y2="31.5" stroke="${eyeColor}" stroke-width="1.5" stroke-linecap="round" />
+                  <line x1="54.5" y1="28.5" x2="51.5" y2="31.5" stroke="${eyeColor}" stroke-width="1.5" stroke-linecap="round" />
+                </g>
+              </g>
+              ${faceDetails}
+              ${hairSvg}
+              ${headAccessory}
+            </g>
+
+            <g class="char-limb char-right-arm character-right-arm">
+              <path d="M 60 52 Q 72 58 78 64" stroke="url(#${armGradId})" stroke-width="7" stroke-linecap="round" fill="none" />
+              <circle cx="79" cy="65" r="4" fill="url(#${skinGradId})" />
+              <g class="weapon-container char-weapon-visual" style="transform-box: fill-box; transform-origin: center;">
+                ${weaponSvg}
+              </g>
             </g>
           </g>
         ${flipClose}

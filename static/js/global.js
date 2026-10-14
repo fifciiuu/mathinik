@@ -673,9 +673,11 @@ if (typeof document !== "undefined") {
     );
     const mathEngine = new MathEngine();
 
+    let isTutorial = false;
     let activeMutators = [];
     try {
       const urlParams = new URLSearchParams(window.location.search);
+      isTutorial = urlParams.get("tutorial") === "1" || Boolean(config && config.is_tutorial);
       const urlMutators = urlParams.get("mutators");
       if (urlMutators) {
         activeMutators = urlMutators
@@ -787,9 +789,13 @@ if (typeof document !== "undefined") {
       hallwayDuelStage: document.getElementById("hallwayDuelStage"),
       hallwayStageCamera: document.getElementById("hallwayStageCamera"),
       playerFighterPod: document.getElementById("playerFighterPod"),
-      playerBubble: document.getElementById("playerBubble"),
+      get playerBubble() {
+        return document.getElementById("playerBubble");
+      },
       enemyFighterPod: document.getElementById("enemyFighterPod"),
-      enemyBubble: document.getElementById("enemyBubble"),
+      get enemyBubble() {
+        return document.getElementById("enemyBubble");
+      },
       spellLane: document.getElementById("spellLane"),
       avTrack: document.getElementById("avTrack"),
       playerCard: document.getElementById("playerCard"),
@@ -1362,6 +1368,7 @@ if (typeof document !== "undefined") {
       difficulty: activeDifficulty,
       mutators: activeMutators,
       dynamicMathScaling: dynamicMathScaling,
+      isTutorial: isTutorial,
       isSync: false,
       animationPacing: window.settingsManager
         ? window.settingsManager.animPacing
@@ -1490,6 +1497,67 @@ if (typeof document !== "undefined") {
     }
 
     combatEngine.notifyState();
+
+    if (isTutorial) {
+      const tutBanner = document.getElementById("tutorialOnboardingBanner");
+      const tutPhase = document.getElementById("tutBannerPhase");
+      const tutTitle = document.getElementById("tutBannerTitle");
+      const tutDesc = document.getElementById("tutBannerDesc");
+      const tutNextBtn = document.getElementById("btnTutBannerNext");
+
+      const tutSteps = [
+        {
+          phase: "STAGE 1 / 3",
+          title: "SPEED ZONES & FAST-SOLVE CRITS",
+          desc: "Solve rapidly within the upper speed gauge to land guaranteed Critical Hits with massive bonus damage!",
+          btn: "NEXT STAGE >"
+        },
+        {
+          phase: "STAGE 2 / 3",
+          title: "DOT FUSIONS: BURN + SEPSIS -> ACIDIC PYRE",
+          desc: "Stack elemental afflictions to unleash devastating combinatorial fusions like Burn + Sepsis into Acidic Pyre!",
+          btn: "NEXT STAGE >"
+        },
+        {
+          phase: "STAGE 3 / 3",
+          title: "COMPOSURE BREAK & STAGGER",
+          desc: "Deplete the enemy composure gauge to trigger STAGGER, breaking their guard and delaying upcoming actions!",
+          btn: "COMPLETE TUTORIAL"
+        }
+      ];
+
+      let tutStepIdx = 0;
+      const renderTutStep = (idx) => {
+        if (!tutBanner) return;
+        tutBanner.style.display = "flex";
+        const step = tutSteps[idx];
+        if (tutPhase) tutPhase.textContent = step.phase;
+        if (tutTitle) tutTitle.textContent = step.title;
+        if (tutDesc) tutDesc.textContent = step.desc;
+        if (tutNextBtn) tutNextBtn.textContent = step.btn;
+      };
+
+      const finishTutorial = () => {
+        try {
+          localStorage.setItem("mathinik_tutorial_completed", "true");
+        } catch (e) {}
+        window.location.href = "/briefing";
+      };
+
+      if (tutBanner) {
+        renderTutStep(0);
+        if (tutNextBtn) {
+          tutNextBtn.addEventListener("click", () => {
+            tutStepIdx++;
+            if (tutStepIdx < tutSteps.length) {
+              renderTutStep(tutStepIdx);
+            } else {
+              finishTutorial();
+            }
+          });
+        }
+      }
+    }
 
     startInitialCorridorTraversal(() => {
       combatEngine.startBattle(
@@ -3881,14 +3949,23 @@ if (typeof document !== "undefined") {
         }
       } else if (pacing !== "off" && dom.spellLane) {
         const launchDelay = pacing === "reduced" ? 0 : 460;
+        const isUltraFast = Boolean(
+          spellData.isUltraFast || spellData.solveTier === "ultrafast",
+        );
         let flightDuration =
           pacing === "reduced"
             ? spellData.isLateSolve
               ? 250
-              : 200
+              : isUltraFast
+                ? 160
+                : 200
             : spellData.isLateSolve
               ? 490
-              : 360;
+              : isUltraFast
+                ? 240
+                : spellData.isCrit
+                  ? 300
+                  : 360;
         let chargeTip = null;
         if (
           launchDelay > 0 &&
@@ -3915,7 +3992,7 @@ if (typeof document !== "undefined") {
             proj.className = "spell-projectile spell-player-blunder";
           } else {
             const courseClass = `spell-${(spellData.major === "CRAMMER" ? "cram" : spellData.major || "cram").toLowerCase()}`;
-            proj.className = `spell-projectile ${courseClass}${spellData.isCrit ? " crit" : ""}`;
+            proj.className = `spell-projectile ${courseClass}${spellData.isCrit ? " crit" : ""}${isUltraFast ? " ultrafast" : ""}`;
           }
 
           const stageRect = (dom.hallwayDuelStage || dom.spellLane).getBoundingClientRect();
@@ -6429,6 +6506,13 @@ if (typeof document !== "undefined") {
     }
 
     function handleGraduatePrompt(data, done) {
+      if (isTutorial) {
+        try {
+          localStorage.setItem("mathinik_tutorial_completed", "true");
+        } catch (e) {}
+        window.location.href = "/briefing";
+        return;
+      }
       if (sfx && typeof sfx.resetBgmTempo === "function") {
         sfx.resetBgmTempo();
       }
@@ -7576,6 +7660,13 @@ if (typeof document !== "undefined") {
             debriefAutoRedirectTimer = null;
           }
           if (typeof window !== "undefined") {
+            if (isTutorial) {
+              try {
+                localStorage.setItem("mathinik_tutorial_completed", "true");
+              } catch (e) {}
+              window.location.href = "/briefing";
+              return;
+            }
             window.location.href = "/debrief";
           }
         };
@@ -8234,6 +8325,13 @@ if (typeof document !== "undefined") {
         dom.btnCompactExamineDebrief.addEventListener("click", (e) => {
           e.preventDefault();
           if (typeof window !== "undefined") {
+            if (isTutorial) {
+              try {
+                localStorage.setItem("mathinik_tutorial_completed", "true");
+              } catch (e) {}
+              window.location.href = "/briefing";
+              return;
+            }
             window.location.href = "/debrief";
           }
         });

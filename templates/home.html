@@ -140,27 +140,6 @@
           <circle cx="12" cy="7" r="4"></circle>
         </svg>
       </a>
-      <a
-        href="/tutorial"
-        class="nav-action-btn"
-        id="btnHomeTutorial"
-        title="Matriculation Tutorial"
-        aria-label="Tutorial"
-      >
-        <svg
-          class="nav-icon-svg"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <circle cx="12" cy="12" r="10"></circle>
-          <polygon points="10 8 16 12 10 16 10 8"></polygon>
-        </svg>
-      </a>
       {% if is_dev %}
       <a
         href="/dev/combat-lab"
@@ -190,18 +169,29 @@
         <span class="hub-card-tag" style="color: #38bdf8;">COLLEGIATE DUEL (LAN PVP)</span>
         <h2 class="hub-card-title">TACTICAL PEER-TO-PEER EXAMINATION</h2>
       </div>
-      <div class="hub-card-content" style="display: flex; flex-direction: column; gap: 10px;">
-        <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(15, 23, 42, 0.6); padding: 8px 12px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.06);">
-          <span style="font-family: var(--font-mono); font-size: 0.72rem; color: #10b981; font-weight: 700;">● STATUS: [ONLINE]</span>
-          <span style="font-family: var(--font-mono); font-size: 0.72rem; color: #94a3b8;">IP: 192.168.1.14:5000</span>
+      <div class="hub-card-content" style="display: flex; flex-direction: column; gap: 8px;">
+        <div class="pvp-feature-bento-grid">
+          <div class="pvp-bento-card">
+            <span class="pvp-bento-icon">⚡</span>
+            <div class="pvp-bento-title">SYNCHRONIZED DUELS</div>
+            <div class="pvp-bento-desc">Real-time head-to-head arithmetic dueling</div>
+          </div>
+          <div class="pvp-bento-card">
+            <span class="pvp-bento-icon">📜</span>
+            <div class="pvp-bento-title">STANDALONE DRAFTING</div>
+            <div class="pvp-bento-desc">4-tier curriculum and 13 perk synergies</div>
+          </div>
+          <div class="pvp-bento-card">
+            <span class="pvp-bento-icon">🔒</span>
+            <div class="pvp-bento-title">ZERO CLOUD DEPENDENCY</div>
+            <div class="pvp-bento-desc">Pure offline LAN &amp; ad-hoc subnet hosting</div>
+          </div>
+          <div class="pvp-bento-card">
+            <span class="pvp-bento-icon">📱</span>
+            <div class="pvp-bento-title">CROSS-DEVICE ENGINE</div>
+            <div class="pvp-bento-desc">Instant play across PC, tablets, and phones</div>
+          </div>
         </div>
-        <div style="font-family: var(--font-mono); font-size: 0.72rem; color: #38bdf8;">PROTOCOL: LAN BROADCAST / HTTP SWEEP • LATENCY: &lt; 4ms</div>
-        <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 5px; font-size: 0.76rem; color: #cbd5e1;">
-          <li>• High-Speed Synchronized Solve Duels</li>
-          <li>• 4-Tier Standalone Drafting (13 Perks)</li>
-          <li>• Zero External Server Dependencies</li>
-          <li>• Cross-Device Compatible (PC / Mobile)</li>
-        </ul>
         <div style="display: flex; gap: 10px; margin-top: auto; padding-top: 8px;">
           <button type="button" class="btn-primary-briefing" id="btnPvpHost" style="flex: 1; padding: 8px; text-align: center; justify-content: center; font-size: 0.78rem; background: #38bdf8; color: #020617; font-weight: 700; border-radius: 6px; border: none; cursor: pointer;">[ HOST SERVER ]</button>
           <button type="button" class="btn-secondary" id="btnPvpJoin" style="flex: 1; padding: 8px; text-align: center; justify-content: center; font-size: 0.78rem; font-weight: 700; border-radius: 6px; cursor: pointer;">[ JOIN ROOM ]</button>
@@ -263,34 +253,29 @@
           </div>
         </div>
       </div>
+
+      <div class="mode-selection-actions" id="ctaActionsCluster" style="display: flex; gap: 8px; margin-top: auto; padding-top: 8px;">
+        <span class="cta-status-major" id="ctaStatusMajor" style="display: none;">CRAM : ALL-ROUNDER SURVIVOR</span>
+        <button
+          type="button"
+          class="btn-ghost-abandon hidden"
+          id="btnAbandonExam"
+          style="display: none; padding: 8px 12px; font-size: 0.78rem;"
+        >
+          [ FORFEIT RUN ]
+        </button>
+        <a
+          href="/briefing?major=CRAM"
+          class="btn-primary-briefing"
+          id="btnReportBriefing"
+          data-action="COMMENCE CURRICULUM"
+          style="flex: 1; text-align: center; justify-content: center; padding: 8px 16px; font-size: 0.82rem;"
+        >
+          <span id="btnReportBriefingText">REPORT FOR BRIEFING</span>
+        </a>
+      </div>
     </section>
   </main>
-
-  <footer class="hub-bottom-cta">
-    <div class="cta-status-col">
-      <span class="cta-status-major" id="ctaStatusMajor"
-        >CRAM : ALL-ROUNDER SURVIVOR</span
-      >
-    </div>
-    <div class="cta-actions-cluster" id="ctaActionsCluster">
-      <button
-        type="button"
-        class="btn-ghost-abandon hidden"
-        id="btnAbandonExam"
-        style="display: none"
-      >
-        [ FORFEIT RUN ]
-      </button>
-      <a
-        href="/briefing?major=CRAM"
-        class="btn-primary-briefing"
-        id="btnReportBriefing"
-        data-action="COMMENCE CURRICULUM"
-      >
-        <span id="btnReportBriefingText">REPORT FOR BRIEFING</span>
-      </a>
-    </div>
-  </footer>
 
   <div class="modal-backdrop stacked-backdrop" id="modalLinkAccount" style="display: none;">
     <div class="modal-content stacked-modal" style="max-width: 440px;">
@@ -373,15 +358,15 @@
       </div>
       <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px;">
         <div>
-          <label style="display: block; font-size: 10px; font-weight: bold; color: var(--text-muted); margin-bottom: 4px;">MANUAL HOST CONNECTION</label>
+          <label style="display: block; font-size: 10px; font-weight: bold; color: var(--text-muted); margin-bottom: 4px;">MANUAL ROOM / HOST CONNECTION</label>
           <div style="display: flex; gap: 8px;">
-            <input type="text" id="inputPvpJoinIp" class="profile-name-input" placeholder="192.168.1.X:5000" style="flex: 1;" />
+            <input type="text" id="inputPvpJoinIp" class="profile-name-input" placeholder="Room ID or Host IP (e.g. CHAMBER-8F2A or 192.168.1.X:5000)" style="flex: 1;" />
             <button type="button" class="btn-submit" id="btnConnectPvpIp" style="padding: 0 16px; background: #38bdf8; color: #020617; font-weight: bold;">CONNECT</button>
           </div>
         </div>
         <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px;">
           <span style="font-size: 10px; font-weight: bold; color: var(--text-muted);">ACTIVE LOCAL CHAMBERS</span>
-          <button type="button" class="btn-secondary" id="btnScanPvpSubnet" style="font-size: 10px; padding: 3px 8px;">⟳ SCAN SUBNET</button>
+          <button type="button" class="btn-secondary" id="btnScanPvpSubnet" style="font-size: 10px; padding: 3px 8px;">⟳ REFRESH ROOMS</button>
         </div>
         <div id="pvpChamberList" style="display: flex; flex-direction: column; gap: 6px; max-height: 160px; overflow-y: auto;">
           <div style="padding: 10px; background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 6px; display: flex; justify-content: space-between; align-items: center;">
@@ -777,6 +762,14 @@
     });
   }
 
+  (function() {
+    const tutDone = localStorage.getItem("mathinik_tutorial_completed");
+    const totalRuns = {{ stats.player.total_runs if stats.player and stats.player.total_runs else 0 }};
+    if (!tutDone && totalRuns === 0) {
+      window.location.replace("/battle?tutorial=1");
+    }
+  })();
+
   const btnPvpHost = document.getElementById("btnPvpHost");
   const modalPvpHost = document.getElementById("modalPvpHost");
   const btnClosePvpHostModal = document.getElementById("btnClosePvpHostModal");
@@ -788,16 +781,19 @@
       const hex = Math.floor(Math.random() * 0xffff).toString(16).toUpperCase().padStart(4, "0");
       const roomIdInput = document.getElementById("inputPvpRoomId");
       if (roomIdInput) roomIdInput.value = "CHAMBER-" + hex;
+      modalPvpHost.classList.add("active");
       modalPvpHost.style.display = "flex";
     });
   }
   if (btnClosePvpHostModal && modalPvpHost) {
     btnClosePvpHostModal.addEventListener("click", () => {
+      modalPvpHost.classList.remove("active");
       modalPvpHost.style.display = "none";
     });
   }
   if (btnCancelPvpHostModal && modalPvpHost) {
     btnCancelPvpHostModal.addEventListener("click", () => {
+      modalPvpHost.classList.remove("active");
       modalPvpHost.style.display = "none";
     });
   }
@@ -814,20 +810,56 @@
   const btnClosePvpJoinModal = document.getElementById("btnClosePvpJoinModal");
   const btnCancelPvpJoinModal = document.getElementById("btnCancelPvpJoinModal");
   const btnConnectPvpIp = document.getElementById("btnConnectPvpIp");
+  const btnScanPvpSubnet = document.getElementById("btnScanPvpSubnet");
+
+  async function fetchAndRenderRooms() {
+    const listEl = document.getElementById("pvpChamberList");
+    if (!listEl) return;
+    listEl.innerHTML = `<div style="padding: 10px; font-size: 0.75rem; color: #94a3b8; text-align: center;">Discovering local chambers...</div>`;
+    try {
+      const res = await fetch("/api/pvp/rooms");
+      const data = await res.json();
+      const rooms = (data && data.rooms && data.rooms.length > 0) ? data.rooms : [];
+      if (rooms.length === 0) {
+        listEl.innerHTML = `<div style="padding: 12px; font-size: 0.75rem; color: #94a3b8; text-align: center; background: rgba(15, 23, 42, 0.5); border-radius: 6px;">No local chambers found. Click [Host Server] to start one!</div>`;
+        return;
+      }
+      listEl.innerHTML = rooms.map(r => `
+        <div style="padding: 10px; background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 6px; display: flex; justify-content: space-between; align-items: center;">
+          <div>
+            <div style="font-family: var(--font-mono); font-size: 0.8rem; font-weight: 700; color: #38bdf8;">${r.room_name || r.room_id}</div>
+            <div style="font-size: 0.7rem; color: #94a3b8;">Host: ${(r.host && r.host.name) || "Host"} • Clock: ${r.solve_clock || 12.0}s • Pacing: ${r.pacing || "CINEMATIC"}</div>
+          </div>
+          <a href="/pvp?role=guest&room=${encodeURIComponent(r.room_id)}" class="btn-submit" style="padding: 4px 12px; font-size: 0.75rem; text-decoration: none; background: #10b981; color: #020617; font-weight: bold; border-radius: 4px;">JOIN</a>
+        </div>
+      `).join("");
+    } catch (e) {
+      listEl.innerHTML = `<div style="padding: 10px; font-size: 0.75rem; color: #f87171; text-align: center;">Failed to discover rooms. Check local connection.</div>`;
+    }
+  }
 
   if (btnPvpJoin && modalPvpJoin) {
     btnPvpJoin.addEventListener("click", () => {
+      modalPvpJoin.classList.add("active");
       modalPvpJoin.style.display = "flex";
+      fetchAndRenderRooms();
     });
   }
   if (btnClosePvpJoinModal && modalPvpJoin) {
     btnClosePvpJoinModal.addEventListener("click", () => {
+      modalPvpJoin.classList.remove("active");
       modalPvpJoin.style.display = "none";
     });
   }
   if (btnCancelPvpJoinModal && modalPvpJoin) {
     btnCancelPvpJoinModal.addEventListener("click", () => {
+      modalPvpJoin.classList.remove("active");
       modalPvpJoin.style.display = "none";
+    });
+  }
+  if (btnScanPvpSubnet) {
+    btnScanPvpSubnet.addEventListener("click", () => {
+      fetchAndRenderRooms();
     });
   }
   if (btnConnectPvpIp) {
@@ -835,7 +867,7 @@
       const ipInput = document.getElementById("inputPvpJoinIp");
       const target = ipInput ? ipInput.value.trim() : "";
       if (target) {
-        window.location.href = `/pvp?role=guest&room=CHAMBER-8F2A`;
+        window.location.href = `/pvp?role=guest&room=${encodeURIComponent(target)}`;
       }
     });
   }

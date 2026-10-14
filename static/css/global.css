@@ -1208,7 +1208,6 @@ body.particles-off .dynamic-spark-particle {
 
 .shell-container,
 .home-viewport,
-.briefing-viewport,
 .leaderboard-container {
   max-width: var(--shell-max-width, 1060px);
   margin: 0 auto;
@@ -1498,6 +1497,74 @@ body.cursor-fx-on [contenteditable="true"] {
   cursor: url("data:image/svg+xml,%3Csvg xmlns='http:%2F%2Fwww.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cline x1='8' y1='4' x2='16' y2='4' stroke='%23fbbf24' stroke-width='1.5'/%3E%3Cline x1='8' y1='20' x2='16' y2='20' stroke='%23fbbf24' stroke-width='1.5'/%3E%3Cline x1='12' y1='4' x2='12' y2='20' stroke='%2338bdf8' stroke-width='2'/%3E%3Ccircle cx='12' cy='12' r='2' fill='%23fbbf24'/%3E%3C/svg%3E") 12 12, text;
 }
 
+button,
+a,
+.btn,
+[role="button"],
+input[type="button"],
+input[type="submit"],
+select,
+.setting-card,
+.setting-card-mini,
+.preset-pill-btn,
+.toggle-switch,
+.major-card,
+.major-card-compact,
+.showcase-thumb-item,
+.showcase-cycle-btn,
+.flow-pill:not(.locked),
+.view-mode-btn,
+.role-filter-btn,
+.scope-filter-btn,
+.realm-toggle-card,
+.diff-pill-btn,
+.recon-step-btn,
+.mutator-toggle-card:not(.locked-realm),
+.perk-draft-card,
+.codex-card,
+.titan-card,
+.codex-tab-btn,
+.codex-filter-pill,
+.manual-subtab-btn,
+.numpad-btn,
+.tool-btn,
+.pause-tab-btn,
+.settings-tab-btn,
+.history-tab-btn,
+.pvp-major-btn,
+.pvp-perk-card,
+.meta-id-chip,
+.profile-avatar-wrapper,
+.fighter-stat-plate,
+.relic-chip,
+.pvp-bento-card,
+.btn-primary-briefing,
+.btn-ghost-abandon,
+.nav-action-btn,
+.nav-btn-icon,
+.nav-close-btn,
+.modal-close-btn,
+.volume-mute-btn,
+.btn-tut-banner-next,
+.btn-pvp-clock,
+.answer-submit-btn,
+.presence-badge,
+.candidate-dossier-pill,
+.radar-stat-pill,
+.milestone-marker,
+.intel-boss-card,
+[tabindex="0"] {
+  cursor: pointer;
+}
+
+#animPacingOptions,
+#pauseAnimPacingOptions {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  width: 100%;
+}
+
 body.cursor-fx-on a,
 body.cursor-fx-on button,
 body.cursor-fx-on [role="button"],
@@ -1505,7 +1572,57 @@ body.cursor-fx-on input[type="button"],
 body.cursor-fx-on input[type="submit"],
 body.cursor-fx-on .clickable,
 body.cursor-fx-on .btn,
-body.cursor-fx-on select {
+body.cursor-fx-on select,
+body.cursor-fx-on .setting-card,
+body.cursor-fx-on .setting-card-mini,
+body.cursor-fx-on .preset-pill-btn,
+body.cursor-fx-on .toggle-switch,
+body.cursor-fx-on .major-card,
+body.cursor-fx-on .major-card-compact,
+body.cursor-fx-on .showcase-thumb-item,
+body.cursor-fx-on .showcase-cycle-btn,
+body.cursor-fx-on .flow-pill:not(.locked),
+body.cursor-fx-on .view-mode-btn,
+body.cursor-fx-on .role-filter-btn,
+body.cursor-fx-on .scope-filter-btn,
+body.cursor-fx-on .realm-toggle-card,
+body.cursor-fx-on .diff-pill-btn,
+body.cursor-fx-on .recon-step-btn,
+body.cursor-fx-on .mutator-toggle-card:not(.locked-realm),
+body.cursor-fx-on .perk-draft-card,
+body.cursor-fx-on .codex-card,
+body.cursor-fx-on .titan-card,
+body.cursor-fx-on .codex-tab-btn,
+body.cursor-fx-on .codex-filter-pill,
+body.cursor-fx-on .manual-subtab-btn,
+body.cursor-fx-on .numpad-btn,
+body.cursor-fx-on .tool-btn,
+body.cursor-fx-on .pause-tab-btn,
+body.cursor-fx-on .settings-tab-btn,
+body.cursor-fx-on .history-tab-btn,
+body.cursor-fx-on .pvp-major-btn,
+body.cursor-fx-on .pvp-perk-card,
+body.cursor-fx-on .meta-id-chip,
+body.cursor-fx-on .profile-avatar-wrapper,
+body.cursor-fx-on .fighter-stat-plate,
+body.cursor-fx-on .relic-chip,
+body.cursor-fx-on .pvp-bento-card,
+body.cursor-fx-on .btn-primary-briefing,
+body.cursor-fx-on .btn-ghost-abandon,
+body.cursor-fx-on .nav-action-btn,
+body.cursor-fx-on .nav-btn-icon,
+body.cursor-fx-on .nav-close-btn,
+body.cursor-fx-on .modal-close-btn,
+body.cursor-fx-on .volume-mute-btn,
+body.cursor-fx-on .btn-tut-banner-next,
+body.cursor-fx-on .btn-pvp-clock,
+body.cursor-fx-on .answer-submit-btn,
+body.cursor-fx-on .presence-badge,
+body.cursor-fx-on .candidate-dossier-pill,
+body.cursor-fx-on .radar-stat-pill,
+body.cursor-fx-on .milestone-marker,
+body.cursor-fx-on .intel-boss-card,
+body.cursor-fx-on [tabindex="0"] {
   cursor: url("data:image/svg+xml,%3Csvg xmlns='http:%2F%2Fwww.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpolygon points='14,2 26,14 14,26 2,14' fill='rgba(15,23,42,0.85)' stroke='%2338bdf8' stroke-width='1.5'/%3E%3Cpolygon points='14,6 22,14 14,22 6,14' fill='rgba(56,189,248,0.25)' stroke='%23fbbf24' stroke-width='1'/%3E%3Ccircle cx='14' cy='14' r='2.5' fill='%23fef08a'/%3E%3C/svg%3E") 14 14, pointer;
 }
 
@@ -1562,4 +1679,8 @@ body.cursor-fx-on select {
   pointer-events: none;
   animation: cursorTrailFade 240ms ease-out forwards;
   will-change: transform, opacity;
+}
+
+button, a, .btn, [role="button"], input[type="button"], input[type="submit"], select, .setting-card, .preset-pill-btn, .toggle-switch, .major-card, .major-card-compact, .showcase-thumb-item, .showcase-cycle-btn, .flow-pill:not(.locked), .view-mode-btn, .role-filter-btn, .scope-filter-btn, .realm-toggle-card, .diff-pill-btn, .recon-step-btn, .mutator-toggle-card:not(.locked-realm), .perk-draft-card, .codex-card, .titan-card, .codex-tab-btn, .codex-filter-pill, .manual-subtab-btn, .numpad-btn, .tool-btn, .pause-tab-btn, .settings-tab-btn, .history-tab-btn, .pvp-major-btn, .pvp-perk-card, .meta-id-chip, .profile-avatar-wrapper, .fighter-stat-plate, .relic-chip {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http:%2F%2Fwww.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpolygon points='14,2 26,14 14,26 2,14' fill='rgba(15,23,42,0.85)' stroke='%2338bdf8' stroke-width='1.5'/%3E%3Cpolygon points='14,6 22,14 14,22 6,14' fill='rgba(56,189,248,0.25)' stroke='%23fbbf24' stroke-width='1'/%3E%3Ccircle cx='14' cy='14' r='2.5' fill='%23fef08a'/%3E%3C/svg%3E") 14 14, pointer;
 }

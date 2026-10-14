@@ -2300,8 +2300,10 @@ body.pacing-snappy .hallway-stage-camera {
   font-weight: bold;
   color: #ffffff;
   position: absolute;
-  bottom: calc(100% + 12px);
   top: max(8px, calc(100% - 220px));
+  bottom: calc(100% + 12px);
+  bottom: calc(100% - 10px);
+  top: auto;
   left: 50%;
   transform: translateX(-50%) translateY(8px) scale(0.92);
   max-width: 290px;
@@ -2319,7 +2321,7 @@ body.pacing-snappy .hallway-stage-camera {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  z-index: 60;
+  z-index: 65;
   transition:
     opacity 0.35s ease,
     transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
@@ -3163,10 +3165,10 @@ body.particles-off .death-dust-particle {
 @keyframes charTorsoBreathe {
   0%,
   100% {
-    transform: translateY(0) scaleY(1);
+    transform: rotate(0deg);
   }
   50% {
-    transform: translateY(-1.5px) scaleY(1.025);
+    transform: rotate(0.8deg);
   }
 }
 
@@ -3178,10 +3180,10 @@ body.particles-off .death-dust-particle {
 @keyframes charLeftArmIdle {
   0%,
   100% {
-    transform: rotate(0deg) translateY(0);
+    transform: rotate(0deg);
   }
   50% {
-    transform: rotate(-3.5deg) translateY(-1px);
+    transform: rotate(-3.5deg);
   }
 }
 
@@ -3193,10 +3195,10 @@ body.particles-off .death-dust-particle {
 @keyframes charWandArmIdle {
   0%,
   100% {
-    transform: rotate(0deg) translateY(0);
+    transform: rotate(0deg);
   }
   50% {
-    transform: rotate(4.5deg) translateY(-1.8px);
+    transform: rotate(4.5deg);
   }
 }
 
@@ -3369,7 +3371,7 @@ body.particles-off .death-dust-particle {
     transform: rotate(-30deg);
   }
   48% {
-    transform: rotate(26deg) scale(1.1);
+    transform: rotate(26deg);
   }
   72% {
     transform: rotate(8deg);
@@ -3381,19 +3383,19 @@ body.particles-off .death-dust-particle {
 
 @keyframes torsoCastTwist {
   0% {
-    transform: translateY(0) rotate(0deg);
+    transform: rotate(0deg);
   }
   28% {
-    transform: translateY(2px) rotate(-6deg) scale(0.97);
+    transform: rotate(-6deg);
   }
   48% {
-    transform: translateY(-4px) rotate(8deg) scale(1.04);
+    transform: rotate(8deg);
   }
   72% {
-    transform: translateY(1px) rotate(2deg);
+    transform: rotate(2deg);
   }
   100% {
-    transform: translateY(0) rotate(0deg);
+    transform: rotate(0deg);
   }
 }
 
@@ -3420,10 +3422,10 @@ body.particles-off .death-dust-particle {
     transform: rotate(0deg);
   }
   28% {
-    transform: rotate(18deg) translateY(2px);
+    transform: rotate(18deg);
   }
   48% {
-    transform: rotate(-24deg) translateY(-4px);
+    transform: rotate(-24deg);
   }
   72% {
     transform: rotate(-6deg);
@@ -3453,19 +3455,19 @@ body.particles-off .death-dust-particle {
 
 @keyframes enemyTorsoCastTwist {
   0% {
-    transform: translateY(0) rotate(0deg);
+    transform: rotate(0deg);
   }
   28% {
-    transform: translateY(2px) rotate(6deg) scale(0.97);
+    transform: rotate(6deg);
   }
   48% {
-    transform: translateY(-4px) rotate(-8deg) scale(1.04);
+    transform: rotate(-8deg);
   }
   72% {
-    transform: translateY(1px) rotate(-2deg);
+    transform: rotate(-2deg);
   }
   100% {
-    transform: translateY(0) rotate(0deg);
+    transform: rotate(0deg);
   }
 }
 
@@ -3492,10 +3494,10 @@ body.particles-off .death-dust-particle {
     transform: rotate(0deg);
   }
   28% {
-    transform: rotate(-18deg) translateY(2px);
+    transform: rotate(-18deg);
   }
   48% {
-    transform: rotate(24deg) translateY(-4px);
+    transform: rotate(24deg);
   }
   72% {
     transform: rotate(6deg);
@@ -3631,13 +3633,13 @@ body.particles-off .death-dust-particle {
 
 @keyframes torsoFlinchRightLight {
   0% {
-    transform: translateX(0);
+    transform: rotate(0deg);
   }
   30% {
-    transform: translateX(4px);
+    transform: rotate(2deg);
   }
   100% {
-    transform: translateX(0);
+    transform: rotate(0deg);
   }
 }
 
@@ -3681,13 +3683,13 @@ body.particles-off .death-dust-particle {
 
 @keyframes torsoFlinchLeftLight {
   0% {
-    transform: translateX(0);
+    transform: rotate(0deg);
   }
   30% {
-    transform: translateX(-4px);
+    transform: rotate(-2deg);
   }
   100% {
-    transform: translateX(0);
+    transform: rotate(0deg);
   }
 }
 
@@ -3726,10 +3728,10 @@ body.particles-off .death-dust-particle {
     transform: rotate(0deg);
   }
   30% {
-    transform: rotate(12deg) scale(0.92);
+    transform: rotate(12deg);
   }
   100% {
-    transform: rotate(0deg) scale(1);
+    transform: rotate(0deg);
   }
 }
 
@@ -3738,10 +3740,10 @@ body.particles-off .death-dust-particle {
     transform: rotate(0deg);
   }
   30% {
-    transform: rotate(-12deg) scale(0.92);
+    transform: rotate(-12deg);
   }
   100% {
-    transform: rotate(0deg) scale(1);
+    transform: rotate(0deg);
   }
 }
 
@@ -3750,7 +3752,7 @@ body.particles-off .death-dust-particle {
     transform: rotate(0deg);
   }
   30% {
-    transform: rotate(-25deg) translateY(-6px);
+    transform: rotate(-25deg);
   }
   100% {
     transform: rotate(0deg);
@@ -3779,37 +3781,37 @@ body.particles-off .death-dust-particle {
 
 @keyframes punchArmStrike {
   0% {
-    transform: rotate(0deg) scale(1);
+    transform: rotate(0deg);
   }
   25% {
-    transform: rotate(-35deg) scale(0.95);
+    transform: rotate(-35deg);
   }
   55% {
-    transform: rotate(38deg) scale(1.35) translateY(-4px);
+    transform: rotate(38deg);
   }
   75% {
-    transform: rotate(15deg) scale(1.15);
+    transform: rotate(15deg);
   }
   100% {
-    transform: rotate(0deg) scale(1);
+    transform: rotate(0deg);
   }
 }
 
 @keyframes punchTorsoLunge {
   0% {
-    transform: rotate(0deg) skewX(0);
+    transform: rotate(0deg);
   }
   25% {
-    transform: rotate(-8deg) skewX(6deg);
+    transform: rotate(-8deg);
   }
   60% {
-    transform: rotate(18deg) skewX(-14deg) scaleY(1.06);
+    transform: rotate(18deg);
   }
   85% {
-    transform: rotate(5deg) skewX(-4deg);
+    transform: rotate(5deg);
   }
   100% {
-    transform: rotate(0deg) skewX(0);
+    transform: rotate(0deg);
   }
 }
 
@@ -4248,10 +4250,17 @@ body.particles-off .death-dust-particle {
 }
 
 .spell-projectile.crit {
-  transform: translateY(-50%) scale(1.3) !important;
   box-shadow:
     0 0 30px rgba(250, 204, 21, 1),
     0 0 60px rgba(250, 204, 21, 0.75) !important;
+  filter: drop-shadow(0 0 8px #facc15);
+}
+
+.spell-projectile.ultrafast {
+  box-shadow:
+    0 0 35px rgba(56, 189, 248, 1),
+    0 0 70px rgba(56, 189, 248, 0.8) !important;
+  filter: drop-shadow(0 0 12px #38bdf8);
 }
 
 .spell-projectile.spell-enemy-dark {
@@ -11383,3 +11392,82 @@ body.pacing-snappy {
   50% { transform: translateY(4px) rotate(-3deg); }
   100% { transform: translateY(0) rotate(3deg); }
 }
+
+.tutorial-onboarding-banner {
+  position: absolute;
+  top: 60px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 28px);
+  max-width: 900px;
+  background: rgba(15, 23, 42, 0.95);
+  border: 1px solid var(--accent-cyan);
+  border-radius: 10px;
+  padding: 12px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  z-index: 100;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.8), 0 0 15px rgba(56, 189, 248, 0.25);
+  backdrop-filter: blur(8px);
+}
+
+.tut-banner-left {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tut-banner-phase {
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--accent-cyan);
+  letter-spacing: 1px;
+}
+
+.tut-banner-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: 0.5px;
+}
+
+.tut-banner-desc {
+  font-size: 12px;
+  color: #94a3b8;
+  line-height: 1.4;
+}
+
+.tut-banner-right {
+  flex-shrink: 0;
+}
+
+.btn-tut-banner-next {
+  background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 6px;
+  padding: 8px 16px;
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-tut-banner-next:hover {
+  background: linear-gradient(135deg, #38bdf8 0%, #3b82f6 100%);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.5);
+  transform: translateY(-1px);
+}
+
+#animPacingOptions,
+#pauseAnimPacingOptions {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  width: 100%;
+}
+

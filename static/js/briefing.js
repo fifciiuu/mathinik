@@ -1156,6 +1156,8 @@
     if (btnMatrix) btnMatrix.classList.toggle("active", !isShowcase);
     if (stageShowcase) stageShowcase.classList.toggle("hidden", !isShowcase);
     if (stageMatrix) stageMatrix.classList.toggle("hidden", isShowcase);
+    const filterRow = document.getElementById("disciplineFilterRow");
+    if (filterRow) filterRow.style.display = isShowcase ? "none" : "flex";
   }
 
   function init() {
