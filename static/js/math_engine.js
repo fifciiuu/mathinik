@@ -27,14 +27,42 @@ class MathEngine {
         SPIKE: 30,
       },
     };
+
+    if (options.seed !== undefined && options.seed !== null) {
+      this.setSeed(options.seed);
+    } else {
+      this.prng = null;
+    }
+  }
+
+  setSeed(seed) {
+    let s = 0;
+    if (typeof seed === "number") {
+      s = seed;
+    } else if (typeof seed === "string") {
+      for (let i = 0; i < seed.length; i++) {
+        s = (Math.imul(31, s) + seed.charCodeAt(i)) | 0;
+      }
+    }
+    this.seed = s;
+    this.prng = function () {
+      let t = (s += 0x6d2b79f5);
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  random() {
+    return this.prng ? this.prng() : Math.random();
   }
 
   randomInt(min, max) {
-    return Math.floor(Math.random() * (max - min + 1)) + min;
+    return Math.floor(this.random() * (max - min + 1)) + min;
   }
 
   pickRandom(array) {
-    return array[Math.floor(Math.random() * array.length)];
+    return array[Math.floor(this.random() * array.length)];
   }
 
   padBinary(value, length) {
@@ -97,7 +125,7 @@ class MathEngine {
 
     const effectiveSpikeChance =
       requestedTier === this.TIERS.EASY ? 0.08 : this.spikeChance;
-    const roll = Math.random();
+    const roll = this.random();
     if (roll > effectiveSpikeChance) {
       return {
         isSpike: false,
@@ -256,8 +284,8 @@ class MathEngine {
       (options.mutators && options.mutators.includes("floating_point"))
     );
 
-    if (hasFloatingPoint && Math.random() < 0.6) {
-      const fpMode = Math.random() < 0.5 ? "DIV" : "ADD";
+    if (hasFloatingPoint && this.random() < 0.6) {
+      const fpMode = this.random() < 0.5 ? "DIV" : "ADD";
       if (fpMode === "DIV") {
         const den = this.pickRandom([2, 4, 5, 8]);
         const num = this.randomInt(3, 25);
@@ -435,7 +463,7 @@ class MathEngine {
       const a = this.randomInt(4, 25);
       const b = this.randomInt(2, 8);
       const c = this.randomInt(2, 8);
-      const isSub = Math.random() < 0.5;
+      const isSub = this.random() < 0.5;
       const prod = b * c;
       let ans = 0;
       let prompt = "";
@@ -467,7 +495,7 @@ class MathEngine {
       const q = this.randomInt(2, 8);
       const b = c * q;
       const a = this.randomInt(3, 25);
-      const isSub = Math.random() < 0.5;
+      const isSub = this.random() < 0.5;
       let ans = 0;
       let prompt = "";
       let displayHtml = "";
@@ -837,7 +865,7 @@ class MathEngine {
 
     if (topic === "BIT_SHIFT") {
       const val = this.randomInt(1, 7);
-      const dir = Math.random() > 0.5 ? "<<" : ">>";
+      const dir = this.random() > 0.5 ? "<<" : ">>";
       const shift = 1;
       let ans = 0;
       let inBin = "";
@@ -1014,7 +1042,7 @@ class MathEngine {
     const damageMultiplier = isSuperSpike ? 2.0 : isSpike ? 1.5 : 1.0;
     const goldMultiplier = isSuperSpike ? 2.0 : isSpike ? 1.5 : 1.0;
 
-    const problemId = `prob_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+    const problemId = `prob_${Date.now()}_${this.random().toString(36).substring(2, 7)}`;
 
     return {
       id: problemId,

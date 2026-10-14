@@ -443,22 +443,38 @@ function initProfileTranscript() {
 
   const btnTabHonors = document.getElementById("btnTabHonors");
   const btnTabRecent = document.getElementById("btnTabRecent");
+  const btnTabDuels = document.getElementById("btnTabDuels");
   const honorsTable = document.getElementById("honorsTable");
   const recentTable = document.getElementById("recentTable");
+  const duelsTable = document.getElementById("duelsTable");
 
   if (btnTabHonors && btnTabRecent && honorsTable && recentTable) {
     btnTabHonors.addEventListener("click", () => {
       btnTabHonors.classList.add("active");
       btnTabRecent.classList.remove("active");
+      if (btnTabDuels) btnTabDuels.classList.remove("active");
       honorsTable.classList.remove("hidden");
       recentTable.classList.add("hidden");
+      if (duelsTable) duelsTable.classList.add("hidden");
     });
     btnTabRecent.addEventListener("click", () => {
       btnTabRecent.classList.add("active");
       btnTabHonors.classList.remove("active");
+      if (btnTabDuels) btnTabDuels.classList.remove("active");
       recentTable.classList.remove("hidden");
       honorsTable.classList.add("hidden");
+      if (duelsTable) duelsTable.classList.add("hidden");
     });
+    if (btnTabDuels && duelsTable) {
+      btnTabDuels.addEventListener("click", () => {
+        btnTabDuels.classList.add("active");
+        btnTabHonors.classList.remove("active");
+        btnTabRecent.classList.remove("active");
+        duelsTable.classList.remove("hidden");
+        honorsTable.classList.add("hidden");
+        recentTable.classList.add("hidden");
+      });
+    }
   }
 
   hydrateGuestHistoryTables();
@@ -540,6 +556,46 @@ function hydrateGuestHistoryTables() {
         if (guestRuns.length > 0) {
           tbody.innerHTML = guestRuns.map((r) => buildRow(r, false)).join("");
         }
+      }
+    }
+  }
+
+  const duelsTable = document.getElementById("duelsTable");
+  if (duelsTable) {
+    const tbody = duelsTable.querySelector("tbody");
+    if (tbody) {
+      let duelRuns = [];
+      try {
+        const rawDuels = localStorage.getItem("mathinik_pvp_ledger");
+        if (rawDuels) duelRuns = JSON.parse(rawDuels) || [];
+      } catch (e) {}
+      if (duelRuns.length > 0) {
+        tbody.innerHTML = duelRuns.map((d) => {
+          const outcome = String(d.outcome || "DEFEAT").toUpperCase();
+          const badgeCls = outcome === "VICTORY" ? "badge-emerald" : "badge-rose";
+          const chamber = String(d.roomId || "LAN").toUpperCase();
+          const major = String(d.major || "CRAM").toUpperCase();
+          const peak = Number(d.peakStreak || 0);
+          const solves = Number(d.solves || 0);
+          const damage = Number(d.damageDealt || 0);
+          const dtStr = d.date
+            ? new Date(d.date).toLocaleDateString(undefined, {
+                month: "short",
+                day: "numeric",
+              })
+            : "RECENT";
+          return `
+            <tr class="guest-hydrated-row">
+              <td class="col-realm"><span class="badge badge-realm" style="font-size: 10px; padding: 2px 8px">${chamber}</span></td>
+              <td class="col-round" style="font-weight: 700; color: var(--accent-cyan)">${major}</td>
+              <td class="col-outcome"><span class="badge ${badgeCls}" style="font-size: 10px; padding: 2px 8px">${outcome}</span></td>
+              <td class="col-combo" style="color: var(--accent-gold); font-weight: 600">x${peak}</td>
+              <td class="col-fast" style="color: var(--accent-emerald)">${solves}</td>
+              <td class="col-total" style="color: var(--text-main)">${damage}</td>
+              <td class="col-date" style="color: var(--text-muted); font-size: 11px">${dtStr}</td>
+            </tr>
+          `;
+        }).join("");
       }
     }
   }
@@ -1356,6 +1412,9 @@ if (typeof document !== "undefined") {
     combatEngine.getCurrentInput = () =>
       dom.answerInput ? dom.answerInput.value.trim() : "";
     window.combatEngine = combatEngine;
+    if (typeof window !== "undefined" && window.Mathinik?.Core?.EventBus) {
+      window.Mathinik.Core.EventBus.emit("ENGINE_READY", combatEngine);
+    }
     combatEngine.initPlayerMajor(config.major);
     initPlayerAvatar();
     buildAgiPips();
@@ -1379,6 +1438,7 @@ if (typeof document !== "undefined") {
     }
 
     isEngineBootstrapped = true;
+    combatEngine.notifyState();
 
     let hydratedRound = 1;
     let cachedSession = null;
@@ -2715,35 +2775,49 @@ if (typeof document !== "undefined") {
         (dom.enemyFighterPod
           ? dom.enemyFighterPod.querySelector(".fighter-avatar-wrapper")
           : null);
-      if (enemySlot) {
-        enemySlot.classList.remove(
-          "character-flinch-enemy",
-          "character-flinch-enemy-light",
-          "enemy-melee-stumble",
-          "enemy-blunder-fumble",
-          "jock-slip-fumble",
-        );
-        void enemySlot.offsetWidth;
-        enemySlot.classList.add("fighter-defeat-collapse", "enemy-collapse");
-        const pacing = combatEngine.animationPacing || "standard";
-        if (
-          pacing !== "off" &&
-          pacing !== "snappy" &&
-          !document.body.classList.contains("vfx-off") &&
-          !document.body.classList.contains("pacing-snappy") &&
-          !document.body.classList.contains("anim-off")
-        ) {
-          const isReduced =
-            pacing === "standard" ||
-            pacing === "reduced" ||
-            document.body.classList.contains("pacing-standard") ||
-            document.body.classList.contains("anim-reduced");
-          const dustDelay = isReduced ? 250 : 650;
-          setTimeout(() => {
-            spawnDeathDustParticles(enemySlot, isReduced ? 10 : 22);
-          }, dustDelay);
-        }
+      const stageFlash =
+        dom.stageImpactFlash || document.getElementById("stageImpactFlash");
+      if (stageFlash && !document.body.classList.contains("vfx-off")) {
+        stageFlash.classList.remove("active", "melee-flash", "flash-active");
+        void stageFlash.offsetWidth;
+        stageFlash.classList.add("ultimate-impact-frame");
+        setTimeout(() => {
+          if (stageFlash) stageFlash.classList.remove("ultimate-impact-frame");
+        }, 150);
       }
+      applyHitStop(150);
+      triggerCameraPunch(320);
+      setTimeout(() => {
+        if (enemySlot) {
+          enemySlot.classList.remove(
+            "character-flinch-enemy",
+            "character-flinch-enemy-light",
+            "enemy-melee-stumble",
+            "enemy-blunder-fumble",
+            "jock-slip-fumble",
+          );
+          void enemySlot.offsetWidth;
+          enemySlot.classList.add("fighter-defeat-collapse", "enemy-collapse");
+          const pacing = combatEngine.animationPacing || "standard";
+          if (
+            pacing !== "off" &&
+            pacing !== "snappy" &&
+            !document.body.classList.contains("vfx-off") &&
+            !document.body.classList.contains("pacing-snappy") &&
+            !document.body.classList.contains("anim-off")
+          ) {
+            const isReduced =
+              pacing === "standard" ||
+              pacing === "reduced" ||
+              document.body.classList.contains("pacing-standard") ||
+              document.body.classList.contains("anim-reduced");
+            const dustDelay = isReduced ? 250 : 650;
+            setTimeout(() => {
+              spawnDeathDustParticles(enemySlot, isReduced ? 10 : 22);
+            }, dustDelay);
+          }
+        }
+      }, 150);
     }
 
     function handlePlayerDefeatAnimation(payload) {
@@ -2773,36 +2847,50 @@ if (typeof document !== "undefined") {
         (dom.playerFighterPod
           ? dom.playerFighterPod.querySelector(".fighter-avatar-wrapper")
           : null);
-      if (playerSlot) {
-        playerSlot.classList.remove(
-          "character-flinch-player",
-          "character-flinch-player-light",
-          "player-melee-stumble",
-          "player-melee-rush",
-          "crit-rush",
-          "player-wand-swing",
-        );
-        void playerSlot.offsetWidth;
-        playerSlot.classList.add("fighter-defeat-collapse", "player-collapse");
-        const pacing = combatEngine.animationPacing || "standard";
-        if (
-          pacing !== "off" &&
-          pacing !== "snappy" &&
-          !document.body.classList.contains("vfx-off") &&
-          !document.body.classList.contains("pacing-snappy") &&
-          !document.body.classList.contains("anim-off")
-        ) {
-          const isReduced =
-            pacing === "standard" ||
-            pacing === "reduced" ||
-            document.body.classList.contains("pacing-standard") ||
-            document.body.classList.contains("anim-reduced");
-          const dustDelay = isReduced ? 250 : 650;
-          setTimeout(() => {
-            spawnDeathDustParticles(playerSlot, isReduced ? 10 : 22);
-          }, dustDelay);
-        }
+      const stageFlash =
+        dom.stageImpactFlash || document.getElementById("stageImpactFlash");
+      if (stageFlash && !document.body.classList.contains("vfx-off")) {
+        stageFlash.classList.remove("active", "melee-flash", "flash-active");
+        void stageFlash.offsetWidth;
+        stageFlash.classList.add("ultimate-impact-frame");
+        setTimeout(() => {
+          if (stageFlash) stageFlash.classList.remove("ultimate-impact-frame");
+        }, 150);
       }
+      applyHitStop(150);
+      triggerCameraPunch(320);
+      setTimeout(() => {
+        if (playerSlot) {
+          playerSlot.classList.remove(
+            "character-flinch-player",
+            "character-flinch-player-light",
+            "player-melee-stumble",
+            "player-melee-rush",
+            "crit-rush",
+            "player-wand-swing",
+          );
+          void playerSlot.offsetWidth;
+          playerSlot.classList.add("fighter-defeat-collapse", "player-collapse");
+          const pacing = combatEngine.animationPacing || "standard";
+          if (
+            pacing !== "off" &&
+            pacing !== "snappy" &&
+            !document.body.classList.contains("vfx-off") &&
+            !document.body.classList.contains("pacing-snappy") &&
+            !document.body.classList.contains("anim-off")
+          ) {
+            const isReduced =
+              pacing === "standard" ||
+              pacing === "reduced" ||
+              document.body.classList.contains("pacing-standard") ||
+              document.body.classList.contains("anim-reduced");
+            const dustDelay = isReduced ? 250 : 650;
+            setTimeout(() => {
+              spawnDeathDustParticles(playerSlot, isReduced ? 10 : 22);
+            }, dustDelay);
+          }
+        }
+      }, 150);
     }
 
     function triggerScreenAura(auraClass) {
@@ -2854,20 +2942,6 @@ if (typeof document !== "undefined") {
             }
           }, 460);
         }
-
-        if (
-          dom.hallwayStageCamera &&
-          !document.body.classList.contains("shake-off")
-        ) {
-          dom.hallwayStageCamera.classList.remove("camera-quick-punch");
-          void dom.hallwayStageCamera.offsetWidth;
-          dom.hallwayStageCamera.classList.add("camera-quick-punch");
-          setTimeout(() => {
-            if (dom.hallwayStageCamera) {
-              dom.hallwayStageCamera.classList.remove("camera-quick-punch");
-            }
-          }, 380);
-        }
       }
 
       if (isCrit || isUltraFast) {
@@ -2914,6 +2988,50 @@ if (typeof document !== "undefined") {
       }
     }
     window.onCastPresentation = onCastPresentation;
+
+    let cameraPunchTimer = null;
+    function triggerCameraPunch(durationMs = 280) {
+      const camera =
+        dom.hallwayStageCamera || document.getElementById("hallwayStageCamera");
+      if (
+        !camera ||
+        document.body.classList.contains("shake-off") ||
+        document.body.classList.contains("pacing-snappy")
+      ) {
+        return;
+      }
+      camera.classList.remove("camera-quick-punch");
+      void camera.offsetWidth;
+      camera.classList.add("camera-quick-punch");
+      if (cameraPunchTimer) clearTimeout(cameraPunchTimer);
+      cameraPunchTimer = setTimeout(() => {
+        if (camera) {
+          camera.classList.remove("camera-quick-punch");
+        }
+        cameraPunchTimer = null;
+      }, durationMs);
+    }
+
+    let globalHitStopTimer = null;
+    function applyHitStop(durationMs = 80) {
+      const targetStage =
+        dom.hallwayDuelStage ||
+        dom.spellStage ||
+        dom.container ||
+        document.getElementById("hallwayDuelStage");
+      if (targetStage) {
+        targetStage.classList.add("impact-freeze");
+      }
+      if (globalHitStopTimer) {
+        clearTimeout(globalHitStopTimer);
+      }
+      globalHitStopTimer = setTimeout(() => {
+        if (targetStage) {
+          targetStage.classList.remove("impact-freeze");
+        }
+        globalHitStopTimer = null;
+      }, durationMs);
+    }
 
     function triggerCombatShockwave(targetEl, scale = 8, vBias = 0.48) {
       const currentPacing =
@@ -3324,15 +3442,6 @@ if (typeof document !== "undefined") {
         );
       }
 
-      if (spellData.isCrit && spellData.isSpike && dom.spikeImpactFlash) {
-        dom.spikeImpactFlash.classList.add("active");
-        setTimeout(() => {
-          if (dom.spikeImpactFlash) {
-            dom.spikeImpactFlash.classList.remove("active");
-          }
-        }, 120);
-      }
-
       if (dom.playerAvatarSlot) {
         if (isMelee) {
           if (dom.enemyAvatarSlot) {
@@ -3599,39 +3708,104 @@ if (typeof document !== "undefined") {
           triggerCombatShockwave(enemySlot, shockScale, vBias);
         }
 
-        if (spellData.isCrit) {
+        const isUltraFastOrSpike = Boolean(
+          spellData.solveTier === "ultrafast" ||
+            spellData.isSpike ||
+            (typeof spellData.timerPct === "number" && spellData.timerPct >= 85),
+        );
+
+        if (isKill) {
+          const stageFlash =
+            dom.stageImpactFlash || document.getElementById("stageImpactFlash");
           if (
-            dom.stageImpactFlash &&
+            stageFlash &&
+            pacing !== "off" &&
+            !document.body.classList.contains("vfx-off")
+          ) {
+            stageFlash.classList.remove("active", "melee-flash", "flash-active");
+            void stageFlash.offsetWidth;
+            stageFlash.classList.add("ultimate-impact-frame");
+            setTimeout(() => {
+              if (stageFlash) {
+                stageFlash.classList.remove("ultimate-impact-frame");
+              }
+            }, 150);
+          }
+          applyHitStop(150);
+          triggerCameraPunch(320);
+        } else if (isUltraFastOrSpike) {
+          let spikeFlash =
+            dom.spikeImpactFlash || document.getElementById("spikeImpactFlash");
+          if (
+            !spikeFlash &&
+            (dom.hallwayStageCamera ||
+              document.getElementById("hallwayStageCamera"))
+          ) {
+            spikeFlash = document.createElement("div");
+            spikeFlash.className = "spike-impact-frame-flash";
+            spikeFlash.id = "spikeImpactFlash";
+            (
+              dom.hallwayStageCamera ||
+              document.getElementById("hallwayStageCamera")
+            ).appendChild(spikeFlash);
+            dom.spikeImpactFlash = spikeFlash;
+          }
+          if (
+            spikeFlash &&
+            pacing !== "off" &&
+            !document.body.classList.contains("vfx-off")
+          ) {
+            spikeFlash.classList.remove("active");
+            void spikeFlash.offsetWidth;
+            spikeFlash.classList.add("active");
+            setTimeout(() => {
+              if (spikeFlash) {
+                spikeFlash.classList.remove("active");
+              }
+            }, 100);
+          }
+          applyHitStop(60);
+          triggerCameraPunch(320);
+        } else if (spellData.isCrit) {
+          const stageFlash =
+            dom.stageImpactFlash || document.getElementById("stageImpactFlash");
+          if (
+            stageFlash &&
             pacing !== "off" &&
             !document.body.classList.contains("vfx-off")
           ) {
             if (isMeleeImpact) {
-              dom.stageImpactFlash.classList.add("melee-flash");
+              stageFlash.classList.add("melee-flash");
             } else {
-              dom.stageImpactFlash.classList.remove("melee-flash");
+              stageFlash.classList.remove("melee-flash");
             }
-            dom.stageImpactFlash.classList.remove("active");
-            void dom.stageImpactFlash.offsetWidth;
-            dom.stageImpactFlash.classList.add("active");
+            stageFlash.classList.remove("active");
+            void stageFlash.offsetWidth;
+            stageFlash.classList.add("active");
             setTimeout(() => {
-              if (dom.stageImpactFlash) {
-                dom.stageImpactFlash.classList.remove("active", "melee-flash");
+              if (stageFlash) {
+                stageFlash.classList.remove("active", "melee-flash");
               }
             }, 400);
           }
-          if (
-            dom.container &&
-            pacing === "normal" &&
-            !document.body.classList.contains("vfx-off") &&
-            !document.body.classList.contains("shake-off")
-          ) {
-            dom.container.classList.add("violent-screen-rumble");
-            setTimeout(() => {
-              if (dom.container) {
-                dom.container.classList.remove("violent-screen-rumble");
-              }
-            }, 400);
-          }
+          applyHitStop(60);
+          triggerCameraPunch(280);
+        }
+
+        if (
+          (spellData.isCrit || isUltraFastOrSpike || isKill) &&
+          dom.container &&
+          pacing !== "off" &&
+          pacing !== "snappy" &&
+          !document.body.classList.contains("vfx-off") &&
+          !document.body.classList.contains("shake-off")
+        ) {
+          dom.container.classList.add("violent-screen-rumble");
+          setTimeout(() => {
+            if (dom.container) {
+              dom.container.classList.remove("violent-screen-rumble");
+            }
+          }, 400);
         }
         spawnSparkParticles(
           dom.enemyAvatarSlot || dom.enemyFighterPod,
@@ -4524,26 +4698,41 @@ if (typeof document !== "undefined") {
             return;
           }
 
+          const isEnemyKill = Boolean(
+            spellData.isKill ||
+              spellData.isLethal ||
+              (combatEngine &&
+                combatEngine.player &&
+                combatEngine.player.hp <= 0),
+          );
+
           if (
-            spellData.isUltimate &&
+            (spellData.isUltimate || isEnemyKill) &&
             !spellData.isBlunder &&
             !spellData.isDodged &&
             pacing !== "off" &&
             !document.body.classList.contains("vfx-off") &&
             !document.body.classList.contains("shake-off")
           ) {
-            if (dom.stageImpactFlash) {
-              dom.stageImpactFlash.classList.remove("active");
-              void dom.stageImpactFlash.offsetWidth;
-              dom.stageImpactFlash.classList.add("ultimate-impact-frame");
+            const stageFlash =
+              dom.stageImpactFlash ||
+              document.getElementById("stageImpactFlash");
+            if (stageFlash) {
+              stageFlash.classList.remove(
+                "active",
+                "melee-flash",
+                "flash-active",
+              );
+              void stageFlash.offsetWidth;
+              stageFlash.classList.add("ultimate-impact-frame");
               setTimeout(() => {
-                if (dom.stageImpactFlash) {
-                  dom.stageImpactFlash.classList.remove(
-                    "ultimate-impact-frame",
-                  );
+                if (stageFlash) {
+                  stageFlash.classList.remove("ultimate-impact-frame");
                 }
-              }, 60);
+              }, 150);
             }
+            applyHitStop(150);
+            triggerCameraPunch(320);
           }
 
           const isBossOrMini =
@@ -4916,12 +5105,20 @@ if (typeof document !== "undefined") {
       const isPlayer = String(targetSide).toLowerCase() === "player";
       const pod = isPlayer ? dom.playerFighterPod : dom.enemyFighterPod;
       if (pod) {
+        const burst = document.createElement("div");
+        burst.className = "shield-shatter-burst";
+        pod.appendChild(burst);
+        setTimeout(() => {
+          if (burst.parentNode) burst.parentNode.removeChild(burst);
+        }, 450);
         pod.classList.add("hit-flash");
         setTimeout(() => {
           if (pod) pod.classList.remove("hit-flash");
         }, 350);
         spawnSparkParticles(pod, 16, "CS", true);
       }
+      applyHitStop(80);
+      triggerCameraPunch(200);
     }
 
     function spawnGlassFractureParticles(parentEl) {
@@ -4976,6 +5173,17 @@ if (typeof document !== "undefined") {
       if (sfx && typeof sfx.playStaggerBreak === "function") {
         sfx.playStaggerBreak();
       }
+      const pod = dom.enemyFighterPod;
+      if (pod) {
+        const burst = document.createElement("div");
+        burst.className = "shield-shatter-burst";
+        pod.appendChild(burst);
+        setTimeout(() => {
+          if (burst.parentNode) burst.parentNode.removeChild(burst);
+        }, 450);
+      }
+      applyHitStop(80);
+      triggerCameraPunch(200);
       if (dom.bossComposureTrack) {
         dom.bossComposureTrack.classList.remove("stagger-break-shatter");
         void dom.bossComposureTrack.offsetWidth;
@@ -8821,22 +9029,73 @@ if (typeof document !== "undefined") {
 
     const btnTabHonors = document.getElementById("btnTabHonors");
     const btnTabRecent = document.getElementById("btnTabRecent");
+    const btnTabDuels = document.getElementById("btnTabDuels");
     const honorsTable = document.getElementById("honorsTable");
     const recentTable = document.getElementById("recentTable");
+    const duelsTable = document.getElementById("duelsTable");
 
     if (btnTabHonors && btnTabRecent && honorsTable && recentTable) {
       btnTabHonors.addEventListener("click", () => {
         btnTabHonors.classList.add("active");
         btnTabRecent.classList.remove("active");
+        if (btnTabDuels) btnTabDuels.classList.remove("active");
         honorsTable.classList.remove("hidden");
         recentTable.classList.add("hidden");
+        if (duelsTable) duelsTable.classList.add("hidden");
       });
       btnTabRecent.addEventListener("click", () => {
         btnTabRecent.classList.add("active");
         btnTabHonors.classList.remove("active");
+        if (btnTabDuels) btnTabDuels.classList.remove("active");
         recentTable.classList.remove("hidden");
         honorsTable.classList.add("hidden");
+        if (duelsTable) duelsTable.classList.add("hidden");
       });
+      if (btnTabDuels && duelsTable) {
+        btnTabDuels.addEventListener("click", () => {
+          btnTabDuels.classList.add("active");
+          btnTabHonors.classList.remove("active");
+          btnTabRecent.classList.remove("active");
+          duelsTable.classList.remove("hidden");
+          honorsTable.classList.add("hidden");
+          recentTable.classList.add("hidden");
+          try {
+            const rawDuels = localStorage.getItem("mathinik_pvp_ledger");
+            if (rawDuels) {
+              const duelRuns = JSON.parse(rawDuels) || [];
+              const tbody = duelsTable.querySelector("tbody");
+              if (tbody && duelRuns.length > 0) {
+                tbody.innerHTML = duelRuns.map((d) => {
+                  const outcome = String(d.outcome || "DEFEAT").toUpperCase();
+                  const badgeCls = outcome === "VICTORY" ? "badge-emerald" : "badge-rose";
+                  const chamber = String(d.roomId || "LAN").toUpperCase();
+                  const major = String(d.major || "CRAM").toUpperCase();
+                  const peak = Number(d.peakStreak || 0);
+                  const solves = Number(d.solves || 0);
+                  const damage = Number(d.damageDealt || 0);
+                  const dtStr = d.date
+                    ? new Date(d.date).toLocaleDateString(undefined, {
+                        month: "short",
+                        day: "numeric",
+                      })
+                    : "RECENT";
+                  return `
+                    <tr class="guest-hydrated-row">
+                      <td class="col-realm"><span class="badge badge-realm" style="font-size: 10px; padding: 2px 8px">${chamber}</span></td>
+                      <td class="col-round" style="font-weight: 700; color: var(--accent-cyan)">${major}</td>
+                      <td class="col-outcome"><span class="badge ${badgeCls}" style="font-size: 10px; padding: 2px 8px">${outcome}</span></td>
+                      <td class="col-combo" style="color: var(--accent-gold); font-weight: 600">x${peak}</td>
+                      <td class="col-fast" style="color: var(--accent-emerald)">${solves}</td>
+                      <td class="col-total" style="color: var(--text-main)">${damage}</td>
+                      <td class="col-date" style="color: var(--text-muted); font-size: 11px">${dtStr}</td>
+                    </tr>
+                  `;
+                }).join("");
+              }
+            }
+          } catch (e) {}
+        });
+      }
     }
 
     const presenceBadge = document.getElementById("presenceBadge");

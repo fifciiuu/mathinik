@@ -32,6 +32,25 @@ class BattleMain {
           if (this.bridge) this.bridge.setEngine(engine);
         });
       }
+      if (typeof window !== "undefined" && window.combatEngine) {
+        this.engine = window.combatEngine;
+        if (this.bridge) this.bridge.setEngine(this.engine);
+      } else if (!this.engine && typeof CombatEngine !== "undefined" && this.options.autoInstantiate) {
+        const cfg = BattleMain.getSanitizedConfig();
+        const mathEngine = typeof MathEngine !== "undefined" ? new MathEngine() : null;
+        this.engine = new CombatEngine({
+          mathEngine: mathEngine,
+          sfx: this.sfx,
+          major: cfg.major,
+          realm: cfg.realm,
+          tier: cfg.difficulty.toUpperCase(),
+          difficulty: cfg.difficulty,
+        });
+        if (typeof window !== "undefined") {
+          window.combatEngine = this.engine;
+        }
+        if (this.bridge) this.bridge.setEngine(this.engine);
+      }
     } catch (e) {}
   }
 

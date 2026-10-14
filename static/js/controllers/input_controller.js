@@ -91,7 +91,7 @@ class InputController {
       return;
     }
     if (e.target !== this.inputEl && !e.ctrlKey && !e.metaKey && !e.altKey) {
-      if (/^[0-9]$/.test(key) || key === "-" || key === ".") {
+      if (/^[0-9a-fA-F]$/.test(key) || key === "-" || key === "." || key === "/") {
         this.appendKey(key);
       } else if (key === "Backspace") {
         this.backspace();
@@ -122,6 +122,7 @@ class InputController {
       const cur = this.getValue();
       if (char === "-" && cur !== "") return;
       if (char === "." && cur.includes(".")) return;
+      if (char === "/" && cur.includes("/")) return;
       if (cur.length >= 7) return;
       this.setValue(cur + char);
       if (this.sfx && typeof this.sfx.playKeyClick === "function") {
@@ -192,7 +193,7 @@ class InputController {
     }
   }
 
-  renderAgilityPips(count = 0, max = 5) {
+  renderAgilityPips(count = 0, max = 3) {
     if (!this.pipsContainer) return;
     try {
       const safeCount = Math.max(0, Math.min(count, max));

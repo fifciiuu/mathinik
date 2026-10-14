@@ -1152,6 +1152,14 @@ endblock %} {% block extra_css %}
         >
           RECENT RUNS
         </button>
+        <button
+          type="button"
+          class="history-tab-btn"
+          id="btnTabDuels"
+          data-target="duelsTable"
+        >
+          LAN DUELS
+        </button>
       </div>
     </div>
     <div class="transcript-table-card">
@@ -1299,6 +1307,29 @@ endblock %} {% block extra_css %}
               </td>
             </tr>
             {% endif %}
+          </tbody>
+        </table>
+
+        <table id="duelsTable" class="history-table hidden">
+          <thead>
+            <tr>
+              <th class="col-realm">CHAMBER</th>
+              <th class="col-round">DISCIPLINE</th>
+              <th class="col-outcome">OUTCOME</th>
+              <th class="col-combo">PEAK STREAK</th>
+              <th class="col-fast">SOLVES</th>
+              <th class="col-total">DAMAGE</th>
+              <th class="col-date">DATE</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td colspan="7">
+                <div class="transcript-empty-state">
+                  <span>No collegiate duel records logged yet.</span>
+                </div>
+              </td>
+            </tr>
           </tbody>
         </table>
       </div>

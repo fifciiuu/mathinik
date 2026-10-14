@@ -498,43 +498,7 @@ def get_player_stats(player_id):
     finally:
         conn.close()
 
-def get_standard_leaderboard(season=None, difficulty='medium', limit=50):
-    if season is None:
-        season = int(time.time() / 1209600)
-    conn = get_connection()
-    try:
-        cursor = conn.cursor()
-        cursor.execute(
-            """SELECT rh.*, p.name as player_name 
-               FROM run_history rh 
-               JOIN players p ON rh.player_id = p.id 
-               WHERE rh.round_reached >= 30 AND rh.is_verified = 1 AND rh.season = ? AND rh.difficulty = ? 
-               ORDER BY rh.standard_run_think_ms ASC, rh.total_solves ASC, rh.id ASC 
-               LIMIT ?""",
-            (season, difficulty, limit)
-        )
-        return [dict(r) for r in cursor.fetchall()]
-    finally:
-        conn.close()
 
-def get_endless_leaderboard(season=None, difficulty='medium', limit=50):
-    if season is None:
-        season = int(time.time() / 1209600)
-    conn = get_connection()
-    try:
-        cursor = conn.cursor()
-        cursor.execute(
-            """SELECT rh.*, p.name as player_name 
-               FROM run_history rh 
-               JOIN players p ON rh.player_id = p.id 
-               WHERE rh.is_verified = 1 AND rh.season = ? AND rh.difficulty = ? 
-               ORDER BY rh.round_reached DESC, rh.think_ms ASC, rh.id ASC 
-               LIMIT ?""",
-            (season, difficulty, limit)
-        )
-        return [dict(r) for r in cursor.fetchall()]
-    finally:
-        conn.close()
 
 def prune_zombie_accounts(retention_days=14):
     conn = get_connection()

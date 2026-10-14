@@ -1,6 +1,9 @@
 import unittest
 import os
+import sys
 import re
+
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 from app import app, PVP_ROOMS
 
 class TestP53CollegiateDuel(unittest.TestCase):

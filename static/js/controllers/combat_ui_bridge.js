@@ -80,7 +80,11 @@ class CombatUIBridge {
     const onShieldBreak = (payload) => {
       if (this.arena) {
         const target = payload && payload.target === "player" ? "player" : "enemy";
-        this.arena.triggerMotion(target, "melee_impact");
+        if (typeof this.arena.triggerShieldShatterFX === "function") {
+          this.arena.triggerShieldShatterFX(target);
+        } else {
+          this.arena.triggerMotion(target, "melee_impact");
+        }
       }
     };
     const offShieldBreak = this.eventBus.on("SHIELD_BREAK", onShieldBreak);
@@ -89,7 +93,11 @@ class CombatUIBridge {
     const onStaggerBreak = (payload) => {
       if (this.arena) {
         const target = payload && payload.target === "player" ? "player" : "enemy";
-        this.arena.triggerMotion(target, "melee_impact");
+        if (typeof this.arena.triggerShieldShatterFX === "function") {
+          this.arena.triggerShieldShatterFX(target);
+        } else {
+          this.arena.triggerMotion(target, "melee_impact");
+        }
       }
     };
     const offStaggerBreak = this.eventBus.on("STAGGER_BREAK", onStaggerBreak);

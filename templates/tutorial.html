@@ -318,7 +318,7 @@
       <span class="tut-badge-main">MATRICULATION PROTOCOL</span>
       <span class="tut-badge-sub" style="font-family: var(--font-mono); font-size: 0.72rem; color: #94a3b8;">INTERACTIVE ONBOARDING</span>
     </div>
-    <a href="/home" class="nav-action-btn" title="Exit to Hub" style="color: #94a3b8; text-decoration: none; font-size: 0.8rem; font-family: var(--font-mono);">[ EXIT PROTOCOL ]</a>
+    <a href="/" class="nav-action-btn" title="Exit to Hub" style="color: #94a3b8; text-decoration: none; font-size: 0.8rem; font-family: var(--font-mono);">[ EXIT PROTOCOL ]</a>
   </header>
 
   <section class="tut-banner" id="tutInstructionCard">
@@ -418,11 +418,14 @@
 
   <div class="tut-actions-row" id="tutCompletionActions" style="display: none;">
     <a href="/briefing?major={{ major or 'CRAM' }}" class="tut-btn-action tut-btn-primary">[ REPORT FOR BRIEFING ]</a>
-    <a href="/home" class="tut-btn-action tut-btn-secondary">[ ACADEMY COMMAND HUB ]</a>
+    <a href="/" class="tut-btn-action tut-btn-secondary">[ ACADEMY COMMAND HUB ]</a>
   </div>
 </div>
 {% endblock %}
 {% block scripts %}
 <script src="{{ url_for('static', filename='js/audio/sfx_synth.js') }}"></script>
+<script src="{{ url_for('static', filename='js/render/vector_registry.js') }}"></script>
+<script src="{{ url_for('static', filename='js/render/svg_engine.js') }}"></script>
+<script src="{{ url_for('static', filename='js/render/character_compositor.js') }}"></script>
 <script src="{{ url_for('static', filename='js/controllers/tutorial_controller.js') }}"></script>
 {% endblock %}

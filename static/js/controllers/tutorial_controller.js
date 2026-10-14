@@ -53,9 +53,27 @@ const TutorialController = (function () {
         synth.init();
       } catch (e) {}
     }
+    renderRigs();
     bindEvents();
     startStep(1);
     startDotHeartbeat();
+  }
+
+  function renderRigs() {
+    const playerRig = document.getElementById("tutPlayerRig");
+    const enemyRig = document.getElementById("tutEnemyRig");
+    const compositor = typeof CharacterCompositor !== "undefined"
+      ? CharacterCompositor
+      : (typeof window !== "undefined" && window.CharacterCompositor);
+
+    if (compositor && typeof compositor.render === "function") {
+      if (playerRig) {
+        playerRig.innerHTML = compositor.render("CRAM", 120, "player", { isMelee: true });
+      }
+      if (enemyRig) {
+        enemyRig.innerHTML = compositor.render("slacker_jock", 120, "enemy", {});
+      }
+    }
   }
 
   function bindEvents() {
@@ -198,13 +216,15 @@ const TutorialController = (function () {
       const pct = (remaining / totalTimeMs) * 100;
 
       if (gaugeFill) {
-        gaugeFill.style.height = pct + "%";
-        if (elapsed < 1500) {
-          gaugeFill.style.background = "#38bdf8";
-        } else if (elapsed < 3000) {
-          gaugeFill.style.background = "#10b981";
-        } else {
+        gaugeFill.style.width = pct + "%";
+        if (pct >= 85) {
+          gaugeFill.style.background = "#ffffff";
+        } else if (pct >= 70) {
           gaugeFill.style.background = "#f59e0b";
+        } else if (pct >= 11) {
+          gaugeFill.style.background = "#38bdf8";
+        } else {
+          gaugeFill.style.background = "#ef4444";
         }
       }
 
@@ -274,10 +294,10 @@ const TutorialController = (function () {
     } else if (currentStep === 2) {
       const dmg = 30;
       enemyHp = Math.max(0, enemyHp - dmg);
-      showCombatFloatingText("ELEMENTAL STRIKE -" + dmg, "#10b981", "enemy");
+      enemyShield = 0;
+      showCombatFloatingText("ACIDIC PYRE FUSION! -" + dmg, "#10b981", "enemy");
 
-      activeDotStacks.push({ type: "BURN", ticksRemaining: 3, dmgPerTick: 12 });
-      activeDotStacks.push({ type: "SEPSIS", ticksRemaining: 3, dmgPerTick: 8 });
+      activeDotStacks.push({ type: "ACIDIC PYRE", ticksRemaining: 3, dmgPerTick: 20 });
       renderStatusTray();
       if (synth && synth.playTrueDamageStrike) synth.playTrueDamageStrike();
 
@@ -366,16 +386,22 @@ const TutorialController = (function () {
     activeDotStacks.forEach(function (stack) {
       const badge = document.createElement("span");
       badge.className = "tut-status-pill";
-      if (stack.type === "BURN") {
+      if (stack.type === "ACIDIC PYRE") {
+        badge.style.background = "rgba(16, 185, 129, 0.25)";
+        badge.style.borderColor = "#10b981";
+        badge.style.color = "#34d399";
+        badge.textContent = "[ACIDIC PYRE] (" + stack.ticksRemaining + ")";
+      } else if (stack.type === "BURN") {
         badge.style.background = "rgba(239, 68, 68, 0.25)";
         badge.style.borderColor = "#ef4444";
         badge.style.color = "#f87171";
+        badge.textContent = stack.type + " (" + stack.ticksRemaining + ")";
       } else {
         badge.style.background = "rgba(132, 204, 22, 0.25)";
         badge.style.borderColor = "#84cc16";
         badge.style.color = "#a3e635";
+        badge.textContent = stack.type + " (" + stack.ticksRemaining + ")";
       }
-      badge.textContent = stack.type + " (" + stack.ticksRemaining + ")";
       tray.appendChild(badge);
     });
   }

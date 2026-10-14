@@ -82,8 +82,8 @@ class TestBatchP488TelemetryTransitions(unittest.TestCase):
         self.assertIn("sessionStorage.setItem(\"curtainPending\", \"true\")", base_html)
         self.assertIn("curtain.classList.add(\"active\")", base_html)
 
-        briefing_html = self._read_file("templates/briefing.html")
-        self.assertIn("window.navigateWithCurtain(targetUrl, \"briefingCurtain\")", briefing_html)
+        briefing_content = self._read_file("templates/briefing.html") + self._read_file("static/js/briefing.js")
+        self.assertIn("window.navigateWithCurtain(targetUrl, \"briefingCurtain\")", briefing_content)
 
         debrief_js = self._read_file("static/js/ui/debrief_controller.js")
         self.assertIn("window.navigateWithCurtain(url, \"debriefCurtain\")", debrief_js)

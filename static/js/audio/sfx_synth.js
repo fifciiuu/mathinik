@@ -29,6 +29,8 @@ class SfxSynth {
     this.acceleratedStepDuration = 0.10417;
     this.targetStepDuration = 0.125;
     this.activeStepDuration = 0.125;
+    this.isCriticalHp = false;
+    this.heartbeatInterval = null;
 
     if (typeof window !== "undefined") {
       window.addEventListener("blur", () => {
@@ -2066,39 +2068,99 @@ class SfxSynth {
     if (!this.ctx) return;
 
     const t = this.ctx.currentTime;
-    const justRatios = [1 / 1, 9 / 8, 5 / 4, 4 / 3, 3 / 2, 5 / 3, 15 / 8, 2 / 1];
+    const justRatios = [1 / 1, 9 / 8, 5 / 4, 4 / 3, 3 / 2, 5 / 3, 15 / 8, 2 / 1, 9 / 4, 5 / 2];
     const baseFreq = 261.63;
     const clampedStreak = Math.min(10, Math.max(1, Math.floor(streak)));
 
-    const rootRatio = justRatios[(clampedStreak - 1) % justRatios.length];
-    const thirdRatio = justRatios[(clampedStreak + 1) % justRatios.length];
-    const fifthRatio = justRatios[(clampedStreak + 3) % justRatios.length];
+    const ratio = justRatios[clampedStreak - 1];
+    const fundamentalFreq = baseFreq * ratio;
+    const octaveFreq = fundamentalFreq * 2;
 
-    const octaveMultiplier = Math.floor((clampedStreak - 1) / justRatios.length) + 1;
-    const chordFrequencies = [
-      baseFreq * rootRatio * octaveMultiplier,
-      baseFreq * thirdRatio * octaveMultiplier,
-      baseFreq * fifthRatio * octaveMultiplier,
-    ];
+    const osc1 = this.ctx.createOscillator();
+    const osc2 = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
 
-    chordFrequencies.forEach((freq, idx) => {
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
-      const noteTime = t + idx * 0.025;
+    osc1.type = "triangle";
+    osc1.frequency.setValueAtTime(fundamentalFreq, t);
 
-      osc.type = "triangle";
-      osc.frequency.setValueAtTime(freq, noteTime);
+    osc2.type = "sine";
+    osc2.frequency.setValueAtTime(octaveFreq, t);
 
-      gain.gain.setValueAtTime(0.001, noteTime);
-      gain.gain.linearRampToValueAtTime(0.12, noteTime + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.001, noteTime + 0.35);
+    gain.gain.setValueAtTime(0.001, t);
+    gain.gain.linearRampToValueAtTime(0.14, t + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
 
-      osc.connect(gain);
-      gain.connect(this.sfxGain);
+    osc1.connect(gain);
+    osc2.connect(gain);
+    gain.connect(this.sfxGain);
 
-      osc.start(noteTime);
-      osc.stop(noteTime + 0.36);
-    });
+    osc1.start(t);
+    osc2.start(t);
+    osc1.stop(t + 0.46);
+    osc2.stop(t + 0.46);
+  }
+
+  setCriticalHpState(isCritical) {
+    const shouldBeCritical = Boolean(isCritical);
+    if (this.isCriticalHp === shouldBeCritical) return;
+    this.isCriticalHp = shouldBeCritical;
+    this.ensureReady();
+    if (!this.ctx || !this.bgmFilter) return;
+
+    const t = this.ctx.currentTime;
+    if (shouldBeCritical) {
+      this.bgmFilter.frequency.cancelScheduledValues(t);
+      this.bgmFilter.frequency.setValueAtTime(this.bgmFilter.frequency.value, t);
+      this.bgmFilter.frequency.exponentialRampToValueAtTime(450, t + 0.3);
+
+      if (this.heartbeatInterval) {
+        clearInterval(this.heartbeatInterval);
+        this.heartbeatInterval = null;
+      }
+
+      const pulseHeartbeat = () => {
+        if (!this.isCriticalHp || !this.ctx || this.masterMuted || this.sfxMuted) return;
+        const now = this.ctx.currentTime;
+
+        const osc1 = this.ctx.createOscillator();
+        const gain1 = this.ctx.createGain();
+        osc1.type = "sine";
+        osc1.frequency.setValueAtTime(55, now);
+        osc1.frequency.exponentialRampToValueAtTime(42, now + 0.12);
+        gain1.gain.setValueAtTime(0.001, now);
+        gain1.gain.linearRampToValueAtTime(0.24, now + 0.02);
+        gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        osc1.connect(gain1);
+        gain1.connect(this.sfxGain);
+        osc1.start(now);
+        osc1.stop(now + 0.15);
+
+        const osc2 = this.ctx.createOscillator();
+        const gain2 = this.ctx.createGain();
+        const t2 = now + 0.14;
+        osc2.type = "sine";
+        osc2.frequency.setValueAtTime(50, t2);
+        osc2.frequency.exponentialRampToValueAtTime(38, t2 + 0.12);
+        gain2.gain.setValueAtTime(0.001, t2);
+        gain2.gain.linearRampToValueAtTime(0.18, t2 + 0.02);
+        gain2.gain.exponentialRampToValueAtTime(0.001, t2 + 0.14);
+        osc2.connect(gain2);
+        gain2.connect(this.sfxGain);
+        osc2.start(t2);
+        osc2.stop(t2 + 0.15);
+      };
+
+      pulseHeartbeat();
+      this.heartbeatInterval = setInterval(pulseHeartbeat, 850);
+    } else {
+      if (this.heartbeatInterval) {
+        clearInterval(this.heartbeatInterval);
+        this.heartbeatInterval = null;
+      }
+      this.bgmFilter.frequency.cancelScheduledValues(t);
+      this.bgmFilter.frequency.setValueAtTime(this.bgmFilter.frequency.value, t);
+      this.bgmFilter.frequency.exponentialRampToValueAtTime(20000, t + 0.3);
+    }
   }
 
   playSlashMelee() {
@@ -2249,6 +2311,11 @@ class SfxSynth {
   }
 
   teardownAudioContext() {
+    if (this.heartbeatInterval) {
+      clearInterval(this.heartbeatInterval);
+      this.heartbeatInterval = null;
+    }
+    this.isCriticalHp = false;
     this.stopBgm();
     this.resetBgmTempo();
     const nodes = [

@@ -44,12 +44,12 @@ class CombatModalController {
       this.dom.btnPauseForfeit = get("btnPauseForfeit");
       this.dom.tabBtnIntel = get("tabBtnIntel");
       this.dom.tabBtnSettings = get("tabBtnSettings");
-      this.dom.intelPane = get("pausePaneIntel");
-      this.dom.settingsPane = get("pausePaneSettings");
+      this.dom.intelPane = get("pauseTabIntel") || get("pausePaneIntel");
+      this.dom.settingsPane = get("pauseTabSettings") || get("pausePaneSettings");
       this.dom.countdownOverlay = get("countdownOverlay");
       this.dom.countdownNumber = get("countdownNumber");
-      this.dom.draftOverlay = get("draftOverlay");
-      this.dom.draftCardsContainer = get("draftCardsContainer");
+      this.dom.draftOverlay = get("draftModal") || get("draftOverlay");
+      this.dom.draftCardsContainer = get("draftChoicesGrid") || get("draftCardsContainer");
       this.dom.btnDraftConfirm = get("btnDraftConfirm");
       this.dom.btnDraftShuffle = get("btnDraftShuffle");
       this.dom.relicAwardModal = get("relicAwardModal");

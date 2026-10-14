@@ -850,7 +850,7 @@ class CombatEngine {
   }
 
   getMaxAgi() {
-    return this.hasRelic("relic_kinetic_overdrive") ? 10 : 5;
+    return this.hasRelic("relic_kinetic_overdrive") ? 5 : 3;
   }
 
   hasRelic(relicId) {
@@ -1110,6 +1110,10 @@ class CombatEngine {
       this.player.hp / this.player.maxHp >= 0.35,
     );
 
+    if (this.sfx && typeof this.sfx.setCriticalHpState === "function") {
+      this.sfx.setCriticalHpState(playerCritical);
+    }
+
     if (playerCritical) {
       this.isPlayerCriticalAccelerated = true;
     } else if (playerRecovered) {
@@ -1136,6 +1140,9 @@ class CombatEngine {
   }
 
   startBattle(enemyTemplateKey) {
+    if (this.sfx && typeof this.sfx.setCriticalHpState === "function") {
+      this.sfx.setCriticalHpState(false);
+    }
     const catalog =
       typeof ENEMIES_CATALOG !== "undefined"
         ? ENEMIES_CATALOG
@@ -1748,35 +1755,6 @@ class CombatEngine {
       );
     }
 
-    if (this.hasPerk("thesis_singularity_bleed")) {
-      const dots = (this.enemy.statuses || []).filter((s) =>
-        ["BURN", "BLEED", "POISON", "SEPSIS"].includes(s.type),
-      );
-      if (dots.length > 0) {
-        let totalDetonation = 0;
-        dots.forEach((d) => {
-          const dur = d.duration || 1;
-          const hpPct = this.enemy.maxHp > 1000 ? 0.02 : 0.035;
-          const tickVal = Math.min(
-            Math.round(this.enemy.maxHp * hpPct * (d.stacks || 1)),
-            Math.round(this.player.atk * 3.0),
-          );
-          totalDetonation += tickVal * dur;
-        });
-        if (totalDetonation > 0) {
-          this.applyDamageTo(
-            this.enemy,
-            totalDetonation,
-            DAMAGE_TYPES.TRUE,
-            this.player,
-          );
-          this.log(
-            `Singularity Bleed: Detonated active DoTs for ${totalDetonation} True Damage!`,
-          );
-        }
-      }
-    }
-
     if (this.effectRegistry) {
       this.effectRegistry.triggerHook("ON_STAGGER_BREAK", {
         enemy: this.enemy,
@@ -2271,23 +2249,35 @@ class CombatEngine {
         (evalResult && evalResult.solveTier === "ultrafast"),
     );
 
-    if (evalResult.isFastSolve) {
+    if (isUltraFast) {
       this.player.fastSolveCount = (this.player.fastSolveCount || 0) + 1;
       this.player.fastSolvesCount = this.player.fastSolveCount;
       if (this.runDiagnostics) {
         this.runDiagnostics.fastSolves += 1;
       }
-      if (this.player.fastSolveCount % 2 === 0) {
-        const maxAgi = this.hasRelic("relic_kinetic_overdrive") ? 10 : 5;
-        this.player.agi = Math.min(maxAgi, (this.player.agi || 0) + 1);
+      this.player.agi = Math.min(this.getMaxAgi(), (this.player.agi || 0) + 2);
+      this.log("Ultra-Fast Solve: Awarded +2 Agility pips!");
+      this.log("[CRIT] Ultra-Fast execution! Critical precision achieved.");
+    } else if (evalResult.isFastSolve) {
+      this.player.fastSolveCount = (this.player.fastSolveCount || 0) + 1;
+      this.player.fastSolvesCount = this.player.fastSolveCount;
+      if (this.runDiagnostics) {
+        this.runDiagnostics.fastSolves += 1;
       }
-      if (isUltraFast) {
-        const maxAgi = this.hasRelic("relic_kinetic_overdrive") ? 10 : 5;
-        this.player.agi = Math.min(maxAgi, (this.player.agi || 0) + 1);
-        this.log("Ultra-Fast Solve: Awarded +1 additional Agility pip!");
-        this.log("[CRIT] Ultra-Fast execution! Critical precision achieved.");
+      this.player.agi = Math.min(this.getMaxAgi(), (this.player.agi || 0) + 1);
+      this.log("Fast Solve: Awarded +1 Agility pip!");
+    } else {
+      const isDud = Boolean(
+        (evalResult && evalResult.remainingRatio !== undefined && evalResult.remainingRatio <= 0.10) ||
+        (evalResult && evalResult.isDud)
+      );
+      if (isDud) {
+        this.player.agi = Math.max(0, (this.player.agi || 0) - 1);
+        this.log("Dud Solve: Deducted -1 Agility pip!");
       }
+    }
 
+    if (evalResult.isFastSolve) {
       let advancePct =
         (solveContext && solveContext.advancePct) ||
         evalResult.actionAdvancePercent ||
@@ -2592,7 +2582,7 @@ class CombatEngine {
       !evalResult.isFastSolve &&
       Boolean(
         evalResult.isDud ||
-        (this.remainingTurnSeconds > 0 && rem <= totalTime * 0.4) ||
+        (this.remainingTurnSeconds > 0 && rem <= totalTime * 0.10) ||
         (evalResult.isAutoSolve && evalResult.isTimeout),
       );
     finalDamage = Math.max(1, finalDamage);
@@ -2739,7 +2729,13 @@ class CombatEngine {
         `Fast Solve: Critical Hit deals ${finalDamage} damage! Combo: x${this.player.combo}!`,
       );
     } else {
-      if (this.sfx) this.sfx.playCorrect(this.player.combo);
+      if (this.sfx) {
+        if (typeof this.sfx.playStreakHarmonic === "function") {
+          this.sfx.playStreakHarmonic(this.player.combo);
+        } else {
+          this.sfx.playCorrect(this.player.combo);
+        }
+      }
       this.log(
         `Correct Answer: Dealt ${finalDamage} damage. Combo: x${this.player.combo}.`,
       );
@@ -3087,7 +3083,7 @@ class CombatEngine {
       this.remainingTurnSeconds !== undefined
         ? this.remainingTurnSeconds
         : totalTime;
-    const isDangerZone = rem <= totalTime * 0.25;
+    const isDangerZone = rem <= totalTime * 0.10;
     let selfDamage = 0;
 
     if (
@@ -3166,7 +3162,7 @@ class CombatEngine {
           duration: 1,
         });
       }
-      const agiPenalty = isSpike ? 3 : 2;
+      const agiPenalty = 1;
       this.player.agi = Math.max(0, (this.player.agi || 0) - agiPenalty);
       this.player.combo = 0;
       this.player.kineticMomentumStacks = 0;
@@ -3181,7 +3177,7 @@ class CombatEngine {
       }
     } else {
       selfDamage = 0;
-      const agiPenalty = isSpike ? 2 : 1;
+      const agiPenalty = 1;
       this.player.agi = Math.max(0, (this.player.agi || 0) - agiPenalty);
       this.player.combo = Math.floor((this.player.combo || 0) / 2);
       this.player.kineticMomentumStacks = Math.floor(
@@ -3370,7 +3366,7 @@ class CombatEngine {
         : null;
 
     const isSpike = Boolean(this.currentProblem && this.currentProblem.isSpike);
-    const agiPenalty = isSpike ? 3 : 2;
+    const agiPenalty = 1;
     if (this.hasMutator("honor_code")) {
       selfDamage = Math.round(selfDamage * 1.5);
       this.player.shield = 0;
@@ -3879,8 +3875,8 @@ class CombatEngine {
         : solves[Math.floor(Math.random() * solves.length)];
     } else if (enemyId === "boss_newton") {
       const solves = [
-        "F = dp/dt = m(d²r/dt²) ⇒ G(M₁M₂)/r² = 9.81 m/s²!",
-        "∫₀⁴ (3t² - 2t)dt = 48! Fluxion resolved!",
+        "F = dp/dt = m(d²r/dt²) = G(M₁M₂)/r² = 9.81 m/s²!",
+        "∫(3t² - 2t)dt = 48! Fluxion resolved!",
       ];
       const blunders = [
         "Gravity reversed! G = -9.81 m/s²?! Apple flew upward!",
@@ -3903,8 +3899,8 @@ class CombatEngine {
         : solves[Math.floor(Math.random() * solves.length)];
     } else if (enemyId === "boss_einstein") {
       const solves = [
-        "R_μν - 1/2 R g_μν + Λ g_μν = (8πG/c⁴) T_μν ⇒ E = mc²!",
-        "t' = t / √(1 - v²/c²) ⇒ Time Dilation γ = 2.50!",
+        "R_μν - (1/2)R g_μν = (8πG/c⁴)T_μν → E = mc²!",
+        "t' = t / √(1 - v²/c²) → Time Dilation γ = 2.50!",
       ];
       const blunders = [
         "v > c?! Tachyonic imaginary mass singularity!",
@@ -4394,6 +4390,10 @@ class CombatEngine {
 
     if (hits === 1) {
       if (isDodged) {
+        this.player.agi = Math.max(0, (this.player.agi || 0) - 1);
+        if (typeof window !== "undefined" && window.Mathinik?.Core?.EventBus) {
+          window.Mathinik.Core.EventBus.emit("DODGE_EVADE", { target: "player", enemyName: this.enemy.name });
+        }
         if (this.sfx) this.sfx.playDodge();
         this.log(
           `Dodged: ${this.enemy.name}'s ${intent.label} missed cleanly!`,
@@ -4589,6 +4589,10 @@ class CombatEngine {
           Math.random() < dodgeRate;
 
         if (isHitDodged) {
+          this.player.agi = Math.max(0, (this.player.agi || 0) - 1);
+          if (typeof window !== "undefined" && window.Mathinik?.Core?.EventBus) {
+            window.Mathinik.Core.EventBus.emit("DODGE_EVADE", { target: "player", enemyName: this.enemy.name, hitIndex: hIndex });
+          }
           if (this.sfx) this.sfx.playDodge();
           this.log(`Dodged: strike ${hIndex + 1}/${hits} missed!`);
           this.onDamageText("DODGE!", true, "player");
@@ -6028,10 +6032,6 @@ class CombatEngine {
       this.player.ownedPerks,
       this.player.activeSetFamilies,
     );
-    return PerkDraftingManager.getActiveSetBonuses(
-      this.player.ownedPerks,
-      this.player.activeSetFamilies,
-    );
   }
 
   getSetRarityWeight(setName) {
@@ -6075,7 +6075,7 @@ class CombatEngine {
       this.round > STANDARD_RUN_LENGTH ||
       (this.player && this.player.isEndless),
     );
-    const maxActive = isEndless ? Infinity : 3;
+    const maxActive = isEndless ? 6 : 4;
 
     const targetSetKeys = changedSetKey ? [changedSetKey] : Object.keys(counts);
     targetSetKeys.forEach((sKey) => {

@@ -83,11 +83,20 @@ const PvpController = (function () {
     if (roomPill) roomPill.textContent = roomId;
 
     bindUIEvents();
+    renderHumanoidRigs();
     switchStage("WAITING");
     syncRoomState();
   }
 
   function switchStage(stageName) {
+    if (debriefSyncInterval) {
+      clearInterval(debriefSyncInterval);
+      debriefSyncInterval = null;
+    }
+    if (combatPollInterval && stageName !== "COMBAT") {
+      clearInterval(combatPollInterval);
+      combatPollInterval = null;
+    }
     currentState = stageName;
     const stages = ["WAITING", "FACEOFF", "DRAFT", "COMBAT", "DEBRIEF"];
     stages.forEach(function (s) {
@@ -103,12 +112,15 @@ const PvpController = (function () {
 
     if (stageName === "WAITING") {
       updateWaitingRoomUI();
+      renderHumanoidRigs();
     } else if (stageName === "FACEOFF") {
       startFaceoffPhase();
+      renderHumanoidRigs();
     } else if (stageName === "DRAFT") {
       startDraftPhase();
     } else if (stageName === "COMBAT") {
       startCombatPhase();
+      renderHumanoidRigs();
     } else if (stageName === "DEBRIEF") {
       renderDebrief();
     }
@@ -120,11 +132,28 @@ const PvpController = (function () {
     const btnLockMajor = document.getElementById("btnPvpLockMajor");
     const btnConfirmTier = document.getElementById("btnPvpConfirmTier");
     const btnSurrender = document.getElementById("btnPvpSurrender");
+    const btnConfirmSurrender = document.getElementById("btnConfirmSurrender");
+    const btnCancelSurrender = document.getElementById("btnCancelSurrender");
     const btnRematch = document.getElementById("btnPvpRematch");
     const btnReturnWaiting = document.getElementById("btnPvpReturnWaiting");
     const btnCombatInput = document.getElementById("pvpCombatSubmit");
     const combatInputEl = document.getElementById("pvpCombatInput");
     const keypad = document.getElementById("pvpOnscreenKeypad");
+
+    if (btnConfirmSurrender) {
+      btnConfirmSurrender.addEventListener("click", function () {
+        const modal = document.getElementById("pvpSurrenderModal");
+        if (modal) modal.style.display = "none";
+        endCombat("DEFEATED");
+      });
+    }
+
+    if (btnCancelSurrender) {
+      btnCancelSurrender.addEventListener("click", function () {
+        const modal = document.getElementById("pvpSurrenderModal");
+        if (modal) modal.style.display = "none";
+      });
+    }
 
     if (btnReadyToggle) {
       btnReadyToggle.addEventListener("click", function () {
@@ -278,6 +307,41 @@ const PvpController = (function () {
     }, 100);
   }
 
+  let equippedStarterPerks = [];
+
+  function renderHumanoidRigs() {
+    if (typeof CharacterCompositor === "undefined" || typeof CharacterCompositor.render !== "function") return;
+    const p1Bust = document.getElementById("pvpP1Bust");
+    const p2Bust = document.getElementById("pvpP2Bust");
+    const p1Rig = document.getElementById("pvpP1CombatRig");
+    const p2Rig = document.getElementById("pvpP2CombatRig");
+
+    if (p1Bust) p1Bust.innerHTML = CharacterCompositor.render(selectedMajor, 80, "player");
+    if (p2Bust) p2Bust.innerHTML = CharacterCompositor.render(opponentMajor, 80, "enemy");
+    if (p1Rig) p1Rig.innerHTML = CharacterCompositor.render(selectedMajor, 70, "player");
+    if (p2Rig) p2Rig.innerHTML = CharacterCompositor.render(opponentMajor, 70, "enemy");
+  }
+
+  function getTierPool(tierNum) {
+    const tierMap = ["COMMON", "RARE", "EPIC", "LEGENDARY"];
+    const targetTier = tierMap[tierNum - 1];
+    if (typeof PERKS_CATALOG !== "undefined") {
+      const perks = Object.values(PERKS_CATALOG).filter(function (p) {
+        return p.tier === targetTier && !draftedPerks.includes(p.id);
+      });
+      if (perks.length > 0) {
+        return perks.map(function (p) {
+          return {
+            id: p.id,
+            name: p.name,
+            desc: p.desc || p.name
+          };
+        });
+      }
+    }
+    return DRAFT_TIERS[tierNum - 1].pool;
+  }
+
   function selectMajor(majorKey) {
     selectedMajor = majorKey;
     const btns = document.querySelectorAll(".pvp-major-btn");
@@ -291,6 +355,20 @@ const PvpController = (function () {
 
     const previewName = document.getElementById("pvpPreviewMajorName");
     if (previewName) previewName.textContent = majorKey;
+
+    const normKey = majorKey === "CRAM" ? "CRAMMER" : majorKey;
+    if (typeof PERKS_CATALOG !== "undefined") {
+      equippedStarterPerks = Object.values(PERKS_CATALOG).filter(function (p) {
+        return p.set === normKey || p.set === majorKey || p.major === normKey || p.major === majorKey;
+      });
+      equippedStarterPerks.forEach(function (p) {
+        if (!draftedPerks.includes(p.id)) {
+          draftedPerks.push(p.id);
+        }
+      });
+    }
+
+    renderHumanoidRigs();
   }
 
   function startDraftPhase() {
@@ -316,7 +394,8 @@ const PvpController = (function () {
 
     if (grid) {
       grid.innerHTML = "";
-      tierConfig.pool.forEach(function (perk) {
+      const pool = getTierPool(tierNum);
+      pool.forEach(function (perk) {
         const card = document.createElement("div");
         card.className = "pvp-perk-card";
         card.setAttribute("data-id", perk.id);
@@ -382,6 +461,10 @@ const PvpController = (function () {
     }
   }
 
+  let combatPollInterval = null;
+  let debriefSyncInterval = null;
+  let lastProcessedEventCount = 0;
+
   function startCombatPhase() {
     p1Hp = 110;
     p1MaxHp = 110;
@@ -394,10 +477,42 @@ const PvpController = (function () {
     p1Solves = 0;
     p1FastStreak = 0;
     p1PeakStreak = 0;
+    lastProcessedEventCount = 0;
 
     updateCombatTelemetry();
     spawnCombatEquation();
-    startOpponentAiCombat();
+
+    if (combatPollInterval) clearInterval(combatPollInterval);
+    combatPollInterval = setInterval(function () {
+      if (currentState !== "COMBAT") {
+        clearInterval(combatPollInterval);
+        return;
+      }
+      if (typeof fetch === "function") {
+        fetch("/api/pvp/room/" + roomId)
+          .then(function (res) { return res.json(); })
+          .then(function (data) {
+            if (data && data.room && Array.isArray(data.room.events)) {
+              const myRole = userRole === "host" ? "p1" : "p2";
+              const events = data.room.events;
+              for (let i = lastProcessedEventCount; i < events.length; i++) {
+                const ev = events[i];
+                if (ev.target === myRole) {
+                  applyDamageToPlayer1(ev.damage || 0);
+                  updateCombatTelemetry();
+                  if (p1Hp <= 0) {
+                    clearInterval(combatPollInterval);
+                    endCombat("DEFEATED");
+                    break;
+                  }
+                }
+              }
+              lastProcessedEventCount = events.length;
+            }
+          })
+          .catch(function () {});
+      }
+    }, 1000);
   }
 
   function spawnCombatEquation() {
@@ -445,6 +560,19 @@ const PvpController = (function () {
       p1DamageDealt += dmg;
       updateCombatTelemetry();
 
+      if (typeof fetch === "function") {
+        fetch("/api/pvp/room/" + roomId, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "damage",
+            source: userRole === "host" ? "p1" : "p2",
+            target: userRole === "host" ? "p2" : "p1",
+            damage: dmg
+          })
+        }).catch(function () {});
+      }
+
       if (p2Hp <= 0) {
         endCombat("VICTORY");
         return;
@@ -475,29 +603,10 @@ const PvpController = (function () {
     p2DamageDealt += dmg;
   }
 
-  function startOpponentAiCombat() {
-    if (combatClockInterval) clearInterval(combatClockInterval);
-    combatClockInterval = setInterval(function () {
-      if (currentState !== "COMBAT") {
-        clearInterval(combatClockInterval);
-        return;
-      }
-
-      const oppDmg = Math.floor(Math.random() * 15) + 12;
-      applyDamageToPlayer1(oppDmg);
-      updateCombatTelemetry();
-
-      if (p1Hp <= 0) {
-        clearInterval(combatClockInterval);
-        endCombat("DEFEATED");
-      }
-    }, 2400);
-  }
-
   function handleSurrender() {
-    const confirmed = window.confirm("CONCEDE MATCH AND ACCEPT LOSS?\n(Combat timer continues advancing during review)");
-    if (confirmed) {
-      endCombat("DEFEATED");
+    const modal = document.getElementById("pvpSurrenderModal");
+    if (modal) {
+      modal.style.display = "flex";
     }
   }
 
@@ -521,6 +630,7 @@ const PvpController = (function () {
 
   function endCombat(outcome) {
     if (combatClockInterval) clearInterval(combatClockInterval);
+    if (combatPollInterval) clearInterval(combatPollInterval);
     switchStage("DEBRIEF");
   }
 
@@ -554,6 +664,50 @@ const PvpController = (function () {
     hasVotedRematch = false;
     const rematchBtn = document.getElementById("btnPvpRematch");
     if (rematchBtn) rematchBtn.textContent = "[ REQUEST REMATCH (0/2) ]";
+
+    try {
+      let ledger = [];
+      const rawLedger = localStorage.getItem("mathinik_pvp_ledger");
+      if (rawLedger) ledger = JSON.parse(rawLedger) || [];
+      ledger.unshift({
+        roomId: roomId,
+        outcome: isWin ? "VICTORY" : "DEFEAT",
+        major: selectedMajor,
+        opponentMajor: opponentMajor,
+        opponent: userRole === "host" ? "Scholar_7109" : "Student_0492",
+        damageDealt: p1DamageDealt,
+        damageTaken: p2DamageDealt,
+        solves: p1Solves,
+        peakStreak: p1PeakStreak,
+        date: new Date().toISOString()
+      });
+      localStorage.setItem("mathinik_pvp_ledger", JSON.stringify(ledger.slice(0, 50)));
+    } catch (e) {}
+
+    if (debriefSyncInterval) clearInterval(debriefSyncInterval);
+    debriefSyncInterval = setInterval(function () {
+      if (currentState !== "DEBRIEF") {
+        clearInterval(debriefSyncInterval);
+        return;
+      }
+      if (typeof fetch === "function") {
+        fetch("/api/pvp/room/" + roomId)
+          .then(function (res) { return res.json(); })
+          .then(function (data) {
+            if (data && data.room) {
+              const votes = data.room.rematch_votes || [];
+              if (rematchBtn && votes.length > 0) {
+                rematchBtn.textContent = "[ REQUEST REMATCH (" + votes.length + "/2) ]";
+              }
+              if (data.room.status === "FACEOFF") {
+                clearInterval(debriefSyncInterval);
+                switchStage("FACEOFF");
+              }
+            }
+          })
+          .catch(function () {});
+      }
+    }, 1200);
   }
 
   function handleRematchVote() {
@@ -563,13 +717,30 @@ const PvpController = (function () {
     const rematchBtn = document.getElementById("btnPvpRematch");
     if (rematchBtn) rematchBtn.textContent = "[ REQUEST REMATCH (1/2) ]";
 
-    setTimeout(function () {
-      rematchVotes = 2;
-      if (rematchBtn) rematchBtn.textContent = "[ REQUEST REMATCH (2/2) ]";
-      setTimeout(function () {
-        switchStage("FACEOFF");
-      }, 600);
-    }, 1200);
+    if (typeof fetch === "function") {
+      fetch("/api/pvp/room/" + roomId, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "rematch_vote",
+          player: userRole === "host" ? "p1" : "p2"
+        })
+      })
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+          if (data && data.room) {
+            const votes = data.room.rematch_votes || [];
+            if (rematchBtn) {
+              rematchBtn.textContent = "[ REQUEST REMATCH (" + votes.length + "/2) ]";
+            }
+            if (data.room.status === "FACEOFF") {
+              if (debriefSyncInterval) clearInterval(debriefSyncInterval);
+              switchStage("FACEOFF");
+            }
+          }
+        })
+        .catch(function () {});
+    }
   }
 
   function syncRoomState() {

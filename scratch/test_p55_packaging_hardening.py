@@ -1,6 +1,9 @@
 import unittest
 import os
+import sys
 import re
+
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 from app import app
 import scratch.build_static_dist as builder
 
@@ -9,6 +12,14 @@ class TestP55PackagingHardening(unittest.TestCase):
         self.app = app
         self.app.config['TESTING'] = True
         self.client = self.app.test_client()
+
+    def tearDown(self):
+        if os.path.exists('dist'):
+            if os.name == 'nt':
+                os.system('rmdir /s /q dist >nul 2>&1')
+            else:
+                import shutil
+                shutil.rmtree('dist', ignore_errors=True)
 
     def test_01_csp_security_headers(self):
         response = self.client.get('/')

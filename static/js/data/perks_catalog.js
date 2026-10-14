@@ -2629,6 +2629,27 @@ const PERK_SETS = {
 };
 
 class PerkDraftingManager {
+  static setSeed(seed) {
+    let s = 0;
+    if (typeof seed === "number") {
+      s = seed;
+    } else if (typeof seed === "string") {
+      for (let i = 0; i < seed.length; i++) {
+        s = (Math.imul(31, s) + seed.charCodeAt(i)) | 0;
+      }
+    }
+    this._prng = function () {
+      let t = (s += 0x6d2b79f5);
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  static random() {
+    return this._prng ? this._prng() : Math.random();
+  }
+
   static getSetCounts(ownedPerkIds = []) {
     const counts = {};
     ownedPerkIds.forEach((id) => {
@@ -2888,7 +2909,7 @@ class PerkDraftingManager {
     }
 
     function rollTier() {
-      const r = Math.random();
+      const r = PerkDraftingManager.random();
       if (r < legendaryWeight) return "LEGENDARY";
       if (r < legendaryWeight + epicWeight) return "EPIC";
       if (r < legendaryWeight + epicWeight + rareWeight) return "RARE";
@@ -2904,7 +2925,7 @@ class PerkDraftingManager {
 
     while (draft.length < targetCount && allPerks.length > draft.length) {
       let selected = null;
-      if (draft.length === 2 && Math.random() < 0.75) {
+      if (draft.length === 2 && PerkDraftingManager.random() < 0.75) {
         const incompleteSets = Object.keys(ownedSetCounts).filter((setKey) => {
           const count = ownedSetCounts[setKey] || 0;
           const setDef = PERK_SETS[setKey];
@@ -2920,7 +2941,7 @@ class PerkDraftingManager {
         if (synergyCandidates.length > 0) {
           selected =
             synergyCandidates[
-              Math.floor(Math.random() * synergyCandidates.length)
+              Math.floor(PerkDraftingManager.random() * synergyCandidates.length)
             ];
         }
       }
@@ -2936,7 +2957,7 @@ class PerkDraftingManager {
         if (candidates.length === 0) {
           break;
         }
-        selected = candidates[Math.floor(Math.random() * candidates.length)];
+        selected = candidates[Math.floor(PerkDraftingManager.random() * candidates.length)];
       }
 
       chosenIds.add(selected.id);
@@ -3025,7 +3046,7 @@ class PerkDraftingManager {
             : null;
       let selected = null;
 
-      if (i === 2 && Math.random() < 0.75) {
+      if (i === 2 && PerkDraftingManager.random() < 0.75) {
         const incompleteSets = Object.keys(ownedSetCounts).filter((setKey) => {
           const count = ownedSetCounts[setKey] || 0;
           const setDef = PERK_SETS[setKey];
@@ -3050,7 +3071,7 @@ class PerkDraftingManager {
         if (synergyCandidates.length > 0) {
           selected =
             synergyCandidates[
-              Math.floor(Math.random() * synergyCandidates.length)
+              Math.floor(PerkDraftingManager.random() * synergyCandidates.length)
             ];
         }
       }
@@ -3099,7 +3120,7 @@ class PerkDraftingManager {
           break;
         }
 
-        selected = candidates[Math.floor(Math.random() * candidates.length)];
+        selected = candidates[Math.floor(PerkDraftingManager.random() * candidates.length)];
       }
 
       chosenIds.add(selected.id);

@@ -72,12 +72,16 @@
           ></path>
         </svg>
       </button>
-      <a
-        href="/leaderboard"
+      <div class="presence-badge" id="presenceBadge" style="cursor: pointer; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 9999px; font-family: var(--font-mono); font-size: 11px; font-weight: 700; border: 1px solid rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.15); color: #34d399;">
+        <span class="presence-pulse-dot pulse" id="presencePulseDot" style="display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: currentColor;"></span>
+        <span id="presenceBadgeLabel">ONLINE</span>
+      </div>
+      <button
+        type="button"
         class="nav-action-btn"
-        id="btnHomeLeaderboard"
-        title="Leaderboards"
-        aria-label="Leaderboards"
+        id="btnSubnetScan"
+        title="Subnet Chamber Scan"
+        aria-label="Subnet Chamber Scan"
       >
         <svg
           class="nav-icon-svg"
@@ -89,15 +93,11 @@
           stroke-linejoin="round"
           aria-hidden="true"
         >
-          <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
-          <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
-          <path d="M4 22h16"></path>
-          <path
-            d="M10 14.66V17c0 .55-.45 1-1 1H7c-.55 0-1 .45-1 1v1c0 .55.45 1 1 1h10c.55 0 1-.45 1-1v-1c0-.55-.45-1-1-1h-2c-.55 0-1-.45-1-1v-2.34"
-          ></path>
-          <path d="M18 4H6v7a6 6 0 0 0 12 0V4z"></path>
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+          <path d="M2 12h20"></path>
         </svg>
-      </a>
+      </button>
       <a
         href="/codex"
         class="nav-action-btn"

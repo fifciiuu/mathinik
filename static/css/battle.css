@@ -6119,6 +6119,15 @@ body.vfx-off .screen-shake {
   pointer-events: none !important;
 }
 
+.ultimate-impact-frame {
+  background: #ffffff !important;
+  mix-blend-mode: difference !important;
+  filter: invert(1) contrast(2) !important;
+  opacity: 1 !important;
+  z-index: 9999 !important;
+  pointer-events: none !important;
+}
+
 .stage-impact-flash.active {
   animation: stageImpactFlashAnim 0.35s ease-out forwards;
 }
@@ -8522,7 +8531,7 @@ body.is-boss-active #enemyAvatarSlot.character-flinch-enemy-light {
 }
 
 .spike-impact-frame-flash.active {
-  animation: impactFrameFlash 0.12s steps(2, start) forwards;
+  animation: impactFrameFlash 0.1s steps(2, start) forwards;
 }
 
 @keyframes impactFrameFlash {
@@ -10974,29 +10983,42 @@ body.vfx-off .boss-vfx-svg {
 }
 
 .char-torso-root {
-  transform-origin: 50% 100%;
+  transform-origin: 48px 85px;
   position: relative;
   transition: transform 0.1s ease-out;
 }
 
 .char-socket-legs {
-  transform-origin: 50% 85px;
+  transform-origin: 48px 85px;
+}
+
+.char-socket-leg-left {
+  transform-origin: 43px 85px;
+}
+
+.char-socket-leg-right {
+  transform-origin: 53px 85px;
 }
 
 .char-socket-torso {
-  transform-origin: 50% 100%;
+  transform-origin: 48px 85px;
 }
 
 .char-socket-head {
-  transform-origin: 48px 44px;
+  transform-origin: 48px 38px;
 }
 
-.char-socket-weapon {
+.char-socket-arm-left {
+  transform-origin: 34px 52px;
+}
+
+.char-socket-weapon,
+.char-socket-arm-right {
   transform-origin: 60px 52px;
 }
 
 .recoil-light {
-  animation: recoilLight 0.18s ease-out !important;
+  animation: recoilLight 0.22s ease-out !important;
 }
 
 @keyframes recoilLight {
@@ -11006,7 +11028,7 @@ body.vfx-off .boss-vfx-svg {
 }
 
 .recoil-standard {
-  animation: recoilStandard 0.28s ease-out !important;
+  animation: recoilStandard 0.34s ease-out !important;
 }
 
 @keyframes recoilStandard {
@@ -11016,7 +11038,7 @@ body.vfx-off .boss-vfx-svg {
 }
 
 .recoil-heavy {
-  animation: recoilHeavy 0.42s cubic-bezier(0.2, 0.9, 0.3, 1) !important;
+  animation: recoilHeavy 0.48s cubic-bezier(0.2, 0.9, 0.3, 1) !important;
 }
 
 @keyframes recoilHeavy {
@@ -11035,7 +11057,7 @@ body.pacing-snappy {
 }
 
 .kinetic-ranged-standard {
-  animation: kineticRangedStandard 0.65s cubic-bezier(0.2, 0.8, 0.25, 1) forwards !important;
+  animation: kineticRangedStandard 0.80s cubic-bezier(0.2, 0.8, 0.25, 1) forwards !important;
 }
 
 @keyframes kineticRangedStandard {
@@ -11046,7 +11068,7 @@ body.pacing-snappy {
 }
 
 .kinetic-ranged-crit {
-  animation: kineticRangedCrit 0.75s cubic-bezier(0.2, 0.85, 0.3, 1) forwards !important;
+  animation: kineticRangedCrit 0.85s cubic-bezier(0.2, 0.85, 0.3, 1) forwards !important;
 }
 
 @keyframes kineticRangedCrit {
@@ -11057,7 +11079,7 @@ body.pacing-snappy {
 }
 
 .kinetic-ranged-ultrafast {
-  animation: kineticRangedUltraFast 0.45s cubic-bezier(0.1, 0.9, 0.2, 1) forwards !important;
+  animation: kineticRangedUltraFast 0.65s cubic-bezier(0.1, 0.9, 0.2, 1) forwards !important;
 }
 
 @keyframes kineticRangedUltraFast {
@@ -11068,7 +11090,7 @@ body.pacing-snappy {
 }
 
 .kinetic-ranged-flurry {
-  animation: kineticRangedFlurry 0.85s ease-in-out forwards !important;
+  animation: kineticRangedFlurry 0.95s ease-in-out forwards !important;
 }
 
 @keyframes kineticRangedFlurry {
@@ -11081,7 +11103,7 @@ body.pacing-snappy {
 }
 
 .kinetic-ranged-dud {
-  animation: kineticRangedDud 0.55s ease-out forwards !important;
+  animation: kineticRangedDud 0.70s ease-out forwards !important;
 }
 
 @keyframes kineticRangedDud {
@@ -11092,7 +11114,7 @@ body.pacing-snappy {
 }
 
 .kinetic-ranged-fizzle {
-  animation: kineticRangedFizzle 0.55s ease-out forwards !important;
+  animation: kineticRangedFizzle 0.70s ease-out forwards !important;
 }
 
 @keyframes kineticRangedFizzle {
@@ -11103,7 +11125,7 @@ body.pacing-snappy {
 }
 
 .kinetic-ranged-backfire {
-  animation: kineticRangedBackfire 0.65s cubic-bezier(0.3, 0.8, 0.3, 1) forwards !important;
+  animation: kineticRangedBackfire 0.75s cubic-bezier(0.3, 0.8, 0.3, 1) forwards !important;
 }
 
 @keyframes kineticRangedBackfire {
@@ -11114,7 +11136,7 @@ body.pacing-snappy {
 }
 
 .kinetic-self-buff {
-  animation: kineticSelfBuff 0.65s ease-out forwards !important;
+  animation: kineticSelfBuff 0.75s ease-out forwards !important;
 }
 
 @keyframes kineticSelfBuff {
@@ -11125,7 +11147,7 @@ body.pacing-snappy {
 }
 
 .kinetic-gap-close-player {
-  animation: kineticGapClosePlayer 0.68s cubic-bezier(0.2, 0.9, 0.3, 1) forwards !important;
+  animation: kineticGapClosePlayer 0.85s cubic-bezier(0.2, 0.9, 0.3, 1) forwards !important;
 }
 
 @keyframes kineticGapClosePlayer {
@@ -11136,7 +11158,7 @@ body.pacing-snappy {
 }
 
 .kinetic-gap-close-enemy {
-  animation: kineticGapCloseEnemy 0.68s cubic-bezier(0.2, 0.9, 0.3, 1) forwards !important;
+  animation: kineticGapCloseEnemy 0.85s cubic-bezier(0.2, 0.9, 0.3, 1) forwards !important;
 }
 
 @keyframes kineticGapCloseEnemy {
@@ -11147,7 +11169,7 @@ body.pacing-snappy {
 }
 
 .kinetic-melee-standard {
-  animation: kineticMeleeStandard 0.62s cubic-bezier(0.25, 0.8, 0.25, 1) forwards !important;
+  animation: kineticMeleeStandard 0.85s cubic-bezier(0.25, 0.8, 0.25, 1) forwards !important;
 }
 
 @keyframes kineticMeleeStandard {
@@ -11158,7 +11180,7 @@ body.pacing-snappy {
 }
 
 .kinetic-melee-crit {
-  animation: kineticMeleeCrit 0.72s cubic-bezier(0.2, 0.9, 0.3, 1) forwards !important;
+  animation: kineticMeleeCrit 0.88s cubic-bezier(0.2, 0.9, 0.3, 1) forwards !important;
 }
 
 @keyframes kineticMeleeCrit {
@@ -11169,7 +11191,7 @@ body.pacing-snappy {
 }
 
 .kinetic-melee-ultrafast {
-  animation: kineticMeleeUltraFast 0.42s cubic-bezier(0.1, 0.9, 0.2, 1) forwards !important;
+  animation: kineticMeleeUltraFast 0.68s cubic-bezier(0.1, 0.9, 0.2, 1) forwards !important;
 }
 
 @keyframes kineticMeleeUltraFast {
@@ -11180,7 +11202,7 @@ body.pacing-snappy {
 }
 
 .kinetic-melee-flurry {
-  animation: kineticMeleeFlurry 0.78s ease-in-out forwards !important;
+  animation: kineticMeleeFlurry 1.0s ease-in-out forwards !important;
 }
 
 @keyframes kineticMeleeFlurry {
@@ -11193,7 +11215,7 @@ body.pacing-snappy {
 }
 
 .kinetic-melee-dud {
-  animation: kineticMeleeDud 0.52s ease-out forwards !important;
+  animation: kineticMeleeDud 0.72s ease-out forwards !important;
 }
 
 @keyframes kineticMeleeDud {
@@ -11312,12 +11334,27 @@ body.pacing-snappy {
   animation: torsoCollapseBuckle 1.2s cubic-bezier(0.4, 0, 0.2, 1) forwards !important;
 }
 
+.fighter-defeat-collapse .char-socket-torso,
+.fighter-defeat-collapse .char-socket-head,
+.fighter-defeat-collapse .char-socket-weapon,
+.fighter-defeat-collapse .char-socket-arm-left,
+.fighter-defeat-collapse .char-socket-arm-right {
+  animation: jointSocketRelease 1.2s cubic-bezier(0.4, 0, 0.2, 1) forwards !important;
+}
+
 @keyframes torsoCollapseBuckle {
   0% { transform: translateY(0) rotate(0deg); }
   15% { transform: translateY(-4px) rotate(2deg); }
   45% { transform: translateY(28px) rotate(-8deg); }
   75% { transform: translateY(48px) rotate(-14deg); opacity: 0.8; }
   100% { transform: translateY(58px) rotate(-16deg); opacity: 0.25; }
+}
+
+@keyframes jointSocketRelease {
+  0% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(6px) rotate(8deg); }
+  60% { transform: translateY(24px) rotate(18deg); opacity: 0.7; }
+  100% { transform: translateY(40px) rotate(25deg); opacity: 0.2; }
 }
 
 .defeat-ember-dissolution {
@@ -11334,4 +11371,15 @@ body.pacing-snappy {
 @keyframes scholarEmbersFade {
   0% { opacity: 1; transform: translateY(0) scale(1); }
   100% { opacity: 0; transform: translateY(-24px) scale(0.2); filter: blur(3px); }
+}
+
+.fighter-avatar-wrapper.staggered,
+.fighter-pod.staggered .fighter-avatar-wrapper {
+  animation: enemyStaggerLoop 1.4s infinite alternate ease-in-out !important;
+}
+
+@keyframes enemyStaggerLoop {
+  0% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(4px) rotate(-3deg); }
+  100% { transform: translateY(0) rotate(3deg); }
 }

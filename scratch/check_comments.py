@@ -27,7 +27,7 @@ files = [
     "scratch/test_p22_5_combat_legibility.js",
     "scratch/test_p22_6_presentation.js",
     "scratch/test_p22_7_syllabus_matrix.js",
-    "templates/leaderboard.html",
+
     "scratch/test_p23_leaderboard_ui.py",
     "scratch/diagnose_p23.py",
     "scratch/test_p23_2_visibility.py",
@@ -47,6 +47,7 @@ files = [
     "scratch/test_p30_5_discipline_triad.py",
     "templates/briefing.html",
     "static/css/briefing.css",
+    "static/js/briefing.js",
     "static/css/home.css",
     "scratch/test_p31_briefing_flow.py",
     "static/js/data/mutators_catalog.js",
@@ -62,7 +63,7 @@ files = [
     "scratch/test_p35_2_polish.py",
     "scratch/test_p35_3_polish.py",
     "scratch/test_p36_combat_engine.py",
-    "static/css/leaderboard.css",
+
     "scratch/test_p36_2_ui_polish.py",
     "scratch/test_p36_3_dossier_polish.py",
     "scratch/test_p37_wardrobe_weapons.py",

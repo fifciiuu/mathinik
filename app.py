@@ -247,6 +247,8 @@ def api_pvp_rooms():
         'host': data.get('host', {'name': session.get('provisional_name', 'Student_0492'), 'ready': True}),
         'guest': None,
         'status': 'WAITING',
+        'events': [],
+        'rematch_votes': [],
         'last_active': time.time()
     }
     PVP_ROOMS[room_id] = room_data
@@ -266,6 +268,8 @@ def api_pvp_room(room_id):
             'host': {'name': 'Student_0492', 'ready': True},
             'guest': None,
             'status': 'WAITING',
+            'events': [],
+            'rematch_votes': [],
             'last_active': time.time()
         }
         PVP_ROOMS[room_id] = room
@@ -292,6 +296,22 @@ def api_pvp_room(room_id):
         elif action == 'surrender':
             room['status'] = 'DEBRIEF'
             room['winner'] = 'p1' if data.get('player') == 'p2' else 'p2'
+        elif action == 'rematch_vote':
+            player = data.get('player', 'p1')
+            votes = room.setdefault('rematch_votes', [])
+            if player not in votes:
+                votes.append(player)
+            if len(votes) >= 2:
+                room['status'] = 'FACEOFF'
+                room['rematch_votes'] = []
+        elif action == 'damage':
+            events = room.setdefault('events', [])
+            events.append({
+                'source': data.get('source', 'p1'),
+                'target': data.get('target', 'p2'),
+                'damage': data.get('damage', 0),
+                'timestamp': time.time()
+            })
         room['last_active'] = time.time()
     return jsonify({'success': True, 'room': room})
 
@@ -488,25 +508,7 @@ def signout_account():
     session.clear()
     return jsonify({'success': True})
 
-@app.route('/api/leaderboard/standard', methods=['GET'])
-def leaderboard_standard():
-    season = safe_int(request.args.get('season'))
-    difficulty = str(request.args.get('difficulty', 'medium')).lower()
-    if difficulty not in PHYSIOLOGICAL_THRESHOLDS:
-        difficulty = 'medium'
-    limit = min(max(safe_int(request.args.get('limit'), 50), 1), 100)
-    entries = db_helper.get_standard_leaderboard(season=season, difficulty=difficulty, limit=limit)
-    return jsonify(entries)
 
-@app.route('/api/leaderboard/endless', methods=['GET'])
-def leaderboard_endless():
-    season = safe_int(request.args.get('season'))
-    difficulty = str(request.args.get('difficulty', 'medium')).lower()
-    if difficulty not in PHYSIOLOGICAL_THRESHOLDS:
-        difficulty = 'medium'
-    limit = min(max(safe_int(request.args.get('limit'), 50), 1), 100)
-    entries = db_helper.get_endless_leaderboard(season=season, difficulty=difficulty, limit=limit)
-    return jsonify(entries)
 
 @app.route('/api/honors/matrix', methods=['GET', 'POST'])
 def api_honors_matrix():
@@ -574,62 +576,7 @@ def parse_perks(raw_perks):
 
 @app.route('/leaderboard')
 def leaderboard():
-    current_season = int(time.time() / 1209600)
-    raw_season = request.args.get('season')
-    try:
-        season = int(raw_season) if raw_season is not None else current_season
-    except (ValueError, TypeError):
-        season = current_season
-
-    season_end_ts = (current_season + 1) * 1209600
-    remaining_sec = max(0, int(season_end_ts - time.time()))
-    remaining_days = int(remaining_sec / 86400)
-    remaining_hours = int((remaining_sec % 86400) / 3600)
-    if remaining_days > 0:
-        countdown_str = f"{remaining_days} DAYS REMAINING"
-    else:
-        countdown_str = f"{remaining_hours} HOURS REMAINING"
-
-    board = str(request.args.get('board', 'standard')).lower()
-    if board not in ['standard', 'endless']:
-        board = 'standard'
-
-    difficulty = str(request.args.get('difficulty', 'medium')).lower()
-    if difficulty not in ['easy', 'medium', 'hard', 'nightmare']:
-        difficulty = 'medium'
-
-    if board == 'standard':
-        records = db_helper.get_standard_leaderboard(season=season, difficulty=difficulty, limit=50)
-    else:
-        records = db_helper.get_endless_leaderboard(season=season, difficulty=difficulty, limit=50)
-
-    player_id = session.get('player_id')
-    player_rank = None
-    player_record = None
-
-    for idx, r in enumerate(records):
-        r['rank'] = idx + 1
-        r['is_active_player'] = bool(player_id and r.get('player_id') == player_id)
-        if r['is_active_player'] and player_record is None:
-            player_rank = idx + 1
-            player_record = r
-        r['formatted_think_time'] = format_think_time(r.get('think_ms'))
-        r['formatted_standard_think_time'] = format_think_time(r.get('standard_run_think_ms'))
-        r['parsed_perks'] = parse_perks(r.get('perks'))
-        r['perks'] = r['parsed_perks']
-        r['date_str'] = str(r.get('ended_at', ''))[:10]
-
-    return render_template(
-        'leaderboard.html',
-        board=board,
-        difficulty=difficulty,
-        season=season,
-        current_season=current_season,
-        season_countdown=countdown_str,
-        records=records,
-        player_rank=player_rank,
-        player_record=player_record
-    )
+    return redirect(url_for('home'))
 
 @app.route('/profile')
 def profile():

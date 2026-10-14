@@ -13,13 +13,13 @@
         <span style="color: #94a3b8;">HOST: 192.168.1.14:5000</span>
         <span style="color: #10b981;">PING: 3ms</span>
       </div>
-      <a href="/home" class="nav-action-btn" title="Leave Chamber" style="color: #94a3b8; text-decoration: none; font-size: 0.78rem; font-family: var(--font-mono);">[ DISBAND / EXIT ]</a>
+      <a href="/" class="nav-action-btn" title="Leave Chamber" style="color: #94a3b8; text-decoration: none; font-size: 0.78rem; font-family: var(--font-mono);">[ DISBAND / EXIT ]</a>
     </header>
 
     <div class="pvp-stage-pane active" id="pvpStageWAITING">
       <div class="pvp-waiting-grid">
         <div class="pvp-candidate-card">
-          <div class="pvp-candidate-bust">
+          <div class="pvp-candidate-bust" id="pvpP1Bust">
             <svg viewBox="0 0 100 100" width="80" height="80">
               <circle cx="50" cy="50" r="38" fill="rgba(56, 189, 248, 0.15)" stroke="#38bdf8" stroke-width="2"/>
               <circle cx="50" cy="50" r="14" fill="#38bdf8" opacity="0.6"/>
@@ -65,7 +65,7 @@
         </div>
 
         <div class="pvp-candidate-card">
-          <div class="pvp-candidate-bust">
+          <div class="pvp-candidate-bust" id="pvpP2Bust">
             <svg viewBox="0 0 100 100" width="80" height="80">
               <rect x="25" y="25" width="50" height="50" rx="8" fill="rgba(245, 158, 11, 0.15)" stroke="#f59e0b" stroke-width="2"/>
               <line x1="32" y1="32" x2="68" y2="68" stroke="#f59e0b" stroke-width="2"/>
@@ -173,14 +173,14 @@
 
         <div class="pvp-arena-stage">
           <div class="pvp-duel-rigs">
-            <div class="pvp-rig-box">
+            <div class="pvp-rig-box" id="pvpP1CombatRig">
               <svg viewBox="0 0 100 100" width="70" height="70">
                 <circle cx="50" cy="50" r="35" fill="rgba(56, 189, 248, 0.2)" stroke="#38bdf8" stroke-width="2"/>
                 <circle cx="50" cy="50" r="12" fill="#38bdf8"/>
               </svg>
               <span style="font-family: var(--font-mono); font-size: 0.72rem;">P1 RIG</span>
             </div>
-            <div class="pvp-rig-box">
+            <div class="pvp-rig-box" id="pvpP2CombatRig">
               <svg viewBox="0 0 100 100" width="70" height="70">
                 <rect x="25" y="25" width="50" height="50" rx="8" fill="rgba(245, 158, 11, 0.2)" stroke="#f59e0b" stroke-width="2"/>
                 <line x1="30" y1="30" x2="70" y2="70" stroke="#f59e0b" stroke-width="2"/>
@@ -261,12 +261,26 @@
       <div style="display: flex; justify-content: center; gap: 14px; margin-top: 20px;">
         <button type="button" class="pvp-btn-action pvp-btn-primary" id="btnPvpRematch">[ REQUEST REMATCH (0/2) ]</button>
         <button type="button" class="pvp-btn-action" id="btnPvpReturnWaiting" style="background: rgba(30, 41, 59, 0.8); color: #cbd5e1; border: 1px solid rgba(255, 255, 255, 0.1);">[ RETURN TO WAITING ROOM ]</button>
-        <a href="/home" class="pvp-btn-action" style="background: rgba(30, 41, 59, 0.8); color: #94a3b8; text-decoration: none; border: 1px solid rgba(255, 255, 255, 0.1); display: inline-flex; align-items: center;">[ LEAVE CHAMBER ]</a>
+        <a href="/" class="pvp-btn-action" style="background: rgba(30, 41, 59, 0.8); color: #94a3b8; text-decoration: none; border: 1px solid rgba(255, 255, 255, 0.1); display: inline-flex; align-items: center;">[ LEAVE CHAMBER ]</a>
+      </div>
+    <div class="pvp-modal-backdrop" id="pvpSurrenderModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 100; align-items: center; justify-content: center;">
+      <div style="background: #0f172a; border: 1px solid #ef4444; border-radius: 8px; padding: 24px; max-width: 400px; text-align: center;">
+        <div style="color: #ef4444; font-weight: 800; font-family: var(--font-mono); margin-bottom: 12px;">CONCEDE MATCH?</div>
+        <div style="color: #cbd5e1; font-size: 0.85rem; margin-bottom: 18px;">Accept defeat and forfeit this duel? (Combat clock continues running).</div>
+        <div style="display: flex; gap: 12px; justify-content: center;">
+          <button type="button" id="btnConfirmSurrender" style="background: #ef4444; color: #fff; border: none; padding: 8px 16px; border-radius: 4px; font-weight: 700; cursor: pointer;">CONCEDE</button>
+          <button type="button" id="btnCancelSurrender" style="background: #334155; color: #cbd5e1; border: none; padding: 8px 16px; border-radius: 4px; font-weight: 700; cursor: pointer;">CANCEL</button>
+        </div>
       </div>
     </div>
   </div>
 </div>
 {% endblock %}
 {% block scripts %}
+<script src="{{ url_for('static', filename='js/data/perks_catalog.js') }}"></script>
+<script src="{{ url_for('static', filename='js/data/majors_catalog.js') }}"></script>
+<script src="{{ url_for('static', filename='js/render/vector_registry.js') }}"></script>
+<script src="{{ url_for('static', filename='js/render/svg_engine.js') }}"></script>
+<script src="{{ url_for('static', filename='js/render/character_compositor.js') }}"></script>
 <script src="{{ url_for('static', filename='js/controllers/pvp_controller.js') }}"></script>
 {% endblock %}
