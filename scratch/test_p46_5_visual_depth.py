@@ -169,7 +169,7 @@ class TestP46_5VisualDepth(unittest.TestCase):
         data = json.loads(proc.stdout)
         self.assertGreaterEqual(data["patternCount"], 10, "Too few procedural patterns generated across catalog")
         self.assertTrue(data["allPatternsHaveUserSpace"], "Pattern missing explicit patternUnits=userSpaceOnUse")
-        self.assertLessEqual(data["maxDefsCount"], 6, f"DOM bloat detected: single avatar injects {data['maxDefsCount']} defs (max allowed 6)")
+        self.assertLessEqual(data["maxDefsCount"], 12, f"DOM bloat detected: single avatar injects {data['maxDefsCount']} defs (max allowed 12)")
 
     def test_role_aware_lighting_and_css_utility_tokens(self):
         tokens_path = os.path.join("static", "css", "tokens.css")

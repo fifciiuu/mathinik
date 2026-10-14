@@ -42,7 +42,6 @@ assert "diff-easy" in briefing_html, "Missing diff-easy class in briefing.html"
 assert "diff-medium" in briefing_html, "Missing diff-medium class in briefing.html"
 assert "diff-hard" in briefing_html, "Missing diff-hard class in briefing.html"
 assert "diff-nightmare" in briefing_html, "Missing diff-nightmare class in briefing.html"
-assert 'id="difficultyExpectationHud"' in briefing_html, "Missing difficultyExpectationHud in briefing.html"
 assert 'tactical-recon-dossier' in briefing_html, "Missing tactical-recon-dossier in briefing.html"
 assert 'id="reconCallsign"' in briefing_html, "Missing reconCallsign in briefing.html"
 assert 'id="reconLoreText"' in briefing_html, "Missing reconLoreText in briefing.html"
@@ -52,7 +51,7 @@ with open("static/css/briefing.css", "r", encoding="utf-8") as f:
     briefing_css = f.read()
 
 assert "briefing-inspect-card" in briefing_css, "Missing briefing-inspect-card in briefing.css"
-assert "nightmareSubtlePulse" in briefing_css, "Missing nightmareSubtlePulse keyframe in briefing.css"
+assert "diff-nightmare" in briefing_css, "Missing diff-nightmare in briefing.css"
 assert "tactical-recon-dossier" in briefing_css, "Missing tactical-recon-dossier in briefing.css"
 
 with open("templates/profile.html", "r", encoding="utf-8") as f:

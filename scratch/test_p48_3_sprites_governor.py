@@ -74,8 +74,13 @@ class TestP483SpritesGovernor(unittest.TestCase):
     def test_briefing_mutator_header_and_home_cta(self):
         with open(os.path.join("templates", "briefing.html"), "r", encoding="utf-8") as f:
             briefing_html = f.read()
-        self.assertIn('class="mutator-card-header"', briefing_html)
-        self.assertIn('class="mutator-status-pill"', briefing_html)
+        briefing_js_path = os.path.join("static", "js", "briefing.js")
+        briefing_content = briefing_html
+        if os.path.exists(briefing_js_path):
+            with open(briefing_js_path, "r", encoding="utf-8") as f:
+                briefing_content += f.read()
+        self.assertIn('class="mutator-card-header"', briefing_content)
+        self.assertIn('class="mutator-status-pill"', briefing_content)
 
         with open(os.path.join("static", "css", "briefing.css"), "r", encoding="utf-8") as f:
             briefing_css = f.read()

@@ -77,7 +77,6 @@ class TestBatchP475PauseSettingsDrafting(unittest.TestCase):
             ("btnSettingsParticles", "btnPauseParticles"),
             ("btnSettingsDynamicScaling", "btnPauseSettingsDynamicScaling"),
             ("btnSettingsGhostPacing", "btnPauseSettingsGhostPacing"),
-            ("btnSettingsRazorsEdge", "btnPauseRazorsEdge"),
         ]
         for base_id, pause_id in toggles:
             self.assertIn(f"id=\"{base_id}\"", self.base_html)
@@ -89,7 +88,6 @@ class TestBatchP475PauseSettingsDrafting(unittest.TestCase):
 
         self.assertIn("data-state", self.settings_js)
         self.assertIn("aria-checked", self.settings_js)
-        self.assertIn("setRazorsEdge", self.settings_js)
 
     def test_tri_state_controls_preserved(self):
         self.assertIn("id=\"shakeOptions\"", self.base_html)
@@ -101,11 +99,9 @@ class TestBatchP475PauseSettingsDrafting(unittest.TestCase):
         self.assertIn("id=\"pauseAnimPacingOptions\"", self.battle_html)
 
         self.assertIn("SNAPPY", self.base_html)
-        self.assertIn("STANDARD", self.base_html)
         self.assertIn("CINEMATIC", self.base_html)
 
         self.assertIn("SNAPPY", self.battle_html)
-        self.assertIn("STANDARD", self.battle_html)
         self.assertIn("CINEMATIC", self.battle_html)
 
     def test_scoped_tab_navigation(self):

@@ -57,11 +57,12 @@ class TestP486ATransitionsBriefing(unittest.TestCase):
 
     def test_briefing_stage02_moniker_restructure(self):
         html_content = self._read_file("templates/briefing.html")
+        briefing_js_content = self._read_file("static/js/briefing.js")
         css_content = self._read_file("static/css/briefing.css")
         self.assertIn('class="recon-moniker-row"', html_content)
         self.assertIn('class="recon-moniker-pill" id="reconCallsign"', html_content)
-        self.assertIn("callsignEl.textContent = callsign", html_content)
-        self.assertNotIn("callsignEl.textContent = `MONIKER:", html_content)
+        self.assertIn("callsignEl.textContent = callsign", briefing_js_content)
+        self.assertNotIn("callsignEl.textContent = `MONIKER:", briefing_js_content)
         name_pos = html_content.find('id="reconEnemyName"')
         moniker_pos = html_content.find('id="reconCallsign"')
         stats_pos = html_content.find('id="reconEnemyStats"')

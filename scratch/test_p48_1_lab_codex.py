@@ -146,8 +146,6 @@ class TestP481LabCodex(unittest.TestCase):
             "flinch_light",
             "knockback_heavy",
             "dodge",
-            "razor_overkill",
-            "razor_survival",
             "defeat",
         ]
         for motion in player_kinetics:

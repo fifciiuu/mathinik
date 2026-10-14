@@ -122,13 +122,18 @@ class TestP482CodexBriefing(unittest.TestCase):
     def test_briefing_stage_02_and_03(self):
         with open("templates/briefing.html", "r", encoding="utf-8") as f:
             html = f.read()
+        briefing_js_path = os.path.join("static", "js", "briefing.js")
+        briefing_content = html
+        if os.path.exists(briefing_js_path):
+            with open(briefing_js_path, "r", encoding="utf-8") as f:
+                briefing_content += f.read()
 
-        self.assertIn('tier: "BOSS"', html)
-        self.assertIn('tier: "TITAN BOSS"', html)
-        self.assertIn('tier: "PINNACLE BOSS"', html)
-        self.assertIn('tier-boss', html)
-        self.assertIn('tier-titan', html)
-        self.assertIn('tier-pinnacle', html)
+        self.assertIn('tier: "BOSS"', briefing_content)
+        self.assertIn('tier: "TITAN BOSS"', briefing_content)
+        self.assertIn('tier: "PINNACLE BOSS"', briefing_content)
+        self.assertIn('tier-boss', briefing_content)
+        self.assertIn('tier-titan', briefing_content)
+        self.assertIn('tier-pinnacle', briefing_content)
 
         with open("static/css/briefing.css", "r", encoding="utf-8") as f:
             css = f.read()

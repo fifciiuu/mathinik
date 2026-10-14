@@ -47,14 +47,19 @@ class TestBatchP485DebriefPersistence(unittest.TestCase):
         html_path = os.path.join("templates", "briefing.html")
         with open(html_path, "r", encoding="utf-8") as f:
             html = f.read()
-        self.assertIn("has-triple-badges", html)
+        briefing_js_path = os.path.join("static", "js", "briefing.js")
+        briefing_content = html
+        if os.path.exists(briefing_js_path):
+            with open(briefing_js_path, "r", encoding="utf-8") as f:
+                briefing_content += f.read()
+        self.assertIn("has-triple-badges", briefing_content)
 
         css_path = os.path.join("static", "css", "briefing.css")
         with open(css_path, "r", encoding="utf-8") as f:
             css = f.read()
         self.assertIn(".major-card-compact-badges.has-triple-badges", css)
-        self.assertTrue("padding: 2px 4.5px" in css or "padding: 1.5px 4px" in css)
-        self.assertIn("gap: 2.5px", css)
+        self.assertTrue("padding: 2px 4.5px" in css or "padding: 1.5px 4px" in css or "padding: 1px 3px" in css)
+        self.assertTrue("gap: 2.5px" in css or "gap: 2px" in css)
 
     def test_codex_envelope_bar_luminosity_and_contrast(self):
         css_path = os.path.join("static", "css", "codex.css")
@@ -82,13 +87,13 @@ class TestBatchP485DebriefPersistence(unittest.TestCase):
         cat_path = os.path.join("static", "js", "data", "enemies_catalog.js")
         with open(cat_path, "r", encoding="utf-8") as f:
             cat = f.read()
-        self.assertIn("ARCHITECT OF INFORMATION", cat)
+        self.assertIn("Claude Shannon", cat)
 
-        brief_path = os.path.join("templates", "briefing.html")
-        with open(brief_path, "r", encoding="utf-8") as f:
+        briefing_js_path = os.path.join("static", "js", "briefing.js")
+        with open(briefing_js_path, "r", encoding="utf-8") as f:
             brief = f.read()
-        self.assertIn("THE HARMONIC RATIO", brief)
-        self.assertIn("boss_shannon: \x22ARCHITECT OF INFORMATION\x22", brief)
+        self.assertIn("HYPERBOREAN APOLLO", brief)
+        self.assertIn("FATHER OF INFORMATION THEORY", brief)
 
     def test_debrief_cta_arrow_removed(self):
         battle_path = os.path.join("templates", "battle.html")

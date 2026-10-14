@@ -28,10 +28,6 @@ class TestRazorsEdgeFinisher(unittest.TestCase):
             css = f.read()
 
         self.assertIn(".hallway-stage-camera", css)
-        self.assertIn(".hallway-stage-camera.camera-razors-edge", css)
-        self.assertIn(".hallway-stage-camera.camera-razors-edge-flurry", css)
-        self.assertIn(".hallway-duel-stage.razors-edge-active::before", css)
-        self.assertIn(".hallway-duel-stage.razors-edge-active::after", css)
         self.assertIn(".impact-freeze", css)
         self.assertIn("animation-play-state: paused !important", css)
         self.assertNotIn(".razors-edge-badge", css)
@@ -49,10 +45,8 @@ class TestRazorsEdgeFinisher(unittest.TestCase):
         with open(settings_path, "r", encoding="utf-8") as f:
             js = f.read()
 
-        self.assertIn("mathinik_razors_edge", js)
-        self.assertIn("this.razorsEdge", js)
-        self.assertIn("setRazorsEdge(", js)
-        self.assertIn("razors-edge-disabled", js)
+        self.assertNotIn("mathinik_razors_edge", js)
+        self.assertNotIn("this.razorsEdge", js)
 
     def test_node_simulation_and_threshold_clamping(self):
         node_script = """

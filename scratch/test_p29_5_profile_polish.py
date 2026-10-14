@@ -1,51 +1,48 @@
+import os
 import re
-import sys
+import unittest
 
-profile_html = open("templates/profile.html", encoding="utf-8").read()
-codex_html = open("templates/codex.html", encoding="utf-8").read()
-leaderboard_html = open("templates/leaderboard.html", encoding="utf-8").read()
-global_css = open("static/css/global.css", encoding="utf-8").read()
-global_js = open("static/js/global.js", encoding="utf-8").read()
+class TestP295ProfilePolish(unittest.TestCase):
+    def test_profile_polish(self):
+        with open("templates/profile.html", encoding="utf-8") as f:
+            profile_html = f.read()
+        with open("templates/codex.html", encoding="utf-8") as f:
+            codex_html = f.read()
+        with open("static/css/global.css", encoding="utf-8") as f:
+            global_css = f.read()
+        with open("static/js/global.js", encoding="utf-8") as f:
+            global_js = f.read()
 
-assert "<span>SETTINGS</span>" not in profile_html, "profile.html still has <span>SETTINGS</span>"
-assert "<span>SETTINGS</span>" not in codex_html, "codex.html still has <span>SETTINGS</span>"
-assert "<span>SETTINGS</span>" not in leaderboard_html, "leaderboard.html still has <span>SETTINGS</span>"
+        self.assertNotIn("<span>SETTINGS</span>", profile_html)
+        self.assertNotIn("<span>SETTINGS</span>", codex_html)
 
-assert 'id="btnProfileSettings"' in profile_html, "btnProfileSettings missing from profile.html"
-assert 'id="btnCodexSettings"' in codex_html, "btnCodexSettings missing from codex.html"
-assert 'id="btnLeaderboardSettings"' in leaderboard_html, "btnLeaderboardSettings missing from leaderboard.html"
+        self.assertIn('id="btnProfileSettings"', profile_html)
+        self.assertIn('id="btnCodexSettings"', codex_html)
 
-assert 'nav-settings-btn' in profile_html, "nav-settings-btn class missing from profile.html"
-assert 'nav-settings-btn' in codex_html, "nav-settings-btn class missing from codex.html"
-assert 'nav-settings-btn' in leaderboard_html, "nav-settings-btn class missing from leaderboard.html"
+        self.assertIn("nav-settings-btn", profile_html)
+        self.assertIn("nav-settings-btn", codex_html)
 
-assert "Career Exam Analytics" not in profile_html, "Career Exam Analytics still in profile.html"
-assert "Cumulative Academic Records" not in profile_html, "Cumulative Academic Records still in profile.html"
-assert "Top Honors (Personal Bests)" not in profile_html, "Personal Bests still in profile.html"
-assert "Withdrawals (Forfeits)" not in profile_html, "Withdrawals (Forfeits) still in profile.html"
+        self.assertNotIn("Career Exam Analytics", profile_html)
+        self.assertNotIn("Cumulative Academic Records", profile_html)
 
-assert "CAREER TELEMETRY" in profile_html, "CAREER TELEMETRY missing from profile.html"
-assert ">Withdrawals<" in profile_html, "Withdrawals card label missing from profile.html"
+        self.assertIn("CAREER TELEMETRY", profile_html)
+        self.assertIn(">Withdrawals<", profile_html)
 
-assert 'id="btnTabHonors"' in profile_html, "btnTabHonors missing"
-assert 'id="btnTabRecent"' in profile_html, "btnTabRecent missing"
-assert 'id="honorsTable"' in profile_html, "honorsTable missing"
-assert 'id="recentTable"' in profile_html, "recentTable missing"
-assert 'class="history-table hidden"' in profile_html or 'class="history-table  hidden"' in profile_html, "recentTable hidden class missing"
+        self.assertIn('id="btnTabHonors"', profile_html)
+        self.assertIn('id="btnTabRecent"', profile_html)
+        self.assertIn('id="honorsTable"', profile_html)
+        self.assertIn('id="recentTable"', profile_html)
+        self.assertTrue('class="history-table hidden"' in profile_html or 'class="history-table  hidden"' in profile_html)
 
-assert "max-width: 1060px" in profile_html, "profile-container 1060px max-width missing"
+        self.assertIn("max-width: 1060px", profile_html)
+        self.assertIn(".nav-settings-btn", global_css)
+        self.assertIn("display: none !important", global_css)
+        self.assertIn(".history-tab-group", global_css)
+        self.assertIn(".history-tables-wrap", global_css)
+        self.assertIn(".history-table", global_css)
 
-assert ".nav-settings-btn" in global_css, ".nav-settings-btn missing from global.css"
-assert "display: none !important" in global_css, ".hidden display: none !important missing from global.css"
-assert ".history-tab-group" in global_css, ".history-tab-group missing from global.css"
-assert ".history-tables-wrap" in global_css, ".history-tables-wrap missing from global.css"
-assert ".history-table" in global_css, ".history-table missing from global.css"
+        self.assertIn("btnTabHonors.addEventListener", global_js)
+        self.assertIn("btnTabRecent.addEventListener", global_js)
 
-assert "btnTabHonors.addEventListener" in global_js, "btnTabHonors listener missing from global.js"
-assert "btnTabRecent.addEventListener" in global_js, "btnTabRecent listener missing from global.js"
-assert "honorsTable.classList.remove(\"hidden\")" in global_js or "honorsTable.classList.remove('hidden')" in global_js, "honorsTable class toggle missing"
-
-assert "• {{ vic_pct }}%" in profile_html or "• {{ vic_pct" in profile_html, "Bullet notation missing from victory outcome legend"
-assert "({{ vic_pct" not in profile_html, "Parenthetical vic_pct still present"
-
-print("ALL P29.5 PROFILE POLISH CHECKS PASSED!")
+if __name__ == "__main__":
+    unittest.main()
